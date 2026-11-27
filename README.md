@@ -39,3 +39,6 @@ License details are in [assets/fonts/README.md](assets/fonts/README.md).
 Use this repository’s independent `npm run release:tag` command. It prepares the
 numbered changelog release, pushes its tag for validation, and asks separately
 before publication. See [module release instructions](docs/RELEASING.md).
+
+Native system minimum: **6.0.6**. Newer versions are admitted subject to data
+validation; tested baselines are recorded in the module documentation.

@@ -14,8 +14,7 @@ operations, with proportional regression checks, are the progress measure.
 Installed authorized documents/settings are the content authority. Versioned
 adapters cover only executable semantics unavailable as source data; avoid copied
 content tables and unnecessary global rejection. A representative native character
-corpus plus changed-domain comparisons qualifies updates offline/CI. The current
-exact6.0.6 gate remains. The mounted unqualified-version canary preserves identity
+corpus plus changed-domain comparisons qualifies updates offline/CI. The previous exact6.0.6 gate is superseded by ADR-0002’s minimum-only admission. The mounted unqualified-version canary preserves identity
 and descriptive owned source with one compatibility notice;effective actions stay
 restricted. A complete version-independent inspection surface remains open.
 
@@ -1847,3 +1846,9 @@ drive fresh check configuration;earlier language/passive preparation remains
 visible separately. Exact owned Item identity stays in receipts. Unqualified
 condition/time/subtype/local-effect combinations cannot use this admission.
 [C107 evidence](audits/evidence/2026-10-23-c107-transferred-fields.json).
+
+## Native version admission
+
+Current native minimum: **6.0.6**, with no upper admission bound. See
+[ADR-0002](adr/0002-native-version-compatibility.md). Settings/defaults and rules-context admission use >=6.0.6. Foundry 14 build 367+, schema validation, rule-profile checks and context revision checks remain required. The module remains experimental and its broader lifecycle work stays paused.
+Dated native verification does not claim parity with every future release.

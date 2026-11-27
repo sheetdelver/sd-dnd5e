@@ -17,7 +17,7 @@ import {healthRoutes} from '../server/routes/health';
 for(const change of ['source','context','permission','effect','unsupported']as const){
  const f=temporaryHpRuntime(),c=new TemporaryHpCommands(new CommandJournal()),r=await c.review(f.req,f.actor()._id,8);
  if(change==='source')f.actor().name='Changed source';if(change==='context')(f.world().identity as any).contextRevision++;
- if(change==='unsupported')(f.world().identity as any).systemVersion='6.0.7';
+ if(change==='unsupported')(f.world().identity as any).systemVersion='6.0.5';
  if(change==='effect')f.actor().effects=[{_id:'SameValue',type:'base',system:{changes:[{key:'system.attributes.hp.temp',type:'override',value:3,phase:'initial'}]}}];
  if(change==='permission'){
   f.owner(false);await assert.rejects(c.execute(f.req,f.actor()._id,r.operationId),/ownership/);await assert.rejects(c.status(f.req,f.actor()._id,r.operationId),/ownership/);f.owner(true);
@@ -46,7 +46,7 @@ for(const fault of ['lost','empty','mismatch','readback','journal']as const){
  const f=temporaryHpRuntime(),c=new TemporaryHpCommands(new CommandJournal());
  delete (f.actor().system as any).attributes.hp.temp;
  const raw=structuredClone(f.actor()),r=await c.review(f.req,f.actor()._id,8);assert.equal(r.before,0,'Verified606 initialization is distinct from persisted source');assert.equal(r.storedTemp,null);assert.deepEqual(f.actor(),raw);
- (f.world().identity as any).systemVersion='6.0.7';assert.equal((await c.status(f.req,f.actor()._id,r.operationId)).storedTemp,null,'Inspection must not invent a missing stored field on an unqualified version');assert.equal(f.writes(),0);
+ (f.world().identity as any).systemVersion='6.0.5';assert.equal((await c.status(f.req,f.actor()._id,r.operationId)).storedTemp,null,'Inspection must not invent a missing stored field on an unqualified version');assert.equal(f.writes(),0);
 }
 {
  const f=temporaryHpRuntime(),c=new TemporaryHpCommands(new CommandJournal());

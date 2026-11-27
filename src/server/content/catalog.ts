@@ -9,7 +9,7 @@ const declared = new Set(info.compendiumPacks.packs.filter(pack => pack.type ===
 function begin(runtime: CallerContentRuntime) {
     if (!runtime.access || !runtime.world) throw new SdkError('not_ready', 'Caller content access and world context are required');
     const context = resolveRulesContext(runtime.world.snapshot());
-    if (context.status !== 'supported') throw new SdkError('out_of_scope', 'Content requires D&D 6.0.6 / Foundry 14.367+ and an available rule profile');
+    if (context.status !== 'supported') throw new SdkError('out_of_scope', 'Content requires D&D 6.0.6+ / Foundry 14.367+ and an available rule profile');
     const setting = context.settings['dnd5e.packSourceConfiguration'];
     if (!setting || setting.status === 'unavailable') throw new SdkError('not_ready', 'Native content source policy is unavailable');
     return { context, policy: record(setting.value)! };

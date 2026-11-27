@@ -26,7 +26,7 @@ async function owned(req:ModuleServerRequest,actorId:string){
 async function current(req:ModuleServerRequest,actorId:string){
  const world=req.runtime.world;if(!world)throw new SdkError('not_ready','World rules unavailable');
  const rules=resolveRulesContext(world.snapshot()),actor=await owned(req,actorId);
- if(rules.status!=='supported'||rules.profile!=='2024')throw new SdkError('out_of_scope','Temporary HP edits require the qualified 2024 D&D 6.0.6 world profile');
+ if(rules.status!=='supported'||rules.profile!=='2024')throw new SdkError('out_of_scope','Temporary HP edits require the qualified 2024 D&D 6.0.6+ world profile');
  const hp=prepareHealth606(actor,rules).hp;
  world.assertRevision(rules.identity?.contextRevision??-1);assertSameRulesContext(rules,resolveRulesContext(world.snapshot()));
  if(hp.status!=='ready'||hp.temporaryEdit?.status!=='ready'||hp.temporaryEdit.value===null)throw new SdkError('out_of_scope',hp.temporaryEdit?.reason??hp.reason??'Temporary HP editing is unavailable for this character');

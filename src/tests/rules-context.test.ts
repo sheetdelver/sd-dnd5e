@@ -17,7 +17,7 @@ export function fixtureWorld(): MutableWorld {
 for (const declaration of info.worldSettings) {
     const native = inventory.settings[declaration.key as keyof typeof inventory.settings];
     assert.equal(native.scope, 'world');
-    assert.equal(declaration.systemVersion, '=6.0.6');
+    assert.equal(declaration.systemVersion, '>=6.0.6');
     if (declaration.key === 'dnd5e.calendarConfig') assert.equal(declaration.default, undefined);
     else assert.deepEqual(declaration.default?.value, native.default, declaration.key);
 }
@@ -37,9 +37,14 @@ assert.throws(() => assertSameRulesContext(context, resolveRulesContext(next)), 
 assert.equal(context.profile, '2024');
 const otherWorld = structuredClone(snapshot); otherWorld.identity.worldId = 'another-world';
 assert.throws(() => assertSameRulesContext(context, resolveRulesContext(otherWorld)), /changed/);
-for (const version of ['5.3.3', '6.0.7', 'unknown']) {
+for (const version of ['5.3.3', '6.0.5', 'unknown', '', '6.0.7-beta.1']) {
     const unsupported = structuredClone(snapshot); unsupported.identity.systemVersion = version;
     assert.equal(resolveRulesContext(unsupported).status, 'unsupported');
+}
+for (const version of ['6.0.7', '6.1.0', '7.0.0']) {
+    const newer = structuredClone(snapshot); newer.identity.systemVersion = version;
+    assert.equal(resolveRulesContext(newer).status, 'supported');
+    assert.throws(() => assertSameRulesContext(context, resolveRulesContext(newer)), /changed/);
 }
 const v13 = structuredClone(snapshot); v13.identity.foundryGeneration = 13;
 assert.equal(resolveRulesContext(v13).status, 'unsupported');
@@ -54,4 +59,4 @@ invalid.settings['dnd5e.packSourceConfiguration'] = { status: 'world', value: { 
 assert.deepEqual(resolveRulesContext(invalid).settings['dnd5e.packSourceConfiguration'], { status: 'unavailable', reason: 'invalid-value' });
 invalid.settings['dnd5e.calendarConfig'] = { status: 'world', value: {} };
 assert.equal(resolveRulesContext(invalid).settings['dnd5e.calendarConfig'].status, 'unavailable');
-console.log('R/S: immutable exact-version rule context/defaults: PASS (offline)');
+console.log('R/S: immutable minimum-version rule context/defaults: PASS (offline)');

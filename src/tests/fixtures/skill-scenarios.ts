@@ -22,9 +22,9 @@ export function setSkillRoll(actor: FoundryActor, scope: string, config: Record<
 export function unavailableContexts(): Array<{ id: string; context: ActorPreparationContext }> {
     const unavailable = skillWorld();
     (unavailable.settings as Record<string, WorldSettingResult>)['dnd5e.rulesVersion'] = { status: 'unavailable', reason: 'not-ready' };
-    const future = skillWorld();
-    const futureWorld = { ...future, identity: { ...future.identity, systemVersion: '6.0.7' } };
+    const belowMinimum = skillWorld();
+    const belowMinimumWorld = { ...belowMinimum, identity: { ...belowMinimum.identity, systemVersion: '6.0.5' } };
     return [{ id: 'rules-setting-unavailable', context: skillContext(unavailable) },
-        { id: 'unsupported-native-version', context: skillContext(futureWorld) },
+        { id: 'unsupported-native-version', context: skillContext(belowMinimumWorld) },
         { id: 'snapshot-absent', context: { ...skillContext(), world: undefined } }];
 }

@@ -1,5 +1,6 @@
 import { isWorldValue, type ModuleWorldSnapshot, type WorldSettingResult } from '@sheet-delver/sdk';
 import info from '../../info.json';
+import { supportsNativeVersion } from './native-version';
 import { deepFreeze, record } from './native/6.0.6/source';
 
 export function resolveRulesContext(snapshot?: Readonly<ModuleWorldSnapshot>) {
@@ -21,7 +22,7 @@ export function resolveRulesContext(snapshot?: Readonly<ModuleWorldSnapshot>) {
         settings[declaration.key] = valid && structuredValid ? structuredClone(input) : { status: 'unavailable', reason: 'invalid-value' };
     }
     const rules = settings['dnd5e.rulesVersion'];
-    const versionSupported = identity.systemId === 'dnd5e' && identity.systemVersion === '6.0.6'
+    const versionSupported = identity.systemId === 'dnd5e' && supportsNativeVersion(identity.systemVersion)
         && identity.foundryGeneration === 14 && /^\d+$/.test(identity.foundryBuild) && Number(identity.foundryBuild) >= 367;
     const ready = rules?.status !== 'unavailable' && rules !== undefined;
     return deepFreeze({ status: !versionSupported ? 'unsupported' as const : ready ? 'supported' as const : 'unavailable' as const,
