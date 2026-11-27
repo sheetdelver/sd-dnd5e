@@ -1,5 +1,11 @@
 # Native data and bounded upgrade qualification
 
+Current delivery sequencing is [ADR0003](../adr/0003-table-ready-recovery.md).
+ADR0002's native >=6.0.6 admission supersedes the historical exact-version gates
+below;6.0.6 remains a tested baseline, not a maximum version. Review affected
+behaviors using the actual candidate version without reinstating a blanket cap.
+
+
 October23 decision under ADR-0001/DD-QA06. Module0.4.1 stays experimental; the
 effective interpreter remains qualified for exact D&D6.0.6/Foundry14.367. Neither
 shape similarity nor a newer host expands that profile automatically.

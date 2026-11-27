@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Accept empty rider metadata
+- Handle empty temporary HP
+
 - Remove native version ceilings
 
 

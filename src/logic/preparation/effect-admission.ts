@@ -6,6 +6,15 @@ function nativeBookkeeping606(key:string,value:unknown):boolean {
  return key==='persistSourceMigration'&&typeof value==='boolean'
   ||key==='dependents'&&Array.isArray(value)&&value.length===0;
 }
+/** ActiveEffect5e.migrateData moves legacy rider statuses into system.rider.
+ * Empty status metadata (including the empty object left by migration) has no
+ * applicability effect. Nonempty or malformed riders still require preparation.
+ */
+function emptyLegacyRiders(value:unknown):boolean {
+ const riders=record(value);
+ return Boolean(riders&&Object.entries(riders).every(([key,list])=>
+  key==='statuses'&&Array.isArray(list)&&list.length===0));
+}
 /** Identity metadata does not participate in Item.dependentOrigin. Never resolve
  * or replace these UUIDs. Rider effect identities are exact embedded IDs. */
 export function itemEffectMetadata606(item:Record<string,unknown>):{riders:string[];reason?:string}{
@@ -46,5 +55,7 @@ export function permanentEffectReason606(effect:Record<string,unknown>):string|u
  const start=effect.start==null?{}:record(effect.start);if(!start)return 'Effect start source malformed';
  if(Object.entries(start).some(([key,value])=>!['combat','combatant','initiative','round','turn','time'].includes(key)||value!=null&&(['combat','combatant'].includes(key)?typeof value!=='string':typeof value!=='number'||!Number.isFinite(value))))return 'Effect start source malformed';
  const raw=record(effect.flags)?.dnd5e,flags=raw===undefined?{}:record(raw);if(!flags)return 'Effect flag source malformed';
- if(Object.entries(flags).some(([key,value])=>!nativeBookkeeping606(key,value)&&(key==='isTemporary'?value!==undefined&&value!==false:Boolean(value))))return 'Effect conditions/dependencies require Q02a qualification';
+ if(Object.entries(flags).some(([key,value])=>!nativeBookkeeping606(key,value)
+  &&!(key==='riders'&&emptyLegacyRiders(value))
+  &&(key==='isTemporary'?value!==undefined&&value!==false:Boolean(value))))return 'Effect conditions/dependencies require Q02a qualification';
 }

@@ -56,4 +56,12 @@ for(const fault of ['lost','empty','mismatch','readback','journal']as const){
  source.effects=[{_id:'TempEffect',type:'base',system:{changes:[{key:'system.attributes.hp.temp',type:'override',value:3,phase:'initial'}]}}];assert.equal((a.prepareActorData(source,skillContext()).derived.hp as any).temporaryEdit.status,'unavailable');
  const req={...f.req,method:'POST',json:async<T>()=>({action:'review',actorId:source._id,amount:9,access:{isGM:true}}as T)};const response:any=await healthRoutes['health/temporary'](req,{params:Promise.resolve({systemId:'dnd5e',route:['health','temporary']})});assert.equal(response.status,400);assert.equal(f.writes(),0);
 }
+{
+ const f=temporaryHpRuntime(),c=new TemporaryHpCommands(new CommandJournal());
+ (f.actor().system as any).attributes.hp.temp=null;
+ const before=structuredClone(f.actor()),review=await c.review(f.req,f.actor()._id,5);
+ assert.equal(review.before,0);assert.equal(review.storedTemp,null);assert.deepEqual(f.actor(),before);
+ const result=await c.execute(f.req,f.actor()._id,review.operationId);
+ assert.equal(result.phase,'confirmed');assert.equal(result.storedTemp,5);assert.equal(f.writes(),1);
+}
 process.stdout.write('Temporary HP review/write/readback, exact-field preservation, stale/owner/context retirement and uncertain recovery PASS (synthetic SDK)\n');

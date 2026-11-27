@@ -4,27 +4,24 @@ Read this file, then `temp/AGENT-HANDOFF.md` when present and its current task
 references. Read [module architecture](docs/architecture.md) for technical context.
 Do not inherit another module's active audit. This module remains experimental.
 
-Current planning context: [ADR-0001](docs/adr/0001-complete-character-lifecycle.md),
-[active audit](docs/audits/README.md), [native release map](docs/reference/native-6.0.6.md)
-and [verification matrix](docs/plans/0001-verification.md). The target is the
-pinned D&D system 6.0.6 baseline, primarily 2024 rules. These are
-active implementation documents, not current support claims. Record actual
-progress against their stable DD/A/M IDs; current task authority and checkpoints
-belong in the handoff. No live world authority follows from these documents.
+Current direction is [ADR-0003](docs/adr/0003-table-ready-recovery.md) and the
+[table-readiness audit/plan](docs/audits/2026-11-26-table-readiness.md). The user
+approved proceeding with T1 on November26; actual-host acceptance remains pending.
+Deliver complete player outcomes T1–T4, starting with the actual Actor/Item/host
+integration. Do not resume the former field-by-field or transferred-effect matrix
+queue. ADR0001 and its long verification ledger preserve historical evidence and
+later lifecycle requirements; they are not the next-work list.
 
-The October 23 [usability and delivery review](docs/audits/2026-10-23-usability-and-delivery-review.md)
-is the active audit. Its DD-QA07 operator follow-up pauses implementation until
-explicit user resumption; then verify the actual Actor/Item integration and usable
-basic sheet before attack/damage. Historical next-work entries do not override
-this pause. Its execution order supersedes the old next-field-matrix queue: repair DD-QA01/02, demonstrate integrated sheet usability, rationalize
-duplicated verification, and deliver a complete player operation. ADR-0001's full
-acceptance scope remains open. Report player outcomes, not case-count progress.
-Use installed native data wherever public contracts provide it. Qualify upgrades
-with representative character workflows and changed-domain tests; do not silently
-broaden exact-version rules or run deep qualification on each character load.
-Preserve proven regressions, but justify new exhaustive permutations by a concrete
-failure/risk. Core0.21/SDK3.7 adoption opportunities and remaining E01–E05 gaps are
-documented in the review; no compatibility or Core change is implied.
+Keep useful code and meaningful regressions. For small changes use affected tests;
+run full CI at coherent delivery checkpoints. Do not create exhaustive permutations
+without a concrete defect or interaction. Test counts and partial fixture passes
+are not evidence that a real character works. No destructive reset or removal of
+existing code/tests/history follows from simplifying the plan.
+
+The native6.0.6 reference and2024 profile are the existing baseline, not proof of
+the user's current installation. Confirm actual rules/version and representative
+characters before implementation. Minimum-version admission remains ADR0002.
+Core contracts and any needed extensions must be assessed per player workflow.
 
 ## Scope and repository ownership
 

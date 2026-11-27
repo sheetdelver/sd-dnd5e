@@ -3,6 +3,13 @@ import {DnD5eAdapter} from '../logic/adapter';
 import {healthCases,healthSource} from './fixtures/health-scenarios';
 import {skillContext,skillWorld,unavailableContexts} from './fixtures/skill-scenarios';
 const adapter=new DnD5eAdapter(),failures:string[]=[];
+// Native character sources commonly store no temporary HP as null.
+{
+ const source=healthSource(healthCases[0]);(source.system as any).attributes.hp.temp=null;
+ const before=structuredClone(source),hp=adapter.prepareActorData(source,skillContext()).derived.hp as any;
+ assert.equal(hp.status,'ready');assert.equal(hp.value,7);assert.equal(hp.temp,0);
+ assert.deepEqual(hp.temporaryEdit,{status:'ready',value:0});assert.deepEqual(source,before);
+}
 for(const row of healthCases){
  const source=healthSource(row),before=structuredClone(source),prepared=adapter.prepareActorData(source,skillContext()),d=prepared.derived as any;
  if(row.expected){

@@ -58,7 +58,9 @@ export function prepareHealth606(actor:unknown,context:RulesContext,effects:Nume
     }
     const hitDice:PreparedHitDice=hdReason?noHd(hdReason):{status:'ready',provenance,classes:hdClasses,bySize,max:hdClasses.reduce((n,c)=>n+c.max,0),value:hdClasses.reduce((n,c)=>n+c.value,0)};
     const rawHp=record(attributes.hp);if(!rawHp)return {hp:noHp('HP source unavailable'),hitDice};
-    const value=rawHp.value==null?0:rawHp.value,temp=rawHp.temp===undefined?0:rawHp.temp,tempmax=rawHp.tempmax==null?0:rawHp.tempmax;
+    // Native sources permit null for an empty temporary-HP field. Project its
+    // amount as zero without rewriting the persisted nullable field.
+    const value=rawHp.value==null?0:rawHp.value,temp=rawHp.temp??0,tempmax=rawHp.tempmax==null?0:rawHp.tempmax;
     if(!integer(value)||!integer(temp)||!integer(tempmax,-1_000_000_000))return {hp:noHp('HP current/temporary source malformed'),hitDice};
     const override=rawHp.max===undefined?null:rawHp.max;
     if(override!==null&&!integer(override))return {hp:noHp('HP maximum override source malformed'),hitDice};
@@ -96,7 +98,7 @@ export function prepareHealth606(actor:unknown,context:RulesContext,effects:Nume
     // A manual source edit is qualified only when this effective field has no
     // effect dependency. Even a same-value override must not become editable.
     const sourceTemp=record(record(record(source.system)?.attributes)?.hp)?.temp;
-    const stored=sourceTemp===undefined?0:sourceTemp;
+    const stored=sourceTemp??0;
     const editedByEffect=[...effects.plan.initial,...effects.plan.final].some(change=>change.key==='system.attributes.hp.temp');
     hp.temporaryEdit=integer(stored)&&!editedByEffect&&hp.temp===stored
         ?{status:'ready',value:stored}:{status:'unavailable',value:null,reason:'Temporary HP is effect-dependent or its stored value is unavailable.'};

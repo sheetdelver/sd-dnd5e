@@ -1,20 +1,24 @@
 # D&D module audits
 
-The current audit is the [2026-10-23 usability, delivery and upgrade-maintenance review](2026-10-23-usability-and-delivery-review.md), governed by the October23 amendment to [ADR-0001](../adr/0001-complete-character-lifecycle.md).
-It reproduces the user's unusable-sheet state, quantifies implemented versus
-uncompleted work and sets the next repair order, proportional test strategy and
-native-update qualification workflow. Bounded application fixes are checkpointed; the DD-QA07 operator follow-up still
-reports an unusable actual sheet. Implementation is paused by the user; trace the
-Actor/Item integration before new operations on explicit resumption.
+The current audit is [Table readiness and recovery](2026-11-26-table-readiness.md),
+with [ADR-0003](../adr/0003-table-ready-recovery.md). T1 investigation and implementation
+are authorized. Findings TR-01–12 and checkpoints T1–T4 are the sole
+execution queue. Initial T1 metadata/temporary-HP fixes are implemented; native
+source capture is complete, while actual-host acceptance remains pending.
+
+The [October23 usability review](2026-10-23-usability-and-delivery-review.md)
+remains historical evidence, including the unresolved actual-sheet failure
+DD-QA07. Its pause is superseded for this audit; its next-field/checkpoint queue
+is not resumed. Preserve proven fixes and distinguish them from table readiness.
 
 The [2026-10-19 character-lifecycle discovery](2026-10-19-character-lifecycle.md)
 retains stable DD-01–36 requirements, historical evidence and unresolved E01–E05
 dependencies. Nothing is marked complete or discarded by selecting the new audit.
 
-Implementation progress belongs in that ADR's milestone ledger and the linked [verification matrix](../plans/0001-verification.md). This is the module's only active plan. Ignored `temp/audit-report/` preparation-runtime research remains parked and is not a parallel implementation queue. Core and sibling-module audits are references only.
+The old milestone ledger and [verification matrix](../plans/0001-verification.md) retain supporting history and uncompleted lifecycle requirements. The current audit above owns delivery sequencing. Ignored `temp/audit-report/` preparation-runtime research remains parked and is not a parallel implementation queue. Core and sibling-module audits are references only.
 
 
-The current [independent C08/C09 review](evidence/2026-10-20-c08-c09-review.md)
+The historical [independent C08/C09 review](evidence/2026-10-20-c08-c09-review.md)
 confirms the DD-R05 correction and bounded tool checks. All maintained checks
 pass again. **DD-R06 (low)** records a focused-button preview lost on pointer
 exit, corrected by C10. C11 implements bounded combined checks/alternate abilities.

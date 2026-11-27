@@ -1,6 +1,24 @@
 # D&D 5e module architecture
 
-## Current repair and maintenance direction
+## Current delivery direction — November26
+
+[ADR0003](adr/0003-table-ready-recovery.md) and the
+[table-readiness audit](audits/2026-11-26-table-readiness.md) supersede the execution
+queue below. The existing adapter provides partial calculations; the current
+routes provide content/status and manual temporary HP, not a complete Activity or
+rest engine. T1 starts with the actual host/Actor/owned-Item path, then T2–T4 deliver
+ordinary martial, casting and session workflows. The first T1 corrections admit
+empty legacy effect rider metadata and project nullable temporary HP as zero
+without changing source. Item enchantments still impose overly broad preparation
+restrictions; table readiness is not established. Preserve shared preparation and public SDK
+boundaries while simplifying per-workflow availability and edit interactions.
+
+The remainder records earlier architecture/checkpoint evidence. It is reference
+material, not a requirement to finish every field before delivering a player
+operation. The new audit is the one current plan; future architecture changes
+should update the relevant domain summary rather than append every test case.
+
+## Historical repair and maintenance direction
 
 The October23 [independent QA review](audits/2026-10-23-usability-and-delivery-review.md)
 and ADR-0001 amendment supersede the historical next-matrix queue. The current

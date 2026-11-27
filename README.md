@@ -19,9 +19,9 @@ See the [releases](https://github.com/sheetdelver/sd-dnd5e/releases),
 
 The module is not yet a complete character lifecycle implementation. Weapon and
 spell execution, resting, advancement and several sheet sections have confirmed
-gaps. The current [audit](docs/audits/2026-10-23-usability-and-delivery-review.md) and
-[ADR-0001](docs/adr/0001-complete-character-lifecycle.md) define the work
-for complete 2024 support against Foundry's released D&D system 6.0.6. Its
+gaps. The current [table-readiness plan](docs/audits/2026-11-26-table-readiness.md) and
+[ADR-0003](docs/adr/0003-table-ready-recovery.md) prioritize usable existing-character workflows before creation and advancement.
+The current native comparison baseline is D&D system 6.0.6. Its
 6.0.6/Foundry 14.367 target is a plan, not a present native-parity claim.
 
 Implementation includes exact-release fixtures, explicit module typing,

@@ -1,5 +1,11 @@
 # ADR-0001 verification and completion evidence
 
+> Historical verification ledger. The November26 [table-readiness plan](../audits/2026-11-26-table-readiness.md)
+> and [ADR0003](../adr/0003-table-ready-recovery.md) govern new work. Preserve these
+> results and unresolved lifecycle requirements; do not run or extend every matrix
+> as a prerequisite for each field/UI change. Acceptance is a working player flow.
+
+
 Status: implementation in progress, 2026-10-19. Governed by [ADR-0001](../adr/0001-complete-character-lifecycle.md); requirement definitions are [DD-01–36 in the audit](../audits/2026-10-19-character-lifecycle.md). Native oracle and source paths are in [the 6.0.6 map](../reference/native-6.0.6.md). No live acceptance is claimed here.
 
 ## Evidence classes

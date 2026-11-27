@@ -6,6 +6,15 @@
 - Primary native target: **D&D 5e 6.0.6 / Foundry 14.367**, 2024 rules
 - Evidence: [current audit DD-01–36](../audits/2026-10-19-character-lifecycle.md), [versioned native map](../reference/native-6.0.6.md), [verification and completion matrix](../plans/0001-verification.md)
 
+## November26 delivery reset
+
+[ADR0003](0003-table-ready-recovery.md) and the
+[current audit](../audits/2026-11-26-table-readiness.md) supersede this document's
+execution order. The user selected a new audit and a focused table-use plan;
+implementation awaits review. The full lifecycle remains unfinished. Preserve
+historical evidence below without treating C-number field permutations or prior
+next-work notes as an active queue.
+
 ## October 23 operator follow-up — paused
 
 The integrated Krusky sheet remains unusable after `42dd6e8`, despite bounded

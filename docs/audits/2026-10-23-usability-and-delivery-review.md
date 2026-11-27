@@ -1,5 +1,10 @@
 # D&D usability, delivery and upgrade-maintenance review
 
+> Historical review. The November26 [table-readiness audit](2026-11-26-table-readiness.md)
+> supersedes this report's active-queue and pause instructions for audit/planning.
+> DD-QA07 remains unresolved evidence; no runtime fix or full acceptance is implied.
+
+
 Date: 2026-10-23  
 Status: Audit complete; DD-QA01/02 corrected offline; player delivery and remaining gates open
 Authority: user-requested independent QA and documentation amendments, including

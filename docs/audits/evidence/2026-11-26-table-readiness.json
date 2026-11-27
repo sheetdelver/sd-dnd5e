@@ -1,0 +1,140 @@
+{
+  "kind": "offline synthetic corpus; not live Actor integration",
+  "results": [
+    {
+      "id": "martial",
+      "sourceUnchanged": true,
+      "inputItems": 3,
+      "outputItems": 3,
+      "context": "supported",
+      "level": 1,
+      "hp": 7,
+      "hpReason": null,
+      "species": "Species not selected",
+      "check": "1d20+4",
+      "itemRoll": null,
+      "cast": {
+        "status": "unavailable",
+        "reason": "M5 casting capability preparation is not implemented"
+      },
+      "diagnosticGroups": 0,
+      "healthEditable": "ready"
+    },
+    {
+      "id": "migration",
+      "sourceUnchanged": true,
+      "inputItems": 3,
+      "outputItems": 3,
+      "context": "supported",
+      "level": 1,
+      "hp": 7,
+      "hpReason": null,
+      "species": "Species not selected",
+      "check": "1d20+5",
+      "itemRoll": null,
+      "cast": {
+        "status": "unavailable",
+        "reason": "M5 casting capability preparation is not implemented"
+      },
+      "diagnosticGroups": 0,
+      "healthEditable": "ready"
+    },
+    {
+      "id": "multiclass",
+      "sourceUnchanged": true,
+      "inputItems": 4,
+      "outputItems": 4,
+      "context": "supported",
+      "level": 3,
+      "hp": 32,
+      "hpReason": null,
+      "species": "Species not selected",
+      "check": "1d20+4",
+      "itemRoll": null,
+      "cast": {
+        "status": "unavailable",
+        "reason": "M5 casting capability preparation is not implemented"
+      },
+      "diagnosticGroups": 0,
+      "healthEditable": "ready"
+    },
+    {
+      "id": "caster",
+      "sourceUnchanged": true,
+      "inputItems": 2,
+      "outputItems": 2,
+      "context": "supported",
+      "level": 5,
+      "hp": null,
+      "hpReason": "HitPoints advancement source unavailable",
+      "species": "Species not selected",
+      "check": "1d20+5",
+      "itemRoll": null,
+      "cast": {
+        "status": "unavailable",
+        "reason": "M5 casting capability preparation is not implemented"
+      },
+      "diagnosticGroups": 2,
+      "healthEditable": "unavailable"
+    },
+    {
+      "id": "local-unavailable",
+      "sourceUnchanged": true,
+      "inputItems": 4,
+      "outputItems": 4,
+      "context": "supported",
+      "level": 1,
+      "hp": 7,
+      "hpReason": null,
+      "species": "Species not selected",
+      "check": "1d20+4",
+      "itemRoll": null,
+      "cast": {
+        "status": "unavailable",
+        "reason": "M5 casting capability preparation is not implemented"
+      },
+      "diagnosticGroups": 1,
+      "healthEditable": "ready"
+    },
+    {
+      "id": "unknown-mechanics",
+      "sourceUnchanged": true,
+      "inputItems": 3,
+      "outputItems": 3,
+      "context": "supported",
+      "level": null,
+      "hp": null,
+      "hpReason": "Effect conditions/dependencies require Q02a qualification",
+      "species": "Species not selected",
+      "check": null,
+      "itemRoll": null,
+      "cast": {
+        "status": "unavailable",
+        "reason": "M5 casting capability preparation is not implemented"
+      },
+      "diagnosticGroups": 1,
+      "healthEditable": "unavailable"
+    },
+    {
+      "id": "unqualified-version",
+      "sourceUnchanged": true,
+      "inputItems": 3,
+      "outputItems": 3,
+      "context": "unsupported",
+      "level": null,
+      "hp": null,
+      "hpReason": "Health rules context unavailable: unsupported-native-version",
+      "species": "Species unavailable",
+      "check": null,
+      "itemRoll": null,
+      "cast": {
+        "status": "unavailable",
+        "reason": "M5 casting capability preparation is not implemented"
+      },
+      "diagnosticGroups": 1,
+      "healthEditable": "unavailable"
+    }
+  ],
+  "moduleCommit": "6b86c1c",
+  "coreVersion": "0.22.4"
+}
