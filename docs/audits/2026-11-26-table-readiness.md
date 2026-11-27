@@ -1,7 +1,7 @@
 # D&D table-readiness audit and recovery plan
 
 **Date:** 2026-11-26  
-**Status:** Plan accepted; T1 repair in progress. Actual-host acceptance pending.  
+**Status:** Initial T1 fixes checkpointed; integration reassessment required before further rule expansion.
 **Decision:** [ADR-0003](../adr/0003-table-ready-recovery.md)
 
 ## Conclusion
@@ -19,10 +19,9 @@ work; discard the old queue as the execution plan, not source/history by guesswo
 ## Evidence and limits
 
 Reviewed module commit `6b86c1c` on `feat/adr-0001-character-lifecycle`, module0.4.1,
-and current Core0.22.4 public SDK/hosting code. Native semantics still use the
-6.0.6 reference. The installed D&D version/rules and the actual failing character
-payload were not captured in this pass. No live Foundry access, writes, services,
-full-suite runs or native-runtime experiment occurred.
+and current Core0.22.4 public SDK/hosting code. The initial offline pass used the6.0.6 reference without live access. The subsequent
+authorized local trace below uses14.371/6.1.2 and modern rules. No native document
+writes, full-suite run or native-runtime experiment occurred during that trace.
 
 Inspected adapter/context/preparation, UI layouts/controls, module routes, command
 journal, test selection/browser seams, CI and the earlier DD-QA07 report. One
@@ -70,7 +69,7 @@ Fighter capture does not substitute for this current evidence.
 
 | ID / priority | Verified finding and consequence | Evidence / next decision |
 | --- | --- | --- |
-| TR-01 / first | Actual-sheet failure remains unexplained. Earlier DD-QA07 never captured the real Actor → owned Items → preparation → authorized API → rendered sheet path. | `docs/audits/2026-10-23-usability-and-delivery-review.md`; Core `PreparedActorStore`/`BaseSystemAdapter` preserve Items by default, and `GenericActorPage` passes the response through. Trace the selected artifact and each boundary; do not infer a transport bug from a screenshot. |
+| TR-01 / first | The source-to-adapter trace now reproduces the broad failure; HTTP/rendered acceptance remains open. Earlier DD-QA07 never captured the real Actor → owned Items → preparation → authorized API → rendered sheet path. | `docs/audits/2026-10-23-usability-and-delivery-review.md`; Core `PreparedActorStore`/`BaseSystemAdapter` preserve Items by default, and `GenericActorPage` passes the response through. Trace the selected artifact and each boundary; do not infer a transport bug from a screenshot. |
 | TR-02 / high | One general effect reason still propagates into level/proficiency and HP/HD, even though their real dependencies differ. Unknown mechanics can disable much of a sheet. | `character-profile.ts::characterFacts606`, `health.ts::prepareHealth606`, `numeric-effects.ts`. Separate descriptive/source facts from effective totals; restrict only proven dependent operations. Unknown global transformations can still require broader restriction. |
 | TR-03 / high | Missing owned species references render their stored string as a name. An unresolved ID can therefore appear as the species label. | `species-identity.ts::resolveSpecies606` returns `kind: text` for every unmatched string. Preserve exact identity; distinguish genuine free text from unresolved references and show a useful recovery hint. Do not match by name. |
 | TR-04 / critical | No modern weapon/spell execution. The adapter resolves checks/initiative, then returns null for `item`; modern activity rows are disabled and casting is explicitly unavailable. | `adapter.ts::getRollData`, `itemRows.ts`, `Actions.tsx`, `SpellModal.tsx`, `module/server.ts`. Build one shared Activity operation; a populated attack label is not an executable attack. |
@@ -207,8 +206,63 @@ that need them. Do not turn E01–E05 into a universal stop condition or silentl
 edit Core. If a real workflow needs a missing contract, present one bounded
 proposal and its player impact before expanding architecture.
 
-Before implementation/native acceptance: confirm actual D&D version and 2014/2024
-profile, select the representative characters and an explicitly authorized local
-Foundry instance or sanitized capture. The 2024 target is inherited from ADR0001,
-not newly imposed on a table using different rules. The precise Krusky defect is
-still unknown until that trace; this audit has not fabricated a root cause.
+The local trace confirms14.371/6.1.2, modern rules and actual character sources.
+The currently demonstrated Krusky blocker is module effect preparation, not lost
+Items or an unresolved species. Complete rendered/native acceptance is still open.
+
+## Integration reassessment — November26 follow-up
+
+The user requested checkpoints toward a usable sheet and a stop to reassess if
+missing context would require substantial backend work. That condition is met
+for broad native automation. This is not a reason to disable readable inventory
+or basic bookkeeping; it is a decision about who computes and executes D&D rules.
+Further rule expansion is held for that decision. No alternate runtime was started.
+
+### Current installed-code evidence
+
+Rechecked Foundry14.371 and D&D6.1.2, rather than relying on the older parked audit:
+
+- Foundry's server Actor extends `ServerDocumentMixin(BaseActor)`. Its reviewed
+  Actor-specific socket handler requests token images. The database backend
+  registers document CRUD handlers; it does not invoke D&D `Actor5e` preparation.
+- Foundry's game view supplies the system scripts to the browser. D&D's manifest
+  loads `dnd5e.mjs`; its init hook registers `Actor5e`, `Item5e` and `ActiveEffect5e`.
+- Native Activity `use()` clones/prepares the owned Item, resolves configuration,
+  scaling, consumption and concentration, runs hooks, and creates results/chat.
+  Native short/long rest methods are on the same client Actor class. A generic
+  document patch or dice formula is not an equivalent execution path.
+- Core0.22.4 `src/shared/sdk/runtime.ts` exposes authorized source reads/writes,
+  rolls and chat. `chat.useItem` posts a card; it does not execute a D&D Activity.
+  `world.ts` supplies identity/settings, not world time or native prepared models.
+
+Native references are installation-relative:
+`dist/database/documents/actor.mjs`, `dist/database/backend/server-backend.mjs`,
+`dist/server/views/game.mjs`, and D&D `system.json`/`dnd5e.mjs` (`Actor5e`,
+`ActivityMixin.use`, init registration). These are code-inspection findings, not
+proof that no future or unreviewed upstream integration can exist. No supported
+server-native preparation/action endpoint was found in the reviewed path.
+
+Adding a clock contract could unblock timed-effect evaluation. It would not
+provide native enchantment preparation, Activity execution, recovery or module
+hooks. Source fields alone cannot supply fresh native totals for every character.
+
+### Available directions
+
+| Direction | What it offers | Cost / constraint |
+| --- | --- | --- |
+| Standalone sheet with explicit manual bookkeeping and bounded automation | Readable character/items; validated source edits; supported checks; manual handling of unsupported rules | Least architectural work. Effective totals must remain honestly unavailable where unknown; this does not meet full native parity. |
+| Expand the standalone D&D interpreter | More automated play without a Foundry browser | Continued rules/backend maintenance for effects, activities, consumption and rests; exactly the duplication this reassessment is intended to expose. |
+| Companion using a connected native Foundry client | Reuse native prepared values and actions, potentially including active module behavior | Requires an available native client plus authorization, lifecycle and command-result integration. Conflicts with the current browser-independent runtime requirement; not selected or implemented. |
+| Supported browser-free native runtime | Potentially reuse native calculations without a native browser | No complete supported entrypoint established. The earlier experiment is parked; reopening it needs explicit selection and a bounded feasibility test, not a promise of a small fix. |
+
+Recommendation: do not continue the interpreter field queue under a claim of
+minimal backend work. Choose between a deliberately manual-first standalone sheet
+and changing the runtime requirement for native execution. If broad native parity
+and browser independence are both required, resolve the native runtime feasibility
+first. Existing authorization for T1 does not silently select a companion or revive
+the parked experiment.
+
+Checkpoint `03f83f5` preserves the recovery plan and the two verified repairs.
+Affected metadata, health and temporary-HP suites pass; explicit module typecheck
+passes for329 files. No release, push, live character mutation or usable-sheet
+acceptance is claimed. Full CI and browser acceptance belong to a delivery candidate.

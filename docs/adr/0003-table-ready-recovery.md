@@ -57,3 +57,14 @@ source trace and initial corrections for empty effect rider metadata and nullabl
 temporary HP. Applied Item enchantments still impose overly broad restrictions;
 the HTTP/rendered-sheet and complete bookkeeping acceptance remain outstanding.
 See the current audit for evidence and limits.
+
+## Context boundary checkpoint
+
+The latest user instruction requires reassessment when missing context makes the
+sheet depend on substantial duplicate backend work. The current
+[integration assessment](../audits/2026-11-26-table-readiness.md#integration-reassessment--november26-follow-up)
+confirms that the reviewed server/SDK path supplies sources, not native D&D
+preparation or Activity execution. Initial corrections are checkpointed; T1 is
+not accepted. Further rule expansion waits for the manual-first versus native
+execution decision. No Core contract change, companion or parked runtime experiment
+is selected by this assessment.

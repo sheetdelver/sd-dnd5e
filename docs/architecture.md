@@ -18,6 +18,12 @@ material, not a requirement to finish every field before delivering a player
 operation. The new audit is the one current plan; future architecture changes
 should update the relevant domain summary rather than append every test case.
 
+The current installed14.371/6.1.2 review locates native D&D preparation and
+Activity/rest execution in the Foundry client, outside the public source/CRUD SDK.
+Further interpreter expansion is held for the ADR0003 integration decision;
+adding world time alone would not supply those native operations. See the active
+audit's integration reassessment. No alternate runtime is implemented.
+
 ## Historical repair and maintenance direction
 
 The October23 [independent QA review](audits/2026-10-23-usability-and-delivery-review.md)

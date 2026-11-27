@@ -6,7 +6,10 @@ Do not inherit another module's active audit. This module remains experimental.
 
 Current direction is [ADR-0003](docs/adr/0003-table-ready-recovery.md) and the
 [table-readiness audit/plan](docs/audits/2026-11-26-table-readiness.md). The user
-approved proceeding with T1 on November26; actual-host acceptance remains pending.
+approved proceeding with T1 on November26 and local checkpoints. The latest
+instruction requires reassessment when missing context implies substantial backend
+work. The current audit records that boundary; further rule expansion awaits the
+manual-first versus native execution decision. Actual-host acceptance remains pending.
 Deliver complete player outcomes T1–T4, starting with the actual Actor/Item/host
 integration. Do not resume the former field-by-field or transferred-effect matrix
 queue. ADR0001 and its long verification ledger preserve historical evidence and

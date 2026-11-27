@@ -4,7 +4,9 @@ The current audit is [Table readiness and recovery](2026-11-26-table-readiness.m
 with [ADR-0003](../adr/0003-table-ready-recovery.md). T1 investigation and implementation
 are authorized. Findings TR-01–12 and checkpoints T1–T4 are the sole
 execution queue. Initial T1 metadata/temporary-HP fixes are implemented; native
-source capture is complete, while actual-host acceptance remains pending.
+source capture is complete, while actual-host acceptance remains pending. The current
+integration reassessment holds further rule expansion for the manual-first versus
+native execution decision requested by the user. No runtime experiment is resumed.
 
 The [October23 usability review](2026-10-23-usability-and-delivery-review.md)
 remains historical evidence, including the unresolved actual-sheet failure
