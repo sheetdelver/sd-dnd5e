@@ -10,6 +10,8 @@ import type { ActorSheetProps } from '@sheet-delver/sdk/react';
 // Layout views
 import StandardView from './components/layout/StandardView';
 import MobileView from './components/layout/MobileView';
+import CatalogView from './components/layout/CatalogView';
+import type { CharacterRulesModel } from '../rules/model';
 
 // Sheet-level context (actor + onUpdate)
 import { SheetProvider } from './components/shared/SheetContext';
@@ -49,6 +51,7 @@ export default function Sheet({ actor, onRoll, onUpdate, foundryUrl, isOwner }: 
 
     // --- Derive computed values from actor data ---
     const derived = (actor.derived ?? {}) as Record<string, any>;
+    const catalogModel = derived.catalogCharacter as CharacterRulesModel | undefined;
     const items: FoundryItem[] = actor.items ?? [];
 
     // --- Categorize items ---
@@ -80,10 +83,10 @@ export default function Sheet({ actor, onRoll, onUpdate, foundryUrl, isOwner }: 
             isOwner={isOwner}
             foundryUrl={foundryUrl}
         >
-            <PreparationDiagnosticScope.Provider value={diagnosticsId}>
+            {catalogModel?.schema === 1 ? <CatalogView key={actor._id ?? actor.id} model={catalogModel} foundryUrl={foundryUrl} /> : <PreparationDiagnosticScope.Provider value={diagnosticsId}>
                 <PreparationDiagnostics actor={actor} id={diagnosticsId}/>
                 {isMobile ? <MobileView {...viewProps} /> : <StandardView {...viewProps} />}
-            </PreparationDiagnosticScope.Provider>
+            </PreparationDiagnosticScope.Provider>}
         </SheetProvider>
     );
 }

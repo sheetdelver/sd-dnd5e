@@ -1,12 +1,16 @@
 # D&D module audits
 
-The current audit is [Table readiness and recovery](2026-11-26-table-readiness.md),
-with [ADR-0003](../adr/0003-table-ready-recovery.md). T1 investigation and implementation
-are authorized. Findings TR-01–12 and checkpoints T1–T4 are the sole
-execution queue. Initial T1 metadata/temporary-HP fixes are implemented; native
-source capture is complete, while actual-host acceptance remains pending. The current
-integration reassessment holds further rule expansion for the manual-first versus
-native execution decision requested by the user. No runtime experiment is resumed.
+The current plan is [Rules catalog and playable sheet](2026-11-27-rules-catalog.md),
+with [ADR-0004](../adr/0004-data-driven-character-rules.md). The user selected a
+maintained rules catalog/shared evaluator and presentation-only sheets, without a
+native runtime dependency. The first catalog/source-model/responsive-renderer landmark is implemented.
+Class/species feature contributions and effective calculations are next; complete
+rules mapping and table acceptance remain pending.
+
+[Table readiness and recovery](2026-11-26-table-readiness.md) retains findings
+TR-01–12, initial fixes and native-boundary evidence. The new plan carries forward
+unresolved outcomes and supersedes its integration-choice pause. No old field/test
+matrix resumes and no native-runtime experiment is selected.
 
 The [October23 usability review](2026-10-23-usability-and-delivery-review.md)
 remains historical evidence, including the unresolved actual-sheet failure

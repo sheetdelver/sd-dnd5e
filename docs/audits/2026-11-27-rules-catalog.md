@@ -1,0 +1,134 @@
+# D&D rules catalog and playable-sheet plan
+
+**Date:** 2026-11-27  
+**Status:** First catalog/presentation landmark implemented; complete rules mapping and table acceptance pending.  
+**Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
+
+## Current evidence
+
+The module already has a shared adapter and partial preparation functions. It is
+not table-ready. The [previous audit](2026-11-26-table-readiness.md) records the
+actual52-Item character trace, two initial fixes, broad effect restrictions and
+missing ordinary actions. Its TR-01–12 findings remain unresolved except where
+that audit records a correction; they are carried into the outcomes below.
+
+Native-client investigation demonstrated native calculations/actions but also
+projection and bridge gaps. The user has now selected maintained module rules
+without a native runtime dependency. DDB Importer supplied useful conversion
+patterns, not a complete browser-free calculation engine. No implementation or
+complete conversion inventory has been delivered by this planning update.
+
+## Mapping scope
+
+This is the inventory structure, not a completed coverage table. Populate each
+domain from current native schemas/methods, installed content and existing module
+code. Every discovered conversion must link to an implementation or an explicit
+gap; file counts and this list alone do not establish coverage.
+
+| Domain | Required mapping |
+| --- | --- |
+| Source normalization | Actor/Item types, identities, references, editions, settings, defaults, persisted versus derived fields. |
+| Class/subclass | Levels, scales, feature grants, proficiency contributions, hit dice, resource and casting progression, multiclass composition. |
+| Species/race | Owned identity, traits, movement/senses, innate casting, grants and selected choices. |
+| Backgrounds/feats/features | Ability/proficiency contributions, choices, prerequisites, resources and passive/active modifiers. |
+| Abilities/training | Base/effective scores, modifiers, proficiency/expertise, saves, skills, tools, passives and roll modes. |
+| Defenses | AC candidates/overrides, armor/shields, initiative, resistances, immunities, vulnerabilities and damage handling. |
+| Health | Maximum/current/temp HP, bonuses, hit dice, damage/healing, death saves and recovery. |
+| Movement/physical | Speeds, senses, size, reach where represented, weight, containers, encumbrance and capacity. |
+| Equipment | Equip/attune/identify state, quantities, properties, bonuses, charges, ammunition, currency and value. |
+| Effects/conditions | Actor versus Item targets, transfers/enchantments, eligibility, ordering, stacking, suppression and expiry inputs. |
+| Spells | Class/innate/item sources, preparation, attack/DC, slots/pact slots, cantrip/upcast scales, concentration and rituals. |
+| Activities | Native activity types, attack/save/check/damage/healing formulas, targets/range and player choices. |
+| Resources | Consumption links, feature/item/spell uses, shared pools, costs and updates. |
+| Rest/session | Short/long rest, hit-die spending, recharge/recovery, resource reset and condition/concentration changes. |
+| Content/presentation | Names, artwork, rich text, roll references, authorized descriptions and missing source resolution. |
+| Creation/advancement | Selection/grant/choice rules and level progression; inventory now, interactive builder delivered after table play. |
+| Other Actor forms | NPCs, transformations, companions, vehicles and group actors: inventory supported types and record delivery scope explicitly. |
+| Extension mechanics | System flags, module-specific rules and custom scripts: identify generic data-driven support versus explicit adapters/manual behavior. |
+
+For class/species/item catalogs, enumerate actual definitions and their rule
+references. Generic definitions can share one evaluator; each need not receive
+bespoke code. Separate editions and recorded player choices. Do not treat names
+or descriptions as executable instructions. Conditional actions requiring a
+target or player decision retain those inputs instead of inventing a static total.
+
+## Delivery sequence
+
+1. **Map and consolidate.** Build the conversion catalog with native file/symbol
+   references, source/output paths, dependencies, existing code reuse and gaps.
+   Include the actual host input and output contract. Produce a concise domain
+   coverage summary, not a new sequential test ledger. Review gaps before promising
+   that all necessary inputs exist. Initial character-profile scope is6.1.2,
+   with2014/2024 distinctions explicitly recorded.
+2. **Render a coherent character.** Connect the shared evaluator/model to both
+   sheets and cards. Resolve identity, inventory, abilities, health, defenses,
+   spells and resources together for the representative party. Remove duplicate
+   component calculations as each domain is replaced. Deliver basic HP/resource
+   and equipment management through current SDK contracts.
+3. **Complete a turn.** Shared rules provide check, weapon, spell and feature
+   choices/formulas; server operations roll and consume through the SDK. Ensure
+   changed equipment, effects and resources refresh the same sheet model.
+4. **Complete a session.** Finish rests, recovery, death saves and normal ongoing
+   conditions; verify both layouts and user review before table-ready claims.
+
+Prior TR-01/02/03/08/12 belong to steps1–2; TR-04/06 to step3; TR-05/07/09 span
+steps2–4. TR-10/11 remain proportional test/host qualification work at coherent
+delivery checkpoints. Existing creation/advancement scope and external SDK gaps
+remain recorded in ADR0001 and prior audits; none is silently marked complete.
+
+## Practical acceptance
+
+A player can open their existing character, understand its totals, manage ordinary
+resources/equipment, take martial and caster turns, and rest. Both views and
+server actions agree because they consume the same rules. Unknown optional
+mechanics leave useful source content visible and identify the affected operation.
+Source documents remain intact and contributions are not counted twice.
+
+Use a small representative party, including a multiclass character and meaningful
+equipment/effect interactions. Add focused checks for changed formulas and real
+defects, then run existing CI at delivery checkpoints. Do not multiply every
+class/species/level/state combination or require browser tests for data-only edits.
+
+This plan does not create a Core/SDK contract, raise compatibility floors, select
+a release, restart services or authorize Git/remote operations.
+
+## First implementation landmark — November27
+
+- [x] Add `src/rules/` model, catalog, pure evaluator and shared operations.
+- [x] Create individual entries for12 classes and15 distinct species identifiers
+  observed in the bundled2014/2024 packs. Inventory and exact source hashes:
+  [native reference](../reference/rules-catalog-6.1.2.json). These are catalog
+  identities and source mappings, not completed class/species mechanics.
+- [x] Scaffold weapons, armor, equipment, consumables, tools, containers and loot;
+  plus subclass, background, feat, spell, effect, activity and resource domains.
+  Optional licensed/community content is not an exhaustive named inventory yet.
+- [x] Map class levels, hit-die configuration, casting configuration and species
+  movement/sense source fields. Sum base class levels; resolve numeric/text
+  ScaleValue progressions at class level, including inherited values, class
+  restrictions and subclass parent lookup. Other scale types remain stubs.
+- [x] Publish one `derived.catalogCharacter` from the existing module adapter.
+  Character sheets use one responsive renderer at desktop/mobile widths, with
+  stored/base labels, explicit unfinished calculations and mapping references.
+  Named rules use identifiers, not display names; unidentified properties stay hidden.
+- [x] Check registry/model/adapter/renderer wiring, source immutability, progression
+  refresh, unknown identities and one multiclass/species composition. Existing
+  prepared-actor regression and explicit module typing pass.
+- [x] Inspect isolated rendered1280px and360px captures; browser checks cover
+  tab navigation and no horizontal overflow at360/820/1280px. Synthetic fixture,
+  not actual-host acceptance. No Foundry/Core service or production access.
+
+The new character view intentionally presents source/base values and pending
+operations. It does not expose the former character edit/roll dialogs yet. Their
+code and server action engine are retained; non-character/older model rendering
+is unchanged. Dashboard cards and server action formulas still use existing
+preparation, not the new catalog. Do not claim those consumers have migrated.
+The old preparation also still runs for their contracts; broad legacy gates no
+longer decide whether the new source/base sheet fields render.
+
+Next landmark: complete Fighter and Orc contributions using owned advancements,
+features and effects, then extend the same model to other classes/species. Add
+shared effect/grant composition before calling source movement or scales effective
+totals. Keep missing HP/AC/check/casting/recovery rules visible; do not implement
+another component per field. Wire action descriptors through shared rules as
+ordinary controls become ready. Full native comparisons and operator acceptance
+remain outstanding; these checks do not establish90% rules coverage.

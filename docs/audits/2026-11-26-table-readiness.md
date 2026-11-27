@@ -1,8 +1,12 @@
 # D&D table-readiness audit and recovery plan
 
 **Date:** 2026-11-26  
-**Status:** Initial T1 fixes checkpointed; integration reassessment required before further rule expansion.
+**Status:** Historical findings retained; execution plan superseded by the November27 rules catalog.
 **Decision:** [ADR-0003](../adr/0003-table-ready-recovery.md)
+
+The [current rules catalog plan](2026-11-27-rules-catalog.md) carries forward
+TR-01–12 and selects the shared evaluator architecture. The integration-choice
+pause below is historical; no unresolved finding is closed by this supersession.
 
 ## Conclusion
 

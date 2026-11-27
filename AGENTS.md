@@ -4,16 +4,28 @@ Read this file, then `temp/AGENT-HANDOFF.md` when present and its current task
 references. Read [module architecture](docs/architecture.md) for technical context.
 Do not inherit another module's active audit. This module remains experimental.
 
-Current direction is [ADR-0003](docs/adr/0003-table-ready-recovery.md) and the
-[table-readiness audit/plan](docs/audits/2026-11-26-table-readiness.md). The user
-approved proceeding with T1 on November26 and local checkpoints. The latest
-instruction requires reassessment when missing context implies substantial backend
-work. The current audit records that boundary; further rule expansion awaits the
-manual-first versus native execution decision. Actual-host acceptance remains pending.
-Deliver complete player outcomes T1–T4, starting with the actual Actor/Item/host
-integration. Do not resume the former field-by-field or transferred-effect matrix
-queue. ADR0001 and its long verification ledger preserve historical evidence and
-later lifecycle requirements; they are not the next-work list.
+Current direction is [ADR-0004](docs/adr/0004-data-driven-character-rules.md)
+and the [rules catalog plan](docs/audits/2026-11-27-rules-catalog.md). On November27
+the user selected comprehensive mapping of native data conversions and executable
+rules into a maintainable catalog/shared evaluator, with a presentation-only
+sheet and no native-client runtime dependency. Normalize authorized source once;
+share calculation and action rules across sheets, cards and server operations.
+Tables organize lookup/progression data and rule contributions; shared functions
+handle formulas, dependencies and effect ordering. Do not duplicate rules by UI
+component or class, count grants twice, or claim stored data contains all behavior.
+
+The first landmark now publishes `derived.catalogCharacter` from `src/rules/`
+and renders source/base facts and pending rows through one responsive character
+view.12 class and15 species entries have common source mappings; numeric/text
+class progressions work. Feature/effect interpretation and action controls remain
+incomplete. Continue with Fighter/Orc contributions through shared rules; do not
+add a component per completed field. Existing action/card preparation is retained
+and has not migrated. Inventory remaining source semantics, reuse correct existing
+implementations and record explicit gaps while delivering whole outcomes.
+ADR0003's integration-choice pause is superseded; its usability and proportionate
+verification principles remain. Do not resume the former field-by-field or
+transferred-effect matrix queue. Preserve historical evidence without using it
+as the next-work list. The module is not yet accepted as table-ready.
 
 Keep useful code and meaningful regressions. For small changes use affected tests;
 run full CI at coherent delivery checkpoints. Do not create exhaustive permutations
@@ -21,9 +33,9 @@ without a concrete defect or interaction. Test counts and partial fixture passes
 are not evidence that a real character works. No destructive reset or removal of
 existing code/tests/history follows from simplifying the plan.
 
-The native6.0.6 reference and2024 profile are the existing baseline, not proof of
-the user's current installation. Confirm actual rules/version and representative
-characters before implementation. Minimum-version admission remains ADR0002.
+The latest local source investigation used Foundry14.371 / D&D6.1.2. Older
+6.0.6 fixtures remain useful history, not current parity evidence. Pin source
+references and distinguish2014/2024 content when populating the rules catalog. Minimum-version admission remains ADR0002.
 Core contracts and any needed extensions must be assessed per player workflow.
 
 ## Scope and repository ownership

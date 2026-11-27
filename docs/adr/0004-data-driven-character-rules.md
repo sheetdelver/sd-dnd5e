@@ -1,0 +1,137 @@
+# ADR-0004: Data-driven character rules and a presentation-only sheet
+
+**Status:** Accepted — first catalog/presentation landmark implemented; full mapping pending
+**Date:** 2026-11-27
+
+## Decision
+
+Maintain D&D conversions and calculations in one module-owned rules catalog and
+shared evaluator. Both sheets, cards, previews and actions consume its character
+model. UI components format results and submit player choices; they do not
+interpret raw Actor/Item rules independently.
+
+The user selected this approach after native-client evaluation and review of
+DDB Importer. Browser independence is a requirement. A native browser, Beyond
+account, companion, proxy or imported prepared snapshot is not a runtime dependency.
+Foundry documents remain the source of truth through Core's public SDK stores.
+
+This supersedes ADR0003's unresolved manual-first versus native-execution choice.
+Its usable-sheet outcomes, proportional verification and preservation of useful
+work remain. The old field-by-field qualification queue is not resumed. Native
+runtime research remains parked. No Core change or release is selected here.
+
+## What “tables” mean
+
+The catalog contains source mappings, lookup/progression tables, predicates and
+references to shared formula/operation implementations. It is not a giant table
+of precomputed character permutations, nor arbitrary JavaScript loaded from data.
+Generic mechanics are implemented once; class, subclass, species/race, background,
+feat, item and spell definitions supply their inputs and exceptions.
+
+Some native rules are executable preparation, activity and recovery methods,
+not document fields. Inventory both data and code. Having the system installed
+makes these inspectable; it does not establish that every calculation is already
+available in its stored data. Complete mapping is a deliverable, not a claim
+made by this decision. Arbitrary third-party scripts need explicit treatment;
+they cannot be inferred from a feature's name or prose.
+
+## Pipeline and ownership
+
+```text
+Core-authorized Actor, owned Items, effects, settings and referenced content
+  -> normalize source identities and schema
+  -> select applicable rules and resolve dependencies
+  -> evaluate shared formulas, progressions and ordered effects
+  -> one character model, item/activity models and action choices
+  -> tabbed sheet / single sheet / cards / dialogs
+```
+
+Keep this deterministic calculation path environment-neutral and free of I/O.
+Use the existing adapter/SDK preparation entry rather than add a parallel store.
+The server uses the same rules against current authorized inputs when executing
+an action, then applies writes/rolls/chat through public SDK contracts. A UI
+preview is not authority to mutate resources. Random outcomes are execution
+inputs, not values generated during character preparation.
+
+Keep current HP, uses, slots and choices separate from derived maxima and bonuses.
+Derived values are not written back as new source values. Conditions and effects
+need explicit target, eligibility, order, stacking, suppression and duration
+semantics. An owned advancement/effect and a catalog rule describing the same
+grant must not apply that grant twice.
+
+## Catalog organization
+
+Use shared domains for abilities, proficiency, checks, defenses, health,
+movement, traits, inventory, spellcasting, activities, resources and recovery.
+Group content contributions by class/subclass, species/race, background/feat,
+equipment, spells and other features. These groups compose; they do not each
+implement a competing HP, AC or spell engine. Multiclass calculations belong to
+shared composition rules using class contributions.
+
+Each rule records:
+
+| Field | Purpose |
+| --- | --- |
+| Stable identity and applicability | Document/type/identifier, edition, schema and required state; no name-only mechanic matching. |
+| Inputs and outputs | Source paths, defaults with evidence, dependencies and affected character/item/activity fields. |
+| Operation | Lookup, formula, predicate, effect operation or explicit choice; reference shared implementations. |
+| Ordering and combination | Phase, priority, stacking/override policy, target and grant deduplication identity. |
+| Missing context | Which result needs a choice, source repair or manual resolution; preserve unrelated results. |
+| Evidence | Native version/file/symbol, supplemental source where used and a representative expected result. |
+| Coverage | Mapped, implemented, verified, or explicitly manual/unsupported with rationale. |
+
+Distinguish native system version, 2014/2024 content rules and each item's edition.
+Keep minimum-only native admission from ADR0002; a tested baseline is not an
+upper version lock. An unknown mechanic must not silently become a zero bonus.
+Show descriptive content regardless where authorized, and limit any unavailable
+operation to its actual dependencies with an actionable explanation.
+
+## Sources and reuse
+
+The installed D&D system and authorized documents are the primary mapping source.
+Record a pinned version and file/symbol references before implementing each domain.
+The latest local investigation used Foundry14.371 / D&D6.1.2; older6.0.6 fixtures
+are historical evidence, not proof of6.1.2 behavior.
+
+[DDB Importer](https://github.com/MrPrimate/ddb-importer) is supplemental evidence
+for content matching and conversion. Its
+[item importer](https://github.com/MrPrimate/ddb-importer/blob/main/src/lib/DDBItemImporter.ts)
+uses matching metadata and edition distinctions. Its
+[HP](https://github.com/MrPrimate/ddb-importer/blob/main/src/parser/character/hp.ts)
+and [AC](https://github.com/MrPrimate/ddb-importer/blob/main/src/parser/character/ac.ts)
+converters include calculations but also emit fields/formulas/effects for Foundry
+to prepare. The separate [proxy](https://github.com/MrPrimate/ddb-proxy) fetches
+Beyond data; it is not a generic Foundry rules engine. These moving source links
+document investigation, not a pinned implementation dependency or parity proof.
+
+Reuse correct existing module functions behind the common model. Inventory and
+consolidate duplicated UI/adapter rules as their domains move; do not delete
+existing code/tests wholesale. Do not duplicate installed content catalogs or
+copy third-party implementation before checking applicable reuse terms.
+
+## Delivery and maintenance
+
+The [rules mapping and delivery plan](../audits/2026-11-27-rules-catalog.md) is the
+single active work list. First inventory the whole system surface and existing
+module mappings, including explicitly unresolved entries. Then deliver coherent
+sheet, turn and session outcomes through the shared pipeline. Comprehensive
+mapping does not mean blocking a working sheet until every optional extension
+has an implementation.
+
+Use representative real characters and targeted independent expectations for
+formulas and interactions. Compare with retained native evidence or isolated
+development captures when necessary; no native runtime is required in production.
+Run affected regressions during development and existing full CI at a coherent
+candidate. Do not create a new test milestone for every catalog row.
+
+For native upgrades, review changed schemas, preparation methods and relevant
+content against the catalog; update affected rules and their evidence together.
+The user's actual sheet and ordinary play are acceptance criteria. This decision
+does not claim the sheet is usable or that all rules have been mapped yet.
+
+## Implementation checkpoint
+
+The first landmark implements catalog entries, shared source/base evaluation and
+one responsive character renderer. The active plan records implemented mappings,
+verification and missing action/card migration. This is a read-only foundation,
+not completion of the decision or table-ready acceptance.

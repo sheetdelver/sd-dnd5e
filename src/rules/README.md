@@ -1,0 +1,38 @@
+# Character rules catalog
+
+`evaluateCharacter` accepts an immutable authorized Actor source and returns the
+serializable `CharacterRulesModel`. The adapter publishes it as
+`derived.catalogCharacter`. `CatalogView` renders groups/sections/cells without
+looking at raw Actor fields or interpreting rules.
+
+- `classes/<identifier>` and `species/<identifier>`: named entries sharing source
+  maps; add specific contributions here as they are implemented.
+- `items/`: weapon, armor, equipment, consumable, tool, container and loot maps.
+- `subclasses`, `backgrounds`, `feats`, `spells`, `effects`, `activities`,
+  `resources`: domain foundations with explicit unfinished rules.
+- `shared`: source mapping, base character fields and progression operations.
+
+A field selects exactly one `path`, shared `operation`, or `pending` explanation.
+It has a stable ID and display label. Replacing a pending field with a mapped
+source/shared operation automatically updates the renderer; no new UI branch is
+needed. Add formula operations as typed shared functions, never dynamic scripts.
+Class scale rows are generated from owned advancements and use a shared lookup.
+
+States are `source` (stored fact), `base` (calculation before effects), `pending`
+(unimplemented interpretation), and `missing` (no usable source value). Preserve
+zero and false. Never promote a base value to an effective total by relabeling it.
+Unknown named entries use generic schema maps; names do not trigger mechanics.
+Stored grants are not reapplied. Named class/species entries are not declarations
+that all their features, editions or custom effects are implemented.
+
+Source provenance and scope: [inventory](../../docs/reference/rules-catalog-6.1.2.json).
+Current work: [active plan](../../docs/audits/2026-11-27-rules-catalog.md).
+
+From the Core checkout, run the focused catalog test with:
+
+```sh
+node --import tsx data/local/modules/dnd5e/src/tests/rules-catalog.test.ts
+```
+
+The test checks the registry and one representative composed model through the
+real adapter and renderer. It does not establish complete native rule parity.

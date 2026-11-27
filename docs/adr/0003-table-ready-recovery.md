@@ -1,7 +1,11 @@
 # ADR-0003: Deliver a usable D&D table workflow
 
-**Status:** Accepted — T1 investigation and implementation authorized; acceptance pending
+**Status:** Superseded — implementation direction continues in ADR-0004; table acceptance pending
 **Date:** 2026-11-26
+
+The November27 [ADR-0004](0004-data-driven-character-rules.md) selects maintained
+module rules and a presentation-only sheet. It resolves the integration choice
+below; the historical investigation and incomplete acceptance remain recorded.
 
 ## Decision
 

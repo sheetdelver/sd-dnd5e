@@ -5,11 +5,10 @@ Support is still in development.
 
 ## Features
 
-- Character sheets with abilities, equipment and spells.
-- Basic check dialogs and initiative integration.
+- Responsive character sheets with labeled base/source values and visible mapping gaps.
+- Class/species source mappings and base class progression readouts.
 - Combat HUD initiative rolling.
-- Reviewed manual temporary HP edits with status recovery for the qualified 2024 profile.
-- Compact unavailable diagnostics and responsive desktop/mobile grids.
+- Shared desktop/mobile rendering as rule mappings are completed.
 
 Requires **SheetDelver Core 0.19.3 or later** (native world context and caller-safe content contracts).
 
@@ -17,17 +16,11 @@ See the [releases](https://github.com/sheetdelver/sd-dnd5e/releases),
 [changelog](CHANGELOG.md), [module architecture](docs/architecture.md) and
 [working guidance](AGENTS.md).
 
-The module is not yet a complete character lifecycle implementation. Weapon and
-spell execution, resting, advancement and several sheet sections have confirmed
-gaps. The current [table-readiness plan](docs/audits/2026-11-26-table-readiness.md) and
-[ADR-0003](docs/adr/0003-table-ready-recovery.md) prioritize usable existing-character workflows before creation and advancement.
-The current native comparison baseline is D&D system 6.0.6. Its
-6.0.6/Foundry 14.367 target is a plan, not a present native-parity claim.
-
-Implementation includes exact-release fixtures, explicit module typing,
-immutable rule context and a caller-bound metadata catalog. Dynamic optional
-content still requires Core dependency E01. These foundations do not implement
-character creation, advancement or native activity execution.
+The current character view is a read-only mapping foundation; character action
+controls are not yet connected. The module is not yet table-ready. Weapon and spell execution, resting,
+advancement and several sheet sections have confirmed gaps. See the
+[current development plan](docs/audits/2026-11-27-rules-catalog.md) for the shared
+rules and presentation work. Native admission does not imply full rules parity.
 
 ## Font licenses
 

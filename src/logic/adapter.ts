@@ -1,4 +1,5 @@
 import {prepareCombatModifiers606} from './preparation/combat-modifiers';
+import { evaluateCharacter } from '../rules/evaluate';
 import {preparePhysical606} from './preparation/physical';
 import {prepareOwnedItems606,ownedItemProjection} from './preparation/item-facts';
 import {projectConditions606} from './preparation/conditions';
@@ -133,6 +134,9 @@ export class DnD5eAdapter extends BaseSystemAdapter {
         context: Readonly<ActorPreparationContext>,
     ): PreparedActorData {
         const prepared = super.prepareActorData(actor, context);
+        // Separate source/base presentation from the legacy effective-rule gates.
+        // Retain the existing action engine until each catalog action is mapped.
+        if (actor.type === 'character') prepared.derived.catalogCharacter = evaluateCharacter(actor);
         const rules = resolveRulesContext(context.world);
         const decoded = rules.status === 'supported' ? decodeActor606(actor) : null;
         prepared.derived.lifecycle = { status: rules.status, reason: rules.reason,

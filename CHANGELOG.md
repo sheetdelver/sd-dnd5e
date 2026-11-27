@@ -4,6 +4,10 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Scaffold shared rules catalog
+- Connect source-first character view
+- Map base class progression
+
 - Accept empty rider metadata
 - Handle empty temporary HP
 

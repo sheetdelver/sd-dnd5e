@@ -41,6 +41,36 @@
     font-display: swap;
 }
 
+/* Catalog-backed character sheet. Shared markup at phone/tablet/desktop sizes. */
+.sdk-module--dnd5e .dnd-rules-sheet { background: var(--surface-bg); color: var(--text-primary); font-family: var(--font-body); min-width: 0; }
+.sdk-module--dnd5e .dnd-rules-header { display: flex; align-items: center; gap: 16px; padding: 24px; background: var(--surface-header); border-bottom: 2px solid var(--theme-border); }
+.sdk-module--dnd5e .dnd-rules-header img { width: 64px; height: 64px; object-fit: cover; border-radius: 50%; border: 1px solid var(--theme-border); }
+.sdk-module--dnd5e .dnd-rules-header h1 { font-family: var(--font-heading); font-size: clamp(22px, 3vw, 32px); margin: 0; overflow-wrap: anywhere; }
+.sdk-module--dnd5e .dnd-rules-header p { margin: 4px 0 0; color: var(--text-secondary); }
+.sdk-module--dnd5e .dnd-rules-notice { padding: 12px 24px; margin: 0; color: var(--text-secondary); font-size: 13px; }
+.sdk-module--dnd5e .dnd-rules-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 24px 16px; border-bottom: 1px solid var(--surface-elevated); }
+.sdk-module--dnd5e .dnd-rules-tabs button { padding: 10px 14px; border: 1px solid var(--surface-elevated); border-radius: 5px; background: var(--surface-card); color: var(--text-primary); cursor: pointer; }
+.sdk-module--dnd5e .dnd-rules-tabs button[aria-pressed="true"] { border-color: var(--theme-primary); color: var(--theme-accent); }
+.sdk-module--dnd5e .dnd-rules-tabs button:focus-visible { outline: 2px solid var(--theme-primary); outline-offset: 2px; }
+.sdk-module--dnd5e .dnd-rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); align-items: start; gap: 16px; padding: 24px; }
+.sdk-module--dnd5e .dnd-rules-card { min-width: 0; background: var(--surface-card); border: 1px solid var(--surface-elevated); border-radius: 8px; padding: 18px; overflow-wrap: anywhere; }
+.sdk-module--dnd5e .dnd-rules-card h2 { font: 600 18px var(--font-heading); margin: 0 0 12px; color: var(--theme-accent); }
+.sdk-module--dnd5e .dnd-rules-card dl { margin: 0; }
+.sdk-module--dnd5e .dnd-rules-cell { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; padding: 11px 0; border-top: 1px solid var(--surface-elevated); font-size: 14px; }
+.sdk-module--dnd5e .dnd-rules-cell dd { margin: 0; max-width: 160px; text-align: right; font-weight: 600; }
+.sdk-module--dnd5e .dnd-rules-cell small { grid-column: 1 / -1; color: var(--text-secondary); line-height: 1.5; font-size: 12px; }
+.sdk-module--dnd5e .dnd-rules-stub { display: inline-block; border: 1px dashed var(--theme-border); border-radius: 4px; padding: 3px 6px; font-size: 11px; color: var(--theme-accent); font-weight: normal; }
+.sdk-module--dnd5e .dnd-rules-muted, .sdk-module--dnd5e .dnd-rules-empty { color: var(--text-secondary); font-size: 12px; }
+.sdk-module--dnd5e .dnd-rules-reference { margin-top: 12px; font-size: 11px; color: var(--text-secondary); }
+.sdk-module--dnd5e .dnd-rules-reference summary { cursor: pointer; }
+.sdk-module--dnd5e .dnd-rules-reference code { display: block; margin-top: 8px; }
+@media (max-width: 600px) {
+    .sdk-module--dnd5e .dnd-rules-header { padding: 16px; }
+    .sdk-module--dnd5e .dnd-rules-tabs { padding: 0 12px 12px; }
+    .sdk-module--dnd5e .dnd-rules-grid { padding: 12px; gap: 12px; }
+    .sdk-module--dnd5e .dnd-rules-notice { padding: 12px; }
+}
+
 /* ------------------------------------------------------------------ */
 /* Base tokens (default: Paladin Gold)                                 */
 /* Defined on the module scope root so all descendants inherit them.   */

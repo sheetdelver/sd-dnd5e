@@ -1,0 +1,39 @@
+/** Serializable presentation contract. Source facts never masquerade as effective totals. */
+export type CellState = 'source' | 'base' | 'pending' | 'missing';
+export interface RuleCell {
+    id: string;
+    label: string;
+    state: CellState;
+    value: string | number | boolean | null;
+    note?: string;
+}
+export interface RuleSection {
+    id: string;
+    title: string;
+    ruleId: string;
+    cells: RuleCell[];
+}
+export interface RuleGroup { id: string; title: string; sections: RuleSection[] }
+export interface CharacterRulesModel {
+    schema: 1;
+    name: string;
+    img: string;
+    groups: RuleGroup[];
+}
+export interface FieldMap {
+    id: string;
+    label: string;
+    path?: string;
+    kind?: 'number' | 'text' | 'boolean' | 'list';
+    pending?: string;
+    operation?: 'class-level-total';
+    note?: string;
+}
+export interface RuleTable {
+    id: string;
+    label: string;
+    /** Matching only identifies a rule entry; it never applies a named grant. */
+    identifiers: readonly string[];
+    evidence: readonly string[];
+    fields: readonly FieldMap[];
+}

@@ -1,28 +1,31 @@
 # D&D 5e module architecture
 
-## Current delivery direction — November26
+## Current delivery direction — November27
 
-[ADR0003](adr/0003-table-ready-recovery.md) and the
-[table-readiness audit](audits/2026-11-26-table-readiness.md) supersede the execution
-queue below. The existing adapter provides partial calculations; the current
-routes provide content/status and manual temporary HP, not a complete Activity or
-rest engine. T1 starts with the actual host/Actor/owned-Item path, then T2–T4 deliver
-ordinary martial, casting and session workflows. The first T1 corrections admit
-empty legacy effect rider metadata and project nullable temporary HP as zero
-without changing source. Item enchantments still impose overly broad preparation
-restrictions; table readiness is not established. Preserve shared preparation and public SDK
-boundaries while simplifying per-workflow availability and edit interactions.
+[ADR0004](adr/0004-data-driven-character-rules.md) and the
+[rules catalog plan](audits/2026-11-27-rules-catalog.md) select comprehensive source
+mapping and a maintainable shared rule evaluator. Core-authorized documents and
+settings feed normalization, rule selection and ordered calculation; one character
+model feeds both sheets/cards. Server actions use the same rules with current
+inputs and public SDK execution. UI components render results and submit choices.
+No native browser or Beyond service is required at runtime.
 
-The remainder records earlier architecture/checkpoint evidence. It is reference
-material, not a requirement to finish every field before delivering a player
-operation. The new audit is the one current plan; future architecture changes
-should update the relevant domain summary rather than append every test case.
+The first implementation is `src/rules/{catalog,model,evaluate}.ts`, with class,
+species, item and shared domain tables. `prepareActorData` publishes
+`derived.catalogCharacter`; character sheets render it through `CatalogView` at
+all widths. Native6.1.2 class/species source mappings and numeric/text progression
+lookups are implemented. Full rule interpretation and playable actions remain
+unimplemented in this view. Existing action/card preparation is retained during
+migration; the catalog does not yet replace those consumers. Tables contain mappings,
+progressions and rule contributions; reusable functions implement formulas and
+composition. Class/species/item groups share these operations rather than duplicate
+whole calculation engines. Preserve source and avoid counting a grant twice.
 
-The current installed14.371/6.1.2 review locates native D&D preparation and
-Activity/rest execution in the Foundry client, outside the public source/CRUD SDK.
-Further interpreter expansion is held for the ADR0003 integration decision;
-adding world time alone would not supply those native operations. See the active
-audit's integration reassessment. No alternate runtime is implemented.
+The module is still not table-ready. Its initial metadata/temporary-HP fixes are
+retained, while broad effect restrictions and ordinary actions remain incomplete.
+ADR0003's integration-choice pause is superseded. The remaining sections preserve
+earlier architecture/checkpoint evidence, including historical version gates;
+they are not the current execution queue or admission policy (ADR0002).
 
 ## Historical repair and maintenance direction
 
@@ -59,7 +62,7 @@ complete native rule interpretation is not implemented.
 Core owns authorization, world/session lifecycle, roll execution and shared
 chat/media/dice presentation. Use public SDK contracts, not private host APIs.
 
-The active implementation architecture is defined by
+The historical implementation architecture was defined by
 [ADR-0001: complete character lifecycle](adr/0001-complete-character-lifecycle.md)
 and the [current audit](audits/2026-10-23-usability-and-delivery-review.md). The planning
 reference is the current Foundry-installable D&D system **6.0.6**, requiring
