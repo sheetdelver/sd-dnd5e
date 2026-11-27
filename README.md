@@ -7,6 +7,7 @@ Support is still in development.
 
 - Responsive character sheets with labeled base/source values and visible mapping gaps.
 - Class/species mappings, linked features and base progression/resource previews.
+- Base ability modifiers, advancement HP, hit-dice pools and visible stored effects.
 - Combat HUD initiative rolling.
 - Shared desktop/mobile rendering as rule mappings are completed.
 

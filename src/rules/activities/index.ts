@@ -5,7 +5,7 @@ const table: RuleTable = {
     evidence: ['dnd5e 6.1.2 source inventory; interpretation pending'],
     fields: [
         { id: 'edition', label: 'Rules edition', path: 'system.source.rules' },
-        { id: 'rules', label: 'Activities rules', pending: 'Activity formulas and execution are not mapped yet.' },
+        { id: 'rules', label: 'Activities rules', pending: 'General activity rules and execution remain pending; supported base previews appear on features.' },
     ],
 };
 export default table;

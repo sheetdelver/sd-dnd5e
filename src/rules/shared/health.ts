@@ -1,0 +1,60 @@
+import type { RulesContext } from './context';
+import { advancements } from './progression';
+import { number, record, text } from './source';
+import { deterministicFormula606 } from '../../logic/preparation/deterministic-formula';
+
+export interface BaseTotal { value: number | null; reason?: string }
+
+/** Native HP advancement arithmetic from stored choices. No grants, effects or conditions reapplied. */
+export function baseMaximumHP(context: RulesContext): BaseTotal {
+    const hp = record(record(record(context.actor.system).attributes).hp);
+    const override = number(hp.max);
+    if (override !== null) return override >= 0 && Number.isInteger(override)
+        ? { value: override } : { value: null, reason: 'The stored HP maximum is invalid.' };
+    if (hp.max !== null && hp.max !== undefined) return { value: null, reason: 'The stored HP maximum is invalid.' };
+    const constitution = context.bindings['abilities.con.mod'];
+    if (constitution === undefined) return { value: null, reason: 'A base Constitution score is needed.' };
+    const classes = context.owned.filter(item => item.type === 'class' && record(item.system).identified !== false);
+    if (!classes.length || context.level === null) return { value: null, reason: 'Class levels are needed.' };
+    let total = 0;
+    for (const item of classes) {
+        const data = record(item.system), level = number(data.levels);
+        const tracks = advancements(item).filter(entry => entry.type === 'HitPoints');
+        if (level === 0 && !tracks.length) continue;
+        if (tracks.length !== 1 || level === null) return { value: null, reason: 'Each class needs one HP advancement record.' };
+        const values = record(tracks[0].value), die = text(record(data.hd).denomination);
+        const sides = die && /^d\d+$/.test(die) ? Number(die.slice(1)) : null;
+        if (!sides || !Number.isInteger(sides) || sides < 1) return { value: null, reason: 'A class hit die is missing.' };
+        if (Object.keys(values).length !== level || Object.keys(values).some(key => !/^[1-9]\d*$/.test(key) || Number(key) > level))
+            return { value: null, reason: 'Recorded HP choices do not match the class level.' };
+        for (let i = 1; i <= level; i++) {
+            const choice = values[String(i)];
+            const gained = choice === 'max' ? sides : choice === 'avg' ? sides / 2 + 1 : number(choice);
+            if (gained === null || gained <= 0) return { value: null, reason: 'A level is missing its HP choice.' };
+            total += Math.max(gained + constitution, 1);
+        }
+    }
+    const bonuses = record(hp.bonuses);
+    const perLevel = deterministicFormula606(bonuses.level ?? '', context.bindings);
+    const overall = deterministicFormula606(bonuses.overall ?? '', context.bindings);
+    if (perLevel === null || overall === null) return { value: null, reason: 'An HP bonus formula is not mapped yet.' };
+    const value = Math.floor(total + perLevel * context.level + overall);
+    return Number.isFinite(value) ? { value } : { value: null, reason: 'The HP calculation is invalid.' };
+}
+
+export function baseHitDice(context: RulesContext): string | null {
+    const classes = context.owned.filter(item => item.type === 'class' && record(item.system).identified !== false);
+    if (!classes.length) return null;
+    const pools = new Map<string, { max: number; remaining: number }>();
+    for (const item of classes) {
+        const data = record(item.system), hd = record(data.hd), die = text(hd.denomination);
+        const level = number(data.levels), spent = hd.spent === undefined ? 0 : number(hd.spent);
+        const additional = deterministicFormula606(hd.additional ?? '', context.bindings);
+        if (!die || !/^d\d+$/.test(die) || level === null || spent === null || additional === null
+            || ![level, spent, additional].every(Number.isInteger) || level < 0 || spent < 0) return null;
+        const maximum = Math.max(level + additional, 0);
+        const pool = pools.get(die) ?? { max: 0, remaining: 0 };
+        pool.max += maximum; pool.remaining += Math.max(maximum - spent, 0); pools.set(die, pool);
+    }
+    return [...pools].map(([die, pool]) => `${pool.remaining} / ${pool.max} ${die}`).join('; ');
+}

@@ -3,6 +3,7 @@ import type { RulesContext } from './context';
 import { advancements } from './progression';
 import { itemName, number, record, sourceCell, text } from './source';
 import { deterministicFormula606 } from '../../logic/preparation/deterministic-formula';
+import { baseMaximumHP, baseHitDice } from './health';
 
 const periods: Record<string, string> = { sr: 'Short rest', lr: 'Long rest', day: 'Day', dawn: 'Dawn', dusk: 'Dusk', recharge: 'Recharge roll' };
 interface Result { value: RuleCell['value']; state?: RuleCell['state']; note?: string }
@@ -12,6 +13,11 @@ const baseNote = 'Calculated from stored inputs; effect adjustments are not incl
 
 const operations: Partial<Record<NonNullable<FieldMap['operation']>, Operation>> = {
     'base-proficiency': (_, context) => ({ value: context.proficiency, note: baseNote }),
+    'base-hp-maximum': (_, context) => {
+        const result = baseMaximumHP(context);
+        return result.value === null ? wait(result.reason ?? 'HP is not mapped yet.') : { value: result.value, note: 'Uses a stored maximum override or base Constitution and recorded HP choices; conditions/effects are not included.' };
+    },
+    'base-hit-dice': (_, context) => ({ value: baseHitDice(context), note: baseNote }),
     'owned-grants': (source, context) => {
         const granted = context.grants.get(source) ?? [];
         const storedIds = advancements(source).flatMap(a => a.type === 'ItemGrant' ? Object.keys(record(record(a.value).added)) : []);
@@ -101,6 +107,10 @@ const operations: Partial<Record<NonNullable<FieldMap['operation']>, Operation>>
 };
 
 export function evaluateField(source: unknown, field: FieldMap, context: RulesContext): RuleCell {
+    if (field.operation === 'base-ability-modifier') {
+        const value = context.bindings[field.input ?? ''];
+        return { id: field.id, label: field.label, value: value ?? null, state: value === undefined ? 'missing' : 'base' };
+    }
     const operation = field.operation && operations[field.operation];
     if (!operation) return sourceCell(source, field);
     const result = operation(record(source), context);

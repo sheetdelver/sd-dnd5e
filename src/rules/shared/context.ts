@@ -28,6 +28,14 @@ export function buildRulesContext(source: unknown): RulesContext {
         bindings: Object.create(null), periods: Object.create(null), roots: new Map(), scales: new Map(), grants: new Map() };
     if (context.proficiency !== null) context.bindings.prof = context.proficiency;
     if (level !== null) context.bindings.detailsLevel = level;
+    const abilities = record(record(actor.system).abilities);
+    for (const key of ['str', 'dex', 'con', 'int', 'wis', 'cha']) {
+        const value = number(record(abilities[key]).value);
+        if (value !== null) {
+            context.bindings[`abilities.${key}.value`] = value;
+            context.bindings[`abilities.${key}.mod`] = Math.floor((value - 10) / 2);
+        }
+    }
     const parents = new Map<Record<string, unknown>, Set<Record<string, unknown>>>();
     for (const owner of visible) {
         const granted = new Set<Record<string, unknown>>();

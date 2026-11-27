@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Map base health totals
+- Inspect visible stored effects
+
 - Resolve owned feature contributions
 - Preview class/species resources
 

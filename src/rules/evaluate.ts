@@ -10,6 +10,7 @@ import type { CharacterRulesModel, RuleSection, RuleTable } from './model';
 import { itemName, pending, record, text } from './shared/source';
 import { buildRulesContext, type RulesContext } from './shared/context';
 import { evaluateField } from './shared/operations';
+import { sourceEffects } from './effects/source';
 
 function section(table: RuleTable, source: unknown, context: RulesContext, id = table.id, title = table.label): RuleSection {
     return { id, title, ruleId: table.id, cells: table.fields.map(field => evaluateField(source, field, context)) };
@@ -27,7 +28,7 @@ export function evaluateCharacter(source: unknown): CharacterRulesModel {
         { id: 'inventory', title: 'Inventory', sections: [] },
         { id: 'spells', title: 'Spells', sections: [] },
         { id: 'features', title: 'Features', sections: [] },
-        { id: 'effects', title: 'Effects and actions', sections: [section(effectTable, actor, context), section(activityTable, actor, context), section(resourceTable, actor, context)] },
+        { id: 'effects', title: 'Effects and actions', sections: [...sourceEffects(context), section(effectTable, actor, context), section(activityTable, actor, context), section(resourceTable, actor, context)] },
     ];
     for (const [index, item] of owned.entries()) {
         const data = record(item.system), identifier = text(data.identifier);

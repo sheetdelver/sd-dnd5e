@@ -125,7 +125,7 @@ preparation, not the new catalog. Do not claim those consumers have migrated.
 The old preparation also still runs for their contracts; broad legacy gates no
 longer decide whether the new source/base sheet fields render.
 
-Next landmark: complete Fighter and Orc contributions using owned advancements,
+Following the scaffold: develop Fighter and Orc contributions using owned advancements,
 features and effects, then extend the same model to other classes/species. Add
 shared effect/grant composition before calling source movement or scales effective
 totals. Keep missing HP/AC/check/casting/recovery rules visible; do not implement
@@ -160,3 +160,34 @@ Native reference symbols: `Item5e.scaleValues`,
 `UsesField.prepareData`, `Proficiency.calculateMod` in dnd5e6.1.2. Native source
 was read from the installed source map and temporary bundled-pack copies; no
 live world or source database was changed.
+
+
+## Base health and effect inspection landmark — November27
+
+- [x] Shared base ability modifiers feed formula bindings and overview rows.
+- [x] Compute base maximum HP from complete recorded class HP choices, Constitution
+  and deterministic level/overall bonuses; honor a stored maximum override without
+  counting advancement HP again. Missing choices remain pending.
+- [x] Group base hit dice by denomination, applying each class's additional and
+  spent values before aggregation. Current HP remains a separate stored value.
+- [x] Show visible Actor/Item effect sources and changes, stored enabled/disabled
+  state and explicit pending application. Concealed, unidentified-item and unresolved
+  dependent effects are excluded; enabled does not establish native eligibility.
+
+Native6.1.2 references: `ClassData.prepareFinalData`, `HitDice.bySize`,
+`CharacterData.prepareDerivedData`, `HitPointsAdvancement.getAdjustedTotal`,
+`AttributesFields.prepareHitPoints`, `CommonData.prepareAbilities` and
+`ActiveEffect5e.isConcealed`. Base HP does not include effect/condition changes,
+custom HP-ability configuration or temporary maximum adjustments. These still
+require context/composition and remain separate from effective maximum HP.
+
+Focused domain checks cover recorded HP choices, override precedence, per-level
+minimums, independent hit-dice clamps, source preservation and concealed effects.
+Catalog/contribution checks and explicit390-file module typing pass. Synthetic
+browser review covers overview, feature and effect sections at desktop size and
+360/820px overview layouts; actual-host/operator acceptance remains outstanding.
+
+Next: review this read-only sheet foundation with the user, then implement shared
+effective-stat/effect composition and ordinary action descriptors. Full Fighter/Orc
+completion, other class-specific exceptions and migration of old action/card
+preparation remain open. No native runtime, new Core contract or release is added.

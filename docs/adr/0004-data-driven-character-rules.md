@@ -1,6 +1,6 @@
 # ADR-0004: Data-driven character rules and a presentation-only sheet
 
-**Status:** Accepted — first catalog/presentation landmark implemented; full mapping pending
+**Status:** Accepted — catalog, owned contributions and base health implemented; full mapping pending
 **Date:** 2026-11-27
 
 ## Decision
@@ -132,6 +132,8 @@ does not claim the sheet is usable or that all rules have been mapped yet.
 ## Implementation checkpoint
 
 The first landmark implements catalog entries, shared source/base evaluation and
-one responsive character renderer. The active plan records implemented mappings,
+one responsive character renderer. Further checkpoints add linked owned features,
+base resource/progression previews, base health/modifiers and stored-effect
+inspection. Effective effect composition and playable actions remain pending. The active plan records implemented mappings,
 verification and missing action/card migration. This is a read-only foundation,
 not completion of the decision or table-ready acceptance.

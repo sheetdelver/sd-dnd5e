@@ -16,12 +16,14 @@ component or class, count grants twice, or claim stored data contains all behavi
 
 The first landmark now publishes `derived.catalogCharacter` from `src/rules/`
 and renders source/base facts and pending rows through one responsive character
-view.12 class and15 species entries have common source mappings; numeric/text
-class progressions work. Feature/effect interpretation and action controls remain
-incomplete. Continue with Fighter/Orc contributions through shared rules; do not
-add a component per completed field. Existing action/card preparation is retained
-and has not migrated. Inventory remaining source semantics, reuse correct existing
-implementations and record explicit gaps while delivering whole outcomes.
+view.12 class and15 species entries have common source mappings; shared owned
+feature links, progression scales, base resources, HP, hit dice and ability
+modifiers are mapped. Visible stored effects are inspectable, not applied. Full
+feature/effect interpretation and action controls remain incomplete. Continue
+shared effective-stat composition and action models; do not add a component per
+completed field. Existing action/card preparation is retained and has not migrated.
+Inventory remaining source semantics, reuse correct existing implementations and
+record explicit gaps while delivering whole outcomes.
 ADR0003's integration-choice pause is superseded; its usability and proportionate
 verification principles remain. Do not resume the former field-by-field or
 transferred-effect matrix queue. Preserve historical evidence without using it

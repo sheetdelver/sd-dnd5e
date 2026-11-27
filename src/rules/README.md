@@ -20,6 +20,12 @@ Class and feature scale rows are generated from owned advancements and use a
 shared lookup. `shared/context.ts` resolves exact owned grant/root links and
 provides base formula bindings. `shared/operations.ts` interprets mapped operations
 for resources, choices and previews; it reuses the existing deterministic parser.
+`shared/health.ts` calculates base HP from recorded class advancements and
+Constitution, or honors a stored maximum override; hit-dice pools follow class
+level/additional/spent values. Missing HP choices remain pending. Ability modifiers
+also enter the shared base formula context. `effects/source.ts` exposes visible
+stored changes without claiming they are active or applying them to totals.
+Concealed, unidentified-item and unresolved dependent effects are omitted.
 UI components still only render cells. Dice/usage scales preserve inherited fields.
 
 States are `source` (stored fact), `base` (calculation before effects), `pending`

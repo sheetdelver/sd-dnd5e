@@ -16,13 +16,18 @@ export const characterTables: RuleTable[] = [
         ...['str', 'dex', 'con', 'int', 'wis', 'cha'].map(id => ({
             id, label: `${id.toUpperCase()} (base score)`, path: `system.abilities.${id}.value`, kind: 'number' as const,
         })),
+        ...['str', 'dex', 'con', 'int', 'wis', 'cha'].map(id => ({
+            id: `${id}-mod`, label: `${id.toUpperCase()} modifier (base)`, operation: 'base-ability-modifier' as const, input: `abilities.${id}.mod`,
+        })),
         { id: 'effective', label: 'Effective scores and modifiers', pending: 'Ability bonuses and effects are not mapped yet.' },
     ]),
     table('health', 'Health', [
         { id: 'hp', label: 'Current HP (stored)', path: 'system.attributes.hp.value', kind: 'number' },
         { id: 'temp', label: 'Temporary HP (stored)', path: 'system.attributes.hp.temp', kind: 'number' },
-        { id: 'max', label: 'Maximum HP', pending: 'Class hit points, Constitution and HP bonuses are not mapped yet.' },
-        { id: 'rest', label: 'Rest and recovery', pending: 'Hit dice and recovery rules are not mapped yet.' },
+        { id: 'baseMax', label: 'Maximum HP (base)', operation: 'base-hp-maximum' },
+        { id: 'dice', label: 'Hit dice (base)', operation: 'base-hit-dice' },
+        { id: 'max', label: 'Maximum HP (effective)', pending: 'HP effect and condition composition is not mapped yet.' },
+        { id: 'rest', label: 'Rest and recovery', pending: 'Spending hit dice and applying rest recovery are not mapped yet.' },
     ]),
     table('defenses', 'Defenses and movement', [
         { id: 'ac', label: 'Armor class', pending: 'Armor, shield and defense contributions are not mapped yet.' },
