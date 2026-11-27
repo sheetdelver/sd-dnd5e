@@ -11,7 +11,10 @@ export function speciesTable(identifier: string, label: string): RuleTable {
             { id: 'movementUnits', label: 'Movement units (configured)', path: 'system.movement.units', note: 'An unset unit inherits native settings; no unit is guessed here.' },
             ...['darkvision', 'blindsight', 'tremorsense', 'truesight'].map(id => ({ id, label: `${id} (species source)`, path: `system.senses.ranges.${id}`, kind: 'number' as const })),
             { id: 'senseUnits', label: 'Sense units (configured)', path: 'system.senses.units' },
-            { id: 'traits', label: 'Trait contributions', pending: 'Species choices and owned feature contributions are not mapped yet.' },
+            { id: 'traits', label: 'Granted traits', operation: 'owned-grants' },
+            { id: 'choices', label: 'Recorded choices', operation: 'recorded-choices' },
+            { id: 'resources', label: 'Trait resources (base)', operation: 'grant-resources' },
+            { id: 'effectiveTraits', label: 'Effective trait contributions', pending: 'Trait and effect composition is not mapped yet.' },
         ],
     };
 }

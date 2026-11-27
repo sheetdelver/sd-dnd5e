@@ -13,8 +13,10 @@ export function classTable(identifier: string, label: string): RuleTable {
             { id: 'primary', label: 'Primary abilities', path: 'system.primaryAbility.value', kind: 'list' },
             { id: 'casting', label: 'Casting progression', path: 'system.spellcasting.progression' },
             { id: 'castingAbility', label: 'Casting ability (configured)', path: 'system.spellcasting.ability' },
-            { id: 'grants', label: 'Feature contributions', pending: 'Advancement choices and owned feature contributions are not mapped yet.' },
-            { id: 'resources', label: 'Class resources', pending: 'Resource formulas, consumption and recovery are not mapped yet.' },
+            { id: 'grants', label: 'Granted features', operation: 'owned-grants' },
+            { id: 'choices', label: 'Recorded choices', operation: 'recorded-choices' },
+            { id: 'resources', label: 'Feature resources (base)', operation: 'grant-resources' },
+            { id: 'actions', label: 'Use class features', pending: 'Feature execution and effective modifiers are not mapped yet.' },
         ],
     };
 }

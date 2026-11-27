@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Resolve owned feature contributions
+- Preview class/species resources
+
 - Scaffold shared rules catalog
 - Connect source-first character view
 - Map base class progression

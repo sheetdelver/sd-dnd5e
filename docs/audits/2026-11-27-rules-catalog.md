@@ -132,3 +132,31 @@ totals. Keep missing HP/AC/check/casting/recovery rules visible; do not implemen
 another component per field. Wire action descriptors through shared rules as
 ordinary controls become ready. Full native comparisons and operator acceptance
 remain outstanding; these checks do not establish90% rules coverage.
+
+## Owned contributions landmark — November27
+
+- [x] Resolve owned ItemGrant records and advancement origin/root flags, deduplicate
+  links, and identify missing/ambiguous origins without disabling other fields.
+- [x] Display recorded trait/size/ability choices without applying them again.
+- [x] Support usage scales and plain dice scales with property inheritance. Feature
+  progressions use their class/subclass root level; independent traits use character
+  level. Duplicate identifiers do not create arbitrary formula bindings.
+- [x] Resolve base resource maxima from class/feature scales, class levels and base
+  proficiency; show remaining uses, recovery schedule and bounded healing/utility
+  previews. Existing deterministic arithmetic is reused, not a second parser.
+- [x] Shared mappings cover native Second Wind, Action Surge, Indomitable,
+  Adrenaline Rush and Relentless Endurance source shapes. These are read-only base
+  previews; conditional feature use and effect-adjusted values are not automated.
+
+The synthetic Fighter/Orc composition checks levels5 and17, root-scoped feature
+scales, inherited recovery periods, formula/resource refresh and grant deduplication.
+This is not full Fighter or Orc completion, native runtime execution or table
+acceptance. No numbers/grants are inferred from a class or feature's display name.
+Existing owned sources supply the content and progression tables.
+
+Native reference symbols: `Item5e.scaleValues`,
+`ItemDataModel.advancementRootItem`, `Advancement.createItemData`,
+`ItemGrantAdvancement.summaryForLevel`, `ScaleValueAdvancement.valueForLevel`,
+`UsesField.prepareData`, `Proficiency.calculateMod` in dnd5e6.1.2. Native source
+was read from the installed source map and temporary bundled-pack copies; no
+live world or source database was changed.

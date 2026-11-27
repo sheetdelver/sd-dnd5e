@@ -6,7 +6,7 @@ Support is still in development.
 ## Features
 
 - Responsive character sheets with labeled base/source values and visible mapping gaps.
-- Class/species source mappings and base class progression readouts.
+- Class/species mappings, linked features and base progression/resource previews.
 - Combat HUD initiative rolling.
 - Shared desktop/mobile rendering as rule mappings are completed.
 

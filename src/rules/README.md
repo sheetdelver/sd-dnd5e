@@ -16,7 +16,11 @@ A field selects exactly one `path`, shared `operation`, or `pending` explanation
 It has a stable ID and display label. Replacing a pending field with a mapped
 source/shared operation automatically updates the renderer; no new UI branch is
 needed. Add formula operations as typed shared functions, never dynamic scripts.
-Class scale rows are generated from owned advancements and use a shared lookup.
+Class and feature scale rows are generated from owned advancements and use a
+shared lookup. `shared/context.ts` resolves exact owned grant/root links and
+provides base formula bindings. `shared/operations.ts` interprets mapped operations
+for resources, choices and previews; it reuses the existing deterministic parser.
+UI components still only render cells. Dice/usage scales preserve inherited fields.
 
 States are `source` (stored fact), `base` (calculation before effects), `pending`
 (unimplemented interpretation), and `missing` (no usable source value). Preserve

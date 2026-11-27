@@ -5,7 +5,11 @@ const table: RuleTable = {
     evidence: ['dnd5e 6.1.2 source inventory; interpretation pending'],
     fields: [
         { id: 'edition', label: 'Rules edition', path: 'system.source.rules' },
-        { id: 'rules', label: 'Feature rules', pending: 'Feature contributions and actions are not mapped yet.' },
+        { id: 'origin', label: 'Granted by', operation: 'feature-origin' },
+        { id: 'uses', label: 'Uses remaining (base)', operation: 'resource-uses' },
+        { id: 'recovery', label: 'Recovery schedule', operation: 'resource-recovery' },
+        { id: 'preview', label: 'Activity preview (base)', operation: 'activity-formulas' },
+        { id: 'rules', label: 'Use feature', pending: 'Action execution and effect composition are not mapped yet.' },
     ],
 };
 export default table;

@@ -26,7 +26,8 @@ export interface FieldMap {
     path?: string;
     kind?: 'number' | 'text' | 'boolean' | 'list';
     pending?: string;
-    operation?: 'class-level-total';
+    operation?: 'class-level-total' | 'base-proficiency' | 'owned-grants' | 'recorded-choices'
+        | 'resource-uses' | 'resource-recovery' | 'feature-origin' | 'activity-formulas' | 'grant-resources';
     note?: string;
 }
 export interface RuleTable {

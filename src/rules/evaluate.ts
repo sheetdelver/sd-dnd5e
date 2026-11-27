@@ -7,21 +7,18 @@ import effectTable from './effects';
 import activityTable from './activities';
 import resourceTable from './resources';
 import type { CharacterRulesModel, RuleSection, RuleTable } from './model';
-import { itemName, number, pending, record, sourceCell, text } from './shared/source';
-import { classScales } from './shared/progression';
+import { itemName, pending, record, text } from './shared/source';
+import { buildRulesContext, type RulesContext } from './shared/context';
+import { evaluateField } from './shared/operations';
 
-function section(table: RuleTable, source: unknown, id = table.id, title = table.label): RuleSection {
-    return { id, title, ruleId: table.id, cells: table.fields.map(field => sourceCell(source, field)) };
+function section(table: RuleTable, source: unknown, context: RulesContext, id = table.id, title = table.label): RuleSection {
+    return { id, title, ruleId: table.id, cells: table.fields.map(field => evaluateField(source, field, context)) };
 }
 
 /** Reads immutable, authorized source documents. Does not use legacy prepared totals or apply grants. */
 export function evaluateCharacter(source: unknown): CharacterRulesModel {
-    const actor = record(source), system = record(actor.system);
-    const owned = Array.isArray(actor.items) ? actor.items.map(record) : [];
-    const classItems = owned.filter(item => item.type === 'class');
-    const original = text(record(system.details).originalClass);
-    const originalKnown = !!original && classItems.filter(item => item._id === original).length === 1;
-    const overview = characterTables.map(table => section(table, actor));
+    const context = buildRulesContext(source), { actor, owned } = context;
+    const overview = characterTables.map(table => section(table, actor, context));
 
     const groups: CharacterRulesModel['groups'] = [
         { id: 'overview', title: 'Overview', sections: overview },
@@ -30,7 +27,7 @@ export function evaluateCharacter(source: unknown): CharacterRulesModel {
         { id: 'inventory', title: 'Inventory', sections: [] },
         { id: 'spells', title: 'Spells', sections: [] },
         { id: 'features', title: 'Features', sections: [] },
-        { id: 'effects', title: 'Effects and actions', sections: [section(effectTable, actor), section(activityTable, actor), section(resourceTable, actor)] },
+        { id: 'effects', title: 'Effects and actions', sections: [section(effectTable, actor, context), section(activityTable, actor, context), section(resourceTable, actor, context)] },
     ];
     for (const [index, item] of owned.entries()) {
         const data = record(item.system), identifier = text(data.identifier);
@@ -44,27 +41,27 @@ export function evaluateCharacter(source: unknown): CharacterRulesModel {
         }
         if (item.type === 'class') {
             const table = classes.find(entry => entry.identifiers.includes(identifier ?? '')) ?? genericClass;
-            const result = section(table, item, id, title);
-            result.cells.push(...classScales(item, number(data.levels), originalKnown ? item._id === original : null));
+            const result = section(table, item, context, id, title);
+            result.cells.push(...(context.scales.get(item) ?? []).map(scale => scale.cell));
             groups[1].sections.push(result);
         } else if (item.type === 'subclass') {
-            const result = section(subclassTable, item, id, title);
-            const parents = classItems.filter(parent => record(parent.system).identifier === data.classIdentifier);
-            result.cells.push(...classScales(item, parents.length === 1 ? number(record(parents[0].system).levels) : null,
-                originalKnown && parents.length === 1 ? parents[0]._id === original : null));
+            const result = section(subclassTable, item, context, id, title);
+            result.cells.push(...(context.scales.get(item) ?? []).map(scale => scale.cell));
             groups[1].sections.push(result);
         } else if (item.type === 'race' || item.type === 'species') {
             const table = species.find(entry => entry.identifiers.includes(identifier ?? '')) ?? genericSpecies;
-            groups[2].sections.push(section(table, item, id, title));
+            groups[2].sections.push(section(table, item, context, id, title));
         } else if (item.type === 'spell') {
-            groups[4].sections.push(section(spellTable, item, id, title));
+            groups[4].sections.push(section(spellTable, item, context, id, title));
         } else if (item.type === 'background' || item.type === 'feat') {
-            groups[5].sections.push(section(item.type === 'background' ? backgroundTable : featureTable, item, id, title));
+            const result = section(item.type === 'background' ? backgroundTable : featureTable, item, context, id, title);
+            result.cells.push(...(context.scales.get(item) ?? []).map(scale => scale.cell));
+            groups[5].sections.push(result);
         } else {
             const armorType = text(record(data.type).value);
             const key = item.type === 'equipment' && ['light', 'medium', 'heavy', 'shield'].includes(armorType ?? '') ? 'armor' : item.type;
             const table = itemTables.find(entry => entry.identifiers.includes(String(key)));
-            groups[3].sections.push(table ? section(table, item, id, title) : {
+            groups[3].sections.push(table ? section(table, item, context, id, title) : {
                 id, title, ruleId: 'items/custom', cells: [pending('rules', 'Item rules', 'This item type is not mapped yet.')],
             });
         }

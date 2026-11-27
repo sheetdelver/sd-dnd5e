@@ -1,0 +1,81 @@
+import { advancements, resolveScales, type ScaleResult } from './progression';
+import { number, record, text } from './source';
+
+export interface RulesContext {
+    actor: Record<string, unknown>;
+    owned: Record<string, unknown>[];
+    level: number | null;
+    proficiency: number | null;
+    bindings: Record<string, number>;
+    periods: Record<string, string>;
+    roots: Map<Record<string, unknown>, Record<string, unknown> | null>;
+    scales: Map<Record<string, unknown>, ScaleResult[]>;
+    grants: Map<Record<string, unknown>, Record<string, unknown>[]>;
+}
+const originId = (value: unknown): string | null => text(value)?.split('.')[0] ?? null;
+
+export function buildRulesContext(source: unknown): RulesContext {
+    const actor = record(source), owned = (Array.isArray(actor.items) ? actor.items : []).map(record);
+    const visible = owned.filter(item => record(item.system).identified !== false);
+    const classes = visible.filter(item => item.type === 'class');
+    const levels = classes.map(item => number(record(item.system).levels));
+    const level = levels.length && levels.every(v => v !== null && Number.isInteger(v) && v >= 0)
+        ? levels.reduce<number>((sum, v) => sum + v!, 0) : null;
+    const originalId = text(record(record(actor.system).details).originalClass);
+    const originalKnown = classes.filter(item => item._id === originalId).length === 1;
+    const unique = (id: unknown) => { const matches = visible.filter(item => item._id === id); return matches.length === 1 ? matches[0] : null; };
+    const context: RulesContext = { actor, owned, level, proficiency: level === null ? null : Math.floor((level + 7) / 4),
+        bindings: Object.create(null), periods: Object.create(null), roots: new Map(), scales: new Map(), grants: new Map() };
+    if (context.proficiency !== null) context.bindings.prof = context.proficiency;
+    if (level !== null) context.bindings.detailsLevel = level;
+    const parents = new Map<Record<string, unknown>, Set<Record<string, unknown>>>();
+    for (const owner of visible) {
+        const granted = new Set<Record<string, unknown>>();
+        for (const grant of advancements(owner).filter(a => a.type === 'ItemGrant')) {
+            for (const id of Object.keys(record(record(grant.value).added))) {
+                const child = unique(id);
+                if (child && child !== owner) { granted.add(child); const links = parents.get(child) ?? new Set(); links.add(owner); parents.set(child, links); }
+            }
+        }
+        for (const child of visible) {
+            const flags = record(record(child.flags).dnd5e);
+            if (originId(flags.advancementOrigin) === owner._id && child !== owner) {
+                granted.add(child); const links = parents.get(child) ?? new Set(); links.add(owner); parents.set(child, links);
+            }
+        }
+        context.grants.set(owner, [...granted]);
+    }
+    function root(item: Record<string, unknown>, seen = new Set<Record<string, unknown>>()): Record<string, unknown> | null {
+        if (seen.has(item)) return null;
+        seen.add(item);
+        const flags = record(record(item.flags).dnd5e);
+        const origin = text(flags.advancementRoot) ?? text(flags.advancementOrigin);
+        if (origin) { const parent = unique(originId(origin)); return parent ? root(parent, seen) : null; }
+        const links = [...(parents.get(item) ?? [])];
+        if (links.length > 1) return null;
+        return links.length ? root(links[0], seen) : item;
+    }
+    const identifierCounts = new Map<string, number>();
+    for (const item of visible) { const key = text(record(item.system).identifier); if (key) identifierCounts.set(key, (identifierCounts.get(key) ?? 0) + 1); }
+    for (const item of visible) {
+        const data = record(item.system), key = text(data.identifier), rootItem = root(item);
+        context.roots.set(item, rootItem);
+        let classItem = rootItem?.type === 'class' ? rootItem : item.type === 'class' ? item : null;
+        const subclass = rootItem?.type === 'subclass' ? rootItem : item.type === 'subclass' ? item : null;
+        if (subclass) { const matches = classes.filter(c => record(c.system).identifier === record(subclass.system).classIdentifier); classItem = matches.length === 1 ? matches[0] : null; }
+        const scaleLevel = rootItem === null || subclass && !classItem ? null : classItem ? number(record(classItem.system).levels) : level;
+        const scales = resolveScales(item, scaleLevel, originalKnown && classItem ? classItem._id === originalId : null);
+        context.scales.set(item, scales);
+        if (!key || identifierCounts.get(key) !== 1) continue;
+        if (item.type === 'class') { const value = number(data.levels); if (value !== null && Number.isInteger(value) && value >= 0) context.bindings[`classes.${key}.levels`] = value; }
+        const counts = new Map<string, number>();
+        for (const scale of scales) if (scale.identifier) counts.set(scale.identifier, (counts.get(scale.identifier) ?? 0) + 1);
+        for (const scale of scales) {
+            if (!scale.identifier || counts.get(scale.identifier) !== 1) continue;
+            const path = `scale.${key}.${scale.identifier}`;
+            if (scale.numeric !== undefined) context.bindings[path] = scale.numeric;
+            if (scale.period) context.periods[path] = scale.period;
+        }
+    }
+    return context;
+}

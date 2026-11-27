@@ -31,6 +31,7 @@ export const characterTables: RuleTable[] = [
         { id: 'traits', label: 'Resistances and immunities', pending: 'Defensive traits are not mapped yet.' },
     ]),
     table('checks', 'Checks and saves', [
+        { id: 'baseProficiency', label: 'Proficiency (base)', operation: 'base-proficiency' },
         { id: 'proficiency', label: 'Effective proficiency', pending: 'Proficiency and effect composition are not mapped yet.' },
         { id: 'skills', label: 'Skills and tools', pending: 'Training, ability and bonus contributions are not mapped yet.' },
         { id: 'saves', label: 'Saving throws', pending: 'Save proficiency and bonuses are not mapped yet.' },

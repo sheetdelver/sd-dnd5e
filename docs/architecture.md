@@ -13,8 +13,10 @@ No native browser or Beyond service is required at runtime.
 The first implementation is `src/rules/{catalog,model,evaluate}.ts`, with class,
 species, item and shared domain tables. `prepareActorData` publishes
 `derived.catalogCharacter`; character sheets render it through `CatalogView` at
-all widths. Native6.1.2 class/species source mappings and numeric/text progression
-lookups are implemented. Full rule interpretation and playable actions remain
+all widths. Native6.1.2 class/species source mappings and numeric/text/usage/plain-dice
+progression lookups are implemented. Owned grant/root links supply a shared base
+formula context for feature resources, recovery schedules and healing/utility
+previews. These previews do not execute actions or apply effects. Full rule interpretation and playable actions remain
 unimplemented in this view. Existing action/card preparation is retained during
 migration; the catalog does not yet replace those consumers. Tables contain mappings,
 progressions and rule contributions; reusable functions implement formulas and
