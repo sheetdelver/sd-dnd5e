@@ -216,3 +216,33 @@ Separately, the local review configuration originally returned404 for module CSS
 discovery honored the development module override, whereas assets used the data
 root's local/modules directory. Linking that isolated directory to the same module
 root restores200 CSS responses without changing Core or production configuration.
+
+
+## Shared checks landmark — November 28
+
+- [x] One shared operation composes ability/save/skill/tool modifiers, recorded
+  proficiency/expertise, global and local deterministic bonuses. Formula parsing
+  and display labels reuse existing pure helpers.
+- [x] Map source Diamond Soul, Tool Expertise, Jack of All Trades, legacy Remarkable
+  Athlete, Alert and Observant semantics. Core's existing world rules setting is
+  passed into the catalog; an unknown edition affects only dependent results.
+- [x] Generate all18 native skill rows from shared configuration, six saves and
+  ability checks, owned tool rows and passive Perception/Investigation/Insight.
+  Source advantage and disadvantage cancel for passive scoring.
+- [x] Fill the existing D&D-style saves/skills/senses/initiative blocks through a
+  generic model-row renderer. No rule formula or source lookup lives in the UI.
+
+Evidence: dnd5e6.1.2 CommonTemplate.prepareAbilities/calculateAbilityCheckProficiency/
+calculateToolProficiency; CreatureTemplate.prepareSkill/prepareTools;
+AttributesFields.prepareInitiative; Proficiency.flat; AdvantageModeField.combineFields;
+CONFIG.skills/characterFlags. Native code inspected from the local source map.
+The flat base preview is not an executable roll or effective total. Proficiency
+ dice execution, applied rules, effects, conditions, cover and transformed-actor
+merges remain separate pending work. Skill configuration overrides and custom
+native runtime rules are not inferred. Missing/dice bonus formulas remain local
+pending rows rather than invalidating the whole character.
+
+Verification: one composed checks-domain suite exercises training/expertise,
+global bonuses, passive cancellation, source flags across editions, unresolved
+bonuses and immutability. Existing catalog/contribution/health suites and explicit
+module typing pass. No additional permutation matrix or native-parity claim.

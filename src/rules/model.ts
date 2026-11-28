@@ -6,6 +6,8 @@ export interface RuleCell {
     state: CellState;
     value: string | number | boolean | null;
     note?: string;
+    format?: 'signed';
+    detail?: string;
 }
 export interface RuleSection {
     id: string;
@@ -40,3 +42,6 @@ export interface RuleTable {
     evidence: readonly string[];
     fields: readonly FieldMap[];
 }
+
+/** World settings supplied by Core; absence is explicit, never guessed from item names. */
+export interface CatalogOptions { rulesVersion?: 'modern' | 'legacy' }

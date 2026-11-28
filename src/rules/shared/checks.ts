@@ -1,0 +1,114 @@
+import type { RuleCell, RuleSection } from '../model';
+import type { RulesContext } from './context';
+import { number, record, text, pathValue } from './source';
+import { deterministicFormula606 } from '../../logic/preparation/deterministic-formula';
+import { SKILL_LABELS, TOOL_LABELS_606 } from '../../logic/preparation/check-identities';
+
+// Native6.1.2 CONFIG skill defaults. Owned source can select a different ability.
+const SKILL_ABILITIES: Record<string, string> = {
+    acr: 'dex', ani: 'wis', arc: 'int', ath: 'str', dec: 'cha', his: 'int',
+    ins: 'wis', itm: 'cha', inv: 'int', med: 'wis', nat: 'int', prc: 'wis',
+    prf: 'cha', per: 'cha', rel: 'int', slt: 'dex', ste: 'dex', sur: 'wis',
+};
+const ABILITIES: Record<string, string> = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
+type Kind = 'check' | 'save' | 'skill' | 'tool';
+interface CheckResult { total: number | null; coefficient: number | null; reason?: string }
+const BASE_NOTE = 'Base flat bonus from stored training, flags and bonuses. Effects, conditions, applied rules and transformation merges are not included; this is not a roll action.';
+const coefficient = (value: unknown) => value === undefined ? 0 : typeof value === 'number' && [0, .5, 1, 1.5, 2].includes(value) ? value : null;
+const formula = (value: unknown, context: RulesContext) => deterministicFormula606(value ?? '', context.bindings);
+const bonus = (source: unknown, path: string, context: RulesContext) => formula(pathValue(source, path), context);
+
+/** Native proficiency ordering, shared by abilities, skills and tools. No named-content grants. */
+function proficiency(context: RulesContext, kind: Kind, ability: string, source: unknown): { value: number; roundUp: boolean } | null {
+    const system = record(context.actor.system), flags = record(record(context.actor.flags).dnd5e);
+    const own = coefficient(source), global = coefficient(pathValue(system, `rolls.ability.${kind === 'save' ? 'save' : 'check'}.proficiency`));
+    const specific = kind === 'skill' || kind === 'tool' ? coefficient(pathValue(system, `rolls.ability.${kind}.proficiency`)) : 0;
+    if (own === null || global === null || specific === null) return null;
+    if (kind === 'save') return { value: Math.max(flags.diamondSoul === true ? 1 : own, global), roundUp: false };
+    const toolBase = Math.max(own, specific);
+    if (kind === 'tool' && toolBase === 1 && flags.toolExpertise === true) return { value: 2, roundUp: false };
+    let value = Math.max(toolBase, global);
+    const physical = ['str', 'dex', 'con'].includes(ability);
+    if (value < 1) {
+        if (flags.remarkableAthlete === true && physical) {
+            if (!context.options.rulesVersion) return null;
+            if (context.options.rulesVersion === 'legacy') return { value: .5, roundUp: true };
+        }
+        if (flags.jackOfAllTrades === true) {
+            if (kind !== 'skill' && !context.options.rulesVersion) return null;
+            if (kind === 'skill' || context.options.rulesVersion === 'legacy') value = .5;
+        }
+    }
+    return { value, roundUp: false };
+}
+
+export function baseCheck(context: RulesContext, kind: Kind, ability: string, source: unknown): CheckResult {
+    const system = record(context.actor.system), data = record(source), abl = record(record(system.abilities)[ability]);
+    const modifier = context.bindings[`abilities.${ability}.mod`];
+    if (modifier === undefined) return { total: null, coefficient: null, reason: 'The selected ability score is not recorded.' };
+    const prof = proficiency(context, kind, ability, kind === 'check' ? 0 : kind === 'save' ? abl.proficient : data.value);
+    if (!prof) return { total: null, coefficient: null, reason: 'Training or an edition-dependent feature needs valid source/settings.' };
+    if (prof.value !== 0 && context.proficiency === null) return { total: null, coefficient: prof.value, reason: 'Class levels are needed for proficiency.' };
+    const bonuses = [bonus(system, `rolls.ability.${kind === 'save' ? 'save' : 'check'}.bonus`, context)];
+    if (kind === 'check' || kind === 'save') bonuses.push(bonus(abl, `${kind}.roll.bonus`, context));
+    else bonuses.push(bonus(data, 'roll.bonus', context), bonus(abl, 'check.roll.bonus', context), bonus(system, `rolls.ability.${kind}.bonus`, context));
+    if (bonuses.some(value => value === null)) return { total: null, coefficient: prof.value, reason: 'A bonus contains dice or an unresolved formula reference; the numeric preview is pending.' };
+    const flat = (prof.roundUp ? Math.ceil : Math.floor)((context.proficiency ?? 0) * prof.value);
+    return { total: modifier + flat + bonuses.reduce<number>((sum, value) => sum + value!, 0), coefficient: prof.value };
+}
+
+function row(id: string, label: string, ability: string, result: CheckResult): RuleCell {
+    const training = result.coefficient === null ? 'Training pending' : result.coefficient === 2 ? 'Expertise' : result.coefficient === 1 ? 'Proficient' : result.coefficient === 0 ? 'Untrained' : `${result.coefficient}× proficiency`;
+    return { id, label, value: result.total, format: 'signed', state: result.total === null ? 'pending' : 'base',
+        detail: `${ability.toUpperCase()} · ${training}`, note: result.reason ?? BASE_NOTE };
+}
+
+function passiveCell(context: RulesContext, key: string, source: unknown): RuleCell {
+    const system = record(context.actor.system), data = record(source), flags = record(record(context.actor.flags).dnd5e);
+    const ability = text(data.ability) ?? SKILL_ABILITIES[key], check = baseCheck(context, 'skill', ability, data);
+    const passiveBonus = bonus(data, 'bonuses.passive', context);
+    const modes = [pathValue(data, 'roll.mode'), pathValue(system, `abilities.${ability}.check.roll.mode`),
+        pathValue(system, 'rolls.ability.check.mode'), pathValue(system, 'rolls.ability.skill.mode')].map(value => value === undefined ? 0 : number(value));
+    // Any source of advantage and disadvantage cancel; never sum their counts.
+    const validModes = modes.every(value => value !== null && [-1, 0, 1].includes(value));
+    const mode = modes.includes(1) === modes.includes(-1) ? 0 : modes.includes(1) ? 1 : -1;
+    const observant = flags.observantFeat === true && ['prc', 'inv'].includes(key) ? 5 : 0;
+    const value = check.total === null || passiveBonus === null || !validModes ? null : 10 + check.total + passiveBonus + observant + mode * 5;
+    return { id: key, label: `Passive ${SKILL_LABELS[key]}`, value, state: value === null ? 'pending' : 'base',
+        note: value === null ? check.reason ?? 'Passive bonus or roll mode needs interpretation.' : 'Base passive score; source advantage/disadvantage and Observant included. Effects and conditions excluded.' };
+}
+
+export function checkSections(context: RulesContext): RuleSection[] {
+    const system = record(context.actor.system), abilities = record(system.abilities), skills = record(system.skills), tools = record(system.tools);
+    const section = (id: string, title: string, cells: RuleCell[]): RuleSection => ({ id: `character-${id}`, title, ruleId: `character/${id}`, cells });
+    return [
+        section('ability-checks', 'Ability checks (base)', Object.keys(ABILITIES).map(key => row(key, ABILITIES[key], key, baseCheck(context, 'check', key, abilities[key])))),
+        section('saves', 'Saving throws (base)', Object.keys(ABILITIES).map(key => row(key, ABILITIES[key], key, baseCheck(context, 'save', key, abilities[key])))),
+        section('skills', 'Skills (base)', Object.keys(SKILL_ABILITIES).map(key => {
+            const source = record(skills[key]), ability = text(source.ability) ?? SKILL_ABILITIES[key];
+            return row(key, SKILL_LABELS[key], ability, baseCheck(context, 'skill', ability, source));
+        })),
+        section('tools', 'Tools (base)', Object.entries(tools).map(([key, source]) => {
+            const ability = text(record(source).ability) ?? 'int';
+            return row(key, TOOL_LABELS_606[key] ?? key, ability, baseCheck(context, 'tool', ability, source));
+        })),
+        section('passive', 'Passive senses (base)', ['prc', 'inv', 'ins'].map(key => passiveCell(context, key, skills[key]))),
+    ];
+}
+
+export function initiativeCell(context: RulesContext): RuleCell {
+    const system = record(context.actor.system), init = record(record(system.attributes).init), flags = record(record(context.actor.flags).dnd5e);
+    const ability = text(init.ability) ?? 'dex', modifier = context.bindings[`abilities.${ability}.mod`];
+    const base: RuleCell = { id: 'baseInitiative', label: 'Initiative (base)', state: 'pending', value: null, format: 'signed' };
+    if (modifier === undefined) return { ...base, note: 'Initiative ability score is not recorded.' };
+    const dependsOnEdition = flags.initiativeAlert === true || flags.jackOfAllTrades === true || flags.remarkableAthlete === true;
+    if (dependsOnEdition && !context.options.rulesVersion) return { ...base, note: 'World rules edition is needed for initiative features.' };
+    const legacy = context.options.rulesVersion === 'legacy';
+    const athlete = legacy && flags.remarkableAthlete === true && ['str', 'dex', 'con'].includes(ability);
+    const multiple = flags.initiativeAlert === true && !legacy ? 1 : legacy && flags.jackOfAllTrades === true || athlete ? .5 : 0;
+    if (multiple && context.proficiency === null) return { ...base, note: 'Class levels are needed for initiative proficiency.' };
+    const bonuses = [bonus(init, 'roll.bonus', context), bonus(system, `abilities.${ability}.check.roll.bonus`, context), bonus(system, 'rolls.ability.check.bonus', context), bonus(system, 'attributes.quality.value', context)];
+    if (bonuses.some(value => value === null)) return { ...base, note: 'Initiative bonus requires an unresolved formula or dice term.' };
+    return { ...base, state: 'base', value: modifier + (athlete ? Math.ceil : Math.floor)((context.proficiency ?? 0) * multiple)
+        + (legacy && flags.initiativeAlert === true ? 5 : 0) + bonuses.reduce<number>((sum, value) => sum + value!, 0), note: BASE_NOTE };
+}

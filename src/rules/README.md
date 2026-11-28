@@ -29,7 +29,10 @@ level/additional/spent values. Missing HP choices remain pending. Ability modifi
 also enter the shared base formula context. `effects/source.ts` exposes visible
 stored changes without claiming they are active or applying them to totals.
 Concealed, unidentified-item and unresolved dependent effects are omitted.
-UI components still only render cells. Dice/usage scales preserve inherited fields.
+`shared/checks.ts` emits check/save/skill/tool/passive sections and initiative,
+using optional Core-provided rules edition for feature differences. Its cells carry
+format/detail hints consumed by generic compact rows. Base flat bonuses are not
+effective rolls. UI components still only render cells. Dice/usage scales preserve inherited fields.
 
 States are `source` (stored fact), `base` (calculation before effects), `pending`
 (unimplemented interpretation), and `missing` (no usable source value). Preserve

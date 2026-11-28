@@ -6,10 +6,11 @@ import spellTable from './spells';
 import effectTable from './effects';
 import activityTable from './activities';
 import resourceTable from './resources';
-import type { CharacterRulesModel, RuleSection, RuleTable } from './model';
+import type { CharacterRulesModel, RuleSection, RuleTable, CatalogOptions } from './model';
 import { itemName, pending, record, text } from './shared/source';
 import { buildRulesContext, type RulesContext } from './shared/context';
 import { evaluateField } from './shared/operations';
+import { checkSections, initiativeCell } from './shared/checks';
 import { sourceEffects } from './effects/source';
 
 function section(table: RuleTable, source: unknown, context: RulesContext, id = table.id, title = table.label): RuleSection {
@@ -17,9 +18,12 @@ function section(table: RuleTable, source: unknown, context: RulesContext, id = 
 }
 
 /** Reads immutable, authorized source documents. Does not use legacy prepared totals or apply grants. */
-export function evaluateCharacter(source: unknown): CharacterRulesModel {
-    const context = buildRulesContext(source), { actor, owned } = context;
+export function evaluateCharacter(source: unknown, options: CatalogOptions = {}): CharacterRulesModel {
+    const context = buildRulesContext(source, options), { actor, owned } = context;
     const overview = characterTables.map(table => section(table, actor, context));
+    overview.push(...checkSections(context));
+    const defense = overview.find(entry => entry.ruleId === 'character/defenses');
+    if (defense) defense.cells.splice(1, 0, initiativeCell(context));
 
     const groups: CharacterRulesModel['groups'] = [
         { id: 'overview', title: 'Overview', sections: overview },

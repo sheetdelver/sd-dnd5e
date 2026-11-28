@@ -583,3 +583,11 @@
     .sdk-module--dnd5e .dnd-sheet-menu { width: 100%; max-width: 420px; padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--surface-card); border: 1px solid var(--theme-border); border-radius: 16px 16px 0 0; }
     .sdk-module--dnd5e .dnd-sheet-menu button[aria-pressed="true"] { background: var(--theme-glow); color: var(--theme-accent); }
 }
+
+/* Shared check rows retain the compact saves/skills columns. */
+.sdk-module--dnd5e .dnd-check-block dl { margin: 0; }
+.sdk-module--dnd5e .dnd-check-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--surface-elevated); font-size: 12px; }
+.sdk-module--dnd5e .dnd-check-row dt { min-width: 0; }
+.sdk-module--dnd5e .dnd-check-row dd { margin: 0; text-align: right; font-weight: 600; max-width: 95px; }
+.sdk-module--dnd5e .dnd-check-row small, .sdk-module--dnd5e .dnd-check-detail { display: block; font-size: 9px; color: var(--text-secondary); margin-top: 2px; }
+.sdk-module--dnd5e .dnd-check-note { display: block; font-size: 10px; color: var(--text-secondary); line-height: 1.5; margin-top: 10px; }

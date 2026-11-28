@@ -31,15 +31,15 @@ export const characterTables: RuleTable[] = [
     ]),
     table('defenses', 'Defenses and movement', [
         { id: 'ac', label: 'Armor class', pending: 'Armor, shield and defense contributions are not mapped yet.' },
-        { id: 'initiative', label: 'Initiative', pending: 'Initiative modifiers are not mapped yet.' },
+        { id: 'initiative', label: 'Initiative (effective)', pending: 'Initiative modifiers are not mapped yet.' },
         { id: 'movement', label: 'Effective movement and senses', pending: 'Species, equipment and effect contributions are not composed yet.' },
         { id: 'traits', label: 'Resistances and immunities', pending: 'Defensive traits are not mapped yet.' },
     ]),
     table('checks', 'Checks and saves', [
         { id: 'baseProficiency', label: 'Proficiency (base)', operation: 'base-proficiency' },
         { id: 'proficiency', label: 'Effective proficiency', pending: 'Proficiency and effect composition are not mapped yet.' },
-        { id: 'skills', label: 'Skills and tools', pending: 'Training, ability and bonus contributions are not mapped yet.' },
-        { id: 'saves', label: 'Saving throws', pending: 'Save proficiency and bonuses are not mapped yet.' },
+        { id: 'skills', label: 'Effective skills and tools', pending: 'Training, ability and bonus contributions are not mapped yet.' },
+        { id: 'saves', label: 'Effective saving throws', pending: 'Save proficiency and bonuses are not mapped yet.' },
     ]),
     table('casting', 'Spellcasting', [
         { id: 'attack', label: 'Spell attack and save DC', pending: 'Casting ability and bonuses are not mapped yet.' },

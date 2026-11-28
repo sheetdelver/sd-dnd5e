@@ -1,7 +1,9 @@
+import type { CatalogOptions } from '../model';
 import { advancements, resolveScales, type ScaleResult } from './progression';
 import { number, record, text } from './source';
 
 export interface RulesContext {
+    options: CatalogOptions;
     actor: Record<string, unknown>;
     owned: Record<string, unknown>[];
     level: number | null;
@@ -14,7 +16,7 @@ export interface RulesContext {
 }
 const originId = (value: unknown): string | null => text(value)?.split('.')[0] ?? null;
 
-export function buildRulesContext(source: unknown): RulesContext {
+export function buildRulesContext(source: unknown, options: CatalogOptions = {}): RulesContext {
     const actor = record(source), owned = (Array.isArray(actor.items) ? actor.items : []).map(record);
     const visible = owned.filter(item => record(item.system).identified !== false);
     const classes = visible.filter(item => item.type === 'class');
@@ -24,7 +26,7 @@ export function buildRulesContext(source: unknown): RulesContext {
     const originalId = text(record(record(actor.system).details).originalClass);
     const originalKnown = classes.filter(item => item._id === originalId).length === 1;
     const unique = (id: unknown) => { const matches = visible.filter(item => item._id === id); return matches.length === 1 ? matches[0] : null; };
-    const context: RulesContext = { actor, owned, level, proficiency: level === null ? null : Math.floor((level + 7) / 4),
+    const context: RulesContext = { options, actor, owned, level, proficiency: level === null ? null : Math.floor((level + 7) / 4),
         bindings: Object.create(null), periods: Object.create(null), roots: new Map(), scales: new Map(), grants: new Map() };
     if (context.proficiency !== null) context.bindings.prof = context.proficiency;
     if (level !== null) context.bindings.detailsLevel = level;

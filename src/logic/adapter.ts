@@ -136,8 +136,11 @@ export class DnD5eAdapter extends BaseSystemAdapter {
         const prepared = super.prepareActorData(actor, context);
         // Separate source/base presentation from the legacy effective-rule gates.
         // Retain the existing action engine until each catalog action is mapped.
-        if (actor.type === 'character') prepared.derived.catalogCharacter = evaluateCharacter(actor);
         const rules = resolveRulesContext(context.world);
+        const catalogRules = rules.settings['dnd5e.rulesVersion'];
+        if (actor.type === 'character') prepared.derived.catalogCharacter = evaluateCharacter(actor, {
+            rulesVersion: catalogRules && catalogRules.status !== 'unavailable' && (catalogRules.value === 'modern' || catalogRules.value === 'legacy') ? catalogRules.value : undefined,
+        });
         const decoded = rules.status === 'supported' ? decodeActor606(actor) : null;
         prepared.derived.lifecycle = { status: rules.status, reason: rules.reason,
             profile: rules.profile, identity: rules.identity,

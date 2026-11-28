@@ -22,7 +22,11 @@ progression lookups are implemented. Owned grant/root links supply a shared base
 formula context for feature resources, recovery schedules and healing/utility
 previews. Shared health operations calculate base maximum HP from recorded
 advancements/Constitution/bonuses or a stored override, and group class hit-dice
-pools. Base ability modifiers are formula bindings. Visible stored effects have
+pools. Base ability modifiers are formula bindings. Shared check sections calculate
+flat ability/save/skill/tool bonuses, passive scores and initiative from recorded
+training, deterministic bonuses and mapped source flags. Edition-dependent flags
+use Core-provided world settings, never item names. These are base previews;
+applied rules, effects, conditions and transformation merges remain excluded. Visible stored effects have
 read-only sections; eligibility and application remain pending. These previews
 do not execute actions or apply effects. Full rule interpretation and playable actions remain
 unimplemented in this view. Existing action/card preparation is retained during

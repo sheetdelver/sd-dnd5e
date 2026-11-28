@@ -12,7 +12,7 @@ function Value({ cell, signed = false }: { cell?: RuleCell; signed?: boolean }) 
     if (!cell || cell.state === 'pending') return <span className="dnd-rules-stub">Not mapped yet</span>;
     if (cell.state === 'missing') return <span className="dnd-rules-muted">Not recorded</span>;
     if (typeof cell.value === 'boolean') return <>{cell.value ? 'Yes' : 'No'}</>;
-    return <>{signed && typeof cell.value === 'number' && cell.value >= 0 ? '+' : ''}{cell.value}</>;
+    return <>{(signed || cell.format === 'signed') && typeof cell.value === 'number' && cell.value >= 0 ? '+' : ''}{cell.value}</>;
 }
 
 export function CatalogGroup({ group }: { group: RuleGroup }) {
@@ -21,12 +21,24 @@ export function CatalogGroup({ group }: { group: RuleGroup }) {
         {group.sections.map(section => <section key={section.id} className="dnd-rules-card block-card" data-rule={section.ruleId}>
             <h2 className="block-heading">{section.title}</h2>
             <dl>{section.cells.map(cell => <div key={cell.id} className={`dnd-rules-cell dnd-rules-${cell.state}`}>
-                <dt>{cell.label}</dt><dd><Value cell={cell} /></dd>
+                <dt>{cell.label}{cell.detail && <span className="dnd-check-detail">{cell.detail}</span>}</dt><dd><Value cell={cell} /></dd>
                 {cell.note && <small>{cell.note}</small>}
             </div>)}</dl>
             <details className="dnd-rules-reference"><summary>Mapping reference</summary><code>{section.ruleId}</code></details>
         </section>)}
     </div>;
+}
+
+/** Compact sheet rows consume the same section cells used by detailed inspection. */
+function CheckRows({ section, title }: { section?: RuleSection; title: string }) {
+    return <section className="block-card dnd-check-block">
+        <h2 className="block-heading">{section?.title ?? title}</h2>
+        {!section ? <span className="dnd-rules-stub">Not mapped yet</span> : !section.cells.length ? <p className="dnd-rules-muted">None recorded</p>
+            : <dl>{section.cells.map(cell => <div key={cell.id} className="dnd-check-row" title={cell.note}>
+                <dt>{cell.label}{cell.detail && <small>{cell.detail}</small>}</dt><dd><Value cell={cell}/></dd>
+            </div>)}</dl>}
+        <small className="dnd-check-note">Base values · effects and conditions excluded</small>
+    </section>;
 }
 
 const TABS = [
@@ -73,19 +85,19 @@ export default function CatalogView({ model, foundryUrl }: { model: CharacterRul
         </section>
     </div>;
     const defenses = <div className="dnd-sheet-defense-row">
-        {block('Initiative', cell('defenses', 'initiative'), true)}
+        {block('Initiative (base)', cell('defenses', 'baseInitiative'), true)}
         {block('Armor class', cell('defenses', 'ac'))}
         {placeholder('Defenses', cell('defenses', 'traits'))}
         {placeholder('Conditions')}
     </div>;
     const side = <>
-        {placeholder('Saving throws', cell('checks', 'saves'))}
-        {placeholder('Senses', cell('defenses', 'movement'))}
+        <CheckRows section={section('saves')} title="Saving throws"/>
+        <CheckRows section={section('passive')} title="Passive senses"/>
         {placeholder('Proficiencies')}
     </>;
     const skills = <>
-        {placeholder('Skills', cell('checks', 'skills'))}
-        {placeholder('Tools', cell('checks', 'skills'))}
+        <CheckRows section={section('skills')} title="Skills"/>
+        <CheckRows section={section('tools')} title="Tools"/>
     </>;
     const content = (tab: string) => {
         switch (tab) {
