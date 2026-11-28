@@ -53,9 +53,13 @@ Initiative uses declared fixed-score/tie-breaker settings. Source edit descripto
 keep current counters distinct from calculated totals and convert remaining uses
 to native spent values. SDK document operations retain authorization/lifecycle.
 
-Rolling is separate from consuming a resource. Automatic use, targets, rest,
-advanced attack choices, later effect phases, dynamic predicates and timed context
-remain unfinished. Activity sections provide compact summary hints so roll controls remain visible
+Rolling is separate from consuming a resource. `activities/consumption.ts` plans
+configured deterministic costs together; `shared/recovery.ts` plans short/long rest
+recovery. Both feed reviewed server operations through existing SDK documents and
+the command journal. Presentation submits choices, never authoritative patches.
+Unknown costs prevent partial spending. Target application, use hooks, advanced
+attack choices, later effect phases, dynamic predicates and timed context remain
+unfinished. Activity sections provide compact summary hints so roll controls remain visible
 without showing every diagnostic row. UI may format/select and open existing shared modals; it must
 not interpret Actor fields to fill these gaps. Legacy action/card helpers remain
 retained where not migrated.

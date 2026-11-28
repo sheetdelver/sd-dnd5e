@@ -9,8 +9,8 @@
 Common class/species mappings now feed shared stats, casting, equipment, activity
 profiles and desktop/mobile roll/resource controls. This replaces the initial
 read-only staging described in the dated landmarks below. Rolling remains separate
-from spending resources. Shared rest recovery and cast-level/critical choices are
-now implemented within the documented boundaries; full native parity remains open.
+from spending resources. Reviewed combined activity costs, shared rest recovery
+and cast-level/critical choices are now implemented within the documented boundaries; full native parity remains open.
 
 Private normalization handles older persisted AC, movement, bonus and initiative
 shapes. Mapped initial actor changes include Boolean flags and cross-scope mode
@@ -33,8 +33,8 @@ no Core change or parked browser experiment is selected. Dynamic predicates,
 later phases, transformation merges and arbitrary module scripts also remain
 outside the completed mapping. Affected item rolls/AC stay pending.
 
-Still required for broader table readiness: operator review, automatic activity
-consumption, target application, offhand/ammunition choices, hit-die healing and
+Still required for broader table readiness: operator review, advanced activity
+choices, target application, offhand/ammunition choices, hit-die healing and
 automated death/concentration outcomes. Legacy cards/actions remain partly separate. Shared stat/action coverage
 is substantially improved, but whole-system90% is not established by these checks.
 
@@ -52,13 +52,15 @@ runtime research remain separate.
 | Health/session | Manual HP/death/hit-die counters; death/concentration rolls | Automatic outcomes and hit-die healing |
 | Physical inventory | Nested weight/capacity, currency, attunement and controls | Container limits/movement and automatic encumbrance conditions |
 | Recovery | Reviewed short/long recovery through existing journal | Dice/multi-day recovery, effect expiry, native hooks/time |
-| Activity use | Readable configured costs and manual counters | Coordinated spending, targeting and use effects |
+| Activity use | Reviewed deterministic combined costs and manual counters | Scaling/random costs, targeting and native use effects |
 | Effects | Mapped initial actor effects, permanent item enchantments, conditions | Later phases, dynamic predicates, transformations; authoritative time/combat context |
 | Presentation/integration | Beyond-style sheet, SDK navigation, shared model | Operator review and migration of retained legacy cards/actions |
 
-The next module-owned landmark is coordinated activity use/consumption. Remaining
-clock-dependent effect work needs a deliberate Core/SDK context decision before
-implementation; arbitrary native scripts are not covered by a static rules map.
+Coordinated deterministic activity spending is implemented. The next module-owned
+work remains advanced choices, hit-die healing and migration of retained actions.
+The user deferred SDK/time-context changes and the final style comparison against
+main until primary rule work is complete. Arbitrary native scripts are not covered
+by a static rules map.
 Creation/advancement UI and the parked browser experiment remain outside this pass.
 
 Verification: full offline9 tooling/111 module suites passed;436-file typing,
@@ -595,3 +597,31 @@ resource consumption are implied by rolling.
 
 Recovery scope correction: an unresolved item-only enchantment no longer blocks
 unrelated character HP/slot recovery; that item’s own recovery remains explicit.
+
+
+## Coordinated resource checkpoint — November28
+
+Native6.1.2 ConsumptionTargetData, ActivityMixin._prepareUsageUpdates, SpellData
+and limitedUsePeriods supply the shared planner. Item/activity uses, exact owned
+links, materials, hit dice, allowlisted Actor counters and ordinary/Pact slots
+produce one server-owned review. Duplicate costs aggregate before affordability
+checks. One unresolved cost prevents all writes. Auto-destroy stacks decrement;
+the final item is explicitly listed for deletion. Empty native casting methods do
+not invent slot costs. Linked pool formulas use the linked item's own context.
+
+Activity cards offer Spend resources and retain status across modal closure.
+The existing journal provides caller/world/owner/source checks, acknowledged
+writes/readback and no automatic replay after partial or uncertain outcomes.
+Rest uses the same driver/lifecycle. It is not a cross-client transaction or full
+native activity-use implementation; rolling remains separate. No new SDK contract.
+
+Manual exceptions: dice/negative costs, upcast scaled linked costs, linked
+cast/forward activities, combat-only uses, action-economy costs, target effects,
+concentration application and native use hooks. User-deferred SDK/time work stays
+explicit. Final sheet styling against main is deferred until primary mapping ends.
+
+Verification:9 tooling and112 module suites passed,444-file explicit typing
+passed, and isolated packaging/import/navigation/world-state/CSS checks passed
+using local Core0.22.4. Actual renderer fixtures at360/820/1280 cover review,
+close/reopen/status/confirm and rest regression. No live actor, inventory or chat
+writes and no new native/operator acceptance are claimed.

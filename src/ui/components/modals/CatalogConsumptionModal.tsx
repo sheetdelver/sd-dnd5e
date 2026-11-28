@@ -1,0 +1,42 @@
+'use client';
+import React, { useState } from 'react';
+import type { RuleConsumption } from '../../../rules/model';
+import type { ConsumptionPlan } from '../../../rules/activities/consumption';
+import BaseModal from '../shared/BaseModal';
+import { useReviewedOperation } from '../shared/useReviewedOperation';
+
+export default function CatalogConsumptionModal({ value, onClose }: { value: RuleConsumption; onClose: () => void }) {
+    const [slot, setSlot] = useState(value.defaultSlot);
+    const { actorId, operationId, outcome, setOutcome, busy, error, setError, submitted, connected, request, clear } = useReviewedOperation<ConsumptionPlan>(
+        '/api/modules/dnd5e/consumption', 'dnd5e-consumption-v1', { itemId: value.itemId, activityId: value.activityId, slot });
+    return <BaseModal open onClose={onClose} title="Spend resources" maxWidth={600}><div className="dnd5e-recovery-review">
+        <h3>{outcome?.preview.label ?? value.label}</h3>
+        <p>Spend this activity’s configured resources. Roll separately; target effects and concentration are handled separately.</p>
+        {!operationId && <>
+            {value.requiresSlot && <label>Spell slot <select aria-label="Spell slot" value={slot} disabled={busy} onChange={e => { setSlot(e.target.value); setOutcome(undefined); }}>
+                {!value.slots.length && <option value="">No suitable slot pool</option>}
+                {value.slots.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select></label>}
+            <p><button type="button" disabled={!connected || busy} onClick={() => void request('review')}>Review resource cost</button></p>
+        </>}
+        {outcome && <>
+            <h3>{outcome.phase === 'confirmed' ? 'Resources spent' : 'Resource changes'}</h3>
+            <ul>{outcome.preview.changes.map((change, i) => <li key={i}>{change.label}: {String(change.before ?? 'not recorded')} → {change.after}{outcome.completed.includes(change.itemId ?? actorId) ? ' (applied)' : ''}</li>)}
+                {outcome.preview.deletions?.map(row => <li key={row.itemId}>{row.label}{outcome.completed.includes(row.itemId) ? ' (removed)' : ' — this item will be deleted from inventory'}</li>)}
+            </ul>
+            {outcome.phase === 'no-cost' && <p>No resources need spending.</p>}
+            {outcome.preview.issues.length > 0 && <><p>No resources will be spent until these costs are resolved.</p><ul>{outcome.preview.issues.map(issue => <li key={issue}>{issue}</li>)}</ul></>}
+            {outcome.reason && <p role="status">{outcome.reason}</p>}
+            {['partial', 'uncertain', 'executing'].includes(outcome.phase) && <p role="status">Spending may be incomplete. Inspect the character before attempting another use. Confirmed document updates: {outcome.completed.length}.</p>}
+            {outcome.phase === 'rejected-zero-write' && <p>No resources were spent. Start a fresh review.</p>}
+        </>}
+        {operationId && !submitted && outcome?.phase === 'reviewed' && <button type="button" disabled={!connected || busy} onClick={() => void request('execute')}>Spend listed resources</button>}
+        {operationId && !submitted && outcome?.phase === 'reviewed' && <button type="button" disabled={busy} onClick={() => { try { clear(); onClose(); } catch { setError('Unable to clear the operation reference'); } }}>Cancel review</button>}
+        {operationId && (submitted || !outcome) && <button type="button" disabled={!connected || busy} onClick={() => void request('status')}>Check spending status</button>}
+        {operationId && outcome && !['reviewed', 'executing'].includes(outcome.phase) && <button type="button" disabled={busy} onClick={() => { try { clear(); onClose(); } catch { setError('Unable to clear the operation reference'); } }}>
+            {['confirmed', 'rejected-zero-write'].includes(outcome.phase) ? 'Done' : 'I have inspected the character'}
+        </button>}
+        {error && <p role="alert">{error}</p>}
+        {!connected && <p role="status">Connect as this character’s owner to spend resources.</p>}
+    </div></BaseModal>;
+}

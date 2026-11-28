@@ -19,7 +19,9 @@ export interface RuleCell {
     detail?: string;
     rollMode?: -1 | 0 | 1 | null;
 }
+export interface RuleConsumption { itemId: string; activityId: string; label: string; slots: {value:string;label:string}[]; defaultSlot: string; requiresSlot: boolean }
 export interface RuleSection {
+    consumption?: RuleConsumption;
     presentation?: 'compact';
     img?: string;
     description?: string;

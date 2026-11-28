@@ -1,0 +1,140 @@
+import type { RuleConsumption } from '../model';
+import type { RulesContext } from '../shared/context';
+import type { DocumentChanges } from '../shared/changes';
+import { evaluateCasting, type CastingResult } from '../shared/casting';
+import { itemName, number, pathValue, record, text } from '../shared/source';
+import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
+
+export interface ConsumptionPlan extends DocumentChanges { label: string; issues: string[]; itemId: string; activityId: string; slot: string }
+const safeId = (id: unknown): id is string => typeof id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(id);
+const valid = (n: number | null): n is number => n !== null && Number.isSafeInteger(n) && n >= 0 && n <= 1e9;
+const METHODS = new Set(['', 'spell', 'pact', 'innate', 'atwill', 'ritual']);
+// Empty is the native schema default, not evidence of slot-based casting.
+const spellMethod = (data: Record<string, unknown>) => typeof data.method === 'string' ? data.method :
+    text(record(data.preparation).mode) === 'prepared' ? 'spell' : text(record(data.preparation).mode) ?? '';
+
+export function consumptionDescriptor(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, activityId: string, casting?: CastingResult): RuleConsumption | undefined {
+    const data = record(item.system), consume = record(activity.consumption), level = number(data.level) ?? 0;
+    const method = spellMethod(data);
+    const requiresSlot = item.type === 'spell' && level > 0 && ['spell', 'pact'].includes(method) && consume.spellSlot !== false;
+    if (!safeId(item._id) || !safeId(activityId) || data.identified === false || !requiresSlot && !(Array.isArray(consume.targets) && consume.targets.length) && !(item.type === 'spell' && !METHODS.has(method))) return;
+    const slots = requiresSlot ? (casting ?? evaluateCasting(context)).slots.filter(pool => pool.level >= level && pool.maximum !== null && pool.maximum > 0)
+        .map(pool => ({ value: pool.key, label: `${pool.label} · ${pool.current ?? '?'} remaining` })) : [];
+    return { itemId: item._id, activityId, label: `${itemName(item)} · ${text(activity.name) ?? text(activity.type) ?? 'Activity'}`, requiresSlot, slots,
+        defaultSlot: slots.find(pool => pool.value === (method === 'pact' ? 'pact' : `spell${level}`))?.value ?? slots[0]?.value ?? '' };
+}
+
+/** Native6.1.2 ConsumptionTargetData/mixin. Coordinates deterministic source costs only. */
+export function planConsumption(context: RulesContext, source: RulesContext, itemId: string, activityId: string, slot: string, actorIssues: string[] = []): ConsumptionPlan {
+    const result: ConsumptionPlan = { label: 'Activity resources', itemId, activityId, slot, changes: [], deletions: [], issues: [] };
+    const issue = (reason: string) => result.issues.push(reason);
+    const item = context.owned.find(item => item._id === itemId && record(item.system).identified !== false);
+    const activity = record(record(record(item?.system).activities)[activityId]);
+    if (!safeId(itemId) || !safeId(activityId) || !item || !Object.keys(activity).length) { issue('The exact owned activity is unavailable.'); return result; }
+    const casting = evaluateCasting(context), descriptor = consumptionDescriptor(context, item, activity, activityId, casting), data = record(item.system), consume = record(activity.consumption);
+    result.label = descriptor?.label ?? itemName(item);
+    if (context.itemIssues?.[itemId]?.length || actorIssues.length) issue('Effects affecting this activity or its resource limits need interpretation.');
+    const flags = record(record(item.flags).dnd5e);
+    if (['cast', 'forward'].includes(String(activity.type)) || flags.cachedFor) issue('Linked activity consumption must be resolved in Foundry.');
+    if (flags.spellLevel || flags.scaling) issue('Preset activity scaling must be resolved in Foundry.');
+    if (['legendary', 'mythic', 'crew'].includes(String(record(activity.activation).type))) issue('This activation has additional action costs not mapped for character spending.');
+    const method = spellMethod(data);
+    if (item.type === 'spell' && !METHODS.has(method)) issue('This spellcasting method is not mapped.');
+    const selected = descriptor?.requiresSlot ? casting.slots.find(pool => pool.key === slot && descriptor.slots.some(option => option.value === slot)) : null;
+    if (descriptor?.requiresSlot && !selected) issue('Choose an available spell-slot pool at or above the spell level.');
+    if (!descriptor?.requiresSlot && slot) issue('This activity does not consume a casting slot.');
+    const bindings = { ...context.bindings }, baseLevel = number(data.level) ?? 0, increase = selected ? selected.level - baseLevel : 0;
+    bindings['item.level'] = selected?.level ?? baseLevel;
+    if (number(data.levels) !== null) bindings['item.levels'] = Number(data.levels);
+    const ability = casting.activityAbilities.get(item);
+    if (ability && bindings[`abilities.${ability}.mod`] !== undefined) bindings.mod = bindings[`abilities.${ability}.mod`];
+    const ownMax = formula(record(data.uses).max ?? '', bindings); if (ownMax !== null) bindings['item.uses.max'] = ownMax;
+    const original = (id: string | null) => id ? source.owned.find(item => item._id === id) : source.actor;
+    const prepared = (id: string | null) => id ? context.owned.find(item => item._id === id) : context.actor;
+    const current = (id: string | null, path: string, fallback?: number) => result.changes.find(change => change.itemId === id && change.path === path)?.after ?? number(pathValue(prepared(id), path) ?? fallback);
+    const write = (id: string | null, path: string, after: number, label: string) => {
+        if (!valid(after)) { issue(`${label}: invalid resulting counter.`); return; }
+        const existing = result.changes.find(change => change.itemId === id && change.path === path);
+        if (existing) existing.after = after;
+        else result.changes.push({ itemId: id, path, before: pathValue(original(id), path) ?? null, after, label });
+    };
+    const spend = (id: string | null, path: string, cost: number, label: string, fallback?: number) => {
+        const available = current(id, path, fallback);
+        if (!valid(available) || available < cost) issue(`${label}: not enough available (${available ?? 'unknown'}; needs ${cost}).`);
+        else write(id, path, available - cost, label);
+    };
+    const ownedTarget = (target: string) => {
+        const direct = context.owned.filter(item => item._id === target);
+        const [kind, identifier] = target.includes(':') ? target.split(':') : [null, target];
+        const matches = direct.length ? direct : target.includes('.') ? context.owned.filter(item => record(item._stats).compendiumSource === target || record(record(item.flags).dnd5e).sourceId === target)
+            : context.owned.filter(item => (!kind || item.type === kind) && record(item.system).identifier === identifier);
+        return matches.length === 1 && record(matches[0].system).identified !== false && !context.itemIssues?.[String(matches[0]._id)]?.length ? matches[0] : null;
+    };
+    const deplete = (target: Record<string, unknown>) => {
+        const id = String(target._id), quantity = current(id, 'system.quantity');
+        if (!valid(quantity)) { issue(`${itemName(target)}: quantity is unavailable.`); return; }
+        if (quantity === 0) result.deletions!.push({ itemId: id, label: `Remove depleted ${itemName(target)}` });
+    };
+    const uses = (target: Record<string, unknown>, path: string, cost: number, label: string) => {
+        const id = String(target._id), pool = record(pathValue(target, path)), targetData = record(target.system), poolBindings = { ...context.bindings };
+        for (const key of ['level', 'levels']) if (number(targetData[key]) !== null) poolBindings[`item.${key}`] = Number(targetData[key]);
+        const targetAbility = casting.activityAbilities.get(target);
+        if (targetAbility && poolBindings[`abilities.${targetAbility}.mod`] !== undefined) poolBindings.mod = poolBindings[`abilities.${targetAbility}.mod`];
+        const max = formula(pool.max, poolBindings), spent = current(id, `${path}.spent`, 0);
+        if (result.deletions!.some(row => row.itemId === id)) { issue('Multiple costs attempt to consume the same depleted item.'); return; }
+        const recovery = Array.isArray(pool.recovery) ? pool.recovery.map(record) : [];
+        const periods = recovery.map(row => String(row.period ?? 'lr')).map(period => period.startsWith('@') ? context.periods[period.slice(1)] : period);
+        if (periods.some(period => !period)) { issue(`${label}: recovery timing is unresolved.`); return; }
+        if (periods.length && periods.every(period => ['turn', 'turnStart', 'turnEnd'].includes(period))) { issue(`${label}: combat-only spending needs combat context.`); return; }
+        if (!valid(max) || !valid(spent) || Math.max(0, max - spent) < cost) { issue(`${label}: insufficient or unresolved uses.`); return; }
+        const after = spent + cost;
+        if (path === 'system.uses' && pool.autoDestroy === true && after === max) {
+            spend(id, 'system.quantity', 1, `${itemName(target)} quantity`); deplete(target);
+            if (!result.deletions!.some(row => row.itemId === id)) write(id, `${path}.spent`, 0, `${label} spent`);
+        } else write(id, `${path}.spent`, after, `${label} spent`);
+    };
+    const targets = consume.targets ?? [];
+    if (!Array.isArray(targets)) issue('Consumption targets are malformed.');
+    for (const raw of Array.isArray(targets) ? targets : []) {
+        const row = record(raw), type = text(row.type) ?? 'activityUses', target = text(row.target) ?? '';
+        const scaling = record(row.scaling), cost = formula(row.value ?? '1', bindings);
+        if (increase && text(scaling.mode)) { issue('Scaled linked resource costs are not mapped yet; resolve them in Foundry.'); continue; }
+        if (!valid(cost)) { issue('Random, negative or unresolved costs require manual resolution.'); continue; }
+        if (!cost) continue;
+        if (type === 'activityUses') uses(item, `system.activities.${activityId}.uses`, cost, result.label);
+        else if (type === 'itemUses' || type === 'material') {
+            const found = !target && type === 'itemUses' ? item : ownedTarget(target);
+            if (!found || !safeId(found._id)) { issue('A resource item is missing, ambiguous, concealed or has unresolved effects.'); continue; }
+            if (result.deletions!.some(row => row.itemId === found._id)) { issue('Multiple costs attempt to consume the same depleted item.'); continue; }
+            if (type === 'itemUses') uses(found, 'system.uses', cost, itemName(found));
+            else { spend(found._id, 'system.quantity', cost, `${itemName(found)} quantity`); if (record(record(found.system).uses).autoDestroy === true) deplete(found); }
+        } else if (type === 'attribute') {
+            // Only resource counters, never arbitrary Actor fields or derived stats.
+            if (!/^(?:resources\.[A-Za-z0-9_-]+\.value|attributes\.hp\.(?:value|temp)|currency\.(?:pp|gp|ep|sp|cp))$/.test(target)) issue('This attribute cost is not a mapped source resource.');
+            else spend(null, `system.${target}`, cost, target);
+        } else if (type === 'spellSlots') {
+            const level = formula(target, bindings), key = level === null ? '' : `spell${Math.min(9, Math.max(1, level))}`;
+            const pool = casting.slots.find(pool => pool.key === key);
+            if (!pool?.maximum) issue('The configured spell-slot pool is unavailable.');
+            else spend(null, `system.spells.${key}.value`, cost, pool.label, 0);
+        } else if (type === 'hitDice') {
+            const classes = context.owned.filter(item => item.type === 'class' && record(item.system).identified !== false && (['smallest', 'largest'].includes(target) || record(record(item.system).hd).denomination === target));
+            if (['smallest', 'largest'].includes(target)) classes.sort((a,b) => String(record(record(a.system).hd).denomination).localeCompare(String(record(record(b.system).hd).denomination), 'en', {numeric:true}) * (target === 'largest' ? -1 : 1));
+            let remaining = cost;
+            for (const cls of classes) {
+                if (context.itemIssues?.[String(cls._id)]?.length) { issue('Effects affecting a hit-die pool need interpretation.'); break; }
+                const data = record(cls.system), hd = record(data.hd), extra = formula(hd.additional ?? '', bindings), levels = number(data.levels), spent = current(String(cls._id), 'system.hd.spent', 0);
+                if (!valid(levels) || extra === null || !valid(spent)) { issue('A hit-die pool is unresolved.'); break; }
+                const delta = Math.min(remaining, Math.max(0, levels + extra - spent)); remaining -= delta;
+                if (delta) write(String(cls._id), 'system.hd.spent', spent + delta, `${itemName(cls)} hit dice spent`);
+            }
+            if (remaining) issue('Not enough eligible hit dice.');
+        } else issue(`Consumption type ${type} is not mapped.`);
+    }
+    if (selected) spend(null, `system.spells.${selected.key}.value`, 1, selected.label, 0);
+    result.issues = [...new Set(result.issues)];
+    // Never spend the supported subset when another required cost cannot be paid.
+    if (result.issues.length) { result.changes = []; result.deletions = []; }
+    else result.changes = result.changes.filter(change => change.before !== change.after && !result.deletions!.some(row => row.itemId === change.itemId));
+    return result;
+}

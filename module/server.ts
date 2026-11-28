@@ -2,7 +2,8 @@ import type { ModuleRouteTable } from '@sheet-delver/sdk/server';
 import { contentRoutes } from '../src/server/routes/content';
 import { commandRoutes } from '../src/server/routes/commands';
 import {healthRoutes} from '../src/server/routes/health';
+import { consumptionRoutes } from '../src/server/routes/consumption';
 import { recoveryRoutes } from '../src/server/routes/recovery';
 
 /** Caller-bound content, journal inspection and bounded reviewed health edits. */
-export const apiRoutes: ModuleRouteTable = { ...contentRoutes, ...commandRoutes, ...healthRoutes, ...recoveryRoutes };
+export const apiRoutes: ModuleRouteTable = { ...contentRoutes, ...commandRoutes, ...healthRoutes, ...recoveryRoutes, ...consumptionRoutes };

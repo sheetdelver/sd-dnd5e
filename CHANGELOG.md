@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Review combined activity costs
+
 - Honor critical damage settings
 
 - Review shared rest recovery

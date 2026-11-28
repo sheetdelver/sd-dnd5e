@@ -1,25 +1,13 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { SdkError } from '@sheet-delver/sdk';
 import type { ModuleServerRequest } from '@sheet-delver/sdk/server';
 import { resolveRulesContext } from '../../logic/rules-context';
 import { catalogOptions } from '../../rules/shared/options';
 import { planRecovery, type RecoveryPlan } from '../../rules/shared/recovery';
-import { pathValue, record } from '../../rules/shared/source';
-import { setProjectedValue } from '../../rules/effects/project';
+import { record } from '../../rules/shared/source';
+import { characterFingerprint as fingerprint, ownedCharacter as owned, documentChangesDriver } from './document-changes';
 import { CommandJournal, commandJournal, type CommandPlan, type CommandRecord, type Json } from './journal';
 
-function fingerprint(actor: unknown): string {
-    const json = JSON.stringify(actor, (key, value) => key === '_stats' ? undefined : value && typeof value === 'object' && !Array.isArray(value)
-        ? Object.fromEntries(Object.keys(value).sort().map(k => [k, value[k]])) : value);
-    if (!json || json.length > 8 * 1024 * 1024) throw new SdkError('not_ready', 'Character source exceeds recovery bounds');
-    return createHash('sha256').update(json).digest('hex');
-}
-async function owned(req: ModuleServerRequest, actorId: string) {
-    if (!/^[\w-]{1,128}$/.test(actorId)) throw new SdkError('validation', 'Exact character identity required');
-    const actor = await req.runtime.documents.get('Actor', actorId, { minOwnership: 'owner' });
-    if (!actor || actor._id !== actorId || actor.type !== 'character') throw new SdkError('permission_denied', 'Current character ownership required');
-    return actor;
-}
 function settings(req: ModuleServerRequest) {
     const rules = resolveRulesContext(req.runtime.world?.snapshot());
     if (rules.status !== 'supported') throw new SdkError('not_ready', 'World rules are unavailable');
@@ -48,32 +36,7 @@ export class RecoveryCommands {
     async execute(req: ModuleServerRequest, actorId: string, operationId: string) {
         return this.view(await this.journal.executeReviewed(req, actorId, operationId, plan => {
             const preview = recovery(plan);
-            let expected: Record<string, unknown> | null = null;
-            const changes = (step: { kind: string; summary: string }) => preview.changes.filter(change => change.itemId === (step.kind === 'item' ? step.summary : null));
-            return {
-                revalidate: async () => {
-                    settings(req);
-                    const actor = await owned(req, actorId);
-                    if (fingerprint(actor) !== (expected ? fingerprint(expected) : plan.fingerprints.source)) return 'Character changed; review recovery again';
-                    expected ??= structuredClone(actor);
-                    return null;
-                },
-                dispatch: async step => {
-                    const rows = changes(step), patch = Object.fromEntries(rows.map(change => [change.path, change.after]));
-                    const receipt = step.kind === 'item'
-                        ? await req.runtime.documents.items.update({ type: 'Actor', id: actorId }, step.summary, patch)
-                        : await req.runtime.documents.patch('Actor', actorId, patch);
-                    if (receipt._id !== (step.kind === 'item' ? step.summary : actorId)) throw new SdkError('not_ready', 'Exact recovery acknowledgement unavailable');
-                    return { ids: [step.kind === 'item' ? `Actor.${actorId}.Item.${step.summary}` : `Actor.${actorId}`], details: { matches: rows.every(change => pathValue(receipt, change.path) === change.after) } };
-                },
-                confirm: async (step, receipt) => {
-                    if (record(receipt.details).matches !== true || !expected) return false;
-                    const target = step.kind === 'item' ? (Array.isArray(expected.items) ? expected.items.map(record).find(item => item._id === step.summary) : null) : expected;
-                    if (!target) return false;
-                    for (const change of changes(step)) setProjectedValue(target, change.path, change.after);
-                    return fingerprint(await owned(req, actorId)) === fingerprint(expected);
-                },
-            };
+            return documentChangesDriver(req, actorId, plan, preview, () => { settings(req); });
         }));
     }
     async status(req: ModuleServerRequest, actorId: string, operationId: string) {

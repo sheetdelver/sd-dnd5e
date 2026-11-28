@@ -94,7 +94,7 @@ function casterSection(caster: Caster, index: number, context: RulesContext, pre
 }
 
 /** Shared slot pools combine class contributions. Class/subclass identities never grant casting by name. */
-export interface CastingResult { sections: RuleSection[]; spells: Map<Record<string, unknown>, RuleCell[]>;
+export interface CastingResult { slots: {key:string;label:string;level:number;maximum:number|null;current:number|null}[]; sections: RuleSection[]; spells: Map<Record<string, unknown>, RuleCell[]>;
     activityAbilities: Map<Record<string, unknown>, string | null>; defaultAbility: string | null }
 export function evaluateCasting(context: RulesContext): CastingResult {
     const all = casters(context), spellLevel = casterLevel(all, 'spell', context), pactLevel = casterLevel(all, 'pact', context);
@@ -110,7 +110,7 @@ export function evaluateCasting(context: RulesContext): CastingResult {
         const count = mapped.counts.get(caster);
         return casterSection(caster, index, context, count === undefined ? 0 : count);
     });
-    return { spells: mapped.cells, activityAbilities: mapped.activityAbilities, defaultAbility: mapped.defaultAbility,
+    return { slots: rows.map(row => ({key:row.id,label:row.label,level:row.id === 'pact' ? pact?.tier ?? 1 : Number(row.id.slice(5)),maximum:row.edit?.max ?? null,current:typeof row.edit?.value === 'number' ? row.edit.value : null})), spells: mapped.cells, activityAbilities: mapped.activityAbilities, defaultAbility: mapped.defaultAbility,
         sections: [pool, ...classes, { id: 'casting-effective', title: 'Spellcasting mapping', ruleId: 'character/casting-effective', cells: [
         pending('effective', 'Effective spellcasting', 'Effects, applied rules, activity overrides and casting actions remain to be mapped.'),
     ] }] };

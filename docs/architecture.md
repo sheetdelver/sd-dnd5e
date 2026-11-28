@@ -98,9 +98,24 @@ Dice-based/multi-day formula recovery, rest-expiring effects, hit-die healing an
 native rest hooks/time advancement are excluded. No legacy rest implementation is
 re-enabled.
 
-Rolling does not spend resources or apply target effects. Multi-resource
-consumption, offhand/ammunition choices and automatic Lucky
-rerolls remain unfinished/manual. Older card/action preparation remains retained
+`activities/consumption.ts` prepares combined deterministic resource costs from
+current source and shared casting pools. POST `consumption` accepts review
+(actorId, itemId, activityId, slot), execute or status (actorId, operationId).
+The server recomputes costs; callers cannot supply patches or formulas. Activity
+and item uses, exact linked materials, hit dice, supported Actor resource counters
+and ordinary/Pact slots are reviewed together. Any unresolved or unaffordable cost
+prevents the entire plan. Duplicate targets accumulate; auto-destroy consumables
+reduce stack quantity or explicitly remove the final item. A void SDK deletion
+requires owner-visible readback confirming its absence.
+
+Rest and spending share the document-change driver and scoped review lifecycle.
+Reopening an unexecuted review checks status before enabling confirmation again.
+Neither operation promises cross-client atomicity. Random/negative costs, scaled
+linked costs, cast/forward activities and combat-only pools require manual handling.
+Spending does not perform native use hooks, action economy, targeting or effects.
+
+Rolling does not spend resources or apply target effects. Offhand/ammunition
+choices and automatic Lucky rerolls remain unfinished/manual. Older card/action preparation remains retained
 where not migrated. See the active audit for verification and operator acceptance.
 
 ## Historical repair and maintenance direction

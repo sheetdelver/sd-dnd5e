@@ -147,6 +147,13 @@ Private normalization and mapped actor/item effects support older persisted
 characters without source writes. The active audit records native reference
 comparisons, regression evidence and missing mechanics.
 
-Rolling is separate from spending resources. Rest, advanced effect phases/time
-context and automatic activity consumption remain unfinished. This is an ongoing
-implementation, not completion of the decision or table-ready acceptance.
+Rolling is separate from spending resources. Reviewed rest recovery and combined
+deterministic activity costs now use the shared rules and existing command journal.
+Unmapped costs prevent spending; effect application and native use hooks remain
+manual. This is ongoing implementation, not completion or table-ready acceptance.
+
+On November28 the user explicitly deferred SDK changes, including authoritative
+world-time/combat duration inputs. Rounds/turns and seconds/minutes remain visible
+context gaps; do not substitute wall-clock estimates. Continue module-owned work.
+The user also requested a later comparison against main to restore prior sheet
+styling after primary rule coverage is complete; this visual pass is deferred.

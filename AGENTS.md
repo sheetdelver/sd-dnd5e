@@ -29,7 +29,8 @@ audit's current checkpoint for exact evidence and limitations.
 Owner controls use shared roll/source-edit descriptors and public SDK operations.
 Checks, default attacks and ordinary damage/healing rolls are available; rolling
 is separate from resource spending. HP, slots, uses, quantities, equipment and
-spell preparation can be edited manually. The old action/card engine is retained
+spell preparation can be edited manually. Activity cards also review and spend
+configured deterministic costs together through the existing command journal. The old action/card engine is retained
 where not migrated. Shared rest recovery is reviewed and applied through the command journal;
 do not revive the old incomplete Rest.tsx execution. Dice-based recovery, hit-die
 healing and expiry/target effects remain manual. The user authorized continuing toward a practical80%
@@ -50,7 +51,10 @@ existing code/tests/history follows from simplifying the plan.
 The latest local source investigation used Foundry14.371 / D&D6.1.2. Older
 6.0.6 fixtures remain useful history, not current parity evidence. Pin source
 references and distinguish2014/2024 content when populating the rules catalog. Minimum-version admission remains ADR0002.
-Core contracts and any needed extensions must be assessed per player workflow.
+The user deferred SDK extensions on November28: leave authoritative time/combat
+context gaps explicit while completing module-owned rules. After that work, compare
+the sheets against main and restore the prior styling; do not start that visual
+pass now. Core contracts and extensions require a separately selected scope.
 
 ## Scope and repository ownership
 

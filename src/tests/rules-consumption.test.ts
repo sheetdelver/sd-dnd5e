@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import { prepareCharacterContext } from '../rules/evaluate';
+import { planConsumption, consumptionDescriptor } from '../rules/activities/consumption';
+import { ConsumptionCommands } from '../server/commands/consumption';
+import { consumptionRoutes } from '../server/routes/consumption';
+import { CommandJournal } from '../server/commands/journal';
+import { temporaryHpRuntime } from './fixtures/temporary-hp-runtime';
+import { record } from '../rules/shared/source';
+import { setProjectedValue } from '../rules/effects/project';
+
+const source: any = { _id: 'hero', type: 'character', system: {
+    abilities: { int: { value: 16 }, cha: { value: 14 } }, attributes: { hp: { value: 20, max: 20 } },
+    currency: { gp: 5 }, spells: { spell1: { value: 4 }, spell2: { value: 2 }, pact: { value: 2 } },
+}, items: [
+    { _id: 'wizard', name: 'Wizard', type: 'class', system: { identifier: 'wizard', levels: 3, hd: { denomination: 'd6', spent: 1 }, spellcasting: { progression: 'full', ability: 'int' } } },
+    { _id: 'warlock', name: 'Warlock', type: 'class', system: { identifier: 'warlock', levels: 3, hd: { denomination: 'd8', spent: 0 }, spellcasting: { progression: 'pact', ability: 'cha' } } },
+    { _id: 'power', name: 'Power', type: 'feat', system: { identifier: 'power', uses: { max: '4', spent: 1, recovery: [{period:'sr'}] } } },
+    { _id: 'gem', name: 'Gem', type: 'loot', system: { identifier: 'gem', quantity: 1, uses: { autoDestroy: true } } },
+    { _id: 'spell', name: 'Test spell', type: 'spell', system: { level: 1, method: 'spell', sourceItem: 'class:wizard', activities: {
+        cast: { type: 'save', consumption: { spellSlot: true, targets: [{type:'itemUses',target:'feat:power',value:'1'}, {type:'itemUses',target:'power',value:'1'}] } },
+    } } },
+] };
+function plan(actor = source, slot = 'pact', id = 'spell') {
+    const p = prepareCharacterContext(actor, {rulesVersion:'modern'});
+    return planConsumption(p.context, p.sourceContext, id, 'cast', slot, p.actorIssues);
+}
+const before = JSON.stringify(source), combined = plan();
+assert.deepEqual(combined.issues, []);
+assert.equal(combined.changes.find(c=>c.itemId==='power')?.after, 3, 'Two costs aggregate against one pool');
+assert.equal(combined.changes.find(c=>c.path==='system.spells.pact.value')?.after, 1);
+assert.equal(JSON.stringify(source), before, 'Preparation and review preserve source');
+{
+    const s=structuredClone(source);s.items[2].system.uses.spent=3;
+    assert.deepEqual(plan(s).changes, [], 'Insufficient linked uses must also prevent slot spending');
+    const p=prepareCharacterContext(source,{}), spell=p.context.owned[4];
+    assert.equal(consumptionDescriptor(p.context,spell,record(record(record(spell.system).activities).cast),'cast')?.slots.length,3);
+}
+{
+    const s=structuredClone(source);s.items[4].system.activities.cast.consumption.targets=[
+        {type:'material',target:'gem',value:'1'}, {type:'hitDice',target:'smallest',value:'3'}, {type:'attribute',target:'currency.gp',value:'2'},
+    ];
+    const p=plan(s,'spell1');assert.deepEqual(p.issues,[]);
+    assert.equal(p.changes.find(c=>c.itemId==='wizard')?.after,3);
+    assert.equal(p.changes.find(c=>c.itemId==='warlock')?.after,1);
+    assert.equal(p.changes.find(c=>c.path==='system.currency.gp')?.after,3);
+    assert.deepEqual(p.deletions?.map(d=>d.itemId),['gem']);
+}
+{
+    const s=structuredClone(source);s.items[2].system.quantity=2;s.items[2].system.uses={max:'1',spent:0,autoDestroy:true};
+    s.items[4].system.activities.cast.consumption.targets=[{type:'itemUses',target:'power',value:'1'}];
+    assert.equal(plan(s).changes.find(c=>c.path==='system.quantity')?.after,1);
+    s.items[2].system.quantity=1;
+    assert.deepEqual(plan(s).deletions?.map(d=>d.itemId),['power']);
+    s.items[4].system.activities.cast.consumption.targets.push({type:'itemUses',target:'power',value:'1'});
+    assert.deepEqual(plan(s).deletions,[], 'Cannot spend two copies of a single depleted item');
+}
+{
+    const s=structuredClone(source);s.items[2].system.levels=4;s.items[2].system.uses.max='@item.levels';
+    assert.deepEqual(plan(s).issues,[], 'Linked pool maximum uses the linked item context');
+    for(const period of ['turn','turnStart','turnEnd','@scale.missing.period']) {
+        s.items[2].system.uses.recovery=[{period}];assert.equal(plan(s).changes.length,0);
+    }
+    s.items[2].system.uses.recovery=[{period:'initiative'}];assert.deepEqual(plan(s).issues,[], 'Initiative recovery is not combat-only');
+}
+{
+    const s=structuredClone(source);s.items[4].system.activities.cast.consumption.targets[0].scaling={mode:'amount'};
+    assert.equal(plan(s).changes.length,0,'Upcast scaled costs require a mapped scaling choice');
+    assert.deepEqual(plan(s,'spell1').issues,[]);
+    s.items[4].system.activities.cast.consumption.targets[0].value='1d4';assert.equal(plan(s,'spell1').changes.length,0);
+    s.items[4].system.activities.cast.consumption.targets=[];s.items[4].system.method='';
+    assert.equal(plan(s,'').changes.length,0,'Empty native casting method does not invent slot spending');
+    s.items[4].system.method='custom';assert.ok(plan(s,'').issues.some(i=>i.includes('method')));
+}
+function runtime() {
+    const f=temporaryHpRuntime();Object.assign(f.actor(),structuredClone(source));let calls=0,loseAt=0;
+    const write=async(target:Record<string,unknown>,patch:Record<string,unknown>)=>{
+        calls++;for(const[path,value]of Object.entries(patch))setProjectedValue(target,path,value);
+        if(calls===loseAt)throw Error('Lost acknowledgement');return structuredClone(target);
+    };
+    f.req.runtime.documents.patch=async(_type,_id,patch)=>write(f.actor(),patch);
+    f.req.runtime.documents.items={update:async(_parent,id,patch)=>write(record(f.actor().items!.find(i=>i._id===id)),patch),
+        create:async()=>{throw Error('Unexpected create');},delete:async(_parent,id)=>{calls++;f.actor().items=f.actor().items!.filter(i=>i._id!==id);if(calls===loseAt)throw Error('Lost delete acknowledgement');}};
+    return {...f,calls:()=>calls,lose:(at:number)=>{loseAt=at;}};
+}
+{
+    const f=runtime(),c=new ConsumptionCommands(new CommandJournal()),r=await c.review(f.req,'hero','spell','cast','pact');
+    assert.equal(r.phase,'reviewed');assert.equal(f.calls(),0);
+    assert.equal((await c.execute(f.req,'hero',r.operationId!)).phase,'confirmed');assert.equal(f.calls(),2);
+    await c.execute(f.req,'hero',r.operationId!);assert.equal(f.calls(),2,'Confirmed operation never replays');
+}
+{
+    const f=runtime(),c=new ConsumptionCommands(new CommandJournal()),r=await c.review(f.req,'hero','spell','cast','pact');
+    f.actor().name='External edit';assert.equal((await c.execute(f.req,'hero',r.operationId!)).phase,'rejected-zero-write');assert.equal(f.calls(),0);
+    f.owner(false);await assert.rejects(c.review(f.req,'hero','spell','cast','pact'),/ownership/);
+}
+{
+    const f=runtime(),c=new ConsumptionCommands(new CommandJournal());
+    (f.actor().items![4].system as any).activities.cast.consumption.targets=[{type:'material',target:'gem',value:'1'}];
+    const r=await c.review(f.req,'hero','spell','cast','spell1');f.lose(2);
+    const done=await c.execute(f.req,'hero',r.operationId!);assert.equal(done.phase,'partial');assert.equal(f.calls(),2);
+    assert.ok(!f.actor().items!.some(i=>i._id==='gem'),'Deletion happened, acknowledgement was lost');
+    await c.execute(f.req,'hero',r.operationId!);assert.equal(f.calls(),2,'Uncertain deletion never replays');
+}
+{
+    const f=runtime(),c=new ConsumptionCommands(new CommandJournal());
+    (f.actor().items![4].system as any).activities.cast.consumption.targets=[{type:'material',target:'gem',value:'1'}];
+    const r=await c.review(f.req,'hero','spell','cast','spell1');
+    assert.equal((await c.execute(f.req,'hero',r.operationId!)).phase,'confirmed','Void SDK deletion requires matching readback');
+}
+{
+    const f=runtime();Object.assign(f.req,{method:'POST',json:async()=>({action:'review',actorId:'hero',itemId:'spell',activityId:'cast',slot:'pact',patch:{}})});
+    const response = await consumptionRoutes.consumption(f.req,{params:Promise.resolve({systemId:'dnd5e',route:['consumption']})}) as {status:number};
+    assert.equal(response.status,400);assert.equal(f.calls(),0);
+}
+console.log('Shared consumption: combined costs, slots, linked resources, depletion, ownership, stale reviews and replay protection PASS');

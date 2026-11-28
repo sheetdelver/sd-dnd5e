@@ -1,3 +1,4 @@
+import { consumptionDescriptor } from './consumption';
 import { simpleRollFormula, scaledDamageFormula, criticalDamageFormula } from './formulas';
 import { resourceEdit } from '../shared/controls';
 import { attackCell, attackProfile } from './attack';
@@ -47,7 +48,10 @@ function costCells(item: Record<string, unknown>, activity: Record<string, unkno
             const count = type === 'itemUses' ? resourceSummary(record(owned.system).uses, context.bindings).value : number(record(owned.system).quantity);
             return { ...base, state: 'base', value: `${amount} ${type === 'itemUses' ? 'use(s)' : 'item(s)'}: ${itemName(owned)}`, detail: count === null ? 'Pool amount unresolved' : `Pool: ${count}` };
         }
-        return { ...base, note: `Consumption type ${type} is not interpreted yet.` };
+        if (type === 'hitDice') return { ...base, state: 'source', value: `${amount} hit dice (${target ?? 'no pool selected'})`, note: 'Review resource cost to check remaining hit dice.' };
+        if (type === 'spellSlots') return { ...base, state: 'source', value: `${amount} spell slot(s), level ${target ?? '?'}`, note: 'Review resource cost to check the selected pool.' };
+        if (type === 'attribute') return { ...base, state: 'source', value: `${amount} from ${target ?? 'no counter selected'}`, note: 'Supported source counters are validated when reviewing resource costs.' };
+        return { ...base, note: `Consumption type ${type} requires manual resolution.` };
     });
 }
 
@@ -77,7 +81,7 @@ export function activitySections(context: RulesContext, casting: CastingResult):
             cells.push(field('activation', 'Activation (source)', [activation.value, activation.type, activation.condition].filter(v => v !== undefined && v !== null && v !== '').join(' ') || 'Not configured', 'Stored activation; availability is not evaluated.', 'source'));
             cells.push({ id: 'uses', label: 'Activity uses', ...resourceSummary(activity.uses, bindings), edit: resourceEdit(item, `system.activities.${key}.uses`, activity.uses, bindings, 'Activity uses remaining') },
                 { id: 'recovery', label: 'Activity recovery', ...recoverySummary(activity.uses, bindings, context.periods) }, ...costCells(item, activity, context, bindings));
-            if (isSpell) cells.push(field('spellSlot', 'Uses a spell slot (configured)', record(activity.consumption).spellSlot !== false, 'Stored/default consumption choice; cast level and actual costs are not executed.', 'source'));
+            if (isSpell) cells.push(field('spellSlot', 'Spell-slot consumption enabled', record(activity.consumption).spellSlot !== false, 'Casting method and spell level determine whether a slot is required. Use Spend resources to review and apply the cost.', 'source'));
             if (type === 'save' || type === 'check') {
                 let value: number | null;
                 if (!calculation) value = formula(dc.formula ?? '', bindings);
@@ -148,7 +152,7 @@ export function activitySections(context: RulesContext, casting: CastingResult):
                 delete cell.roll; delete cell.formulaRoll; cell.state = 'pending'; cell.value = null; cell.note = `This item's enchantment needs interpretation: ${itemIssues.join(' ')}`;
             }
             for (const cell of cells) cell.summary = ['activation', 'attack', 'dc', 'targets', 'roll'].includes(cell.id) || cell.id.startsWith('damage-') || !!cell.edit;
-            return { presentation: 'compact', img: text(item.img) ?? undefined, id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${type}`, cells };
+            return { consumption: consumptionDescriptor(context, item, activity, key, casting), presentation: 'compact', img: text(item.img) ?? undefined, id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${type}`, cells };
         });
     });
 }

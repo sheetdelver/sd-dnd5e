@@ -1,0 +1,63 @@
+import { createHash } from 'node:crypto';
+import { SdkError } from '@sheet-delver/sdk';
+import type { ModuleServerRequest } from '@sheet-delver/sdk/server';
+import type { DocumentChanges } from '../../rules/shared/changes';
+import { pathValue, record } from '../../rules/shared/source';
+import { setProjectedValue } from '../../rules/effects/project';
+import type { CommandDriver, CommandPlan, CommandReceipt } from './journal';
+
+export function characterFingerprint(actor: unknown): string {
+    const json = JSON.stringify(actor, (key, value) => key === '_stats' ? undefined : value && typeof value === 'object' && !Array.isArray(value)
+        ? Object.fromEntries(Object.keys(value).sort().map(k => [k, value[k]])) : value);
+    if (!json || json.length > 8 * 1024 * 1024) throw new SdkError('not_ready', 'Character source exceeds operation bounds');
+    return createHash('sha256').update(json).digest('hex');
+}
+export async function ownedCharacter(req: ModuleServerRequest, actorId: string) {
+    if (!/^[\w-]{1,128}$/.test(actorId)) throw new SdkError('validation', 'Exact character identity required');
+    const actor = await req.runtime.documents.get('Actor', actorId, { minOwnership: 'owner' });
+    if (!actor || actor._id !== actorId || actor.type !== 'character') throw new SdkError('permission_denied', 'Current character ownership required');
+    return actor;
+}
+
+/** One SDK operation per step, shared by recovery and activity spending. */
+export function documentChangesDriver(req: ModuleServerRequest, actorId: string, plan: Readonly<CommandPlan>, preview: DocumentChanges, validate: () => void): CommandDriver {
+    let expected: Record<string, unknown> | null = null;
+    const changes = (step: { kind: string; summary: string }) => preview.changes.filter(change => change.itemId === (step.kind === 'item' ? step.summary : null));
+    return {
+        revalidate: async () => {
+            validate();
+            const actor = await ownedCharacter(req, actorId);
+            if (characterFingerprint(actor) !== (expected ? characterFingerprint(expected) : plan.fingerprints.source)) return 'Character changed; review again';
+            expected ??= structuredClone(actor);
+            return null;
+        },
+        dispatch: async (step): Promise<CommandReceipt> => {
+            if (step.kind === 'delete-item') {
+                if (!preview.deletions?.some(row => row.itemId === step.summary)) throw new SdkError('conflict', 'Item deletion was not reviewed');
+                await req.runtime.documents.items.delete({ type: 'Actor', id: actorId }, step.summary);
+                // This SDK method acknowledges with void. Identity is the reviewed
+                // request; confirm requires an owner-visible read with the item absent.
+                return { ids: [`Actor.${actorId}.Item.${step.summary}`], details: { deletionAcknowledged: true } };
+            }
+            const rows = changes(step), patch = Object.fromEntries(rows.map(change => [change.path, change.after]));
+            const receipt = step.kind === 'item'
+                ? await req.runtime.documents.items.update({ type: 'Actor', id: actorId }, step.summary, patch)
+                : await req.runtime.documents.patch('Actor', actorId, patch);
+            if (receipt._id !== (step.kind === 'item' ? step.summary : actorId)) throw new SdkError('not_ready', 'Exact document acknowledgement unavailable');
+            return { ids: [step.kind === 'item' ? `Actor.${actorId}.Item.${step.summary}` : `Actor.${actorId}`], details: { matches: rows.every(change => pathValue(receipt, change.path) === change.after) } };
+        },
+        confirm: async (step, receipt) => {
+            if (!expected) return false;
+            if (step.kind === 'delete-item') {
+                if (record(receipt.details).deletionAcknowledged !== true || !Array.isArray(expected.items)) return false;
+                expected.items = expected.items.filter(item => record(item)._id !== step.summary);
+            } else {
+                if (record(receipt.details).matches !== true) return false;
+                const target = step.kind === 'item' ? (Array.isArray(expected.items) ? expected.items.map(record).find(item => item._id === step.summary) : null) : expected;
+                if (!target) return false;
+                for (const change of changes(step)) setProjectedValue(target, change.path, change.after);
+            }
+            return characterFingerprint(await ownedCharacter(req, actorId)) === characterFingerprint(expected);
+        },
+    };
+}
