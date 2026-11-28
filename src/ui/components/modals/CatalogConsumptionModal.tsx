@@ -6,9 +6,9 @@ import BaseModal from '../shared/BaseModal';
 import { useReviewedOperation } from '../shared/useReviewedOperation';
 
 export default function CatalogConsumptionModal({ value, onClose }: { value: RuleConsumption; onClose: () => void }) {
-    const [slot, setSlot] = useState(value.defaultSlot);
+    const [slot, setSlot] = useState(value.defaultSlot),[weaponChoice,setWeaponChoice]=useState(value.defaultWeaponChoice??'');
     const { actorId, operationId, outcome, setOutcome, busy, error, setError, submitted, connected, request, clear } = useReviewedOperation<ConsumptionPlan>(
-        '/api/modules/dnd5e/consumption', 'dnd5e-consumption-v1', { itemId: value.itemId, activityId: value.activityId, slot });
+        '/api/modules/dnd5e/consumption', 'dnd5e-consumption-v1', { itemId: value.itemId, activityId: value.activityId, slot,...(value.weaponChoices?{weaponChoice}:{}) });
     return <BaseModal open onClose={onClose} title="Spend resources" maxWidth={600}><div className="dnd5e-recovery-review">
         <h3>{outcome?.preview.label ?? value.label}</h3>
         <p>Spend this activity’s configured resources. Roll separately; target effects and concentration are handled separately.</p>
@@ -16,6 +16,9 @@ export default function CatalogConsumptionModal({ value, onClose }: { value: Rul
             {value.requiresSlot && <label>Spell slot <select aria-label="Spell slot" value={slot} disabled={busy} onChange={e => { setSlot(e.target.value); setOutcome(undefined); }}>
                 {!value.slots.length && <option value="">No suitable slot pool</option>}
                 {value.slots.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select></label>}
+            {value.weaponChoices&&<label>Weapon setup <select aria-label="Weapon setup" value={weaponChoice} disabled={busy} onChange={e=>{setWeaponChoice(e.target.value);setOutcome(undefined);}}>
+                {value.weaponChoices.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
             </select></label>}
             <p><button type="button" disabled={!connected || busy} onClick={() => void request('review')}>Review resource cost</button></p>
         </>}

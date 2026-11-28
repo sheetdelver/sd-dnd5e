@@ -21,11 +21,11 @@ function consumption(plan: Readonly<CommandPlan>): ConsumptionPlan {
 }
 export class ConsumptionCommands {
     constructor(private journal: CommandJournal = commandJournal) {}
-    async review(req: ModuleServerRequest, actorId: string, itemId: string, activityId: string, slot: string) {
+    async review(req: ModuleServerRequest, actorId: string, itemId: string, activityId: string, slot: string,weaponChoice = '') {
         const rules = settings(req), actor = await ownedCharacter(req, actorId);
         req.runtime.world!.assertRevision(rules.identity!.contextRevision);
         const prepared = prepareCharacterContext(actor, catalogOptions(rules));
-        const preview = planConsumption(prepared.context, prepared.sourceContext, itemId, activityId, slot, prepared.actorIssues);
+        const preview = planConsumption(prepared.context, prepared.sourceContext, itemId, activityId, slot, prepared.actorIssues,weaponChoice);
         if (preview.issues.length || !preview.changes.length && !preview.deletions?.length) return { operationId: null, actorId, phase: preview.issues.length ? 'unavailable' : 'no-cost', preview, completed: [] as string[] };
         const targets = [...new Set(preview.changes.map(change => change.itemId))];
         const plan: CommandPlan = { intent: { kind: 'consumption', ...preview } as unknown as Json, fingerprints: { source: characterFingerprint(actor) }, steps: [

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Map ammunition rolls and spending
+
 - Spend hit dice for healing
 
 - Add weapon attack modes

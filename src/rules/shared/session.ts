@@ -43,7 +43,7 @@ export function sessionSections(context: RulesContext): RuleSection[] {
         const healing=hitDiePlan(context,String(item._id));
         return { id: String(item._id), label, value: remaining, state: remaining === null ? 'pending' : 'calculated', detail: max === null ? undefined : `${max} maximum`,
             note: healing.reason ?? 'Spend rolls one die and applies healing. Editing the counter does not heal.',
-            ...(healing.plan ? {hitDie:{classId:String(item._id),label:`Spend ${text(hd.denomination)}`}} : {}),
+            ...(text(item._id)?{hitDie:{classId:String(item._id),label:`Spend ${text(hd.denomination)??'hit die'}`,unavailable:healing.reason}}:{}),
             ...(remaining === null || !text(item._id) ? {} : { edit: { label, itemId: String(item._id), path: 'system.hd.spent', kind: 'number', value: remaining, min: 0, max: max!, reverseMax: max! } }) };
     });
     return [{ id: 'character-session', title: 'Health saves', ruleId: 'character/session', cells },

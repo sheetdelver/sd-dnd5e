@@ -1,4 +1,5 @@
-import { weaponModes } from './weapon-modes';
+import { ammunitionMagic } from './ammunition';
+import { weaponRollChoices } from './weapon-modes';
 import type { RuleCell } from '../model';
 import type { RulesContext } from '../shared/context';
 import { record, number, text, pathValue } from '../shared/source';
@@ -9,7 +10,7 @@ import { prepareCatalogD20 } from '../shared/d20';
 const TYPES: Record<string, string> = { simpleM: 'melee', simpleR: 'ranged', martialM: 'melee', martialR: 'ranged', siege: 'ranged' };
 const PROFICIENCIES: Record<string, string> = { simpleM: 'sim', simpleR: 'sim', martialM: 'mar', martialR: 'mar' };
 const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
-export function attackProfile(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, spellAbility: string | null, mode = '') {
+export function attackProfile(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, spellAbility: string | null, mode = '', ammunition?:Record<string,unknown>) {
     const system = record(context.actor.system), data = record(item.system), attack = record(activity.attack), weaponType = text(record(data.type).value) ?? '';
     const attackType = mode.includes('thrown') || mode === 'ranged' ? 'ranged' : text(record(attack.type).value) ?? TYPES[weaponType] ?? 'melee';
     const classification = text(record(attack.type).classification) ?? (item.type === 'spell' ? 'spell' : 'weapon');
@@ -23,7 +24,8 @@ export function attackProfile(context: RulesContext, item: Record<string, unknow
     const ability = candidates.filter((key): key is string => !!key && ABILITIES.includes(key)).sort((a, b) => (context.bindings[`abilities.${b}.mod`] ?? -Infinity) - (context.bindings[`abilities.${a}.mod`] ?? -Infinity))[0] ?? null;
     const bindings: Record<string, number> = { ...context.bindings, ...(ability ? { mod: context.bindings[`abilities.${ability}.mod`] } : selected === 'none' ? { mod: 0 } : {}) };
     const magic = properties.includes('mgc') && (data.attunement !== 'required' || data.attuned === true) && !context.conditions?.statuses.has('antimagic');
-    const magicalBonus = magic ? formula(data.magicalBonus ?? '', bindings) : 0;
+    const weaponBonus = magic ? formula(data.magicalBonus ?? '', bindings) : 0,ammoBonus=ammunitionMagic(context,ammunition,bindings);
+    const magicalBonus=weaponBonus===null||ammoBonus===null?null:weaponBonus+ammoBonus;
     const explicit = number(data.proficient), traits = record(record(system.traits).weaponProf).value;
     const trained = Array.isArray(traits) ? traits : [];
     const proficiency = item.type === 'weapon' ? explicit ?? Number(weaponType === 'natural' || weaponType === 'improv' && record(record(context.actor.flags).dnd5e).tavernBrawlerFeat === true
@@ -33,8 +35,8 @@ export function attackProfile(context: RulesContext, item: Record<string, unknow
 
 /** Native6.1.2 AttackData/WeaponData, default attack mode; targets/ammunition remain explicit choices. */
 export function attackCell(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, key: string, spellAbility: string | null, modeChoice = ''): RuleCell {
-    const modes = weaponModes(context,item), modeValue = modeChoice || modes[0]?.value || '';
-    const profile = attackProfile(context, item, activity, spellAbility,modeValue), attack = record(activity.attack), system = record(context.actor.system);
+    const modes = weaponRollChoices(context,item),choice=modes.find(m=>m.value===modeChoice)||modes[0],modeValue=choice?.mode??'';
+    const profile = attackProfile(context, item, activity, spellAbility,modeValue,choice?.ammunition), attack = record(activity.attack), system = record(context.actor.system);
     const paths = [`abilities.${profile.ability}.attack.roll`, 'rolls.attack', `rolls.attack.${profile.actionType}`];
     const bonuses = [formula(attack.bonus ?? '', profile.bindings), ...(profile.flat ? [] : paths.map(path => formula(pathValue(system, `${path}.bonus`) ?? '', profile.bindings)))];
     const modifier = profile.flat ? 0 : profile.bindings.mod;
@@ -45,7 +47,7 @@ export function attackCell(context: RulesContext, item: Record<string, unknown>,
     const disadvantage = statuses.has('poisoned') || statuses.has('heavilyEncumbered') && ['str', 'dex', 'con'].includes(profile.ability ?? '')
         || context.options.rulesVersion === 'legacy' && (context.conditions?.exhaustion ?? 0) >= 3;
     const mode = resolveModes(context, paths, [disadvantage ? -1 : 0]);
-    const reason = total === null ? 'An attack ability, training or bonus needs interpretation.' : mode === null ? 'Attack mode needs interpretation.'
+    const reason = choice?.ammunition&&context.itemIssues?.[String(choice.ammunition._id)]?.length ? 'Selected ammunition effects need interpretation.' : total === null ? 'An attack ability, training or bonus needs interpretation.' : mode === null ? 'Attack mode needs interpretation.'
         : undefined;
     const cell:RuleCell = { id: 'attack', label: 'Attack bonus', format: 'signed', value: total, state: total === null ? 'pending' : 'calculated', rollMode: mode,
         detail: `${profile.ability?.toUpperCase() ?? 'No ability'} · ${profile.actionType.toUpperCase()}`,
@@ -54,7 +56,7 @@ export function attackCell(context: RulesContext, item: Record<string, unknown>,
             ...prepareCatalogD20(context,{ability: profile.ability ?? '',total,mode:mode ?? 0,coefficient:profile.flat ? 0 : profile.proficiency, attack:true,scopes:paths.map(path => ({path,value:pathValue(system,path)}))}),
             ...(reason ? { formula: null, unavailableReason: reason } : {}),
         } } };
-    if(!modeChoice && modes.length>1)cell.roll!.choices={key:'attackMode',label:'Attack mode',initialValue:modes[0].value,
-        options:modes.map(choice=>({...choice,check:attackCell(context,item,activity,key,spellAbility,choice.value).roll!.check}))};
+    if(!modeChoice && modes.length>1)cell.roll!.choices={key:'attackMode',label:'Weapon setup',initialValue:modes[0].value,
+        options:modes.map(choice=>({value:choice.value,label:choice.label,check:attackCell(context,item,activity,key,spellAbility,choice.value).roll!.check}))};
     return cell;
 }

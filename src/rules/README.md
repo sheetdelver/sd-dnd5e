@@ -54,9 +54,12 @@ keep current counters distinct from calculated totals and convert remaining uses
 to native spent values. SDK document operations retain authorization/lifecycle.
 
 Rolling is separate from consuming a resource. `activities/consumption.ts` plans
-configured deterministic costs together, including ordinary additive upcast scaling; `shared/recovery.ts` plans short/long rest
+configured deterministic costs together, including ammunition/thrown quantities and
+ordinary additive upcast scaling; `shared/recovery.ts` plans short/long rest
 recovery. Both feed reviewed server operations through existing SDK documents and
 the command journal. Presentation submits choices, never authoritative patches.
+Shared weapon setup choices compose mode and ammunition attack/damage variants.
+`shared/hit-die.ts` plans one-click class die healing through the same journal.
 Unknown costs prevent partial spending. Target application, use hooks, advanced
 attack choices, later effect phases, dynamic predicates and timed context remain
 unfinished. Activity sections provide compact summary hints so roll controls remain visible

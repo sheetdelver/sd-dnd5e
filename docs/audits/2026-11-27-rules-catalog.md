@@ -34,7 +34,7 @@ later phases, transformation merges and arbitrary module scripts also remain
 outside the completed mapping. Affected item rolls/AC stay pending.
 
 Still required for broader table readiness: operator review, advanced activity
-choices, target application, ammunition choices and
+choices, target application and
 automated death/concentration outcomes. Legacy cards/actions remain partly separate. Shared stat/action coverage
 is substantially improved, but whole-system90% is not established by these checks.
 
@@ -48,11 +48,11 @@ runtime research remain separate.
 | Area | Current state | Remaining work |
 | --- | --- | --- |
 | Common class/species and base stats | Shared source/grant/scale maps feed the sheet | More representative native comparisons; custom contributions |
-| Checks, attacks, damage/healing | Shared roll descriptors; cast-level and additive critical choices | Fractional dice counts, ammunition, target-aware choices |
+| Checks, attacks, damage/healing | Shared D20 traits, weapon/ammunition, cast-level and critical choices | Fractional dice counts and target-aware choices |
 | Health/session | HP/death/hit-die counters, hit-die healing; death/concentration rolls | Automatic death/concentration outcomes |
 | Physical inventory | Nested weight/capacity, currency, attunement and controls | Container limits/movement and automatic encumbrance conditions |
 | Recovery | Reviewed short/long recovery through existing journal | Dice/multi-day recovery, effect expiry, native hooks/time |
-| Activity use | Reviewed deterministic combined costs and manual counters | Complex scaling/random costs, targeting and native use effects |
+| Activity use | Reviewed combined costs, ammunition/thrown quantities and counters | Complex scaling/random costs, targeting and native use effects |
 | Effects | Mapped initial actor effects, permanent item enchantments, conditions | Later phases, dynamic predicates, transformations; authoritative time/combat context |
 | Presentation/integration | Beyond-style sheet, SDK navigation, shared model | Operator review and migration of retained legacy cards/actions |
 
@@ -63,13 +63,12 @@ main until primary rule work is complete. Arbitrary native scripts are not cover
 by a static rules map.
 Creation/advancement UI and the parked browser experiment remain outside this pass.
 
-Verification: full offline9 tooling/111 module suites passed;436-file typing,
-focused final scaling/recovery regressions and isolated360/820/1280 dialog flows
-passed. Package/import/navigation/world-state/CSS checks passed on localCore0.22.4.
+Verification: full offline9 tooling/116 module suites passed;455-file typing and
+isolated360/820/1280 weapon/hit-die/spending flows passed. These use mocked SDK
+writes. Package/import/navigation/world-state/CSS checks passed on localCore0.22.4.
 No production or live Actor mutations, fresh native acceptance, remote CI, release
-or public-contract/floor change is claimed. The two retained34-value native
-comparisons still match. Package verification precedes the final narrow recovery
-scope correction; that correction has its focused regression and type check.
+or public-contract/floor change is claimed. Retained34-value native comparisons
+remain historical evidence; they were not rerun for these new workflows.
 
 ## Mapping scope
 
@@ -676,3 +675,23 @@ Ammunition and target-dependent mechanics remain separate unfinished work.
 Native reference:6.1.2 Actor5e.rollHitDie/calculateDamage and AttributesFields.preUpdateHP.
 No real actor was modified. Native hooks, rest expiry and automatic condition updates
 remain manual; this is not operator acceptance. No SDK/compatibility changes.
+
+## Ammunition landmark — November28
+
+- [x] Matching owned, identified and available ammunition by native subtype.
+- [x] Shared weapon setup choices for attack/damage, including magic bonuses,
+  additional damage and replacement damage with critical variants.
+- [x] Explicit quantity spending through the existing activity-cost plan, including
+  thrown weapons, returning properties, depletion and combined-cost affordability.
+- [x] Focused composed cases preserve source and reject unresolved ammunition effects.
+
+Reference:6.1.2 WeaponData.ammunitionOptions, AttackData.getAttackData/_getDamageParts/
+_processDamagePart and AttackActivity.rollAttack. Rolling remains separate from
+spending. No native last-attack flags, target damage properties or use hooks are
+written. Unidentified ammunition mechanics stay concealed. The generic UI renders
+shared choices; there is no independent UI rule implementation.
+
+The final renderer check passes on plain local-network HTTP as well as HTTPS;
+operation IDs use Web Crypto random bytes without the HTTPS-only UUID API.
+Interrupted hit-die status remains available when HP is full or the die pool is
+empty. Phone/tablet/desktop verification used mocked SDK responses, not live writes.

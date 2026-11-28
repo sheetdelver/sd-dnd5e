@@ -1,3 +1,4 @@
+import { ammunitionOptions } from './ammunition';
 import type { RulesContext } from '../shared/context';
 import { number, record } from '../shared/source';
 import { prepareDamageSource606, type DamageSource606 } from '../../logic/preparation/damage-source';
@@ -28,4 +29,13 @@ export function weaponDamageSource(item:Record<string,unknown>,base:DamageSource
     versatile.number ||= base.number;
     versatile.denomination ||= steps[Math.min(steps.indexOf(base.denomination??0)+1,steps.length-1)] ?? null;
     return prepareDamageSource606(versatile).value;
+}
+
+/** One shared setup choice composes mode and exact ammunition for attack/damage. */
+export function weaponRollChoices(context:RulesContext,item:Record<string,unknown>){
+    const modes=weaponModes(context,item),ammo=ammunitionOptions(context,item);
+    return modes.flatMap(mode=>[
+        {...mode,mode:mode.value,ammunition:undefined as Record<string,unknown>|undefined,label:ammo.length?`${mode.label} · No ammunition`:mode.label},
+        ...ammo.map(option=>({value:JSON.stringify([mode.value,option.ammunition._id]),mode:mode.value,label:`${mode.label} · ${option.label}`,ammunition:option.ammunition})),
+    ]);
 }

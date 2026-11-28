@@ -43,6 +43,18 @@ terms are supported. Dice-valued owned class scales supply bounded roll expressi
 damage honors numeric/maximized-dice world settings, melee bonus dice and activity
 critical bonuses. Complex critical arithmetic remains unavailable.
 
+Catalog checks now support proficiency dice (including half-proficiency rounding),
+Halfling Lucky, Reliable Talent with advantage/disadvantage, and eligible Elven
+Accuracy attacks through existing SDK dice notation. Display/passive totals stay
+flat; roll formulas carry the dice. Fractional dice counts remain unsupported.
+Native6.1.2 Proficiency, D20Roll and D20Die are the reference. No SDK/floor change.
+
+Weapon mode descriptors derive from native properties and flags. The same choices
+feed attack and damage rolls, including offhand ability handling, thrown scopes,
+versatile damage and critical variants. Dialogs select precomputed model variants;
+server preparation remains the authority. Mode selection does not spend ammunition; the resource action does.
+
+
 Normalization follows native6.1.2 migration aliases for old AC, movement and bonus
 shapes without changing stored documents. Effect projection supports declared
 initial numeric/formula/set/Boolean/mode targets. Mode counts survive cross-scope
@@ -125,7 +137,12 @@ following native per-term arithmetic. Complex scaling, random/negative costs,
 cast/forward activities and combat-only pools require manual handling.
 Spending does not perform native use hooks, action economy, targeting or effects.
 
-Rolling does not spend resources or apply target effects. Ammunition choices and target effects remain unfinished/manual. Older card/action preparation remains retained
+Rolling does not spend resources or apply target effects. Weapon setup choices share
+exact matching owned ammunition, magic attack/damage bonuses and added/replacement
+damage. Additional ammunition damage remains a separate roll with its own critical
+formula. Quantity spending uses the existing consumption review, including thrown
+weapons, returning properties and ammunition auto-destruction. Physical damage-type
+properties are not applied to a target. Older card/action preparation remains retained
 where not migrated. See the active audit for verification and operator acceptance.
 
 ## Historical repair and maintenance direction
@@ -1980,14 +1997,3 @@ condition/time/subtype/local-effect combinations cannot use this admission.
 Current native minimum: **6.0.6**, with no upper admission bound. See
 [ADR-0002](adr/0002-native-version-compatibility.md). Settings/defaults and rules-context admission use >=6.0.6. Foundry 14 build 367+, schema validation, rule-profile checks and context revision checks remain required. The module remains experimental and its broader lifecycle work stays paused.
 Dated native verification does not claim parity with every future release.
-
-Catalog checks now support proficiency dice (including half-proficiency rounding),
-Halfling Lucky, Reliable Talent with advantage/disadvantage, and eligible Elven
-Accuracy attacks through existing SDK dice notation. Display/passive totals stay
-flat; roll formulas carry the dice. Fractional dice counts remain unsupported.
-Native6.1.2 Proficiency, D20Roll and D20Die are the reference. No SDK/floor change.
-
-Weapon mode descriptors derive from native properties and flags. The same choices
-feed attack and damage rolls, including offhand ability handling, thrown scopes,
-versatile damage and critical variants. Dialogs select precomputed model variants;
-server preparation remains the authority. Mode selection does not spend ammunition.

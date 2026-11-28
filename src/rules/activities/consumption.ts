@@ -1,3 +1,4 @@
+import { weaponRollChoices } from './weapon-modes';
 import type { RuleConsumption } from '../model';
 import type { RulesContext } from '../shared/context';
 import type { DocumentChanges } from '../shared/changes';
@@ -37,16 +38,18 @@ export function scaledConsumptionValue(value: unknown, scalingFormula: unknown, 
 export function consumptionDescriptor(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, activityId: string, casting?: CastingResult): RuleConsumption | undefined {
     const data = record(item.system), consume = record(activity.consumption), level = number(data.level) ?? 0;
     const method = spellMethod(data);
+    const weaponChoices=activity.type==='attack'?weaponRollChoices(context,item):[];
+    const hasWeaponCost=weaponChoices.some(choice=>choice.ammunition||choice.mode.startsWith('thrown'));
     const requiresSlot = item.type === 'spell' && level > 0 && ['spell', 'pact'].includes(method) && consume.spellSlot !== false;
-    if (!safeId(item._id) || !safeId(activityId) || data.identified === false || !requiresSlot && !(Array.isArray(consume.targets) && consume.targets.length) && !(item.type === 'spell' && !METHODS.has(method))) return;
+    if (!safeId(item._id) || !safeId(activityId) || data.identified === false || !hasWeaponCost && !requiresSlot && !(Array.isArray(consume.targets) && consume.targets.length) && !(item.type === 'spell' && !METHODS.has(method))) return;
     const slots = requiresSlot ? (casting ?? evaluateCasting(context)).slots.filter(pool => pool.level >= level && pool.maximum !== null && pool.maximum > 0)
         .map(pool => ({ value: pool.key, label: `${pool.label} · ${pool.current ?? '?'} remaining` })) : [];
-    return { itemId: item._id, activityId, label: `${itemName(item)} · ${text(activity.name) ?? text(activity.type) ?? 'Activity'}`, requiresSlot, slots,
+    return { ...(hasWeaponCost?{weaponChoices:weaponChoices.map(({value,label})=>({value,label})),defaultWeaponChoice:weaponChoices[0]?.value}:{}),itemId: item._id, activityId, label: `${itemName(item)} · ${text(activity.name) ?? text(activity.type) ?? 'Activity'}`, requiresSlot, slots,
         defaultSlot: slots.find(pool => pool.value === (method === 'pact' ? 'pact' : `spell${level}`))?.value ?? slots[0]?.value ?? '' };
 }
 
 /** Native6.1.2 ConsumptionTargetData/mixin. Coordinates deterministic source costs only. */
-export function planConsumption(context: RulesContext, source: RulesContext, itemId: string, activityId: string, slot: string, actorIssues: string[] = []): ConsumptionPlan {
+export function planConsumption(context: RulesContext, source: RulesContext, itemId: string, activityId: string, slot: string, actorIssues: string[] = [], weaponChoice = ''): ConsumptionPlan {
     const result: ConsumptionPlan = { label: 'Activity resources', itemId, activityId, slot, changes: [], deletions: [], issues: [] };
     const issue = (reason: string) => result.issues.push(reason);
     const item = context.owned.find(item => item._id === itemId && record(item.system).identified !== false);
@@ -152,6 +155,21 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
             }
             if (remaining) issue('Not enough eligible hit dice.');
         } else issue(`Consumption type ${type} is not mapped.`);
+    }
+    if(weaponChoice){
+        const choice=activity.type==='attack'?weaponRollChoices(context,item).find(choice=>choice.value===weaponChoice):undefined;
+        if(!choice)issue('The selected weapon mode or ammunition is no longer available.');
+        else {
+            const target=choice.ammunition??(choice.mode.startsWith('thrown')?item:null);
+            if(target){
+                const targetData=record(target.system),properties=Array.isArray(targetData.properties)?targetData.properties:[];
+                if(context.itemIssues?.[String(target._id)]?.length)issue('Ammunition or weapon effects need interpretation.');
+                else if(!properties.includes('ret')){
+                    if(result.deletions!.some(row=>row.itemId===target._id))issue('The ammunition is already depleted by another cost.');
+                    else {spend(String(target._id),'system.quantity',1,`${itemName(target)} quantity`);if(choice.ammunition&&record(targetData.uses).autoDestroy===true)deplete(target);}
+                }
+            }
+        }
     }
     if (selected) spend(null, `system.spells.${selected.key}.value`, 1, selected.label, 0);
     result.issues = [...new Set(result.issues)];
