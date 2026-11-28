@@ -39,6 +39,11 @@ progressions and rule contributions; reusable functions implement formulas and
 composition. Class/species/item groups share these operations rather than duplicate
 whole calculation engines. Preserve source and avoid counting a grant twice.
 
+Shared trait sections expose recorded training, languages, communication ranges
+and defenses; no advancement choice is reapplied. Senses compose actor overrides
+with species defaults, preserving explicit zero. These source/base sections fill
+the familiar side column and defense card, without interpreting rules in the UI.
+
 Class spellcasting uses `classes/casting-progression.ts` and `shared/casting.ts`.
 Owned subclasses can replace the parent casting configuration; ordinary and Pact
 slot pools compose separately. Native single-class rounding exceptions, world

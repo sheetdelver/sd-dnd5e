@@ -301,3 +301,20 @@ Remaining: prepared spell ownership/counting, spell-specific casting contexts,
 effective effects/conditions/applied rules and custom native hooks. No spell or
 rest action has been enabled. These are base projections, not native parity or
 operator acceptance. Next remains class/species mappings and shared composition.
+
+## Species senses and recorded traits — November28
+
+- [x] Actor sense overrides with species null-range fallback, explicit zero,
+  species/actor special descriptions and recorded distance units.
+- [x] Recorded armor/weapon training, languages/communication, damage traits with
+  physical bypass qualifiers, condition immunities and damage-adjustment expressions.
+- [x] Reuse label registries and generic row renderer in the existing sheet blocks.
+
+Native6.1.2 references: SensesField and AttributesFields.prepareRace; TraitsField
+schema and language/defense presentation. This is source trait inspection, not
+normalized effective damage application or effect-derived defenses. Recorded
+advancement grants are not replayed. Unknown label keys stay visible as source IDs.
+One domain suite verifies sense inheritance/zero, ambiguous species isolation,
+custom labels, physical bypasses and immutability. Catalog regression and explicit
+400-file typing pass. Initial test expected string zero without units; corrected
+to numeric zero, as required by the existing model contract. No live mutations.

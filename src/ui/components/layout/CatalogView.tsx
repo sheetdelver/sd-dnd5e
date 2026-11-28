@@ -37,7 +37,7 @@ function CheckRows({ section, title }: { section?: RuleSection; title: string })
             : <dl>{section.cells.map(cell => <div key={cell.id} className="dnd-check-row" title={cell.note}>
                 <dt>{cell.label}{cell.detail && <small>{cell.detail}</small>}</dt><dd><Value cell={cell}/></dd>
             </div>)}</dl>}
-        <small className="dnd-check-note">Base values · effects and conditions excluded</small>
+        <small className="dnd-check-note">{section?.cells.every(cell => cell.state === 'source') ? 'Recorded values' : 'Base values'} · effects and conditions excluded</small>
     </section>;
 }
 
@@ -87,13 +87,14 @@ export default function CatalogView({ model, foundryUrl }: { model: CharacterRul
     const defenses = <div className="dnd-sheet-defense-row">
         {block('Initiative (base)', cell('defenses', 'baseInitiative'), true)}
         {block('Armor class (base)', cell('defenses', 'baseAC'))}
-        {placeholder('Defenses', cell('defenses', 'traits'))}
+        <CheckRows section={section('traits')} title="Defenses"/>
         {placeholder('Conditions')}
     </div>;
     const side = <>
         <CheckRows section={section('saves')} title="Saving throws"/>
         <CheckRows section={section('passive')} title="Passive senses"/>
-        {placeholder('Proficiencies')}
+        <CheckRows section={section('senses')} title="Senses"/>
+        <CheckRows section={section('training')} title="Proficiencies"/>
     </>;
     const skills = <>
         <CheckRows section={section('skills')} title="Skills"/>

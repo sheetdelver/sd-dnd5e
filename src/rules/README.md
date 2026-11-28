@@ -48,6 +48,11 @@ from calculated maxima. These sections feed the existing Spells tab through the
 generic renderer. Prepared-spell counts, spell-specific contexts and effects remain
 pending; no casting or recovery action is enabled by these mappings.
 
+`shared/traits.ts` reads recorded advancement results (training, languages and
+defenses) without granting them again. Senses inherit from a single owned species
+only when the actor range is absent/null; explicit zero is preserved. Shared label
+registries are reused, with unknown identifiers retained as source keys.
+
 States are `source` (stored fact), `base` (calculation before effects), `pending`
 (unimplemented interpretation), and `missing` (no usable source value). Preserve
 zero and false. Never promote a base value to an effective total by relabeling it.
