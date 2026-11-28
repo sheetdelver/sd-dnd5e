@@ -8,7 +8,10 @@
 Maintain D&D conversions and calculations in one module-owned rules catalog and
 shared evaluator. Both sheets, cards, previews and actions consume its character
 model. UI components format results and submit player choices; they do not
-interpret raw Actor/Item rules independently.
+interpret raw Actor/Item rules independently. Preserve the established D&D
+Beyond-style desktop/mobile layout and class themes. The November28 user
+clarification rejects replacing that presentation with a generic catalog grid;
+shared rule outputs feed the familiar sheet positions and content tabs.
 
 The user selected this approach after native-client evaluation and review of
 DDB Importer. Browser independence is a requirement. A native browser, Beyond

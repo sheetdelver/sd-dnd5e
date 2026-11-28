@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Restore familiar sheet layout
+
 - Map base health totals
 - Inspect visible stored effects
 

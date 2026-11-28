@@ -191,3 +191,28 @@ Next: review this read-only sheet foundation with the user, then implement share
 effective-stat/effect composition and ordinary action descriptors. Full Fighter/Orc
 completion, other class-specific exceptions and migration of old action/card
 preparation remain open. No native runtime, new Core contract or release is added.
+
+
+## Presentation correction — November 28
+
+User review rejected the generic catalog-grid redesign: the request was to replace
+field-by-field rule logic while preserving the existing D&D Beyond-style sheet.
+The renderer now restores the desktop ability strip, summary stat blocks,
+saves/senses/proficiency and skills columns, main defense blocks and familiar
+Actions/Spells/Inventory/Features & Traits/Background/Notes/Extras tabs. Mobile
+uses ability/stat blocks and bottom navigation with a section menu. Existing class
+theme tokens and ThemeModal are reused. Class/species details live under Features
+& Traits; effect inspection and the complete mapping reference live under Extras.
+
+Only presentation selects and formats model cells; it performs no rule calculations,
+source lookups, mutations or action execution. Unmapped controls stay explicit.
+The old raw/prepared-field widgets were not reattached to the character view.
+This corrects presentation scope; it does not expand rule coverage or establish
+playable acceptance. Existing catalog integration checks and module typing pass;
+synthetic browser navigation/layout at360/820/1280px uses the stylesheet fetched
+from the actual local host. Screenshots reviewed. Actual-character user review pending.
+
+Separately, the local review configuration originally returned404 for module CSS:
+discovery honored the development module override, whereas assets used the data
+root's local/modules directory. Linking that isolated directory to the same module
+root restores200 CSS responses without changing Core or production configuration.

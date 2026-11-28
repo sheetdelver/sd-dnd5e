@@ -16,7 +16,11 @@ component or class, count grants twice, or claim stored data contains all behavi
 
 The first landmark now publishes `derived.catalogCharacter` from `src/rules/`
 and renders source/base facts and pending rows through one responsive character
-view.12 class and15 species entries have common source mappings; shared owned
+view. Preserve the established D&D Beyond-style presentation: ability tiles, stat
+blocks, saves/skills columns, content tabs, class themes and mobile bottom navigation.
+The catalog refactor replaces rule interpretation, not that visual design. Render
+model values/states only; do not reconnect raw-field calculations to recover styling.
+12 class and15 species entries have common source mappings; shared owned
 feature links, progression scales, base resources, HP, hit dice and ability
 modifiers are mapped. Visible stored effects are inspectable, not applied. Full
 feature/effect interpretation and action controls remain incomplete. Continue

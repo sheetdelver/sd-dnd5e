@@ -13,7 +13,11 @@ No native browser or Beyond service is required at runtime.
 The first implementation is `src/rules/{catalog,model,evaluate}.ts`, with class,
 species, item and shared domain tables. `prepareActorData` publishes
 `derived.catalogCharacter`; character sheets render it through `CatalogView` at
-all widths. Native6.1.2 class/species source mappings and numeric/text/usage/plain-dice
+all widths. This renderer preserves the established D&D Beyond-style desktop
+composition and mobile bottom navigation, using existing theme tokens and the
+shared ThemeModal. It selects/formats model cells by stable identity; it never
+reads raw Actor rules or invokes the old preparation-dependent widgets.
+Native6.1.2 class/species source mappings and numeric/text/usage/plain-dice
 progression lookups are implemented. Owned grant/root links supply a shared base
 formula context for feature resources, recovery schedules and healing/utility
 previews. Shared health operations calculate base maximum HP from recorded

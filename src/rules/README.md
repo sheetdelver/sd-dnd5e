@@ -3,7 +3,10 @@
 `evaluateCharacter` accepts an immutable authorized Actor source and returns the
 serializable `CharacterRulesModel`. The adapter publishes it as
 `derived.catalogCharacter`. `CatalogView` renders groups/sections/cells without
-looking at raw Actor fields or interpreting rules.
+looking at raw Actor fields or interpreting rules. Presentation preserves the
+existing D&D Beyond-style composition; selecting a model cell for an ability tile
+or stat block is layout, not a second rule implementation. Class/species feature
+sections remain generic, so new mappings appear without feature-specific UI code.
 
 - `classes/<identifier>` and `species/<identifier>`: named entries sharing source
   maps; add specific contributions here as they are implemented.

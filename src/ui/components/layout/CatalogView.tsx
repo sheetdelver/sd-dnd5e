@@ -2,20 +2,26 @@
 
 import React, { useState } from 'react';
 import { resolveImage } from '@sheet-delver/sdk';
-import type { CharacterRulesModel, RuleGroup } from '../../../rules/model';
+import type { CharacterRulesModel, RuleCell, RuleGroup, RuleSection } from '../../../rules/model';
 import { useSheetSetting } from '../shared/useSheetSetting';
+import { ABILITY_KEYS, ABILITY_FULL_NAME } from '../shared/abilityNames';
+import ThemeModal from '../modals/ThemeModal';
 
-/** Pure model renderer: adding a field or completing a catalog rule needs no UI branch. */
+/** Formatting only. Rules and availability come from the shared model. */
+function Value({ cell, signed = false }: { cell?: RuleCell; signed?: boolean }) {
+    if (!cell || cell.state === 'pending') return <span className="dnd-rules-stub">Not mapped yet</span>;
+    if (cell.state === 'missing') return <span className="dnd-rules-muted">Not recorded</span>;
+    if (typeof cell.value === 'boolean') return <>{cell.value ? 'Yes' : 'No'}</>;
+    return <>{signed && typeof cell.value === 'number' && cell.value >= 0 ? '+' : ''}{cell.value}</>;
+}
+
 export function CatalogGroup({ group }: { group: RuleGroup }) {
     return <div className="dnd-rules-grid">
         {!group.sections.length && <p className="dnd-rules-empty">No {group.title.toLowerCase()} recorded.</p>}
-        {group.sections.map(section => <section key={section.id} className="dnd-rules-card" data-rule={section.ruleId}>
-            <h2>{section.title}</h2>
+        {group.sections.map(section => <section key={section.id} className="dnd-rules-card block-card" data-rule={section.ruleId}>
+            <h2 className="block-heading">{section.title}</h2>
             <dl>{section.cells.map(cell => <div key={cell.id} className={`dnd-rules-cell dnd-rules-${cell.state}`}>
-                <dt>{cell.label}</dt>
-                <dd>{cell.state === 'pending' ? <span className="dnd-rules-stub">Not mapped yet</span>
-                    : cell.state === 'missing' ? <span className="dnd-rules-muted">Not recorded</span>
-                    : typeof cell.value === 'boolean' ? (cell.value ? 'Yes' : 'No') : cell.value}</dd>
+                <dt>{cell.label}</dt><dd><Value cell={cell} /></dd>
                 {cell.note && <small>{cell.note}</small>}
             </div>)}</dl>
             <details className="dnd-rules-reference"><summary>Mapping reference</summary><code>{section.ruleId}</code></details>
@@ -23,20 +29,110 @@ export function CatalogGroup({ group }: { group: RuleGroup }) {
     </div>;
 }
 
+const TABS = [
+    ['actions', 'Actions'], ['spells', 'Spells'], ['inventory', 'Inventory'],
+    ['features', 'Features & Traits'], ['background', 'Background'], ['notes', 'Notes'], ['extras', 'Extras'],
+] as const;
+const MOBILE_TABS = [['abilities', 'Abilities'], ['skills', 'Skills'], ...TABS] as const;
+
+/** Restores the established sheet composition; never reads Actor source or computes rules. */
 export default function CatalogView({ model, foundryUrl }: { model: CharacterRulesModel; foundryUrl?: string }) {
-    const [selected, setSelected] = useState('overview');
-    const [theme] = useSheetSetting<string>('theme', 'paladin');
-    const group = model.groups.find(entry => entry.id === selected) ?? model.groups[0];
-    return <div className="dnd-rules-sheet" data-theme={theme}>
-        <header className="dnd-rules-header">
+    const [selected, setSelected] = useState<string>('abilities');
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [themeOpen, setThemeOpen] = useState(false);
+    const [theme, setTheme] = useSheetSetting<string>('theme', 'paladin');
+    const group = (id: string): RuleGroup => model.groups.find(entry => entry.id === id) ?? { id, title: id, sections: [] };
+    const overview = group('overview');
+    const section = (id: string) => overview.sections.find(entry => entry.ruleId === `character/${id}`);
+    const cell = (sectionId: string, id: string) => section(sectionId)?.cells.find(entry => entry.id === id);
+    const select = (id: string) => { setSelected(id); setMenuOpen(false); };
+    const desktopTab = selected === 'abilities' || selected === 'skills' ? 'actions' : selected;
+    const renderSections = (id: string, title: string, sections: (RuleSection | undefined)[]) =>
+        <CatalogGroup group={{ id, title, sections: sections.filter((entry): entry is RuleSection => !!entry) }} />;
+    const block = (title: string, source: RuleCell | undefined, signed = false) => <section className="block-card dnd-sheet-stat" title={source?.note}>
+        <h2 className="block-heading">{title}</h2><strong><Value cell={source} signed={signed}/></strong>
+    </section>;
+    const placeholder = (title: string, source?: RuleCell) => <section className="block-card dnd-sheet-placeholder">
+        <h2 className="block-heading">{title}</h2><Value cell={source}/>{source?.note && <p>{source.note}</p>}
+    </section>;
+    const abilities = <section aria-label="Base ability scores" className="dnd-sheet-abilities">
+        {ABILITY_KEYS.map(key => <div className="block-card dnd-sheet-ability" key={key}>
+            <h2>{ABILITY_FULL_NAME[key]}</h2>
+            <strong aria-label={`${ABILITY_FULL_NAME[key]} base modifier`}><Value cell={cell('abilities', `${key}-mod`)} signed/></strong>
+            <span aria-label={`${ABILITY_FULL_NAME[key]} base score`}><Value cell={cell('abilities', key)}/></span>
+        </div>)}
+        <small>Base scores and modifiers · effective bonuses pending</small>
+    </section>;
+    const summary = <div className="dnd-sheet-summary">
+        {block('Proficiency (base)', cell('checks', 'baseProficiency'), true)}
+        {block('Speed', cell('defenses', 'movement'))}
+        {block('Inspiration', cell('identity', 'inspiration'))}
+        <section className="block-card dnd-sheet-hp"><h2 className="block-heading">Hit points</h2>
+            <div><strong><Value cell={cell('health', 'hp')}/></strong><span> / </span><strong><Value cell={cell('health', 'baseMax')}/></strong></div>
+            <small>Current / base maximum</small><p>Temporary <Value cell={cell('health', 'temp')}/></p>
+        </section>
+    </div>;
+    const defenses = <div className="dnd-sheet-defense-row">
+        {block('Initiative', cell('defenses', 'initiative'), true)}
+        {block('Armor class', cell('defenses', 'ac'))}
+        {placeholder('Defenses', cell('defenses', 'traits'))}
+        {placeholder('Conditions')}
+    </div>;
+    const side = <>
+        {placeholder('Saving throws', cell('checks', 'saves'))}
+        {placeholder('Senses', cell('defenses', 'movement'))}
+        {placeholder('Proficiencies')}
+    </>;
+    const skills = <>
+        {placeholder('Skills', cell('checks', 'skills'))}
+        {placeholder('Tools', cell('checks', 'skills'))}
+    </>;
+    const content = (tab: string) => {
+        switch (tab) {
+            case 'abilities': return <>{abilities}{summary}{defenses}{side}{renderSections('health', 'Health', [section('health')])}</>;
+            case 'skills': return skills;
+            case 'actions': return <>{placeholder('Actions')}<p className="dnd-sheet-footnote">Attack, spell and feature controls will use the shared rules model when their mappings are ready.</p></>;
+            case 'spells': return <>{renderSections('casting', 'Spellcasting', [section('casting')])}<CatalogGroup group={group('spells')}/></>;
+            case 'inventory': return <>{renderSections('currency', 'Currency', [section('currency')])}<CatalogGroup group={group('inventory')}/></>;
+            case 'features': return renderSections('features', 'Features & traits', [...group('classes').sections, ...group('species').sections, ...group('features').sections]);
+            case 'background': return renderSections('identity', 'Character', [section('identity')]);
+            case 'notes': return placeholder('Notes');
+            default: return <><CatalogGroup group={group('effects')}/><details className="dnd-sheet-mapping"><summary>All source values and mapping status</summary><CatalogGroup group={overview}/></details></>;
+        }
+    };
+    return <div className="dnd-rules-sheet dnd-character-sheet" data-theme={theme}>
+        <header className="dnd-sheet-header"><div className="dnd-sheet-header-inner">
             {model.img && <img src={resolveImage(model.img, foundryUrl)} alt="" />}
-            <div><h1>{model.name}</h1><p>Character sheet</p></div>
-        </header>
-        <p className="dnd-rules-notice">Mapping in progress. Stored and base values are labeled; unfinished calculations appear below.</p>
-        <nav className="dnd-rules-tabs" aria-label="Character sections">
-            {model.groups.map(entry => <button key={entry.id} type="button" aria-pressed={entry.id === group?.id}
-                onClick={() => setSelected(entry.id)}>{entry.title}</button>)}
-        </nav>
-        {group && <CatalogGroup group={group} />}
+            <div className="dnd-sheet-identity"><div><h1>{model.name}</h1><button type="button" onClick={() => setThemeOpen(true)}>Theme</button></div>
+                <p>{[...group('species').sections, ...group('classes').sections].map(entry => entry.title).join(' · ')}
+                    {' · '}<span title={cell('identity', 'level')?.label}>Level <Value cell={cell('identity', 'level')}/></span></p>
+            </div>
+            <div className="dnd-sheet-rest" title={cell('health', 'rest')?.note}><button disabled>Short rest</button><button disabled>Long rest</button><small>Rest actions not mapped yet</small></div>
+        </div></header>
+        <p className="dnd-sheet-footnote">Mapping in progress · base values shown · rolls and editing not connected yet</p>
+        <div className="dnd-sheet-desktop">
+            <div className="dnd5e-overview dnd-sheet-overview">{abilities}{summary}</div>
+            <div className="dnd5e-sheet-columns">
+                <aside className="dnd-sheet-stack">{side}</aside><aside className="dnd-sheet-stack">{skills}</aside>
+                <main className="dnd5e-sheet-main dnd-sheet-stack">{defenses}
+                    <nav className="dnd-sheet-tabs" aria-label="Character sections">{TABS.map(([id, title]) => <button type="button" key={id} aria-pressed={desktopTab === id} onClick={() => select(id)}>{title}</button>)}</nav>
+                    {content(desktopTab)}
+                </main>
+            </div>
+        </div>
+        <div className="dnd-sheet-mobile">
+            <main className="dnd-sheet-stack dnd-sheet-mobile-content">{content(selected)}</main>
+            {menuOpen && <div className="mobile-tab-backdrop dnd-sheet-menu-backdrop" onClick={() => setMenuOpen(false)}>
+                <nav className="mobile-tab-menu dnd-sheet-menu" aria-label="Choose character section" onClick={event => event.stopPropagation()}>
+                    {MOBILE_TABS.map(([id, title]) => <button type="button" key={id} aria-pressed={selected === id} onClick={() => select(id)}>{title}</button>)}
+                </nav>
+            </div>}
+            <nav className="dnd-sheet-bottom-nav" aria-label="Mobile character sections">
+                <button type="button" onClick={() => select('abilities')}>Abilities</button>
+                <button type="button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen}>{MOBILE_TABS.find(([id]) => id === selected)?.[1]} ▴</button>
+                <button type="button" onClick={() => select('actions')}>Actions</button>
+            </nav>
+        </div>
+        {themeOpen && <ThemeModal current={theme} onSelect={setTheme} onClose={() => setThemeOpen(false)}/>}
     </div>;
 }

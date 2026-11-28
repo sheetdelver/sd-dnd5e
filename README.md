@@ -5,7 +5,7 @@ Support is still in development.
 
 ## Features
 
-- Responsive character sheets with labeled base/source values and visible mapping gaps.
+- D&D Beyond-style desktop layout and mobile navigation, with labeled base values and mapping gaps.
 - Class/species mappings, linked features and base progression/resource previews.
 - Base ability modifiers, advancement HP, hit-dice pools and visible stored effects.
 - Combat HUD initiative rolling.
