@@ -14,7 +14,8 @@ import { checkSections, initiativeCell } from './shared/checks';
 import { armorClassCell, movementSection } from './shared/defenses';
 import { evaluateCasting } from './shared/casting';
 import { traitSections, sensesSection } from './shared/traits';
-import { sourceEffects } from './effects/source';
+import { sourceEffects, conditionSection } from './effects/source';
+import { planEffects } from './effects/plan';
 import { activitySections } from './activities/evaluate';
 
 function section(table: RuleTable, source: unknown, context: RulesContext, id = table.id, title = table.label): RuleSection {
@@ -27,7 +28,8 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
     const overview = characterTables.map(table => section(table, actor, context));
     const movement = movementSection(context);
     const casting = evaluateCasting(context);
-    overview.push(...checkSections(context), movement, ...casting.sections, ...traitSections(context), sensesSection(context));
+    const effects = planEffects(context);
+    overview.push(...checkSections(context), movement, ...casting.sections, ...traitSections(context), sensesSection(context), conditionSection(effects));
     const defense = overview.find(entry => entry.ruleId === 'character/defenses');
     if (defense) defense.cells.splice(1, 0, initiativeCell(context), armorClassCell(context), { ...movement.cells[0], id: 'baseSpeed' });
 
@@ -38,7 +40,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
         { id: 'inventory', title: 'Inventory', sections: [] },
         { id: 'spells', title: 'Spells', sections: [] },
         { id: 'features', title: 'Features', sections: [] },
-        { id: 'effects', title: 'Effects and actions', sections: [...sourceEffects(context), section(effectTable, actor, context), section(activityTable, actor, context), section(resourceTable, actor, context)] },
+        { id: 'effects', title: 'Effects and actions', sections: [...sourceEffects(context, effects), section(effectTable, actor, context), section(activityTable, actor, context), section(resourceTable, actor, context)] },
         { id: 'activities', title: 'Activity previews', sections: activitySections(context, casting) },
     ];
     for (const [index, item] of owned.entries()) {

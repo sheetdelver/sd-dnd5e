@@ -23,6 +23,9 @@ model values/states only; do not reconnect raw-field calculations to recover sty
 12 class and15 species entries have common source mappings; shared owned
 feature links, progression scales, base resources, HP, hit dice and ability
 modifiers are mapped. Visible stored effects are inspectable, not applied.
+Effect inspection normalizes Foundry14 system.changes and legacy changes, with
+base eligibility and condition readouts. Timed/predicate-dependent applicability
+remains pending without its required snapshot; numeric totals still exclude effects.
 Base checks, saves, skills, tools, initiative, equipment AC and species movement
 now use shared rules; their effect/condition composition remains pending.
 Species sense inheritance and recorded training/languages/defenses are mapped.

@@ -1,32 +1,39 @@
 import type { RuleCell, RuleSection } from '../model';
-import { itemName, record, text } from '../shared/source';
+import { record, text, number } from '../shared/source';
 import type { RulesContext } from '../shared/context';
+import { planEffects, type EffectPlan } from './plan';
+import { CONDITION_STATUS_LABELS_606 } from '../../logic/native/6.0.6/condition-identities';
 
-/** An inspection of visible stored changes, not a native active/suppressed determination. */
-export function sourceEffects(context: RulesContext): RuleSection[] {
-    const groups = [{ source: context.actor, owner: 'Character' }, ...context.owned
-        .filter(item => record(item.system).identified !== false).map(item => ({ source: item, owner: itemName(item) }))];
-    const concealedItemIds = new Set(context.owned.filter(item => record(item.system).identified === false).map(item => text(item._id)));
-    return groups.flatMap(({ source, owner }, ownerIndex) => {
-        const effects = Array.isArray(source.effects) ? source.effects : [];
-        return effects.flatMap((raw, index) => {
-            const effect = record(raw), data = record(effect.system), flags = record(record(effect.flags).dnd5e);
-            const origin = text(effect.origin)?.split('.');
-            const itemPosition = origin?.indexOf('Item') ?? -1;
-            if (data.isConcealed || flags.dependentOn || itemPosition >= 0 && concealedItemIds.has(origin?.[itemPosition + 1] ?? null)) return [];
-            const cells: RuleCell[] = [
-                { id: 'owner', label: 'Source', state: 'source', value: owner },
-                { id: 'state', label: 'Stored state', state: 'source', value: effect.disabled === true ? 'Disabled' : 'Enabled' },
-                { id: 'type', label: 'Effect type', state: 'source', value: text(effect.type) ?? 'Not recorded' },
-            ];
-            const modes: Record<number, string> = { 0: 'Custom', 1: 'Multiply', 2: 'Add', 3: 'Minimum', 4: 'Maximum', 5: 'Override' };
-            for (const [changeIndex, rawChange] of (Array.isArray(effect.changes) ? effect.changes : []).entries()) {
-                const change = record(rawChange), value = typeof change.value === 'string' || typeof change.value === 'number' ? String(change.value) : 'Unmapped value';
-                cells.push({ id: `change-${changeIndex}`, label: text(change.key) ?? 'Unknown target', state: 'source', value: `${modes[Number(change.mode)] ?? 'Unknown operation'} ${value}` });
-            }
-            cells.push({ id: 'application', label: 'Effective application', state: 'pending', value: null,
-                note: 'Eligibility, timing, stacking and target composition are not mapped yet. Enabled does not mean applied.' });
-            return [{ id: `effect-${ownerIndex}-${String(effect._id ?? index)}`, title: text(effect.name) ?? 'Unnamed effect', ruleId: 'effects/source', cells }];
-        });
+/** Shared normalized inspection; source eligibility is not final effect application. */
+export function sourceEffects(context: RulesContext, plan = planEffects(context)): RuleSection[] {
+    return plan.entries.map(entry => {
+        const cells: RuleCell[] = [
+            { id: 'owner', label: 'Source', state: 'source', value: entry.owner },
+            { id: 'state', label: 'Stored state', state: 'source', value: entry.source.disabled === true ? 'Disabled' : 'Enabled' },
+            { id: 'type', label: 'Effect type', state: 'source', value: text(entry.source.type) ?? 'base' },
+            { id: 'eligibility', label: 'Base eligibility', state: entry.eligibility === 'pending' ? 'pending' : 'base',
+                value: entry.eligibility === 'eligible' ? 'Eligible' : entry.eligibility === 'excluded' ? 'Excluded' : null, note: entry.reason },
+        ];
+        for (const change of entry.changes) {
+            const value = change.value === undefined ? 'Unrecorded value' : JSON.stringify(change.value);
+            cells.push({ id: `change-${change.index}`, label: change.key || 'Unknown target', state: 'source',
+                value: `${change.operation}: ${value}`, detail: `${change.phase} phase${change.priority === null ? '' : ` · priority ${change.priority}`}` });
+        }
+        cells.push({ id: 'application', label: 'Effective application', state: 'pending', value: null,
+            note: entry.changesIssue ?? 'Base eligibility is mapped separately from ordering, target composition and effective totals.' });
+        return { id: entry.id, title: entry.name, ruleId: 'effects/source', cells };
     });
+}
+
+export function conditionSection(plan: EffectPlan): RuleSection {
+    const cells: RuleCell[] = plan.entries.filter(entry => entry.statuses.length || entry.source.type === 'condition').map(entry => {
+        const data = record(entry.source.system), level = number(data.level);
+        const statuses = entry.statuses.map(status => CONDITION_STATUS_LABELS_606[status] ?? status).join(', ');
+        return { id: entry.id, label: entry.name, state: 'source',
+            value: entry.eligibility === 'eligible' ? 'Base eligible' : entry.eligibility === 'excluded' ? 'Excluded' : 'Needs evaluation',
+            detail: [statuses || text(data.type), level !== null ? `Level ${level}` : null].filter(Boolean).join(' · '), note: entry.reason };
+    });
+    if (!cells.length) cells.push({ id: 'none', label: 'Conditions', state: 'source', value: 'None recorded' });
+    if (plan.issues.length) cells.push({ id: 'context', label: 'Additional effects', state: 'pending', value: null, note: plan.issues.join(' ') });
+    return { id: 'conditions', title: 'Conditions (source)', ruleId: 'character/conditions', cells };
 }

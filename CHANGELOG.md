@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Normalize effect applicability previews
+
 - Map shared activity previews
 
 - Resolve spell grants and preparation

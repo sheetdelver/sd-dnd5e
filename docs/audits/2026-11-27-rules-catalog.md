@@ -363,3 +363,22 @@ No native actor mutations, runtime browser dependency or Core contract changes.
 Remaining shared work: effective effects/conditions/applied-rule composition,
 activity visibility/scaling/attack totals and authoritative execution. Rest stays
 deferred. No full CI or native calculated-character parity is claimed.
+
+## Effect source planning — November28
+
+- [x] Normalize Foundry14 system.changes and legacy changes without duplicates;
+  preserve operation, phase, priority, predicates and replacement context.
+- [x] Base eligibility separates disabled, nontransfer, activity/rider templates,
+  item enchantments, equipment/attunement suppression and recorded immunity.
+- [x] Base antimagic suppresses magical candidates; unresolved time/predicates
+  remain local pending dependencies. Prepared-looking source flags are not trusted.
+- [x] Conditions block renders recorded statuses and eligibility through the shared
+  model; concealed/dependent effects do not disclose names or change targets.
+
+Native references: Foundry14 BaseActiveEffect migration, ActiveEffect.active and
+Actor.allApplicableEffects; D&D6.1.2 ActiveEffect5e, ActiveEffectDataModel,
+BaseEffectData, ConditionData and Item5e.areEffectsSuppressed. Reused existing pure
+constant-filter and item eligibility helpers, without their old global admission
+gates. No changes applied to character totals yet. Full predicate/phase ordering,
+time context and effect-derived suppression remain separate follow-up work.
+Composed effect-plan, health/effect and catalog tests pass. No actor writes.

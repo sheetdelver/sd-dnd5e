@@ -88,7 +88,7 @@ export default function CatalogView({ model, foundryUrl }: { model: CharacterRul
         {block('Initiative (base)', cell('defenses', 'baseInitiative'), true)}
         {block('Armor class (base)', cell('defenses', 'baseAC'))}
         <CheckRows section={section('traits')} title="Defenses"/>
-        {placeholder('Conditions')}
+        <CheckRows section={section('conditions')} title="Conditions"/>
     </div>;
     const side = <>
         <CheckRows section={section('saves')} title="Saving throws"/>

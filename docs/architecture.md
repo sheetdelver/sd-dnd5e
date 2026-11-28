@@ -31,7 +31,7 @@ formulas, respect attunement for magical bonuses, and compose source/species spe
 with armor strength reduction. Distance conversion uses the native simplified units.
 These are base previews: applied rules, effects, conditions and transformation
 merges remain excluded. Visible stored effects have
-read-only sections; eligibility and application remain pending. These previews
+read-only sections; base eligibility is mapped while application remains pending. These previews
 do not execute actions or apply effects. Full rule interpretation and playable actions remain
 unimplemented in this view. Existing action/card preparation is retained during
 migration; the catalog does not yet replace those consumers. Tables contain mappings,
@@ -62,6 +62,14 @@ base save/check DCs, and unscaled damage/healing/utility expressions. It reuses 
 existing pure damage-source builder and shared resource summaries. The Actions
 tab presents these generated sections without interpreting raw fields. This does
 not enable actions, claim resource affordability, or compose visibility/effects.
+
+`effects/plan.ts` normalizes modern system.changes and legacy changes once, keeping
+operation, phase, priority and predicate context. It identifies disabled effects,
+item/activity/rider templates, source equipment/attunement suppression, recorded
+condition immunity and base antimagic. Timers and nonconstant predicates remain
+local unresolved dependencies. `effects/source.ts` renders that plan and recorded
+conditions; concealed source stays omitted. These are base applicability previews,
+not applied changes or fully prepared statuses.
 
 The module is still not table-ready. Its initial metadata/temporary-HP fixes are
 retained, while broad effect restrictions and ordinary actions remain incomplete.

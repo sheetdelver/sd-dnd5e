@@ -29,6 +29,12 @@ level/additional/spent values. Missing HP choices remain pending. Ability modifi
 also enter the shared base formula context. `effects/source.ts` exposes visible
 stored changes without claiming they are active or applying them to totals.
 Concealed, unidentified-item and unresolved dependent effects are omitted.
+`effects/plan.ts` normalizes modern/legacy changes and computes base eligibility
+separately from application. Source state, changes, conditions and unsupported
+dependencies share this plan. Disabled/template/unequipped/unattuned effects do
+not become active merely because their source contains a change. Timed effects
+need authoritative time/combat inputs; nonconstant predicates need their phase's
+prepared snapshot. Conditions in the sheet are explicitly source readouts.
 `shared/checks.ts` emits check/save/skill/tool/passive sections and initiative,
 using optional Core-provided rules edition for feature differences. Its cells carry
 format/detail hints consumed by generic compact rows. Base flat bonuses are not

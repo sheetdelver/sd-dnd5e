@@ -1,0 +1,105 @@
+import type { RulesContext } from '../shared/context';
+import { itemName, number, record, text } from '../shared/source';
+import { constantFilter606 } from '../../logic/preparation/constant-filters';
+import { itemEffectState606 } from '../../logic/preparation/item-effect-state';
+
+/** Normalized source, not a mutated Actor or a claim of complete native preparation. */
+export interface EffectChange {
+    key: string; operation: string; value: unknown; phase: string; priority: number | null;
+    conditions: unknown; replacement: string; index: number;
+}
+export interface EffectEntry {
+    id: string; name: string; owner: string; source: Record<string, unknown>;
+    item: Record<string, unknown> | null; changes: EffectChange[]; statuses: string[];
+    eligibility: 'eligible' | 'excluded' | 'pending'; reason: string; changesIssue?: string;
+}
+export interface EffectPlan { entries: EffectEntry[]; issues: string[] }
+export const LEGACY_EFFECT_OPERATIONS: Readonly<Record<number, string>> = {
+    0: 'custom', 1: 'multiply', 2: 'add', 3: 'downgrade', 4: 'upgrade', 5: 'override',
+};
+
+function normalizedChanges(effect: Record<string, unknown>): { changes: EffectChange[]; changesIssue?: string } {
+    const data = record(effect.system), raw = Object.hasOwn(data, 'changes') ? data.changes : effect.changes;
+    if (raw === undefined) return { changes: [] };
+    if (!Array.isArray(raw)) return { changes: [], changesIssue: 'The effect change list is malformed.' };
+    return { changes: raw.map((raw, index) => {
+        const change = record(raw), mode = number(change.mode);
+        return { key: text(change.key) ?? '', operation: text(change.type) ?? (mode === null ? 'add' : LEGACY_EFFECT_OPERATIONS[mode] ?? `custom.${mode}`),
+            value: change.value, phase: text(change.phase) ?? 'initial', priority: number(change.priority),
+            conditions: change.conditions, replacement: text(change.replacement) ?? '', index };
+    }) };
+}
+
+function eligibility(entry: EffectEntry, context: RulesContext): Pick<EffectEntry, 'eligibility' | 'reason'> {
+    const effect = entry.source, data = record(effect.system), type = text(effect.type) ?? 'base', item = entry.item;
+    const excluded = (reason: string) => ({ eligibility: 'excluded' as const, reason });
+    const pending = (reason: string) => ({ eligibility: 'pending' as const, reason });
+    if (effect.disabled === true) return excluded('Disabled.');
+    if (item) {
+        const activities = Object.values(record(record(item.system).activities)).map(record);
+        if (text(effect._id) && activities.some(activity => Array.isArray(activity.effects) && activity.effects.some(ref => record(ref)._id === effect._id)))
+            return excluded('Activity effect template; applies only when the activity creates an effect.');
+        if (effect.transfer === false) return excluded('Not transferred from the item to the character.');
+    }
+    if (type === 'enchantment') return excluded('Item enchantment; not a direct character effect.');
+    if (!['base', 'condition'].includes(type)) return pending('Custom effect type requires its system rules.');
+    if (item) {
+        const riders = record(record(record(item.flags).dnd5e).riders).effect;
+        if (Array.isArray(riders) && riders.includes(effect._id)) return excluded('Rider effect template.');
+    }
+    if (effect.disabled !== undefined && typeof effect.disabled !== 'boolean') return pending('Disabled state is malformed.');
+    if (effect.statuses !== undefined && (!Array.isArray(effect.statuses) || effect.statuses.some(status => typeof status !== 'string')))
+        return pending('Status list is malformed.');
+    if (item && type === 'base') {
+        if (record(record(item.flags).dnd5e).dependentOn) return pending('Item depends on another effect.');
+        const state = itemEffectState606(item);
+        if (state.reason) return pending(state.reason);
+        if (state.suppressed) return excluded('Item is unequipped or requires attunement.');
+    }
+    if (context.actor.type === 'group' && item && type === 'base') return excluded('Group actor item effects are suppressed.');
+    const duration = record(effect.duration);
+    if (duration.value != null || duration.seconds != null || duration.rounds != null || duration.turns != null
+        || record(record(effect.flags).dnd5e).isTemporary === true)
+        return pending('Duration requires an authoritative world-time/combat snapshot.');
+    // Persisted expired/isSuppressed/active flags are not prepared applicability.
+    const filter = constantFilter606(data.conditions);
+    if (filter.status !== 'ready') return pending('Effect condition requires a prepared rule snapshot.');
+    if (!filter.matches) return excluded('Effect condition is false.');
+    if (type === 'condition') {
+        const immunities = record(record(record(context.actor.system).traits).ci).value;
+        if (Array.isArray(immunities) && immunities.includes(data.type)) return excluded('Recorded condition immunity.');
+    }
+    return { eligibility: 'eligible', reason: 'Eligible from base source; effect-derived suppression and application phases remain separate.' };
+}
+
+export function planEffects(context: RulesContext): EffectPlan {
+    const entries: EffectEntry[] = [], issues: string[] = [];
+    const hiddenIds = new Set(context.owned.filter(item => record(item.system).identified === false).map(item => item._id));
+    const groups = [{ source: context.actor, item: null as Record<string, unknown> | null, owner: 'Character' },
+        ...context.owned.map(item => ({ source: item, item, owner: itemName(item) }))];
+    for (const [ownerIndex, group] of groups.entries()) {
+        if (group.source.effects !== undefined && !Array.isArray(group.source.effects)) { issues.push('An effect collection needs interpretation.'); continue; }
+        for (const [index, raw] of (Array.isArray(group.source.effects) ? group.source.effects : []).entries()) {
+            const effect = record(raw), data = record(effect.system);
+            const origin = text(effect.origin)?.split('.'), position = origin?.indexOf('Item') ?? -1;
+            const systemOrigin = text(record(data.origin).item)?.split('.');
+            if (group.item && hiddenIds.has(group.item._id) || data.isConcealed || record(record(effect.flags).dnd5e).dependentOn
+                || position >= 0 && hiddenIds.has(origin?.[position + 1]) || systemOrigin?.some((part, i) => part === 'Item' && hiddenIds.has(systemOrigin[i + 1]))) {
+                issues.push('Some effects require additional visibility or dependency context.'); continue;
+            }
+            const statuses = Array.isArray(effect.statuses) ? effect.statuses.filter((v): v is string => typeof v === 'string') : [];
+            const entry: EffectEntry = { id: `effect-${ownerIndex}-${text(effect._id) ?? index}`, name: text(effect.name) ?? 'Unnamed effect',
+                owner: group.owner, source: effect, item: group.item, ...normalizedChanges(effect), statuses,
+                eligibility: 'pending', reason: '' };
+            Object.assign(entry, eligibility(entry, context));
+            entries.push(entry);
+        }
+    }
+    const antimagic = entries.filter(entry => entry.statuses.includes('antimagic') && entry.eligibility !== 'excluded');
+    for (const entry of entries) if (record(entry.source.system).magical === true && entry.eligibility === 'eligible' && antimagic.length) {
+        const known = antimagic.some(candidate => candidate.eligibility === 'eligible' && record(candidate.source.system).magical !== true);
+        entry.eligibility = known ? 'excluded' : 'pending';
+        entry.reason = known ? 'Suppressed by base-source antimagic.' : 'Antimagic applicability needs further evaluation.';
+    }
+    return { entries, issues: [...new Set(issues)] };
+}
