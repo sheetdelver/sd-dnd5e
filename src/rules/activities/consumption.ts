@@ -13,6 +13,27 @@ const METHODS = new Set(['', 'spell', 'pact', 'innate', 'atwill', 'ritual']);
 const spellMethod = (data: Record<string, unknown>) => typeof data.method === 'string' ? data.method :
     text(record(data.preparation).mode) === 'prepared' ? 'spell' : text(record(data.preparation).mode) ?? '';
 
+/** Native ConsumptionTargetData._resolveScaledRoll, bounded to additive constants.
+ * Roll.alter changes each numeric term; multiplying an arbitrary expression's
+ * result would be incorrect. Dice, functions and nested terms remain manual.
+ */
+export function scaledConsumptionValue(value: unknown, scalingFormula: unknown, steps: number, bindings: Record<string, number>): number | null {
+    if (!steps) return formula(value ?? '', bindings);
+    const terms = (input: unknown): number[] | null => {
+        if (typeof input !== 'string' && typeof input !== 'number') return null;
+        const raw = String(input).replace(/@([a-zA-Z][\w.-]*)/g, (ref, key) => Object.hasOwn(bindings, key) && Number.isFinite(bindings[key]) ? String(bindings[key]) : ref).replace(/\s+/g, '');
+        if (raw.length > 4096) return null;
+        const found = raw.match(/[+-]?(?:\d+(?:\.\d+)?|\.\d+)/g);
+        return found && found.join('') === raw && found.slice(1).every(term => /^[+-]/.test(term)) ? found.map(Number) : null;
+    };
+    if (text(scalingFormula)) {
+        const base = formula(value ?? '', bindings), additional = terms(scalingFormula);
+        return base === null || !additional ? null : base + additional.reduce((sum, term) => sum + term * steps, 0);
+    }
+    const base = terms(value);
+    return base ? base.reduce((sum, term) => sum + term + Math.sign(term) * steps, 0) : null;
+}
+
 export function consumptionDescriptor(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, activityId: string, casting?: CastingResult): RuleConsumption | undefined {
     const data = record(item.system), consume = record(activity.consumption), level = number(data.level) ?? 0;
     const method = spellMethod(data);
@@ -97,8 +118,9 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     if (!Array.isArray(targets)) issue('Consumption targets are malformed.');
     for (const raw of Array.isArray(targets) ? targets : []) {
         const row = record(raw), type = text(row.type) ?? 'activityUses', target = text(row.target) ?? '';
-        const scaling = record(row.scaling), cost = formula(row.value ?? '1', bindings);
-        if (increase && text(scaling.mode)) { issue('Scaled linked resource costs are not mapped yet; resolve them in Foundry.'); continue; }
+        const scaling = record(row.scaling), mode = text(scaling.mode);
+        if (increase && mode && !['amount', 'level'].includes(mode)) { issue('This resource scaling mode is not mapped.'); continue; }
+        const cost = scaledConsumptionValue(row.value ?? '1', scaling.formula, mode === 'amount' ? increase : 0, bindings);
         if (!valid(cost)) { issue('Random, negative or unresolved costs require manual resolution.'); continue; }
         if (!cost) continue;
         if (type === 'activityUses') uses(item, `system.activities.${activityId}.uses`, cost, result.label);
@@ -113,7 +135,7 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
             if (!/^(?:resources\.[A-Za-z0-9_-]+\.value|attributes\.hp\.(?:value|temp)|currency\.(?:pp|gp|ep|sp|cp))$/.test(target)) issue('This attribute cost is not a mapped source resource.');
             else spend(null, `system.${target}`, cost, target);
         } else if (type === 'spellSlots') {
-            const level = formula(target, bindings), key = level === null ? '' : `spell${Math.min(9, Math.max(1, level))}`;
+            const level = scaledConsumptionValue(target, scaling.formula, mode === 'level' ? increase : 0, bindings), key = level === null ? '' : `spell${Math.min(9, Math.max(1, level))}`;
             const pool = casting.slots.find(pool => pool.key === key);
             if (!pool?.maximum) issue('The configured spell-slot pool is unavailable.');
             else spend(null, `system.spells.${key}.value`, cost, pool.label, 0);

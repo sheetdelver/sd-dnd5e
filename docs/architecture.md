@@ -110,8 +110,10 @@ requires owner-visible readback confirming its absence.
 
 Rest and spending share the document-change driver and scoped review lifecycle.
 Reopening an unexecuted review checks status before enabling confirmation again.
-Neither operation promises cross-client atomicity. Random/negative costs, scaled
-linked costs, cast/forward activities and combat-only pools require manual handling.
+Neither operation promises cross-client atomicity. Upcast costs support additive
+numeric amount/slot-level scaling and deterministic additive scaling formulas,
+following native per-term arithmetic. Complex scaling, random/negative costs,
+cast/forward activities and combat-only pools require manual handling.
 Spending does not perform native use hooks, action economy, targeting or effects.
 
 Rolling does not spend resources or apply target effects. Offhand/ammunition

@@ -4,6 +4,7 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Scale upcast resource costs
 - Review combined activity costs
 
 - Honor critical damage settings

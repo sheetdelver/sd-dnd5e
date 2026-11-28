@@ -54,7 +54,7 @@ keep current counters distinct from calculated totals and convert remaining uses
 to native spent values. SDK document operations retain authorization/lifecycle.
 
 Rolling is separate from consuming a resource. `activities/consumption.ts` plans
-configured deterministic costs together; `shared/recovery.ts` plans short/long rest
+configured deterministic costs together, including ordinary additive upcast scaling; `shared/recovery.ts` plans short/long rest
 recovery. Both feed reviewed server operations through existing SDK documents and
 the command journal. Presentation submits choices, never authoritative patches.
 Unknown costs prevent partial spending. Target application, use hooks, advanced

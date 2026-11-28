@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { prepareCharacterContext } from '../rules/evaluate';
-import { planConsumption, consumptionDescriptor } from '../rules/activities/consumption';
+import { planConsumption, consumptionDescriptor, scaledConsumptionValue } from '../rules/activities/consumption';
 import { ConsumptionCommands } from '../server/commands/consumption';
 import { consumptionRoutes } from '../server/routes/consumption';
 import { CommandJournal } from '../server/commands/journal';
@@ -64,12 +64,30 @@ assert.equal(JSON.stringify(source), before, 'Preparation and review preserve so
 }
 {
     const s=structuredClone(source);s.items[4].system.activities.cast.consumption.targets[0].scaling={mode:'amount'};
-    assert.equal(plan(s).changes.length,0,'Upcast scaled costs require a mapped scaling choice');
+    assert.deepEqual(plan(s).issues,[]);
+    assert.equal(plan(s).changes.find(c=>c.itemId==='power')?.after,4,'Upcast increases the first cost to two, then adds the second cost');
     assert.deepEqual(plan(s,'spell1').issues,[]);
     s.items[4].system.activities.cast.consumption.targets[0].value='1d4';assert.equal(plan(s,'spell1').changes.length,0);
     s.items[4].system.activities.cast.consumption.targets=[];s.items[4].system.method='';
     assert.equal(plan(s,'').changes.length,0,'Empty native casting method does not invent slot spending');
     s.items[4].system.method='custom';assert.ok(plan(s,'').issues.some(i=>i.includes('method')));
+}
+// Native alters each numeric term, not an arbitrary expression's final value.
+assert.equal(scaledConsumptionValue('2+3','',2,{}),9);
+assert.equal(scaledConsumptionValue('2-1','',2,{}),1);
+assert.equal(scaledConsumptionValue('0','',2,{}),0);
+assert.equal(scaledConsumptionValue('2','@prof+1',2,{prof:3}),10);
+assert.equal(scaledConsumptionValue('2','2*3',2,{}),null);
+assert.equal(scaledConsumptionValue('2*3','',2,{}),null);
+assert.equal(scaledConsumptionValue('1d4','',2,{}),null);
+{
+    const s=structuredClone(source);
+    s.items[4].system.activities.cast.consumption={spellSlot:true,targets:[{type:'spellSlots',target:'1',value:'1',scaling:{mode:'level'}}]};
+    const p=plan(s);assert.deepEqual(p.issues,[]);
+    assert.equal(p.changes.find(c=>c.path==='system.spells.spell2.value')?.after,1,'Configured slot target scales independently of amount');
+    assert.equal(p.changes.find(c=>c.path==='system.spells.pact.value')?.after,1);
+    s.items[4].system.activities.cast.consumption.targets[0]={type:'itemUses',target:'power',value:'1',scaling:{mode:'amount',formula:'@prof'}};
+    assert.deepEqual(plan(s).changes,[],'Scaled affordability is checked before either pool is spent');
 }
 function runtime() {
     const f=temporaryHpRuntime();Object.assign(f.actor(),structuredClone(source));let calls=0,loseAt=0;

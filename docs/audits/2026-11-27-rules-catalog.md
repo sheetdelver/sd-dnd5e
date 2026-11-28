@@ -52,7 +52,7 @@ runtime research remain separate.
 | Health/session | Manual HP/death/hit-die counters; death/concentration rolls | Automatic outcomes and hit-die healing |
 | Physical inventory | Nested weight/capacity, currency, attunement and controls | Container limits/movement and automatic encumbrance conditions |
 | Recovery | Reviewed short/long recovery through existing journal | Dice/multi-day recovery, effect expiry, native hooks/time |
-| Activity use | Reviewed deterministic combined costs and manual counters | Scaling/random costs, targeting and native use effects |
+| Activity use | Reviewed deterministic combined costs and manual counters | Complex scaling/random costs, targeting and native use effects |
 | Effects | Mapped initial actor effects, permanent item enchantments, conditions | Later phases, dynamic predicates, transformations; authoritative time/combat context |
 | Presentation/integration | Beyond-style sheet, SDK navigation, shared model | Operator review and migration of retained legacy cards/actions |
 
@@ -615,7 +615,7 @@ writes/readback and no automatic replay after partial or uncertain outcomes.
 Rest uses the same driver/lifecycle. It is not a cross-client transaction or full
 native activity-use implementation; rolling remains separate. No new SDK contract.
 
-Manual exceptions: dice/negative costs, upcast scaled linked costs, linked
+Manual exceptions: dice/negative costs, complex scaled linked costs, linked
 cast/forward activities, combat-only uses, action-economy costs, target effects,
 concentration application and native use hooks. User-deferred SDK/time work stays
 explicit. Final sheet styling against main is deferred until primary mapping ends.
@@ -625,3 +625,14 @@ passed, and isolated packaging/import/navigation/world-state/CSS checks passed
 using local Core0.22.4. Actual renderer fixtures at360/820/1280 cover review,
 close/reopen/status/confirm and rest regression. No live actor, inventory or chat
 writes and no new native/operator acceptance are claimed.
+
+
+### Upcast cost follow-up
+
+Ordinary additive numeric consumption scaling now follows native6.1.2
+ConsumptionTargetData._resolveScaledRoll: scale amount or target slot level,
+with optional per-step additive formula. Affordability includes all scaled costs
+before the journal receives a plan. This is shared rules-only work; no UI formula
+logic or SDK extension. Complex terms/dice remain manual rather than multiplying
+an arbitrary expression's result. Focused composed consumption regression and
+explicit module typing pass; no additional live mutation or native acceptance.
