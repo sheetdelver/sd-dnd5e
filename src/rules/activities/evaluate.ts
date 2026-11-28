@@ -1,4 +1,4 @@
-import { simpleRollFormula, scaledDamageFormula } from './formulas';
+import { simpleRollFormula, scaledDamageFormula, criticalDamageFormula } from './formulas';
 import { resourceEdit } from '../shared/controls';
 import { attackCell, attackProfile } from './attack';
 import type { RuleCell, RuleSection } from '../model';
@@ -120,6 +120,18 @@ export function activitySections(context: RulesContext, casting: CastingResult):
                         key: 'castLevel', label: 'Cast level (roll only)', initialValue: String(spellLevel),
                         options: Array.from({ length: 10 - spellLevel }, (_, i) => ({ value: String(spellLevel + i), label: `Level ${spellLevel + i}`, formula: build(i, spellLevel + i) })),
                     };
+                }
+                if (cell.formulaRoll && type === 'attack') {
+                    const flags = record(record(context.actor.flags).dnd5e);
+                    const criticalBonus = index === 0 ? text(record(record(activity.damage).critical).bonus) : null;
+                    const bonusDice = part.role === 'base' && profile?.actionType === 'mwak' ? number(flags.meleeCriticalDamageDice ?? 0) : 0;
+                    const critical = (value: string | null, castLevel = number(data.level) ?? 0) => {
+                        const bonusDamage = criticalBonus ? boundFormula(criticalBonus, { ...bindings, ...(isSpell ? { 'item.level': castLevel } : {}) }, context.expressions) : '';
+                        return value && bonusDamage !== null ? criticalDamageFormula(value, context.options, bonusDice, bonusDamage) : null;
+                    };
+                    cell.formulaRoll.critical = critical(cell.formulaRoll.formula);
+                    for (const option of cell.formulaRoll.choices?.options ?? []) option.critical = critical(option.formula, Number(option.value));
+                    cell.note = 'Mapped damage and cast-level/critical choices. Rolling does not spend resources; offhand and ammunition choices remain manual.';
                 }
                 cells.push(cell);
             }

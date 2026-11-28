@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { evaluateCharacter } from '../rules/evaluate';
-import { findFormulaRoll, formulaRoll, scaledDamageFormula } from '../rules/activities/formulas';
+import { findFormulaRoll, formulaRoll, scaledDamageFormula, criticalDamageFormula } from '../rules/activities/formulas';
 import { prepareDamageSource606 } from '../logic/preparation/damage-source';
 const actor = { type: 'character', system: { abilities: { int: { value: 16 } }, attributes: { spellcasting: 'int' } }, items: [
     { _id: 'r', type: 'class', name: 'Rogue', system: { identifier: 'rogue', levels: 5, advancement: [{ type: 'ScaleValue', configuration: { identifier: 'sneak-attack', type: 'dice', scale: { 1: { number: 1, faces: 6 }, 5: { number: 3 } } } }] } },
@@ -19,3 +19,21 @@ const custom = prepareDamageSource606({ number: 1, denomination: 8, scaling: { m
 assert.equal(scaledDamageFormula(custom, 4), '3d8 + (2d6 + 4)', 'Half progression and per-term custom scaling');
 assert.equal(JSON.stringify(actor), before);
 console.log('Shared scaling: cast-level variants, class dice scales, custom terms and rejected caller choices PASS');
+
+const criticalOptions = {criticalMultiplyNumeric:false,powerfulCritical:false};
+assert.equal(criticalDamageFormula('1d8+(3)+(1)', criticalOptions), '2d8+3+1');
+assert.equal(criticalDamageFormula('1d8+(3)', {...criticalOptions,criticalMultiplyNumeric:true}), '2d8+6');
+assert.equal(criticalDamageFormula('1d8+(-1)', {...criticalOptions,powerfulCritical:true}), '(1d8+8)-1');
+assert.equal(criticalDamageFormula('2d6+3', criticalOptions, 1, '1d6'), '5d6+3+(1d6)');
+assert.equal(criticalDamageFormula('2*(1d6+3)', criticalOptions), null, 'Complex terms stay explicit');
+assert.equal(criticalDamageFormula('1d8+3', {}), null, 'Never invent missing world settings');
+const spellAttack = structuredClone(actor);
+spellAttack.items.push({_id:'bolt',name:'Bolt',type:'spell',system:{level:1,ability:'int',activities:{attack:{type:'attack',damage:{parts:[{number:2,denomination:6,scaling:{mode:'whole',number:1}}]}}}}} as any);
+const attack = findFormulaRoll(evaluateCharacter(spellAttack, criticalOptions), 'activity:bolt:attack:damage-0')!;
+assert.equal(formulaRoll(attack, {castLevel:'3',damageMode:'critical'}), '8d6');
+assert.equal(formulaRoll(attack, {damageMode:'quadruple'}), null);
+assert.equal(formulaRoll(heal, {damageMode:'critical'}), null, 'Healing cannot critically hit');
+console.log('Shared criticals: configured dice/numeric/maximized variants and cast-level composition PASS');
+
+(spellAttack.items.at(-1)!.system as any).activities.attack.damage.critical = {bonus:'@item.level'};
+assert.equal(formulaRoll(findFormulaRoll(evaluateCharacter(spellAttack, criticalOptions), 'activity:bolt:attack:damage-0')!, {castLevel:'3',damageMode:'critical'}), '8d6+(3)');

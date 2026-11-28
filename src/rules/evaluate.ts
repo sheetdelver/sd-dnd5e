@@ -134,11 +134,13 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     const enchanted = projectItemEnchantments(sourceContext, sourceEffectsPlan);
     const initialContext = buildRulesContext(enchanted.actor, options);
     const effects = planEffects(initialContext), projection = projectEffects(initialContext, effects);
+    const actorIssues = [...projection.issues];
     projection.applied += enchanted.applied; projection.issues.push(...enchanted.issues);
     const context = buildRulesContext(projection.actor, options);
     context.itemIssues = enchanted.unresolvedItems;
     context.modeStates = projection.modeStates;
     context.conditions = prepareConditions(context, effects);
     projection.issues.push(...context.conditions.issues);
-    return { context, sourceContext, sourceEffectsPlan, effects, projection };
+    actorIssues.push(...context.conditions.issues);
+    return { context, sourceContext, sourceEffectsPlan, effects, projection, actorIssues };
 }

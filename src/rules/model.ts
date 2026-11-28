@@ -1,7 +1,7 @@
 import type { PreparedNumericD20 } from '../logic/preparation/d20-configuration';
 /** Serializable presentation contract. Source facts never masquerade as effective totals. */
 export type CellState = 'source' | 'base' | 'calculated' | 'pending' | 'missing';
-export interface RuleFormula { key: string; label: string; formula: string; choices?: { key: string; label: string; initialValue: string; options: { value: string; label: string; formula: string | null }[] } }
+export interface RuleFormula { key: string; label: string; formula: string; critical?: string | null; choices?: { key: string; label: string; initialValue: string; options: { value: string; label: string; formula: string | null; critical?: string | null }[] } }
 export interface RuleRoll { key: string; label: string; check: PreparedNumericD20 }
 export interface RuleEdit { label: string; path: string; itemId?: string; kind: 'number' | 'boolean' | 'text'; value: string | number | boolean; min?: number; max?: number; reverseMax?: number }
 export interface RuleCell {
@@ -58,4 +58,4 @@ export interface RuleTable {
 }
 
 /** World settings supplied by Core; absence is explicit, never guessed from item names. */
-export interface CatalogOptions { manualDailyRecovery?: boolean; restVariant?: 'normal' | 'gritty' | 'epic'; rulesVersion?: 'modern' | 'legacy'; disableExhaustion?: boolean; proficiencyMode?: 'bonus' | 'dice'; distanceUnit?: 'ft' | 'm'; metricWeight?: boolean; currencyWeight?: boolean; encumbrance?: 'none' | 'normal' | 'variant'; initiativeScore?: 'none' | 'npcs' | 'all'; initiativeTiebreaker?: boolean }
+export interface CatalogOptions { criticalMultiplyNumeric?: boolean; powerfulCritical?: boolean; manualDailyRecovery?: boolean; restVariant?: 'normal' | 'gritty' | 'epic'; rulesVersion?: 'modern' | 'legacy'; disableExhaustion?: boolean; proficiencyMode?: 'bonus' | 'dice'; distanceUnit?: 'ft' | 'm'; metricWeight?: boolean; currencyWeight?: boolean; encumbrance?: 'none' | 'normal' | 'variant'; initiativeScore?: 'none' | 'npcs' | 'all'; initiativeTiebreaker?: boolean }

@@ -16,6 +16,10 @@ export default function CatalogRecoveryModal({ onClose, initialType }: { onClose
     const [outcome, setOutcome] = useState<Outcome>(), [busy, setBusy] = useState(false), [error, setError] = useState('');
     const [submitted, setSubmitted] = useState(Boolean(operationId));
     const inFlight = useRef(false), latest = useRef(key); latest.current = key;
+    useEffect(() => {
+        const remembered = rememberedHealthOperation(key);
+        setOperationId(remembered); setSubmitted(Boolean(remembered)); setOutcome(undefined); setError('');
+    }, [key]);
     useEffect(() => () => { latest.current = null; }, []);
     async function request(action: 'review' | 'execute' | 'status') {
         if (inFlight.current || !key || !sdk?.isConnected || !isOwner || action === 'execute' && (submitted || outcome?.phase !== 'reviewed')) return;

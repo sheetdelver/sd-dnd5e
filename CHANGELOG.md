@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Honor critical damage settings
+
 - Review shared rest recovery
 
 - Add cast-level formula choices

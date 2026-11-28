@@ -11,7 +11,7 @@ const valid = (n: number | null): n is number => n !== null && Number.isSafeInte
 
 /** Native 6.1.2 rest defaults and UsesField recovery. Pure, no dice/time/target writes. */
 export function planRecovery(source: unknown, options: CatalogOptions, type: 'short' | 'long', newDay: boolean): RecoveryPlan {
-    const { context, sourceContext, projection } = prepareCharacterContext(source, options);
+    const { context, sourceContext, actorIssues } = prepareCharacterContext(source, options);
     const original = sourceContext.actor, system = record(context.actor.system), attrs = record(system.attributes);
     const result: RecoveryPlan = { type, newDay, changes: [], exclusions: [] };
     const excluded = (label: string, reason: string) => result.exclusions.push(`${label}: ${reason}`);
@@ -21,7 +21,7 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
         const before = pathValue(document, path) ?? null;
         if (before !== after) result.changes.push({ itemId, path, before, after, label });
     };
-    const unresolved = projection.issues.length > 0;
+    const unresolved = actorIssues.length > 0;
     if (type === 'long') {
         const exhaustion = number(attrs.exhaustion ?? 0);
         const blocked = ['malnourished', 'dehydrated'].some(status => context.conditions?.statuses.has(status));
@@ -72,6 +72,7 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
         for (const pool of pools) {
             const rows = Array.isArray(pool.uses.recovery) ? pool.uses.recovery.map(record) : [];
             const periodOf = (row: Record<string, unknown>) => { const p = text(row.period) ?? 'lr'; return p.startsWith('@scale.') ? context.periods[p.slice(1)] : p; };
+            if (rows.some(row => !periodOf(row))) { excluded(pool.name, 'recovery period needs a resolved class scale.'); continue; }
             const period = periods.find(p => rows.some(row => periodOf(row) === p));
             const row = rows.find(row => periodOf(row) === period);
             if (!period || !row || !/^[\w.-]+$/.test(pool.path)) continue;

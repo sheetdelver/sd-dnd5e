@@ -9,7 +9,8 @@
 Common class/species mappings now feed shared stats, casting, equipment, activity
 profiles and desktop/mobile roll/resource controls. This replaces the initial
 read-only staging described in the dated landmarks below. Rolling remains separate
-from spending resources. Rest and full native parity are not completed.
+from spending resources. Shared rest recovery and cast-level/critical choices are
+now implemented within the documented boundaries; full native parity remains open.
 
 Private normalization handles older persisted AC, movement, bonus and initiative
 shapes. Mapped initial actor changes include Boolean flags and cross-scope mode
@@ -33,14 +34,40 @@ later phases, transformation merges and arbitrary module scripts also remain
 outside the completed mapping. Affected item rolls/AC stay pending.
 
 Still required for broader table readiness: operator review, automatic activity
-consumption, target application, advanced attack/casting choices and session/rest
-workflows. Legacy cards/actions remain partly separate. Shared stat/action coverage
+consumption, target application, offhand/ammunition choices, hit-die healing and
+automated death/concentration outcomes. Legacy cards/actions remain partly separate. Shared stat/action coverage
 is substantially improved, but whole-system90% is not established by these checks.
 
 The [previous audit](2026-11-26-table-readiness.md) and dated landmarks below retain
 historical findings. Their old read-only/no-action statements describe those
 checkpoints; this section is current. Unselected creation/advancement and parked
 runtime research remain separate.
+
+## Coverage disposition at this handoff
+
+| Area | Current state | Remaining work |
+| --- | --- | --- |
+| Common class/species and base stats | Shared source/grant/scale maps feed the sheet | More representative native comparisons; custom contributions |
+| Checks, attacks, damage/healing | Shared roll descriptors; cast-level and additive critical choices | Proficiency dice, Lucky, offhand/ammunition, target-aware choices |
+| Health/session | Manual HP/death/hit-die counters; death/concentration rolls | Automatic outcomes and hit-die healing |
+| Physical inventory | Nested weight/capacity, currency, attunement and controls | Container limits/movement and automatic encumbrance conditions |
+| Recovery | Reviewed short/long recovery through existing journal | Dice/multi-day recovery, effect expiry, native hooks/time |
+| Activity use | Readable configured costs and manual counters | Coordinated spending, targeting and use effects |
+| Effects | Mapped initial actor effects, permanent item enchantments, conditions | Later phases, dynamic predicates, transformations; authoritative time/combat context |
+| Presentation/integration | Beyond-style sheet, SDK navigation, shared model | Operator review and migration of retained legacy cards/actions |
+
+The next module-owned landmark is coordinated activity use/consumption. Remaining
+clock-dependent effect work needs a deliberate Core/SDK context decision before
+implementation; arbitrary native scripts are not covered by a static rules map.
+Creation/advancement UI and the parked browser experiment remain outside this pass.
+
+Verification: full offline9 tooling/111 module suites passed;436-file typing,
+focused final scaling/recovery regressions and isolated360/820/1280 dialog flows
+passed. Package/import/navigation/world-state/CSS checks passed on localCore0.22.4.
+No production or live Actor mutations, fresh native acceptance, remote CI, release
+or public-contract/floor change is claimed. The two retained34-value native
+comparisons still match. Package verification precedes the final narrow recovery
+scope correction; that correction has its focused regression and type check.
 
 ## Mapping scope
 
@@ -553,3 +580,18 @@ completed-rest recovery utility, not a simulation of rest eligibility or duratio
 Composed regression covers edition, recovery ordering, manual/calendar exclusions,
 source immutability, ownership, changed-source rejection and lost-ack/replay safety.
 No live Actor mutations or new native acceptance claimed.
+
+## Critical damage checkpoint — November28
+
+Shared attack-damage descriptors now offer normal/critical rolls alongside spell
+cast levels. Native6.1.2 DamageRoll term behavior, AttackData melee bonus dice and
+activity bonus damage are mapped for additive plain dice/numeric expressions.
+World criticalDamageModifiers/criticalDamageMaxDice remain authoritative; missing
+settings or complex arithmetic leave critical unavailable without losing the
+ordinary roll. Healing and save-only damage do not gain critical choices.
+Focused arithmetic/composed tests cover ordinary, numeric, maximized, extra-die,
+extra-damage and upcast variants, plus rejected caller modes. No target effects or
+resource consumption are implied by rolling.
+
+Recovery scope correction: an unresolved item-only enchantment no longer blocks
+unrelated character HP/slot recovery; that item’s own recovery remains explicit.
