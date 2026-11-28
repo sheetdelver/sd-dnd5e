@@ -93,7 +93,9 @@ function casterSection(caster: Caster, index: number, context: RulesContext, pre
 }
 
 /** Shared slot pools combine class contributions. Class/subclass identities never grant casting by name. */
-export function evaluateCasting(context: RulesContext): { sections: RuleSection[]; spells: Map<Record<string, unknown>, RuleCell[]> } {
+export interface CastingResult { sections: RuleSection[]; spells: Map<Record<string, unknown>, RuleCell[]>;
+    activityAbilities: Map<Record<string, unknown>, string | null>; defaultAbility: string | null }
+export function evaluateCasting(context: RulesContext): CastingResult {
     const all = casters(context), spellLevel = casterLevel(all, 'spell', context), pactLevel = casterLevel(all, 'pact', context);
     const spells = record(record(context.actor.system).spells);
     const slots = spellLevel === null ? null : SPELL_SLOTS[Math.min(spellLevel, 20) - 1] ?? [];
@@ -107,7 +109,8 @@ export function evaluateCasting(context: RulesContext): { sections: RuleSection[
         const count = mapped.counts.get(caster);
         return casterSection(caster, index, context, count === undefined ? 0 : count);
     });
-    return { spells: mapped.cells, sections: [pool, ...classes, { id: 'casting-effective', title: 'Spellcasting mapping', ruleId: 'character/casting-effective', cells: [
+    return { spells: mapped.cells, activityAbilities: mapped.activityAbilities, defaultAbility: mapped.defaultAbility,
+        sections: [pool, ...classes, { id: 'casting-effective', title: 'Spellcasting mapping', ruleId: 'character/casting-effective', cells: [
         pending('effective', 'Effective spellcasting', 'Effects, applied rules, activity overrides and casting actions remain to be mapped.'),
     ] }] };
 }
@@ -145,11 +148,20 @@ function spellContexts(context: RulesContext, all: Caster[]) {
     const counts = new Map<Caster, number | null>(all.map(c => [c, c.reason ? null : 0]));
     const cells = new Map<Record<string, unknown>, RuleCell[]>();
     const fallback = text(record(record(context.actor.system).attributes).spellcasting);
+    let defaultAbility: string | null = fallback ?? 'int', best = -Infinity;
+    for (const caster of all.filter(c => c.progression !== 'none')) {
+        const ability = text(record(record(caster.item.system).spellcasting).ability), modifier = ability ? context.bindings[`abilities.${ability}.mod`] : undefined;
+        if (ability && modifier !== undefined && modifier > best) { defaultAbility = ability; best = modifier; }
+    }
+    if (all.some(c => c.reason)) defaultAbility = null;
+    const activityAbilities = new Map<Record<string, unknown>, string | null>();
     for (const spell of context.owned.filter(item => item.type === 'spell' && record(item.system).identified !== false)) {
         const data = record(spell.system), origin = spellOrigin(spell, context, all), ownAbility = text(data.ability);
         // Native SpellData.availableAbilities falls back to actor configuration, then _typeAbilityMod to INT.
         const ability = ownAbility ?? (origin.caster ? text(origin.caster.casting.ability) ?? 'int' : fallback ?? 'int');
         const unresolved = !ownAbility && origin.reason;
+        const available = ownAbility ?? (origin.caster ? text(origin.caster.casting.ability) : fallback);
+        activityAbilities.set(spell, unresolved ? null : available ?? defaultAbility);
         const values = castingValues(context, ability);
         const level = integer(data.level), prepared = data.prepared === undefined ? 0 : integer(data.prepared), method = text(data.method) ?? '';
         const qualifying = level !== null && level > 0 && prepared === 1 && ['spell', 'pact'].includes(method);
@@ -172,5 +184,5 @@ function spellContexts(context: RulesContext, all: Caster[]) {
             numeric('baseDC', 'Spell save DC (base)', values.dc),
         ]);
     }
-    return { counts, cells };
+    return { counts, cells, activityAbilities, defaultAbility };
 }

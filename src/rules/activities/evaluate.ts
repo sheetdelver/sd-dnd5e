@@ -1,0 +1,103 @@
+import type { RuleCell, RuleSection } from '../model';
+import type { RulesContext } from '../shared/context';
+import type { CastingResult } from '../shared/casting';
+import { record, text, number, itemName } from '../shared/source';
+import { resourceSummary, recoverySummary } from '../shared/resources';
+import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
+import { prepareActivityDamageSource606 } from '../../logic/preparation/damage-source';
+
+const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+const NOTE = 'Base preview only; no use, roll or resource change. Effects, scaling and activity availability are not applied.';
+function resolveItem(target: string, context: RulesContext): Record<string, unknown> | null {
+    const direct = context.owned.filter(item => item._id === target);
+    const parts = target.split(':'), key = parts.at(-1), type = parts.length === 2 ? parts[0] : null;
+    const matches = direct.length ? direct : target.includes('.')
+        ? context.owned.filter(item => (record(item._stats).compendiumSource ?? record(record(item.flags).dnd5e).sourceId) === target)
+        : parts.length <= 2 ? context.owned.filter(item => (!type || item.type === type) && record(item.system).identifier === key) : [];
+    return matches.length === 1 && record(matches[0].system).identified !== false ? matches[0] : null;
+}
+/** Replace only already resolved numeric references; this function never executes dice or code. */
+function boundFormula(source: string, bindings: Record<string, number>): string | null {
+    if (source.length > 4096) return null;
+    let complete = true;
+    const value = source.replace(/@([a-zA-Z][\w.-]*)/g, (_, key) => {
+        if (!Object.hasOwn(bindings, key)) { complete = false; return `@${key}`; }
+        return `(${bindings[key]})`;
+    });
+    if (!complete) return null;
+    const total = formula(value, bindings);
+    return total === null ? value : String(total);
+}
+
+function costCells(item: Record<string, unknown>, activity: Record<string, unknown>, context: RulesContext, bindings: Record<string, number>): RuleCell[] {
+    const consumption = record(activity.consumption), targets = consumption.targets;
+    if (targets !== undefined && !Array.isArray(targets)) return [{ id: 'costs', label: 'Resource costs', state: 'pending', value: null, note: 'Malformed consumption targets.' }];
+    return (Array.isArray(targets) ? targets : []).map((raw, index): RuleCell => {
+        const row = record(raw), type = text(row.type) ?? 'activityUses', target = text(row.target), amount = formula(row.value ?? '1', bindings);
+        const base: RuleCell = { id: `cost-${index}`, label: 'Resource cost', state: 'pending', value: null, note: NOTE };
+        if (amount === null) return { ...base, note: 'Resource cost formula is unresolved.' };
+        if (type === 'activityUses') return { ...base, state: 'base', value: `${amount} activity use(s)` };
+        if (type === 'itemUses' || type === 'material') {
+            const owned = target ? resolveItem(target, context) : item;
+            if (!owned) return { ...base, note: 'Referenced resource is missing, ambiguous or concealed. No content lookup or same-name substitution is performed.' };
+            const count = type === 'itemUses' ? resourceSummary(record(owned.system).uses, context.bindings).value : number(record(owned.system).quantity);
+            return { ...base, state: 'base', value: `${amount} ${type === 'itemUses' ? 'use(s)' : 'item(s)'}: ${itemName(owned)}`, detail: count === null ? 'Pool amount unresolved' : `Pool: ${count}` };
+        }
+        return { ...base, note: `Consumption type ${type} is not interpreted yet.` };
+    });
+}
+
+export function activitySections(context: RulesContext, casting: CastingResult): RuleSection[] {
+    return context.owned.filter(item => record(item.system).identified !== false).flatMap((item, itemIndex) => {
+        const data = record(item.system);
+        return Object.entries(record(data.activities)).map(([key, raw]): RuleSection => {
+            const activity = record(raw), type = text(activity.type) ?? 'unknown', isSpell = item.type === 'spell';
+            const castingAbility = isSpell ? casting.activityAbilities.get(item) ?? null : casting.defaultAbility;
+            const save = record(type === 'check' ? activity.check : activity.save), dc = record(save.dc);
+            let calculation = text(dc.calculation) ?? (type === 'save' ? 'initial' : '');
+            if (calculation === 'initial') calculation = isSpell ? 'spellcasting' : '';
+            const targets = Array.isArray(save.ability) ? save.ability.filter((v): v is string => typeof v === 'string') : [];
+            const ability = ['save', 'check'].includes(type) ? ABILITIES.includes(calculation) ? calculation : calculation === 'spellcasting' ? castingAbility
+                : type === 'check' ? text(save.ability) : targets[0] ?? null : isSpell ? castingAbility : null;
+            const bindings = { ...context.bindings };
+            if (ability && bindings[`abilities.${ability}.mod`] !== undefined) bindings.mod = bindings[`abilities.${ability}.mod`];
+            else if (!ability && !(isSpell || calculation === 'spellcasting')) bindings.mod = 0;
+            const level = number(data.levels); if (level !== null) bindings['item.levels'] = level;
+            const itemMax = formula(record(data.uses).max ?? '', bindings);
+            if (itemMax !== null) bindings['item.uses.max'] = itemMax;
+            const field = (id: string, label: string, value: RuleCell['value'], note = NOTE, state: RuleCell['state'] = 'base'): RuleCell => ({ id, label, value, state: value === null ? 'pending' : state, note });
+            const cells: RuleCell[] = [field('type', 'Activity type', type, 'Recorded activity definition.', 'source')];
+            const activation = record(isSpell && record(activity.activation).override !== true ? data.activation : activity.activation);
+            cells.push(field('activation', 'Activation (source)', [activation.value, activation.type, activation.condition].filter(v => v !== undefined && v !== null && v !== '').join(' ') || 'Not configured', 'Stored activation; availability is not evaluated.', 'source'));
+            cells.push({ id: 'uses', label: 'Activity uses', ...resourceSummary(activity.uses, bindings) },
+                { id: 'recovery', label: 'Activity recovery', ...recoverySummary(activity.uses, bindings, context.periods) }, ...costCells(item, activity, context, bindings));
+            if (isSpell) cells.push(field('spellSlot', 'Uses a spell slot (configured)', record(activity.consumption).spellSlot !== false, 'Stored/default consumption choice; cast level and actual costs are not executed.', 'source'));
+            if (type === 'save' || type === 'check') {
+                let value: number | null;
+                if (!calculation) value = formula(dc.formula ?? '', bindings);
+                else if (ABILITIES.includes(calculation) || calculation === 'spellcasting') {
+                    const mod = ability ? bindings[`abilities.${ability}.mod`] : 0;
+                    const bonus = ability ? formula(record(record(record(context.actor.system).bonuses).spell).dc ?? '', bindings) : 0;
+                    value = mod === undefined || context.proficiency === null || bonus === null || calculation === 'spellcasting' && !castingAbility ? null : 8 + mod + context.proficiency + bonus;
+                } else value = null;
+                const extra = type === 'save' ? formula(dc.bonus ?? '', bindings) : 0;
+                const total = value === null || extra === null ? null : value + extra;
+                cells.push(field('dc', `${type === 'save' ? 'Save' : 'Check'} DC (base)`, type === 'check' && total === 0 ? 'No DC configured' : total));
+                cells.push(field('targets', 'Target abilities (source)', type === 'save' ? targets.join(', ').toUpperCase() || 'Not configured' : text(save.ability)?.toUpperCase() ?? 'Not configured', 'Configured target; no roll is executed.', 'source'));
+            }
+            const damage = prepareActivityDamageSource606(activity, item);
+            if (damage?.status === 'unavailable') cells.push(field('damage-status', 'Damage mapping', null, damage.reason));
+            for (const [index, part] of (damage?.parts ?? []).entries()) {
+                const rawFormula = part.fact.value?.formula;
+                cells.push(field(`damage-${index}`, part.role === 'healing' ? 'Healing formula (base)' : 'Damage formula (base)', rawFormula === undefined ? null : boundFormula(rawFormula, bindings),
+                    'Base unscaled part only. No ability, magical, critical or applied-rule damage bonuses are added.'));
+            }
+            if (type === 'utility') {
+                const roll = text(record(activity.roll).formula);
+                if (roll) cells.push(field('roll', 'Utility formula (base)', boundFormula(roll, bindings)));
+            }
+            cells.push(field('application', 'Execution and availability', null, 'Activity-specific execution, effects, visibility and scaling are not composed yet.'));
+            return { id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${type}`, cells };
+        });
+    });
+}

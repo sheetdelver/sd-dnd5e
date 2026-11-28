@@ -1,6 +1,6 @@
 # ADR-0004: Data-driven character rules and a presentation-only sheet
 
-**Status:** Accepted — catalog and shared base-stat/class-casting mappings implemented; full mapping pending
+**Status:** Accepted — shared base-stat, species, casting and activity previews implemented; full mapping pending
 **Date:** 2026-11-27
 
 ## Decision

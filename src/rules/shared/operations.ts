@@ -5,7 +5,7 @@ import { itemName, number, record, sourceCell, text } from './source';
 import { deterministicFormula606 } from '../../logic/preparation/deterministic-formula';
 import { baseMaximumHP, baseHitDice } from './health';
 
-const periods: Record<string, string> = { sr: 'Short rest', lr: 'Long rest', day: 'Day', dawn: 'Dawn', dusk: 'Dusk', recharge: 'Recharge roll' };
+import { resourceSummary, recoverySummary } from './resources';
 interface Result { value: RuleCell['value']; state?: RuleCell['state']; note?: string }
 type Operation = (source: Record<string, unknown>, context: RulesContext) => Result;
 const wait = (note: string): Result => ({ value: null, state: 'pending', note });
@@ -41,16 +41,7 @@ const operations: Partial<Record<NonNullable<FieldMap['operation']>, Operation>>
         return root === null ? wait('The feature’s recorded origin is missing or ambiguous.')
             : { value: root && root !== source ? itemName(root) : 'Independent feature', state: 'source' };
     },
-    'resource-uses': (source, context) => {
-        const uses = record(record(source.system).uses);
-        if (uses.max === '' || uses.max === undefined || uses.max === null) return { value: 'No configured limit', state: 'source' };
-        const max = deterministicFormula606(uses.max, context.bindings);
-        // UsesField defines a missing spent counter as zero.
-        const spent = uses.spent === undefined ? 0 : number(uses.spent);
-        if (max === null || spent === null || max < 0 || spent < 0 || !Number.isInteger(max) || !Number.isInteger(spent))
-            return wait('The resource limit or spent counter cannot yet be resolved.');
-        return { value: `${Math.max(0, Math.min(max, max - spent))} / ${max}`, note: baseNote };
-    },
+    'resource-uses': (source, context) => resourceSummary(record(source.system).uses, context.bindings),
     'grant-resources': (source, context) => {
         const children = (context.grants.get(source) ?? []).filter(item => text(record(record(item.system).uses).max));
         if (!children.length) return { value: 'No linked resource pools', state: 'source' };
@@ -59,23 +50,7 @@ const operations: Partial<Record<NonNullable<FieldMap['operation']>, Operation>>
             return `${itemName(item)}: ${result.value ?? 'not mapped yet'}`;
         }).join('; '), note: baseNote };
     },
-    'resource-recovery': (source, context) => {
-        const recovery = record(record(source.system).uses).recovery;
-        if (!Array.isArray(recovery) || !recovery.length) return { value: 'No recovery configured', state: 'source' };
-        const labels: string[] = [];
-        for (const raw of recovery) {
-            const row = record(raw), period = text(row.period);
-            const resolved = period?.startsWith('@scale.') ? context.periods[period.slice(1)] : period;
-            if (!resolved) return wait('The recovery period depends on an unresolved progression.');
-            const title = periods[resolved] ?? resolved;
-            if (row.type === 'recoverAll') labels.push(`${title}: all uses`);
-            else if (row.type === 'formula') {
-                const value = deterministicFormula606(row.formula, context.bindings);
-                labels.push(`${title}: ${value === null ? text(row.formula) ?? 'unmapped formula' : value} use(s)`);
-            } else return wait('This recovery type is not mapped yet.');
-        }
-        return { value: labels.join('; '), state: 'source', note: 'Recovery schedule only; resting does not execute from this view yet.' };
-    },
+    'resource-recovery': (source, context) => recoverySummary(record(source.system).uses, context.bindings, context.periods),
     'activity-formulas': (source, context) => {
         const raw = record(record(source.system).activities), rows: string[] = [];
         for (const activity of Object.values(raw).map(record)) {

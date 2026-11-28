@@ -29,8 +29,10 @@ Species sense inheritance and recorded training/languages/defenses are mapped.
 Class/subclass casting selection, shared spell/Pact slot pools and base casting
 bonuses/preparation limits, spell origins/abilities and prepared counts are mapped. Prioritize class/species coverage and the
 shared model; rest/action reconstruction is deferred by the November28 user steer.
-Full feature/effect interpretation and action controls remain incomplete. Continue
-class/species contributions and shared effective-stat composition; do not add a component per
+Full feature/effect interpretation and action controls remain incomplete.
+Shared activity previews map activation, resource links, save/check DCs and base
+damage/healing/utility formulas; they do not execute or establish availability.
+Continue class/species contributions and shared effective-stat composition; do not add a component per
 completed field. Existing action/card preparation is retained and has not migrated.
 Inventory remaining source semantics, reuse correct existing implementations and
 record explicit gaps while delivering whole outcomes.

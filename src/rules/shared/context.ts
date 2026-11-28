@@ -29,7 +29,7 @@ export function buildRulesContext(source: unknown, options: CatalogOptions = {})
     const context: RulesContext = { options, actor, owned, level, proficiency: level === null ? null : Math.floor((level + 7) / 4),
         bindings: Object.create(null), periods: Object.create(null), roots: new Map(), scales: new Map(), grants: new Map() };
     if (context.proficiency !== null) context.bindings.prof = context.proficiency;
-    if (level !== null) context.bindings.detailsLevel = level;
+    if (level !== null) { context.bindings.detailsLevel = level; context.bindings['details.level'] = level; }
     const abilities = record(record(actor.system).abilities);
     for (const key of ['str', 'dex', 'con', 'int', 'wis', 'cha']) {
         const value = number(record(abilities[key]).value);

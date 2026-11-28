@@ -104,7 +104,7 @@ export default function CatalogView({ model, foundryUrl }: { model: CharacterRul
         switch (tab) {
             case 'abilities': return <>{abilities}{summary}{defenses}{side}{renderSections('health', 'Health', [section('health')])}</>;
             case 'skills': return skills;
-            case 'actions': return <>{placeholder('Actions')}<p className="dnd-sheet-footnote">Attack, spell and feature controls will use the shared rules model when their mappings are ready.</p></>;
+            case 'actions': return <><p className="dnd-sheet-footnote">Activity previews · effects and scaling excluded · rolls and resource spending not connected yet</p><CatalogGroup group={group('activities')}/></>;
             case 'spells': return <><div className="dnd-sheet-stack">{overview.sections.filter(entry => entry.ruleId.startsWith('character/casting-')).map(entry =>
                 <CheckRows key={entry.id} section={entry} title={entry.title}/>)}</div><CatalogGroup group={group('spells')}/></>;
             case 'inventory': return <>{renderSections('currency', 'Currency', [section('currency')])}<CatalogGroup group={group('inventory')}/></>;

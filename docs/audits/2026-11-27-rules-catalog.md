@@ -336,3 +336,30 @@ SpellData.availableAbilities/_typeAbilityMod/countsPrepared/prepareFinalData. No
 same-name matching, extra content fetch, grant replay or live mutation. Focused
 ownership/casting tests and401-file typing pass. Full CI/native character parity
 not claimed. Activity-specific overrides and effects remain to be composed.
+
+## Shared activity and resource previews — November28
+
+- [x] Activity activation inheritance, own-use pools and recovery schedules.
+- [x] Exact owned-ID/source-UUID/identifier resource links, with ambiguity isolated.
+- [x] Save/check DCs using native activity ability context and base formula bindings.
+- [x] Unscaled damage/healing/utility expressions, reusing the existing pure builder.
+- [x] Generic Actions-tab readout; no per-feature presentation rules or execution.
+
+Native6.1.2 references: BaseActivityData, SaveData, CheckData, UsesField and
+DamageData. Compared base automatic/custom damage assembly with the existing
+MIT-derived6.0.6 helper; the reused behavior remains consistent. Actor casting
+fallback and spell available-ability selection are distinct from SpellData's
+INT fallback and are mapped separately. Resource costs describe configuration,
+not affordability or an executable action.
+
+One composed Fighter/Wizard/species-feature suite covers resources, ownership,
+save DCs, formulas, unknown references and source immutability. Contribution,
+casting, spell-ownership and catalog regressions pass; explicit404-file typing
+passes. Combined synthetic browser checks at360/820/1280px pass with host-served
+CSS, no horizontal overflow/errors; desktop result visually reviewed. Earlier
+species and spell landmarks are included in this combined rendering review.
+No native actor mutations, runtime browser dependency or Core contract changes.
+
+Remaining shared work: effective effects/conditions/applied-rule composition,
+activity visibility/scaling/attack totals and authoritative execution. Rest stays
+deferred. No full CI or native calculated-character parity is claimed.

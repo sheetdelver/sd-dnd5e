@@ -56,6 +56,13 @@ overrides and execution remain pending. The user
 reaffirmed class/species mapping as the priority on November28; rest reconstruction
 is deferred while the shared model is completed.
 
+`activities/evaluate.ts` extends that shared context to feature/spell activity
+previews: source activation, resource pools and exact owned-item cost references,
+base save/check DCs, and unscaled damage/healing/utility expressions. It reuses the
+existing pure damage-source builder and shared resource summaries. The Actions
+tab presents these generated sections without interpreting raw fields. This does
+not enable actions, claim resource affordability, or compose visibility/effects.
+
 The module is still not table-ready. Its initial metadata/temporary-HP fixes are
 retained, while broad effect restrictions and ordinary actions remain incomplete.
 ADR0003's integration-choice pause is superseded. The remaining sections preserve

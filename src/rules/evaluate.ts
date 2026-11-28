@@ -15,6 +15,7 @@ import { armorClassCell, movementSection } from './shared/defenses';
 import { evaluateCasting } from './shared/casting';
 import { traitSections, sensesSection } from './shared/traits';
 import { sourceEffects } from './effects/source';
+import { activitySections } from './activities/evaluate';
 
 function section(table: RuleTable, source: unknown, context: RulesContext, id = table.id, title = table.label): RuleSection {
     return { id, title, ruleId: table.id, cells: table.fields.map(field => evaluateField(source, field, context)) };
@@ -38,6 +39,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
         { id: 'spells', title: 'Spells', sections: [] },
         { id: 'features', title: 'Features', sections: [] },
         { id: 'effects', title: 'Effects and actions', sections: [...sourceEffects(context), section(effectTable, actor, context), section(activityTable, actor, context), section(resourceTable, actor, context)] },
+        { id: 'activities', title: 'Activity previews', sections: activitySections(context, casting) },
     ];
     for (const [index, item] of owned.entries()) {
         const data = record(item.system), identifier = text(data.identifier);

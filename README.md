@@ -11,6 +11,7 @@ Support is still in development.
 - Base saves, skills, tools, passive senses and initiative from shared rule mappings.
 - Equipment-based AC, species movement/senses and recorded training/defenses.
 - Class/spell casting contexts, prepared counts, multiclass slots and Pact Magic previews.
+- Activity resource costs, save DCs and base damage/healing previews.
 - Combat HUD initiative rolling.
 - Shared desktop/mobile rendering as rule mappings are completed.
 

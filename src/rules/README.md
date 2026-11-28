@@ -55,6 +55,17 @@ defenses) without granting them again. Senses inherit from a single owned specie
 only when the actor range is absent/null; explicit zero is preserved. Shared label
 registries are reused, with unknown identifiers retained as source keys.
 
+`activities/evaluate.ts` composes class/species feature and spell activity previews
+from the same context: activation inheritance, uses/recovery, exact owned-resource
+links, save/check DCs and unscaled damage/healing/utility expressions. Resource
+summaries are shared with feature tables. The existing pure damage-source builder
+is reused; its base formula assembly was checked against native6.1.2. Numeric
+references are substituted without executing dice. Missing/ambiguous dependencies
+affect their own cells, not the entire character. Activity ability selection uses
+native spell/class context and actor casting fallback. The Actions tab renders
+generated sections only; availability, scaling, consumption and execution remain
+explicitly pending.
+
 States are `source` (stored fact), `base` (calculation before effects), `pending`
 (unimplemented interpretation), and `missing` (no usable source value). Preserve
 zero and false. Never promote a base value to an effective total by relabeling it.
