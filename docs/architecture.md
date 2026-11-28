@@ -75,7 +75,7 @@ source artwork use SDK helpers. No additional host contract or dependency is add
 
 Health saves share the same descriptors: concentration composes its selected
 ability save and local bonus; death saves include global save bonuses and Diamond
-Soul, with native zero-HP/counter eligibility. Outcomes remain manual, with bounded
+Soul, with native zero-HP/counter eligibility. Death-save outcomes remain manual, with bounded
 success/failure counters and per-class remaining hit-die controls. Inventory also
 exposes attunement state, properties and price from the shared item maps.
 `shared/physical.ts` calculates nested carried weight, weightless containers,
@@ -94,9 +94,18 @@ The dialog retains only its caller/world/actor-scoped operation reference.
 Short rests recover Pact slots and configured short-rest uses. Long rests recover
 HP/temp HP, edition-specific hit dice, slots, exhaustion and configured uses.
 Daily recovery follows calendar settings and an explicit new-day choice.
-Dice-based/multi-day formula recovery, rest-expiring effects, hit-die healing and
+Dice-based/multi-day formula recovery, rest-expiring effects and
 native rest hooks/time advancement are excluded. No legacy rest implementation is
 re-enabled.
+
+Class hit-die controls use `shared/hit-die.ts` and POST `health/hit-die`.
+One click journals a native-edition die plus Constitution roll, spends that exact
+class die and applies capped healing with native healing adjustments. Recovery
+from zero HP clears death counters. Temp HP is untouched. The server validates
+current ownership, world revision and source before each step; repeated or lost
+acknowledgements never automatically reroll or spend again. Chat uses SDK rolls.
+Partial writes require inspection; custom hooks and automatic conditions are not
+executed. This action does not add a rest or resource review dialog.
 
 `activities/consumption.ts` prepares combined deterministic resource costs from
 current source and shared casting pools. POST `consumption` accepts review

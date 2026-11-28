@@ -149,6 +149,7 @@ comparisons, regression evidence and missing mechanics.
 
 Rolling is separate from spending resources. Reviewed rest recovery and combined
 deterministic activity costs now use the shared rules and existing command journal.
+Class hit-die healing is a single action through the same journal and SDK.
 Unmapped costs prevent spending; effect application and native use hooks remain
 manual. This is ongoing implementation, not completion or table-ready acceptance.
 

@@ -1,3 +1,4 @@
+import { hitDiePlan } from './hit-die';
 import type { RuleCell, RuleSection } from '../model';
 import type { RulesContext } from './context';
 import { number, pathValue, record, text } from './source';
@@ -39,8 +40,10 @@ export function sessionSections(context: RulesContext): RuleSection[] {
         const data = record(item.system), hd = record(data.hd), level = number(data.levels), spent = number(hd.spent ?? 0), additional = formula(hd.additional ?? '', context.bindings);
         const max = level === null || additional === null ? null : Math.max(0, level + additional), remaining = max === null || spent === null ? null : Math.max(0, max - spent);
         const label = `${String(item.name ?? 'Class')} ${text(hd.denomination) ?? 'hit dice'}`;
+        const healing=hitDiePlan(context,String(item._id));
         return { id: String(item._id), label, value: remaining, state: remaining === null ? 'pending' : 'calculated', detail: max === null ? undefined : `${max} maximum`,
-            note: 'Remaining hit dice. Editing this counter does not roll healing or complete a rest.',
+            note: healing.reason ?? 'Spend rolls one die and applies healing. Editing the counter does not heal.',
+            ...(healing.plan ? {hitDie:{classId:String(item._id),label:`Spend ${text(hd.denomination)}`}} : {}),
             ...(remaining === null || !text(item._id) ? {} : { edit: { label, itemId: String(item._id), path: 'system.hd.spent', kind: 'number', value: remaining, min: 0, max: max!, reverseMax: max! } }) };
     });
     return [{ id: 'character-session', title: 'Health saves', ruleId: 'character/session', cells },

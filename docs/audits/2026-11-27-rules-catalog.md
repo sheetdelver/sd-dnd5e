@@ -34,7 +34,7 @@ later phases, transformation merges and arbitrary module scripts also remain
 outside the completed mapping. Affected item rolls/AC stay pending.
 
 Still required for broader table readiness: operator review, advanced activity
-choices, target application, offhand/ammunition choices, hit-die healing and
+choices, target application, ammunition choices and
 automated death/concentration outcomes. Legacy cards/actions remain partly separate. Shared stat/action coverage
 is substantially improved, but whole-system90% is not established by these checks.
 
@@ -49,7 +49,7 @@ runtime research remain separate.
 | --- | --- | --- |
 | Common class/species and base stats | Shared source/grant/scale maps feed the sheet | More representative native comparisons; custom contributions |
 | Checks, attacks, damage/healing | Shared roll descriptors; cast-level and additive critical choices | Fractional dice counts, ammunition, target-aware choices |
-| Health/session | Manual HP/death/hit-die counters; death/concentration rolls | Automatic outcomes and hit-die healing |
+| Health/session | HP/death/hit-die counters, hit-die healing; death/concentration rolls | Automatic death/concentration outcomes |
 | Physical inventory | Nested weight/capacity, currency, attunement and controls | Container limits/movement and automatic encumbrance conditions |
 | Recovery | Reviewed short/long recovery through existing journal | Dice/multi-day recovery, effect expiry, native hooks/time |
 | Activity use | Reviewed deterministic combined costs and manual counters | Complex scaling/random costs, targeting and native use effects |
@@ -57,7 +57,7 @@ runtime research remain separate.
 | Presentation/integration | Beyond-style sheet, SDK navigation, shared model | Operator review and migration of retained legacy cards/actions |
 
 Coordinated deterministic activity spending is implemented. The next module-owned
-work remains advanced choices, hit-die healing and migration of retained actions.
+work remains advanced choices and migration of retained actions.
 The user deferred SDK/time-context changes and the final style comparison against
 main until primary rule work is complete. Arbitrary native scripts are not covered
 by a static rules map.
@@ -665,3 +665,14 @@ render model choices; the server resolves the selected variant again.
 
 Focused composed weapon/control/attack tests and explicit module typing pass.
 Ammunition and target-dependent mechanics remain separate unfinished work.
+
+## Hit-die recovery landmark — November28
+
+- [x] Shared native-edition die/Constitution formula and healing adjustments.
+- [x] One-click class die spending and capped HP recovery through existing SDK/journal.
+- [x] Recovery from zero clears death counters; temporary HP remains unchanged.
+- [x] Focused arithmetic, acknowledgement loss, repeated-operation and ownership checks pass.
+
+Native reference:6.1.2 Actor5e.rollHitDie/calculateDamage and AttributesFields.preUpdateHP.
+No real actor was modified. Native hooks, rest expiry and automatic condition updates
+remain manual; this is not operator acceptance. No SDK/compatibility changes.
