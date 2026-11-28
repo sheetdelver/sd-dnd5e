@@ -63,3 +63,9 @@ export function baseHitDice(context: RulesContext): string | null {
     }
     return [...pools].map(([die, pool]) => `${pool.remaining} / ${pool.max} ${die}`).join('; ');
 }
+
+export function effectiveMaximumHP(context: RulesContext): BaseTotal {
+    const base = baseMaximumHP(context), raw = record(record(record(context.actor.system).attributes).hp).tempmax;
+    const adjustment = raw === undefined || raw === null ? 0 : number(raw);
+    return base.value === null || adjustment === null ? { value: null, reason: base.reason ?? 'Temporary maximum HP needs a numeric value.' } : { value: Math.max(0, base.value + adjustment) };
+}

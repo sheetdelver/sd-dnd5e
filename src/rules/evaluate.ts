@@ -19,11 +19,17 @@ import { planEffects } from './effects/plan';
 import { composeNumericEffects, numericEffectSection } from './effects/numeric';
 import { activitySections } from './activities/evaluate';
 import { projectEffects } from './effects/project';
+import { effectiveMaximumHP } from './shared/health';
+import { attachSourceControls, itemControls } from './shared/controls';
 import { attachCheckRolls } from './shared/rolls';
 import { prepareConditions } from './shared/conditions';
 
 function section(table: RuleTable, source: unknown, context: RulesContext, id = table.id, title = table.label): RuleSection {
-    return { id, title, ruleId: table.id, cells: table.fields.map(field => evaluateField(source, field, context)) };
+    const item = record(source), data = record(item.system);
+    const result: RuleSection = { id, title, ruleId: table.id, img: text(item.img) ?? undefined,
+        description: text(record(data.description).value) ?? undefined, cells: table.fields.map(field => evaluateField(source, field, context)) };
+    if (context.owned.includes(item)) itemControls(item, result, context);
+    return result;
 }
 
 /** Reads immutable, authorized source documents. Does not use legacy prepared totals or apply grants. */
@@ -34,6 +40,13 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
     context.conditions = prepareConditions(context, effects);
     projection.issues.push(...context.conditions.issues);
     const overview = characterTables.map(table => section(table, actor, context));
+    const health = overview.find(entry => entry.ruleId === 'character/health');
+    if (health) {
+        const maximum = effectiveMaximumHP(context), index = health.cells.findIndex(cell => cell.id === 'max');
+        const current = health.cells.find(cell => cell.id === 'hp');
+        if (current && typeof current.value === 'number' && maximum.value !== null) current.value = Math.min(current.value, maximum.value);
+        health.cells[index] = { id: 'max', label: 'Maximum HP with temporary adjustment', state: maximum.value === null ? 'pending' : 'calculated', value: maximum.value, note: maximum.reason ?? 'Mapped maximum plus the recorded temporary maximum adjustment.' };
+    }
     const movement = movementSection(context);
     const casting = evaluateCasting(context);
     overview.push(...checkSections(context), movement, ...casting.sections, ...traitSections(context), sensesSection(context), conditionSection(effects, context.conditions));
@@ -94,6 +107,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
         cells: [{ id: 'identity', label: 'Species', state: 'missing', value: null, note: 'No owned species document is available. Source IDs are not used as names.' }],
     });
     attachCheckRolls(context, groups);
+    attachSourceControls(sourceContext, groups);
     if (projection.applied || context.conditions.statuses.size) for (const group of groups.filter(group => group.id !== 'effects')) for (const section of group.sections) {
         section.title = section.title.replace(/ \(base\)/g, '');
         const changedTraits = ['character/traits', 'character/training'].includes(section.ruleId) && projection.paths.some(path => path.startsWith('system.traits.'));

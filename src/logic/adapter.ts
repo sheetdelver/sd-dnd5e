@@ -1,3 +1,4 @@
+import { findFormulaRoll, formulaRoll } from '../rules/activities/formulas';
 import { findRoll, rollFormula } from '../rules/shared/rolls';
 import type { CharacterRulesModel } from '../rules/model';
 import {prepareCombatModifiers606} from './preparation/combat-modifiers';
@@ -316,6 +317,11 @@ export class DnD5eAdapter extends BaseSystemAdapter {
         key: string,
         _options?: RollDataOptions,
     ): RollData | null {
+        if (type === 'catalog-formula') {
+            const roll = findFormulaRoll(actor.derived.catalogCharacter as CharacterRulesModel | undefined, key);
+            const formula = roll && formulaRoll(roll, _options);
+            return formula ? { formula, label: roll.label } : null;
+        }
         if (type === 'catalog-check') {
             const roll = findRoll(actor.derived.catalogCharacter as CharacterRulesModel | undefined, key);
             const formula = roll && rollFormula(roll, _options);

@@ -1,8 +1,12 @@
 import type { PreparedNumericD20 } from '../logic/preparation/d20-configuration';
 /** Serializable presentation contract. Source facts never masquerade as effective totals. */
 export type CellState = 'source' | 'base' | 'calculated' | 'pending' | 'missing';
+export interface RuleFormula { key: string; label: string; formula: string }
 export interface RuleRoll { key: string; label: string; check: PreparedNumericD20 }
+export interface RuleEdit { label: string; path: string; itemId?: string; kind: 'number' | 'boolean' | 'text'; value: string | number | boolean; min?: number; max?: number; reverseMax?: number }
 export interface RuleCell {
+    edit?: RuleEdit;
+    formulaRoll?: RuleFormula;
     roll?: RuleRoll;
     checkContext?: { ability: string; training: number | null };
     id: string;
@@ -15,6 +19,8 @@ export interface RuleCell {
     rollMode?: -1 | 0 | 1 | null;
 }
 export interface RuleSection {
+    img?: string;
+    description?: string;
     id: string;
     title: string;
     ruleId: string;

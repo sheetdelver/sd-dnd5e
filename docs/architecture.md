@@ -1970,3 +1970,19 @@ visibility and authorization. Initiative HUD uses the same catalog result. Missi
 proficiency settings, proficiency dice, automatic Lucky rerolls and unsupported
 die-bound combinations remain localized unavailable choices. No resource mutation
 is part of rolling a check.
+
+## Activity rolls and source controls — November28
+
+Default attack profiles select native weapon/spell ability, training, magic and
+actor roll bonuses. Damage parts include mapped weapon bonuses and cantrip
+die-count scaling. Ordinary formula rolls use a bounded grammar and current
+server model lookup through `catalog-formula`; no client formula is authoritative.
+Critical/upcast/offhand/ammunition and applied-rule modifiers remain manual.
+Rolling does not execute a use or spend resources.
+
+Source-edit descriptors expose HP/temp HP, inspiration, XP/currency, slots, item
+and activity uses, quantity, equipped and spell preparation. Remaining uses convert
+to native spent counters in shared rules. UI submits single-field Actor/embedded
+Item writes via SDK documents, preserving host ownership and cache updates. These
+are deliberate absolute edits, not an atomic multi-resource operation. Sanitized
+item descriptions and source artwork are rendered without UI rule interpretation.

@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useId } from 'react';
 import {PreparationDiagnostics,PreparationDiagnosticScope} from './components/shared/PreparationDiagnostics';
 import type { ActorSheetData, FoundryItem } from '@sheet-delver/sdk';
+import { useDocumentMutation } from '@sheet-delver/sdk/react';
+import type { RuleEdit } from '../rules/model';
 import type { ActorSheetProps } from '@sheet-delver/sdk/react';
 // The platform injects the declared `stylesheet` (info.json manifest) via a <link> to
 // /api/modules/dnd5e/assets/... (ADR-0027 decision 27) — no bundler CSS import needed.
@@ -35,6 +37,14 @@ const LAYOUT_BREAKPOINT = 1024;
 type Props = ActorSheetProps<ActorSheetData & Record<string, any>>;
 
 export default function Sheet({ actor, onRoll, onUpdate, foundryUrl, isOwner }: Props) {
+    const mutations = useDocumentMutation('Actor');
+    const saveSource = async (edit: RuleEdit, value: string | number | boolean) => {
+        if (!isOwner) throw new Error('Owner permission is required.');
+        const id = actor._id ?? actor.id;
+        if (!id) throw new Error('Character identity is unavailable.');
+        if (edit.itemId) await mutations.embedded.update(id, edit.itemId, { [edit.path]: value });
+        else await mutations.patch(id, { [edit.path]: value });
+    };
     const diagnosticsId='dnd5e-diagnostics-'+useId().replace(/[^a-zA-Z0-9-]/g,'');
     // --- Viewport detection ---
     const [isMobile, setIsMobile] = useState(false);
@@ -83,7 +93,7 @@ export default function Sheet({ actor, onRoll, onUpdate, foundryUrl, isOwner }: 
             isOwner={isOwner}
             foundryUrl={foundryUrl}
         >
-            {catalogModel?.schema === 1 ? <CatalogView key={actor._id ?? actor.id} model={catalogModel} foundryUrl={foundryUrl} onRoll={onRoll} isOwner={isOwner} /> : <PreparationDiagnosticScope.Provider value={diagnosticsId}>
+            {catalogModel?.schema === 1 ? <CatalogView key={actor._id ?? actor.id} model={catalogModel} foundryUrl={foundryUrl} onRoll={onRoll} onEdit={saveSource} isOwner={isOwner} /> : <PreparationDiagnosticScope.Provider value={diagnosticsId}>
                 <PreparationDiagnostics actor={actor} id={diagnosticsId}/>
                 {isMobile ? <MobileView {...viewProps} /> : <StandardView {...viewProps} />}
             </PreparationDiagnosticScope.Provider>}

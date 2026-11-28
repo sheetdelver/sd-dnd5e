@@ -38,7 +38,7 @@ bonuses/preparation limits, spell origins/abilities and prepared counts are mapp
 shared model. The latest user direction authorizes continuing toward a practical80% milestone, including reconnecting ordinary actions after their shared rules. Rest remains a later workflow; do not reuse its incomplete old execution.
 Shared checks now expose owner roll controls through the existing modal and SDK callback. Full feature/effect interpretation and activity execution remain incomplete.
 Shared activity previews map activation, resource links, save/check DCs and base
-damage/healing/utility formulas; they do not execute or establish availability.
+damage/healing/utility formulas; they now offer separate attack and ordinary formula rolls. Resource spending and target effects are still manual. Source-edit descriptors support HP, slots, item/activity uses, quantities, equipment and spell preparation through public document mutations.
 Continue class/species contributions and shared effective-stat composition; do not add a component per
 completed field. Existing action/card preparation is retained and has not migrated.
 Inventory remaining source semantics, reuse correct existing implementations and

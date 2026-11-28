@@ -22,7 +22,7 @@ assert.equal(baseHitDice(context), '3 / 5 d10');
 const model = evaluateCharacter(actor);
 const health = model.groups[0].sections.find(section => section.ruleId === 'character/health')!;
 assert.equal(health.cells.find(cell => cell.id === 'baseMax')?.value, 51);
-assert.equal(health.cells.find(cell => cell.id === 'max')?.state, 'pending', 'Base maximum is not advertised as effect-adjusted HP');
+assert.equal(health.cells.find(cell => cell.id === 'max')?.value, 51, 'Mapped maximum includes the temporary maximum adjustment');
 const abilities = model.groups[0].sections.find(section => section.ruleId === 'character/abilities')!;
 assert.equal(abilities.cells.find(cell => cell.id === 'str-mod')?.value, 3, 'Raw bonus is shown, not silently applied to base values');
 assert.ok(JSON.stringify(model).includes('Visible bonus'));

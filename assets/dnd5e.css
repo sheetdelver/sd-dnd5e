@@ -600,3 +600,7 @@
 }
 .sdk-module--dnd5e .dnd-catalog-roll:hover:not(:disabled) { box-shadow: 0 0 6px var(--theme-glow); }
 .sdk-module--dnd5e .dnd-catalog-roll:disabled { color: inherit; opacity: .7; cursor: default; }
+.sdk-module--dnd5e .dnd-catalog-icon { width: 28px; height: 28px; object-fit: contain; vertical-align: middle; margin-right: 8px; border-radius: 4px; }
+.sdk-module--dnd5e .dnd-catalog-description { font-size: 13px; margin-bottom: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.sdk-module--dnd5e .dnd-catalog-description img { max-width: 100%; height: auto; }
+.sdk-module--dnd5e .dnd-catalog-edit-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }

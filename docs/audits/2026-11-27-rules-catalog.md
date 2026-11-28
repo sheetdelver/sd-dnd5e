@@ -442,3 +442,17 @@ attack conditions, damage application and final effects remain separate work.
 415-file typing passed; synthetic browser verifies modal submission and layouts at
 360/820/1280px. A transient host CSS500 was the local watcher restarting; retry
 passed. No native actor/chat mutation was used. Full native acceptance outstanding.
+
+## Activity and resource checkpoint — November28
+
+- [x] Default weapon/spell attacks, training, finesse, magic and condition bonuses.
+- [x] Damage/healing/utility roll descriptors and basic cantrip scaling.
+- [x] Shared source edits, current/temporary HP, slot/use counters and inventory.
+- [x] Sanitized descriptions and artwork; existing Beyond composition retained.
+
+421-file typing and all catalog-domain suites pass. Synthetic browser verifies
+check/healing callbacks, HP edit and360/820/1280 layouts; desktop reviewed. No
+live Actor/chat mutation. Saved native6.1.2 source capture exposed old AC/movement
+shapes still used by existing characters: next checkpoint must normalize those
+shapes centrally and support native Boolean/mode effects. Fixture success is not
+actual-character acceptance or proof of80% completion.

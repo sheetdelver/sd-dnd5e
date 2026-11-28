@@ -10,6 +10,8 @@ export interface EffectProjection { actor: Record<string, unknown>; applied: num
 const FLAGS = new Set(['jackOfAllTrades', 'initiativeAlert', 'diamondSoul', 'toolExpertise', 'observantFeat', 'remarkableAthlete', 'ignoreArmorSpeedReduction', 'powerfulBuild']);
 export const formulaTarget = (key: string) => checkBonusPath606(key)
     || /^system\.attributes\.(?:ac\.(?:bonus|min)|hp\.bonuses\.(?:level|overall))$/.test(key)
+    || /^system\.rolls\.(?:attack(?:\.(?:mwak|rwak|msak|rsak))?|damage\.(?:mwak|rwak|msak|rsak|heal|save|other))\.bonus$/.test(key)
+    || /^system\.abilities\.(?:str|dex|con|int|wis|cha)\.attack\.roll\.bonus$/.test(key)
     || /^system\.bonuses\.(?:(?:mwak|rwak|msak|rsak)\.(?:attack|damage)|spell\.dc)$/.test(key);
 const setTarget = (key: string) => /^system\.traits\.(?:ci|di|dr|dv|languages|armorProf|weaponProf)\.value$/.test(key) || key === 'system.attributes.ac.calcs';
 const booleanTarget = (key: string) => key.startsWith('flags.dnd5e.') && FLAGS.has(key.slice(12));

@@ -52,7 +52,8 @@ function slotCell(key: string, label: string, source: unknown, maximum: number |
     const max = override.invalid ? null : override.value ?? maximum;
     const stored = data.value === undefined ? 0 : integer(data.value);
     const value = max === null || stored === null ? null : `${pact ? Math.min(stored, max) : stored} / ${max}`;
-    return { id: key, label, value, state: value === null ? 'pending' : 'base', note: value === null
+    return { id: key, label, value, state: value === null ? 'pending' : 'base',
+        ...(max !== null && stored !== null ? { edit: { label, path: `system.spells.${key}.value`, kind: 'number' as const, value: stored, min: 0, max } } : {}), note: value === null
         ? 'Slot progression, override or current counter needs valid source data.'
         : `Current slots / base maximum${override.value !== null ? ' (stored override)' : ''}. ${NOTE}` };
 }

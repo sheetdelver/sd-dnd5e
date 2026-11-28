@@ -16,7 +16,8 @@ Support is still in development.
 - Mapped effects feed shared stat calculations; unsupported rules stay visible.
 - Combat HUD initiative rolling.
 - Shared desktop/mobile rendering as rule mappings are completed.
-- Ability, save, skill, tool and initiative rolls from shared calculations.
+- Shared checks, attacks, damage and healing rolls.
+- HP, slots, uses, equipment and inventory counters; readable item descriptions.
 
 Requires **SheetDelver Core 0.19.3 or later** (native world context and caller-safe content contracts).
 

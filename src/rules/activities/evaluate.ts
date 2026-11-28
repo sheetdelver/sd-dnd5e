@@ -1,3 +1,6 @@
+import { simpleRollFormula, scaledDamageFormula } from './formulas';
+import { resourceEdit } from '../shared/controls';
+import { attackCell, attackProfile } from './attack';
 import type { RuleCell, RuleSection } from '../model';
 import type { RulesContext } from '../shared/context';
 import type { CastingResult } from '../shared/casting';
@@ -59,9 +62,10 @@ export function activitySections(context: RulesContext, casting: CastingResult):
             const targets = Array.isArray(save.ability) ? save.ability.filter((v): v is string => typeof v === 'string') : [];
             const ability = ['save', 'check'].includes(type) ? ABILITIES.includes(calculation) ? calculation : calculation === 'spellcasting' ? castingAbility
                 : type === 'check' ? text(save.ability) : targets[0] ?? null : isSpell ? castingAbility : null;
-            const bindings = { ...context.bindings };
-            if (ability && bindings[`abilities.${ability}.mod`] !== undefined) bindings.mod = bindings[`abilities.${ability}.mod`];
-            else if (!ability && !(isSpell || calculation === 'spellcasting')) bindings.mod = 0;
+            const profile = type === 'attack' ? attackProfile(context, item, activity, castingAbility) : null;
+            const bindings: Record<string, number> = { ...context.bindings, ...profile?.bindings };
+            if (!profile && ability && bindings[`abilities.${ability}.mod`] !== undefined) bindings.mod = bindings[`abilities.${ability}.mod`];
+            else if (!ability && !profile && !(isSpell || calculation === 'spellcasting')) bindings.mod = 0;
             const level = number(data.levels); if (level !== null) bindings['item.levels'] = level;
             const itemMax = formula(record(data.uses).max ?? '', bindings);
             if (itemMax !== null) bindings['item.uses.max'] = itemMax;
@@ -69,7 +73,7 @@ export function activitySections(context: RulesContext, casting: CastingResult):
             const cells: RuleCell[] = [field('type', 'Activity type', type, 'Recorded activity definition.', 'source')];
             const activation = record(isSpell && record(activity.activation).override !== true ? data.activation : activity.activation);
             cells.push(field('activation', 'Activation (source)', [activation.value, activation.type, activation.condition].filter(v => v !== undefined && v !== null && v !== '').join(' ') || 'Not configured', 'Stored activation; availability is not evaluated.', 'source'));
-            cells.push({ id: 'uses', label: 'Activity uses', ...resourceSummary(activity.uses, bindings) },
+            cells.push({ id: 'uses', label: 'Activity uses', ...resourceSummary(activity.uses, bindings), edit: resourceEdit(item, `system.activities.${key}.uses`, activity.uses, bindings, 'Activity uses remaining') },
                 { id: 'recovery', label: 'Activity recovery', ...recoverySummary(activity.uses, bindings, context.periods) }, ...costCells(item, activity, context, bindings));
             if (isSpell) cells.push(field('spellSlot', 'Uses a spell slot (configured)', record(activity.consumption).spellSlot !== false, 'Stored/default consumption choice; cast level and actual costs are not executed.', 'source'));
             if (type === 'save' || type === 'check') {
@@ -85,18 +89,33 @@ export function activitySections(context: RulesContext, casting: CastingResult):
                 cells.push(field('dc', `${type === 'save' ? 'Save' : 'Check'} DC (base)`, type === 'check' && total === 0 ? 'No DC configured' : total));
                 cells.push(field('targets', 'Target abilities (source)', type === 'save' ? targets.join(', ').toUpperCase() || 'Not configured' : text(save.ability)?.toUpperCase() ?? 'Not configured', 'Configured target; no roll is executed.', 'source'));
             }
+            if (type === 'attack') cells.push(attackCell(context, item, activity, key, castingAbility));
             const damage = prepareActivityDamageSource606(activity, item);
             if (damage?.status === 'unavailable') cells.push(field('damage-status', 'Damage mapping', null, damage.reason));
             for (const [index, part] of (damage?.parts ?? []).entries()) {
-                const rawFormula = part.fact.value?.formula;
+                const scaling = isSpell && data.level === 0 ? context.level === null ? null : Math.floor((context.level + 1) / 6) : 0;
+                let rawFormula = scaledDamageFormula(part.fact.value, scaling);
+                if (rawFormula && part.role === 'base' && item.type === 'weapon' && profile) {
+                    if (/\d*d\d+/i.test(rawFormula) && !rawFormula.includes('@mod') && !(record(record(data.type)).value === 'natural' && profile.actionType.endsWith('sak'))) rawFormula += '+@mod';
+                    if (profile.magicalBonus === null) rawFormula = undefined;
+                    else if (profile.magicalBonus) rawFormula += `+(${profile.magicalBonus})`;
+                }
+                if (rawFormula && index === 0) {
+                    const actionType = profile?.actionType ?? (type === 'heal' ? 'heal' : type === 'save' ? 'save' : 'other');
+                    const bonus = record(record(record(context.actor.system).rolls).damage)[actionType];
+                    for (const value of [record(bonus).bonus, record(data.damage).bonus]) if (text(value)) rawFormula += `+(${value})`;
+                }
                 cells.push(field(`damage-${index}`, part.role === 'healing' ? 'Healing formula (base)' : 'Damage formula (base)', rawFormula === undefined ? null : boundFormula(rawFormula, bindings),
-                    'Base unscaled part only. No ability, magical, critical or applied-rule damage bonuses are added.'));
+                    'Default damage with mapped ability/magic bonuses and cantrip die-count scaling. Upcasting, critical, offhand, ammunition and applied-rule additions remain manual.'));
             }
             if (type === 'utility') {
                 const roll = text(record(activity.roll).formula);
                 if (roll) cells.push(field('roll', 'Utility formula (base)', boundFormula(roll, bindings)));
             }
-            cells.push(field('application', 'Execution and availability', null, 'Activity-specific execution, effects, visibility and scaling are not composed yet.'));
+            for (const cell of cells.filter(cell => cell.id.startsWith('damage-') || cell.id === 'roll')) {
+                if (typeof cell.value === 'string' && simpleRollFormula(cell.value) && text(item._id)) cell.formulaRoll = { key: `activity:${item._id}:${key}:${cell.id}`, label: `${itemName(item)} · ${cell.label.replace(/ \(base\)/, '')}`, formula: cell.value };
+            }
+            cells.push(field('application', 'Execution and availability', null, 'Rolls are separate from use: resource spending, target effects and advanced scaling remain manual.'));
             return { id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${type}`, cells };
         });
     });
