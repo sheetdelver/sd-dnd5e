@@ -143,11 +143,17 @@ export class DnD5eAdapter extends BaseSystemAdapter {
         const catalogRules = rules.settings['dnd5e.rulesVersion'];
         const exhaustion = rules.settings['dnd5e.disableExhaustion'];
         const proficiency = rules.settings['dnd5e.proficiencyModifier'];
+        const weight = rules.settings['dnd5e.metricWeightUnits'];
+        const coins = rules.settings['dnd5e.currencyWeight'];
+        const encumbrance = rules.settings['dnd5e.encumbrance'];
         const metric = rules.settings['dnd5e.metricLengthUnits'];
         const initiativeScore = rules.settings['dnd5e.initiativeScore'];
         const initiativeTie = rules.settings['dnd5e.initiativeDexTiebreaker'];
         if (actor.type === 'character') prepared.derived.catalogCharacter = evaluateCharacter(actor, {
             rulesVersion: catalogRules && catalogRules.status !== 'unavailable' && (catalogRules.value === 'modern' || catalogRules.value === 'legacy') ? catalogRules.value : undefined,
+            metricWeight: weight && weight.status !== 'unavailable' && typeof weight.value === 'boolean' ? weight.value : undefined,
+            currencyWeight: coins && coins.status !== 'unavailable' && typeof coins.value === 'boolean' ? coins.value : undefined,
+            encumbrance: encumbrance && encumbrance.status !== 'unavailable' && ['none', 'normal', 'variant'].includes(String(encumbrance.value)) ? encumbrance.value as 'none' | 'normal' | 'variant' : undefined,
             initiativeScore: initiativeScore && initiativeScore.status !== 'unavailable' && ['none', 'npcs', 'all'].includes(String(initiativeScore.value)) ? initiativeScore.value as 'none' | 'npcs' | 'all' : undefined,
             initiativeTiebreaker: initiativeTie && initiativeTie.status !== 'unavailable' && typeof initiativeTie.value === 'boolean' ? initiativeTie.value : undefined,
             distanceUnit: metric && metric.status !== 'unavailable' && typeof metric.value === 'boolean' ? metric.value ? 'm' : 'ft' : undefined,

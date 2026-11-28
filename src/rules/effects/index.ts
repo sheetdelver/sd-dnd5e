@@ -5,7 +5,7 @@ const table: RuleTable = {
     evidence: ['dnd5e 6.1.2 and Foundry14 effect schemas; shared source eligibility plan'],
     fields: [
         { id: 'edition', label: 'Rules edition', path: 'system.source.rules' },
-        { id: 'rules', label: 'Effects rules', pending: 'Base eligibility and initial numeric previews are mapped; derived/final composition, dynamic predicates and effective totals remain pending.' },
+        { id: 'rules', label: 'Effects rules', pending: 'Mapped initial effects and conditions feed totals; later phases, dynamic predicates and timed context remain incomplete.' },
     ],
 };
 export default table;

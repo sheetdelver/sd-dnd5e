@@ -38,6 +38,7 @@ function movement(raw: unknown) {
 /** Private clone only. Older persisted shapes remain valid inputs after a system upgrade. */
 export function normalizeCharacterSource(source: unknown): Record<string, unknown> {
     const actor = structuredClone(record(source)), system = record(actor.system), attributes = record(system.attributes), ac = record(attributes.ac);
+    delete attributes.encumbrance; // Native non-persisted model; derive from source/effects.
     migrateBonuses(system, BONUSES);
     for (const ability of Object.values(record(system.abilities))) migrateBonuses(record(ability), { 'bonuses.check': 'check.roll.bonus', 'bonuses.save': 'save.roll.bonus' });
     for (const group of ['skills', 'tools']) for (const entry of Object.values(record(system[group]))) migrateBonuses(record(entry), { 'bonuses.check': 'roll.bonus' });
@@ -57,6 +58,9 @@ export function normalizeCharacterSource(source: unknown): Record<string, unknow
         roll.bonus = roll.bonus ? `${roll.bonus} ${init.value < 0 ? '-' : '+'} ${Math.abs(init.value)}` : String(init.value);
     }
     movement(attributes.movement);
-    for (const item of Array.isArray(actor.items) ? actor.items.map(record) : []) movement(record(item.system).movement);
+    for (const item of Array.isArray(actor.items) ? actor.items.map(record) : []) {
+        const data = record(item.system); movement(data.movement);
+        if (data.rarities === undefined && typeof data.rarity === 'string') data.rarities = data.rarity ? [data.rarity] : [];
+    }
     return actor;
 }

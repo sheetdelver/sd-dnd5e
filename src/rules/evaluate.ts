@@ -1,3 +1,5 @@
+import { physicalSections } from './shared/physical';
+import { sessionSections } from './shared/session';
 import { projectItemEnchantments } from './effects/items';
 import { normalizeCharacterSource } from './shared/normalize';
 import { classes, species, items as itemTables, characterTables, genericClass, genericSpecies } from './catalog';
@@ -59,7 +61,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
     }
     const movement = movementSection(context);
     const casting = evaluateCasting(context);
-    overview.push(...checkSections(context), movement, ...casting.sections, ...traitSections(context), sensesSection(context), conditionSection(effects, context.conditions));
+    overview.push(...physicalSections(context), ...sessionSections(context), ...checkSections(context), movement, ...casting.sections, ...traitSections(context), sensesSection(context), conditionSection(effects, context.conditions));
     const defense = overview.find(entry => entry.ruleId === 'character/defenses');
     if (defense) defense.cells.splice(1, 0, initiativeCell(context), armorClassCell(context), { ...movement.cells[0], id: 'baseSpeed' });
 

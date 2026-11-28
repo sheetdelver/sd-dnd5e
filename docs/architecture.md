@@ -70,6 +70,16 @@ through SDK documents. Remaining uses convert to native spent counters. Source
 edit inputs remain separate from calculated totals. Sanitized descriptions and
 source artwork use SDK helpers. No additional host contract or dependency is added.
 
+Health saves share the same descriptors: concentration composes its selected
+ability save and local bonus; death saves include global save bonuses and Diamond
+Soul, with native zero-HP/counter eligibility. Outcomes remain manual, with bounded
+success/failure counters and per-class remaining hit-die controls. Inventory also
+exposes attunement state, properties and price from the shared item maps.
+`shared/physical.ts` calculates nested carried weight, weightless containers,
+configured currency weight and size/Powerful Build capacity. It uses native unit
+conversions and declared settings, rejecting invalid container graphs. Native
+non-persisted encumbrance fields are rebuilt; thresholds do not create statuses.
+
 Rolling does not spend resources or apply target effects. Rest, multi-resource
 consumption, upcasting/critical/offhand/ammunition choices and automatic Lucky
 rerolls remain unfinished/manual. Older card/action preparation remains retained

@@ -8,7 +8,12 @@ export function itemTable(id: string, label: string): RuleTable {
             { id: 'equipped', label: 'Equipped', path: 'system.equipped', kind: 'boolean' },
             { id: 'uses', label: 'Uses remaining', operation: 'resource-uses' },
             { id: 'recovery', label: 'Recovery schedule', operation: 'resource-recovery' },
-            { id: 'effective', label: 'Effective properties', pending: `${label} bonuses, properties and effects are not mapped yet.` },
-            { id: 'actions', label: 'Use item', pending: 'Item actions and resource consumption are not mapped yet.' },
+            { id: 'properties', label: 'Properties', path: 'system.properties', kind: 'list' },
+            { id: 'attunement', label: 'Attunement requirement', path: 'system.attunement' },
+            { id: 'attuned', label: 'Attuned', path: 'system.attuned', kind: 'boolean' },
+            { id: 'rarity', label: 'Rarity', path: 'system.rarities', kind: 'list' },
+            { id: 'value', label: 'Value per item', path: 'system.price.value', kind: 'number' },
+            { id: 'denomination', label: 'Value denomination', path: 'system.price.denomination' },
+            { id: 'actions', label: 'Use item', pending: 'Ordinary rolls are available in Actions. Automatic item use and resource consumption remain pending.' },
         ] };
 }

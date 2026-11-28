@@ -14,7 +14,8 @@ import { constantFilter606 } from '../../logic/preparation/constant-filters';
 export interface EffectProjection { modeStates: Record<string, EffectModeState>; actor: Record<string, unknown>; applied: number; paths: string[]; issues: string[] }
 const FLAGS = new Set<string>(BOOLEAN_FLAG_KEYS_606);
 export const formulaTarget = (key: string) => checkBonusPath606(key)
-    || /^system\.attributes\.(?:ac\.(?:bonus|min)|hp\.bonuses\.(?:level|overall))$/.test(key)
+    || /^system\.attributes\.(?:ac\.(?:bonus|min)|hp\.bonuses\.(?:level|overall)|(?:death|concentration)\.roll\.bonus)$/.test(key)
+    || /^system\.attributes\.encumbrance\.(?:bonuses|multipliers)\.(?:encumbered|heavilyEncumbered|maximum|overall)$/.test(key)
     || /^system\.attributes\.movement\.(?:bonus|speeds\.(?:walk|fly|swim|climb|burrow))$/.test(key)
     || /^system\.rolls\.(?:attack(?:\.(?:mwak|rwak|msak|rsak))?|damage\.(?:mwak|rwak|msak|rsak|heal|save|other))\.bonus$/.test(key)
     || /^system\.abilities\.(?:str|dex|con|int|wis|cha)\.attack\.roll\.bonus$/.test(key)
@@ -76,7 +77,7 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
             else if (change.operation === 'upgrade') write(change.key, [...values].every(value => incoming.has(value)) ? [...incoming] : [...values]);
             else if (change.operation === 'downgrade') write(change.key, [...incoming].every(value => values.has(value)) ? [...incoming] : [...values]);
             else issue('Unsupported set operation.');
-        } else if (/^system\.(?:abilities\.(?:str|dex|con|int|wis|cha)\.(?:check|save|attack)\.roll|(?:skills|tools)\.[a-zA-Z0-9_-]+\.roll|attributes\.init\.roll|rolls\.ability\.(?:check|save|skill|tool)|rolls\.attack(?:\.(?:mwak|rwak|msak|rsak))?)\.mode$/.test(change.key)) {
+        } else if (/^system\.(?:abilities\.(?:str|dex|con|int|wis|cha)\.(?:check|save|attack)\.roll|(?:skills|tools)\.[a-zA-Z0-9_-]+\.roll|attributes\.(?:init|death|concentration)\.roll|rolls\.ability\.(?:check|save|skill|tool)|rolls\.attack(?:\.(?:mwak|rwak|msak|rsak))?)\.mode$/.test(change.key)) {
             const state = projection.modeStates[change.key] ?? initializedModeState(previous);
             const delta = deterministicFormula606(change.value, context.bindings);
             const value = state && delta !== null ? applyEffectMode(state, change.operation, delta) : null;

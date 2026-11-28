@@ -19,7 +19,6 @@ export const characterTables: RuleTable[] = [
         ...['str', 'dex', 'con', 'int', 'wis', 'cha'].map(id => ({
             id: `${id}-mod`, label: `${id.toUpperCase()} modifier (base)`, operation: 'base-ability-modifier' as const, input: `abilities.${id}.mod`,
         })),
-        { id: 'effective', label: 'Effective scores and modifiers', pending: 'Ability bonuses and effects are not mapped yet.' },
     ]),
     table('health', 'Health', [
         { id: 'hp', label: 'Current HP (stored)', path: 'system.attributes.hp.value', kind: 'number' },
@@ -30,20 +29,11 @@ export const characterTables: RuleTable[] = [
         { id: 'rest', label: 'Rest and recovery', pending: 'Spending hit dice and applying rest recovery are not mapped yet.' },
     ]),
     table('defenses', 'Defenses and movement', [
-        { id: 'ac', label: 'Armor class (effective)', pending: 'Defense effects, conditions and cover are not composed yet.' },
-        { id: 'initiative', label: 'Initiative (effective)', pending: 'Initiative modifiers are not mapped yet.' },
-        { id: 'movement', label: 'Effective movement and senses', pending: 'Species, equipment and effect contributions are not composed yet.' },
-        { id: 'traits', label: 'Resistances and immunities', pending: 'Defensive traits are not mapped yet.' },
     ]),
     table('checks', 'Checks and saves', [
         { id: 'baseProficiency', label: 'Proficiency (base)', operation: 'base-proficiency' },
-        { id: 'proficiency', label: 'Effective proficiency', pending: 'Proficiency and effect composition are not mapped yet.' },
-        { id: 'skills', label: 'Effective skills and tools', pending: 'Training, ability and bonus contributions are not mapped yet.' },
-        { id: 'saves', label: 'Effective saving throws', pending: 'Save proficiency and bonuses are not mapped yet.' },
     ]),
     table('casting', 'Spellcasting', [
-        { id: 'attack', label: 'Effective spell attack and save DC', pending: 'Effects and spell-specific casting contributions are not composed yet.' },
-        { id: 'slots', label: 'Effective slots and preparation', pending: 'Class progression and prepared counts are mapped; effect composition remains.' },
         { id: 'cast', label: 'Cast a spell', pending: 'Casting, upcasting and resource consumption are not mapped yet.' },
     ]),
     table('currency', 'Currency', ['pp', 'gp', 'ep', 'sp', 'cp'].map(id => ({

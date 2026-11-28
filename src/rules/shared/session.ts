@@ -1,0 +1,50 @@
+import type { RuleCell, RuleSection } from '../model';
+import type { RulesContext } from './context';
+import { number, pathValue, record, text } from './source';
+import { baseCheck } from './checks';
+import { conditionCheckModes } from './conditions';
+import { resolveModes } from './modes';
+import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
+import { prepareD20Configuration } from '../../logic/preparation/d20-configuration';
+
+/** Native6.1.2 rollDeathSave/rollConcentration: roll only; counters are deliberate edits. */
+export function sessionSections(context: RulesContext): RuleSection[] {
+    const system = record(context.actor.system), attrs = record(system.attributes), flags = record(record(context.actor.flags).dnd5e);
+    const cells: RuleCell[] = [];
+    for (const type of ['death', 'concentration'] as const) {
+        const data = record(attrs[type]), concentration = type === 'concentration', ability = concentration ? text(data.ability) ?? 'con' : '';
+        const scopes = concentration ? [`abilities.${ability}.save.roll`, 'rolls.ability.save', 'attributes.concentration.roll'] : ['rolls.ability.save', 'attributes.death.roll'];
+        const base = concentration ? baseCheck(context, 'save', ability, record(system.abilities)[ability]).total
+            : flags.diamondSoul === true ? context.proficiency : 0;
+        const ownBonus = formula(pathValue(data, 'roll.bonus') ?? '', context.bindings);
+        const global = concentration ? 0 : formula(pathValue(system, 'rolls.ability.save.bonus') ?? '', context.bindings);
+        const total = base === null || ownBonus === null || global === null ? null : base + ownBonus + global + (concentration ? 0 : context.conditions?.rollReduction ?? 0);
+        const mode = resolveModes(context, scopes, conditionCheckModes(context, 'save', ability));
+        const hp = number(record(attrs.hp).value), success = number(record(attrs.death).success) ?? 0, failure = number(record(attrs.death).failure) ?? 0;
+        const reason = total === null ? 'Save bonus needs mapped source inputs.' : mode === null ? 'Save mode needs interpretation.'
+            : context.options.proficiencyMode !== 'bonus' ? 'This roll requires standard proficiency bonuses.'
+            : flags.halflingLucky === true ? 'Automatic Lucky rerolls are not mapped.'
+            : !concentration && (hp === null || hp > 0 || success >= 3 || failure >= 3) ? 'Death saves apply at 0 HP before three successes or failures.' : undefined;
+        const label = concentration ? 'Concentration save' : 'Death saving throw';
+        cells.push({ id: type, label, value: total, format: 'signed', state: total === null ? 'pending' : 'calculated', summary: true,
+            note: concentration ? 'Compare against the required DC. This roll does not remove concentration effects.' : 'DC 10. Record success/failure separately; a natural 1 adds two failures and a natural 20 restores 1 HP.',
+            roll: { key: `session:${type}`, label, check: { ability, total, sourceMode: mode ?? 0,
+                ...(total === null || mode === null ? { formula: null } : prepareD20Configuration(total, mode, scopes.map(path => ({ path, value: pathValue(system, path) })))),
+                ...(reason ? { formula: null, unavailableReason: reason } : {}) } } });
+    }
+    for (const [key, label] of [['success', 'Death successes'], ['failure', 'Death failures']]) {
+        const raw = record(attrs.death)[key], value = raw === undefined ? 0 : number(raw);
+        cells.push({ id: key, label, value, state: value === null ? 'pending' : 'source', summary: true,
+            ...(value === null ? {} : { edit: { label, path: `system.attributes.death.${key}`, kind: 'number', value, min: 0, max: 3 } }) });
+    }
+    const dice: RuleCell[] = context.owned.filter(item => item.type === 'class' && record(item.system).identified !== false).map(item => {
+        const data = record(item.system), hd = record(data.hd), level = number(data.levels), spent = number(hd.spent ?? 0), additional = formula(hd.additional ?? '', context.bindings);
+        const max = level === null || additional === null ? null : Math.max(0, level + additional), remaining = max === null || spent === null ? null : Math.max(0, max - spent);
+        const label = `${String(item.name ?? 'Class')} ${text(hd.denomination) ?? 'hit dice'}`;
+        return { id: String(item._id), label, value: remaining, state: remaining === null ? 'pending' : 'calculated', detail: max === null ? undefined : `${max} maximum`,
+            note: 'Remaining hit dice. Editing this counter does not roll healing or complete a rest.',
+            ...(remaining === null || !text(item._id) ? {} : { edit: { label, itemId: String(item._id), path: 'system.hd.spent', kind: 'number', value: remaining, min: 0, max: max!, reverseMax: max! } }) };
+    });
+    return [{ id: 'character-session', title: 'Health saves', ruleId: 'character/session', cells },
+        { id: 'character-hit-dice', title: 'Hit dice remaining', ruleId: 'character/hit-dice', cells: dice }];
+}

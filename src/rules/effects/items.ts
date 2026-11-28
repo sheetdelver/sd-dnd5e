@@ -56,7 +56,9 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
                     value = Math.max(0, operations[change.operation]());
                 } else if (key === 'system.activation' && change.operation === 'override' && change.value && typeof change.value === 'object' && !Array.isArray(change.value)) value = structuredClone(change.value);
                 else { issue(`${key}: item contribution is not mapped yet.`); continue; }
-                setProjectedValue(item, key, value); applied++;
+                setProjectedValue(item, key, value);
+                if (key === 'system.rarity' && typeof value === 'string') setProjectedValue(item, 'system.rarities', value ? [value] : []);
+                applied++;
             }
         }
     }

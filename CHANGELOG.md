@@ -4,6 +4,10 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Calculate carried weight and capacity
+
+- Map health saves and counters
+
 - Restore SDK sheet navigation
 
 - Compact shared action cards

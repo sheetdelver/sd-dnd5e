@@ -501,3 +501,21 @@ rendering was visually reviewed. Actual local player acceptance remains outstand
 Contract/import/CSS checks and isolated distribution packaging passed with the
 local Core0.22.4 toolchain. No remote CI or pinned0.19.3 CI-toolchain run is claimed.
 No release metadata changed.
+
+## Session calculation checkpoint — November28
+
+Shared death/concentration roll descriptors, native death-save eligibility, manual
+success/failure counters and per-class hit-dice remaining controls are implemented.
+Inventory maps expose properties, attunement and prices. Obsolete broad stubs were
+removed where shared calculations already exist; real execution gaps remain.
+Native references:6.1.2 Actor5e.rollDeathSave/rollConcentration/#rollD20Test and
+AttributesFields.prepareConcentration. Composed regression verifies bonuses,
+eligibility, bounded edits and source preservation; renderer regression passes.
+Death outcomes, concentration removal, hit-die healing and rest are not automated.
+
+Physical mapping includes nested/weightless containers, currency and native unit
+conversion, STR/size/Powerful Build thresholds, and mapped capacity bonuses. Source
+references:6.1.2 PhysicalItem, ContainerData, CurrencyTemplate and
+AttributesFields.prepareEncumbrance. Container cycles remain pending. No condition
+creation or item movement is automated. Focused composed session/physical/catalog
+suites and429-file typing pass. No live writes or new public SDK contract.

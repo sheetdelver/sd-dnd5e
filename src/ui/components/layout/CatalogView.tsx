@@ -129,12 +129,12 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
     </>;
     const content = (tab: string) => {
         switch (tab) {
-            case 'abilities': return <>{abilities}{summary}{defenses}{side}{renderSections('health', 'Health', [section('health')])}</>;
+            case 'abilities': return <>{abilities}{summary}{defenses}{side}{renderSections('health', 'Health', [section('health'), section('session'), section('hit-dice')])}</>;
             case 'skills': return skills;
-            case 'actions': return <><p className="dnd-sheet-footnote">Default activity calculations · attack rolls do not spend resources. Scaling, target-dependent rules and resource spending remain manual.</p><CatalogGroup onFormula={chooseFormula} onEdit={chooseEdit} foundryUrl={foundryUrl} onRoll={chooseRoll} group={group('activities')}/></>;
+            case 'actions': return <>{renderSections('session', 'Health saves', [section('session'), section('hit-dice')])}<p className="dnd-sheet-footnote">Default activity calculations · attack rolls do not spend resources. Scaling, target-dependent rules and resource spending remain manual.</p><CatalogGroup onFormula={chooseFormula} onEdit={chooseEdit} foundryUrl={foundryUrl} onRoll={chooseRoll} group={group('activities')}/></>;
             case 'spells': return <><div className="dnd-sheet-stack">{overview.sections.filter(entry => entry.ruleId.startsWith('character/casting-')).map(entry =>
                 <CheckRows onEdit={chooseEdit} key={entry.id} section={entry} title={entry.title}/>)}</div><CatalogGroup onFormula={chooseFormula} onEdit={chooseEdit} foundryUrl={foundryUrl} onRoll={chooseRoll} group={group('spells')}/></>;
-            case 'inventory': return <>{renderSections('currency', 'Currency', [section('currency')])}<CatalogGroup onFormula={chooseFormula} onEdit={chooseEdit} foundryUrl={foundryUrl} onRoll={chooseRoll} group={group('inventory')}/></>;
+            case 'inventory': return <>{renderSections('currency', 'Currency', [section('currency'), section('carrying')])}<CatalogGroup onFormula={chooseFormula} onEdit={chooseEdit} foundryUrl={foundryUrl} onRoll={chooseRoll} group={group('inventory')}/></>;
             case 'features': return renderSections('features', 'Features & traits', [...group('classes').sections, ...group('species').sections, ...group('features').sections]);
             case 'background': return renderSections('identity', 'Character', [section('identity')]);
             case 'notes': return placeholder('Notes');

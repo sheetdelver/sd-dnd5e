@@ -10,7 +10,7 @@ const table: RuleTable = {
         { id: 'method', label: 'Casting method (source)', path: 'system.method' },
         { id: 'sourceItem', label: 'Source feature/class identifier', path: 'system.sourceItem' },
         { id: 'prepared', label: 'Preparation state (0 unprepared, 1 prepared, 2 always)', path: 'system.prepared', kind: 'number' },
-        { id: 'rules', label: 'Spell rules', pending: 'Spell calculations and casting are not mapped yet.' },
+        { id: 'rules', label: 'Spell rules', pending: 'Casting context and ordinary rolls are mapped. Automatic consumption and advanced casting choices remain pending.' },
     ],
 };
 export default table;
