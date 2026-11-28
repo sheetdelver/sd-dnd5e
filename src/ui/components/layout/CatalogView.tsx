@@ -37,7 +37,7 @@ function CheckRows({ section, title }: { section?: RuleSection; title: string })
             : <dl>{section.cells.map(cell => <div key={cell.id} className="dnd-check-row" title={cell.note}>
                 <dt>{cell.label}{cell.detail && <small>{cell.detail}</small>}</dt><dd><Value cell={cell}/></dd>
             </div>)}</dl>}
-        <small className="dnd-check-note">{section?.cells.every(cell => cell.state === 'source') ? 'Recorded values' : 'Base values'} · effects and conditions excluded</small>
+        <small className="dnd-check-note">{section?.cells.some(cell => cell.state === 'calculated') ? 'Calculated · mapped rules' : section?.cells.every(cell => cell.state === 'source') ? 'Recorded values' : 'Base values'}</small>
     </section>;
 }
 
@@ -55,6 +55,8 @@ export default function CatalogView({ model, foundryUrl }: { model: CharacterRul
     const [theme, setTheme] = useSheetSetting<string>('theme', 'paladin');
     const group = (id: string): RuleGroup => model.groups.find(entry => entry.id === id) ?? { id, title: id, sections: [] };
     const overview = group('overview');
+    const calculated = (model.calculation?.appliedEffects ?? 0) > 0;
+    const basis = calculated ? 'calculated' : 'base';
     const section = (id: string) => overview.sections.find(entry => entry.ruleId === `character/${id}`);
     const cell = (sectionId: string, id: string) => section(sectionId)?.cells.find(entry => entry.id === id);
     const select = (id: string) => { setSelected(id); setMenuOpen(false); };
@@ -67,26 +69,26 @@ export default function CatalogView({ model, foundryUrl }: { model: CharacterRul
     const placeholder = (title: string, source?: RuleCell) => <section className="block-card dnd-sheet-placeholder">
         <h2 className="block-heading">{title}</h2><Value cell={source}/>{source?.note && <p>{source.note}</p>}
     </section>;
-    const abilities = <section aria-label="Base ability scores" className="dnd-sheet-abilities">
+    const abilities = <section aria-label="Ability scores" className="dnd-sheet-abilities">
         {ABILITY_KEYS.map(key => <div className="block-card dnd-sheet-ability" key={key}>
             <h2>{ABILITY_FULL_NAME[key]}</h2>
-            <strong aria-label={`${ABILITY_FULL_NAME[key]} base modifier`}><Value cell={cell('abilities', `${key}-mod`)} signed/></strong>
-            <span aria-label={`${ABILITY_FULL_NAME[key]} base score`}><Value cell={cell('abilities', key)}/></span>
+            <strong aria-label={`${ABILITY_FULL_NAME[key]} ${basis} modifier`}><Value cell={cell('abilities', `${key}-mod`)} signed/></strong>
+            <span aria-label={`${ABILITY_FULL_NAME[key]} ${basis} score`}><Value cell={cell('abilities', key)}/></span>
         </div>)}
-        <small>Base scores and modifiers · effective bonuses pending</small>
+        <small>{calculated ? 'Calculated scores and modifiers · mapped rules' : 'Base scores and modifiers'}</small>
     </section>;
     const summary = <div className="dnd-sheet-summary">
-        {block('Proficiency (base)', cell('checks', 'baseProficiency'), true)}
-        {block('Speed (base)', cell('defenses', 'baseSpeed'))}
+        {block('Proficiency', cell('checks', 'baseProficiency'), true)}
+        {block('Speed', cell('defenses', 'baseSpeed'))}
         {block('Inspiration', cell('identity', 'inspiration'))}
         <section className="block-card dnd-sheet-hp"><h2 className="block-heading">Hit points</h2>
             <div><strong><Value cell={cell('health', 'hp')}/></strong><span> / </span><strong><Value cell={cell('health', 'baseMax')}/></strong></div>
-            <small>Current / base maximum</small><p>Temporary <Value cell={cell('health', 'temp')}/></p>
+            <small>Current / {basis} maximum</small><p>Temporary <Value cell={cell('health', 'temp')}/></p>
         </section>
     </div>;
     const defenses = <div className="dnd-sheet-defense-row">
-        {block('Initiative (base)', cell('defenses', 'baseInitiative'), true)}
-        {block('Armor class (base)', cell('defenses', 'baseAC'))}
+        {block('Initiative', cell('defenses', 'baseInitiative'), true)}
+        {block('Armor class', cell('defenses', 'baseAC'))}
         <CheckRows section={section('traits')} title="Defenses"/>
         <CheckRows section={section('conditions')} title="Conditions"/>
     </div>;
@@ -123,7 +125,9 @@ export default function CatalogView({ model, foundryUrl }: { model: CharacterRul
             </div>
             <div className="dnd-sheet-rest" title={cell('health', 'rest')?.note}><button disabled>Short rest</button><button disabled>Long rest</button><small>Rest actions not mapped yet</small></div>
         </div></header>
-        <p className="dnd-sheet-footnote">Mapping in progress · base values shown · rolls and editing not connected yet</p>
+        <p className="dnd-sheet-footnote">{calculated ? 'Mapped effects included in calculations' : 'Base calculations'} · rolls and editing not connected yet</p>
+        {!!model.calculation?.issues.length && <details className="dnd-sheet-mapping"><summary>Calculation details · {model.calculation.issues.length} pending rule(s)</summary>
+            <ul>{model.calculation.issues.map(issue => <li key={issue}>{issue}</li>)}</ul></details>}
         <div className="dnd-sheet-desktop">
             <div className="dnd5e-overview dnd-sheet-overview">{abilities}{summary}</div>
             <div className="dnd5e-sheet-columns">

@@ -13,6 +13,7 @@ Support is still in development.
 - Class/spell casting contexts, prepared counts, multiclass slots and Pact Magic previews.
 - Activity resource costs, save DCs and base damage/healing previews.
 - Effect/condition inspection and ordered numeric effect previews.
+- Mapped effects feed shared stat calculations; unsupported rules stay visible.
 - Combat HUD initiative rolling.
 - Shared desktop/mobile rendering as rule mappings are completed.
 

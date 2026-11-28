@@ -405,3 +405,18 @@ The composed numeric suite covers ordering, limits, schema cleaning, snapshot
 references and unrelated-target isolation. Full catalog-domain regression, typing
 and combined browser verification are recorded in the current handoff; full CI
 and native calculated-character acceptance remain separate.
+
+## Mapped projection and derived recalculation — November28
+
+- [x] Apply declared initial numeric/formula/set/flag contributions to a private
+  source projection, then rebuild the shared context and derived model once.
+- [x] Feed updated abilities/training/bonuses through HP, checks, AC and casting.
+- [x] Keep raw actor immutable and expose unsupported rules as calculation details.
+- [x] Use calculated model states; preserve the existing presentation layout.
+
+One composed Wizard test verifies CON-to-HP, DEX-to-AC, INT-to-casting, save
+training, Observant and language effects together. Catalog-domain suites and
+411-file typing passed. Numeric preview assertions were updated deliberately:
+initial mapped results now feed the sheet, while unsupported final changes remain
+reported. This supersedes the prior intermediate-only staging. Full conditions,
+later phases, dynamic predicates, item enchantments and execution remain pending.

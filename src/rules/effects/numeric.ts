@@ -16,6 +16,7 @@ const OPERATIONS: Record<string, { priority: number; apply: (base: number, delta
     override: { priority: 50, apply: (_, b) => b },
 };
 const operationFor = (key: string) => Object.hasOwn(OPERATIONS, key) ? OPERATIONS[key] : undefined;
+export const effectPriority = (change: EffectChange) => change.priority ?? operationFor(change.operation)?.priority ?? 0;
 export interface NumericEffectResult {
     key: string; label: string; before: number | null; value: number | null; reason?: string;
     contributions: { effect: string; operation: string; before: number; after: number }[];
@@ -46,7 +47,7 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan): 
         if (before === null) return fail('The starting value is not a mapped source number.');
         if (plan.issues.length || plan.entries.some(entry => entry.eligibility !== 'excluded' && entry.changesIssue))
             return fail('Some source changes are unavailable; this preview cannot establish their impact.');
-        changes.sort((a, b) => (a.change.priority ?? operationFor(a.change.operation)?.priority ?? 0) - (b.change.priority ?? operationFor(b.change.operation)?.priority ?? 0));
+        changes.sort((a, b) => effectPriority(a.change) - effectPriority(b.change));
         for (const { entry, change } of changes) {
             if (entry.eligibility === 'pending') return fail(entry.reason);
             const filter = constantFilter606(change.conditions);

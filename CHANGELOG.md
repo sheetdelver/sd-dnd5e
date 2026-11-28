@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Apply mapped effects to totals
+
 - Preview ordered numeric effects
 
 - Normalize effect applicability previews

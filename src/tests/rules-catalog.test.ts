@@ -41,7 +41,7 @@ assert.deepEqual(prepared.derived.catalogCharacter, model, 'Actual adapter publi
 const sheet = renderToStaticMarkup(createElement(Sheet, {
     actor: prepared, isOwner: true, onRoll: async () => {}, onUpdate: async () => {},
 }));
-assert.match(sheet, /Total class levels \(base\)/);
+assert.match(sheet, /Total class levels/);
 assert.match(sheet, /Not mapped yet/);
 assert.doesNotMatch(sheet, /See sheet diagnostics|Campaign Name/);
 assert.equal(JSON.stringify(actor), before, 'Rules never mutate stored source');

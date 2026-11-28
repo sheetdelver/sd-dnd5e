@@ -18,6 +18,7 @@ import { sourceEffects, conditionSection } from './effects/source';
 import { planEffects } from './effects/plan';
 import { composeNumericEffects, numericEffectSection } from './effects/numeric';
 import { activitySections } from './activities/evaluate';
+import { projectEffects } from './effects/project';
 
 function section(table: RuleTable, source: unknown, context: RulesContext, id = table.id, title = table.label): RuleSection {
     return { id, title, ruleId: table.id, cells: table.fields.map(field => evaluateField(source, field, context)) };
@@ -25,11 +26,12 @@ function section(table: RuleTable, source: unknown, context: RulesContext, id = 
 
 /** Reads immutable, authorized source documents. Does not use legacy prepared totals or apply grants. */
 export function evaluateCharacter(source: unknown, options: CatalogOptions = {}): CharacterRulesModel {
-    const context = buildRulesContext(source, options), { actor, owned } = context;
+    const sourceContext = buildRulesContext(source, options);
+    const effects = planEffects(sourceContext), projection = projectEffects(sourceContext, effects);
+    const context = buildRulesContext(projection.actor, options), { actor, owned } = context;
     const overview = characterTables.map(table => section(table, actor, context));
     const movement = movementSection(context);
     const casting = evaluateCasting(context);
-    const effects = planEffects(context);
     overview.push(...checkSections(context), movement, ...casting.sections, ...traitSections(context), sensesSection(context), conditionSection(effects));
     const defense = overview.find(entry => entry.ruleId === 'character/defenses');
     if (defense) defense.cells.splice(1, 0, initiativeCell(context), armorClassCell(context), { ...movement.cells[0], id: 'baseSpeed' });
@@ -41,7 +43,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
         { id: 'inventory', title: 'Inventory', sections: [] },
         { id: 'spells', title: 'Spells', sections: [] },
         { id: 'features', title: 'Features', sections: [] },
-        { id: 'effects', title: 'Effects and actions', sections: [...sourceEffects(context, effects), numericEffectSection(composeNumericEffects(context, effects)), section(effectTable, actor, context), section(activityTable, actor, context), section(resourceTable, actor, context)] },
+        { id: 'effects', title: 'Effects and actions', sections: [...sourceEffects(sourceContext, effects), numericEffectSection(composeNumericEffects(sourceContext, effects)), section(effectTable, actor, context), section(activityTable, actor, context), section(resourceTable, actor, context)] },
         { id: 'activities', title: 'Activity previews', sections: activitySections(context, casting) },
     ];
     for (const [index, item] of owned.entries()) {
@@ -87,5 +89,18 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
         id: 'species-unresolved', title: 'Species', ruleId: genericSpecies.id,
         cells: [{ id: 'identity', label: 'Species', state: 'missing', value: null, note: 'No owned species document is available. Source IDs are not used as names.' }],
     });
-    return { schema: 1, name: text(actor.name) ?? 'Unnamed character', img: text(actor.img) ?? '', groups };
+    if (projection.applied) for (const group of groups.filter(group => group.id !== 'effects')) for (const section of group.sections) {
+        section.title = section.title.replace(/ \(base\)/g, '');
+        const changedTraits = ['character/traits', 'character/training'].includes(section.ruleId) && projection.paths.some(path => path.startsWith('system.traits.'));
+        if (changedTraits) section.title = section.title.replace(/ \(recorded\)/g, '');
+        for (const cell of section.cells) {
+            const changedAbility = section.ruleId === 'character/abilities' && projection.paths.includes(`system.abilities.${cell.id}.value`);
+            if (cell.state === 'base' || changedAbility || changedTraits && cell.state === 'source') {
+                cell.state = 'calculated'; cell.label = cell.label.replace(/ \(base(?: score)?\)/g, '');
+                cell.note = 'Calculated from recorded data and mapped initial effects. Remaining rules are listed in calculation details.';
+            }
+        }
+    }
+    return { schema: 1, name: text(actor.name) ?? 'Unnamed character', img: text(actor.img) ?? '', groups,
+        calculation: { appliedEffects: projection.applied, issues: projection.issues } };
 }

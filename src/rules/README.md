@@ -97,3 +97,15 @@ node --import tsx data/local/modules/dnd5e/src/tests/rules-catalog.test.ts
 
 The test checks the registry and one representative composed model through the
 real adapter and renderer. It does not establish complete native rule parity.
+
+## Mapped effect projection — November28
+
+The evaluator now builds a private actor projection before deriving the shared
+model. Mapped initial numeric effects, formula bonuses, trait sets and supported
+boolean feature flags feed checks, HP, AC, casting and resource calculations.
+`effects/project.ts` uses declared target families and shared operations; it never
+writes calculated data to Foundry. The renderer receives calculated cells and
+pending-rule explanations, with no raw-field interpretation. This supersedes the
+earlier preview-only staging above. Unmapped phases, item enchantments, dynamic
+predicates and conditions remain explicit gaps; calculated does not imply full
+native preparation parity. Original source remains available for effect inspection.

@@ -1938,3 +1938,15 @@ condition/time/subtype/local-effect combinations cannot use this admission.
 Current native minimum: **6.0.6**, with no upper admission bound. See
 [ADR-0002](adr/0002-native-version-compatibility.md). Settings/defaults and rules-context admission use >=6.0.6. Foundry 14 build 367+, schema validation, rule-profile checks and context revision checks remain required. The module remains experimental and its broader lifecycle work stays paused.
 Dated native verification does not claim parity with every future release.
+
+## Mapped effect projection — November28
+
+The evaluator now builds a private actor projection before deriving the shared
+model. Mapped initial numeric effects, formula bonuses, trait sets and supported
+boolean feature flags feed checks, HP, AC, casting and resource calculations.
+`effects/project.ts` uses declared target families and shared operations; it never
+writes calculated data to Foundry. The renderer receives calculated cells and
+pending-rule explanations, with no raw-field interpretation. This supersedes the
+earlier preview-only staging above. Unmapped phases, item enchantments, dynamic
+predicates and conditions remain explicit gaps; calculated does not imply full
+native preparation parity. Original source remains available for effect inspection.

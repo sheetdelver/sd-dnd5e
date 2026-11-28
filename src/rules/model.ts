@@ -1,5 +1,5 @@
 /** Serializable presentation contract. Source facts never masquerade as effective totals. */
-export type CellState = 'source' | 'base' | 'pending' | 'missing';
+export type CellState = 'source' | 'base' | 'calculated' | 'pending' | 'missing';
 export interface RuleCell {
     id: string;
     label: string;
@@ -21,6 +21,7 @@ export interface CharacterRulesModel {
     name: string;
     img: string;
     groups: RuleGroup[];
+    calculation?: { appliedEffects: number; issues: string[] };
 }
 export interface FieldMap {
     id: string;

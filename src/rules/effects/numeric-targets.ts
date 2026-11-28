@@ -4,6 +4,7 @@ import { SKILL_LABELS, TOOL_LABELS_606 } from '../../logic/preparation/check-ide
 export interface NumericTarget { label: string; initial: number; integer?: boolean; min: number; max?: number; step?: number }
 const ABILITIES: Record<string, string> = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
 export function numericTarget(key: string): NumericTarget | null {
+    if (key.split('.').some(part => ['__proto__', 'constructor', 'prototype'].includes(part))) return null;
     const ability = /^system\.abilities\.(str|dex|con|int|wis|cha)\.(value|proficient)$/.exec(key);
     if (ability) return ability[2] === 'value'
         ? { label: `${ABILITIES[ability[1]]} score`, initial: 10, integer: true, min: 0 }
