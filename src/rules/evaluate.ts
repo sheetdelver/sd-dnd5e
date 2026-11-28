@@ -12,7 +12,7 @@ import { buildRulesContext, type RulesContext } from './shared/context';
 import { evaluateField } from './shared/operations';
 import { checkSections, initiativeCell } from './shared/checks';
 import { armorClassCell, movementSection } from './shared/defenses';
-import { castingSections } from './shared/casting';
+import { evaluateCasting } from './shared/casting';
 import { traitSections, sensesSection } from './shared/traits';
 import { sourceEffects } from './effects/source';
 
@@ -25,7 +25,8 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
     const context = buildRulesContext(source, options), { actor, owned } = context;
     const overview = characterTables.map(table => section(table, actor, context));
     const movement = movementSection(context);
-    overview.push(...checkSections(context), movement, ...castingSections(context), ...traitSections(context), sensesSection(context));
+    const casting = evaluateCasting(context);
+    overview.push(...checkSections(context), movement, ...casting.sections, ...traitSections(context), sensesSection(context));
     const defense = overview.find(entry => entry.ruleId === 'character/defenses');
     if (defense) defense.cells.splice(1, 0, initiativeCell(context), armorClassCell(context), { ...movement.cells[0], id: 'baseSpeed' });
 
@@ -61,7 +62,9 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             const table = species.find(entry => entry.identifiers.includes(identifier ?? '')) ?? genericSpecies;
             groups[2].sections.push(section(table, item, context, id, title));
         } else if (item.type === 'spell') {
-            groups[4].sections.push(section(spellTable, item, context, id, title));
+            const spell = section(spellTable, item, context, id, title);
+            spell.cells.push(...(casting.spells.get(item) ?? []));
+            groups[4].sections.push(spell);
         } else if (item.type === 'background' || item.type === 'feat') {
             const result = section(item.type === 'background' ? backgroundTable : featureTable, item, context, id, title);
             result.cells.push(...(context.scales.get(item) ?? []).map(scale => scale.cell));

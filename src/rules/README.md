@@ -45,8 +45,10 @@ rules; `shared/casting.ts` selects owned class/subclass casting configurations,
 combines pools, applies edition-sensitive rounding and stored slot overrides, and
 emits per-class base attacks/DCs/preparation limits. Current counters remain separate
 from calculated maxima. These sections feed the existing Spells tab through the
-generic renderer. Prepared-spell counts, spell-specific contexts and effects remain
-pending; no casting or recovery action is enabled by these mappings.
+generic renderer. Spell ownership follows typed source identifiers and advancement roots; prepared
+counts exclude cantrips, always-prepared and innate spells. Ability context follows
+spell overrides, linked casting configuration and native fallbacks. Effects and
+activity-specific overrides remain pending; no casting/recovery action is enabled.
 
 `shared/traits.ts` reads recorded advancement results (training, languages and
 defenses) without granting them again. Senses inherit from a single owned species

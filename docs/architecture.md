@@ -48,8 +48,11 @@ Class spellcasting uses `classes/casting-progression.ts` and `shared/casting.ts`
 Owned subclasses can replace the parent casting configuration; ordinary and Pact
 slot pools compose separately. Native single-class rounding exceptions, world
 edition-sensitive half progression and explicit slot overrides are preserved.
-Per-class attack/DC/preparation previews share the formula context. Spell-specific
-casting contexts, prepared counts, effects and execution remain pending. The user
+Per-class and spell attack/DC/preparation previews share the formula context.
+Typed source identifiers and advancement roots connect class/subclass/species
+grants to spells; preparation counts exclude cantrips, always-prepared and innate
+spells. Explicit spell abilities survive unresolved ownership. Effects, activity
+overrides and execution remain pending. The user
 reaffirmed class/species mapping as the priority on November28; rest reconstruction
 is deferred while the shared model is completed.
 

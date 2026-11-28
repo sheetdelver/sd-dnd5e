@@ -27,7 +27,7 @@ Base checks, saves, skills, tools, initiative, equipment AC and species movement
 now use shared rules; their effect/condition composition remains pending.
 Species sense inheritance and recorded training/languages/defenses are mapped.
 Class/subclass casting selection, shared spell/Pact slot pools and base casting
-bonuses/preparation limits are mapped. Prioritize class/species coverage and the
+bonuses/preparation limits, spell origins/abilities and prepared counts are mapped. Prioritize class/species coverage and the
 shared model; rest/action reconstruction is deferred by the November28 user steer.
 Full feature/effect interpretation and action controls remain incomplete. Continue
 class/species contributions and shared effective-stat composition; do not add a component per

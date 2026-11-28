@@ -57,37 +57,43 @@ function slotCell(key: string, label: string, source: unknown, maximum: number |
         : `Current slots / base maximum${override.value !== null ? ' (stored override)' : ''}. ${NOTE}` };
 }
 
-function casterSection(caster: Caster, index: number, context: RulesContext): RuleSection {
-    const { casting, item, selected, level, progression } = caster;
-    const ability = text(casting.ability), system = record(context.actor.system);
-    const bindings = { ...context.bindings };
-    if (level !== null && selected.type === 'class') bindings['item.levels'] = level;
+function castingValues(context: RulesContext, ability: string | null, bindings = context.bindings) {
+    const system = record(context.actor.system), modifier = ability ? bindings[`abilities.${ability}.mod`] : 0, prof = context.proficiency;
     const bonus = (path: string) => formula(pathValue(system, path) ?? '', bindings);
-    const modifier = ability ? bindings[`abilities.${ability}.mod`] : 0;
-    const prof = context.proficiency;
-    const cell = (id: string, label: string, value: number | null, signed = false): RuleCell => ({
-        id, label, value: caster.reason ? null : value, state: caster.reason || value === null ? 'pending' : 'base',
-        ...(signed ? { format: 'signed' as const } : {}), note: caster.reason ?? (value === null ? 'A required ability, level or formula reference is unresolved.' : NOTE),
-    });
     const attack = (kind: string) => {
         const terms = [bonus('rolls.attack.bonus'), ability ? bonus(`abilities.${ability}.attack.roll.bonus`) : 0, bonus(`rolls.attack.${kind}.bonus`)];
         return modifier === undefined || prof === null || terms.some(t => t === null) ? null : modifier + prof + terms.reduce<number>((sum, t) => sum + t!, 0);
     };
     const dcBonus = bonus('bonuses.spell.dc');
+    return { melee: attack('msak'), ranged: attack('rsak'), dc: modifier === undefined || prof === null || dcBonus === null ? null : 8 + modifier + prof + dcBonus };
+}
+
+function casterSection(caster: Caster, index: number, context: RulesContext, prepared: number | null): RuleSection {
+    const { casting, item, selected, level, progression } = caster;
+    const ability = text(casting.ability);
+    const bindings = { ...context.bindings };
+    if (level !== null && selected.type === 'class') bindings['item.levels'] = level;
+    const cell = (id: string, label: string, value: number | null, signed = false): RuleCell => ({
+        id, label, value: caster.reason ? null : value, state: caster.reason || value === null ? 'pending' : 'base',
+        ...(signed ? { format: 'signed' as const } : {}), note: caster.reason ?? (value === null ? 'A required ability, level or formula reference is unresolved.' : NOTE),
+    });
+    const values = castingValues(context, ability, bindings);
     const prep = formula(record(casting.preparation).formula ?? '', bindings);
     return { id: `casting-class-${index}`, title: `${itemName(item)} spellcasting`, ruleId: 'character/casting-class', cells: [
         { id: 'progression', label: 'Progression', state: caster.reason ? 'pending' : 'source', value: caster.reason ? null : progression, note: caster.reason },
         { id: 'ability', label: 'Casting ability', state: caster.reason ? 'pending' : 'source', value: caster.reason ? null : ability?.toUpperCase() ?? 'None configured' },
-        cell('meleeAttack', 'Melee spell attack (base)', attack('msak'), true),
-        cell('rangedAttack', 'Ranged spell attack (base)', attack('rsak'), true),
-        cell('saveDC', 'Spell save DC (base)', modifier === undefined || prof === null || dcBonus === null ? null : 8 + modifier + prof + dcBonus),
+        cell('meleeAttack', 'Melee spell attack (base)', values.melee, true),
+        cell('rangedAttack', 'Ranged spell attack (base)', values.ranged, true),
+        cell('saveDC', 'Spell save DC (base)', values.dc),
+        { id: 'preparedCount', label: 'Prepared spells counted', state: prepared === null ? 'pending' : 'source', value: prepared,
+            note: prepared === null ? 'A prepared spell has an unresolved source or preparation state.' : 'Owned leveled spells prepared normally for this class. Cantrips, always-prepared and innate spells do not count.' },
         cell('preparation', 'Preparation limit (base)', prep),
         ...(selected !== item && !caster.reason ? [{ id: 'castingSource', label: 'Casting source', value: itemName(selected), state: 'source' as const }] : []),
     ] };
 }
 
 /** Shared slot pools combine class contributions. Class/subclass identities never grant casting by name. */
-export function castingSections(context: RulesContext): RuleSection[] {
+export function evaluateCasting(context: RulesContext): { sections: RuleSection[]; spells: Map<Record<string, unknown>, RuleCell[]> } {
     const all = casters(context), spellLevel = casterLevel(all, 'spell', context), pactLevel = casterLevel(all, 'pact', context);
     const spells = record(record(context.actor.system).spells);
     const slots = spellLevel === null ? null : SPELL_SLOTS[Math.min(spellLevel, 20) - 1] ?? [];
@@ -96,8 +102,75 @@ export function castingSections(context: RulesContext): RuleSection[] {
     const pactData = record(spells.pact), pactMax = slotOverride(pactData).value ?? pact?.slots ?? 0;
     rows.push(slotCell('pact', `Pact slots${pactLevel === null ? '' : pactMax ? ` · level ${pact?.tier ?? 1}` : ''}`, pactData, pactLevel === null ? null : pact?.slots ?? 0, true));
     const pool: RuleSection = { id: 'casting-slots', title: 'Spell slots (base)', ruleId: 'character/casting-slots', cells: rows };
-    const classes = all.filter(c => c.reason || c.progression !== 'none').map((caster, index) => casterSection(caster, index, context));
-    return [pool, ...classes, { id: 'casting-effective', title: 'Spellcasting mapping', ruleId: 'character/casting-effective', cells: [
-        pending('effective', 'Effective spellcasting', 'Effects, applied rules, spell-specific abilities and casting actions remain to be mapped.'),
-    ] }];
+    const mapped = spellContexts(context, all);
+    const classes = all.filter(c => c.reason || c.progression !== 'none').map((caster, index) => {
+        const count = mapped.counts.get(caster);
+        return casterSection(caster, index, context, count === undefined ? 0 : count);
+    });
+    return { spells: mapped.cells, sections: [pool, ...classes, { id: 'casting-effective', title: 'Spellcasting mapping', ruleId: 'character/casting-effective', cells: [
+        pending('effective', 'Effective spellcasting', 'Effects, applied rules, activity overrides and casting actions remain to be mapped.'),
+    ] }] };
+}
+
+export const castingSections = (context: RulesContext): RuleSection[] => evaluateCasting(context).sections;
+
+interface SpellOrigin { source: Record<string, unknown> | null; caster: Caster | null; reason?: string }
+function spellOrigin(spell: Record<string, unknown>, context: RulesContext, all: Caster[]): SpellOrigin {
+    const requested = text(record(spell.system).sourceItem);
+    let source: Record<string, unknown> | null = null;
+    if (requested) {
+        const parts = requested.split(':'), key = parts.at(-1), type = parts.length === 2 ? parts[0] : null;
+        const matches = context.owned.filter(item => (!type || item.type === type) && record(item.system).identifier === key);
+        if (parts.length > 2 || matches.length !== 1 || record(matches[0]?.system).identified === false)
+            return { source: null, caster: null, reason: 'The spell source identifier is missing, ambiguous or concealed.' };
+        source = matches[0];
+    } else {
+        source = context.roots.get(spell) ?? null;
+        if (context.roots.get(spell) === null) return { source: null, caster: null, reason: 'The spell advancement origin is unresolved.' };
+        if (source === spell) source = null;
+    }
+    const root = source && !['class', 'subclass'].includes(String(source.type)) ? context.roots.get(source) : source;
+    if (source && root === null) return { source, caster: null, reason: 'The granting feature has an unresolved origin.' };
+    let caster: Caster | null = null;
+    if (root?.type === 'class') caster = all.find(c => c.item === root) ?? null;
+    else if (root?.type === 'subclass') {
+        const key = record(root.system).classIdentifier, matches = all.filter(c => record(c.item.system).identifier === key);
+        if (matches.length !== 1) return { source, caster: null, reason: 'The granting subclass needs one matching class.' };
+        caster = matches[0];
+    }
+    return { source, caster: caster?.progression === 'none' ? null : caster, ...(caster?.reason ? { reason: caster.reason } : {}) };
+}
+
+function spellContexts(context: RulesContext, all: Caster[]) {
+    const counts = new Map<Caster, number | null>(all.map(c => [c, c.reason ? null : 0]));
+    const cells = new Map<Record<string, unknown>, RuleCell[]>();
+    const fallback = text(record(record(context.actor.system).attributes).spellcasting);
+    for (const spell of context.owned.filter(item => item.type === 'spell' && record(item.system).identified !== false)) {
+        const data = record(spell.system), origin = spellOrigin(spell, context, all), ownAbility = text(data.ability);
+        // Native SpellData.availableAbilities falls back to actor configuration, then _typeAbilityMod to INT.
+        const ability = ownAbility ?? (origin.caster ? text(origin.caster.casting.ability) ?? 'int' : fallback ?? 'int');
+        const unresolved = !ownAbility && origin.reason;
+        const values = castingValues(context, ability);
+        const level = integer(data.level), prepared = data.prepared === undefined ? 0 : integer(data.prepared), method = text(data.method) ?? '';
+        const qualifying = level !== null && level > 0 && prepared === 1 && ['spell', 'pact'].includes(method);
+        const unknownPreparation = level === null || level > 0 && (prepared === null || prepared === 1 && !['', 'spell', 'pact', 'innate', 'atwill', 'ritual'].includes(method));
+        if (qualifying || unknownPreparation) {
+            if (origin.reason) for (const caster of all) counts.set(caster, null);
+            else if (origin.caster) counts.set(origin.caster, unknownPreparation ? null : counts.get(origin.caster) === null ? null : (counts.get(origin.caster) ?? 0) + 1);
+        }
+        const numeric = (id: string, label: string, value: number | null, signed = false): RuleCell => ({ id, label,
+            value: unresolved ? null : value, state: unresolved || value === null ? 'pending' : 'base', ...(signed ? { format: 'signed' as const } : {}),
+            note: unresolved || (value === null ? 'Casting ability or bonus formula is unresolved.' : 'Base ability context; activity-specific overrides, effects and conditions are excluded.') });
+        cells.set(spell, [
+            { id: 'grantOrigin', label: 'Granted by', value: origin.reason ? null : origin.source ? itemName(origin.source) : 'Independent spell', state: origin.reason ? 'pending' : 'source', note: origin.reason },
+            { id: 'castingClass', label: 'Casting class', value: origin.reason ? null : origin.caster ? itemName(origin.caster.item) : 'No class link', state: origin.reason ? 'pending' : 'source' },
+            { id: 'resolvedAbility', label: 'Casting ability (base)', value: unresolved ? null : ability.toUpperCase(), state: unresolved ? 'pending' : 'base', note: unresolved || 'Spell override, linked class/subclass, actor setting, then native INT default.' },
+            { id: 'countsPrepared', label: 'Counts toward class preparation', value: unknownPreparation || qualifying && origin.reason ? null : qualifying && !!origin.caster,
+                state: unknownPreparation || qualifying && origin.reason ? 'pending' : 'source' },
+            numeric('baseMelee', 'Melee spell attack (base)', values.melee, true),
+            numeric('baseRanged', 'Ranged spell attack (base)', values.ranged, true),
+            numeric('baseDC', 'Spell save DC (base)', values.dc),
+        ]);
+    }
+    return { counts, cells };
 }

@@ -43,7 +43,7 @@ export const characterTables: RuleTable[] = [
     ]),
     table('casting', 'Spellcasting', [
         { id: 'attack', label: 'Effective spell attack and save DC', pending: 'Effects and spell-specific casting contributions are not composed yet.' },
-        { id: 'slots', label: 'Effective slots and preparation', pending: 'Base class progression is mapped; effects and prepared-spell ownership counts remain.' },
+        { id: 'slots', label: 'Effective slots and preparation', pending: 'Class progression and prepared counts are mapped; effect composition remains.' },
         { id: 'cast', label: 'Cast a spell', pending: 'Casting, upcasting and resource consumption are not mapped yet.' },
     ]),
     table('currency', 'Currency', ['pp', 'gp', 'ep', 'sp', 'cp'].map(id => ({

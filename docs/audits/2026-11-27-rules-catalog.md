@@ -318,3 +318,21 @@ One domain suite verifies sense inheritance/zero, ambiguous species isolation,
 custom labels, physical bypasses and immutability. Catalog regression and explicit
 400-file typing pass. Initial test expected string zero without units; corrected
 to numeric zero, as required by the existing model contract. No live mutations.
+
+## Spell origins and preparation — November28
+
+- [x] Resolve typed/untyped sourceItem identifiers and recorded advancement roots
+  through features and subclasses to the owning class. Species links stay classless.
+- [x] Select explicit spell ability, selected class/subclass ability, actor setting
+  or native INT default, with shared base attack/DC calculations.
+- [x] Count prepared leveled class spells, excluding cantrips, always-prepared and
+  innate/at-will/ritual spells. Unresolved ownership stays pending for counts but
+  does not invalidate an explicit independent spell ability.
+- [x] Compute casting once per character and attach generated spell cells through
+  the existing generic renderer, without new per-spell UI rule branches.
+
+Native6.1.2: IdentifiedItemsMap, ItemDataModel.getClassIdentifier, Item5e.spellcasting,
+SpellData.availableAbilities/_typeAbilityMod/countsPrepared/prepareFinalData. No
+same-name matching, extra content fetch, grant replay or live mutation. Focused
+ownership/casting tests and401-file typing pass. Full CI/native character parity
+not claimed. Activity-specific overrides and effects remain to be composed.
