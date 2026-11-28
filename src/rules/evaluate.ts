@@ -19,6 +19,7 @@ import { planEffects } from './effects/plan';
 import { composeNumericEffects, numericEffectSection } from './effects/numeric';
 import { activitySections } from './activities/evaluate';
 import { projectEffects } from './effects/project';
+import { attachCheckRolls } from './shared/rolls';
 import { prepareConditions } from './shared/conditions';
 
 function section(table: RuleTable, source: unknown, context: RulesContext, id = table.id, title = table.label): RuleSection {
@@ -92,6 +93,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
         id: 'species-unresolved', title: 'Species', ruleId: genericSpecies.id,
         cells: [{ id: 'identity', label: 'Species', state: 'missing', value: null, note: 'No owned species document is available. Source IDs are not used as names.' }],
     });
+    attachCheckRolls(context, groups);
     if (projection.applied || context.conditions.statuses.size) for (const group of groups.filter(group => group.id !== 'effects')) for (const section of group.sections) {
         section.title = section.title.replace(/ \(base\)/g, '');
         const changedTraits = ['character/traits', 'character/training'].includes(section.ruleId) && projection.paths.some(path => path.startsWith('system.traits.'));

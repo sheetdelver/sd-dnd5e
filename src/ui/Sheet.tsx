@@ -83,7 +83,7 @@ export default function Sheet({ actor, onRoll, onUpdate, foundryUrl, isOwner }: 
             isOwner={isOwner}
             foundryUrl={foundryUrl}
         >
-            {catalogModel?.schema === 1 ? <CatalogView key={actor._id ?? actor.id} model={catalogModel} foundryUrl={foundryUrl} /> : <PreparationDiagnosticScope.Provider value={diagnosticsId}>
+            {catalogModel?.schema === 1 ? <CatalogView key={actor._id ?? actor.id} model={catalogModel} foundryUrl={foundryUrl} onRoll={onRoll} isOwner={isOwner} /> : <PreparationDiagnosticScope.Provider value={diagnosticsId}>
                 <PreparationDiagnostics actor={actor} id={diagnosticsId}/>
                 {isMobile ? <MobileView {...viewProps} /> : <StandardView {...viewProps} />}
             </PreparationDiagnosticScope.Provider>}

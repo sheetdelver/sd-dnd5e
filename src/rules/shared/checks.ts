@@ -66,7 +66,7 @@ export function baseCheck(context: RulesContext, kind: Kind, ability: string, so
 
 function row(id: string, label: string, ability: string, result: CheckResult): RuleCell {
     const training = result.coefficient === null ? 'Training pending' : result.coefficient === 2 ? 'Expertise' : result.coefficient === 1 ? 'Proficient' : result.coefficient === 0 ? 'Untrained' : `${result.coefficient}× proficiency`;
-    return { id, label, value: result.total, format: 'signed', state: result.total === null ? 'pending' : 'base',
+    return { id, label, checkContext: { ability, training: result.coefficient }, value: result.total, format: 'signed', state: result.total === null ? 'pending' : 'base',
         detail: `${ability.toUpperCase()} · ${training}${result.mode === 1 ? ' · Advantage' : result.mode === -1 ? ' · Disadvantage' : result.mode === null ? ' · Roll mode pending' : ''}`, rollMode: result.mode, note: result.reason ?? BASE_NOTE };
 }
 

@@ -2,9 +2,11 @@
 
 import React, { useState } from 'react';
 import { resolveImage } from '@sheet-delver/sdk';
-import type { CharacterRulesModel, RuleCell, RuleGroup, RuleSection } from '../../../rules/model';
+import type { CharacterRulesModel, RuleCell, RuleGroup, RuleSection, RuleRoll } from '../../../rules/model';
 import { useSheetSetting } from '../shared/useSheetSetting';
 import { ABILITY_KEYS, ABILITY_FULL_NAME } from '../shared/abilityNames';
+import RollModal from '../modals/RollModal';
+import { rollFormula, rollAvailable } from '../../../rules/shared/rolls';
 import ThemeModal from '../modals/ThemeModal';
 
 /** Formatting only. Rules and availability come from the shared model. */
@@ -30,12 +32,12 @@ export function CatalogGroup({ group }: { group: RuleGroup }) {
 }
 
 /** Compact sheet rows consume the same section cells used by detailed inspection. */
-function CheckRows({ section, title }: { section?: RuleSection; title: string }) {
+function CheckRows({ section, title, onRoll }: { section?: RuleSection; title: string; onRoll?: (roll: RuleRoll) => void }) {
     return <section className="block-card dnd-check-block">
         <h2 className="block-heading">{section?.title ?? title}</h2>
         {!section ? <span className="dnd-rules-stub">Not mapped yet</span> : !section.cells.length ? <p className="dnd-rules-muted">None recorded</p>
             : <dl>{section.cells.map(cell => <div key={cell.id} className="dnd-check-row" title={cell.note}>
-                <dt>{cell.label}{cell.detail && <small>{cell.detail}</small>}</dt><dd><Value cell={cell}/></dd>
+                <dt>{cell.label}{cell.detail && <small>{cell.detail}</small>}</dt><dd>{onRoll && cell.roll ? <button type="button" className="dnd-catalog-roll" disabled={!rollAvailable(cell)} title={cell.roll.check.unavailableReason ?? cell.roll.label} aria-label={`Roll ${cell.roll.label}`} onClick={() => onRoll(cell.roll!)}><Value cell={cell}/></button> : <Value cell={cell}/>}</dd>
             </div>)}</dl>}
         <small className="dnd-check-note">{section?.cells.some(cell => cell.state === 'calculated') ? 'Calculated · mapped rules' : section?.cells.every(cell => cell.state === 'source') ? 'Recorded values' : 'Base values'}</small>
     </section>;
@@ -48,7 +50,9 @@ const TABS = [
 const MOBILE_TABS = [['abilities', 'Abilities'], ['skills', 'Skills'], ...TABS] as const;
 
 /** Restores the established sheet composition; never reads Actor source or computes rules. */
-export default function CatalogView({ model, foundryUrl }: { model: CharacterRulesModel; foundryUrl?: string }) {
+export default function CatalogView({ model, foundryUrl, onRoll, isOwner = false }: { model: CharacterRulesModel; foundryUrl?: string; isOwner?: boolean; onRoll?: (type: string, key: string, options?: Record<string, unknown>) => Promise<void> }) {
+    const [activeRoll, setActiveRoll] = useState<RuleRoll>();
+    const chooseRoll = isOwner && onRoll ? setActiveRoll : undefined;
     const [selected, setSelected] = useState<string>('abilities');
     const [menuOpen, setMenuOpen] = useState(false);
     const [themeOpen, setThemeOpen] = useState(false);
@@ -64,7 +68,7 @@ export default function CatalogView({ model, foundryUrl }: { model: CharacterRul
     const renderSections = (id: string, title: string, sections: (RuleSection | undefined)[]) =>
         <CatalogGroup group={{ id, title, sections: sections.filter((entry): entry is RuleSection => !!entry) }} />;
     const block = (title: string, source: RuleCell | undefined, signed = false) => <section className="block-card dnd-sheet-stat" title={source?.note}>
-        <h2 className="block-heading">{title}</h2><strong><Value cell={source} signed={signed}/></strong>
+        <h2 className="block-heading">{title}</h2><strong>{source?.roll && chooseRoll ? <button type="button" className="dnd-catalog-roll" disabled={!rollAvailable(source)} title={source.roll.check.unavailableReason ?? source.roll.label} aria-label={`Roll ${source.roll.label}`} onClick={() => chooseRoll(source.roll!)}><Value cell={source} signed={signed}/></button> : <Value cell={source} signed={signed}/>}</strong>
     </section>;
     const placeholder = (title: string, source?: RuleCell) => <section className="block-card dnd-sheet-placeholder">
         <h2 className="block-heading">{title}</h2><Value cell={source}/>{source?.note && <p>{source.note}</p>}
@@ -72,7 +76,7 @@ export default function CatalogView({ model, foundryUrl }: { model: CharacterRul
     const abilities = <section aria-label="Ability scores" className="dnd-sheet-abilities">
         {ABILITY_KEYS.map(key => <div className="block-card dnd-sheet-ability" key={key}>
             <h2>{ABILITY_FULL_NAME[key]}</h2>
-            <strong aria-label={`${ABILITY_FULL_NAME[key]} ${basis} modifier`}><Value cell={cell('abilities', `${key}-mod`)} signed/></strong>
+            <strong aria-label={`${ABILITY_FULL_NAME[key]} ${basis} modifier`}><button type="button" className="dnd-catalog-roll" disabled={!chooseRoll || !rollAvailable(cell('abilities', `${key}-mod`))} aria-label={`Roll ${ABILITY_FULL_NAME[key]} Check`} title={cell('abilities', `${key}-mod`)?.roll?.check.unavailableReason} onClick={() => chooseRoll?.(cell('abilities', `${key}-mod`)!.roll!)}><Value cell={cell('abilities', `${key}-mod`)} signed/></button></strong>
             <span aria-label={`${ABILITY_FULL_NAME[key]} ${basis} score`}><Value cell={cell('abilities', key)}/></span>
         </div>)}
         <small>{calculated ? 'Calculated scores and modifiers · mapped rules' : 'Base scores and modifiers'}</small>
@@ -93,14 +97,14 @@ export default function CatalogView({ model, foundryUrl }: { model: CharacterRul
         <CheckRows section={section('conditions')} title="Conditions"/>
     </div>;
     const side = <>
-        <CheckRows section={section('saves')} title="Saving throws"/>
+        <CheckRows onRoll={chooseRoll} section={section('saves')} title="Saving throws"/>
         <CheckRows section={section('passive')} title="Passive senses"/>
         <CheckRows section={section('senses')} title="Senses"/>
         <CheckRows section={section('training')} title="Proficiencies"/>
     </>;
     const skills = <>
-        <CheckRows section={section('skills')} title="Skills"/>
-        <CheckRows section={section('tools')} title="Tools"/>
+        <CheckRows onRoll={chooseRoll} section={section('skills')} title="Skills"/>
+        <CheckRows onRoll={chooseRoll} section={section('tools')} title="Tools"/>
     </>;
     const content = (tab: string) => {
         switch (tab) {
@@ -151,6 +155,7 @@ export default function CatalogView({ model, foundryUrl }: { model: CharacterRul
                 <button type="button" onClick={() => select('actions')}>Actions</button>
             </nav>
         </div>
+        {activeRoll && onRoll && <RollModal rollType="catalog-check" rollKey={activeRoll.key} label={activeRoll.label} subtitle={model.name} preparedDefaultMode={activeRoll.check.sourceMode} resolveFormula={options => rollFormula(activeRoll, options)} resolveCheck={() => activeRoll.check} onConfirm={options => onRoll('catalog-check', activeRoll.key, options)} onClose={() => setActiveRoll(undefined)}/>}
         {themeOpen && <ThemeModal current={theme} onSelect={setTheme} onClose={() => setThemeOpen(false)}/>}
     </div>;
 }

@@ -1,3 +1,5 @@
+import { findRoll, rollFormula } from '../rules/shared/rolls';
+import type { CharacterRulesModel } from '../rules/model';
 import {prepareCombatModifiers606} from './preparation/combat-modifiers';
 import { evaluateCharacter } from '../rules/evaluate';
 import {preparePhysical606} from './preparation/physical';
@@ -139,8 +141,10 @@ export class DnD5eAdapter extends BaseSystemAdapter {
         const rules = resolveRulesContext(context.world);
         const catalogRules = rules.settings['dnd5e.rulesVersion'];
         const exhaustion = rules.settings['dnd5e.disableExhaustion'];
+        const proficiency = rules.settings['dnd5e.proficiencyModifier'];
         if (actor.type === 'character') prepared.derived.catalogCharacter = evaluateCharacter(actor, {
             rulesVersion: catalogRules && catalogRules.status !== 'unavailable' && (catalogRules.value === 'modern' || catalogRules.value === 'legacy') ? catalogRules.value : undefined,
+            proficiencyMode: proficiency && proficiency.status !== 'unavailable' && (proficiency.value === 'bonus' || proficiency.value === 'dice') ? proficiency.value : undefined,
             disableExhaustion: exhaustion && exhaustion.status !== 'unavailable' && typeof exhaustion.value === 'boolean' ? exhaustion.value : undefined,
         });
         const decoded = rules.status === 'supported' ? decodeActor606(actor) : null;
@@ -312,6 +316,11 @@ export class DnD5eAdapter extends BaseSystemAdapter {
         key: string,
         _options?: RollDataOptions,
     ): RollData | null {
+        if (type === 'catalog-check') {
+            const roll = findRoll(actor.derived.catalogCharacter as CharacterRulesModel | undefined, key);
+            const formula = roll && rollFormula(roll, _options);
+            return formula ? { formula, label: roll.label } : null;
+        }
         const s = actor.system as Partial<D5eSystem>;
         const lifecycle = actor.derived.lifecycle as { status?: string; profile?: string } | undefined;
         const selectedLegacy = lifecycle?.status === 'supported' && lifecycle.profile === 'legacy-limited';
@@ -374,6 +383,13 @@ export class DnD5eAdapter extends BaseSystemAdapter {
     }
 
     getInitiativeFormula(actor: PreparedActorData): string {
+        const catalog = actor.derived.catalogCharacter as CharacterRulesModel | undefined;
+        if (catalog) {
+            const roll = findRoll(catalog, 'initiative:initiative');
+            const formula = roll && rollFormula(roll);
+            if (!formula) throw new SdkError('validation', roll?.check.unavailableReason ?? roll?.check.defaultUnavailableReason ?? 'Initiative calculation is unavailable');
+            return formula;
+        }
         const lifecycle=actor.derived.lifecycle as any;
         if(lifecycle?.status==='supported'&&lifecycle.profile==='legacy-limited'){
             const s=actor.system as Partial<D5eSystem>;

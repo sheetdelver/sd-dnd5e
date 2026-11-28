@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Roll shared character checks
+
 - Apply shared condition rules
 
 - Apply mapped effects to totals

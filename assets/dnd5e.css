@@ -591,3 +591,12 @@
 .sdk-module--dnd5e .dnd-check-row dd { margin: 0; text-align: right; font-weight: 600; max-width: 95px; }
 .sdk-module--dnd5e .dnd-check-row small, .sdk-module--dnd5e .dnd-check-detail { display: block; font-size: 9px; color: var(--text-secondary); margin-top: 2px; }
 .sdk-module--dnd5e .dnd-check-note { display: block; font-size: 10px; color: var(--text-secondary); line-height: 1.5; margin-top: 10px; }
+
+/* Shared-model roll triggers preserve the sheet's stat typography. */
+.sdk-module--dnd5e .dnd-catalog-roll {
+    color: var(--theme-primary); font: inherit; font-weight: inherit;
+    border: 1px solid var(--theme-border); border-radius: 4px;
+    background: var(--surface-elevated); padding: 2px 7px; cursor: pointer;
+}
+.sdk-module--dnd5e .dnd-catalog-roll:hover:not(:disabled) { box-shadow: 0 0 6px var(--theme-glow); }
+.sdk-module--dnd5e .dnd-catalog-roll:disabled { color: inherit; opacity: .7; cursor: default; }

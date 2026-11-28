@@ -431,3 +431,14 @@ later phases, dynamic predicates, item enchantments and execution remain pending
 Native6.1.2 references: config.conditionEffects, settings legacy/exhaustion handlers,
 Common/Creature/Attributes preparation and Actor.conditionRollReductions. Contextual
 attack conditions, damage application and final effects remain separate work.
+
+## Shared check controls — November28
+
+- [x] Owner controls for ability/save/skill/tool/initiative rolls on both layouts.
+- [x] Shared mode/bound formula compiler and current-server descriptor resolution.
+- [x] Existing roll modal, public SDK callbacks and host chat/audience routing.
+- [x] Composed action regression rejects caller formulas and observes changed stats.
+
+415-file typing passed; synthetic browser verifies modal submission and layouts at
+360/820/1280px. A transient host CSS500 was the local watcher restarting; retry
+passed. No native actor/chat mutation was used. Full native acceptance outstanding.

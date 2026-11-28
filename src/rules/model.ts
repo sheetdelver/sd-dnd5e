@@ -1,6 +1,10 @@
+import type { PreparedNumericD20 } from '../logic/preparation/d20-configuration';
 /** Serializable presentation contract. Source facts never masquerade as effective totals. */
 export type CellState = 'source' | 'base' | 'calculated' | 'pending' | 'missing';
+export interface RuleRoll { key: string; label: string; check: PreparedNumericD20 }
 export interface RuleCell {
+    roll?: RuleRoll;
+    checkContext?: { ability: string; training: number | null };
     id: string;
     label: string;
     state: CellState;
@@ -46,4 +50,4 @@ export interface RuleTable {
 }
 
 /** World settings supplied by Core; absence is explicit, never guessed from item names. */
-export interface CatalogOptions { rulesVersion?: 'modern' | 'legacy'; disableExhaustion?: boolean }
+export interface CatalogOptions { rulesVersion?: 'modern' | 'legacy'; disableExhaustion?: boolean; proficiencyMode?: 'bonus' | 'dice' }

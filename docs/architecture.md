@@ -1959,3 +1959,14 @@ automation setting, including legacy half maximum HP. Advantage/disadvantage can
 across source and condition contributions. Missing settings or timed applicability
 remain visible in calculation details. These calculations do not apply damage or
 execute contextual attack rules. Raw source and condition documents remain unchanged.
+
+## Shared check execution — November28
+
+The catalog publishes check descriptors beside displayed bonuses. Ability checks,
+saves, skills, tools and initiative use these descriptors in the existing roll
+dialog. The adapter resolves `catalog-check` keys against the current prepared
+model; client formulas are never execution authority. Core still owns dice, chat,
+visibility and authorization. Initiative HUD uses the same catalog result. Missing
+proficiency settings, proficiency dice, automatic Lucky rerolls and unsupported
+die-bound combinations remain localized unavailable choices. No resource mutation
+is part of rolling a check.

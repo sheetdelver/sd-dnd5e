@@ -36,7 +36,7 @@ Species sense inheritance and recorded training/languages/defenses are mapped.
 Class/subclass casting selection, shared spell/Pact slot pools and base casting
 bonuses/preparation limits, spell origins/abilities and prepared counts are mapped. Prioritize class/species coverage and the
 shared model. The latest user direction authorizes continuing toward a practical80% milestone, including reconnecting ordinary actions after their shared rules. Rest remains a later workflow; do not reuse its incomplete old execution.
-Full feature/effect interpretation and action controls remain incomplete.
+Shared checks now expose owner roll controls through the existing modal and SDK callback. Full feature/effect interpretation and activity execution remain incomplete.
 Shared activity previews map activation, resource links, save/check DCs and base
 damage/healing/utility formulas; they do not execute or establish availability.
 Continue class/species contributions and shared effective-stat composition; do not add a component per
