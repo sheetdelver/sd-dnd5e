@@ -1,4 +1,4 @@
-import { SDKContext } from '@sheet-delver/sdk/react';
+import { MockSDKProvider } from '@sheet-delver/sdk/testing';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -39,7 +39,7 @@ const prepared = new DnD5eAdapter().prepareActorData(actor as unknown as Foundry
     worldEpoch: 1, sourceRevision: 1, systemId: 'dnd5e', systemVersion: '6.1.2', moduleId: 'dnd5e', moduleVersion: '0.4.1',
 } as ActorPreparationContext);
 assert.deepEqual(prepared.derived.catalogCharacter, model, 'Actual adapter publishes the same source model despite legacy gates');
-const sheet = renderToStaticMarkup(createElement(SDKContext.Provider, { value: { documents: { mutate: () => ({}) } } as any }, createElement(Sheet, {
+const sheet = renderToStaticMarkup(createElement(MockSDKProvider, {}, createElement(Sheet, {
     actor: prepared, isOwner: true, onRoll: async () => {}, onUpdate: async () => {},
 })));
 assert.match(sheet, /Total class levels/);
