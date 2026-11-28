@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Compact shared action cards
+
 - Normalize source and enchantments
 - Honor initiative world settings
 

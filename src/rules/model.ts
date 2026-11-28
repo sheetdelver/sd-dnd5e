@@ -5,6 +5,7 @@ export interface RuleFormula { key: string; label: string; formula: string }
 export interface RuleRoll { key: string; label: string; check: PreparedNumericD20 }
 export interface RuleEdit { label: string; path: string; itemId?: string; kind: 'number' | 'boolean' | 'text'; value: string | number | boolean; min?: number; max?: number; reverseMax?: number }
 export interface RuleCell {
+    summary?: boolean;
     edit?: RuleEdit;
     formulaRoll?: RuleFormula;
     roll?: RuleRoll;
@@ -19,6 +20,7 @@ export interface RuleCell {
     rollMode?: -1 | 0 | 1 | null;
 }
 export interface RuleSection {
+    presentation?: 'compact';
     img?: string;
     description?: string;
     id: string;

@@ -10,7 +10,7 @@ import { deterministicFormula606 as formula } from '../../logic/preparation/dete
 import { prepareActivityDamageSource606 } from '../../logic/preparation/damage-source';
 
 const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
-const NOTE = 'Base preview only; no use, roll or resource change. Effects, scaling and activity availability are not applied.';
+const NOTE = 'Mapped calculation. Rolling and resource spending are separate; target effects and advanced choices remain manual.';
 function resolveItem(target: string, context: RulesContext): Record<string, unknown> | null {
     const direct = context.owned.filter(item => item._id === target);
     const parts = target.split(':'), key = parts.at(-1), type = parts.length === 2 ? parts[0] : null;
@@ -120,7 +120,8 @@ export function activitySections(context: RulesContext, casting: CastingResult):
             if (itemIssues?.length) for (const cell of cells.filter(cell => cell.roll || cell.formulaRoll)) {
                 delete cell.roll; delete cell.formulaRoll; cell.state = 'pending'; cell.value = null; cell.note = `This item's enchantment needs interpretation: ${itemIssues.join(' ')}`;
             }
-            return { id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${type}`, cells };
+            for (const cell of cells) cell.summary = ['activation', 'attack', 'dc', 'targets', 'roll'].includes(cell.id) || cell.id.startsWith('damage-') || !!cell.edit;
+            return { presentation: 'compact', img: text(item.img) ?? undefined, id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${type}`, cells };
         });
     });
 }

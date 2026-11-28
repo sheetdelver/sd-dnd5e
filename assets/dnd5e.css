@@ -561,7 +561,7 @@
 .sdk-module--dnd5e .dnd-sheet-tabs button { padding: 8px; color: var(--text-secondary); background: transparent; border: 0; border-bottom: 2px solid transparent; font-size: 11px; text-transform: uppercase; cursor: pointer; }
 .sdk-module--dnd5e .dnd-sheet-tabs button[aria-pressed="true"] { color: var(--text-primary); border-bottom-color: var(--theme-primary); font-weight: bold; }
 .sdk-module--dnd5e .dnd-character-sheet button:focus-visible { outline: 2px solid var(--theme-primary); outline-offset: 3px; }
-.sdk-module--dnd5e .dnd-character-sheet .dnd-rules-grid { display: flex; flex-direction: column; padding: 0; gap: 12px; }
+.sdk-module--dnd5e .dnd-character-sheet .dnd-rules-grid { display: flex; flex-direction: column; align-items: stretch; padding: 0; gap: 12px; }
 .sdk-module--dnd5e .dnd-character-sheet .dnd-rules-card { padding: var(--block-padding); border: var(--block-border-width) solid var(--theme-border); border-radius: var(--block-radius); }
 .sdk-module--dnd5e .dnd-character-sheet .dnd-rules-card h2 { font: 600 11px var(--font-body); text-transform: uppercase; color: var(--theme-primary); }
 .sdk-module--dnd5e .dnd-character-sheet .dnd-rules-cell { font-size: 12px; padding: 8px 0; }

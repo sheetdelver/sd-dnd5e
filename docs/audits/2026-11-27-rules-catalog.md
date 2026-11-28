@@ -492,5 +492,12 @@ actual-character acceptance or proof of80% completion.
 - Current README, architecture, ADR0004, rules guide and agent guidance reconciled.
   Core API/SDK/authoring/manifest/UI guides and release requirements are unaffected.
 
-Actions remain verbose in the saved-character rendering; a compact presentation
-checkpoint follows. Actual local player acceptance remains outstanding.
+The following presentation checkpoint compacts Actions using model summary hints:
+rolls, DCs and editable counters remain visible, other details expand on demand.
+Card widths now fill their column. Focused catalog/activity tests,425-file typing
+and synthetic roll/edit/navigation checks at360/820/1280 passed; saved Krusky
+rendering was visually reviewed. Actual local player acceptance remains outstanding.
+
+Contract/import/CSS checks and isolated distribution packaging passed with the
+local Core0.22.4 toolchain. No remote CI or pinned0.19.3 CI-toolchain run is claimed.
+No release metadata changed.

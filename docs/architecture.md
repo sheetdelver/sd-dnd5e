@@ -17,6 +17,10 @@ Core-authorized source and declared world settings enter this pure pipeline:
 5. `CatalogView` formats that model in the established D&D Beyond-style desktop
    and mobile layouts. It never interprets raw Actor rules.
 
+Action sections mark summary cells in the model. The generic renderer keeps rolls,
+DCs and counters visible while collapsing diagnostic details; it does not select
+raw rule fields to decide which values to show.
+
 The adapter publishes `derived.catalogCharacter`. Class/species/item catalogs
 organize source mappings and progressions; shared functions handle arithmetic,
 formulas and dependencies. Exact owned grants and advancement roots supply scale,

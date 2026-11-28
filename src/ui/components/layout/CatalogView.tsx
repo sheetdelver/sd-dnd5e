@@ -28,17 +28,23 @@ function CellValue({ cell, signed, onRoll, onEdit, onFormula }: CellActions & { 
 }
 
 export function CatalogGroup({ group, onRoll, onEdit, onFormula, foundryUrl }: CellActions & { group: RuleGroup; foundryUrl?: string }) {
+    const rows = (cells: RuleCell[], compact = false) => <dl>{cells.map(cell => <div key={cell.id} className={`dnd-rules-cell dnd-rules-${cell.state}`} title={compact ? cell.note : undefined}>
+        <dt>{cell.label}{cell.detail && <span className="dnd-check-detail">{cell.detail}</span>}</dt><dd><CellValue cell={cell} onRoll={onRoll} onEdit={onEdit} onFormula={onFormula}/></dd>
+        {cell.note && (!compact || cell.state === 'pending') && <small>{cell.note}</small>}
+    </div>)}</dl>;
     return <div className="dnd-rules-grid">
         {!group.sections.length && <p className="dnd-rules-empty">No {group.title.toLowerCase()} recorded.</p>}
-        {group.sections.map(section => <section key={section.id} className="dnd-rules-card block-card" data-rule={section.ruleId}>
-            <h2 className="block-heading">{section.img && <img className="dnd-catalog-icon" src={resolveImage(section.img, foundryUrl)} alt=""/>}{section.title}</h2>
-            {section.description && <details className="dnd-catalog-description"><summary>Description</summary><div dangerouslySetInnerHTML={{ __html: processHtmlContent(section.description, foundryUrl ?? '') }}/></details>}
-            <dl>{section.cells.map(cell => <div key={cell.id} className={`dnd-rules-cell dnd-rules-${cell.state}`}>
-                <dt>{cell.label}{cell.detail && <span className="dnd-check-detail">{cell.detail}</span>}</dt><dd><CellValue cell={cell} onRoll={onRoll} onEdit={onEdit} onFormula={onFormula}/></dd>
-                {cell.note && <small>{cell.note}</small>}
-            </div>)}</dl>
-            <details className="dnd-rules-reference"><summary>Mapping reference</summary><code>{section.ruleId}</code></details>
-        </section>)}
+        {group.sections.map(section => {
+            const compact = section.presentation === 'compact';
+            return <section key={section.id} className="dnd-rules-card block-card" data-rule={section.ruleId}>
+                <h2 className="block-heading">{section.img && <img className="dnd-catalog-icon" src={resolveImage(section.img, foundryUrl)} alt=""/>}{section.title}</h2>
+                {section.description && <details className="dnd-catalog-description"><summary>Description</summary><div dangerouslySetInnerHTML={{ __html: processHtmlContent(section.description, foundryUrl ?? '') }}/></details>}
+                {rows(compact ? section.cells.filter(cell => cell.summary) : section.cells, compact)}
+                <details className="dnd-rules-reference"><summary>{compact ? 'Details and limitations' : 'Mapping reference'}</summary>
+                    {compact && rows(section.cells.filter(cell => !cell.summary))}<code>{section.ruleId}</code>
+                </details>
+            </section>;
+        })}
     </div>;
 }
 
