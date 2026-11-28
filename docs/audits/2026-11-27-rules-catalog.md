@@ -530,3 +530,26 @@ suites and429-file typing pass. No live writes or new public SDK contract.
   remains unavailable. Server resolves allowlisted choice from current model.
 - Composed regression covers cast levels, invalid choices, scale inheritance and
   custom terms. No new SDK capability or live source mutation.
+
+## Shared recovery checkpoint — November28
+
+Native6.1.2 Actor5e rest methods, HitDice.createHitDiceUpdates, UsesField and
+CalendarSetting.manualRecovery supply one pure recovery plan. Shared validated
+world options now feed both preparation and actions. Short/long rest defaults,
+2014 half/2024 full hit-die recovery (largest first), Pact/ordinary slots, HP,
+exhaustion and constant use recovery are mapped. Period ordering matches native
+daily → long → short selection. No runtime browser or Core contract is added.
+
+The actual sheet offers a themed review/apply dialog. The existing command journal
+checks current owner/world/source, records exact acknowledgements, reads back each
+step, and stops on partial/uncertain outcomes. It does not provide cross-client
+transactions. The user must inspect uncertain outcomes before another recovery.
+
+Explicit exceptions: dice-based or gritty multi-day formula recovery, missing
+calendar settings, uncalculated effect-dependent capacities, automatic effect
+expiry/destruction, hit-die healing and native hooks/time advancement. This is a
+completed-rest recovery utility, not a simulation of rest eligibility or duration.
+
+Composed regression covers edition, recovery ordering, manual/calendar exclusions,
+source immutability, ownership, changed-source rejection and lost-ack/replay safety.
+No live Actor mutations or new native acceptance claimed.

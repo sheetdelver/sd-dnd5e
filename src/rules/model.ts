@@ -58,4 +58,4 @@ export interface RuleTable {
 }
 
 /** World settings supplied by Core; absence is explicit, never guessed from item names. */
-export interface CatalogOptions { rulesVersion?: 'modern' | 'legacy'; disableExhaustion?: boolean; proficiencyMode?: 'bonus' | 'dice'; distanceUnit?: 'ft' | 'm'; metricWeight?: boolean; currencyWeight?: boolean; encumbrance?: 'none' | 'normal' | 'variant'; initiativeScore?: 'none' | 'npcs' | 'all'; initiativeTiebreaker?: boolean }
+export interface CatalogOptions { manualDailyRecovery?: boolean; restVariant?: 'normal' | 'gritty' | 'epic'; rulesVersion?: 'modern' | 'legacy'; disableExhaustion?: boolean; proficiencyMode?: 'bonus' | 'dice'; distanceUnit?: 'ft' | 'm'; metricWeight?: boolean; currencyWeight?: boolean; encumbrance?: 'none' | 'normal' | 'variant'; initiativeScore?: 'none' | 'npcs' | 'all'; initiativeTiebreaker?: boolean }

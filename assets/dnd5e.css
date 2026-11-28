@@ -604,3 +604,13 @@
 .sdk-module--dnd5e .dnd-catalog-description { font-size: 13px; margin-bottom: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 .sdk-module--dnd5e .dnd-catalog-description img { max-width: 100%; height: auto; }
 .sdk-module--dnd5e .dnd-catalog-edit-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }
+
+.sdk-module--dnd5e .dnd5e-recovery-review p { margin: 12px 0; }
+.sdk-module--dnd5e .dnd5e-recovery-review button,
+.sdk-module--dnd5e .dnd5e-recovery-review select {
+    padding: 8px 12px; margin: 4px 6px 4px 0; max-width: 100%;
+    border: 1px solid var(--theme-border); border-radius: var(--block-radius);
+    background: var(--surface-card); color: var(--text-primary); font: inherit;
+}
+.sdk-module--dnd5e .dnd5e-recovery-review button:disabled { opacity: .5; }
+.sdk-module--dnd5e .dnd5e-recovery-review li { margin: 6px 0; overflow-wrap: anywhere; }

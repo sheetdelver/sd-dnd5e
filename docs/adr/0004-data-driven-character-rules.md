@@ -16,6 +16,9 @@ shared rule outputs feed the familiar sheet positions and content tabs.
 On November28 the user reaffirmed class/species mapping as the immediate priority
 and deferred rest reconstruction. Complete reusable rule contributions before
 reconnecting action controls; retain the existing visual design throughout.
+The subsequent remaining-coverage request selects shared recovery mapping and
+reviewed rest application after the calculation checkpoints. The former rest
+implementation stays disconnected; unmapped recovery remains an explicit exception.
 
 The user selected this approach after native-client evaluation and review of
 DDB Importer. Browser independence is a requirement. A native browser, Beyond

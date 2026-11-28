@@ -1,3 +1,4 @@
+import { catalogOptions } from '../rules/shared/options';
 import { findFormulaRoll, formulaRoll } from '../rules/activities/formulas';
 import { findRoll, rollFormula } from '../rules/shared/rolls';
 import type { CharacterRulesModel } from '../rules/model';
@@ -140,26 +141,7 @@ export class DnD5eAdapter extends BaseSystemAdapter {
         // Separate source/base presentation from the legacy effective-rule gates.
         // Retain the existing action engine until each catalog action is mapped.
         const rules = resolveRulesContext(context.world);
-        const catalogRules = rules.settings['dnd5e.rulesVersion'];
-        const exhaustion = rules.settings['dnd5e.disableExhaustion'];
-        const proficiency = rules.settings['dnd5e.proficiencyModifier'];
-        const weight = rules.settings['dnd5e.metricWeightUnits'];
-        const coins = rules.settings['dnd5e.currencyWeight'];
-        const encumbrance = rules.settings['dnd5e.encumbrance'];
-        const metric = rules.settings['dnd5e.metricLengthUnits'];
-        const initiativeScore = rules.settings['dnd5e.initiativeScore'];
-        const initiativeTie = rules.settings['dnd5e.initiativeDexTiebreaker'];
-        if (actor.type === 'character') prepared.derived.catalogCharacter = evaluateCharacter(actor, {
-            rulesVersion: catalogRules && catalogRules.status !== 'unavailable' && (catalogRules.value === 'modern' || catalogRules.value === 'legacy') ? catalogRules.value : undefined,
-            metricWeight: weight && weight.status !== 'unavailable' && typeof weight.value === 'boolean' ? weight.value : undefined,
-            currencyWeight: coins && coins.status !== 'unavailable' && typeof coins.value === 'boolean' ? coins.value : undefined,
-            encumbrance: encumbrance && encumbrance.status !== 'unavailable' && ['none', 'normal', 'variant'].includes(String(encumbrance.value)) ? encumbrance.value as 'none' | 'normal' | 'variant' : undefined,
-            initiativeScore: initiativeScore && initiativeScore.status !== 'unavailable' && ['none', 'npcs', 'all'].includes(String(initiativeScore.value)) ? initiativeScore.value as 'none' | 'npcs' | 'all' : undefined,
-            initiativeTiebreaker: initiativeTie && initiativeTie.status !== 'unavailable' && typeof initiativeTie.value === 'boolean' ? initiativeTie.value : undefined,
-            distanceUnit: metric && metric.status !== 'unavailable' && typeof metric.value === 'boolean' ? metric.value ? 'm' : 'ft' : undefined,
-            proficiencyMode: proficiency && proficiency.status !== 'unavailable' && (proficiency.value === 'bonus' || proficiency.value === 'dice') ? proficiency.value : undefined,
-            disableExhaustion: exhaustion && exhaustion.status !== 'unavailable' && typeof exhaustion.value === 'boolean' ? exhaustion.value : undefined,
-        });
+        if (actor.type === 'character') prepared.derived.catalogCharacter = evaluateCharacter(actor, catalogOptions(rules));
         const decoded = rules.status === 'supported' ? decodeActor606(actor) : null;
         prepared.derived.lifecycle = { status: rules.status, reason: rules.reason,
             profile: rules.profile, identity: rules.identity,

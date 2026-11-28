@@ -30,8 +30,9 @@ Owner controls use shared roll/source-edit descriptors and public SDK operations
 Checks, default attacks and ordinary damage/healing rolls are available; rolling
 is separate from resource spending. HP, slots, uses, quantities, equipment and
 spell preparation can be edited manually. The old action/card engine is retained
-where not migrated. Rest reconstruction remains deferred; do not revive its old
-incomplete execution. The user authorized continuing toward a practical80%
+where not migrated. Shared rest recovery is reviewed and applied through the command journal;
+do not revive the old incomplete Rest.tsx execution. Dice-based recovery, hit-die
+healing and expiry/target effects remain manual. The user authorized continuing toward a practical80%
 checkpoint, with local commits between landmarks. Percentage estimates must
 identify their scope and never imply measured native parity.
 

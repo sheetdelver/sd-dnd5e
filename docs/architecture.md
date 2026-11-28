@@ -81,7 +81,22 @@ configured currency weight and size/Powerful Build capacity. It uses native unit
 conversions and declared settings, rejecting invalid container graphs. Native
 non-persisted encumbrance fields are rebuilt; thresholds do not create statuses.
 
-Rolling does not spend resources or apply target effects. Rest, multi-resource
+Shared rest recovery uses `shared/recovery.ts` and the existing server command
+journal. POST `recovery` accepts review (actorId, type, newDay), execute or status
+(actorId, operationId). Server-owned plans use current owner access, world settings
+and source fingerprints; each Actor/Item update is acknowledged and read back.
+Duplicate or uncertain operations are never automatically replayed. These writes
+are not atomic with independent Foundry edits; partial outcomes require inspection.
+The dialog retains only its caller/world/actor-scoped operation reference.
+
+Short rests recover Pact slots and configured short-rest uses. Long rests recover
+HP/temp HP, edition-specific hit dice, slots, exhaustion and configured uses.
+Daily recovery follows calendar settings and an explicit new-day choice.
+Dice-based/multi-day formula recovery, rest-expiring effects, hit-die healing and
+native rest hooks/time advancement are excluded. No legacy rest implementation is
+re-enabled.
+
+Rolling does not spend resources or apply target effects. Multi-resource
 consumption, critical/offhand/ammunition choices and automatic Lucky
 rerolls remain unfinished/manual. Older card/action preparation remains retained
 where not migrated. See the active audit for verification and operator acceptance.

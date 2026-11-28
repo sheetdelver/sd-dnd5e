@@ -38,17 +38,8 @@ function section(table: RuleTable, source: unknown, context: RulesContext, id = 
 
 /** Reads immutable, authorized source documents. Does not use legacy prepared totals or apply grants. */
 export function evaluateCharacter(source: unknown, options: CatalogOptions = {}): CharacterRulesModel {
-    const sourceContext = buildRulesContext(normalizeCharacterSource(source), options);
-    const sourceEffectsPlan = planEffects(sourceContext);
-    const enchanted = projectItemEnchantments(sourceContext, sourceEffectsPlan);
-    const initialContext = buildRulesContext(enchanted.actor, options);
-    const effects = planEffects(initialContext), projection = projectEffects(initialContext, effects);
-    projection.applied += enchanted.applied; projection.issues.push(...enchanted.issues);
-    const context = buildRulesContext(projection.actor, options), { actor, owned } = context;
-    context.itemIssues = enchanted.unresolvedItems;
-    context.modeStates = projection.modeStates;
-    context.conditions = prepareConditions(context, effects);
-    projection.issues.push(...context.conditions.issues);
+    const { context, sourceContext, sourceEffectsPlan, effects, projection } = prepareCharacterContext(source, options);
+    const { actor, owned } = context;
     const overview = characterTables.map(table => section(table, actor, context));
     const health = overview.find(entry => entry.ruleId === 'character/health');
     if (health) {
@@ -120,7 +111,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
     });
     attachCheckRolls(context, groups);
     attachSourceControls(sourceContext, groups);
-    if (projection.applied || context.conditions.statuses.size) for (const group of groups.filter(group => group.id !== 'effects')) for (const section of group.sections) {
+    if (projection.applied || (context.conditions?.statuses.size ?? 0)) for (const group of groups.filter(group => group.id !== 'effects')) for (const section of group.sections) {
         section.title = section.title.replace(/ \(base\)/g, '');
         const changedTraits = ['character/traits', 'character/training'].includes(section.ruleId) && projection.paths.some(path => path.startsWith('system.traits.'));
         if (changedTraits) section.title = section.title.replace(/ \(recorded\)/g, '');
@@ -133,5 +124,21 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
         }
     }
     return { schema: 1, name: text(actor.name) ?? 'Unnamed character', img: text(actor.img) ?? '', groups,
-        calculation: { appliedEffects: projection.applied, appliedConditions: context.conditions.statuses.size, issues: [...new Set(projection.issues)] } };
+        calculation: { appliedEffects: projection.applied, appliedConditions: (context.conditions?.statuses.size ?? 0), issues: [...new Set(projection.issues)] } };
+}
+
+/** Same preparation stages for read models and reviewed operations. */
+export function prepareCharacterContext(source: unknown, options: CatalogOptions = {}) {
+    const sourceContext = buildRulesContext(normalizeCharacterSource(source), options);
+    const sourceEffectsPlan = planEffects(sourceContext);
+    const enchanted = projectItemEnchantments(sourceContext, sourceEffectsPlan);
+    const initialContext = buildRulesContext(enchanted.actor, options);
+    const effects = planEffects(initialContext), projection = projectEffects(initialContext, effects);
+    projection.applied += enchanted.applied; projection.issues.push(...enchanted.issues);
+    const context = buildRulesContext(projection.actor, options);
+    context.itemIssues = enchanted.unresolvedItems;
+    context.modeStates = projection.modeStates;
+    context.conditions = prepareConditions(context, effects);
+    projection.issues.push(...context.conditions.issues);
+    return { context, sourceContext, sourceEffectsPlan, effects, projection };
 }

@@ -10,6 +10,7 @@ import RollModal from '../modals/RollModal';
 import { formulaRoll } from '../../../rules/activities/formulas';
 import { rollFormula, rollAvailable } from '../../../rules/shared/rolls';
 import ThemeModal from '../modals/ThemeModal';
+import CatalogRecoveryModal from '../modals/CatalogRecoveryModal';
 
 /** Formatting only. Rules and availability come from the shared model. */
 function Value({ cell, signed = false }: { cell?: RuleCell; signed?: boolean }) {
@@ -68,6 +69,7 @@ const MOBILE_TABS = [['abilities', 'Abilities'], ['skills', 'Skills'], ...TABS] 
 
 /** Restores the established sheet composition; never reads Actor source or computes rules. */
 export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner = false }: { model: CharacterRulesModel; foundryUrl?: string; isOwner?: boolean; onEdit?: (edit: RuleEdit, value: string | number | boolean) => Promise<void>; onRoll?: (type: string, key: string, options?: Record<string, unknown>) => Promise<void> }) {
+    const [restType, setRestType] = useState<'short' | 'long'>();
     const [activeFormula, setActiveFormula] = useState<RuleFormula>();
     const chooseFormula = isOwner && onRoll ? setActiveFormula : undefined;
     const [activeEdit, setActiveEdit] = useState<RuleEdit>();
@@ -148,7 +150,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
                 <p>{[...group('species').sections, ...group('classes').sections].map(entry => entry.title).join(' · ')}
                     {' · '}<span title={cell('identity', 'level')?.label}>Level <Value cell={cell('identity', 'level')}/></span></p>
             </div>
-            <div className="dnd-sheet-rest" title={cell('health', 'rest')?.note}><button disabled>Short rest</button><button disabled>Long rest</button><small>Rest actions not mapped yet</small></div>
+            <div className="dnd-sheet-rest"><button type="button" disabled={!isOwner} onClick={() => setRestType('short')}>Short rest</button><button type="button" disabled={!isOwner} onClick={() => setRestType('long')}>Long rest</button></div>
         </div></header>
         <p className="dnd-sheet-footnote">{calculated ? 'Mapped effects and conditions included' : 'Base calculations'} · select a highlighted value to roll or edit</p>
         {!!model.calculation?.issues.length && <details className="dnd-sheet-mapping"><summary>Calculation details · {model.calculation.issues.length} pending rule(s)</summary>
@@ -179,6 +181,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
         {activeFormula && onRoll && <RollModal rollType="catalog-formula" rollKey={activeFormula.key} label={activeFormula.label} subtitle="Roll only · resources remain unchanged" configFields={activeFormula.choices ? [{ ...activeFormula.choices, options: activeFormula.choices.options.map(({value,label,formula}) => ({value,label,disabled:!formula})) }] : []} resolveCheck={() => ({ fixed: true })} resolveFormula={options => formulaRoll(activeFormula, options)} onConfirm={options => onRoll('catalog-formula', activeFormula.key, options)} onClose={() => setActiveFormula(undefined)}/>}
         {activeEdit && onEdit && <CatalogEditModal edit={activeEdit} onSave={onEdit} onClose={() => setActiveEdit(undefined)}/>}
         {activeRoll && onRoll && <RollModal rollType="catalog-check" rollKey={activeRoll.key} label={activeRoll.label} subtitle={model.name} preparedDefaultMode={activeRoll.check.sourceMode} resolveFormula={options => rollFormula(activeRoll, options)} resolveCheck={() => activeRoll.check} onConfirm={options => onRoll('catalog-check', activeRoll.key, options)} onClose={() => setActiveRoll(undefined)}/>}
+        {restType && <CatalogRecoveryModal initialType={restType} onClose={() => setRestType(undefined)}/>}
         {themeOpen && <ThemeModal current={theme} onSelect={setTheme} onClose={() => setThemeOpen(false)}/>}
     </div>;
 }

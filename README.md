@@ -9,6 +9,7 @@ Support is still in development.
 - Shared class/species progression, stats, equipment and spellcasting calculations.
 - Ability checks, saves, concentration, initiative, attacks and damage/healing rolls.
 - HP, death-save/hit-die counters, spell slots, uses and equipment controls.
+- Reviewed short/long rest recovery with manual exceptions.
 - Item descriptions, artwork, effects and condition inspection.
 - Explicit explanations for unfinished rule mappings.
 
@@ -18,8 +19,8 @@ See the [releases](https://github.com/sheetdelver/sd-dnd5e/releases),
 [changelog](CHANGELOG.md), [module architecture](docs/architecture.md) and
 [working guidance](AGENTS.md).
 
-Rolling and resource spending are separate. Rest, automatic consumption and
-advanced effect handling remain unfinished; the module is not yet accepted as
+Rolling and resource spending are separate. Automatic consumption, rest-related
+effect expiry and advanced effect handling remain unfinished; the module is not yet accepted as
 table-ready. See the [development plan](docs/audits/2026-11-27-rules-catalog.md).
 Native admission does not imply complete rules parity.
 

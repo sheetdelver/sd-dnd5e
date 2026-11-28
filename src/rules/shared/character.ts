@@ -26,7 +26,6 @@ export const characterTables: RuleTable[] = [
         { id: 'baseMax', label: 'Maximum HP (base)', operation: 'base-hp-maximum' },
         { id: 'dice', label: 'Hit dice (base)', operation: 'base-hit-dice' },
         { id: 'max', label: 'Maximum HP (effective)', pending: 'HP effect and condition composition is not mapped yet.' },
-        { id: 'rest', label: 'Rest and recovery', pending: 'Spending hit dice and applying rest recovery are not mapped yet.' },
     ]),
     table('defenses', 'Defenses and movement', [
     ]),
