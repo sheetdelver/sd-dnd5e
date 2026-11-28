@@ -9,6 +9,7 @@ Support is still in development.
 - Class/species mappings, linked features and base progression/resource previews.
 - Base ability modifiers, advancement HP, hit-dice pools and visible stored effects.
 - Base saves, skills, tools, passive senses and initiative from shared rule mappings.
+- Equipment-based AC and species movement previews.
 - Combat HUD initiative rolling.
 - Shared desktop/mobile rendering as rule mappings are completed.
 

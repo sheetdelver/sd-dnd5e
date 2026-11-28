@@ -22,8 +22,10 @@ The catalog refactor replaces rule interpretation, not that visual design. Rende
 model values/states only; do not reconnect raw-field calculations to recover styling.
 12 class and15 species entries have common source mappings; shared owned
 feature links, progression scales, base resources, HP, hit dice and ability
-modifiers are mapped. Visible stored effects are inspectable, not applied. Full
-feature/effect interpretation and action controls remain incomplete. Continue
+modifiers are mapped. Visible stored effects are inspectable, not applied.
+Base checks, saves, skills, tools, initiative, equipment AC and species movement
+now use shared rules; their effect/condition composition remains pending.
+Full feature/effect interpretation and action controls remain incomplete. Continue
 shared effective-stat composition and action models; do not add a component per
 completed field. Existing action/card preparation is retained and has not migrated.
 Inventory remaining source semantics, reuse correct existing implementations and

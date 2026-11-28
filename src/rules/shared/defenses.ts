@@ -1,0 +1,89 @@
+import type { RuleCell, RuleSection } from '../model';
+import type { RulesContext } from './context';
+import { number, record, text, pending } from './source';
+import { armorFormulas, type ArmorFormula } from '../items/armor/calculations';
+import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
+
+const NOTE = 'Base calculation from stored configuration and equipment. Effects, conditions, cover and transformation merges are not included.';
+const armorType = (item: Record<string, unknown>) => text(record(record(item.system).type).value);
+function equipment(context: RulesContext) {
+    const worn = context.owned.filter(item => item.type === 'equipment' && record(item.system).equipped === true);
+    const armors = worn.filter(item => ['light', 'medium', 'heavy', 'natural'].includes(armorType(item) ?? ''));
+    const shields = worn.filter(item => armorType(item) === 'shield');
+    return { armor: armors[0], shield: shields[0], multiple: armors.length > 1 || shields.length > 1 };
+}
+
+function armorValue(item: Record<string, unknown> | undefined, context: RulesContext): number | null {
+    if (!item) return 0;
+    const data = record(item.system), armor = record(data.armor), base = number(armor.value);
+    if (data.identified === false || base === null) return null;
+    // Native magicAvailable: armor supports mgc; required attunement must be fulfilled.
+    const magical = Array.isArray(data.properties) && data.properties.includes('mgc')
+        && (data.attunement !== 'required' || data.attuned === true);
+    const bonus = magical ? formula(armor.magicalBonus ?? '', context.bindings) : 0;
+    return bonus === null ? null : base + bonus;
+}
+
+export function armorClassCell(context: RulesContext): RuleCell {
+    const ac = record(record(record(context.actor.system).attributes).ac);
+    const base = pending('baseAC', 'Armor class (base)', 'An armor value or selected AC formula needs interpretation.');
+    const override = number(ac.override);
+    if (override !== null) return { ...base, state: 'base', value: override, note: `Stored AC override. ${NOTE}` };
+    if (text(ac.calc) || text(ac.formula)) return { ...base, note: 'Legacy AC configuration needs normalization before this calculation.' };
+    const { armor, shield, multiple } = equipment(context);
+    const armorAC = armor ? armorValue(armor, context) : 10, shieldAC = armorValue(shield, context);
+    if (armorAC === null || shieldAC === null) return base;
+    const flat = number(ac.flat) ?? 0;
+    const bindings: Record<string, number> = { ...context.bindings, 'attributes.ac.armor': armorAC, 'attributes.ac.shield': shieldAC, 'attributes.ac.flat': flat };
+    const cap = record(record(armor?.system).armor).dex;
+    if (cap != null && number(cap) === null) return base;
+    for (const key of ['str', 'dex', 'con', 'int', 'wis', 'cha']) {
+        const modifier = bindings[`abilities.${key}.mod`];
+        if (modifier !== undefined) bindings[`attributes.ac.clamped.${key}`] = armor && armorType(armor) === 'heavy' ? 0 : Math.min(modifier, number(cap) ?? Infinity);
+    }
+    if (bindings['attributes.ac.clamped.dex'] !== undefined) bindings['attributes.ac.dex'] = bindings['attributes.ac.clamped.dex'];
+    const selected = ac.calcs ?? ['unarmored', 'armored'];
+    if (!Array.isArray(selected) || selected.some(key => typeof key !== 'string' || !Object.hasOwn(armorFormulas, key))) return base;
+    if (ac.formulas !== undefined && !Array.isArray(ac.formulas)) return base;
+    const candidates: ArmorFormula[] = selected.map(key => armorFormulas[key]);
+    for (const source of Array.isArray(ac.formulas) ? ac.formulas : []) {
+        const custom = record(source);
+        if (typeof custom.formula !== 'string' || ['armored', 'shielded'].some(key => custom[key] != null && typeof custom[key] !== 'boolean')) return base;
+        candidates.push({ formula: custom.formula, armored: typeof custom.armored === 'boolean' ? custom.armored : undefined, shielded: typeof custom.shielded === 'boolean' ? custom.shielded : undefined });
+    }
+    const values = candidates.filter(candidate => candidate.formula && (candidate.armored === undefined || candidate.armored === !!armor)
+        && (candidate.shielded === undefined || candidate.shielded === !!shield)).map(candidate => formula(candidate.formula, bindings));
+    const bonus = formula(ac.bonus ?? '', bindings), minimum = formula(ac.min ?? '', bindings);
+    if (values.some(value => value === null) || bonus === null || minimum === null) return base;
+    return { ...base, state: 'base', value: Math.max(minimum, (values.length ? Math.max(...values as number[]) : flat) + shieldAC + bonus),
+        note: `${NOTE}${multiple ? ' Multiple armor/shields are equipped; the first of each in source order is used, as in Foundry.' : ''}` };
+}
+
+const MOVEMENT: Record<string, string> = { walk: 'Walking', burrow: 'Burrowing', climb: 'Climbing', fly: 'Flying', swim: 'Swimming' };
+// Native 6.1.2 uses simplified distance conversions, not physical SI conversion.
+const FEET_PER_UNIT: Record<string, number> = { ft: 1, mi: 5280, m: 10 / 3, km: 10000 / 3 };
+export function movementSection(context: RulesContext): RuleSection {
+    const system = record(context.actor.system), source = record(record(system.attributes).movement), speeds = record(source.speeds);
+    const species = context.owned.filter(item => item.type === 'race' && record(item.system).identified !== false);
+    const racial = species.length === 1 ? record(record(species[0].system).movement) : {};
+    const racialSpeeds = record(racial.speeds), units = text(source.units) ?? text(racial.units);
+    const { armor } = equipment(context), strength = context.bindings['abilities.str.value'];
+    const requirement = number(record(armor?.system).strength) ?? 0;
+    const ignores = record(record(context.actor.flags).dnd5e).ignoreArmorSpeedReduction === true;
+    const needsStrength = armor && requirement > 0 && !ignores;
+    const reduction = needsStrength && strength !== undefined && strength < requirement ? units && Object.hasOwn(FEET_PER_UNIT, units) ? 10 / FEET_PER_UNIT[units] : null : 0;
+    const bonus = formula(source.bonus ?? '', context.bindings);
+    const cells = Object.entries(MOVEMENT).map(([key, label]): RuleCell => {
+        const own = speeds[key], fallback = !own;
+        const raw = fallback ? racialSpeeds[key] ?? '' : own;
+        const speed = formula(raw, context.bindings);
+        const unavailable = speed === null || bonus === null || reduction === null || needsStrength && strength === undefined
+            || fallback && species.length > 1 || armor && record(armor.system).identified === false;
+        const value = unavailable ? null : Math.max(0, speed! - reduction!) > 0 ? Math.max(0, speed! - reduction! + bonus!) : 0;
+        return { id: key, label: `${label} speed (base)`, state: value === null ? 'pending' : 'base', value: value === null ? null : units ? `${value} ${units}` : value,
+            note: value === null ? 'Speed formula, species selection, armor strength or distance units need interpretation.'
+                : `Stored speed with species fallback, speed bonus and armor strength reduction. Effects, conditions and encumbrance are excluded.${units ? '' : ' Distance units are not recorded.'}` };
+    });
+    cells.push({ id: 'hover', label: 'Hover (base)', state: species.length > 1 ? 'pending' : 'base', value: species.length > 1 ? null : source.hover === true || racial.hover === true });
+    return { id: 'character-movement', title: 'Movement (base)', ruleId: 'character/movement', cells };
+}

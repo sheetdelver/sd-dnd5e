@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Map armor and movement
+
 - Map shared check bonuses
 
 - Restore familiar sheet layout

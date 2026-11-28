@@ -34,6 +34,12 @@ using optional Core-provided rules edition for feature differences. Its cells ca
 format/detail hints consumed by generic compact rows. Base flat bonuses are not
 effective rolls. UI components still only render cells. Dice/usage scales preserve inherited fields.
 
+`shared/defenses.ts` selects equipped armor/shields and declared AC formulas from
+`items/armor/calculations.ts`; it composes base AC, attunement-dependent magic,
+movement overrides/species fallback, bonuses and armor strength reduction. No
+class/species display name grants a mechanic. Effects, conditions and encumbrance
+remain outside these base results. Unknown formulas and concealed armor stay pending.
+
 States are `source` (stored fact), `base` (calculation before effects), `pending`
 (unimplemented interpretation), and `missing` (no usable source value). Preserve
 zero and false. Never promote a base value to an effective total by relabeling it.

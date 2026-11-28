@@ -77,7 +77,7 @@ export default function CatalogView({ model, foundryUrl }: { model: CharacterRul
     </section>;
     const summary = <div className="dnd-sheet-summary">
         {block('Proficiency (base)', cell('checks', 'baseProficiency'), true)}
-        {block('Speed', cell('defenses', 'movement'))}
+        {block('Speed (base)', cell('defenses', 'baseSpeed'))}
         {block('Inspiration', cell('identity', 'inspiration'))}
         <section className="block-card dnd-sheet-hp"><h2 className="block-heading">Hit points</h2>
             <div><strong><Value cell={cell('health', 'hp')}/></strong><span> / </span><strong><Value cell={cell('health', 'baseMax')}/></strong></div>
@@ -86,7 +86,7 @@ export default function CatalogView({ model, foundryUrl }: { model: CharacterRul
     </div>;
     const defenses = <div className="dnd-sheet-defense-row">
         {block('Initiative (base)', cell('defenses', 'baseInitiative'), true)}
-        {block('Armor class', cell('defenses', 'ac'))}
+        {block('Armor class (base)', cell('defenses', 'baseAC'))}
         {placeholder('Defenses', cell('defenses', 'traits'))}
         {placeholder('Conditions')}
     </div>;

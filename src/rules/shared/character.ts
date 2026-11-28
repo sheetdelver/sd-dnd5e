@@ -30,7 +30,7 @@ export const characterTables: RuleTable[] = [
         { id: 'rest', label: 'Rest and recovery', pending: 'Spending hit dice and applying rest recovery are not mapped yet.' },
     ]),
     table('defenses', 'Defenses and movement', [
-        { id: 'ac', label: 'Armor class', pending: 'Armor, shield and defense contributions are not mapped yet.' },
+        { id: 'ac', label: 'Armor class (effective)', pending: 'Defense effects, conditions and cover are not composed yet.' },
         { id: 'initiative', label: 'Initiative (effective)', pending: 'Initiative modifiers are not mapped yet.' },
         { id: 'movement', label: 'Effective movement and senses', pending: 'Species, equipment and effect contributions are not composed yet.' },
         { id: 'traits', label: 'Resistances and immunities', pending: 'Defensive traits are not mapped yet.' },

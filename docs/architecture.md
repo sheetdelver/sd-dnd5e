@@ -25,8 +25,12 @@ advancements/Constitution/bonuses or a stored override, and group class hit-dice
 pools. Base ability modifiers are formula bindings. Shared check sections calculate
 flat ability/save/skill/tool bonuses, passive scores and initiative from recorded
 training, deterministic bonuses and mapped source flags. Edition-dependent flags
-use Core-provided world settings, never item names. These are base previews;
-applied rules, effects, conditions and transformation merges remain excluded. Visible stored effects have
+use Core-provided world settings, never item names. Shared defense rules select
+equipped armor/shields and declared AC
+formulas, respect attunement for magical bonuses, and compose source/species speeds
+with armor strength reduction. Distance conversion uses the native simplified units.
+These are base previews: applied rules, effects, conditions and transformation
+merges remain excluded. Visible stored effects have
 read-only sections; eligibility and application remain pending. These previews
 do not execute actions or apply effects. Full rule interpretation and playable actions remain
 unimplemented in this view. Existing action/card preparation is retained during

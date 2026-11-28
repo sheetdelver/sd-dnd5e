@@ -237,7 +237,7 @@ calculateToolProficiency; CreatureTemplate.prepareSkill/prepareTools;
 AttributesFields.prepareInitiative; Proficiency.flat; AdvantageModeField.combineFields;
 CONFIG.skills/characterFlags. Native code inspected from the local source map.
 The flat base preview is not an executable roll or effective total. Proficiency
- dice execution, applied rules, effects, conditions, cover and transformed-actor
+dice execution, applied rules, effects, conditions, cover and transformed-actor
 merges remain separate pending work. Skill configuration overrides and custom
 native runtime rules are not inferred. Missing/dice bonus formulas remain local
 pending rows rather than invalidating the whole character.
@@ -246,3 +246,25 @@ Verification: one composed checks-domain suite exercises training/expertise,
 global bonuses, passive cancellation, source flags across editions, unresolved
 bonuses and immutability. Existing catalog/contribution/health suites and explicit
 module typing pass. No additional permutation matrix or native-parity claim.
+
+## Base defense landmark — November 28
+
+- [x] Shared armor formula table and evaluator: equipped armor/shield selection,
+  Dexterity caps, attunement-dependent magic, declared formula eligibility/maxima,
+  minimums and overrides. No formula is granted by class name.
+- [x] Shared movement composition: actor speeds with owned species fallback,
+  bonuses, hover and armor strength reduction, using native simplified units.
+- [x] Feed the existing AC/speed blocks; all movement modes are in the model and
+  generic reference view. Presentation remains D&D Beyond-style.
+
+Evidence: native6.1.2 AttributesFields.prepareBaseArmorClass/prepareArmorClass/
+prepareRace/prepareMovement, MovementField, ACFormulasField, magicAvailable and
+CONFIG.armorClasses/armorTypes/movementUnits. Sources inspected locally. No
+conditions, effect application, cover, encumbrance or transformation semantics
+are claimed. Concealed armor and unresolved formulas stay pending; unknown unit
+conversion blocks only calculations that need that conversion. Species ambiguity
+does not override a recorded actor speed. Legacy AC configuration needs normalization.
+
+One composed domain test covers armor/shields, caps, attunement, formula
+eligibility, overrides, species speed inheritance, metric reduction, localized
+unknowns and source preservation. No live actor mutations or native parity claim.
