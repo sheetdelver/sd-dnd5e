@@ -14,35 +14,27 @@ Tables organize lookup/progression data and rule contributions; shared functions
 handle formulas, dependencies and effect ordering. Do not duplicate rules by UI
 component or class, count grants twice, or claim stored data contains all behavior.
 
-The first landmark now publishes `derived.catalogCharacter` from `src/rules/`
-and renders source/base facts and pending rows through one responsive character
-view. Preserve the established D&D Beyond-style presentation: ability tiles, stat
-blocks, saves/skills columns, content tabs, class themes and mobile bottom navigation.
-The catalog refactor replaces rule interpretation, not that visual design. Render
-model values/states only; do not reconnect raw-field calculations to recover styling.
-12 class and15 species entries have common source mappings; shared owned
-feature links, progression scales, base resources, HP, hit dice and ability
-modifiers are mapped. Mapped initial effects feed shared calculations; source effects remain inspectable.
-Effect inspection normalizes Foundry14 system.changes and legacy changes, with
-base eligibility and condition readouts. Timed/predicate-dependent applicability
-remains pending without its required snapshot.
-Initial numeric effect previews use shared operations and schema constraints for
-ability scores and training. A private source projection now feeds mapped initial
-numeric/formula/set/flag effects into shared derived calculations. Pending phases
-remain listed in calculation details; these are not a claim of full native parity.
-Base checks, saves, skills, tools, initiative, equipment AC and species movement
-now use shared rules, mapped initial effects and condition contributions.
-Species sense inheritance and recorded training/languages/defenses are mapped.
-Class/subclass casting selection, shared spell/Pact slot pools and base casting
-bonuses/preparation limits, spell origins/abilities and prepared counts are mapped. Prioritize class/species coverage and the
-shared model. The latest user direction authorizes continuing toward a practical80% milestone, including reconnecting ordinary actions after their shared rules. Rest remains a later workflow; do not reuse its incomplete old execution.
-Shared checks now expose owner roll controls through the existing modal and SDK callback. Full feature/effect interpretation and activity execution remain incomplete.
-Shared activity previews map activation, resource links, save/check DCs and base
-damage/healing/utility formulas; they now offer separate attack and ordinary formula rolls. Resource spending and target effects are still manual. Source-edit descriptors support HP, slots, item/activity uses, quantities, equipment and spell preparation through public document mutations.
-Continue class/species contributions and shared effective-stat composition; do not add a component per
-completed field. Existing action/card preparation is retained and has not migrated.
-Inventory remaining source semantics, reuse correct existing implementations and
-record explicit gaps while delivering whole outcomes.
+`derived.catalogCharacter` from `src/rules/` feeds one responsive character view.
+Preserve the D&D Beyond-style ability tiles, stat blocks, saves/skills columns,
+content tabs, class themes and mobile navigation. Render model values/states only;
+do not reconnect raw-field calculations to recover styling.
+
+Current mappings cover common class/species source data, linked grants, scales,
+HP/hit dice, checks, equipment, casting and activity profiles. Normalization handles
+older persisted shapes; mapped initial actor effects, permanent item enchantments
+and edition-aware conditions feed shared calculations. Time-dependent effects,
+dynamic predicates and later preparation phases remain incomplete. See the active
+audit's current checkpoint for exact evidence and limitations.
+
+Owner controls use shared roll/source-edit descriptors and public SDK operations.
+Checks, default attacks and ordinary damage/healing rolls are available; rolling
+is separate from resource spending. HP, slots, uses, quantities, equipment and
+spell preparation can be edited manually. The old action/card engine is retained
+where not migrated. Rest reconstruction remains deferred; do not revive its old
+incomplete execution. The user authorized continuing toward a practical80%
+checkpoint, with local commits between landmarks. Percentage estimates must
+identify their scope and never imply measured native parity.
+
 ADR0003's integration-choice pause is superseded; its usability and proportionate
 verification principles remain. Do not resume the former field-by-field or
 transferred-effect matrix queue. Preserve historical evidence without using it

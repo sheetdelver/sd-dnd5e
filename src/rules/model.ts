@@ -56,4 +56,4 @@ export interface RuleTable {
 }
 
 /** World settings supplied by Core; absence is explicit, never guessed from item names. */
-export interface CatalogOptions { rulesVersion?: 'modern' | 'legacy'; disableExhaustion?: boolean; proficiencyMode?: 'bonus' | 'dice' }
+export interface CatalogOptions { rulesVersion?: 'modern' | 'legacy'; disableExhaustion?: boolean; proficiencyMode?: 'bonus' | 'dice'; distanceUnit?: 'ft' | 'm'; initiativeScore?: 'none' | 'npcs' | 'all'; initiativeTiebreaker?: boolean }

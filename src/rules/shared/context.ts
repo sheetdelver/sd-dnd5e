@@ -1,3 +1,4 @@
+import type { EffectModeState } from '../../logic/preparation/mode-effects';
 import type { CatalogOptions } from '../model';
 import { advancements, resolveScales, type ScaleResult } from './progression';
 import { number, record, text } from './source';
@@ -5,6 +6,8 @@ import type { ConditionState } from './conditions';
 
 export interface RulesContext {
     conditions?: ConditionState;
+    itemIssues?: Record<string, string[]>;
+    modeStates?: Record<string, EffectModeState>;
     options: CatalogOptions;
     actor: Record<string, unknown>;
     owned: Record<string, unknown>[];

@@ -1,0 +1,62 @@
+import { record, pathValue, text } from './source';
+import { armorFormulas } from '../items/armor/calculations';
+
+/** Native6.1.2 migration aliases. Used for source normalization and effect target shims. */
+const BONUSES: Record<string, string> = {
+    'attributes.concentration.bonuses.save': 'attributes.concentration.roll.bonus',
+    'attributes.death.bonuses.save': 'attributes.death.roll.bonus', 'attributes.init.bonus': 'attributes.init.roll.bonus',
+    ...Object.fromEntries(['mwak', 'rwak', 'msak', 'rsak'].flatMap(type => ['attack', 'damage'].map(kind => [`bonuses.${type}.${kind}`, `rolls.${kind}.${type}.bonus`]))),
+    ...Object.fromEntries(['check', 'save', 'skill'].map(kind => [`bonuses.abilities.${kind}`, `rolls.ability.${kind}.bonus`])),
+};
+export function normalizedTarget(key: string): string {
+    if (!key.startsWith('system.')) return key;
+    const path = key.slice(7);
+    if (Object.hasOwn(BONUSES, path)) return `system.${BONUSES[path]}`;
+    return key.replace(/^(system\.abilities\.[a-z]+)\.bonuses\.(check|save)$/, '$1.$2.roll.bonus')
+        .replace(/^(system\.(?:skills|tools)\.[a-zA-Z0-9_-]+)\.bonuses\.check$/, '$1.roll.bonus')
+        .replace(/^(system\.attributes\.movement)\.(walk|fly|swim|climb|burrow)$/, '$1.speeds.$2');
+}
+function set(object: Record<string, unknown>, path: string, value: unknown) {
+    const parts = path.split('.'); if (parts.some(part => ['__proto__', 'prototype', 'constructor'].includes(part))) return;
+    let target = object;
+    for (const part of parts.slice(0, -1)) { if (!target[part] || typeof target[part] !== 'object') target[part] = {}; target = record(target[part]); }
+    target[parts.at(-1)!] = value;
+}
+function migrateBonuses(object: Record<string, unknown>, paths: Record<string, string>) {
+    for (const [old, current] of Object.entries(paths)) {
+        const value = pathValue(object, old);
+        if (pathValue(object, current) === undefined && value) set(object, current, value);
+    }
+}
+function movement(raw: unknown) {
+    const source = record(raw); if (!Object.keys(source).length) return;
+    source.speeds ??= {};
+    for (const key of ['walk', 'burrow', 'climb', 'fly', 'swim']) if (Object.hasOwn(source, key) && !Object.hasOwn(record(source.speeds), key)) {
+        record(source.speeds)[key] = source[key]; delete source[key];
+    }
+}
+/** Private clone only. Older persisted shapes remain valid inputs after a system upgrade. */
+export function normalizeCharacterSource(source: unknown): Record<string, unknown> {
+    const actor = structuredClone(record(source)), system = record(actor.system), attributes = record(system.attributes), ac = record(attributes.ac);
+    migrateBonuses(system, BONUSES);
+    for (const ability of Object.values(record(system.abilities))) migrateBonuses(record(ability), { 'bonuses.check': 'check.roll.bonus', 'bonuses.save': 'save.roll.bonus' });
+    for (const group of ['skills', 'tools']) for (const entry of Object.values(record(system[group]))) migrateBonuses(record(entry), { 'bonuses.check': 'roll.bonus' });
+    if ((typeof ac.value === 'number' || typeof ac.value === 'string' && ac.value.trim() !== '') && Number.isFinite(Number(ac.value)) && !Object.hasOwn(armorFormulas, String(ac.calc))) { ac.override = Number(ac.value); delete ac.value; }
+    const calc = text(ac.calc);
+    if (calc) {
+        if (calc === 'custom') ac.formulas ??= [{ formula: ac.formula }];
+        else if (calc === 'flat' && !Object.hasOwn(ac, 'override')) ac.override = ac.flat;
+        else if (calc === 'natural') ac.calcs ??= ['natural'];
+        else if (calc !== 'default' && calc !== 'flat') ac.calcs ??= ['unarmored', 'armored', calc];
+        delete ac.calc; delete ac.formula;
+    }
+    const init = record(attributes.init);
+    if (typeof init.value === 'number' && init.value && typeof init.bonus !== 'string') {
+        init.roll ??= {};
+        const roll = record(init.roll);
+        roll.bonus = roll.bonus ? `${roll.bonus} ${init.value < 0 ? '-' : '+'} ${Math.abs(init.value)}` : String(init.value);
+    }
+    movement(attributes.movement);
+    for (const item of Array.isArray(actor.items) ? actor.items.map(record) : []) movement(record(item.system).movement);
+    return actor;
+}

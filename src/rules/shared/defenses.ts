@@ -15,11 +15,12 @@ function equipment(context: RulesContext) {
 
 function armorValue(item: Record<string, unknown> | undefined, context: RulesContext): number | null {
     if (!item) return 0;
+    if (context.itemIssues?.[String(item._id)]?.length) return null;
     const data = record(item.system), armor = record(data.armor), base = number(armor.value);
     if (data.identified === false || base === null) return null;
     // Native magicAvailable: armor supports mgc; required attunement must be fulfilled.
     const magical = Array.isArray(data.properties) && data.properties.includes('mgc')
-        && (data.attunement !== 'required' || data.attuned === true);
+        && (data.attunement !== 'required' || data.attuned === true) && !context.conditions?.statuses.has('antimagic');
     const bonus = magical ? formula(armor.magicalBonus ?? '', context.bindings) : 0;
     return bonus === null ? null : base + bonus;
 }
@@ -29,7 +30,7 @@ export function armorClassCell(context: RulesContext): RuleCell {
     const base = pending('baseAC', 'Armor class (base)', 'An armor value or selected AC formula needs interpretation.');
     const override = number(ac.override);
     if (override !== null) return { ...base, state: 'base', value: override, note: `Stored AC override. ${NOTE}` };
-    if (text(ac.calc) || text(ac.formula)) return { ...base, note: 'Legacy AC configuration needs normalization before this calculation.' };
+    if (ac.calc === 'flat') { const value = number(ac.flat); return value === null ? base : { ...base, state: 'calculated', value }; }
     const { armor, shield, multiple } = equipment(context);
     const armorAC = armor ? armorValue(armor, context) : 10, shieldAC = armorValue(shield, context);
     if (armorAC === null || shieldAC === null) return base;
@@ -42,10 +43,12 @@ export function armorClassCell(context: RulesContext): RuleCell {
         if (modifier !== undefined) bindings[`attributes.ac.clamped.${key}`] = armor && armorType(armor) === 'heavy' ? 0 : Math.min(modifier, number(cap) ?? Infinity);
     }
     if (bindings['attributes.ac.clamped.dex'] !== undefined) bindings['attributes.ac.dex'] = bindings['attributes.ac.clamped.dex'];
-    const selected = ac.calcs ?? ['unarmored', 'armored'];
+    let selected = ac.calcs ?? ['unarmored', 'armored'];
+    if (text(ac.calc) && Object.hasOwn(armorFormulas, String(ac.calc)) && Array.isArray(selected)) selected = [...new Set([...selected, ac.calc])];
     if (!Array.isArray(selected) || selected.some(key => typeof key !== 'string' || !Object.hasOwn(armorFormulas, key))) return base;
     if (ac.formulas !== undefined && !Array.isArray(ac.formulas)) return base;
     const candidates: ArmorFormula[] = selected.map(key => armorFormulas[key]);
+    if (ac.calc === 'custom' && text(ac.formula)) candidates.push({ formula: String(ac.formula) });
     for (const source of Array.isArray(ac.formulas) ? ac.formulas : []) {
         const custom = record(source);
         if (typeof custom.formula !== 'string' || ['armored', 'shielded'].some(key => custom[key] != null && typeof custom[key] !== 'boolean')) return base;
@@ -67,7 +70,7 @@ export function movementSection(context: RulesContext): RuleSection {
     const system = record(context.actor.system), source = record(record(system.attributes).movement), speeds = record(source.speeds);
     const species = context.owned.filter(item => item.type === 'race' && record(item.system).identified !== false);
     const racial = species.length === 1 ? record(record(species[0].system).movement) : {};
-    const racialSpeeds = record(racial.speeds), units = text(source.units) ?? text(racial.units);
+    const racialSpeeds = record(racial.speeds), units = text(source.units) ?? text(racial.units) ?? context.options.distanceUnit;
     const { armor } = equipment(context), strength = context.bindings['abilities.str.value'];
     const requirement = number(record(armor?.system).strength) ?? 0;
     const ignores = record(record(context.actor.flags).dnd5e).ignoreArmorSpeedReduction === true;

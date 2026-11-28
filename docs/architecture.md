@@ -1,90 +1,71 @@
 # D&D 5e module architecture
 
-## Current delivery direction — November27
+## Current rules architecture
 
 [ADR0004](adr/0004-data-driven-character-rules.md) and the
-[rules catalog plan](audits/2026-11-27-rules-catalog.md) select comprehensive source
-mapping and a maintainable shared rule evaluator. Core-authorized documents and
-settings feed normalization, rule selection and ordered calculation; one character
-model feeds both sheets/cards. Server actions use the same rules with current
-inputs and public SDK execution. UI components render results and submit choices.
-No native browser or Beyond service is required at runtime.
+[active audit](audits/2026-11-27-rules-catalog.md) govern the catalog refactor.
+The module remains experimental. The historical implementation notes below
+explain retained code; they are not the current queue or current support claims.
 
-The first implementation is `src/rules/{catalog,model,evaluate}.ts`, with class,
-species, item and shared domain tables. `prepareActorData` publishes
-`derived.catalogCharacter`; character sheets render it through `CatalogView` at
-all widths. This renderer preserves the established D&D Beyond-style desktop
-composition and mobile bottom navigation, using existing theme tokens and the
-shared ThemeModal. It selects/formats model cells by stable identity; it never
-reads raw Actor rules or invokes the old preparation-dependent widgets.
-Native6.1.2 class/species source mappings and numeric/text/usage/plain-dice
-progression lookups are implemented. Owned grant/root links supply a shared base
-formula context for feature resources, recovery schedules and healing/utility
-previews. Shared health operations calculate base maximum HP from recorded
-advancements/Constitution/bonuses or a stored override, and group class hit-dice
-pools. Base ability modifiers are formula bindings. Shared check sections calculate
-flat ability/save/skill/tool bonuses, passive scores and initiative from recorded
-training, deterministic bonuses and mapped source flags. Edition-dependent flags
-use Core-provided world settings, never item names. Shared defense rules select
-equipped armor/shields and declared AC
-formulas, respect attunement for magical bonuses, and compose source/species speeds
-with armor strength reduction. Distance conversion uses the native simplified units.
-These are base previews: applied rules, effects, conditions and transformation
-merges remain excluded. Visible stored effects have
-read-only sections; base eligibility is mapped while application remains pending. These previews
-do not execute actions or apply effects. Full rule interpretation and playable actions remain
-unimplemented in this view. Existing action/card preparation is retained during
-migration; the catalog does not yet replace those consumers. Tables contain mappings,
-progressions and rule contributions; reusable functions implement formulas and
-composition. Class/species/item groups share these operations rather than duplicate
-whole calculation engines. Preserve source and avoid counting a grant twice.
+Core-authorized source and declared world settings enter this pure pipeline:
 
-Shared trait sections expose recorded training, languages, communication ranges
-and defenses; no advancement choice is reapplied. Senses compose actor overrides
-with species defaults, preserving explicit zero. These source/base sections fill
-the familiar side column and defense card, without interpreting rules in the UI.
+1. `shared/normalize.ts` clones source and applies supported native schema aliases.
+2. `effects/plan.ts` identifies visible effects, eligibility and missing context.
+3. `effects/items.ts` projects supported permanent item enchantments privately.
+4. `effects/project.ts` applies mapped initial actor changes; conditions and shared
+   calculations produce one `CharacterRulesModel`.
+5. `CatalogView` formats that model in the established D&D Beyond-style desktop
+   and mobile layouts. It never interprets raw Actor rules.
 
-Class spellcasting uses `classes/casting-progression.ts` and `shared/casting.ts`.
-Owned subclasses can replace the parent casting configuration; ordinary and Pact
-slot pools compose separately. Native single-class rounding exceptions, world
-edition-sensitive half progression and explicit slot overrides are preserved.
-Per-class and spell attack/DC/preparation previews share the formula context.
-Typed source identifiers and advancement roots connect class/subclass/species
-grants to spells; preparation counts exclude cantrips, always-prepared and innate
-spells. Explicit spell abilities survive unresolved ownership. Effects, activity
-overrides and execution remain pending. The user
-reaffirmed class/species mapping as the priority on November28; rest reconstruction
-is deferred while the shared model is completed.
+The adapter publishes `derived.catalogCharacter`. Class/species/item catalogs
+organize source mappings and progressions; shared functions handle arithmetic,
+formulas and dependencies. Exact owned grants and advancement roots supply scale,
+resource and spell context. Stored grants are not granted again. No native browser,
+Beyond service, parallel world store or direct Foundry transport is required.
 
-`activities/evaluate.ts` extends that shared context to feature/spell activity
-previews: source activation, resource pools and exact owned-item cost references,
-base save/check DCs, and unscaled damage/healing/utility expressions. It reuses the
-existing pure damage-source builder and shared resource summaries. The Actions
-tab presents these generated sections without interpreting raw fields. This does
-not enable actions, claim resource affordability, or compose visibility/effects.
+### Calculations and effects
 
-`effects/plan.ts` normalizes modern system.changes and legacy changes once, keeping
-operation, phase, priority and predicate context. It identifies disabled effects,
-item/activity/rider templates, source equipment/attunement suppression, recorded
-condition immunity and base antimagic. Timers and nonconstant predicates remain
-local unresolved dependencies. `effects/source.ts` renders that plan and recorded
-conditions; concealed source stays omitted. These are base applicability previews,
-not applied changes or fully prepared statuses.
+Shared domains map abilities, proficiency, HP/hit dice, saves, skills, tools,
+passives, initiative, equipped AC, movement/senses, traits, casting and activity
+profiles. Casting combines ordinary/Pact pools and edition-sensitive progression;
+spell preparation and ownership remain separate from slot counters. Weapon/spell
+profiles include default ability, training, magic and ordinary damage additions;
+basic cantrip die-count scaling is supported.
 
-`effects/numeric.ts` consumes the same plan with a table of arithmetic operations
-and schema-family constraints from `effects/numeric-targets.ts`. Initial-phase
-ability scores and save/skill/tool training support stable priority ordering,
-native rounding/clamping, bounded add/subtract and phase-entry references.
-Unsupported targets/predicates remain local pending rows. These intermediate
-results appear in Extras; base stat tiles remain unchanged until downstream
-derived/final phases and condition contributions are composed. Nothing writes
-effect-adjusted values back into source.
+Normalization follows native6.1.2 migration aliases for old AC, movement and bonus
+shapes without changing stored documents. Effect projection supports declared
+initial numeric/formula/set/Boolean/mode targets. Mode counts survive cross-scope
+combination. Permanent item enchantments are separate from actor transfer effects.
+Mapped conditions include edition-sensitive exhaustion, cover and movement/check
+contributions. Initiative rolls combine check scopes and honor declared fixed-score
+and ability-score tie-breaker settings; bounded HUD rolls remain unavailable.
 
-The module is still not table-ready. Its initial metadata/temporary-HP fixes are
-retained, while broad effect restrictions and ordinary actions remain incomplete.
-ADR0003's integration-choice pause is superseded. The remaining sections preserve
-earlier architecture/checkpoint evidence, including historical version gates;
-they are not the current execution queue or admission policy (ADR0002).
+Unknown targets/phases and predicates remain visible in calculation details.
+Timed enchantments prevent affected item rolls/AC from claiming a complete result;
+unrelated sections remain available. `ModuleWorldSnapshot` currently supplies
+identity/settings, not authoritative world time or combat duration context. Do not
+replace that missing context with wall time or persisted prepared-looking flags.
+Transformation merges, dynamic AppliedRules, later phases and advanced activity
+choices remain incomplete. These calculations are not full native parity.
+
+### Actions and source edits
+
+The model publishes check/formula descriptors. The server adapter resolves
+`catalog-check` and `catalog-formula` against the current model; client formulas
+are never execution authority. Existing SDK callbacks own dice, chat, permissions
+and visibility. Check modes and ordinary arithmetic/dice expressions reuse shared
+bounded compilers. Initiative HUD uses the same catalog descriptor.
+
+HP/temp HP, inspiration, XP/currency, slots, item/activity uses, quantity, equipped
+and preparation controls submit deliberate single-field Actor/embedded Item edits
+through SDK documents. Remaining uses convert to native spent counters. Source
+edit inputs remain separate from calculated totals. Sanitized descriptions and
+source artwork use SDK helpers. No additional host contract or dependency is added.
+
+Rolling does not spend resources or apply target effects. Rest, multi-resource
+consumption, upcasting/critical/offhand/ammunition choices and automatic Lucky
+rerolls remain unfinished/manual. Older card/action preparation remains retained
+where not migrated. See the active audit for verification and operator acceptance.
 
 ## Historical repair and maintenance direction
 
@@ -1938,51 +1919,3 @@ condition/time/subtype/local-effect combinations cannot use this admission.
 Current native minimum: **6.0.6**, with no upper admission bound. See
 [ADR-0002](adr/0002-native-version-compatibility.md). Settings/defaults and rules-context admission use >=6.0.6. Foundry 14 build 367+, schema validation, rule-profile checks and context revision checks remain required. The module remains experimental and its broader lifecycle work stays paused.
 Dated native verification does not claim parity with every future release.
-
-## Mapped effect projection — November28
-
-The evaluator now builds a private actor projection before deriving the shared
-model. Mapped initial numeric effects, formula bonuses, trait sets and supported
-boolean feature flags feed checks, HP, AC, casting and resource calculations.
-`effects/project.ts` uses declared target families and shared operations; it never
-writes calculated data to Foundry. The renderer receives calculated cells and
-pending-rule explanations, with no raw-field interpretation. This supersedes the
-earlier preview-only staging above. Unmapped phases, item enchantments, dynamic
-predicates and conditions remain explicit gaps; calculated does not imply full
-native preparation parity. Original source remains available for effect inspection.
-
-## Shared conditions — November28
-
-Mapped active statuses now contribute to checks/passives, casting attack bonuses,
-cover AC/Dexterity saves and movement. Exhaustion uses the world rules edition and
-automation setting, including legacy half maximum HP. Advantage/disadvantage cancel
-across source and condition contributions. Missing settings or timed applicability
-remain visible in calculation details. These calculations do not apply damage or
-execute contextual attack rules. Raw source and condition documents remain unchanged.
-
-## Shared check execution — November28
-
-The catalog publishes check descriptors beside displayed bonuses. Ability checks,
-saves, skills, tools and initiative use these descriptors in the existing roll
-dialog. The adapter resolves `catalog-check` keys against the current prepared
-model; client formulas are never execution authority. Core still owns dice, chat,
-visibility and authorization. Initiative HUD uses the same catalog result. Missing
-proficiency settings, proficiency dice, automatic Lucky rerolls and unsupported
-die-bound combinations remain localized unavailable choices. No resource mutation
-is part of rolling a check.
-
-## Activity rolls and source controls — November28
-
-Default attack profiles select native weapon/spell ability, training, magic and
-actor roll bonuses. Damage parts include mapped weapon bonuses and cantrip
-die-count scaling. Ordinary formula rolls use a bounded grammar and current
-server model lookup through `catalog-formula`; no client formula is authoritative.
-Critical/upcast/offhand/ammunition and applied-rule modifiers remain manual.
-Rolling does not execute a use or spend resources.
-
-Source-edit descriptors expose HP/temp HP, inspiration, XP/currency, slots, item
-and activity uses, quantity, equipped and spell preparation. Remaining uses convert
-to native spent counters in shared rules. UI submits single-field Actor/embedded
-Item writes via SDK documents, preserving host ownership and cache updates. These
-are deliberate absolute edits, not an atomic multi-resource operation. Sanitized
-item descriptions and source artwork are rendered without UI rule interpretation.

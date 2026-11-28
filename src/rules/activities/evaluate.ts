@@ -116,6 +116,10 @@ export function activitySections(context: RulesContext, casting: CastingResult):
                 if (typeof cell.value === 'string' && simpleRollFormula(cell.value) && text(item._id)) cell.formulaRoll = { key: `activity:${item._id}:${key}:${cell.id}`, label: `${itemName(item)} · ${cell.label.replace(/ \(base\)/, '')}`, formula: cell.value };
             }
             cells.push(field('application', 'Execution and availability', null, 'Rolls are separate from use: resource spending, target effects and advanced scaling remain manual.'));
+            const itemIssues = context.itemIssues?.[String(item._id)];
+            if (itemIssues?.length) for (const cell of cells.filter(cell => cell.roll || cell.formulaRoll)) {
+                delete cell.roll; delete cell.formulaRoll; cell.state = 'pending'; cell.value = null; cell.note = `This item's enchantment needs interpretation: ${itemIssues.join(' ')}`;
+            }
             return { id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${type}`, cells };
         });
     });

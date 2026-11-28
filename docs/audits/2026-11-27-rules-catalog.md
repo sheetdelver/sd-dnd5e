@@ -1,22 +1,46 @@
 # D&D rules catalog and playable-sheet plan
 
 **Date:** 2026-11-27  
-**Status:** First catalog/presentation landmark implemented; complete rules mapping and table acceptance pending.  
+**Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
-## Current evidence
+## Current checkpoint — November28
 
-The module already has a shared adapter and partial preparation functions. It is
-not table-ready. The [previous audit](2026-11-26-table-readiness.md) records the
-actual52-Item character trace, two initial fixes, broad effect restrictions and
-missing ordinary actions. Its TR-01–12 findings remain unresolved except where
-that audit records a correction; they are carried into the outcomes below.
+Common class/species mappings now feed shared stats, casting, equipment, activity
+profiles and desktop/mobile roll/resource controls. This replaces the initial
+read-only staging described in the dated landmarks below. Rolling remains separate
+from spending resources. Rest and full native parity are not completed.
 
-Native-client investigation demonstrated native calculations/actions but also
-projection and bridge gaps. The user has now selected maintained module rules
-without a native runtime dependency. DDB Importer supplied useful conversion
-patterns, not a complete browser-free calculation engine. No implementation or
-complete conversion inventory has been delivered by this planning update.
+Private normalization handles older persisted AC, movement, bonus and initiative
+shapes. Mapped initial actor changes include Boolean flags and cross-scope mode
+counts; permanent item enchantments preserve magic bonuses and source identity.
+Initiative uses native fixed-score/tie-breaker settings and ability check scopes.
+The source remains immutable; generic UI consumes the resulting model.
+
+Offline comparison against the retained November27 native6.1.2 capture matched
+34 core values for Krusky and34 for Zanna: six ability scores, six saves,18 skills,
+AC, maximum HP, proficiency and initiative. This is retained evidence, not a fresh
+native run or coverage percentage. Eight saved characters were evaluated; the
+other six lack a native comparison baseline. Zanna's timed True Strike quarterstaff
+remains unresolved. Krusky's ordinary mapped calculation issues are empty, which
+does not establish every optional mechanic or workflow.
+
+World-time/combat duration inputs are absent from the current public
+`ModuleWorldSnapshot` contract (identity/settings only). Timed effects cannot be
+completed faithfully by substituting wall time. This is an external-context gap;
+no Core change or parked browser experiment is selected. Dynamic predicates,
+later phases, transformation merges and arbitrary module scripts also remain
+outside the completed mapping. Affected item rolls/AC stay pending.
+
+Still required for broader table readiness: operator review, automatic activity
+consumption, target application, advanced attack/casting choices and session/rest
+workflows. Legacy cards/actions remain partly separate. Shared stat/action coverage
+is substantially improved, but whole-system90% is not established by these checks.
+
+The [previous audit](2026-11-26-table-readiness.md) and dated landmarks below retain
+historical findings. Their old read-only/no-action statements describe those
+checkpoints; this section is current. Unselected creation/advancement and parked
+runtime research remain separate.
 
 ## Mapping scope
 
@@ -456,3 +480,17 @@ live Actor/chat mutation. Saved native6.1.2 source capture exposed old AC/moveme
 shapes still used by existing characters: next checkpoint must normalize those
 shapes centrally and support native Boolean/mode effects. Fixture success is not
 actual-character acceptance or proof of80% completion.
+
+## Normalization checkpoint verification — November28
+
+- Full offline regression:9 tooling suites and107 module suites passed.
+- Explicit425-file module typecheck passed. Focused shared initiative and source
+  normalization regressions passed after the final changes.
+- Saved-source comparison:34/34 core values matched for each of Krusky/Zanna.
+- Saved Krusky rendering:1280/820/360px without overflow or browser errors.
+  No live Actor, chat or resource mutations; captured artwork was network-blocked.
+- Current README, architecture, ADR0004, rules guide and agent guidance reconciled.
+  Core API/SDK/authoring/manifest/UI guides and release requirements are unaffected.
+
+Actions remain verbose in the saved-character rendering; a compact presentation
+checkpoint follows. Actual local player acceptance remains outstanding.

@@ -1,3 +1,5 @@
+import { projectItemEnchantments } from './effects/items';
+import { normalizeCharacterSource } from './shared/normalize';
 import { classes, species, items as itemTables, characterTables, genericClass, genericSpecies } from './catalog';
 import subclassTable from './subclasses';
 import backgroundTable from './backgrounds';
@@ -34,15 +36,23 @@ function section(table: RuleTable, source: unknown, context: RulesContext, id = 
 
 /** Reads immutable, authorized source documents. Does not use legacy prepared totals or apply grants. */
 export function evaluateCharacter(source: unknown, options: CatalogOptions = {}): CharacterRulesModel {
-    const sourceContext = buildRulesContext(source, options);
-    const effects = planEffects(sourceContext), projection = projectEffects(sourceContext, effects);
+    const sourceContext = buildRulesContext(normalizeCharacterSource(source), options);
+    const sourceEffectsPlan = planEffects(sourceContext);
+    const enchanted = projectItemEnchantments(sourceContext, sourceEffectsPlan);
+    const initialContext = buildRulesContext(enchanted.actor, options);
+    const effects = planEffects(initialContext), projection = projectEffects(initialContext, effects);
+    projection.applied += enchanted.applied; projection.issues.push(...enchanted.issues);
     const context = buildRulesContext(projection.actor, options), { actor, owned } = context;
+    context.itemIssues = enchanted.unresolvedItems;
+    context.modeStates = projection.modeStates;
     context.conditions = prepareConditions(context, effects);
     projection.issues.push(...context.conditions.issues);
     const overview = characterTables.map(table => section(table, actor, context));
     const health = overview.find(entry => entry.ruleId === 'character/health');
     if (health) {
         const maximum = effectiveMaximumHP(context), index = health.cells.findIndex(cell => cell.id === 'max');
+        const temporary = health.cells.find(cell => cell.id === 'temp');
+        if (temporary?.value === null && record(record(record(actor.system).attributes).hp).temp == null) { temporary.value = 0; temporary.state = 'base'; }
         const current = health.cells.find(cell => cell.id === 'hp');
         if (current && typeof current.value === 'number' && maximum.value !== null) current.value = Math.min(current.value, maximum.value);
         health.cells[index] = { id: 'max', label: 'Maximum HP with temporary adjustment', state: maximum.value === null ? 'pending' : 'calculated', value: maximum.value, note: maximum.reason ?? 'Mapped maximum plus the recorded temporary maximum adjustment.' };
@@ -60,7 +70,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
         { id: 'inventory', title: 'Inventory', sections: [] },
         { id: 'spells', title: 'Spells', sections: [] },
         { id: 'features', title: 'Features', sections: [] },
-        { id: 'effects', title: 'Effects and actions', sections: [...sourceEffects(sourceContext, effects), numericEffectSection(composeNumericEffects(sourceContext, effects)), section(effectTable, actor, context), section(activityTable, actor, context), section(resourceTable, actor, context)] },
+        { id: 'effects', title: 'Effects and actions', sections: [...sourceEffects(sourceContext, sourceEffectsPlan), numericEffectSection(composeNumericEffects(sourceContext, effects)), section(effectTable, actor, context), section(activityTable, actor, context), section(resourceTable, actor, context)] },
         { id: 'activities', title: 'Activity previews', sections: activitySections(context, casting) },
     ];
     for (const [index, item] of owned.entries()) {

@@ -1,5 +1,6 @@
 import type { RuleCell, RuleGroup, RuleRoll, CharacterRulesModel } from '../model';
 import type { RulesContext } from './context';
+import { initiativeMode } from './checks';
 import { record, pathValue } from './source';
 import { numericD20Roll, prepareD20Configuration } from '../../logic/preparation/d20-configuration';
 
@@ -14,20 +15,27 @@ export function attachCheckRolls(context: RulesContext, groups: RuleGroup[]): vo
             const type = initiative ? 'initiative' : kind;
             const ability = initiative ? String(record(record(system.attributes).init).ability || 'dex')
                 : type === 'ability' || type === 'save' ? cell.id : cell.checkContext?.ability ?? '';
-            const paths = initiative ? ['attributes.init.roll'] : type === 'ability' || type === 'save'
+            const paths = initiative ? [`abilities.${ability}.check.roll`, 'attributes.init.roll', 'rolls.ability.check'] : type === 'ability' || type === 'save'
                 ? [`abilities.${ability}.${type === 'save' ? 'save' : 'check'}.roll`, `rolls.ability.${type === 'save' ? 'save' : 'check'}`]
                 : [`${type === 'skill' ? 'skills' : 'tools'}.${cell.id}.roll`, `abilities.${ability}.check.roll`, 'rolls.ability.check', `rolls.ability.${type}`];
             const scopes = paths.map(path => ({ path, value: pathValue(system, path) }));
             // Native Reliable Talent sets a minimum for trained skill/tool checks.
             if (flags.reliableTalent === true && ['skill', 'tool'].includes(type) && Number(pathValue(system, `${type === 'skill' ? 'skills' : 'tools'}.${cell.id}.value`)) >= 1) scopes.push({ path: 'reliableTalent', value: { min: 10 } });
-            const total = typeof cell.value === 'number' ? cell.value : null;
+            const fixed = initiative && context.options.initiativeScore === 'all';
+            const passiveMode = fixed ? initiativeMode(context, ability, true) : 0;
+            const displayed = typeof cell.value === 'number' ? cell.value : null;
+            const total = fixed ? displayed === null || passiveMode === null ? null : 10 + displayed + passiveMode * 5 : typeof cell.value === 'number' ? cell.value : null;
             const reason = total === null ? cell.note ?? 'Check calculation is unavailable.'
                 : cell.rollMode === null ? 'Roll mode needs interpretation.'
                 : context.options.proficiencyMode !== 'bonus' ? 'This roll requires the standard proficiency-bonus setting.'
-                : flags.halflingLucky === true ? 'Automatic Lucky rerolls are not mapped; resolve this roll in Foundry.' : undefined;
-            const sourceMode = cell.rollMode ?? 0;
+                : initiative && context.options.initiativeScore === undefined ? 'Initiative score setting is unavailable.'
+                : initiative && !fixed && context.options.initiativeTiebreaker === undefined ? 'Initiative tie-breaker setting is unavailable.'
+                : !fixed && flags.halflingLucky === true ? 'Automatic Lucky rerolls are not mapped; resolve this roll in Foundry.' : undefined;
+            const sourceMode = fixed ? 0 : cell.rollMode ?? 0;
+            const trailingBonus = initiative && !fixed && context.options.initiativeTiebreaker ? (context.bindings[`abilities.${ability}.value`] ?? 0) / 100 : 0;
+            if (fixed && total !== null) cell.detail = `Fixed score ${total}`;
             cell.roll = { key: `${type}:${initiative ? 'initiative' : cell.id}`, label: `${cell.label}${type === 'save' ? ' Saving Throw' : initiative ? '' : ' Check'}`,
-                check: { ability, total, sourceMode, ...(total === null ? { formula: null } : prepareD20Configuration(total, sourceMode, scopes)),
+                check: { ability, total, sourceMode, fixed, trailingBonus, ...(total === null ? { formula: null } : prepareD20Configuration(total, sourceMode, scopes, trailingBonus, !fixed)),
                     ...(reason ? { formula: null, unavailableReason: reason } : {}) } };
         }
     }

@@ -4,15 +4,17 @@ import {defenseCases,defenseSource,defenseContext,defenseRangeSuffix} from './fi
 import {unavailableContexts} from './fixtures/skill-scenarios';
 import {preparedRollFormula,preparedRollAvailable,rollIntentSignature} from '../ui/components/shared/skillIntent';
 const adapter=new DnD5eAdapter(),failures:string[]=[];
+// Retained legacy-engine regression; catalog HUD behavior is covered by rules-rolls.
+const legacyInitiative = (actor: any) => adapter.getInitiativeFormula({ ...actor, derived: { ...actor.derived, catalogCharacter: undefined } });
 for(const row of defenseCases){
  const source=defenseSource(row),before=structuredClone(source),prepared=adapter.prepareActorData(source,defenseContext(row)),d=prepared.derived as any,e=row.expected;
  if(d.ac!==e.ac||d.initiative!==e.total){failures.push(row.id);continue;}
  if(e.total!==null){assert.equal(d.initiativeFacts.score,e.score,row.id);if(row.calculation)assert.equal(d.armorClass.calculation,row.calculation,row.id);}
  const suffix=defenseRangeSuffix(row),expected=e.total===null||row.executionUnavailable?null:e.fixed?String(e.rollBonus):`${e.mode===1?'2d20kh1':e.mode===-1?'2d20kl1':'1d20'}${suffix}${e.total!<0?'':'+'}${e.total}${row.settings?.tie&&!e.fixed?'+0.14':''}`;
  assert.equal(adapter.getRollData(prepared,'initiative','initiative')?.formula??null,expected,row.id);
- if(expected===null||suffix)assert.throws(()=>adapter.getInitiativeFormula(prepared),row.id);else assert.equal(adapter.getInitiativeFormula(prepared),expected,row.id);
+ if(expected===null||suffix)assert.throws(()=>legacyInitiative(prepared),row.id);else assert.equal(legacyInitiative(prepared),expected,row.id);
  for(const {context} of unavailableContexts()){
-  const lost=adapter.prepareActorData(source,context);assert.equal(lost.derived.ac,null);assert.equal(lost.derived.initiative,null);assert.equal(adapter.getRollData(lost,'initiative','initiative'),null);assert.throws(()=>adapter.getInitiativeFormula(lost));
+  const lost=adapter.prepareActorData(source,context);assert.equal(lost.derived.ac,null);assert.equal(lost.derived.initiative,null);assert.equal(adapter.getRollData(lost,'initiative','initiative'),null);assert.throws(()=>legacyInitiative(lost));
  }
  assert.equal(adapter.getRollData(prepared,'initiative','missing'),null);
  assert.equal(preparedRollFormula(prepared,'initiative','missing'),null);

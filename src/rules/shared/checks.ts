@@ -3,7 +3,8 @@ import type { RulesContext } from './context';
 import { number, record, text, pathValue } from './source';
 import { deterministicFormula606 } from '../../logic/preparation/deterministic-formula';
 import { SKILL_LABELS, TOOL_LABELS_606 } from '../../logic/preparation/check-identities';
-import { combinedMode, conditionCheckModes } from './conditions';
+import { resolveModes } from './modes';
+import { conditionCheckModes } from './conditions';
 
 // Native6.1.2 CONFIG skill defaults. Owned source can select a different ability.
 const SKILL_ABILITIES: Record<string, string> = {
@@ -13,7 +14,7 @@ const SKILL_ABILITIES: Record<string, string> = {
 };
 const ABILITIES: Record<string, string> = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
 type Kind = 'check' | 'save' | 'skill' | 'tool';
-interface CheckResult { total: number | null; coefficient: number | null; mode?: -1 | 0 | 1 | null; reason?: string }
+interface CheckResult { total: number | null; coefficient: number | null; mode?: -1 | 0 | 1 | null; passiveMode?: -1 | 0 | 1 | null; reason?: string }
 const BASE_NOTE = 'Base flat bonus from stored training, flags and bonuses. Effects, conditions, applied rules and transformation merges are not included; this is not a roll action.';
 const coefficient = (value: unknown) => value === undefined ? 0 : typeof value === 'number' && [0, .5, 1, 1.5, 2].includes(value) ? value : null;
 const formula = (value: unknown, context: RulesContext) => deterministicFormula606(value ?? '', context.bindings);
@@ -55,13 +56,14 @@ export function baseCheck(context: RulesContext, kind: Kind, ability: string, so
     else bonuses.push(bonus(data, 'roll.bonus', context), bonus(abl, 'check.roll.bonus', context), bonus(system, `rolls.ability.${kind}.bonus`, context));
     if (bonuses.some(value => value === null)) return { total: null, coefficient: prof.value, reason: 'A bonus contains dice or an unresolved formula reference; the numeric preview is pending.' };
     const flat = (prof.roundUp ? Math.ceil : Math.floor)((context.proficiency ?? 0) * prof.value);
-    const modes = kind === 'check' || kind === 'save'
-        ? [pathValue(abl, `${kind}.roll.mode`), pathValue(system, `rolls.ability.${kind}.mode`)]
-        : [pathValue(data, 'roll.mode'), pathValue(abl, 'check.roll.mode'), pathValue(system, 'rolls.ability.check.mode'), pathValue(system, `rolls.ability.${kind}.mode`)];
-    if (kind === 'skill' && key === 'ath' && context.options.rulesVersion === 'modern' && record(record(context.actor.flags).dnd5e).remarkableAthlete === true) modes.push(1);
+    const paths = kind === 'check' || kind === 'save'
+        ? [`abilities.${ability}.${kind}.roll`, `rolls.ability.${kind}`]
+        : [`${kind === 'skill' ? 'skills' : 'tools'}.${key}.roll`, `abilities.${ability}.check.roll`, 'rolls.ability.check', `rolls.ability.${kind}`];
+    const extra = conditionCheckModes(context, kind, ability);
+    if (kind === 'skill' && key === 'ath' && context.options.rulesVersion === 'modern' && record(record(context.actor.flags).dnd5e).remarkableAthlete === true) extra.push(1);
     const cover = kind === 'save' && ability === 'dex' ? Math.max(number(pathValue(system, 'attributes.ac.cover')) ?? 0, context.conditions?.cover ?? 0) : 0;
     return { total: modifier + flat + bonuses.reduce<number>((sum, value) => sum + value!, 0) + (context.conditions?.rollReduction ?? 0) + cover,
-        coefficient: prof.value, mode: combinedMode([...modes, ...conditionCheckModes(context, kind, ability)]) };
+        coefficient: prof.value, mode: resolveModes(context, paths, extra), passiveMode: resolveModes(context, paths, extra, 'passive') };
 }
 
 function row(id: string, label: string, ability: string, result: CheckResult): RuleCell {
@@ -74,7 +76,7 @@ function passiveCell(context: RulesContext, key: string, source: unknown): RuleC
     const system = record(context.actor.system), data = record(source), flags = record(record(context.actor.flags).dnd5e);
     const ability = text(data.ability) ?? SKILL_ABILITIES[key], check = baseCheck(context, 'skill', ability, data, key);
     const passiveBonus = bonus(data, 'bonuses.passive', context);
-    const mode = check.mode ?? null;
+    const mode = check.passiveMode ?? null;
     const observant = flags.observantFeat === true && ['prc', 'inv'].includes(key) ? 5 : 0;
     const value = check.total === null || passiveBonus === null || mode === null ? null : 10 + check.total + passiveBonus + observant + mode * 5;
     return { id: key, label: `Passive ${SKILL_LABELS[key]}`, value, state: value === null ? 'pending' : 'base',
@@ -93,7 +95,7 @@ export function checkSections(context: RulesContext): RuleSection[] {
         })),
         section('tools', 'Tools (base)', Object.entries(tools).map(([key, source]) => {
             const ability = text(record(source).ability) ?? 'int';
-            return row(key, TOOL_LABELS_606[key] ?? key, ability, baseCheck(context, 'tool', ability, source));
+            return row(key, TOOL_LABELS_606[key] ?? key, ability, baseCheck(context, 'tool', ability, source, key));
         })),
         section('passive', 'Passive senses (base)', ['prc', 'inv', 'ins'].map(key => passiveCell(context, key, skills[key]))),
     ];
@@ -112,9 +114,17 @@ export function initiativeCell(context: RulesContext): RuleCell {
     if (multiple && context.proficiency === null) return { ...base, note: 'Class levels are needed for initiative proficiency.' };
     const bonuses = [bonus(init, 'roll.bonus', context), bonus(system, `abilities.${ability}.check.roll.bonus`, context), bonus(system, 'rolls.ability.check.bonus', context), bonus(system, 'attributes.quality.value', context)];
     if (bonuses.some(value => value === null)) return { ...base, note: 'Initiative bonus requires an unresolved formula or dice term.' };
-    const mode = combinedMode([pathValue(init, 'roll.mode'), !legacy && flags.remarkableAthlete === true || context.conditions?.initiativeAdvantage ? 1 : 0,
-        context.conditions?.initiativeDisadvantage ? -1 : 0]);
+    const mode = initiativeMode(context, ability);
     return { ...base, state: 'base', value: modifier + (athlete ? Math.ceil : Math.floor)((context.proficiency ?? 0) * multiple)
         + (legacy && flags.initiativeAlert === true ? 5 : 0) + bonuses.reduce<number>((sum, value) => sum + value!, 0) + (context.conditions?.rollReduction ?? 0),
         rollMode: mode, detail: mode === 1 ? 'Advantage' : mode === -1 ? 'Disadvantage' : undefined, note: BASE_NOTE };
+}
+
+/** Native fixed scores use the initiative field's passive mode; rolls combine check scopes. */
+export function initiativeMode(context: RulesContext, ability: string, passive = false) {
+    const flags = record(record(context.actor.flags).dnd5e);
+    return resolveModes(context, passive ? ['attributes.init.roll'] : [`abilities.${ability}.check.roll`, 'attributes.init.roll', 'rolls.ability.check'], [
+        context.options.rulesVersion === 'modern' && flags.remarkableAthlete === true || context.conditions?.initiativeAdvantage ? 1 : 0,
+        context.conditions?.initiativeDisadvantage ? -1 : 0,
+    ], passive ? 'passive' : 'roll');
 }

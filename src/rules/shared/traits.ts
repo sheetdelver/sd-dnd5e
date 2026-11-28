@@ -63,7 +63,7 @@ export function sensesSection(context: RulesContext): RuleSection {
     const source = record(record(record(context.actor.system).attributes).senses), ranges = record(source.ranges);
     const species = context.owned.filter(item => item.type === 'race' && record(item.system).identified !== false);
     const racial = species.length === 1 ? record(record(species[0].system).senses) : {}, racialRanges = record(racial.ranges);
-    const units = text(source.units) ?? text(racial.units);
+    const units = text(source.units) ?? text(racial.units) ?? context.options.distanceUnit;
     const cells = Object.entries(SENSES).map(([key, label]): RuleCell => {
         // Native prepareRace fills null ranges; an explicit zero overrides the species.
         const fallback = ranges[key] === null || ranges[key] === undefined;

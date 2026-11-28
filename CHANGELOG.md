@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Normalize source and enchantments
+- Honor initiative world settings
+
 - Add activity rolls and counters
 
 - Roll shared character checks

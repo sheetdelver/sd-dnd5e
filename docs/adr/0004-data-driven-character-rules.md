@@ -1,6 +1,6 @@
 # ADR-0004: Data-driven character rules and a presentation-only sheet
 
-**Status:** Accepted — shared base-stat, species, casting and activity previews implemented; full mapping pending
+**Status:** Accepted — shared calculations and ordinary roll/resource controls implemented; full mapping and acceptance pending
 **Date:** 2026-11-27
 
 ## Decision
@@ -136,11 +136,14 @@ content against the catalog; update affected rules and their evidence together.
 The user's actual sheet and ordinary play are acceptance criteria. This decision
 does not claim the sheet is usable or that all rules have been mapped yet.
 
-## Implementation checkpoint
+## Implementation checkpoint — November28
 
-The first landmark implements catalog entries, shared source/base evaluation and
-one responsive character renderer. Further checkpoints add linked owned features,
-base resource/progression previews, base health/modifiers and stored-effect
-inspection. Effective effect composition and playable actions remain pending. The active plan records implemented mappings,
-verification and missing action/card migration. This is a read-only foundation,
-not completion of the decision or table-ready acceptance.
+The catalog now feeds shared stats, class/species progression, casting, equipment,
+activity profiles and ordinary roll/resource controls in the Beyond-style sheet.
+Private normalization and mapped actor/item effects support older persisted
+characters without source writes. The active audit records native reference
+comparisons, regression evidence and missing mechanics.
+
+Rolling is separate from spending resources. Rest, advanced effect phases/time
+context and automatic activity consumption remain unfinished. This is an ongoing
+implementation, not completion of the decision or table-ready acceptance.

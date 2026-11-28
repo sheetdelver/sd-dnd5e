@@ -5,19 +5,12 @@ Support is still in development.
 
 ## Features
 
-- D&D Beyond-style desktop layout and mobile navigation, with labeled base values and mapping gaps.
-- Class/species mappings, linked features and base progression/resource previews.
-- Base ability modifiers, advancement HP, hit-dice pools and visible stored effects.
-- Base saves, skills, tools, passive senses and initiative from shared rule mappings.
-- Equipment-based AC, species movement/senses and recorded training/defenses.
-- Class/spell casting contexts, prepared counts, multiclass slots and Pact Magic previews.
-- Activity resource costs, save DCs and base damage/healing previews.
-- Effect/condition inspection and ordered numeric effect previews.
-- Mapped effects feed shared stat calculations; unsupported rules stay visible.
-- Combat HUD initiative rolling.
-- Shared desktop/mobile rendering as rule mappings are completed.
-- Shared checks, attacks, damage and healing rolls.
-- HP, slots, uses, equipment and inventory counters; readable item descriptions.
+- D&D Beyond-style desktop sheet and mobile navigation.
+- Shared class/species progression, stats, equipment and spellcasting calculations.
+- Ability checks, saves, skills, initiative, attacks and damage/healing rolls.
+- HP, spell slots, uses, equipment and inventory controls.
+- Item descriptions, artwork, effects and condition inspection.
+- Explicit explanations for unfinished rule mappings.
 
 Requires **SheetDelver Core 0.19.3 or later** (native world context and caller-safe content contracts).
 
@@ -25,11 +18,10 @@ See the [releases](https://github.com/sheetdelver/sd-dnd5e/releases),
 [changelog](CHANGELOG.md), [module architecture](docs/architecture.md) and
 [working guidance](AGENTS.md).
 
-The current character view is a read-only mapping foundation; character action
-controls are not yet connected. The module is not yet table-ready. Weapon and spell execution, resting,
-advancement and several sheet sections have confirmed gaps. See the
-[current development plan](docs/audits/2026-11-27-rules-catalog.md) for the shared
-rules and presentation work. Native admission does not imply full rules parity.
+Rolling and resource spending are separate. Rest, automatic consumption and
+advanced effect handling remain unfinished; the module is not yet accepted as
+table-ready. See the [development plan](docs/audits/2026-11-27-rules-catalog.md).
+Native admission does not imply complete rules parity.
 
 ## Font licenses
 

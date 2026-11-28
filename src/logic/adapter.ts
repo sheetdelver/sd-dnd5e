@@ -143,8 +143,14 @@ export class DnD5eAdapter extends BaseSystemAdapter {
         const catalogRules = rules.settings['dnd5e.rulesVersion'];
         const exhaustion = rules.settings['dnd5e.disableExhaustion'];
         const proficiency = rules.settings['dnd5e.proficiencyModifier'];
+        const metric = rules.settings['dnd5e.metricLengthUnits'];
+        const initiativeScore = rules.settings['dnd5e.initiativeScore'];
+        const initiativeTie = rules.settings['dnd5e.initiativeDexTiebreaker'];
         if (actor.type === 'character') prepared.derived.catalogCharacter = evaluateCharacter(actor, {
             rulesVersion: catalogRules && catalogRules.status !== 'unavailable' && (catalogRules.value === 'modern' || catalogRules.value === 'legacy') ? catalogRules.value : undefined,
+            initiativeScore: initiativeScore && initiativeScore.status !== 'unavailable' && ['none', 'npcs', 'all'].includes(String(initiativeScore.value)) ? initiativeScore.value as 'none' | 'npcs' | 'all' : undefined,
+            initiativeTiebreaker: initiativeTie && initiativeTie.status !== 'unavailable' && typeof initiativeTie.value === 'boolean' ? initiativeTie.value : undefined,
+            distanceUnit: metric && metric.status !== 'unavailable' && typeof metric.value === 'boolean' ? metric.value ? 'm' : 'ft' : undefined,
             proficiencyMode: proficiency && proficiency.status !== 'unavailable' && (proficiency.value === 'bonus' || proficiency.value === 'dice') ? proficiency.value : undefined,
             disableExhaustion: exhaustion && exhaustion.status !== 'unavailable' && typeof exhaustion.value === 'boolean' ? exhaustion.value : undefined,
         });
@@ -392,6 +398,7 @@ export class DnD5eAdapter extends BaseSystemAdapter {
         const catalog = actor.derived.catalogCharacter as CharacterRulesModel | undefined;
         if (catalog) {
             const roll = findRoll(catalog, 'initiative:initiative');
+            if (roll?.check.range) throw new SdkError('validation', 'Initiative with die bounds is available from the character sheet using Normal; HUD mode restrictions are not qualified');
             const formula = roll && rollFormula(roll);
             if (!formula) throw new SdkError('validation', roll?.check.unavailableReason ?? roll?.check.defaultUnavailableReason ?? 'Initiative calculation is unavailable');
             return formula;

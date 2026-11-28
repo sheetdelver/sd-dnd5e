@@ -1,7 +1,7 @@
 import type { RuleCell } from '../model';
 import type { RulesContext } from '../shared/context';
 import { record, number, text, pathValue } from '../shared/source';
-import { combinedMode } from '../shared/conditions';
+import { resolveModes } from '../shared/modes';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 import { prepareD20Configuration } from '../../logic/preparation/d20-configuration';
 
@@ -42,7 +42,7 @@ export function attackCell(context: RulesContext, item: Record<string, unknown>,
     const statuses = context.conditions?.statuses ?? new Set();
     const disadvantage = statuses.has('poisoned') || statuses.has('heavilyEncumbered') && ['str', 'dex', 'con'].includes(profile.ability ?? '')
         || context.options.rulesVersion === 'legacy' && (context.conditions?.exhaustion ?? 0) >= 3;
-    const mode = combinedMode([...paths.map(path => pathValue(system, `${path}.mode`)), disadvantage ? -1 : 0]);
+    const mode = resolveModes(context, paths, [disadvantage ? -1 : 0]);
     const reason = total === null ? 'An attack ability, training or bonus needs interpretation.' : mode === null ? 'Attack mode needs interpretation.'
         : context.options.proficiencyMode !== 'bonus' ? 'This roll requires standard proficiency bonuses.'
         : record(record(context.actor.flags).dnd5e).halflingLucky === true ? 'Automatic Lucky rerolls need manual resolution.' : undefined;

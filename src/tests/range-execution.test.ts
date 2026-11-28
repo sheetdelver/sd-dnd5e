@@ -6,11 +6,13 @@ import {preparedRollFormula,preparedRollAvailable,preparedRollReviewable,rollInt
 import {numericD20Roll} from '../logic/preparation/d20-configuration';
 const adapter=new DnD5eAdapter(),failures:string[]=[];
 assert.equal(numericD20Roll({ability:'wis',total:5,formula:null,range:{minimum:10},defaultUnavailableReason:'Untrusted missing readiness'},{advantage:'normal'}),null);
+// Retained legacy-engine regression; catalog HUD behavior is covered by rules-rolls.
+const legacyInitiative = (actor: any) => adapter.getInitiativeFormula({ ...actor, derived: { ...actor.derived, catalogCharacter: undefined } });
 for(const row of normalRangeCases){
     const source=rangeSource(row),before=structuredClone(source),prepared=adapter.prepareActorData(source,skillContext());
     if(adapter.getRollData(prepared,row.kind,row.key)?.formula!==row.formula){failures.push(row.id);continue;}
     assert.equal(preparedRollFormula(prepared,row.kind,row.key),row.formula);assert.equal(preparedRollAvailable(prepared,row.kind,row.key),true);
-    if(row.kind==='initiative')assert.throws(()=>adapter.getInitiativeFormula(prepared),/character sheet using Normal/,'Formula-only HUD contract cannot advertise Normal-only bounds');
+    if(row.kind==='initiative')assert.throws(()=>legacyInitiative(prepared),/character sheet using Normal/,'Formula-only HUD contract cannot advertise Normal-only bounds');
     for(const advantage of ['adv','dis'])assert.equal(adapter.getRollData(prepared,row.kind,row.key,{advantage}),null,'Bounded selection stays unqualified');
     assert.equal(adapter.getRollData(prepared,row.kind,row.key,{advantage:'normal',situationalBonus:'-1.5'})?.formula,row.formula+'+(-1.5)');
     for(const options of [{minimum:1},{maximum:20},{flags:{}},{range:{minimum:1}},{advantage:'bad'}])assert.equal(adapter.getRollData(prepared,row.kind,row.key,options),null,'Unknown requests never override or discard current source bounds');

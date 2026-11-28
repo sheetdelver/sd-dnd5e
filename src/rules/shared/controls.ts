@@ -22,7 +22,7 @@ export function attachSourceControls(context: RulesContext, groups: RuleGroup[])
         const cell = overview.sections.find(section => section.ruleId === `character/${sectionId}`)?.cells.find(cell => cell.id === id);
         const raw = pathValue(context.actor, path);
         if (!cell || raw === undefined) return;
-        cell.edit = { path, label: cell.label.replace(/ \(stored\)/, ''), value: typeof raw === 'boolean' || typeof raw === 'number' || typeof raw === 'string' ? raw : '', kind, min };
+        cell.edit = { path, label: cell.label.replace(/ \(stored\)/, ''), value: typeof raw === 'boolean' || typeof raw === 'number' || typeof raw === 'string' ? raw : kind === 'number' && raw === null ? 0 : '', kind, min };
     };
     edit('health', 'hp', 'system.attributes.hp.value');
     edit('health', 'temp', 'system.attributes.hp.temp');

@@ -1,3 +1,8 @@
+import { initializedModeState, applyEffectMode, type EffectModeState } from '../../logic/preparation/mode-effects';
+import { deterministicFormula606 } from '../../logic/preparation/deterministic-formula';
+import { normalizedTarget } from '../shared/normalize';
+import { applyBooleanFlag606, BOOLEAN_FLAG_KEYS_606 } from '../../logic/preparation/flag-effects';
+import { sourceRuleFlags606 } from '../../logic/preparation/rule-flags';
 import type { RulesContext } from '../shared/context';
 import { record, pathValue } from '../shared/source';
 import type { EffectPlan } from './plan';
@@ -6,10 +11,11 @@ import { numericTarget } from './numeric-targets';
 import { composeFormulaEffect606, checkBonusPath606 } from '../../logic/preparation/formula-effects';
 import { constantFilter606 } from '../../logic/preparation/constant-filters';
 
-export interface EffectProjection { actor: Record<string, unknown>; applied: number; paths: string[]; issues: string[] }
-const FLAGS = new Set(['jackOfAllTrades', 'initiativeAlert', 'diamondSoul', 'toolExpertise', 'observantFeat', 'remarkableAthlete', 'ignoreArmorSpeedReduction', 'powerfulBuild']);
+export interface EffectProjection { modeStates: Record<string, EffectModeState>; actor: Record<string, unknown>; applied: number; paths: string[]; issues: string[] }
+const FLAGS = new Set<string>(BOOLEAN_FLAG_KEYS_606);
 export const formulaTarget = (key: string) => checkBonusPath606(key)
     || /^system\.attributes\.(?:ac\.(?:bonus|min)|hp\.bonuses\.(?:level|overall))$/.test(key)
+    || /^system\.attributes\.movement\.(?:bonus|speeds\.(?:walk|fly|swim|climb|burrow))$/.test(key)
     || /^system\.rolls\.(?:attack(?:\.(?:mwak|rwak|msak|rsak))?|damage\.(?:mwak|rwak|msak|rsak|heal|save|other))\.bonus$/.test(key)
     || /^system\.abilities\.(?:str|dex|con|int|wis|cha)\.attack\.roll\.bonus$/.test(key)
     || /^system\.bonuses\.(?:(?:mwak|rwak|msak|rsak)\.(?:attack|damage)|spell\.dc)$/.test(key);
@@ -30,9 +36,7 @@ export function setProjectedValue(actor: Record<string, unknown>, key: string, v
 
 /** Compose mapped initial source fields before rebuilding the shared derived context. */
 export function projectEffects(context: RulesContext, plan: EffectPlan): EffectProjection {
-    const projection: EffectProjection = { actor: structuredClone(context.actor), applied: 0, paths: [], issues: [...plan.issues] };
-    if (plan.entries.some(entry => entry.source.type === 'enchantment' && entry.item && entry.source.disabled !== true && entry.source.transfer !== false))
-        projection.issues.push('Item enchantment preparation is not composed yet.');
+    const projection: EffectProjection = { modeStates: {}, actor: structuredClone(context.actor), applied: 0, paths: [], issues: [...plan.issues] };
     const write = (key: string, value: unknown, count = 1) => {
         setProjectedValue(projection.actor, key, value); projection.applied += count; projection.paths.push(key);
     };
@@ -43,7 +47,7 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
     }
     const changes = plan.entries.filter(entry => entry.eligibility !== 'excluded').flatMap(entry => {
         if (entry.changesIssue) projection.issues.push(entry.changesIssue);
-        return entry.changes.map(change => ({ entry, change }));
+        return entry.changes.map(change => ({ entry, change: { ...change, key: normalizedTarget(change.key) } }));
     }).sort((a, b) => effectPriority(a.change) - effectPriority(b.change));
     for (const { entry, change } of changes) {
         if (!change.key) continue;
@@ -72,10 +76,19 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
             else if (change.operation === 'upgrade') write(change.key, [...values].every(value => incoming.has(value)) ? [...incoming] : [...values]);
             else if (change.operation === 'downgrade') write(change.key, [...incoming].every(value => values.has(value)) ? [...incoming] : [...values]);
             else issue('Unsupported set operation.');
+        } else if (/^system\.(?:abilities\.(?:str|dex|con|int|wis|cha)\.(?:check|save|attack)\.roll|(?:skills|tools)\.[a-zA-Z0-9_-]+\.roll|attributes\.init\.roll|rolls\.ability\.(?:check|save|skill|tool)|rolls\.attack(?:\.(?:mwak|rwak|msak|rsak))?)\.mode$/.test(change.key)) {
+            const state = projection.modeStates[change.key] ?? initializedModeState(previous);
+            const delta = deterministicFormula606(change.value, context.bindings);
+            const value = state && delta !== null ? applyEffectMode(state, change.operation, delta) : null;
+            if (value === null || !state) issue('Roll mode contribution is unresolved.');
+            else { projection.modeStates[change.key] = state; write(change.key, value); }
         } else if (booleanTarget(change.key)) {
-            const value = change.value === true || change.value === 'true' ? true : change.value === false || change.value === 'false' ? false : null;
-            if (value === null || change.operation !== 'override') issue('Boolean flags require an explicit true/false override.');
-            else write(change.key, value);
+            const flags = sourceRuleFlags606(projection.actor);
+            const result = applyBooleanFlag606(flags, { key: change.key, type: change.operation, value: change.value, phase: 'initial', effectId: entry.id, order: change.index, priority: effectPriority(change) });
+            if ('value' in result) write(change.key, result.value); else issue(result.reason);
+        } else if (['system.attributes.ac.calc', 'system.attributes.ac.formula'].includes(change.key)) {
+            if (change.operation === 'override' && typeof change.value === 'string') write(change.key, change.value);
+            else issue('AC selection requires a string override.');
         } else issue('Target rule is not mapped yet.');
     }
     if (record(record(context.actor.flags).dnd5e).isPolymorphed) projection.issues.push('Transformation source merging remains to be mapped.');
