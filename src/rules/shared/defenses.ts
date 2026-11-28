@@ -55,7 +55,8 @@ export function armorClassCell(context: RulesContext): RuleCell {
         && (candidate.shielded === undefined || candidate.shielded === !!shield)).map(candidate => formula(candidate.formula, bindings));
     const bonus = formula(ac.bonus ?? '', bindings), minimum = formula(ac.min ?? '', bindings);
     if (values.some(value => value === null) || bonus === null || minimum === null) return base;
-    return { ...base, state: 'base', value: Math.max(minimum, (values.length ? Math.max(...values as number[]) : flat) + shieldAC + bonus),
+    const cover = Math.max(number(ac.cover) ?? 0, context.conditions?.cover ?? 0);
+    return { ...base, state: 'base', value: Math.max(minimum, (values.length ? Math.max(...values as number[]) : flat) + shieldAC + bonus + cover),
         note: `${NOTE}${multiple ? ' Multiple armor/shields are equipped; the first of each in source order is used, as in Foundry.' : ''}` };
 }
 
@@ -73,13 +74,24 @@ export function movementSection(context: RulesContext): RuleSection {
     const needsStrength = armor && requirement > 0 && !ignores;
     const reduction = needsStrength && strength !== undefined && strength < requirement ? units && Object.hasOwn(FEET_PER_UNIT, units) ? 10 / FEET_PER_UNIT[units] : null : 0;
     const bonus = formula(source.bonus ?? '', context.bindings);
+    const condition = context.conditions, conditionReduction = condition?.speedReduction ?? 0;
+    const reduced = conditionReduction === 0 ? 0 : units && Object.hasOwn(FEET_PER_UNIT, units) ? conditionReduction / FEET_PER_UNIT[units] : null;
+    const multiplier = (source.multiplier === undefined ? 1 : number(source.multiplier));
     const cells = Object.entries(MOVEMENT).map(([key, label]): RuleCell => {
         const own = speeds[key], fallback = !own;
         const raw = fallback ? racialSpeeds[key] ?? '' : own;
         const speed = formula(raw, context.bindings);
-        const unavailable = speed === null || bonus === null || reduction === null || needsStrength && strength === undefined
+        const unavailable = speed === null || bonus === null || reduction === null || reduced === null || multiplier === null || needsStrength && strength === undefined
             || fallback && species.length > 1 || armor && record(armor.system).identified === false;
-        const value = unavailable ? null : Math.max(0, speed! - reduction!) > 0 ? Math.max(0, speed! - reduction! + bonus!) : 0;
+        const restricted = condition?.noMovement || condition?.crawl && key !== 'walk';
+        const remaining = Math.max(0, (restricted ? 0 : speed ?? 0) - (reduction ?? 0) - (reduced ?? 0));
+        let value = unavailable ? null : remaining * multiplier! > 0 ? Math.max(0, remaining + bonus!) * multiplier! * (condition?.halfMovement ? .5 : 1) : 0;
+        if (value !== null && value > 0 && condition) {
+            const penalties = units === 'm' ? [3, 6, 1.5] : units === 'ft' ? [10, 20, 5] : [0, 0, 0];
+            if (condition.statuses.has('heavilyEncumbered')) value = Math.max(0, value - penalties[1]);
+            else if (condition.statuses.has('encumbered')) value = Math.max(0, value - penalties[0]);
+            if (condition.statuses.has('exceedingCarryingCapacity')) value = Math.min(value, penalties[2]);
+        }
         return { id: key, label: `${label} speed (base)`, state: value === null ? 'pending' : 'base', value: value === null ? null : units ? `${value} ${units}` : value,
             note: value === null ? 'Speed formula, species selection, armor strength or distance units need interpretation.'
                 : `Stored speed with species fallback, speed bonus and armor strength reduction. Effects, conditions and encumbrance are excluded.${units ? '' : ' Distance units are not recorded.'}` };

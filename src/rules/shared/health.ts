@@ -6,7 +6,7 @@ import { deterministicFormula606 } from '../../logic/preparation/deterministic-f
 export interface BaseTotal { value: number | null; reason?: string }
 
 /** Native HP advancement arithmetic from stored choices. No grants, effects or conditions reapplied. */
-export function baseMaximumHP(context: RulesContext): BaseTotal {
+function unconditionedMaximumHP(context: RulesContext): BaseTotal {
     const hp = record(record(record(context.actor.system).attributes).hp);
     const override = number(hp.max);
     if (override !== null) return override >= 0 && Number.isInteger(override)
@@ -40,6 +40,11 @@ export function baseMaximumHP(context: RulesContext): BaseTotal {
     if (perLevel === null || overall === null) return { value: null, reason: 'An HP bonus formula is not mapped yet.' };
     const value = Math.floor(total + perLevel * context.level + overall);
     return Number.isFinite(value) ? { value } : { value: null, reason: 'The HP calculation is invalid.' };
+}
+
+export function baseMaximumHP(context: RulesContext): BaseTotal {
+    const result = unconditionedMaximumHP(context);
+    return result.value === null ? result : { value: Math.floor(result.value * (context.conditions?.halfHealth ? 0.5 : 1)) };
 }
 
 export function baseHitDice(context: RulesContext): string | null {

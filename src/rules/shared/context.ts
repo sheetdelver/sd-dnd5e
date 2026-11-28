@@ -1,8 +1,10 @@
 import type { CatalogOptions } from '../model';
 import { advancements, resolveScales, type ScaleResult } from './progression';
 import { number, record, text } from './source';
+import type { ConditionState } from './conditions';
 
 export interface RulesContext {
+    conditions?: ConditionState;
     options: CatalogOptions;
     actor: Record<string, unknown>;
     owned: Record<string, unknown>[];

@@ -22,7 +22,7 @@ The catalog refactor replaces rule interpretation, not that visual design. Rende
 model values/states only; do not reconnect raw-field calculations to recover styling.
 12 class and15 species entries have common source mappings; shared owned
 feature links, progression scales, base resources, HP, hit dice and ability
-modifiers are mapped. Visible stored effects are inspectable, not applied.
+modifiers are mapped. Mapped initial effects feed shared calculations; source effects remain inspectable.
 Effect inspection normalizes Foundry14 system.changes and legacy changes, with
 base eligibility and condition readouts. Timed/predicate-dependent applicability
 remains pending without its required snapshot.
@@ -31,11 +31,11 @@ ability scores and training. A private source projection now feeds mapped initia
 numeric/formula/set/flag effects into shared derived calculations. Pending phases
 remain listed in calculation details; these are not a claim of full native parity.
 Base checks, saves, skills, tools, initiative, equipment AC and species movement
-now use shared rules; their effect/condition composition remains pending.
+now use shared rules, mapped initial effects and condition contributions.
 Species sense inheritance and recorded training/languages/defenses are mapped.
 Class/subclass casting selection, shared spell/Pact slot pools and base casting
 bonuses/preparation limits, spell origins/abilities and prepared counts are mapped. Prioritize class/species coverage and the
-shared model; rest/action reconstruction is deferred by the November28 user steer.
+shared model. The latest user direction authorizes continuing toward a practical80% milestone, including reconnecting ordinary actions after their shared rules. Rest remains a later workflow; do not reuse its incomplete old execution.
 Full feature/effect interpretation and action controls remain incomplete.
 Shared activity previews map activation, resource links, save/check DCs and base
 damage/healing/utility formulas; they do not execute or establish availability.

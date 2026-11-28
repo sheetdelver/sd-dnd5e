@@ -19,6 +19,7 @@ import { planEffects } from './effects/plan';
 import { composeNumericEffects, numericEffectSection } from './effects/numeric';
 import { activitySections } from './activities/evaluate';
 import { projectEffects } from './effects/project';
+import { prepareConditions } from './shared/conditions';
 
 function section(table: RuleTable, source: unknown, context: RulesContext, id = table.id, title = table.label): RuleSection {
     return { id, title, ruleId: table.id, cells: table.fields.map(field => evaluateField(source, field, context)) };
@@ -29,10 +30,12 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
     const sourceContext = buildRulesContext(source, options);
     const effects = planEffects(sourceContext), projection = projectEffects(sourceContext, effects);
     const context = buildRulesContext(projection.actor, options), { actor, owned } = context;
+    context.conditions = prepareConditions(context, effects);
+    projection.issues.push(...context.conditions.issues);
     const overview = characterTables.map(table => section(table, actor, context));
     const movement = movementSection(context);
     const casting = evaluateCasting(context);
-    overview.push(...checkSections(context), movement, ...casting.sections, ...traitSections(context), sensesSection(context), conditionSection(effects));
+    overview.push(...checkSections(context), movement, ...casting.sections, ...traitSections(context), sensesSection(context), conditionSection(effects, context.conditions));
     const defense = overview.find(entry => entry.ruleId === 'character/defenses');
     if (defense) defense.cells.splice(1, 0, initiativeCell(context), armorClassCell(context), { ...movement.cells[0], id: 'baseSpeed' });
 
@@ -89,7 +92,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
         id: 'species-unresolved', title: 'Species', ruleId: genericSpecies.id,
         cells: [{ id: 'identity', label: 'Species', state: 'missing', value: null, note: 'No owned species document is available. Source IDs are not used as names.' }],
     });
-    if (projection.applied) for (const group of groups.filter(group => group.id !== 'effects')) for (const section of group.sections) {
+    if (projection.applied || context.conditions.statuses.size) for (const group of groups.filter(group => group.id !== 'effects')) for (const section of group.sections) {
         section.title = section.title.replace(/ \(base\)/g, '');
         const changedTraits = ['character/traits', 'character/training'].includes(section.ruleId) && projection.paths.some(path => path.startsWith('system.traits.'));
         if (changedTraits) section.title = section.title.replace(/ \(recorded\)/g, '');
@@ -97,10 +100,10 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             const changedAbility = section.ruleId === 'character/abilities' && projection.paths.includes(`system.abilities.${cell.id}.value`);
             if (cell.state === 'base' || changedAbility || changedTraits && cell.state === 'source') {
                 cell.state = 'calculated'; cell.label = cell.label.replace(/ \(base(?: score)?\)/g, '');
-                cell.note = 'Calculated from recorded data and mapped initial effects. Remaining rules are listed in calculation details.';
+                cell.note = 'Calculated from recorded data, mapped effects and conditions. Remaining rules are listed in calculation details.';
             }
         }
     }
     return { schema: 1, name: text(actor.name) ?? 'Unnamed character', img: text(actor.img) ?? '', groups,
-        calculation: { appliedEffects: projection.applied, issues: projection.issues } };
+        calculation: { appliedEffects: projection.applied, appliedConditions: context.conditions.statuses.size, issues: [...new Set(projection.issues)] } };
 }

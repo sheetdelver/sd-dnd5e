@@ -62,7 +62,7 @@ function castingValues(context: RulesContext, ability: string | null, bindings =
     const bonus = (path: string) => formula(pathValue(system, path) ?? '', bindings);
     const attack = (kind: string) => {
         const terms = [bonus('rolls.attack.bonus'), ability ? bonus(`abilities.${ability}.attack.roll.bonus`) : 0, bonus(`rolls.attack.${kind}.bonus`)];
-        return modifier === undefined || prof === null || terms.some(t => t === null) ? null : modifier + prof + terms.reduce<number>((sum, t) => sum + t!, 0);
+        return modifier === undefined || prof === null || terms.some(t => t === null) ? null : modifier + prof + terms.reduce<number>((sum, t) => sum + t!, 0) + (context.conditions?.rollReduction ?? 0);
     };
     const dcBonus = bonus('bonuses.spell.dc');
     return { melee: attack('msak'), ranged: attack('rsak'), dc: modifier === undefined || prof === null || dcBonus === null ? null : 8 + modifier + prof + dcBonus };

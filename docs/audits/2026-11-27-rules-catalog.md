@@ -420,3 +420,14 @@ training, Observant and language effects together. Catalog-domain suites and
 initial mapped results now feed the sheet, while unsupported final changes remain
 reported. This supersedes the prior intermediate-only staging. Full conditions,
 later phases, dynamic predicates, item enchantments and execution remain pending.
+
+## Condition contributions — November28
+
+- [x] Shared status state respects source eligibility and projected immunities.
+- [x]2014/2024 exhaustion and automation setting feed checks, HP and movement.
+- [x] Cover, Dodge/restrained modes, Poisoned, initiative and movement restrictions.
+- [x] Composed condition regression, catalog suites and413-file typing pass.
+
+Native6.1.2 references: config.conditionEffects, settings legacy/exhaustion handlers,
+Common/Creature/Attributes preparation and Actor.conditionRollReductions. Contextual
+attack conditions, damage application and final effects remain separate work.

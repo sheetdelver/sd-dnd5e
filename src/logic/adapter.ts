@@ -138,8 +138,10 @@ export class DnD5eAdapter extends BaseSystemAdapter {
         // Retain the existing action engine until each catalog action is mapped.
         const rules = resolveRulesContext(context.world);
         const catalogRules = rules.settings['dnd5e.rulesVersion'];
+        const exhaustion = rules.settings['dnd5e.disableExhaustion'];
         if (actor.type === 'character') prepared.derived.catalogCharacter = evaluateCharacter(actor, {
             rulesVersion: catalogRules && catalogRules.status !== 'unavailable' && (catalogRules.value === 'modern' || catalogRules.value === 'legacy') ? catalogRules.value : undefined,
+            disableExhaustion: exhaustion && exhaustion.status !== 'unavailable' && typeof exhaustion.value === 'boolean' ? exhaustion.value : undefined,
         });
         const decoded = rules.status === 'supported' ? decodeActor606(actor) : null;
         prepared.derived.lifecycle = { status: rules.status, reason: rules.reason,

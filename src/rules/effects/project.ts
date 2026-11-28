@@ -41,7 +41,6 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
     }
     const changes = plan.entries.filter(entry => entry.eligibility !== 'excluded').flatMap(entry => {
         if (entry.changesIssue) projection.issues.push(entry.changesIssue);
-        if (entry.source.type === 'condition' || entry.statuses.length) projection.issues.push('Condition contributions are not fully composed yet.');
         return entry.changes.map(change => ({ entry, change }));
     }).sort((a, b) => effectPriority(a.change) - effectPriority(b.change));
     for (const { entry, change } of changes) {

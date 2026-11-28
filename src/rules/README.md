@@ -109,3 +109,12 @@ pending-rule explanations, with no raw-field interpretation. This supersedes the
 earlier preview-only staging above. Unmapped phases, item enchantments, dynamic
 predicates and conditions remain explicit gaps; calculated does not imply full
 native preparation parity. Original source remains available for effect inspection.
+
+## Shared conditions — November28
+
+Mapped active statuses now contribute to checks/passives, casting attack bonuses,
+cover AC/Dexterity saves and movement. Exhaustion uses the world rules edition and
+automation setting, including legacy half maximum HP. Advantage/disadvantage cancel
+across source and condition contributions. Missing settings or timed applicability
+remain visible in calculation details. These calculations do not apply damage or
+execute contextual attack rules. Raw source and condition documents remain unchanged.

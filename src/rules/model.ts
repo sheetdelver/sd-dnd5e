@@ -8,6 +8,7 @@ export interface RuleCell {
     note?: string;
     format?: 'signed';
     detail?: string;
+    rollMode?: -1 | 0 | 1 | null;
 }
 export interface RuleSection {
     id: string;
@@ -21,7 +22,7 @@ export interface CharacterRulesModel {
     name: string;
     img: string;
     groups: RuleGroup[];
-    calculation?: { appliedEffects: number; issues: string[] };
+    calculation?: { appliedEffects: number; appliedConditions?: number; issues: string[] };
 }
 export interface FieldMap {
     id: string;
@@ -45,4 +46,4 @@ export interface RuleTable {
 }
 
 /** World settings supplied by Core; absence is explicit, never guessed from item names. */
-export interface CatalogOptions { rulesVersion?: 'modern' | 'legacy' }
+export interface CatalogOptions { rulesVersion?: 'modern' | 'legacy'; disableExhaustion?: boolean }

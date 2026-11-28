@@ -55,7 +55,7 @@ export default function CatalogView({ model, foundryUrl }: { model: CharacterRul
     const [theme, setTheme] = useSheetSetting<string>('theme', 'paladin');
     const group = (id: string): RuleGroup => model.groups.find(entry => entry.id === id) ?? { id, title: id, sections: [] };
     const overview = group('overview');
-    const calculated = (model.calculation?.appliedEffects ?? 0) > 0;
+    const calculated = (model.calculation?.appliedEffects ?? 0) > 0 || (model.calculation?.appliedConditions ?? 0) > 0;
     const basis = calculated ? 'calculated' : 'base';
     const section = (id: string) => overview.sections.find(entry => entry.ruleId === `character/${id}`);
     const cell = (sectionId: string, id: string) => section(sectionId)?.cells.find(entry => entry.id === id);
@@ -125,7 +125,7 @@ export default function CatalogView({ model, foundryUrl }: { model: CharacterRul
             </div>
             <div className="dnd-sheet-rest" title={cell('health', 'rest')?.note}><button disabled>Short rest</button><button disabled>Long rest</button><small>Rest actions not mapped yet</small></div>
         </div></header>
-        <p className="dnd-sheet-footnote">{calculated ? 'Mapped effects included in calculations' : 'Base calculations'} · rolls and editing not connected yet</p>
+        <p className="dnd-sheet-footnote">{calculated ? 'Mapped effects and conditions included' : 'Base calculations'} · rolls and editing not connected yet</p>
         {!!model.calculation?.issues.length && <details className="dnd-sheet-mapping"><summary>Calculation details · {model.calculation.issues.length} pending rule(s)</summary>
             <ul>{model.calculation.issues.map(issue => <li key={issue}>{issue}</li>)}</ul></details>}
         <div className="dnd-sheet-desktop">

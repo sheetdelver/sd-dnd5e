@@ -1,5 +1,6 @@
 import type { RuleCell, RuleSection } from '../model';
 import { record, text, number } from '../shared/source';
+import type { ConditionState } from '../shared/conditions';
 import type { RulesContext } from '../shared/context';
 import { planEffects, type EffectPlan } from './plan';
 import { CONDITION_STATUS_LABELS_606 } from '../../logic/native/6.0.6/condition-identities';
@@ -25,15 +26,16 @@ export function sourceEffects(context: RulesContext, plan = planEffects(context)
     });
 }
 
-export function conditionSection(plan: EffectPlan): RuleSection {
+export function conditionSection(plan: EffectPlan, state?: ConditionState): RuleSection {
     const cells: RuleCell[] = plan.entries.filter(entry => entry.statuses.length || entry.source.type === 'condition').map(entry => {
         const data = record(entry.source.system), level = number(data.level);
         const statuses = entry.statuses.map(status => CONDITION_STATUS_LABELS_606[status] ?? status).join(', ');
         return { id: entry.id, label: entry.name, state: 'source',
-            value: entry.eligibility === 'eligible' ? 'Base eligible' : entry.eligibility === 'excluded' ? 'Excluded' : 'Needs evaluation',
+            value: entry.eligibility === 'eligible' ? state && entry.statuses.length && !entry.statuses.some(status => state.statuses.has(status)) ? 'Immune' : 'Active' : entry.eligibility === 'excluded' ? 'Excluded' : 'Needs evaluation',
             detail: [statuses || text(data.type), level !== null ? `Level ${level}` : null].filter(Boolean).join(' · '), note: entry.reason };
     });
     if (!cells.length) cells.push({ id: 'none', label: 'Conditions', state: 'source', value: 'None recorded' });
+    if (state?.issues.length) cells.push({ id: 'condition-context', label: 'Condition calculations', state: 'pending', value: null, note: state.issues.join(' ') });
     if (plan.issues.length) cells.push({ id: 'context', label: 'Additional effects', state: 'pending', value: null, note: plan.issues.join(' ') });
-    return { id: 'conditions', title: 'Conditions (source)', ruleId: 'character/conditions', cells };
+    return { id: 'conditions', title: 'Conditions', ruleId: 'character/conditions', cells };
 }
