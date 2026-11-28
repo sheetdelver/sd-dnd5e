@@ -35,6 +35,13 @@ dependencies share this plan. Disabled/template/unequipped/unattuned effects do
 not become active merely because their source contains a change. Timed effects
 need authoritative time/combat inputs; nonconstant predicates need their phase's
 prepared snapshot. Conditions in the sheet are explicitly source readouts.
+`effects/numeric.ts` shares arithmetic and priority ordering across declared
+numeric schema families in `effects/numeric-targets.ts`. Initial-phase previews
+clean values using native constraints and retain per-effect contributions.
+References read the phase-entry snapshot, never the result of an earlier change
+in that phase. Only mapped source-number references are supplied; origin data,
+derived roll context and later phases stay pending. These previews do not replace
+base fields or count as final effective totals.
 `shared/checks.ts` emits check/save/skill/tool/passive sections and initiative,
 using optional Core-provided rules edition for feature differences. Its cells carry
 format/detail hints consumed by generic compact rows. Base flat bonuses are not

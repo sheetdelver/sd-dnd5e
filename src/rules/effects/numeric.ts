@@ -1,0 +1,87 @@
+import type { RuleSection } from '../model';
+import type { RulesContext } from '../shared/context';
+import { number, pathValue } from '../shared/source';
+import type { EffectPlan, EffectEntry, EffectChange } from './plan';
+import { numericTarget, cleanNumeric } from './numeric-targets';
+import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
+import { constantFilter606 } from '../../logic/preparation/constant-filters';
+
+// Core14 default priorities, with stable source order when priorities tie.
+const OPERATIONS: Record<string, { priority: number; apply: (base: number, delta: number) => number }> = {
+    multiply: { priority: 10, apply: (a, b) => a * b },
+    add: { priority: 20, apply: (a, b) => a + b },
+    subtract: { priority: 20, apply: (a, b) => a - b },
+    downgrade: { priority: 30, apply: Math.min },
+    upgrade: { priority: 40, apply: Math.max },
+    override: { priority: 50, apply: (_, b) => b },
+};
+const operationFor = (key: string) => Object.hasOwn(OPERATIONS, key) ? OPERATIONS[key] : undefined;
+export interface NumericEffectResult {
+    key: string; label: string; before: number | null; value: number | null; reason?: string;
+    contributions: { effect: string; operation: string; before: number; after: number }[];
+}
+
+/** Initial-phase preview only. Does not promote an intermediate to an effective stat. */
+export function composeNumericEffects(context: RulesContext, plan: EffectPlan): NumericEffectResult[] {
+    const byKey = new Map<string, { entry: EffectEntry; change: EffectChange }[]>();
+    for (const entry of plan.entries) if (entry.eligibility !== 'excluded') for (const change of entry.changes) {
+        if (change.phase !== 'initial' || !change.key) continue;
+        const list = byKey.get(change.key) ?? [];
+        list.push({ entry, change }); byKey.set(change.key, list);
+    }
+    // References use the phase-entry snapshot, not earlier changes in the same phase.
+    // Only schema-known source numbers are supplied; prepared roll context stays pending.
+    const bindings: Record<string, number> = Object.create(null);
+    for (const ability of ['str', 'dex', 'con', 'int', 'wis', 'cha']) for (const field of ['value', 'proficient']) {
+        const key = `system.abilities.${ability}.${field}`, target = numericTarget(key)!;
+        const raw = pathValue(context.actor, key), value = raw === undefined ? target.initial : number(raw);
+        if (value !== null) bindings[key.slice(7)] = value;
+    }
+    return [...byKey].map(([key, changes]) => {
+        const target = numericTarget(key), raw = pathValue(context.actor, key);
+        const before = raw === undefined && target ? target.initial : number(raw);
+        const result: NumericEffectResult = { key, label: target?.label ?? key, before, value: before, contributions: [] };
+        const fail = (reason: string) => { result.value = null; result.reason = reason; return result; };
+        if (!target) return fail('This target schema is not mapped for initial numeric composition.');
+        if (before === null) return fail('The starting value is not a mapped source number.');
+        if (plan.issues.length || plan.entries.some(entry => entry.eligibility !== 'excluded' && entry.changesIssue))
+            return fail('Some source changes are unavailable; this preview cannot establish their impact.');
+        changes.sort((a, b) => (a.change.priority ?? operationFor(a.change.operation)?.priority ?? 0) - (b.change.priority ?? operationFor(b.change.operation)?.priority ?? 0));
+        for (const { entry, change } of changes) {
+            if (entry.eligibility === 'pending') return fail(entry.reason);
+            const filter = constantFilter606(change.conditions);
+            if (filter.status !== 'ready') return fail('This change requires a prepared predicate snapshot.');
+            if (!filter.matches) continue;
+            if (change.replacement && change.replacement !== 'target') return fail('Origin replacement data is not mapped for this preview.');
+            const operation = operationFor(change.operation);
+            if (!operation) return fail('Custom or nonnumeric operation requires a separate rule.');
+            const current = result.value!;
+            let updated: number;
+            // D&D bounded add/subtract never reduce/increase an already over-limit value.
+            const limitSyntax = change.operation === 'add' ? '<=' : change.operation === 'subtract' ? '>=' : null;
+            if (limitSyntax && typeof change.value === 'string' && change.value.includes(limitSyntax)) {
+                const parts = change.value.split(limitSyntax), delta = formula(parts[0], bindings), limit = formula(parts[1], bindings);
+                if (parts.length !== 2 || delta === null || limit === null) return fail('Bounded change formula is unresolved.');
+                updated = change.operation === 'add' ? Math.max(current, Math.min(current + delta, limit)) : Math.min(current, Math.max(current - delta, limit));
+            } else {
+                if (change.value === null || change.value === undefined) return fail('The numeric change value is missing.');
+                const delta = formula(change.value, bindings);
+                if (delta === null) return fail('Change formula requires unavailable context or nondeterministic evaluation.');
+                updated = operation.apply(current, delta);
+            }
+            const cleaned = cleanNumeric(updated, target);
+            if (cleaned === null) return fail('Numeric change produced a nonfinite result.');
+            result.value = cleaned;
+            result.contributions.push({ effect: entry.name, operation: change.operation, before: current, after: cleaned });
+        }
+        return result;
+    });
+}
+
+export function numericEffectSection(results: NumericEffectResult[]): RuleSection {
+    return { id: 'effect-numbers', title: 'Initial numeric effect previews', ruleId: 'effects/numeric', cells: results.map(result => ({
+        id: result.key, label: result.label, state: result.reason ? 'pending' : 'base', value: result.value,
+        detail: `Source: ${result.before ?? 'unresolved'}`,
+        note: result.reason ?? `${result.contributions.map(c => `${c.effect}: ${c.before} → ${c.after}`).join('; ')}. Initial phase only; later phases, conditions and derived recalculation are not included.`,
+    })) };
+}

@@ -71,6 +71,15 @@ local unresolved dependencies. `effects/source.ts` renders that plan and recorde
 conditions; concealed source stays omitted. These are base applicability previews,
 not applied changes or fully prepared statuses.
 
+`effects/numeric.ts` consumes the same plan with a table of arithmetic operations
+and schema-family constraints from `effects/numeric-targets.ts`. Initial-phase
+ability scores and save/skill/tool training support stable priority ordering,
+native rounding/clamping, bounded add/subtract and phase-entry references.
+Unsupported targets/predicates remain local pending rows. These intermediate
+results appear in Extras; base stat tiles remain unchanged until downstream
+derived/final phases and condition contributions are composed. Nothing writes
+effect-adjusted values back into source.
+
 The module is still not table-ready. Its initial metadata/temporary-HP fixes are
 retained, while broad effect restrictions and ordinary actions remain incomplete.
 ADR0003's integration-choice pause is superseded. The remaining sections preserve

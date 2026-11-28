@@ -16,6 +16,7 @@ import { evaluateCasting } from './shared/casting';
 import { traitSections, sensesSection } from './shared/traits';
 import { sourceEffects, conditionSection } from './effects/source';
 import { planEffects } from './effects/plan';
+import { composeNumericEffects, numericEffectSection } from './effects/numeric';
 import { activitySections } from './activities/evaluate';
 
 function section(table: RuleTable, source: unknown, context: RulesContext, id = table.id, title = table.label): RuleSection {
@@ -40,7 +41,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
         { id: 'inventory', title: 'Inventory', sections: [] },
         { id: 'spells', title: 'Spells', sections: [] },
         { id: 'features', title: 'Features', sections: [] },
-        { id: 'effects', title: 'Effects and actions', sections: [...sourceEffects(context, effects), section(effectTable, actor, context), section(activityTable, actor, context), section(resourceTable, actor, context)] },
+        { id: 'effects', title: 'Effects and actions', sections: [...sourceEffects(context, effects), numericEffectSection(composeNumericEffects(context, effects)), section(effectTable, actor, context), section(activityTable, actor, context), section(resourceTable, actor, context)] },
         { id: 'activities', title: 'Activity previews', sections: activitySections(context, casting) },
     ];
     for (const [index, item] of owned.entries()) {

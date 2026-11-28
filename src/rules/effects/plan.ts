@@ -83,7 +83,7 @@ export function planEffects(context: RulesContext): EffectPlan {
             const effect = record(raw), data = record(effect.system);
             const origin = text(effect.origin)?.split('.'), position = origin?.indexOf('Item') ?? -1;
             const systemOrigin = text(record(data.origin).item)?.split('.');
-            if (group.item && hiddenIds.has(group.item._id) || data.isConcealed || record(record(effect.flags).dnd5e).dependentOn
+            if (group.item && (hiddenIds.has(group.item._id) || record(record(group.item.flags).dnd5e).dependentOn) || data.isConcealed || record(record(effect.flags).dnd5e).dependentOn
                 || position >= 0 && hiddenIds.has(origin?.[position + 1]) || systemOrigin?.some((part, i) => part === 'Item' && hiddenIds.has(systemOrigin[i + 1]))) {
                 issues.push('Some effects require additional visibility or dependency context.'); continue;
             }

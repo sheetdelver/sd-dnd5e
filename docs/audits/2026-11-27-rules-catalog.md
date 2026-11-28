@@ -382,3 +382,26 @@ constant-filter and item eligibility helpers, without their old global admission
 gates. No changes applied to character totals yet. Full predicate/phase ordering,
 time context and effect-derived suppression remain separate follow-up work.
 Composed effect-plan, health/effect and catalog tests pass. No actor writes.
+
+## Initial numeric composition — November28
+
+- [x] Shared operations table: multiply, add/subtract, downgrade/upgrade and override.
+- [x] Native default priorities and stable ties; explicit priorities preserved.
+- [x] Numeric schema-family constraints for ability scores/save training and
+  skill/tool training, including integer rounding and half-step clamping.
+- [x] D&D bounded add/subtract and phase-entry numeric source references.
+- [x] Intermediate results and contributing effects in the existing Extras view;
+  unsupported targets/predicates remain pending without invalidating base stats.
+
+References: Foundry14 Actor.applyActiveEffects, ACTIVE_EFFECT_CHANGE_TYPES and
+NumberField cleaning; D&D6.1.2 Common/Creature schemas and
+ActiveEffect5e.applyChangeField. No arbitrary expression execution or source writes.
+Concealed/unreadable changes prevent a complete numeric preview; their names and
+targets are not exposed. Later phases, formula/string/set changes, origin context,
+dynamic predicates and dependent derived recalculation remain unimplemented.
+These are initial-phase intermediates, not final values for sheet stat tiles.
+
+The composed numeric suite covers ordering, limits, schema cleaning, snapshot
+references and unrelated-target isolation. Full catalog-domain regression, typing
+and combined browser verification are recorded in the current handoff; full CI
+and native calculated-character acceptance remain separate.

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Preview ordered numeric effects
+
 - Normalize effect applicability previews
 
 - Map shared activity previews

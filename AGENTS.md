@@ -26,6 +26,9 @@ modifiers are mapped. Visible stored effects are inspectable, not applied.
 Effect inspection normalizes Foundry14 system.changes and legacy changes, with
 base eligibility and condition readouts. Timed/predicate-dependent applicability
 remains pending without its required snapshot; numeric totals still exclude effects.
+Initial numeric effect previews use shared operations and schema constraints for
+ability scores and training. They remain intermediate results in Extras; do not
+promote them to effective character totals until dependent phases are composed.
 Base checks, saves, skills, tools, initiative, equipment AC and species movement
 now use shared rules; their effect/condition composition remains pending.
 Species sense inheritance and recorded training/languages/defenses are mapped.

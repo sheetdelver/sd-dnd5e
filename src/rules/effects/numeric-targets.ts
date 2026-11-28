@@ -1,0 +1,28 @@
+/** Native6.1.2 Common/Creature NumberField constraints for the initial phase.
+ * Extend this registry as additional schema families and phases are mapped. */
+import { SKILL_LABELS, TOOL_LABELS_606 } from '../../logic/preparation/check-identities';
+export interface NumericTarget { label: string; initial: number; integer?: boolean; min: number; max?: number; step?: number }
+const ABILITIES: Record<string, string> = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
+export function numericTarget(key: string): NumericTarget | null {
+    const ability = /^system\.abilities\.(str|dex|con|int|wis|cha)\.(value|proficient)$/.exec(key);
+    if (ability) return ability[2] === 'value'
+        ? { label: `${ABILITIES[ability[1]]} score`, initial: 10, integer: true, min: 0 }
+        : { label: `${ABILITIES[ability[1]]} save training`, initial: 0, integer: true, min: 0, max: 1 };
+    const training = /^system\.(skills|tools)\.([\w-]+)\.value$/.exec(key);
+    if (training) {
+        const labels: Readonly<Record<string, string>> = training[1] === 'skills' ? SKILL_LABELS : TOOL_LABELS_606;
+        if (training[1] === 'skills' && !Object.hasOwn(labels, training[2])) return null;
+        return { label: `${Object.hasOwn(labels, training[2]) ? labels[training[2]] : training[2]} training`, initial: 0, min: 0, max: 2, step: 0.5 };
+    }
+    return null;
+}
+
+/** Same scalar cleaning rules for every mapped NumberField; no writes to source. */
+export function cleanNumeric(value: number, target: NumericTarget): number | null {
+    if (!Number.isFinite(value)) return null;
+    if (target.integer) value = Math.round(value);
+    value = Math.max(target.min, value);
+    if (target.step) value = target.min + Math.round((value - target.min) / target.step) * target.step;
+    if (target.max !== undefined) value = Math.min(target.max, value);
+    return value;
+}
