@@ -71,3 +71,9 @@ See [architecture](../../docs/architecture.md), the
 Run affected composed `src/tests/rules-*.test.ts` suites with `node --import tsx`.
 Use existing full regression and explicit module typing at coherent checkpoints.
 Fixture counts are not native or operator acceptance.
+
+Catalog checks now support proficiency dice (including half-proficiency rounding),
+Halfling Lucky, Reliable Talent with advantage/disadvantage, and eligible Elven
+Accuracy attacks through existing SDK dice notation. Display/passive totals stay
+flat; roll formulas carry the dice. Fractional dice counts remain unsupported.
+Native6.1.2 Proficiency, D20Roll and D20Die are the reference. No SDK/floor change.

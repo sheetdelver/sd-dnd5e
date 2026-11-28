@@ -2,7 +2,7 @@ import type { RuleCell, RuleGroup, RuleRoll, CharacterRulesModel } from '../mode
 import type { RulesContext } from './context';
 import { initiativeMode } from './checks';
 import { record, pathValue } from './source';
-import { numericD20Roll, prepareD20Configuration } from '../../logic/preparation/d20-configuration';
+import { catalogD20Roll, prepareCatalogD20 } from './d20';
 
 /** Public roll descriptors are calculated once; the UI only selects a descriptor. */
 export function attachCheckRolls(context: RulesContext, groups: RuleGroup[]): void {
@@ -27,15 +27,14 @@ export function attachCheckRolls(context: RulesContext, groups: RuleGroup[]): vo
             const total = fixed ? displayed === null || passiveMode === null ? null : 10 + displayed + passiveMode * 5 : typeof cell.value === 'number' ? cell.value : null;
             const reason = total === null ? cell.note ?? 'Check calculation is unavailable.'
                 : cell.rollMode === null ? 'Roll mode needs interpretation.'
-                : context.options.proficiencyMode !== 'bonus' ? 'This roll requires the standard proficiency-bonus setting.'
                 : initiative && context.options.initiativeScore === undefined ? 'Initiative score setting is unavailable.'
                 : initiative && !fixed && context.options.initiativeTiebreaker === undefined ? 'Initiative tie-breaker setting is unavailable.'
-                : !fixed && flags.halflingLucky === true ? 'Automatic Lucky rerolls are not mapped; resolve this roll in Foundry.' : undefined;
+                : undefined;
             const sourceMode = fixed ? 0 : cell.rollMode ?? 0;
             const trailingBonus = initiative && !fixed && context.options.initiativeTiebreaker ? (context.bindings[`abilities.${ability}.value`] ?? 0) / 100 : 0;
             if (fixed && total !== null) cell.detail = `Fixed score ${total}`;
             cell.roll = { key: `${type}:${initiative ? 'initiative' : cell.id}`, label: `${cell.label}${type === 'save' ? ' Saving Throw' : initiative ? '' : ' Check'}`,
-                check: { ability, total, sourceMode, fixed, trailingBonus, ...(total === null ? { formula: null } : prepareD20Configuration(total, sourceMode, scopes, trailingBonus, !fixed)),
+                check: { ...prepareCatalogD20(context,{ ability, total, mode:sourceMode, fixed, trailingBonus, scopes, coefficient:cell.checkContext?.training, roundUp:cell.checkContext?.roundUp, flatProficiency:cell.checkContext?.flatProficiency }),
                     ...(reason ? { formula: null, unavailableReason: reason } : {}) } };
         }
     }
@@ -47,7 +46,7 @@ export function attachCheckRolls(context: RulesContext, groups: RuleGroup[]): vo
     }
 }
 export function rollFormula(roll: RuleRoll, options: Record<string, unknown> = {}): string | null {
-    return numericD20Roll(roll.check, options);
+    return catalogD20Roll(roll.check, options);
 }
 export function findRoll(model: CharacterRulesModel | undefined, key: string): RuleRoll | undefined {
     return model?.groups.flatMap(group => group.sections).flatMap(section => section.cells).find(cell => cell.roll?.key === key)?.roll;

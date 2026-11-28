@@ -1972,3 +1972,9 @@ condition/time/subtype/local-effect combinations cannot use this admission.
 Current native minimum: **6.0.6**, with no upper admission bound. See
 [ADR-0002](adr/0002-native-version-compatibility.md). Settings/defaults and rules-context admission use >=6.0.6. Foundry 14 build 367+, schema validation, rule-profile checks and context revision checks remain required. The module remains experimental and its broader lifecycle work stays paused.
 Dated native verification does not claim parity with every future release.
+
+Catalog checks now support proficiency dice (including half-proficiency rounding),
+Halfling Lucky, Reliable Talent with advantage/disadvantage, and eligible Elven
+Accuracy attacks through existing SDK dice notation. Display/passive totals stay
+flat; roll formulas carry the dice. Fractional dice counts remain unsupported.
+Native6.1.2 Proficiency, D20Roll and D20Die are the reference. No SDK/floor change.

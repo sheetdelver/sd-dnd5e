@@ -56,6 +56,10 @@ context gaps explicit while completing module-owned rules. After that work, comp
 the sheets against main and restore the prior styling; do not start that visual
 pass now. Core contracts and extensions require a separately selected scope.
 
+The user deferred simplifying resource prompts until after coverage work. Continue
+module-owned landmarks with local commits; do not stop after each checkpoint for
+visual approval.
+
 ## Scope and repository ownership
 
 This is an independent SheetDelver system-module repository. Keep its code,

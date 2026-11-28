@@ -13,7 +13,7 @@ assert.equal(rollFormula(ath, { formula: '100d20' }), null, 'Caller formula is n
 assert.equal(rollFormula(ath, { ability: 'int' }), null, 'Unmapped ability swaps are not silently accepted');
 const reliable = evaluateCharacter({ ...actor, flags: { dnd5e: { reliableTalent: true } } }, { proficiencyMode: 'bonus', initiativeScore: 'none', initiativeTiebreaker: false });
 assert.equal(rollFormula(findRoll(reliable, 'skill:ath')!, { advantage: 'normal' }), '1d20min10+7');
-assert.equal(rollFormula(findRoll(reliable, 'skill:ath')!), null, 'Unsupported bounded disadvantage is localized');
+assert.equal(rollFormula(findRoll(reliable, 'skill:ath')!), '2d20kl1min10+7', 'Reliable Talent applies after selecting the challenge die');
 const adapter = new DnD5eAdapter();
 const prepared = { system: {}, derived: { catalogCharacter: model } } as any;
 assert.equal(adapter.getRollData(prepared, 'catalog-check', 'skill:ath')?.formula, '2d20kl1+7');

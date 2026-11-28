@@ -48,7 +48,7 @@ runtime research remain separate.
 | Area | Current state | Remaining work |
 | --- | --- | --- |
 | Common class/species and base stats | Shared source/grant/scale maps feed the sheet | More representative native comparisons; custom contributions |
-| Checks, attacks, damage/healing | Shared roll descriptors; cast-level and additive critical choices | Proficiency dice, Lucky, offhand/ammunition, target-aware choices |
+| Checks, attacks, damage/healing | Shared roll descriptors; cast-level and additive critical choices | Fractional dice counts, offhand/ammunition, target-aware choices |
 | Health/session | Manual HP/death/hit-die counters; death/concentration rolls | Automatic outcomes and hit-die healing |
 | Physical inventory | Nested weight/capacity, currency, attunement and controls | Container limits/movement and automatic encumbrance conditions |
 | Recovery | Reviewed short/long recovery through existing journal | Dice/multi-day recovery, effect expiry, native hooks/time |
@@ -636,3 +636,18 @@ before the journal receives a plan. This is shared rules-only work; no UI formul
 logic or SDK extension. Complex terms/dice remain manual rather than multiplying
 an arbitrary expression's result. Focused composed consumption regression and
 explicit module typing pass; no additional live mutation or native acceptance.
+
+
+## D20 mechanics checkpoint — November28
+
+Shared catalog rolls now map proficiency dice, native floor/ceil half proficiency,
+Halfling Lucky, Reliable Talent bounds after die selection, and eligible Elven
+Accuracy. Native6.1.2 Proficiency/D20Die/D20Roll supply formulas; existing host
+notation handles them without SDK changes. Flat displayed and passive values do
+not acquire rolled proficiency. Fractional dice counts and formula-only bounded
+initiative HUD remain explicit limitations. Legacy qualification code is retained
+outside the catalog path.
+
+Composed checks/attacks/session regressions and existing host formula validation
+pass; no live rolls or actor writes. User deferred spending-flow simplification
+until coverage work is finished; continue checkpoints without repeated approval.

@@ -3,7 +3,7 @@ import type { RulesContext } from '../shared/context';
 import { record, number, text, pathValue } from '../shared/source';
 import { resolveModes } from '../shared/modes';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
-import { prepareD20Configuration } from '../../logic/preparation/d20-configuration';
+import { prepareCatalogD20 } from '../shared/d20';
 
 const TYPES: Record<string, string> = { simpleM: 'melee', simpleR: 'ranged', martialM: 'melee', martialR: 'ranged', siege: 'ranged' };
 const PROFICIENCIES: Record<string, string> = { simpleM: 'sim', simpleR: 'sim', martialM: 'mar', martialR: 'mar' };
@@ -44,14 +44,12 @@ export function attackCell(context: RulesContext, item: Record<string, unknown>,
         || context.options.rulesVersion === 'legacy' && (context.conditions?.exhaustion ?? 0) >= 3;
     const mode = resolveModes(context, paths, [disadvantage ? -1 : 0]);
     const reason = total === null ? 'An attack ability, training or bonus needs interpretation.' : mode === null ? 'Attack mode needs interpretation.'
-        : context.options.proficiencyMode !== 'bonus' ? 'This roll requires standard proficiency bonuses.'
-        : record(record(context.actor.flags).dnd5e).halflingLucky === true ? 'Automatic Lucky rerolls need manual resolution.' : undefined;
+        : undefined;
     return { id: 'attack', label: 'Attack bonus', format: 'signed', value: total, state: total === null ? 'pending' : 'calculated', rollMode: mode,
         detail: `${profile.ability?.toUpperCase() ?? 'No ability'} · ${profile.actionType.toUpperCase()}`,
         note: reason ?? 'Default attack mode; select situational advantage/disadvantage in the dialog. Rolling does not spend resources or ammunition.',
         roll: { key: `attack:${String(item._id)}:${key}`, label: `${String(item.name ?? 'Item')} Attack`, check: {
-            ability: profile.ability ?? '', total, sourceMode: mode ?? 0,
-            ...(total === null ? { formula: null } : prepareD20Configuration(total, mode ?? 0, paths.map(path => ({ path, value: pathValue(system, path) })))),
+            ...prepareCatalogD20(context,{ability: profile.ability ?? '',total,mode:mode ?? 0,coefficient:profile.flat ? 0 : profile.proficiency, attack:true,scopes:paths.map(path => ({path,value:pathValue(system,path)}))}),
             ...(reason ? { formula: null, unavailableReason: reason } : {}),
         } } };
 }
