@@ -42,8 +42,8 @@ export const characterTables: RuleTable[] = [
         { id: 'saves', label: 'Effective saving throws', pending: 'Save proficiency and bonuses are not mapped yet.' },
     ]),
     table('casting', 'Spellcasting', [
-        { id: 'attack', label: 'Spell attack and save DC', pending: 'Casting ability and bonuses are not mapped yet.' },
-        { id: 'slots', label: 'Spell slots and preparation', pending: 'Class and multiclass casting progression are not mapped yet.' },
+        { id: 'attack', label: 'Effective spell attack and save DC', pending: 'Effects and spell-specific casting contributions are not composed yet.' },
+        { id: 'slots', label: 'Effective slots and preparation', pending: 'Base class progression is mapped; effects and prepared-spell ownership counts remain.' },
         { id: 'cast', label: 'Cast a spell', pending: 'Casting, upcasting and resource consumption are not mapped yet.' },
     ]),
     table('currency', 'Currency', ['pp', 'gp', 'ep', 'sp', 'cp'].map(id => ({

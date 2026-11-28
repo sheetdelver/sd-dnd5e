@@ -1,6 +1,6 @@
 # ADR-0004: Data-driven character rules and a presentation-only sheet
 
-**Status:** Accepted — catalog, owned contributions and base health implemented; full mapping pending
+**Status:** Accepted — catalog and shared base-stat/class-casting mappings implemented; full mapping pending
 **Date:** 2026-11-27
 
 ## Decision
@@ -12,6 +12,10 @@ interpret raw Actor/Item rules independently. Preserve the established D&D
 Beyond-style desktop/mobile layout and class themes. The November28 user
 clarification rejects replacing that presentation with a generic catalog grid;
 shared rule outputs feed the familiar sheet positions and content tabs.
+
+On November28 the user reaffirmed class/species mapping as the immediate priority
+and deferred rest reconstruction. Complete reusable rule contributions before
+reconnecting action controls; retain the existing visual design throughout.
 
 The user selected this approach after native-client evaluation and review of
 DDB Importer. Browser independence is a requirement. A native browser, Beyond

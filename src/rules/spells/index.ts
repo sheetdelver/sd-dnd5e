@@ -7,6 +7,9 @@ const table: RuleTable = {
         { id: 'edition', label: 'Rules edition', path: 'system.source.rules' },
         { id: 'level', label: 'Spell level', path: 'system.level', kind: 'number' },
         { id: 'school', label: 'School', path: 'system.school' },
+        { id: 'method', label: 'Casting method (source)', path: 'system.method' },
+        { id: 'sourceItem', label: 'Source feature/class identifier', path: 'system.sourceItem' },
+        { id: 'prepared', label: 'Preparation state (0 unprepared, 1 prepared, 2 always)', path: 'system.prepared', kind: 'number' },
         { id: 'rules', label: 'Spell rules', pending: 'Spell calculations and casting are not mapped yet.' },
     ],
 };

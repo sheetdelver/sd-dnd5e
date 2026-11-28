@@ -268,3 +268,36 @@ does not override a recorded actor speed. Legacy AC configuration needs normaliz
 One composed domain test covers armor/shields, caps, attunement, formula
 eligibility, overrides, species speed inheritance, metric reduction, localized
 unknowns and source preservation. No live actor mutations or native parity claim.
+
+## Class casting landmark — November 28
+
+The user redirected the next step from rest to the primary class/species mapping
+work. No rest implementation changed. Action reconstruction stays deferred while
+shared data/rule coverage is completed.
+
+- [x] Declarative ordinary-slot and Pact Magic tables with shared progression
+  metadata for full, half, third, artificer and pact progression.
+- [x] Exact class/subclass identifier selection; casting subclass replaces the
+  parent configuration. Ambiguity/unknown progressions remain explicit.
+- [x] Independent slot pools, edition-dependent half-caster rounding and the
+  native single-class exception. Current counters and slot overrides are retained.
+- [x] Base per-class melee/ranged spell attack, save DC and preparation limit
+  from shared ability/proficiency/formula bindings; no named-class mechanic inference.
+- [x] Existing Spells tab consumes generated sections through the compact generic
+  row renderer. Spell documents additionally show their stored method/source/state.
+
+Native6.1.2 evidence: CONFIG.SPELL_SLOT_TABLE/pactCastingProgression/spellcasting;
+SlotSpellcasting.computeProgression, SingleLevelSpellcasting.prepareSlots,
+MultiLevelSpellcasting.prepareSlots, Item5e.spellcasting/class/subclass,
+SpellcastingField.prepareData, CommonTemplate.prepareAbilities and legacy settings.
+All20 slot rows and8 Pact breakpoints directly compared with installed native
+source. One composed domain suite covers separate pools, subclass replacement,
+edition-sensitive multiclass rounding, formula dependencies, overrides and source
+preservation. Catalog/contribution/check regressions and explicit398-file module
+typing pass. Synthetic desktop/mobile navigation and the Spells tab pass at
+360/820/1280px, using host-served CSS. No live document mutations or full CI run.
+
+Remaining: prepared spell ownership/counting, spell-specific casting contexts,
+effective effects/conditions/applied rules and custom native hooks. No spell or
+rest action has been enabled. These are base projections, not native parity or
+operator acceptance. Next remains class/species mappings and shared composition.

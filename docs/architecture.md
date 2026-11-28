@@ -39,6 +39,15 @@ progressions and rule contributions; reusable functions implement formulas and
 composition. Class/species/item groups share these operations rather than duplicate
 whole calculation engines. Preserve source and avoid counting a grant twice.
 
+Class spellcasting uses `classes/casting-progression.ts` and `shared/casting.ts`.
+Owned subclasses can replace the parent casting configuration; ordinary and Pact
+slot pools compose separately. Native single-class rounding exceptions, world
+edition-sensitive half progression and explicit slot overrides are preserved.
+Per-class attack/DC/preparation previews share the formula context. Spell-specific
+casting contexts, prepared counts, effects and execution remain pending. The user
+reaffirmed class/species mapping as the priority on November28; rest reconstruction
+is deferred while the shared model is completed.
+
 The module is still not table-ready. Its initial metadata/temporary-HP fixes are
 retained, while broad effect restrictions and ordinary actions remain incomplete.
 ADR0003's integration-choice pause is superseded. The remaining sections preserve

@@ -104,7 +104,8 @@ export default function CatalogView({ model, foundryUrl }: { model: CharacterRul
             case 'abilities': return <>{abilities}{summary}{defenses}{side}{renderSections('health', 'Health', [section('health')])}</>;
             case 'skills': return skills;
             case 'actions': return <>{placeholder('Actions')}<p className="dnd-sheet-footnote">Attack, spell and feature controls will use the shared rules model when their mappings are ready.</p></>;
-            case 'spells': return <>{renderSections('casting', 'Spellcasting', [section('casting')])}<CatalogGroup group={group('spells')}/></>;
+            case 'spells': return <><div className="dnd-sheet-stack">{overview.sections.filter(entry => entry.ruleId.startsWith('character/casting-')).map(entry =>
+                <CheckRows key={entry.id} section={entry} title={entry.title}/>)}</div><CatalogGroup group={group('spells')}/></>;
             case 'inventory': return <>{renderSections('currency', 'Currency', [section('currency')])}<CatalogGroup group={group('inventory')}/></>;
             case 'features': return renderSections('features', 'Features & traits', [...group('classes').sections, ...group('species').sections, ...group('features').sections]);
             case 'background': return renderSections('identity', 'Character', [section('identity')]);

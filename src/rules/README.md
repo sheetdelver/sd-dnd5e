@@ -40,6 +40,14 @@ movement overrides/species fallback, bonuses and armor strength reduction. No
 class/species display name grants a mechanic. Effects, conditions and encumbrance
 remain outside these base results. Unknown formulas and concealed armor stay pending.
 
+`classes/casting-progression.ts` holds ordinary/Pact slot tables and progression
+rules; `shared/casting.ts` selects owned class/subclass casting configurations,
+combines pools, applies edition-sensitive rounding and stored slot overrides, and
+emits per-class base attacks/DCs/preparation limits. Current counters remain separate
+from calculated maxima. These sections feed the existing Spells tab through the
+generic renderer. Prepared-spell counts, spell-specific contexts and effects remain
+pending; no casting or recovery action is enabled by these mappings.
+
 States are `source` (stored fact), `base` (calculation before effects), `pending`
 (unimplemented interpretation), and `missing` (no usable source value). Preserve
 zero and false. Never promote a base value to an effective total by relabeling it.

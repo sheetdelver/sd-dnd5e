@@ -25,8 +25,11 @@ feature links, progression scales, base resources, HP, hit dice and ability
 modifiers are mapped. Visible stored effects are inspectable, not applied.
 Base checks, saves, skills, tools, initiative, equipment AC and species movement
 now use shared rules; their effect/condition composition remains pending.
+Class/subclass casting selection, shared spell/Pact slot pools and base casting
+bonuses/preparation limits are mapped. Prioritize class/species coverage and the
+shared model; rest/action reconstruction is deferred by the November28 user steer.
 Full feature/effect interpretation and action controls remain incomplete. Continue
-shared effective-stat composition and action models; do not add a component per
+class/species contributions and shared effective-stat composition; do not add a component per
 completed field. Existing action/card preparation is retained and has not migrated.
 Inventory remaining source semantics, reuse correct existing implementations and
 record explicit gaps while delivering whole outcomes.

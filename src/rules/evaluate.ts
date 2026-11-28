@@ -12,6 +12,7 @@ import { buildRulesContext, type RulesContext } from './shared/context';
 import { evaluateField } from './shared/operations';
 import { checkSections, initiativeCell } from './shared/checks';
 import { armorClassCell, movementSection } from './shared/defenses';
+import { castingSections } from './shared/casting';
 import { sourceEffects } from './effects/source';
 
 function section(table: RuleTable, source: unknown, context: RulesContext, id = table.id, title = table.label): RuleSection {
@@ -23,7 +24,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
     const context = buildRulesContext(source, options), { actor, owned } = context;
     const overview = characterTables.map(table => section(table, actor, context));
     const movement = movementSection(context);
-    overview.push(...checkSections(context), movement);
+    overview.push(...checkSections(context), movement, ...castingSections(context));
     const defense = overview.find(entry => entry.ruleId === 'character/defenses');
     if (defense) defense.cells.splice(1, 0, initiativeCell(context), armorClassCell(context), { ...movement.cells[0], id: 'baseSpeed' });
 

@@ -10,6 +10,7 @@ Support is still in development.
 - Base ability modifiers, advancement HP, hit-dice pools and visible stored effects.
 - Base saves, skills, tools, passive senses and initiative from shared rule mappings.
 - Equipment-based AC and species movement previews.
+- Class spellcasting, multiclass slots and Pact Magic previews.
 - Combat HUD initiative rolling.
 - Shared desktop/mobile rendering as rule mappings are completed.
 
