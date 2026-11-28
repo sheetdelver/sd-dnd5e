@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Add weapon attack modes
+
 - Map proficiency dice and Lucky
 
 - Scale upcast resource costs

@@ -8,7 +8,7 @@ import { ABILITY_KEYS, ABILITY_FULL_NAME } from '../shared/abilityNames';
 import CatalogEditModal from '../modals/CatalogEditModal';
 import RollModal from '../modals/RollModal';
 import { formulaRoll } from '../../../rules/activities/formulas';
-import { rollFormula, rollAvailable } from '../../../rules/shared/rolls';
+import { rollFormula, selectedRollCheck, rollAvailable } from '../../../rules/shared/rolls';
 import ThemeModal from '../modals/ThemeModal';
 import CatalogConsumptionModal from '../modals/CatalogConsumptionModal';
 import CatalogRecoveryModal from '../modals/CatalogRecoveryModal';
@@ -184,7 +184,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
         </div>
         {activeFormula && onRoll && <RollModal rollType="catalog-formula" rollKey={activeFormula.key} label={activeFormula.label} subtitle="Roll only · resources remain unchanged" configFields={[...(activeFormula.choices ? [{ ...activeFormula.choices, options: activeFormula.choices.options.map(({value,label,formula}) => ({value,label,disabled:!formula})) }] : []), ...(Object.hasOwn(activeFormula, 'critical') ? [{ key: 'damageMode', label: 'Damage', initialValue: 'normal', options: [{ value: 'normal', label: 'Normal' }, { value: 'critical', label: activeFormula.critical ? 'Critical hit' : 'Critical (not mapped)', disabled: !activeFormula.critical }] }] : [])]} resolveCheck={() => ({ fixed: true })} resolveFormula={options => formulaRoll(activeFormula, options)} onConfirm={options => onRoll('catalog-formula', activeFormula.key, options)} onClose={() => setActiveFormula(undefined)}/>}
         {activeEdit && onEdit && <CatalogEditModal edit={activeEdit} onSave={onEdit} onClose={() => setActiveEdit(undefined)}/>}
-        {activeRoll && onRoll && <RollModal rollType="catalog-check" rollKey={activeRoll.key} label={activeRoll.label} subtitle={model.name} preparedDefaultMode={activeRoll.check.sourceMode} resolveFormula={options => rollFormula(activeRoll, options)} resolveCheck={() => activeRoll.check} onConfirm={options => onRoll('catalog-check', activeRoll.key, options)} onClose={() => setActiveRoll(undefined)}/>}
+        {activeRoll && onRoll && <RollModal rollType="catalog-check" rollKey={activeRoll.key} label={activeRoll.label} subtitle={model.name} preparedDefaultMode={activeRoll.check.sourceMode} resolveFormula={options => rollFormula(activeRoll, options)} configFields={activeRoll.choices ? [{...activeRoll.choices,options:activeRoll.choices.options.map(({value,label,check})=>({value,label,disabled:!!check.unavailableReason}))}] : []} resolveCheck={options => selectedRollCheck(activeRoll,options)} onConfirm={options => onRoll('catalog-check', activeRoll.key, options)} onClose={() => setActiveRoll(undefined)}/>}
         {consumption && <CatalogConsumptionModal value={consumption} onClose={() => setConsumption(undefined)}/>}
         {restType && <CatalogRecoveryModal initialType={restType} onClose={() => setRestType(undefined)}/>}
         {themeOpen && <ThemeModal current={theme} onSelect={setTheme} onClose={() => setThemeOpen(false)}/>}

@@ -1,3 +1,4 @@
+import { weaponModes, weaponDamageSource } from './weapon-modes';
 import { consumptionDescriptor } from './consumption';
 import { simpleRollFormula, scaledDamageFormula, criticalDamageFormula } from './formulas';
 import { resourceEdit } from '../shared/controls';
@@ -100,23 +101,26 @@ export function activitySections(context: RulesContext, casting: CastingResult):
             if (damage?.status === 'unavailable') cells.push(field('damage-status', 'Damage mapping', null, damage.reason));
             for (const [index, part] of (damage?.parts ?? []).entries()) {
                 const scaling = isSpell && data.level === 0 ? context.level === null ? null : Math.floor((context.level + 1) / 6) : 0;
-                const build = (increase: number | null, castLevel = number(data.level) ?? 0) => {
-                    let rawFormula = scaledDamageFormula(part.fact.value, increase);
+                const modes = type === 'attack' ? weaponModes(context,item) : [];
+                const build = (increase: number | null, castLevel = number(data.level) ?? 0, mode = modes[0]?.value ?? '') => {
+                    const selectedProfile = profile ? attackProfile(context,item,activity,castingAbility,mode) : null;
+                    const source = part.role === 'base' ? weaponDamageSource(item,part.fact.value,mode) : part.fact.value;
+                    let rawFormula = scaledDamageFormula(source, increase);
                     if (rawFormula && part.role === 'base' && item.type === 'weapon' && profile) {
-                        if (/\d*d\d+/i.test(rawFormula) && !rawFormula.includes('@mod') && !(record(record(data.type)).value === 'natural' && profile.actionType.endsWith('sak'))) rawFormula += '+@mod';
+                        if ((!mode.endsWith('offhand') || (selectedProfile?.bindings.mod ?? 0) < 0) && /\d*d\d+/i.test(rawFormula) && !rawFormula.includes('@mod') && !(record(record(data.type)).value === 'natural' && profile.actionType.endsWith('sak'))) rawFormula += '+@mod';
                         if (profile.magicalBonus === null) rawFormula = undefined;
                         else if (profile.magicalBonus) rawFormula += `+(${profile.magicalBonus})`;
                     }
                     if (rawFormula && index === 0) {
-                        const actionType = profile?.actionType ?? (type === 'heal' ? 'heal' : type === 'save' ? 'save' : 'other');
+                        const actionType = selectedProfile?.actionType ?? (type === 'heal' ? 'heal' : type === 'save' ? 'save' : 'other');
                         const bonus = record(record(record(context.actor.system).rolls).damage)[actionType];
                         for (const value of [record(bonus).bonus, record(data.damage).bonus]) if (text(value)) rawFormula += `+(${value})`;
                     }
-                    return rawFormula === undefined ? null : boundFormula(rawFormula, { ...bindings, ...(isSpell ? { 'item.level': castLevel } : {}) }, context.expressions);
+                    return rawFormula === undefined ? null : boundFormula(rawFormula, { ...bindings, ...selectedProfile?.bindings, ...(isSpell ? { 'item.level': castLevel } : {}) }, context.expressions);
                 };
                 const value = build(scaling);
                 const cell = field(`damage-${index}`, part.role === 'healing' ? 'Healing formula (base)' : 'Damage formula (base)', value,
-                    'Mapped damage and scaling. Rolling does not spend a slot; critical, offhand and ammunition choices remain manual.');
+                    'Mapped damage and scaling. Rolling does not spend a slot; weapon modes and critical choices are available; ammunition remains manual.');
                 if (typeof value === 'string' && simpleRollFormula(value) && text(item._id)) {
                     cell.formulaRoll = { key: `activity:${item._id}:${key}:${cell.id}`, label: `${itemName(item)} · ${cell.label.replace(/ \(base\)/, '')}`, formula: value };
                     const spellLevel = number(data.level);
@@ -124,18 +128,20 @@ export function activitySections(context: RulesContext, casting: CastingResult):
                         key: 'castLevel', label: 'Cast level (roll only)', initialValue: String(spellLevel),
                         options: Array.from({ length: 10 - spellLevel }, (_, i) => ({ value: String(spellLevel + i), label: `Level ${spellLevel + i}`, formula: build(i, spellLevel + i) })),
                     };
+                    else if (modes.length>1) cell.formulaRoll.choices={key:'attackMode',label:'Attack mode',initialValue:modes[0].value,options:modes.map(mode=>({...mode,formula:build(scaling,0,mode.value)}))};
                 }
                 if (cell.formulaRoll && type === 'attack') {
                     const flags = record(record(context.actor.flags).dnd5e);
                     const criticalBonus = index === 0 ? text(record(record(activity.damage).critical).bonus) : null;
-                    const bonusDice = part.role === 'base' && profile?.actionType === 'mwak' ? number(flags.meleeCriticalDamageDice ?? 0) : 0;
-                    const critical = (value: string | null, castLevel = number(data.level) ?? 0) => {
+                    const critical = (value: string | null, castLevel = number(data.level) ?? 0, mode = modes[0]?.value ?? '') => {
+                        const selectedProfile=profile ? attackProfile(context,item,activity,castingAbility,mode) : null;
+                        const bonusDice = part.role === 'base' && selectedProfile?.actionType === 'mwak' ? number(flags.meleeCriticalDamageDice ?? 0) : 0;
                         const bonusDamage = criticalBonus ? boundFormula(criticalBonus, { ...bindings, ...(isSpell ? { 'item.level': castLevel } : {}) }, context.expressions) : '';
                         return value && bonusDamage !== null ? criticalDamageFormula(value, context.options, bonusDice, bonusDamage) : null;
                     };
                     cell.formulaRoll.critical = critical(cell.formulaRoll.formula);
-                    for (const option of cell.formulaRoll.choices?.options ?? []) option.critical = critical(option.formula, Number(option.value));
-                    cell.note = 'Mapped damage and cast-level/critical choices. Rolling does not spend resources; offhand and ammunition choices remain manual.';
+                    for (const option of cell.formulaRoll.choices?.options ?? []) option.critical = critical(option.formula, isSpell ? Number(option.value) : 0, cell.formulaRoll.choices?.key==='attackMode' ? option.value : '');
+                    cell.note = 'Mapped damage and cast-level/critical choices. Rolling does not spend resources; ammunition and target effects remain manual.';
                 }
                 cells.push(cell);
             }

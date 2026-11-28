@@ -1,3 +1,4 @@
+import { weaponModes } from './weapon-modes';
 import type { RuleCell } from '../model';
 import type { RulesContext } from '../shared/context';
 import { record, number, text, pathValue } from '../shared/source';
@@ -8,9 +9,9 @@ import { prepareCatalogD20 } from '../shared/d20';
 const TYPES: Record<string, string> = { simpleM: 'melee', simpleR: 'ranged', martialM: 'melee', martialR: 'ranged', siege: 'ranged' };
 const PROFICIENCIES: Record<string, string> = { simpleM: 'sim', simpleR: 'sim', martialM: 'mar', martialR: 'mar' };
 const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
-export function attackProfile(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, spellAbility: string | null) {
+export function attackProfile(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, spellAbility: string | null, mode = '') {
     const system = record(context.actor.system), data = record(item.system), attack = record(activity.attack), weaponType = text(record(data.type).value) ?? '';
-    const attackType = text(record(attack.type).value) ?? TYPES[weaponType] ?? 'melee';
+    const attackType = mode.includes('thrown') || mode === 'ranged' ? 'ranged' : text(record(attack.type).value) ?? TYPES[weaponType] ?? 'melee';
     const classification = text(record(attack.type).classification) ?? (item.type === 'spell' ? 'spell' : 'weapon');
     const actionType = `${attackType === 'ranged' ? 'r' : 'm'}${classification === 'spell' ? 'sak' : 'wak'}`;
     const properties = Array.isArray(data.properties) ? data.properties : [];
@@ -31,8 +32,9 @@ export function attackProfile(context: RulesContext, item: Record<string, unknow
 }
 
 /** Native6.1.2 AttackData/WeaponData, default attack mode; targets/ammunition remain explicit choices. */
-export function attackCell(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, key: string, spellAbility: string | null): RuleCell {
-    const profile = attackProfile(context, item, activity, spellAbility), attack = record(activity.attack), system = record(context.actor.system);
+export function attackCell(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, key: string, spellAbility: string | null, modeChoice = ''): RuleCell {
+    const modes = weaponModes(context,item), modeValue = modeChoice || modes[0]?.value || '';
+    const profile = attackProfile(context, item, activity, spellAbility,modeValue), attack = record(activity.attack), system = record(context.actor.system);
     const paths = [`abilities.${profile.ability}.attack.roll`, 'rolls.attack', `rolls.attack.${profile.actionType}`];
     const bonuses = [formula(attack.bonus ?? '', profile.bindings), ...(profile.flat ? [] : paths.map(path => formula(pathValue(system, `${path}.bonus`) ?? '', profile.bindings)))];
     const modifier = profile.flat ? 0 : profile.bindings.mod;
@@ -45,11 +47,14 @@ export function attackCell(context: RulesContext, item: Record<string, unknown>,
     const mode = resolveModes(context, paths, [disadvantage ? -1 : 0]);
     const reason = total === null ? 'An attack ability, training or bonus needs interpretation.' : mode === null ? 'Attack mode needs interpretation.'
         : undefined;
-    return { id: 'attack', label: 'Attack bonus', format: 'signed', value: total, state: total === null ? 'pending' : 'calculated', rollMode: mode,
+    const cell:RuleCell = { id: 'attack', label: 'Attack bonus', format: 'signed', value: total, state: total === null ? 'pending' : 'calculated', rollMode: mode,
         detail: `${profile.ability?.toUpperCase() ?? 'No ability'} · ${profile.actionType.toUpperCase()}`,
         note: reason ?? 'Default attack mode; select situational advantage/disadvantage in the dialog. Rolling does not spend resources or ammunition.',
         roll: { key: `attack:${String(item._id)}:${key}`, label: `${String(item.name ?? 'Item')} Attack`, check: {
             ...prepareCatalogD20(context,{ability: profile.ability ?? '',total,mode:mode ?? 0,coefficient:profile.flat ? 0 : profile.proficiency, attack:true,scopes:paths.map(path => ({path,value:pathValue(system,path)}))}),
             ...(reason ? { formula: null, unavailableReason: reason } : {}),
         } } };
+    if(!modeChoice && modes.length>1)cell.roll!.choices={key:'attackMode',label:'Attack mode',initialValue:modes[0].value,
+        options:modes.map(choice=>({...choice,check:attackCell(context,item,activity,key,spellAbility,choice.value).roll!.check}))};
+    return cell;
 }

@@ -45,8 +45,13 @@ export function attachCheckRolls(context: RulesContext, groups: RuleGroup[]): vo
         if (cell.id.endsWith('-mod')) cell.roll = checks?.cells.find(check => check.id === cell.id.slice(0, -4))?.roll;
     }
 }
+export function selectedRollCheck(roll:RuleRoll,options:Record<string,unknown>={}) {
+    return roll.choices ? roll.choices.options.find(choice=>choice.value === String(options[roll.choices!.key] ?? roll.choices!.initialValue))?.check : roll.check;
+}
 export function rollFormula(roll: RuleRoll, options: Record<string, unknown> = {}): string | null {
-    return catalogD20Roll(roll.check, options);
+    const check=selectedRollCheck(roll,options);if(!check)return null;
+    const inputs={...options};if(roll.choices)delete inputs[roll.choices.key];
+    return catalogD20Roll(check, inputs);
 }
 export function findRoll(model: CharacterRulesModel | undefined, key: string): RuleRoll | undefined {
     return model?.groups.flatMap(group => group.sections).flatMap(section => section.cells).find(cell => cell.roll?.key === key)?.roll;

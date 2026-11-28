@@ -116,8 +116,7 @@ following native per-term arithmetic. Complex scaling, random/negative costs,
 cast/forward activities and combat-only pools require manual handling.
 Spending does not perform native use hooks, action economy, targeting or effects.
 
-Rolling does not spend resources or apply target effects. Offhand/ammunition
-choices and automatic Lucky rerolls remain unfinished/manual. Older card/action preparation remains retained
+Rolling does not spend resources or apply target effects. Ammunition choices and target effects remain unfinished/manual. Older card/action preparation remains retained
 where not migrated. See the active audit for verification and operator acceptance.
 
 ## Historical repair and maintenance direction
@@ -1978,3 +1977,8 @@ Halfling Lucky, Reliable Talent with advantage/disadvantage, and eligible Elven
 Accuracy attacks through existing SDK dice notation. Display/passive totals stay
 flat; roll formulas carry the dice. Fractional dice counts remain unsupported.
 Native6.1.2 Proficiency, D20Roll and D20Die are the reference. No SDK/floor change.
+
+Weapon mode descriptors derive from native properties and flags. The same choices
+feed attack and damage rolls, including offhand ability handling, thrown scopes,
+versatile damage and critical variants. Dialogs select precomputed model variants;
+server preparation remains the authority. Mode selection does not spend ammunition.

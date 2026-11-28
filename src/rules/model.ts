@@ -2,7 +2,7 @@ import type { CatalogD20 } from './shared/d20';
 /** Serializable presentation contract. Source facts never masquerade as effective totals. */
 export type CellState = 'source' | 'base' | 'calculated' | 'pending' | 'missing';
 export interface RuleFormula { key: string; label: string; formula: string; critical?: string | null; choices?: { key: string; label: string; initialValue: string; options: { value: string; label: string; formula: string | null; critical?: string | null }[] } }
-export interface RuleRoll { key: string; label: string; check: CatalogD20 }
+export interface RuleRoll { key: string; label: string; check: CatalogD20; choices?: {key:string;label:string;initialValue:string;options:{value:string;label:string;check:CatalogD20}[]} }
 export interface RuleEdit { label: string; path: string; itemId?: string; kind: 'number' | 'boolean' | 'text'; value: string | number | boolean; min?: number; max?: number; reverseMax?: number }
 export interface RuleCell {
     summary?: boolean;

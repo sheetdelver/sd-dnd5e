@@ -48,7 +48,7 @@ runtime research remain separate.
 | Area | Current state | Remaining work |
 | --- | --- | --- |
 | Common class/species and base stats | Shared source/grant/scale maps feed the sheet | More representative native comparisons; custom contributions |
-| Checks, attacks, damage/healing | Shared roll descriptors; cast-level and additive critical choices | Fractional dice counts, offhand/ammunition, target-aware choices |
+| Checks, attacks, damage/healing | Shared roll descriptors; cast-level and additive critical choices | Fractional dice counts, ammunition, target-aware choices |
 | Health/session | Manual HP/death/hit-die counters; death/concentration rolls | Automatic outcomes and hit-die healing |
 | Physical inventory | Nested weight/capacity, currency, attunement and controls | Container limits/movement and automatic encumbrance conditions |
 | Recovery | Reviewed short/long recovery through existing journal | Dice/multi-day recovery, effect expiry, native hooks/time |
@@ -651,3 +651,17 @@ outside the catalog path.
 Composed checks/attacks/session regressions and existing host formula validation
 pass; no live rolls or actor writes. User deferred spending-flow simplification
 until coverage work is finished; continue checkpoints without repeated approval.
+
+
+## Weapon modes checkpoint — November28
+
+Native6.1.2 WeaponData.attackModes and AttackData damage rules now supply shared
+one/two-handed, versatile, offhand, thrown and thrown-offhand choices. Thrown
+attacks use ranged scopes with the weapon's selected ability; offhand omits only
+automatically added positive ability damage. Versatile damage uses its own source
+or native next-die fallback. Critical mode composes with each selected mode.
+Eligible choices come from properties/flags, never names. Generic roll dialogs
+render model choices; the server resolves the selected variant again.
+
+Focused composed weapon/control/attack tests and explicit module typing pass.
+Ammunition and target-dependent mechanics remain separate unfinished work.
