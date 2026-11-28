@@ -15,9 +15,10 @@ export function simpleRollFormula(source: string): boolean {
     return valid && dice <= 1000 && constant(numeric, {}) !== null;
 }
 export function formulaRoll(roll: RuleFormula, options: Record<string, unknown> = {}): string | null {
-    if (Object.keys(options).some(key => !['rollMode', 'speaker', 'advantage', 'situationalBonus'].includes(key))) return null;
+    if (Object.keys(options).some(key => !['rollMode', 'speaker', 'advantage', 'situationalBonus', ...(roll.choices ? [roll.choices.key] : [])].includes(key))) return null;
     if (options.advantage !== undefined && options.advantage !== 'normal' || options.situationalBonus !== undefined) return null;
-    return simpleRollFormula(roll.formula) ? roll.formula : null;
+    const selected = roll.choices ? roll.choices.options.find(option => option.value === String(options[roll.choices!.key] ?? roll.choices!.initialValue))?.formula : roll.formula;
+    return selected && simpleRollFormula(selected) ? selected : null;
 }
 export function findFormulaRoll(model: CharacterRulesModel | undefined, key: string): RuleFormula | undefined {
     return model?.groups.flatMap(group => group.sections).flatMap(section => section.cells).find(cell => cell.formulaRoll?.key === key)?.formulaRoll;
@@ -29,8 +30,14 @@ export function scaledDamageFormula(source: DamageSource606 | null | undefined, 
     if (!mode || !increase) return increase === null && mode ? undefined : source.formula;
     const steps = mode === 'half' ? Math.floor(increase / 2) : mode === 'whole' ? increase : 0;
     if (!steps) return source.formula;
-    if (source.scaling.formula) return; // Native Roll.alter is not a textual multiplier.
     const extra = (source.scaling.number ?? 0) * steps;
-    if (!extra) return source.formula;
-    return source.formula.replace(/^(\d+)d/, (_, count) => `${Number(count) + extra}d`);
+    let result = extra ? source.formula.replace(/^(\d+)d/, (_, count) => `${Number(count) + extra}d`) : source.formula;
+    if (extra && !source.custom.enabled && !source.number && source.denomination) result = `${extra}d${source.denomination}${source.modifiers.join('')}${source.bonus ? ` + ${source.bonus}` : ''}`;
+    if (source.scaling.formula) {
+        if (!simpleRollFormula(source.scaling.formula)) return;
+        // Native Roll.alter with multiplyNumeric changes each dice/numeric term.
+        const additional = source.scaling.formula.replace(/(\d*)d(\d+)|(\d+(?:\.\d+)?|\.\d+)/gi, (_, count, sides, numeric) => sides ? `${Number(count || 1) * steps}d${sides}` : String(Number(numeric) * steps));
+        result = result ? `${result} + (${additional})` : additional;
+    }
+    return result;
 }

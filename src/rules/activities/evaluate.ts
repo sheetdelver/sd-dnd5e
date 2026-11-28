@@ -20,10 +20,11 @@ function resolveItem(target: string, context: RulesContext): Record<string, unkn
     return matches.length === 1 && record(matches[0].system).identified !== false ? matches[0] : null;
 }
 /** Replace only already resolved numeric references; this function never executes dice or code. */
-function boundFormula(source: string, bindings: Record<string, number>): string | null {
+function boundFormula(source: string, bindings: Record<string, number>, expressions: Record<string, string> = {}): string | null {
     if (source.length > 4096) return null;
     let complete = true;
     const value = source.replace(/@([a-zA-Z][\w.-]*)/g, (_, key) => {
+        if (Object.hasOwn(expressions, key)) return `(${expressions[key]})`;
         if (!Object.hasOwn(bindings, key)) { complete = false; return `@${key}`; }
         return `(${bindings[key]})`;
     });
@@ -66,6 +67,7 @@ export function activitySections(context: RulesContext, casting: CastingResult):
             const bindings: Record<string, number> = { ...context.bindings, ...profile?.bindings };
             if (!profile && ability && bindings[`abilities.${ability}.mod`] !== undefined) bindings.mod = bindings[`abilities.${ability}.mod`];
             else if (!ability && !profile && !(isSpell || calculation === 'spellcasting')) bindings.mod = 0;
+            if (isSpell && number(data.level) !== null) bindings['item.level'] = Number(data.level);
             const level = number(data.levels); if (level !== null) bindings['item.levels'] = level;
             const itemMax = formula(record(data.uses).max ?? '', bindings);
             if (itemMax !== null) bindings['item.uses.max'] = itemMax;
@@ -94,26 +96,39 @@ export function activitySections(context: RulesContext, casting: CastingResult):
             if (damage?.status === 'unavailable') cells.push(field('damage-status', 'Damage mapping', null, damage.reason));
             for (const [index, part] of (damage?.parts ?? []).entries()) {
                 const scaling = isSpell && data.level === 0 ? context.level === null ? null : Math.floor((context.level + 1) / 6) : 0;
-                let rawFormula = scaledDamageFormula(part.fact.value, scaling);
-                if (rawFormula && part.role === 'base' && item.type === 'weapon' && profile) {
-                    if (/\d*d\d+/i.test(rawFormula) && !rawFormula.includes('@mod') && !(record(record(data.type)).value === 'natural' && profile.actionType.endsWith('sak'))) rawFormula += '+@mod';
-                    if (profile.magicalBonus === null) rawFormula = undefined;
-                    else if (profile.magicalBonus) rawFormula += `+(${profile.magicalBonus})`;
+                const build = (increase: number | null, castLevel = number(data.level) ?? 0) => {
+                    let rawFormula = scaledDamageFormula(part.fact.value, increase);
+                    if (rawFormula && part.role === 'base' && item.type === 'weapon' && profile) {
+                        if (/\d*d\d+/i.test(rawFormula) && !rawFormula.includes('@mod') && !(record(record(data.type)).value === 'natural' && profile.actionType.endsWith('sak'))) rawFormula += '+@mod';
+                        if (profile.magicalBonus === null) rawFormula = undefined;
+                        else if (profile.magicalBonus) rawFormula += `+(${profile.magicalBonus})`;
+                    }
+                    if (rawFormula && index === 0) {
+                        const actionType = profile?.actionType ?? (type === 'heal' ? 'heal' : type === 'save' ? 'save' : 'other');
+                        const bonus = record(record(record(context.actor.system).rolls).damage)[actionType];
+                        for (const value of [record(bonus).bonus, record(data.damage).bonus]) if (text(value)) rawFormula += `+(${value})`;
+                    }
+                    return rawFormula === undefined ? null : boundFormula(rawFormula, { ...bindings, ...(isSpell ? { 'item.level': castLevel } : {}) }, context.expressions);
+                };
+                const value = build(scaling);
+                const cell = field(`damage-${index}`, part.role === 'healing' ? 'Healing formula (base)' : 'Damage formula (base)', value,
+                    'Mapped damage and scaling. Rolling does not spend a slot; critical, offhand and ammunition choices remain manual.');
+                if (typeof value === 'string' && simpleRollFormula(value) && text(item._id)) {
+                    cell.formulaRoll = { key: `activity:${item._id}:${key}:${cell.id}`, label: `${itemName(item)} · ${cell.label.replace(/ \(base\)/, '')}`, formula: value };
+                    const spellLevel = number(data.level);
+                    if (isSpell && spellLevel !== null && Number.isInteger(spellLevel) && spellLevel >= 1 && spellLevel <= 9) cell.formulaRoll.choices = {
+                        key: 'castLevel', label: 'Cast level (roll only)', initialValue: String(spellLevel),
+                        options: Array.from({ length: 10 - spellLevel }, (_, i) => ({ value: String(spellLevel + i), label: `Level ${spellLevel + i}`, formula: build(i, spellLevel + i) })),
+                    };
                 }
-                if (rawFormula && index === 0) {
-                    const actionType = profile?.actionType ?? (type === 'heal' ? 'heal' : type === 'save' ? 'save' : 'other');
-                    const bonus = record(record(record(context.actor.system).rolls).damage)[actionType];
-                    for (const value of [record(bonus).bonus, record(data.damage).bonus]) if (text(value)) rawFormula += `+(${value})`;
-                }
-                cells.push(field(`damage-${index}`, part.role === 'healing' ? 'Healing formula (base)' : 'Damage formula (base)', rawFormula === undefined ? null : boundFormula(rawFormula, bindings),
-                    'Default damage with mapped ability/magic bonuses and cantrip die-count scaling. Upcasting, critical, offhand, ammunition and applied-rule additions remain manual.'));
+                cells.push(cell);
             }
             if (type === 'utility') {
                 const roll = text(record(activity.roll).formula);
-                if (roll) cells.push(field('roll', 'Utility formula (base)', boundFormula(roll, bindings)));
+                if (roll) cells.push(field('roll', 'Utility formula (base)', boundFormula(roll, bindings, context.expressions)));
             }
             for (const cell of cells.filter(cell => cell.id.startsWith('damage-') || cell.id === 'roll')) {
-                if (typeof cell.value === 'string' && simpleRollFormula(cell.value) && text(item._id)) cell.formulaRoll = { key: `activity:${item._id}:${key}:${cell.id}`, label: `${itemName(item)} · ${cell.label.replace(/ \(base\)/, '')}`, formula: cell.value };
+                if (!cell.formulaRoll && typeof cell.value === 'string' && simpleRollFormula(cell.value) && text(item._id)) cell.formulaRoll = { key: `activity:${item._id}:${key}:${cell.id}`, label: `${itemName(item)} · ${cell.label.replace(/ \(base\)/, '')}`, formula: cell.value };
             }
             cells.push(field('application', 'Execution and availability', null, 'Rolls are separate from use: resource spending, target effects and advanced scaling remain manual.'));
             const itemIssues = context.itemIssues?.[String(item._id)];

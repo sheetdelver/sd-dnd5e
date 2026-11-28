@@ -38,7 +38,8 @@ passives, initiative, equipped AC, movement/senses, traits, casting and activity
 profiles. Casting combines ordinary/Pact pools and edition-sensitive progression;
 spell preparation and ownership remain separate from slot counters. Weapon/spell
 profiles include default ability, training, magic and ordinary damage additions;
-basic cantrip die-count scaling is supported.
+cantrip scaling, explicit cast-level formula choices and ordinary custom scaling
+terms are supported. Dice-valued owned class scales supply bounded roll expressions.
 
 Normalization follows native6.1.2 migration aliases for old AC, movement and bonus
 shapes without changing stored documents. Effect projection supports declared
@@ -81,7 +82,7 @@ conversions and declared settings, rejecting invalid container graphs. Native
 non-persisted encumbrance fields are rebuilt; thresholds do not create statuses.
 
 Rolling does not spend resources or apply target effects. Rest, multi-resource
-consumption, upcasting/critical/offhand/ammunition choices and automatic Lucky
+consumption, critical/offhand/ammunition choices and automatic Lucky
 rerolls remain unfinished/manual. Older card/action preparation remains retained
 where not migrated. See the active audit for verification and operator acceptance.
 

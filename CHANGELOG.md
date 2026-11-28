@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Add cast-level formula choices
+- Resolve class dice scales
+
 - Calculate carried weight and capacity
 
 - Map health saves and counters

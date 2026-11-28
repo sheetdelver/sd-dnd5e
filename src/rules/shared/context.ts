@@ -13,6 +13,7 @@ export interface RulesContext {
     owned: Record<string, unknown>[];
     level: number | null;
     proficiency: number | null;
+    expressions: Record<string, string>;
     bindings: Record<string, number>;
     periods: Record<string, string>;
     roots: Map<Record<string, unknown>, Record<string, unknown> | null>;
@@ -32,7 +33,7 @@ export function buildRulesContext(source: unknown, options: CatalogOptions = {})
     const originalKnown = classes.filter(item => item._id === originalId).length === 1;
     const unique = (id: unknown) => { const matches = visible.filter(item => item._id === id); return matches.length === 1 ? matches[0] : null; };
     const context: RulesContext = { options, actor, owned, level, proficiency: level === null ? null : Math.floor((level + 7) / 4),
-        bindings: Object.create(null), periods: Object.create(null), roots: new Map(), scales: new Map(), grants: new Map() };
+        expressions: Object.create(null), bindings: Object.create(null), periods: Object.create(null), roots: new Map(), scales: new Map(), grants: new Map() };
     if (context.proficiency !== null) context.bindings.prof = context.proficiency;
     if (level !== null) { context.bindings.detailsLevel = level; context.bindings['details.level'] = level; }
     const abilities = record(record(actor.system).abilities);
@@ -88,6 +89,7 @@ export function buildRulesContext(source: unknown, options: CatalogOptions = {})
         for (const scale of scales) {
             if (!scale.identifier || counts.get(scale.identifier) !== 1) continue;
             const path = `scale.${key}.${scale.identifier}`;
+            if (scale.expression) context.expressions[path] = scale.expression;
             if (scale.numeric !== undefined) context.bindings[path] = scale.numeric;
             if (scale.period) context.periods[path] = scale.period;
         }

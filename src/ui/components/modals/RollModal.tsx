@@ -238,7 +238,7 @@ export default function RollModal({
                 </ConfigRow>
             </div>
 
-            {resolveFormula && displayedFormula !== null && !modeAvailable('adv') && <p>{configured?.fixed?'Fixed initiative uses its prepared score; advantage, disadvantage and situational bonuses do not apply.':'Advantage/disadvantage unavailable for this roll profile.'}</p>}
+            {resolveFormula && displayedFormula !== null && !modeAvailable('adv') && <p>{configured?.fixed?'Advantage, disadvantage and situational bonuses do not apply to this roll.':'Advantage/disadvantage unavailable for this roll profile.'}</p>}
             {/* Advantage / Normal / Disadvantage — each submits the roll */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-sm)' }}>
                 <AdvantageButton primary={preparedDefaultMode === 1} disabled={!modeAvailable('adv')} onPreview={() => setHoverMode('adv')} onPreviewEnd={() => setHoverMode(undefined)} onPreviewFocus={() => setFocusMode('adv')} onPreviewBlur={() => setFocusMode(undefined)} onClick={() => submit('adv')}>Advantage</AdvantageButton>

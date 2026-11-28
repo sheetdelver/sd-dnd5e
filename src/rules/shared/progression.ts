@@ -1,7 +1,7 @@
 import type { RuleCell } from '../model';
 import { number, pending, record, text } from './source';
 
-export interface ScaleResult { identifier: string | null; cell: RuleCell; numeric?: number; period?: string }
+export interface ScaleResult { identifier: string | null; cell: RuleCell; numeric?: number; expression?: string; period?: string }
 export function advancements(item: unknown): Record<string, unknown>[] {
     const raw = record(record(item).system).advancement;
     return (Array.isArray(raw) ? raw : Object.values(record(raw))).map(record);
@@ -39,7 +39,7 @@ export function resolveScales(item: unknown, level: number | null, primary: bool
             if (typeof value === 'number') numeric = value;
         }
         const period = text(merged.period) ?? undefined;
-        return { identifier, numeric, period, cell: { id, label, state: value === null ? 'missing' : 'base', value,
+        return { identifier, numeric, expression: config.type === 'dice' && typeof value === 'string' ? value : undefined, period, cell: { id, label, state: value === null ? 'missing' : 'base', value,
             note: value === null ? 'No value at this level.' : 'From owned advancement; effect adjustments are not included.' } };
     });
 }

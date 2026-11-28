@@ -519,3 +519,14 @@ references:6.1.2 PhysicalItem, ContainerData, CurrencyTemplate and
 AttributesFields.prepareEncumbrance. Container cycles remain pending. No condition
 creation or item movement is automated. Focused composed session/physical/catalog
 suites and429-file typing pass. No live writes or new public SDK contract.
+
+## Shared scaling checkpoint — November28
+
+- Class dice scales (e.g. owned Sneak Attack progression) bind to activity formulas.
+- Spell damage/healing offers explicit base-through9 cast-level formula choices.
+  Slots/affordability and spending remain separate; these are roll choices only.
+- Whole/half die scaling and ordinary custom numeric/dice terms follow native
+  DamageField.scaledFormula and Roll.alter term semantics. Unknown custom syntax
+  remains unavailable. Server resolves allowlisted choice from current model.
+- Composed regression covers cast levels, invalid choices, scale inheritance and
+  custom terms. No new SDK capability or live source mutation.
