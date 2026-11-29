@@ -103,7 +103,7 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
             else if (recoveryType === 'loseAll') {
                 finish(maximum);
             } else if (recoveryType === 'formula') {
-                let expression=typeof row.formula==='string'?boundFormula(row.formula,bindings,context.expressions):typeof row.formula==='number'?String(row.formula):null;
+                let expression=typeof row.formula==='string'?boundFormula(row.formula,bindings,context.expressions,true):typeof row.formula==='number'?String(row.formula):null;
                 if(newDay&&type==='long'&&['day','dawn','dusk'].includes(period)&&options.restVariant==='gritty'&&expression){
                     const minimum=diceExtreme(expression,false);
                     const count=minimum===null?null:Math.min(7,Math.ceil(maximum/(minimum||1)));

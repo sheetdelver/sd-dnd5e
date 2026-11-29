@@ -7,7 +7,7 @@ import { prepareCharacterContext } from '../../rules/evaluate';
 import { planConsumption, type ConsumptionPlan } from '../../rules/activities/consumption';
 import { record } from '../../rules/shared/source';
 import { characterFingerprint, ownedCharacter, documentChangesDriver } from './document-changes';
-import { CommandJournal, commandJournal, type CommandPlan, type CommandRecord, type Json } from './journal';
+import { CommandJournal, commandJournal, type CommandPlan, type CommandRecord, type CommandReceipt, type Json } from './journal';
 
 function settings(req: ModuleServerRequest) {
     const rules = resolveRulesContext(req.runtime.world?.snapshot());
@@ -26,16 +26,43 @@ export class ConsumptionCommands {
         req.runtime.world!.assertRevision(rules.identity!.contextRevision);
         const prepared = prepareCharacterContext(actor, catalogOptions(rules));
         const preview = planConsumption(prepared.context, prepared.sourceContext, itemId, activityId, slot, prepared.actorIssues,weaponChoice);
-        if (preview.issues.length || !preview.changes.length && !preview.deletions?.length) return { operationId: null, actorId, phase: preview.issues.length ? 'unavailable' : 'no-cost', preview, completed: [] as string[] };
-        const targets = [...new Set(preview.changes.map(change => change.itemId))];
+        if (preview.issues.length || !preview.changes.length && !preview.deletions?.length && !preview.rolls.length) return { operationId: null, actorId, phase: preview.issues.length ? 'unavailable' : 'no-cost', preview, completed: [] as string[] };
+        const targets=preview.targets;
         const plan: CommandPlan = { intent: { kind: 'consumption', ...preview } as unknown as Json, fingerprints: { source: characterFingerprint(actor) }, steps: [
-            ...targets.map((target, i) => ({ id: `spend-${i}`, kind: target ? 'item' : 'actor', summary: target ?? actorId })),
-            ...(preview.deletions ?? []).map((row, i) => ({ id: `delete-${i}`, kind: 'delete-item', summary: row.itemId })),
+            ...preview.rolls.map((roll,i)=>({id:`roll-${i}`,kind:'roll',summary:roll.label})),
+            ...(preview.rolls.length?[{id:'resolve-cost',kind:'resolve-cost',summary:'Resolve all resource costs'}]:[]),
+            ...targets.map((target,i)=>({id:`spend-${i}`,kind:target?'item':'actor',summary:target??actorId})),
         ] };
         return this.view(await this.journal.review(req, actorId, randomUUID(), plan));
     }
     async execute(req: ModuleServerRequest, actorId: string, operationId: string) {
-        return this.view(await this.journal.executeReviewed(req, actorId, operationId, plan => documentChangesDriver(req, actorId, plan, consumption(plan), () => { settings(req); })));
+        return this.view(await this.journal.executeReviewed(req,actorId,operationId,plan=>{
+            const preview=consumption(plan),changes={changes:structuredClone(preview.changes),deletions:structuredClone(preview.deletions??[])};
+            const driver=documentChangesDriver(req,actorId,plan,changes,()=>{settings(req);});
+            const totals:Record<string,number>={};let resolved:ConsumptionPlan|undefined;
+            const actualStep=(step:{id:string;kind:string;summary:string})=>changes.deletions.some(row=>row.itemId===step.summary)?{...step,kind:'delete-item'}:step;
+            return {...driver,dispatch:async(step):Promise<CommandReceipt>=>{
+                if(step.kind==='roll'){
+                    const profile=preview.rolls[Number(step.id.slice(5))];
+                    if(!profile)throw new SdkError('conflict','Unknown resource roll');
+                    const actor=await ownedCharacter(req,actorId),roll=await req.runtime.rolls.roll(profile.formula,profile.label,{displayChat:true,speaker:{actor:actorId,alias:String(actor.name??'Character')}});
+                    if(roll.formula!==profile.formula||!Number.isFinite(roll.total))throw new SdkError('not_ready','Resource roll acknowledgement changed');
+                    totals[profile.key]=roll.total;return {ids:[`Actor.${actorId}`],details:{total:roll.total}};
+                }
+                if(step.kind==='resolve-cost'){
+                    const actor=await ownedCharacter(req,actorId),p=prepareCharacterContext(actor,catalogOptions(settings(req)));
+                    resolved=planConsumption(p.context,p.sourceContext,preview.itemId,preview.activityId,preview.slot,p.actorIssues,preview.weaponChoice,totals);
+                    if(resolved.rolls.some(roll=>roll.total===undefined)||resolved.targets.some(id=>!preview.targets.includes(id)))throw new SdkError('conflict','Resource targets changed after review');
+                    changes.changes=resolved.changes;changes.deletions=resolved.deletions??[];
+                    return {ids:[`Actor.${actorId}`],details:{preview:resolved as unknown as Json}};
+                }
+                const target=step.kind==='item'?step.summary:null;
+                if(!changes.changes.some(change=>change.itemId===target)&&!changes.deletions.some(row=>row.itemId===target))return {ids:[`Actor.${actorId}`],details:{matches:true}};
+                return driver.dispatch(actualStep(step));
+            },confirm:async(step,receipt)=>step.kind==='roll'
+                ?record(receipt.details).total===totals[preview.rolls[Number(step.id.slice(5))].key]
+                :step.kind==='resolve-cost'?!!resolved:driver.confirm(actualStep(step),receipt)};
+        }));
     }
     async status(req: ModuleServerRequest, actorId: string, operationId: string) {
         await ownedCharacter(req, actorId);
@@ -44,7 +71,9 @@ export class ConsumptionCommands {
         return this.view(row);
     }
     private view(row: CommandRecord) {
-        return { operationId: row.scope.operation, actorId: row.scope.actor, phase: row.phase, preview: consumption(row.plan), completed: row.steps.filter(step => step.state === 'confirmed').map(step => step.summary), ...(row.reason ? { reason: row.reason } : {}) };
+        const resolved=record(row.steps.find(step=>step.id==='resolve-cost'&&step.state==='confirmed')?.receipt?.details).preview as unknown as ConsumptionPlan|undefined;
+        const preview=resolved??consumption(row.plan);
+        return { operationId: row.scope.operation, actorId: row.scope.actor, phase: row.phase==='confirmed'&&preview.issues.length?'unaffordable':row.phase, preview, completed: row.steps.filter(step => step.state === 'confirmed'&&['item','actor'].includes(step.kind)&&!preview.issues.length).map(step => step.summary), ...(row.reason ? { reason: row.reason } : {}) };
     }
 }
 export const consumptionCommands = new ConsumptionCommands();

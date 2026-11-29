@@ -1,3 +1,5 @@
+import {boundFormula,simpleRollFormula} from './formulas';
+import {alterDiceExpression,diceAtoms} from '../shared/dice-expression';
 import { weaponRollChoices } from './weapon-modes';
 import type { RuleConsumption } from '../model';
 import type { RulesContext } from '../shared/context';
@@ -6,7 +8,8 @@ import { evaluateCasting, type CastingResult } from '../shared/casting';
 import { itemName, number, pathValue, record, text } from '../shared/source';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 
-export interface ConsumptionPlan extends DocumentChanges { label: string; issues: string[]; itemId: string; activityId: string; slot: string }
+export interface ConsumptionRoll {key:string;formula:string;label:string;total?:number}
+export interface ConsumptionPlan extends DocumentChanges { rolls:ConsumptionRoll[]; targets:(string|null)[]; weaponChoice:string; label: string; issues: string[]; itemId: string; activityId: string; slot: string }
 const safeId = (id: unknown): id is string => typeof id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(id);
 const valid = (n: number | null): n is number => n !== null && Number.isSafeInteger(n) && n >= 0 && n <= 1e9;
 const METHODS = new Set(['', 'spell', 'pact', 'innate', 'atwill', 'ritual']);
@@ -14,25 +17,25 @@ const METHODS = new Set(['', 'spell', 'pact', 'innate', 'atwill', 'ritual']);
 const spellMethod = (data: Record<string, unknown>) => typeof data.method === 'string' ? data.method :
     text(record(data.preparation).mode) === 'prepared' ? 'spell' : text(record(data.preparation).mode) ?? '';
 
-/** Native ConsumptionTargetData._resolveScaledRoll, bounded to additive constants.
- * Roll.alter changes each numeric term; multiplying an arbitrary expression's
- * result would be incorrect. Dice, functions and nested terms remain manual.
- */
-export function scaledConsumptionValue(value: unknown, scalingFormula: unknown, steps: number, bindings: Record<string, number>): number | null {
-    if (!steps) return formula(value ?? '', bindings);
-    const terms = (input: unknown): number[] | null => {
-        if (typeof input !== 'string' && typeof input !== 'number') return null;
-        const raw = String(input).replace(/@([a-zA-Z][\w.-]*)/g, (ref, key) => Object.hasOwn(bindings, key) && Number.isFinite(bindings[key]) ? String(bindings[key]) : ref).replace(/\s+/g, '');
-        if (raw.length > 4096) return null;
-        const found = raw.match(/[+-]?(?:\d+(?:\.\d+)?|\.\d+)/g);
-        return found && found.join('') === raw && found.slice(1).every(term => /^[+-]/.test(term)) ? found.map(Number) : null;
-    };
-    if (text(scalingFormula)) {
-        const base = formula(value ?? '', bindings), additional = terms(scalingFormula);
-        return base === null || !additional ? null : base + additional.reduce((sum, term) => sum + term * steps, 0);
+/** Native ConsumptionTargetData._resolveScaledRoll: alter top-level terms, not
+ * the final arithmetic result. Parenthetical rolls remain whole terms. */
+export function scaledConsumptionFormula(value:unknown,scalingFormula:unknown,steps:number,bindings:Record<string,number>,expressions:Record<string,string>={}):string|null {
+    if(!Number.isSafeInteger(steps)||steps<0||steps>100)return null;
+    const bind=(raw:unknown)=>typeof raw==='number'?String(raw):typeof raw==='string'?boundFormula(raw||'0',bindings,expressions,true):null;
+    let base=bind(value??'0');if(!base||!simpleRollFormula(base))return null;
+    if(!steps)return base;
+    if(text(scalingFormula)){
+        const additional=bind(scalingFormula),scaled=additional&&alterDiceExpression(additional,steps);
+        return scaled&&simpleRollFormula(scaled)?`${base}+${scaled}`:null;
     }
-    const base = terms(value);
-    return base ? base.reduce((sum, term) => sum + term + Math.sign(term) * steps, 0) : null;
+    const atoms=diceAtoms(base);if(!atoms)return null;
+    base=atoms.map(atom=>atom.kind==='number'?String(Number(atom.source)+Math.sign(Number(atom.source))*steps):atom.kind==='dice'
+        ?atom.source.replace(/^(\d*)d/i,(_,n)=>`${Number(n||1)+steps}d`):atom.source).join('');
+    return simpleRollFormula(base)?base:null;
+}
+export function scaledConsumptionValue(value:unknown,scalingFormula:unknown,steps:number,bindings:Record<string,number>):number|null {
+    const expression=scaledConsumptionFormula(value,scalingFormula,steps,bindings);
+    return expression===null?null:formula(expression,{});
 }
 
 export function consumptionDescriptor(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, activityId: string, casting?: CastingResult): RuleConsumption | undefined {
@@ -49,8 +52,8 @@ export function consumptionDescriptor(context: RulesContext, item: Record<string
 }
 
 /** Native6.1.2 ConsumptionTargetData/mixin. Coordinates deterministic source costs only. */
-export function planConsumption(context: RulesContext, source: RulesContext, itemId: string, activityId: string, slot: string, actorIssues: string[] = [], weaponChoice = ''): ConsumptionPlan {
-    const result: ConsumptionPlan = { label: 'Activity resources', itemId, activityId, slot, changes: [], deletions: [], issues: [] };
+export function planConsumption(context: RulesContext, source: RulesContext, itemId: string, activityId: string, slot: string, actorIssues: string[] = [], weaponChoice = '',resolvedCosts:Record<string,number>={}): ConsumptionPlan {
+    const result: ConsumptionPlan = { label: 'Activity resources', itemId, activityId, slot, weaponChoice, rolls:[], targets:[], changes: [], deletions: [], issues: [] };
     const issue = (reason: string) => result.issues.push(reason);
     const item = context.owned.find(item => item._id === itemId && record(item.system).identified !== false);
     const activity = record(record(record(item?.system).activities)[activityId]);
@@ -73,16 +76,27 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     const ability = casting.activityAbilities.get(item);
     if (ability && bindings[`abilities.${ability}.mod`] !== undefined) bindings.mod = bindings[`abilities.${ability}.mod`];
     const ownMax = formula(record(data.uses).max ?? '', bindings); if (ownMax !== null) bindings['item.uses.max'] = ownMax;
+    const touch=(id:string|null)=>{if(!result.targets.includes(id))result.targets.push(id);};
+    const resolveCost=(key:string,value:unknown,scaling:unknown,steps:number)=>{
+        const expression=scaledConsumptionFormula(value,scaling,steps,bindings,context.expressions);
+        if(expression===null)return null;
+        const deterministic=formula(expression,{});if(deterministic!==null)return deterministic;
+        const total=resolvedCosts[key];
+        result.rolls.push({key,formula:expression,label:`${result.label} ${key.endsWith('-level')?'slot level':'resource cost'}`,...(total!==undefined?{total}:{})});
+        return total===undefined?0:total;
+    };
     const original = (id: string | null) => id ? source.owned.find(item => item._id === id) : source.actor;
     const prepared = (id: string | null) => id ? context.owned.find(item => item._id === id) : context.actor;
     const current = (id: string | null, path: string, fallback?: number) => result.changes.find(change => change.itemId === id && change.path === path)?.after ?? number(pathValue(prepared(id), path) ?? fallback);
     const write = (id: string | null, path: string, after: number, label: string) => {
+        touch(id);
         if (!valid(after)) { issue(`${label}: invalid resulting counter.`); return; }
         const existing = result.changes.find(change => change.itemId === id && change.path === path);
         if (existing) existing.after = after;
         else result.changes.push({ itemId: id, path, before: pathValue(original(id), path) ?? null, after, label });
     };
     const spend = (id: string | null, path: string, cost: number, label: string, fallback?: number) => {
+        touch(id);
         const available = current(id, path, fallback);
         if (!valid(available) || available < cost) issue(`${label}: not enough available (${available ?? 'unknown'}; needs ${cost}).`);
         else write(id, path, available - cost, label);
@@ -100,6 +114,8 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
         if (quantity === 0) result.deletions!.push({ itemId: id, label: `Remove depleted ${itemName(target)}` });
     };
     const uses = (target: Record<string, unknown>, path: string, cost: number, label: string) => {
+        touch(String(target._id));
+        if(!cost)return;
         const id = String(target._id), pool = record(pathValue(target, path)), targetData = record(target.system), poolBindings = { ...context.bindings };
         for (const key of ['level', 'levels']) if (number(targetData[key]) !== null) poolBindings[`item.${key}`] = Number(targetData[key]);
         const targetAbility = casting.activityAbilities.get(target);
@@ -119,26 +135,27 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     };
     const targets = consume.targets ?? [];
     if (!Array.isArray(targets)) issue('Consumption targets are malformed.');
-    for (const raw of Array.isArray(targets) ? targets : []) {
+    for (const [index,raw] of (Array.isArray(targets) ? targets : []).entries()) {
         const row = record(raw), type = text(row.type) ?? 'activityUses', target = text(row.target) ?? '';
         const scaling = record(row.scaling), mode = text(scaling.mode);
         if (increase && mode && !['amount', 'level'].includes(mode)) { issue('This resource scaling mode is not mapped.'); continue; }
-        const cost = scaledConsumptionValue(row.value ?? '1', scaling.formula, mode === 'amount' ? increase : 0, bindings);
-        if (!valid(cost)) { issue('Random, negative or unresolved costs require manual resolution.'); continue; }
-        if (!cost) continue;
+        const costKey=`cost-${index}`,cost=resolveCost(costKey,row.value??'1',scaling.formula,mode==='amount'?increase:0);
+        if (!valid(cost)) { issue('Negative, fractional or unresolved costs require manual resolution.'); continue; }
+        if (!cost&&(!result.rolls.some(roll=>roll.key===costKey)||Object.hasOwn(resolvedCosts,costKey))) continue;
         if (type === 'activityUses') uses(item, `system.activities.${activityId}.uses`, cost, result.label);
         else if (type === 'itemUses' || type === 'material') {
             const found = !target && type === 'itemUses' ? item : ownedTarget(target);
             if (!found || !safeId(found._id)) { issue('A resource item is missing, ambiguous, concealed or has unresolved effects.'); continue; }
             if (result.deletions!.some(row => row.itemId === found._id)) { issue('Multiple costs attempt to consume the same depleted item.'); continue; }
             if (type === 'itemUses') uses(found, 'system.uses', cost, itemName(found));
-            else { spend(found._id, 'system.quantity', cost, `${itemName(found)} quantity`); if (record(record(found.system).uses).autoDestroy === true) deplete(found); }
+            else { spend(found._id, 'system.quantity', cost, `${itemName(found)} quantity`); if (cost&&record(record(found.system).uses).autoDestroy === true) deplete(found); }
         } else if (type === 'attribute') {
             // Only resource counters, never arbitrary Actor fields or derived stats.
             if (!/^(?:resources\.[A-Za-z0-9_-]+\.value|attributes\.hp\.(?:value|temp)|currency\.(?:pp|gp|ep|sp|cp))$/.test(target)) issue('This attribute cost is not a mapped source resource.');
             else spend(null, `system.${target}`, cost, target);
         } else if (type === 'spellSlots') {
-            const level = scaledConsumptionValue(target, scaling.formula, mode === 'level' ? increase : 0, bindings), key = level === null ? '' : `spell${Math.min(9, Math.max(1, level))}`;
+            touch(null);
+            const level = scaledConsumptionValue(target,scaling.formula,mode==='level'?increase:0,bindings), key = level === null ? '' : `spell${Math.min(9, Math.max(1, level))}`;
             const pool = casting.slots.find(pool => pool.key === key);
             if (!pool?.maximum) issue('The configured spell-slot pool is unavailable.');
             else spend(null, `system.spells.${key}.value`, cost, pool.label, 0);
@@ -147,6 +164,7 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
             if (['smallest', 'largest'].includes(target)) classes.sort((a,b) => String(record(record(a.system).hd).denomination).localeCompare(String(record(record(b.system).hd).denomination), 'en', {numeric:true}) * (target === 'largest' ? -1 : 1));
             let remaining = cost;
             for (const cls of classes) {
+                touch(String(cls._id));
                 if (context.itemIssues?.[String(cls._id)]?.length) { issue('Effects affecting a hit-die pool need interpretation.'); break; }
                 const data = record(cls.system), hd = record(data.hd), extra = formula(hd.additional ?? '', bindings), levels = number(data.levels), spent = current(String(cls._id), 'system.hd.spent', 0);
                 if (!valid(levels) || extra === null || !valid(spent)) { issue('A hit-die pool is unresolved.'); break; }

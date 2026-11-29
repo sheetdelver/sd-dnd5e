@@ -2091,3 +2091,11 @@ through the existing command journal. Destination identities are restricted to
 readable owned containers, excluding cycles; capacity remains advisory as in native
 Foundry. Native automatic encumbrance creation requires preserving its fixed effect
 ID (`keepId`), which the current public SDK creation options do not expose.
+
+Activity costs support bounded ordinary dice and top-level arithmetic scaling via
+the shared formula interpreter. The review names each random cost. Execution rolls
+once through the SDK, records the results, recomputes the complete combined bill
+and checks affordability before any resource write. An unaffordable bill spends
+nothing; an uncertain roll/write is never replayed by the same operation. Native
+slot-level selection remains deterministic. Targeting, combat-only pools and
+arbitrary native use hooks remain outside this source-only operation.

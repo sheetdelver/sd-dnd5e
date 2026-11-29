@@ -32,7 +32,7 @@ Owner controls use shared roll/source-edit descriptors and public SDK operations
 Checks, default attacks and ordinary damage/healing rolls are available; rolling
 is separate from resource spending. HP, slots, uses, quantities, equipment and
 spell preparation can be edited manually. Activity cards also review and spend
-configured deterministic costs together through the existing command journal. The old action/card engine is retained
+configured deterministic or bounded dice-based costs together through the existing command journal. The old action/card engine is retained
 where not migrated. Shared rest recovery is reviewed and applied through the command journal;
 do not revive the old incomplete Rest.tsx execution. Hit-die healing, kept-d20 death
 outcomes and owner-entered typed damage/healing use the same scoped journal.

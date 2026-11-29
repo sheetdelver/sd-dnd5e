@@ -5,7 +5,7 @@ import type { DamageSource606 } from '../../logic/preparation/damage-source';
 import { deterministicFormula606 as constant } from '../../logic/preparation/deterministic-formula';
 
 /** Resolve known numeric/scale references without evaluating dice or scripts. */
-export function boundFormula(source: string, bindings: Record<string, number>, expressions: Record<string, string> = {}): string | null {
+export function boundFormula(source: string, bindings: Record<string, number>, expressions: Record<string, string> = {}, preserveTerms = false): string | null {
     if (source.length > 4096) return null;
     let complete = true;
     const value = source.replace(/@([a-zA-Z][\w.-]*)/g, (_, key) => {
@@ -14,6 +14,7 @@ export function boundFormula(source: string, bindings: Record<string, number>, e
         return `(${bindings[key]})`;
     });
     if (!complete) return null;
+    if (preserveTerms) return value;
     const total = constant(value, bindings);
     return total === null ? value : String(total);
 }

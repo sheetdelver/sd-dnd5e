@@ -88,7 +88,7 @@ SDK tests cover these paths. No host contract, release version or floor changes.
 | Health/session | Hit-die healing, death-save outcomes, typed damage/healing with shared defenses and HP/temp updates | Concentration cleanup, special damage rules and combat-dependent conditions |
 | Physical inventory | Nested weight, advisory capacity, currency, attunement, owner container movement | Automatic encumbrance condition writes (native fixed effect identity needs SDK create options) |
 | Recovery | Reviewed short/long recovery, including bounded dice-based item/activity uses | Effect expiry, native hooks/time |
-| Activity use | Reviewed combined costs, ammunition/thrown quantities and counters | Complex scaling/random costs, targeting and native use effects |
+| Activity use | Reviewed combined deterministic/random costs, scaling, ammunition/thrown quantities and counters | Targeting and native use effects |
 | Effects | Initial scalar/trait effects, conditional D20 rules, permanent item enchantments, conditions | Later phases, advanced predicates, transformations; authoritative time/combat context |
 | Presentation/integration | Beyond-style sheet, SDK navigation, shared model | Operator review and migration of retained legacy cards/actions |
 
@@ -926,3 +926,19 @@ or alternate effect identity was added. Existing conditions still affect totals.
 
 Focused containment/journal tests and shared catalog/modal SSR pass. Native
 operator acceptance remains separate. No live Actor changes or Core edits.
+
+### Random/scaled costs — November29
+
+Native6.1.2 ConsumptionTargetData._resolveScaledRoll alters each top-level dice or
+numeric term; it does not multiply an entire expression. The shared interpreter
+now preserves arithmetic/groups while binding references, including deterministic
+gritty recovery formulas. Bounded ordinary dice costs are reviewed, rolled once
+and then resolved together with fixed costs and the casting slot. No resources
+are written unless the whole bill is affordable. Each write retains the existing
+source/owner/context check and readback; a lost roll acknowledgement also fences
+replay. Negative/fractional results are rejected without spending.
+
+Focused checks cover aggregate random costs against one pool, unaffordable/negative
+results, unknown roll responses, source changes between rolling and spending,
+scaling, ammunition and recovery. Explicit486-file typing passes. No new Core
+contract, native hooks or live mutation is claimed.

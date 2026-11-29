@@ -67,7 +67,7 @@ assert.equal(JSON.stringify(source), before, 'Preparation and review preserve so
     assert.deepEqual(plan(s).issues,[]);
     assert.equal(plan(s).changes.find(c=>c.itemId==='power')?.after,4,'Upcast increases the first cost to two, then adds the second cost');
     assert.deepEqual(plan(s,'spell1').issues,[]);
-    s.items[4].system.activities.cast.consumption.targets[0].value='1d4';assert.equal(plan(s,'spell1').changes.length,0);
+    s.items[4].system.activities.cast.consumption.targets[0].value='1d4';assert.equal(plan(s,'spell1').rolls[0].formula,'1d4');
     s.items[4].system.activities.cast.consumption.targets=[];s.items[4].system.method='';
     assert.equal(plan(s,'').changes.length,0,'Empty native casting method does not invent slot spending');
     s.items[4].system.method='custom';assert.ok(plan(s,'').issues.some(i=>i.includes('method')));
@@ -77,8 +77,8 @@ assert.equal(scaledConsumptionValue('2+3','',2,{}),9);
 assert.equal(scaledConsumptionValue('2-1','',2,{}),1);
 assert.equal(scaledConsumptionValue('0','',2,{}),0);
 assert.equal(scaledConsumptionValue('2','@prof+1',2,{prof:3}),10);
-assert.equal(scaledConsumptionValue('2','2*3',2,{}),null);
-assert.equal(scaledConsumptionValue('2*3','',2,{}),null);
+assert.equal(scaledConsumptionValue('2','2*3',2,{}),26);
+assert.equal(scaledConsumptionValue('2*3','',2,{}),20);
 assert.equal(scaledConsumptionValue('1d4','',2,{}),null);
 {
     const s=structuredClone(source);
@@ -131,3 +131,34 @@ function runtime() {
     assert.equal(response.status,400);assert.equal(f.calls(),0);
 }
 console.log('Shared consumption: combined costs, slots, linked resources, depletion, ownership, stale reviews and replay protection PASS');
+
+// Random costs are rolled once, then the combined bill is checked before any write.
+for(const total of [2,4,-1]){
+    const f=runtime(),c=new ConsumptionCommands(new CommandJournal());let rolls=0;
+    (f.actor().items![4].system as any).activities.cast.consumption.targets[0].value='1d4';
+    f.req.runtime.rolls={roll:async(formula:string)=>{rolls++;return {formula,total};}} as any;
+    const review=await c.review(f.req,'hero','spell','cast','pact');
+    assert.equal(review.phase,'reviewed');assert.equal(review.preview.rolls.length,1);assert.equal(rolls,0);
+    const done=await c.execute(f.req,'hero',review.operationId!);
+    assert.equal(done.phase,total===2?'confirmed':'unaffordable');
+    assert.equal(f.calls(),total===2?2:0,'Unaffordable combined bill spends neither a slot nor known costs');
+    assert.equal(done.preview.rolls[0].total,total);
+    if(total===2)assert.equal(done.preview.changes.find(row=>row.itemId==='power')?.after,4);
+    await c.execute(f.req,'hero',review.operationId!);assert.equal(rolls,1);
+}
+{
+    const f=runtime(),c=new ConsumptionCommands(new CommandJournal());let rolls=0;
+    (f.actor().items![4].system as any).activities.cast.consumption.targets[0].value='1d4';
+    f.req.runtime.rolls={roll:async()=>{rolls++;throw Error('Lost roll acknowledgement');}} as any;
+    const review=await c.review(f.req,'hero','spell','cast','pact');
+    assert.equal((await c.execute(f.req,'hero',review.operationId!)).phase,'uncertain');
+    await c.execute(f.req,'hero',review.operationId!);assert.equal(rolls,1);assert.equal(f.calls(),0);
+}
+{
+    const f=runtime(),c=new ConsumptionCommands(new CommandJournal());
+    (f.actor().items![4].system as any).activities.cast.consumption.targets[0].value='1d4';
+    f.req.runtime.rolls={roll:async(formula:string)=>{f.actor().name='Changed during dice roll';return {formula,total:1};}} as any;
+    const review=await c.review(f.req,'hero','spell','cast','pact');
+    assert.equal((await c.execute(f.req,'hero',review.operationId!)).phase,'partial');assert.equal(f.calls(),0);
+}
+console.log('Random costs: one roll, aggregate affordability, no partial bill, stale-source and unknown-roll fences PASS');

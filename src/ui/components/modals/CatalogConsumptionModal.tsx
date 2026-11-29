@@ -24,11 +24,12 @@ export default function CatalogConsumptionModal({ value, onClose }: { value: Rul
         </>}
         {outcome && <>
             <h3>{outcome.phase === 'confirmed' ? 'Resources spent' : 'Resource changes'}</h3>
+            {outcome.preview.rolls?.length>0&&<><p>Roll these costs once, then check all resources before spending. If the total is unaffordable, nothing is spent.</p><ul>{outcome.preview.rolls.map(roll=><li key={roll.key}>{roll.label}: {roll.formula}{roll.total===undefined?'':` = ${roll.total}`}</li>)}</ul></>}
             <ul>{outcome.preview.changes.map((change, i) => <li key={i}>{change.label}: {String(change.before ?? 'not recorded')} → {change.after}{outcome.completed.includes(change.itemId ?? actorId) ? ' (applied)' : ''}</li>)}
                 {outcome.preview.deletions?.map(row => <li key={row.itemId}>{row.label}{outcome.completed.includes(row.itemId) ? ' (removed)' : ' — this item will be deleted from inventory'}</li>)}
             </ul>
             {outcome.phase === 'no-cost' && <p>No resources need spending.</p>}
-            {outcome.preview.issues.length > 0 && <><p>No resources will be spent until these costs are resolved.</p><ul>{outcome.preview.issues.map(issue => <li key={issue}>{issue}</li>)}</ul></>}
+            {outcome.preview.issues.length > 0 && <><p>No resources were spent. These costs could not be paid.</p><ul>{outcome.preview.issues.map(issue => <li key={issue}>{issue}</li>)}</ul></>}
             {outcome.reason && <p role="status">{outcome.reason}</p>}
             {['partial', 'uncertain', 'executing'].includes(outcome.phase) && <p role="status">Spending may be incomplete. Inspect the character before attempting another use. Confirmed document updates: {outcome.completed.length}.</p>}
             {outcome.phase === 'rejected-zero-write' && <p>No resources were spent. Start a fresh review.</p>}
