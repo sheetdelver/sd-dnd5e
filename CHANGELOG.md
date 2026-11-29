@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Unify activity summary calculations
+
 - Map subclass and background details
 
 - Map global training and limits

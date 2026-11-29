@@ -8,7 +8,7 @@ const table: RuleTable = {
         { id: 'origin', label: 'Granted by', operation: 'feature-origin' },
         { id: 'uses', label: 'Uses remaining (base)', operation: 'resource-uses' },
         { id: 'recovery', label: 'Recovery schedule', operation: 'resource-recovery' },
-        { id: 'preview', label: 'Activity preview (base)', operation: 'activity-formulas' },
+        { id: 'preview', label: 'Activity summary', operation: 'activity-summary' },
         { id: 'rules', label: 'Use feature', pending: 'Mapped rolls, resource costs and effects are available. Target selection and automatic feature effects remain manual.' },
     ],
 };

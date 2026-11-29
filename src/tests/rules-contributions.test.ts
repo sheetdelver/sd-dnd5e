@@ -39,11 +39,11 @@ const cells = (title: string) => model.groups.flatMap(g => g.sections).find(s =>
 const value = (title: string, id: string) => cells(title).find(cell => cell.id === id)?.value;
 assert.equal(value('second-wind', 'uses'), '2 / 3');
 assert.equal(value('second-wind', 'origin'), 'Fighter');
-assert.equal(value('second-wind', 'preview'), 'second-wind: 1d10 + 5 HP');
+assert.equal(value('second-wind', 'preview'), 'second-wind · heal: Healing formula: 1d10 + (5)');
 assert.equal(value('action-surge', 'uses'), '1 / 1');
 assert.equal(value('action-surge', 'recovery'), 'Short rest: all uses');
 assert.equal(value('adrenaline-rush', 'uses'), '2 / 3');
-assert.equal(value('adrenaline-rush', 'preview'), 'adrenaline-rush: 3 temporary HP');
+assert.equal(value('adrenaline-rush', 'preview'), 'adrenaline-rush · heal: Temporary HP formula: 3');
 assert.equal(value('relentless-endurance', 'uses'), '0 / 1');
 assert.equal(value('Fighter', 'grants'), 'second-wind, action-surge', 'Recorded links and origin flags do not duplicate grants');
 assert.equal(value('Orc', 'traits'), 'adrenaline-rush, relentless-endurance');
@@ -64,3 +64,15 @@ const missingModel = evaluateCharacter(missing);
 assert.equal(missingModel.groups[5].sections.find(s => s.title === 'action-surge')?.cells.find(c => c.id === 'uses')?.state, 'pending');
 assert.equal(missingModel.groups[0].sections[0].cells[0].value, 5, 'One unresolved origin does not hide unrelated source/base facts');
 console.log('D&D contribution table: Fighter/Orc grants, scales, formulas, resources and source preservation PASS');
+
+// A multi-part save activity uses the exact evaluated Action cells, including unresolved inputs.
+const blast:any=structuredClone(actor);
+blast.items.push(feature('blast','flame-burst',fighterId,'',0,{activities:{burst:{type:'save',save:{ability:['dex'],dc:{calculation:'',formula:'15'}},damage:{parts:[{number:2,denomination:6,types:['fire']},{custom:{enabled:true,formula:'@unmapped'}}]}}}}));
+const blastModel=evaluateCharacter(blast),blastSections=blastModel.groups.flatMap(g=>g.sections);
+const preview=blastSections.find(s=>s.title==='flame-burst')!.cells.find(c=>c.id==='preview')!;
+const action=blastSections.find(s=>s.title==='flame-burst · save')!;
+assert.equal(preview.state,'pending');
+assert.ok(String(preview.value).includes('Save DC: 15'));
+assert.ok(String(preview.value).includes(`Damage formula: ${action.cells.find(c=>c.id==='damage-0')!.value}`));
+assert.ok(String(preview.value).includes('Needs review'));
+assert.ok(!JSON.stringify(preview).includes('@unmapped'));

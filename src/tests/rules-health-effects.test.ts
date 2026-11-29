@@ -27,7 +27,7 @@ const abilities = model.groups[0].sections.find(section => section.ruleId === 'c
 assert.equal(abilities.cells.find(cell => cell.id === 'str-mod')?.value, 3, 'Raw bonus is shown, not silently applied to base values');
 assert.ok(JSON.stringify(model).includes('Visible bonus'));
 assert.ok(!JSON.stringify(model).includes('Hidden curse'));
-assert.equal(model.groups.find(group => group.id === 'effects')?.sections[0].cells.find(cell => cell.id === 'application')?.state, 'pending');
+assert.ok(model.calculation?.issues.some(issue=>issue.includes('visibility')), 'Hidden contribution uncertainty stays explicit in calculation details');
 assert.equal(JSON.stringify(actor), before);
 
 const missing = structuredClone(actor);

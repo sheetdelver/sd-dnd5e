@@ -43,6 +43,13 @@ historical findings. Their old read-only/no-action statements describe those
 checkpoints; this section is current. Unselected creation/advancement and parked
 runtime research remain separate.
 
+Feature summaries now format the shared evaluated Actions sections instead of a
+separate feature-only formula evaluator. Multi-part damage/save previews retain
+partial results and unresolved states; temporary HP is labeled explicitly.
+Numeric effect inspection uses the actual applied numeric subset, removing false
+failures for mapped nonnumeric changes. Focused contributions, scalar/numeric
+effects, health/effects and catalog renderer regressions cover this checkpoint.
+
 ## Coverage disposition at this handoff
 
 | Area | Current state | Remaining work |

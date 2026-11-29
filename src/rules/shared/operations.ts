@@ -1,13 +1,13 @@
-import type { FieldMap, RuleCell } from '../model';
+import {summarizeActivities} from '../activities/summary';
+import type { FieldMap, RuleCell, RuleSection } from '../model';
 import type { RulesContext } from './context';
 import { advancements } from './progression';
-import { itemName, number, record, sourceCell, text } from './source';
-import { deterministicFormula606 } from '../../logic/preparation/deterministic-formula';
+import { itemName, record, sourceCell, text } from './source';
 import { baseMaximumHP, baseHitDice } from './health';
 
 import { resourceSummary, recoverySummary } from './resources';
 interface Result { value: RuleCell['value']; state?: RuleCell['state']; note?: string }
-type Operation = (source: Record<string, unknown>, context: RulesContext) => Result;
+type Operation = (source: Record<string, unknown>, context: RulesContext, activities?: readonly RuleSection[]) => Result;
 const wait = (note: string): Result => ({ value: null, state: 'pending', note });
 const baseNote = 'Calculated from stored inputs; effect adjustments are not included.';
 
@@ -55,43 +55,16 @@ const operations: Partial<Record<NonNullable<FieldMap['operation']>, Operation>>
         }).join('; '), note: baseNote };
     },
     'resource-recovery': (source, context) => recoverySummary(record(source.system).uses, context.bindings, context.periods),
-    'activity-formulas': (source, context) => {
-        const raw = record(record(source.system).activities), rows: string[] = [];
-        for (const activity of Object.values(raw).map(record)) {
-            const title = text(activity.name) ?? itemName(source);
-            if (activity.type === 'heal') {
-                const healing = record(activity.healing), custom = record(healing.custom);
-                if (Array.isArray(healing.modifiers) && healing.modifiers.length) return wait('Healing die modifiers are not mapped yet.');
-                const formula = custom.enabled === true ? deterministicFormula606(custom.formula, context.bindings)
-                    : deterministicFormula606(healing.bonus ?? '', context.bindings);
-                if (formula === null) return wait('An activity formula needs an unresolved rule value.');
-                const count = number(healing.number), faces = number(healing.denomination);
-                if (custom.enabled !== true && (count === null) !== (faces === null)) return wait('The healing dice are incomplete.');
-                const dice = custom.enabled !== true && count !== null && faces !== null ? `${count}d${faces}` : '';
-                if (dice && (!Number.isInteger(count) || count! < 0 || !Number.isInteger(faces) || faces! <= 0)) return wait('Healing dice are invalid.');
-                const value = dice ? `${dice}${formula ? ` ${formula < 0 ? '-' : '+'} ${Math.abs(formula)}` : ''}` : String(formula);
-                const type = Array.isArray(healing.types) && healing.types.includes('temphp') ? 'temporary HP' : 'HP';
-                rows.push(`${title}: ${value} ${type}`);
-            } else if (activity.type === 'utility') {
-                const formula = record(activity.roll).formula;
-                if (text(formula)) {
-                    const value = deterministicFormula606(formula, context.bindings);
-                    if (value === null) return wait('A utility formula needs an unresolved rule value.');
-                    rows.push(`${title}: ${value}`);
-                } else rows.push(`${title}: utility action`);
-            } else return wait('This feature’s activity type is not mapped yet.');
-        }
-        return { value: rows.join('; ') || 'No activities', note: rows.length ? `${baseNote} Preview only; no resources are spent.` : undefined };
-    },
+    'activity-summary': (_, _context, activities) => summarizeActivities(activities),
 };
 
-export function evaluateField(source: unknown, field: FieldMap, context: RulesContext): RuleCell {
+export function evaluateField(source: unknown, field: FieldMap, context: RulesContext, activities?: readonly RuleSection[]): RuleCell {
     if (field.operation === 'base-ability-modifier') {
         const value = context.bindings[field.input ?? ''];
         return { id: field.id, label: field.label, value: value ?? null, state: value === undefined ? 'missing' : 'base' };
     }
     const operation = field.operation && operations[field.operation];
     if (!operation) return sourceCell(source, field);
-    const result = operation(record(source), context);
+    const result = operation(record(source), context, activities);
     return { id: field.id, label: field.label, state: result.state ?? (result.value === null ? 'missing' : 'base'), value: result.value, note: result.note ?? field.note };
 }

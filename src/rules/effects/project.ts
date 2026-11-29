@@ -7,14 +7,14 @@ import { sourceRuleFlags606 } from '../../logic/preparation/rule-flags';
 import type { RulesContext } from '../shared/context';
 import { record, pathValue } from '../shared/source';
 import type { EffectPlan } from './plan';
-import { composeNumericEffects, effectPriority } from './numeric';
+import { composeNumericEffects, effectPriority, type NumericEffectResult } from './numeric';
 import { numericTarget } from './numeric-targets';
 import { composeFormulaEffect606, checkBonusPath606 } from '../../logic/preparation/formula-effects';
 import { initialPredicate } from './predicates';
 import {applyCustomString606, customTraitPath606, initializeCustomString606} from '../../logic/preparation/trait-strings';
 import {DAMAGE_LABELS_606} from '../../logic/native/6.0.6/defense-identities';
 
-export interface EffectProjection { modeStates: Record<string, EffectModeState>; actor: Record<string, unknown>; applied: number; paths: string[]; issues: string[] }
+export interface EffectProjection { numeric: NumericEffectResult[]; modeStates: Record<string, EffectModeState>; actor: Record<string, unknown>; applied: number; paths: string[]; issues: string[] }
 const FLAGS = new Set<string>(BOOLEAN_FLAG_KEYS_606);
 export const formulaTarget = (key: string) => checkBonusPath606(key)
     || /^system\.attributes\.(?:ac\.(?:bonus|min)|hp\.bonuses\.(?:level|overall)|(?:death|concentration)\.roll\.bonus)$/.test(key)
@@ -43,12 +43,13 @@ export function setProjectedValue(actor: Record<string, unknown>, key: string, v
 
 /** Compose mapped initial source fields before rebuilding the shared derived context. */
 export function projectEffects(context: RulesContext, plan: EffectPlan): EffectProjection {
-    const projection: EffectProjection = { modeStates: {}, actor: structuredClone(context.actor), applied: 0, paths: [], issues: [...plan.issues] };
+    const projection: EffectProjection = { numeric: [], modeStates: {}, actor: structuredClone(context.actor), applied: 0, paths: [], issues: [...plan.issues] };
     const write = (key: string, value: unknown, count = 1) => {
         setProjectedValue(projection.actor, key, value); projection.applied += count; projection.paths.push(key);
     };
     const numericPlan = { ...plan, entries: plan.entries.map(entry => ({ ...entry, changes: entry.changes.filter(change => numericTarget(change.key)) })) };
-    for (const result of composeNumericEffects(context, numericPlan)) {
+    projection.numeric = composeNumericEffects(context, numericPlan);
+    for (const result of projection.numeric) {
         if (result.reason) projection.issues.push(`${result.label}: ${result.reason}`);
         else if (result.contributions.length) write(result.key, result.value, result.contributions.length);
     }

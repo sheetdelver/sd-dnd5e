@@ -81,9 +81,9 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan): 
 }
 
 export function numericEffectSection(results: NumericEffectResult[]): RuleSection {
-    return { id: 'effect-numbers', title: 'Initial numeric effect previews', ruleId: 'effects/numeric', cells: results.map(result => ({
+    return { id: 'effect-numbers', title: 'Initial numeric contributions', ruleId: 'effects/numeric', cells: results.map(result => ({
         id: result.key, label: result.label, state: result.reason ? 'pending' : 'base', value: result.value,
         detail: `Source: ${result.before ?? 'unresolved'}`,
-        note: result.reason ?? `${result.contributions.map(c => `${c.effect}: ${c.before} → ${c.after}`).join('; ')}. Initial phase only; later phases, conditions and derived recalculation are not included.`,
+        note: result.reason ?? `${result.contributions.map(c => `${c.effect}: ${c.before} → ${c.after}`).join('; ')}. Initial-phase contributions; their recalculated results appear on the sheet. Later phases remain separate.`,
     })) };
 }

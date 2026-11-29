@@ -21,18 +21,18 @@ import { evaluateCasting } from './shared/casting';
 import { traitSections, sensesSection } from './shared/traits';
 import { sourceEffects, conditionSection } from './effects/source';
 import { planEffects } from './effects/plan';
-import { composeNumericEffects, numericEffectSection } from './effects/numeric';
-import { activitySections } from './activities/evaluate';
+import { numericEffectSection } from './effects/numeric';
+import { evaluateActivities } from './activities/evaluate';
 import { projectEffects } from './effects/project';
 import { effectiveMaximumHP } from './shared/health';
 import { attachSourceControls, itemControls } from './shared/controls';
 import { attachCheckRolls } from './shared/rolls';
 import { prepareConditions } from './shared/conditions';
 
-function section(table: RuleTable, source: unknown, context: RulesContext, id = table.id, title = table.label): RuleSection {
+function section(table: RuleTable, source: unknown, context: RulesContext, id = table.id, title = table.label, activities?: readonly RuleSection[]): RuleSection {
     const item = record(source), data = record(item.system);
     const result: RuleSection = { id, title, ruleId: table.id, img: text(item.img) ?? undefined,
-        description: text(record(data.description).value) ?? undefined, cells: table.fields.map(field => evaluateField(source, field, context)) };
+        description: text(record(data.description).value) ?? undefined, cells: table.fields.map(field => evaluateField(source, field, context, activities)) };
     if (context.owned.includes(item)) itemControls(item, result, context);
     return result;
 }
@@ -54,6 +54,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
     const movement = movementSection(context);
     const casting = evaluateCasting(context);
     const physical = evaluatePhysical(context);
+    const activities = evaluateActivities(context, casting);
     overview.push(...physical.sections, ...sessionSections(context), ...checkSections(context), movement, ...casting.sections, ...traitSections(context), sensesSection(context), conditionSection(effects, context.conditions));
     const defense = overview.find(entry => entry.ruleId === 'character/defenses');
     if (defense) defense.cells.splice(1, 0, initiativeCell(context), armorClassCell(context), { ...movement.cells[0], id: 'baseSpeed' });
@@ -65,8 +66,8 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
         { id: 'inventory', title: 'Inventory', sections: [] },
         { id: 'spells', title: 'Spells', sections: [] },
         { id: 'features', title: 'Features', sections: [] },
-        { id: 'effects', title: 'Effects and actions', sections: [...sourceEffects(sourceContext, sourceEffectsPlan), numericEffectSection(composeNumericEffects(sourceContext, effects)), section(effectTable, actor, context), section(activityTable, actor, context), section(resourceTable, actor, context)] },
-        { id: 'activities', title: 'Activity previews', sections: activitySections(context, casting) },
+        { id: 'effects', title: 'Effects and actions', sections: [...sourceEffects(sourceContext, sourceEffectsPlan), numericEffectSection(projection.numeric), section(effectTable, actor, context), section(activityTable, actor, context), section(resourceTable, actor, context)] },
+        { id: 'activities', title: 'Activity previews', sections: activities.sections },
     ];
     for (const [index, item] of owned.entries()) {
         const data = record(item.system), identifier = text(data.identifier);
@@ -95,7 +96,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             spell.cells.push(...(casting.spells.get(item) ?? []));
             groups[4].sections.push(spell);
         } else if (item.type === 'background' || item.type === 'feat') {
-            const result = section(item.type === 'background' ? backgroundTable : featureTable, item, context, id, title);
+            const result = section(item.type === 'background' ? backgroundTable : featureTable, item, context, id, title, activities.byItem.get(item));
             result.cells.push(...(context.scales.get(item) ?? []).map(scale => scale.cell));
             groups[5].sections.push(result);
         } else {

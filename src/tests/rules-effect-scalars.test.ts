@@ -24,6 +24,9 @@ const prepared=prepareCharacterContext(actor,options);
 assert.equal(planDamage(prepared.context,prepared.sourceContext,[{type:'fire',amount:10,properties:[]}]).amount,4,'Projected reduction and resistance reach health application');
 assert.equal(planDamage(prepared.context,prepared.sourceContext,[{type:'slashing',amount:8,properties:['mgc']}]).amount,8,'Projected bypass reaches health application');
 assert.deepEqual(model.calculation?.issues,[]);
+const numeric=model.groups.find(g=>g.id==='effects')!.sections.find(s=>s.ruleId==='effects/numeric')!;
+assert.ok(numeric.cells.every(c=>c.state!=='pending'),'Mapped scalar/Set changes must not generate false numeric-preview failures');
+assert.ok(!numeric.cells.some(c=>c.id==='system.traits.dr.value'),'Set inspection does not rerun a numeric evaluator');
 assert.equal(JSON.stringify(actor),before);
 
 const unresolved=structuredClone(actor);

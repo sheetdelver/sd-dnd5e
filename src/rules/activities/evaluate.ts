@@ -43,10 +43,11 @@ function costCells(item: Record<string, unknown>, activity: Record<string, unkno
     });
 }
 
-export function activitySections(context: RulesContext, casting: CastingResult): RuleSection[] {
-    return context.owned.filter(item => record(item.system).identified !== false).flatMap((item, itemIndex) => {
+export function evaluateActivities(context: RulesContext, casting: CastingResult) {
+    const byItem = new Map<Record<string, unknown>, RuleSection[]>();
+    const sections = context.owned.filter(item => record(item.system).identified !== false).flatMap((item, itemIndex) => {
         const data = record(item.system);
-        return Object.entries(record(data.activities)).map(([key, raw]): RuleSection => {
+        const entries = Object.entries(record(data.activities)).map(([key, raw]): RuleSection => {
             const activity = record(raw), type = text(activity.type) ?? 'unknown', isSpell = item.type === 'spell';
             const castingAbility = isSpell ? casting.activityAbilities.get(item) ?? null : casting.defaultAbility;
             const save = record(type === 'check' ? activity.check : activity.save), dc = record(save.dc);
@@ -116,7 +117,7 @@ export function activitySections(context: RulesContext, casting: CastingResult):
                     return rawFormula === undefined ? null : boundFormula(rawFormula, { ...bindings, ...selectedProfile?.bindings, ...(isSpell ? { 'item.level': castLevel } : {}) }, context.expressions);
                 };
                 const value = build(scaling);
-                const cell = field(part.role==='ammunition'?'damage-ammunition':`damage-${damage?.parts.findIndex(original=>original.key===part.key)??index}`,  part.role === 'healing' ? 'Healing formula (base)' : part.role==='ammunition'?'Ammunition damage (roll separately)':'Damage formula (base)', value,
+                const cell = field(part.role==='ammunition'?'damage-ammunition':`damage-${damage?.parts.findIndex(original=>original.key===part.key)??index}`,  part.role === 'healing' ? (part.fact.value?.types.includes('temphp') ? 'Temporary HP formula (base)' : 'Healing formula (base)') : part.role==='ammunition'?'Ammunition damage (roll separately)':'Damage formula (base)', value,
                     'Mapped damage and scaling. Rolling does not spend a slot; weapon modes and critical choices are available; ammunition spending is separate.');
                 if (typeof value === 'string' && simpleRollFormula(value) && text(item._id)) {
                     cell.formulaRoll = { key: `activity:${item._id}:${key}:${cell.id}`, label: `${itemName(item)} · ${cell.label.replace(/ \(base\)/, '')}`, formula: value };
@@ -153,7 +154,7 @@ export function activitySections(context: RulesContext, casting: CastingResult):
             for (const cell of cells.filter(cell => cell.id.startsWith('damage-') || cell.id === 'roll')) {
                 if (!cell.formulaRoll && typeof cell.value === 'string' && simpleRollFormula(cell.value) && text(item._id)) cell.formulaRoll = { key: `activity:${item._id}:${key}:${cell.id}`, label: `${itemName(item)} · ${cell.label.replace(/ \(base\)/, '')}`, formula: cell.value };
             }
-            cells.push(field('application', 'Execution and availability', null, 'Rolls are separate from use: resource spending, target effects and advanced scaling remain manual.'));
+            cells.push(field('application', 'Automatic use effects', null, 'Rolls and reviewed costs are available separately. Target effects and advanced scaling remain manual.'));
             const itemIssues = context.itemIssues?.[String(item._id)];
             if (itemIssues?.length) for (const cell of cells.filter(cell => cell.roll || cell.formulaRoll)) {
                 delete cell.roll; delete cell.formulaRoll; cell.state = 'pending'; cell.value = null; cell.note = `This item's enchantment needs interpretation: ${itemIssues.join(' ')}`;
@@ -161,5 +162,8 @@ export function activitySections(context: RulesContext, casting: CastingResult):
             for (const cell of cells) cell.summary = ['activation', 'attack', 'dc', 'targets', 'roll'].includes(cell.id) || cell.id.startsWith('damage-') || !!cell.edit;
             return { consumption: consumptionDescriptor(context, item, activity, key, casting), presentation: 'compact', img: text(item.img) ?? undefined, id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${type}`, cells };
         });
+        byItem.set(item, entries);
+        return entries;
     });
+    return { sections, byItem };
 }

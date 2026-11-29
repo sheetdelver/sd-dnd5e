@@ -20,8 +20,7 @@ export function sourceEffects(context: RulesContext, plan = planEffects(context)
             cells.push({ id: `change-${change.index}`, label: change.key || 'Unknown target', state: 'source',
                 value: `${change.operation}: ${value}`, detail: `${change.phase} phase${change.priority === null ? '' : ` · priority ${change.priority}`}` });
         }
-        cells.push({ id: 'application', label: 'Effective application', state: 'pending', value: null,
-            note: entry.changesIssue ?? 'Base eligibility is mapped separately from ordering, target composition and effective totals.' });
+        if (entry.changesIssue) cells.push({id:'application',label:'Change definitions',state:'pending',value:null,note:entry.changesIssue});
         return { id: entry.id, title: entry.name, ruleId: 'effects/source', cells };
     });
 }

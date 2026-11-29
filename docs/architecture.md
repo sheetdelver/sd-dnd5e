@@ -23,7 +23,10 @@ the catalog and retained legacy layouts.
 
 Action sections mark summary cells in the model. The generic renderer keeps rolls,
 DCs and counters visible while collapsing diagnostic details; it does not select
-raw rule fields to decide which values to show.
+raw rule fields to decide which values to show. Feature summaries reuse those
+evaluated action cells, including partial/unresolved results and temporary HP.
+Effect inspection reuses the applied numeric contributions rather than treating
+Set, scalar or registered-rule changes as failed numeric previews.
 
 The adapter publishes `derived.catalogCharacter`. Class/species/item catalogs
 organize source mappings and progressions; shared functions handle arithmetic,
