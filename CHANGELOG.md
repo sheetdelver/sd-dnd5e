@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Support dice-valued check bonuses
+
 - Scope enchanted item bonuses
 
 - Apply conditional damage bonuses

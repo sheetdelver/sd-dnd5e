@@ -54,6 +54,11 @@ Halfling Lucky, Reliable Talent with advantage/disadvantage, and eligible Elven
 Accuracy attacks through existing SDK dice notation. Display/passive totals stay
 flat; roll formulas carry the dice. Fractional dice counts remain unsupported.
 Native6.1.2 Proficiency, D20Roll and D20Die are the reference. No SDK/floor change.
+Ordinary dice-valued scope and registered-rule bonuses now reach checks, attacks,
+saves, concentration/death and initiative rolls. Static/passive totals follow
+native `simplifyBonus`: a nondeterministic expression contributes zero to that
+preview while its full expression remains in the roll. Unknown references remain
+unavailable; static zero is never used to hide missing data.
 
 Weapon mode descriptors derive from native properties and flags. The same choices
 feed attack and damage rolls, including offhand ability handling, thrown scopes,
@@ -107,7 +112,7 @@ item rules; category grouping is preserved and unrelated items/checks never inhe
 these registrations. Disabled, template and duration-dependent enchantments retain
 their existing admission boundaries. Item effect predicates must currently be
 constant; per-change roll predicates resolve when rolling.
-Later registrations, richer item effect predicates, dice-valued D20 bonuses and target/origin
+Later registrations, richer item effect predicates, target/origin
 predicates remain incomplete, along with transformations and advanced activity
 choices. These calculations are not full native parity.
 

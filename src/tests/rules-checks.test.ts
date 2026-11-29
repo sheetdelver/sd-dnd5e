@@ -46,6 +46,6 @@ const athlete = structuredClone(actor);athlete.flags.dnd5e = { remarkableAthlete
 assert.equal(baseCheck(buildRulesContext(athlete, { rulesVersion: 'legacy' }), 'check', 'str', {}).total, 6, 'Legacy athlete rounds half proficiency up');
 const dice = structuredClone(actor);dice.system.skills.prc.roll.bonus = '1d4';
 const diceModel = evaluateCharacter(dice);
-assert.equal(diceModel.groups[0].sections.find(s => s.ruleId === 'character/skills')?.cells.find(c => c.id === 'prc')?.state, 'pending');
+assert.equal(diceModel.groups[0].sections.find(s => s.ruleId === 'character/skills')?.cells.find(c => c.id === 'prc')?.state, 'base');
 assert.equal(diceModel.groups[0].sections.find(s => s.ruleId === 'character/skills')?.cells.find(c => c.id === 'ath')?.value, 9, 'One unresolved bonus does not block other rows');
 console.log('D&D shared checks: training, expertise, global bonuses, passives, edition flags, initiative and source preservation PASS');

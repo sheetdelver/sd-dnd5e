@@ -10,7 +10,7 @@ export interface RuleCell {
     edit?: RuleEdit;
     formulaRoll?: RuleFormula;
     roll?: RuleRoll;
-    checkContext?: { ability: string; training: number | null; roundUp?: boolean; flatProficiency?: number };
+    checkContext?: { diceBonus?:string; ability: string; training: number | null; roundUp?: boolean; flatProficiency?: number };
     id: string;
     label: string;
     state: CellState;

@@ -1,4 +1,5 @@
-import {configureRules606, type RuleRoll606, type RuleSnapshot606} from '../../logic/preparation/applied-rules';
+import {rollBonus} from '../shared/bonus';
+import {configureRules606, ruleCondition606, type RuleRoll606, type RuleSnapshot606} from '../../logic/preparation/applied-rules';
 import type {EffectChange as RegisteredRule} from '../../logic/preparation/effects';
 import type {RulesContext} from '../shared/context';
 import {record} from '../shared/source';
@@ -30,8 +31,21 @@ export function collectRollRules(plan:EffectPlan):CatalogRollRules {
 export function rollRules(context:RulesContext,category:'check'|'save'|'attack',roll:RuleRoll606,bindings=context.bindings, skipBonus=false,item?:Record<string,unknown>) {
     const rules=rulesForItem(context,item);
     const snapshot=rules?.snapshot??{prepared:[],execution:[]};
-    const selected=skipBonus?{prepared:snapshot.prepared.filter(row=>row.type!=='dnd5e.bonus'),execution:snapshot.execution.filter(row=>row.type!=='dnd5e.bonus')}:snapshot;
-    const result=configureRules606(selected,category,roll,bindings);
+    const selected={prepared:snapshot.prepared.filter(row=>row.type!=='dnd5e.bonus'),execution:snapshot.execution.filter(row=>row.type!=='dnd5e.bonus')};
+    const result:ReturnType<typeof configureRules606>&{diceBonus?:string}=configureRules606(selected,category,roll,bindings);
+    if(!skipBonus) {
+        const values:string[]=[];
+        for(const key of ['d20',category])for(const row of snapshot.execution.filter(row=>row.key===key&&row.type==='dnd5e.bonus')) {
+            const effect=ruleCondition606(row.effectCondition,roll,bindings),condition=ruleCondition606(row.ruleCondition,roll,bindings);
+            if(effect.status!=='ready'||condition.status!=='ready'){result.reason??='Applied rule condition snapshot/property requires qualification';continue;}
+            if(!effect.matches||!condition.matches||row.value==null||row.value==='')continue;
+            if(typeof row.value!=='number'&&typeof row.value!=='string'){result.reason??='Applied rule bonus needs a formula.';continue;}
+            values.push(String(row.value));
+        }
+        const bonus=rollBonus(values.join(' + '),{bindings,expressions:context.expressions});
+        if(bonus.flat===null)result.reason??='Applied rule expression/reference requires qualification';
+        else {result.bonus=bonus.flat;result.diceBonus=bonus.dice;}
+    }
     const reasons=[...(rules?.issues.d20??[]),...(rules?.issues[category]??[])];
     result.reason??=reasons[0];
     return result;

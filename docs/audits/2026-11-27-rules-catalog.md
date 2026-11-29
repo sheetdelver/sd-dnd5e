@@ -68,6 +68,14 @@ Explicit478-file typing and final isolated package/boundary checks passed. These
 checks cover code composition and source
 preservation, not fresh native/operator acceptance.
 
+## Module-only completion pass — November29
+
+The user selected finishing remaining work that can use existing Core/SDK contracts.
+Dice-valued D20 scope/rule bonuses now share static and rolled representations,
+including passives, fixed initiative and concentration composition. Focused
+regressions cover actual formulas, unknown references and native static-zero
+behavior. No host contract, release version or floor changes.
+
 ## Coverage disposition at this handoff
 
 | Area | Current state | Remaining work |

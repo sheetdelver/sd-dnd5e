@@ -1,3 +1,4 @@
+import {rollBonus,combineBonusDice} from '../shared/bonus';
 import {rollRules} from '../effects/roll-rules';
 import {ruleScopes606} from '../../logic/preparation/applied-rules';
 import { ammunitionMagic } from './ammunition';
@@ -40,11 +41,11 @@ export function attackCell(context: RulesContext, item: Record<string, unknown>,
     const modes = weaponRollChoices(context,item),choice=modes.find(m=>m.value===modeChoice)||modes[0],modeValue=choice?.mode??'';
     const profile = attackProfile(context, item, activity, spellAbility,modeValue,choice?.ammunition), attack = record(activity.attack), system = record(context.actor.system);
     const paths = [`abilities.${profile.ability}.attack.roll`, 'rolls.attack', `rolls.attack.${profile.actionType}`];
-    const bonuses = [formula(attack.bonus ?? '', profile.bindings), ...(profile.flat ? [] : paths.map(path => formula(pathValue(system, `${path}.bonus`) ?? '', profile.bindings)))];
+    const bonuses = [rollBonus(attack.bonus,{...context,bindings:profile.bindings}), ...(profile.flat ? [] : paths.map(path => rollBonus(pathValue(system,`${path}.bonus`),{...context,bindings:profile.bindings})))];
     const modifier = profile.flat ? 0 : profile.bindings.mod;
     const rules=rollRules(context,'attack',{ability:profile.ability,proficient:profile.proficiency>=1,type:'attack',attack:{type:profile.attackType,classification:profile.classification,mode:modeValue||undefined}},profile.bindings,profile.flat,item);
-    const total = rules.reason || modifier === undefined || bonuses.some(value => value === null) || !profile.flat && (profile.magicalBonus === null || context.proficiency === null)
-        ? null : bonuses.reduce<number>((sum, value) => sum + value!, 0) + modifier + (profile.flat ? 0 : rules.bonus)
+    const total = rules.reason || modifier === undefined || bonuses.some(value => value.flat === null) || !profile.flat && (profile.magicalBonus === null || context.proficiency === null)
+        ? null : bonuses.reduce<number>((sum, value) => sum + value.flat!, 0) + modifier + (profile.flat ? 0 : rules.bonus)
             + (profile.flat ? 0 : Math.floor(context.proficiency! * profile.proficiency) + profile.magicalBonus! + (context.conditions?.rollReduction ?? 0));
     const statuses = context.conditions?.statuses ?? new Set();
     const disadvantage = statuses.has('poisoned') || statuses.has('heavilyEncumbered') && ['str', 'dex', 'con'].includes(profile.ability ?? '')
@@ -56,7 +57,7 @@ export function attackCell(context: RulesContext, item: Record<string, unknown>,
         detail: `${profile.ability?.toUpperCase() ?? 'No ability'} · ${profile.actionType.toUpperCase()}`,
         note: reason ?? 'Default attack mode; select situational advantage/disadvantage in the dialog. Rolling does not spend resources or ammunition.',
         roll: { key: `attack:${String(item._id)}:${key}`, label: `${String(item.name ?? 'Item')} Attack`, check: {
-            ...prepareCatalogD20(context,{ability: profile.ability ?? '',total,mode:mode ?? 0,coefficient:profile.flat ? 0 : profile.proficiency, attack:true,scopes:[...paths.map(path => ({path,value:pathValue(system,path)})),ruleScopes606(rules)]}),
+            ...prepareCatalogD20(context,{ability: profile.ability ?? '',total,diceBonus:combineBonusDice([...bonuses.map(value=>value.dice),rules.diceBonus]),mode:mode ?? 0,coefficient:profile.flat ? 0 : profile.proficiency, attack:true,scopes:[...paths.map(path => ({path,value:pathValue(system,path)})),ruleScopes606(rules)]}),
             ...(reason ? { formula: null, unavailableReason: reason } : {}),
         } } };
     if(!modeChoice && modes.length>1)cell.roll!.choices={key:'attackMode',label:'Weapon setup',initialValue:modes[0].value,

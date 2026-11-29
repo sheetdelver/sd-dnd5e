@@ -37,7 +37,7 @@ export function attachCheckRolls(context: RulesContext, groups: RuleGroup[]): vo
             const trailingBonus = initiative && !fixed && context.options.initiativeTiebreaker ? (context.bindings[`abilities.${ability}.value`] ?? 0) / 100 : 0;
             if (fixed && total !== null) cell.detail = `Fixed score ${total}`;
             cell.roll = { key: `${type}:${initiative ? 'initiative' : cell.id}`, label: `${cell.label}${type === 'save' ? ' Saving Throw' : initiative ? '' : ' Check'}`,
-                check: { ...prepareCatalogD20(context,{ ability, total, mode:sourceMode, fixed, trailingBonus, scopes, coefficient:cell.checkContext?.training, roundUp:cell.checkContext?.roundUp, flatProficiency:cell.checkContext?.flatProficiency }),
+                check: { ...prepareCatalogD20(context,{ ability, total,diceBonus:cell.checkContext?.diceBonus, mode:sourceMode, fixed, trailingBonus, scopes, coefficient:cell.checkContext?.training, roundUp:cell.checkContext?.roundUp, flatProficiency:cell.checkContext?.flatProficiency }),
                     ...(reason ? { formula: null, unavailableReason: reason } : {}) } };
         }
     }

@@ -80,7 +80,9 @@ item’s attack/damage/healing builders, without leaking into Actor checks;
 shared check/attack builders resolve predicates for each roll type and combine
 bonuses, mode counts and bounds. Passive scores use the same numeric contributions.
 Unknown category inputs remain local; later registration, richer item effect
-predicates and nondeterministic D20 rule bonuses remain pending. Damage/healing registrations
+predicates remain pending. Ordinary dice-valued D20 bonuses are shared by the
+roll builders; static totals exclude nondeterministic expressions like native
+`simplifyBonus`. Damage/healing registrations
 use `activities/damage-rules.ts`: ordinary dice formulas and conditions are
 allocated once to the first matching part per cast/weapon/critical variant.
 Feature summaries reuse evaluated Actions cells instead of recalculating formulas.
