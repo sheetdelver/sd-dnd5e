@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Expand shared effect targets
+
 - Evaluate initial effect predicates
 
 - Roll rest resource recovery

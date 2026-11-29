@@ -780,3 +780,23 @@ Native6.1.2 Actor5e.applyActiveEffects and ActiveEffect5e.shouldApplyChange reta
 this phase-entry contract. Existing qualified initial-field/filter primitives are
 reused, not replaced by another parser. Target/origin/time and later derived
 snapshots, dynamic roll rules and later application phases remain unfinished.
+
+## November29 — shared scalar and trait effects
+
+- [x] Native initial HP maximum/adjustment/threshold, AC overrides/cover, movement
+  multiplier, sense ranges, exhaustion and attunement/concentration limits share
+  schema defaults, cleaning and ordered numeric operations. Nullable values accept
+  explicit overrides; unknown nullable arithmetic remains pending.
+- [x] Set changes parse native JSON arrays, preserve priority and support negative
+  member removal. Damage bypasses/reductions and literal custom trait text reach
+  the same projected character used by inspection and health application.
+- [x] Non-persisted AC bonus/minimum/cover and movement multiplier are initialized
+  before effects, preventing stale prepared totals from being counted again.
+- [x] Composed regressions cover HP, AC, DEX saves, movement, senses, languages,
+  damage resistance/bypasses and immutable source. Focused effects/normalization
+  suites and explicit module typing pass.
+
+Reference: native6.1.2 AttributesFields, SensesField, MovementField,
+ActiveEffect5e._applyChangeAdd and existing qualified formula/trait-string helpers.
+Later phases, origin replacements and dynamic roll registrations remain unfinished.
+No new native comparison, live writes or SDK change is claimed.

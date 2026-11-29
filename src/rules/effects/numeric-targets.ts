@@ -1,10 +1,25 @@
 /** Native6.1.2 Common/Creature NumberField constraints for the initial phase.
  * Extend this registry as additional schema families and phases are mapped. */
 import { SKILL_LABELS, TOOL_LABELS_606 } from '../../logic/preparation/check-identities';
-export interface NumericTarget { label: string; initial: number; integer?: boolean; min: number; max?: number; step?: number }
+export interface NumericTarget { label: string; initial: number | null; integer?: boolean; min: number; max?: number; step?: number }
 const ABILITIES: Record<string, string> = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
 export function numericTarget(key: string): NumericTarget | null {
     if (key.split('.').some(part => ['__proto__', 'constructor', 'prototype'].includes(part))) return null;
+    const scalar: Record<string, NumericTarget> = {
+        'system.attributes.hp.max': {label:'HP maximum override',initial:null,integer:true,min:0},
+        'system.attributes.hp.tempmax': {label:'Temporary HP maximum adjustment',initial:0,integer:true,min:-Infinity},
+        'system.attributes.hp.dt': {label:'Damage threshold',initial:0,integer:true,min:0},
+        'system.attributes.ac.flat': {label:'Flat armor class',initial:null,integer:true,min:0},
+        'system.attributes.ac.override': {label:'Armor class override',initial:null,integer:true,min:0},
+        'system.attributes.ac.cover': {label:'Cover',initial:0,integer:true,min:0},
+        'system.attributes.movement.multiplier': {label:'Movement multiplier',initial:1,min:0},
+        'system.attributes.exhaustion': {label:'Exhaustion',initial:0,integer:true,min:0},
+        'system.attributes.attunement.max': {label:'Attunement limit',initial:3,integer:true,min:0},
+        'system.attributes.concentration.limit': {label:'Concentration limit',initial:1,integer:true,min:0},
+    };
+    if (Object.hasOwn(scalar,key)) return scalar[key];
+    const sense = /^system\.attributes\.senses\.ranges\.(blindsight|darkvision|tremorsense|truesight)$/.exec(key);
+    if (sense) return {label:`${sense[1]} range`,initial:null,integer:true,min:0};
     const ability = /^system\.abilities\.(str|dex|con|int|wis|cha)\.(value|proficient)$/.exec(key);
     if (ability) return ability[2] === 'value'
         ? { label: `${ABILITIES[ability[1]]} score`, initial: 10, integer: true, min: 0 }

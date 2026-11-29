@@ -19,7 +19,7 @@ const operationFor = (key: string) => Object.hasOwn(OPERATIONS, key) ? OPERATION
 export const effectPriority = (change: EffectChange) => change.priority ?? operationFor(change.operation)?.priority ?? 0;
 export interface NumericEffectResult {
     key: string; label: string; before: number | null; value: number | null; reason?: string;
-    contributions: { effect: string; operation: string; before: number; after: number }[];
+    contributions: { effect: string; operation: string; before: number | null; after: number }[];
 }
 
 /** Initial-phase preview only. Does not promote an intermediate to an effective stat. */
@@ -44,7 +44,7 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan): 
         const result: NumericEffectResult = { key, label: target?.label ?? key, before, value: before, contributions: [] };
         const fail = (reason: string) => { result.value = null; result.reason = reason; return result; };
         if (!target) return fail('This target schema is not mapped for initial numeric composition.');
-        if (before === null) return fail('The starting value is not a mapped source number.');
+        if (before === null && (target.initial !== null || raw != null)) return fail('The starting value is not a mapped source number.');
         if (plan.issues.length || plan.entries.some(entry => entry.eligibility !== 'excluded' && entry.changesIssue))
             return fail('Some source changes are unavailable; this preview cannot establish their impact.');
         changes.sort((a, b) => effectPriority(a.change) - effectPriority(b.change));
@@ -56,19 +56,20 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan): 
             if (change.replacement && change.replacement !== 'target') return fail('Origin replacement data is not mapped for this preview.');
             const operation = operationFor(change.operation);
             if (!operation) return fail('Custom or nonnumeric operation requires a separate rule.');
-            const current = result.value!;
+            const current = result.value;
+            if (current === null && change.operation !== 'override') return fail('A nullable value requires an override before arithmetic.');
             let updated: number;
             // D&D bounded add/subtract never reduce/increase an already over-limit value.
             const limitSyntax = change.operation === 'add' ? '<=' : change.operation === 'subtract' ? '>=' : null;
             if (limitSyntax && typeof change.value === 'string' && change.value.includes(limitSyntax)) {
                 const parts = change.value.split(limitSyntax), delta = formula(parts[0], bindings), limit = formula(parts[1], bindings);
                 if (parts.length !== 2 || delta === null || limit === null) return fail('Bounded change formula is unresolved.');
-                updated = change.operation === 'add' ? Math.max(current, Math.min(current + delta, limit)) : Math.min(current, Math.max(current - delta, limit));
+                updated = change.operation === 'add' ? Math.max(current!, Math.min(current! + delta, limit)) : Math.min(current!, Math.max(current! - delta, limit));
             } else {
                 if (change.value === null || change.value === undefined) return fail('The numeric change value is missing.');
                 const delta = formula(change.value, bindings);
                 if (delta === null) return fail('Change formula requires unavailable context or nondeterministic evaluation.');
-                updated = operation.apply(current, delta);
+                updated = operation.apply(current ?? 0, delta);
             }
             const cleaned = cleanNumeric(updated, target);
             if (cleaned === null) return fail('Numeric change produced a nonfinite result.');

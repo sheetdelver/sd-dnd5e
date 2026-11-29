@@ -17,7 +17,9 @@ is layout, not another rule implementation.
 
 Each field selects a source path, shared operation or pending explanation.
 Initial effect predicates share the qualified scalar/Set snapshot evaluator;
-unknown target/origin/time inputs stay explicit.
+unknown target/origin/time inputs stay explicit. Scalar targets share schema defaults
+and constraints, including nullable overrides. Damage defenses, senses and movement
+changes feed the same models used by health actions and the sheet.
 Replacing a stub with a mapping updates the generic renderer. Use typed functions
 for formulas and dependencies; never dynamic scripts or a component per rule.
 Names identify documents for presentation, not mechanical grants. Exact owned

@@ -10,6 +10,8 @@ import { composeNumericEffects, effectPriority } from './numeric';
 import { numericTarget } from './numeric-targets';
 import { composeFormulaEffect606, checkBonusPath606 } from '../../logic/preparation/formula-effects';
 import { initialPredicate } from './predicates';
+import {applyCustomString606, customTraitPath606, initializeCustomString606} from '../../logic/preparation/trait-strings';
+import {DAMAGE_LABELS_606} from '../../logic/native/6.0.6/defense-identities';
 
 export interface EffectProjection { modeStates: Record<string, EffectModeState>; actor: Record<string, unknown>; applied: number; paths: string[]; issues: string[] }
 const FLAGS = new Set<string>(BOOLEAN_FLAG_KEYS_606);
@@ -20,7 +22,10 @@ export const formulaTarget = (key: string) => checkBonusPath606(key)
     || /^system\.rolls\.(?:attack(?:\.(?:mwak|rwak|msak|rsak))?|damage\.(?:mwak|rwak|msak|rsak|heal|save|other))\.bonus$/.test(key)
     || /^system\.abilities\.(?:str|dex|con|int|wis|cha)\.attack\.roll\.bonus$/.test(key)
     || /^system\.bonuses\.(?:(?:mwak|rwak|msak|rsak)\.(?:attack|damage)|spell\.dc)$/.test(key);
-const setTarget = (key: string) => /^system\.traits\.(?:ci|di|dr|dv|languages|armorProf|weaponProf)\.value$/.test(key) || key === 'system.attributes.ac.calcs';
+const setTarget = (key: string) => /^system\.traits\.(?:ci|di|dr|dv|languages|armorProf|weaponProf)\.value$/.test(key)
+    || /^system\.traits\.(?:di|dr|dv|dm)\.bypasses$/.test(key) || key === 'system.attributes.ac.calcs';
+const damageFormula = (key:string) => key.startsWith('system.traits.dm.amount.') &&
+    [...Object.keys(DAMAGE_LABELS_606),'healing','temphp','maximum','untyped','ALL','falling'].includes(key.slice('system.traits.dm.amount.'.length));
 const booleanTarget = (key: string) => key.startsWith('flags.dnd5e.') && FLAGS.has(key.slice(12));
 
 /** Writes only declared paths into a private projection, never the authorized source. */
@@ -61,14 +66,16 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
         if (!filter.matches) continue;
         if (change.replacement && change.replacement !== 'target') { issue('Origin replacement context needed.'); continue; }
         const previous = pathValue(projection.actor, change.key);
-        if (formulaTarget(change.key)) {
+        if (formulaTarget(change.key) || damageFormula(change.key)) {
             const value = composeFormulaEffect606(previous, change.value, change.operation);
             if (value === null) issue('Formula composition is unresolved.'); else write(change.key, value);
         } else if (setTarget(change.key)) {
             const initial = previous ?? (change.key === 'system.attributes.ac.calcs' ? ['unarmored', 'armored'] : []);
-            const delta = Array.isArray(change.value) ? change.value : [change.value];
-            if (!Array.isArray(initial) || initial.some(v => typeof v !== 'string') || delta.some(v => typeof v !== 'string')) { issue('Set entries need string values.'); continue; }
-            const values = new Set<string>(initial), incoming = new Set<string>(delta);
+            let raw = change.value;
+            if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch { /* A literal Set member. */ } }
+            const delta = Array.isArray(raw) ? raw : [raw];
+            if (!Array.isArray(initial) || initial.some(v => typeof v !== 'string') || delta.some(v => typeof v !== 'string' || v.includes('@'))) { issue('Set entries need string values.'); continue; }
+            const values = new Set<string>(initial.map(value=>value.trim())), incoming = new Set<string>(delta);
             if (change.operation === 'override') write(change.key, [...incoming]);
             else if (change.operation === 'add') {
                 for (const value of incoming) if (/^\s*-\s*/.test(value)) values.delete(value.replace(/^\s*-\s*/, '')); else values.add(value);
@@ -76,7 +83,14 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
             } else if (change.operation === 'subtract') write(change.key, [...values].filter(value => !incoming.has(value)));
             else if (change.operation === 'upgrade') write(change.key, [...values].every(value => incoming.has(value)) ? [...incoming] : [...values]);
             else if (change.operation === 'downgrade') write(change.key, [...incoming].every(value => values.has(value)) ? [...incoming] : [...values]);
+            else if (change.operation === 'multiply') write(change.key, [...values]);
             else issue('Unsupported set operation.');
+            const result = pathValue(projection.actor, change.key);
+            if (Array.isArray(result)) setProjectedValue(projection.actor,change.key,[...new Set(result.map(value=>String(value).trim()))]);
+        } else if (customTraitPath606(change.key)) {
+            const initial = initializeCustomString606(previous);
+            const value = initial === null ? null : applyCustomString606(initial,change.operation,change.value);
+            if (value === null) issue('Custom trait text requires a literal string operation.'); else write(change.key,value);
         } else if (/^system\.(?:abilities\.(?:str|dex|con|int|wis|cha)\.(?:check|save|attack)\.roll|(?:skills|tools)\.[a-zA-Z0-9_-]+\.roll|attributes\.(?:init|death|concentration)\.roll|rolls\.ability\.(?:check|save|skill|tool)|rolls\.attack(?:\.(?:mwak|rwak|msak|rsak))?)\.mode$/.test(change.key)) {
             const state = projection.modeStates[change.key] ?? initializedModeState(previous);
             const delta = deterministicFormula606(change.value, context.bindings);

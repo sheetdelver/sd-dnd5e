@@ -57,7 +57,12 @@ server preparation remains the authority. Mode selection does not spend ammuniti
 
 Normalization follows native6.1.2 migration aliases for old AC, movement and bonus
 shapes without changing stored documents. Effect projection supports declared
-initial numeric/formula/set/Boolean/mode targets. Mode counts survive cross-scope
+initial numeric/formula/set/Boolean/mode targets. HP caps and adjustments, AC overrides/cover,
+movement multipliers, sense ranges, resource limits and damage defenses feed the
+same shared calculations. Nullable scalars accept explicit overrides; unresolved
+arithmetic remains pending. Set operations accept native JSON arrays and removals;
+custom trait text stays descriptive. Non-persisted AC/movement fields are initialized
+before effects, never accepted as cached source totals. Mode counts survive cross-scope
 combination. Permanent item enchantments are separate from actor transfer effects.
 Mapped conditions include edition-sensitive exhaustion, cover and movement/check
 contributions. Initiative rolls combine check scopes and honor declared fixed-score
