@@ -11,6 +11,7 @@ Support is still in development.
 - Typed damage/healing, automatic death saves, hit dice, spell slots and equipment controls.
 - Hit-die healing, reviewed activity costs and short/long rest recovery, including rolled charges.
 - Item descriptions, artwork, effects, container capacity and condition inspection.
+- Conditional roll bonuses, advantage and die limits from supported effects.
 - Explicit explanations for unfinished rule mappings.
 
 Requires **SheetDelver Core 0.19.3 or later** (native world context and caller-safe content contracts).

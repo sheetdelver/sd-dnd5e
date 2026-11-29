@@ -1,3 +1,4 @@
+import type {CatalogRollRules} from '../effects/roll-rules';
 import type { EffectModeState } from '../../logic/preparation/mode-effects';
 import type { CatalogOptions } from '../model';
 import { advancements, resolveScales, type ScaleResult } from './progression';
@@ -5,6 +6,7 @@ import { number, record, text } from './source';
 import type { ConditionState } from './conditions';
 
 export interface RulesContext {
+    rollRules?: CatalogRollRules;
     conditions?: ConditionState;
     itemIssues?: Record<string, string[]>;
     modeStates?: Record<string, EffectModeState>;

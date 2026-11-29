@@ -72,8 +72,13 @@ Shared weapon setup choices compose mode and ammunition attack/damage variants.
 damage/healing against the same prepared defenses used for inspection and hit dice.
 These use owner-bound server operations with retained receipts. Long-rest healing
 from zero also clears death counters.
+`effects/roll-rules.ts` registers supported initial actor/transfer D20 rules once;
+shared check/attack builders resolve predicates for each roll type and combine
+bonuses, mode counts and bounds. Passive scores use the same numeric contributions.
+Unknown category inputs remain local; later registration, item-local and
+nondeterministic rule bonuses remain pending.
 Unknown costs prevent partial spending. Automatic targeting, use hooks, advanced
-attack choices, later effect phases, dynamic predicates and timed context remain
+attack choices, later effect phases, advanced predicate inputs and timed context remain
 unfinished. Activity sections provide compact summary hints so roll controls remain visible
 without showing every diagnostic row. UI may format/select and open existing shared modals; it must
 not interpret Actor fields to fill these gaps. Legacy action/card helpers remain

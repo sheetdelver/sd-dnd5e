@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Apply conditional roll rules
+
 - Expand shared effect targets
 
 - Evaluate initial effect predicates

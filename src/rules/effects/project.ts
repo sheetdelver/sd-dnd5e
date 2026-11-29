@@ -1,3 +1,4 @@
+import {isRollRule} from './roll-rules';
 import { initializedModeState, applyEffectMode, type EffectModeState } from '../../logic/preparation/mode-effects';
 import { deterministicFormula606 } from '../../logic/preparation/deterministic-formula';
 import { normalizedTarget } from '../shared/normalize';
@@ -57,6 +58,7 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
     }).sort((a, b) => effectPriority(a.change) - effectPriority(b.change));
     for (const { entry, change } of changes) {
         if (!change.key) continue;
+        if (isRollRule(change)) continue; // Registered separately; predicates need configured roll data.
         if (change.phase !== 'initial') { projection.issues.push(`${change.key}: ${change.phase} phase is not composed yet.`); continue; }
         if (numericTarget(change.key)) continue;
         const issue = (message: string) => projection.issues.push(`${change.key}: ${message}`);

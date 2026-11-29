@@ -22,8 +22,8 @@ do not reconnect raw-field calculations to recover styling.
 Current mappings cover common class/species source data, linked grants, scales,
 HP/hit dice, checks, equipment, casting and activity profiles. Normalization handles
 older persisted shapes; mapped initial actor effects, permanent item enchantments
-and edition-aware conditions feed shared calculations. Time-dependent effects,
-dynamic predicates and later preparation phases remain incomplete. See the active
+and edition-aware conditions feed shared calculations. Initial conditional D20 registrations feed shared checks, saves and attacks.
+Time-dependent effects, advanced predicate inputs and later preparation phases remain incomplete. See the active
 audit's current checkpoint for exact evidence and limitations.
 
 Owner controls use shared roll/source-edit descriptors and public SDK operations.

@@ -78,8 +78,16 @@ Timed enchantments prevent affected item rolls/AC from claiming a complete resul
 unrelated sections remain available. `ModuleWorldSnapshot` currently supplies
 identity/settings, not authoritative world time or combat duration context. Do not
 replace that missing context with wall time or persisted prepared-looking flags.
-Transformation merges, dynamic AppliedRules, later phases and advanced activity
-choices remain incomplete. These calculations are not full native parity.
+Initial actor/transfer AppliedRules registrations now feed shared ability/skill/tool
+checks, passives, initiative, saves (including concentration/death) and attacks.
+The existing predicate/formula evaluator composes numeric bonuses, advantage
+counts/suppression and die bounds using each configured roll's type and training.
+Effect predicates re-evaluate against current roll data; static registration is
+not a cached match. Flat attacks skip additive bonuses; fixed initiative keeps
+its native passive-mode behavior. Unknown inputs leave affected categories pending.
+Later registrations, item-local rules, dice-valued rule bonuses, damage/healing
+rules and target/origin predicates remain incomplete, along with transformations
+and advanced activity choices. These calculations are not full native parity.
 
 ### Actions and source edits
 

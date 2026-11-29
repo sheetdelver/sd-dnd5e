@@ -1,3 +1,5 @@
+import {rollRules} from '../effects/roll-rules';
+import {ruleScopes606} from '../../logic/preparation/applied-rules';
 import { hitDiePlan } from './hit-die';
 import type { RuleCell, RuleSection } from '../model';
 import type { RulesContext } from './context';
@@ -15,20 +17,21 @@ export function sessionSections(context: RulesContext): RuleSection[] {
     for (const type of ['death', 'concentration'] as const) {
         const data = record(attrs[type]), concentration = type === 'concentration', ability = concentration ? text(data.ability) ?? 'con' : '';
         const scopes = concentration ? [`abilities.${ability}.save.roll`, 'rolls.ability.save', 'attributes.concentration.roll'] : ['rolls.ability.save', 'attributes.death.roll'];
-        const save = concentration ? baseCheck(context, 'save', ability, record(system.abilities)[ability]) : null;
+        const save = concentration ? baseCheck(context, 'save', ability, record(system.abilities)[ability],undefined,'concentration') : null;
         const base = concentration ? save!.total
             : flags.diamondSoul === true ? context.proficiency : 0;
         const ownBonus = formula(pathValue(data, 'roll.bonus') ?? '', context.bindings);
         const global = concentration ? 0 : formula(pathValue(system, 'rolls.ability.save.bonus') ?? '', context.bindings);
-        const total = base === null || ownBonus === null || global === null ? null : base + ownBonus + global + (concentration ? 0 : context.conditions?.rollReduction ?? 0);
-        const mode = resolveModes(context, scopes, conditionCheckModes(context, 'save', ability));
+        const rules=rollRules(context,'save',{ability:concentration?ability:null,proficient:concentration?(save!.coefficient??0)>=1:false,type});
+        const total = rules.reason || base === null || ownBonus === null || global === null ? null : base + ownBonus + global + (concentration ? 0 : rules.bonus) + (concentration ? 0 : context.conditions?.rollReduction ?? 0);
+        const mode = resolveModes(context, scopes, conditionCheckModes(context, 'save', ability),'roll',rules.mode);
         const hp = number(record(attrs.hp).value), success = number(record(attrs.death).success) ?? 0, failure = number(record(attrs.death).failure) ?? 0;
-        const reason = total === null ? 'Save bonus needs mapped source inputs.' : mode === null ? 'Save mode needs interpretation.'
-                        : !concentration && (hp === null || hp > 0 || success >= 3 || failure >= 3) ? 'Death saves apply at 0 HP before three successes or failures.' : undefined;
+        const reason = rules.reason ?? (total === null ? 'Save bonus needs mapped source inputs.' : mode === null ? 'Save mode needs interpretation.'
+                        : !concentration && (hp === null || hp > 0 || success >= 3 || failure >= 3) ? 'Death saves apply at 0 HP before three successes or failures.' : undefined);
         const label = concentration ? 'Concentration save' : 'Death saving throw';
         cells.push({ id: type, label, value: total, format: 'signed', state: total === null ? 'pending' : 'calculated', summary: true,
             note: concentration ? 'Compare against the required DC. This roll does not remove concentration effects.' : 'DC 10. Rolling applies success/failure counters and recovery. Automatic downed conditions remain manual.',
-            roll: { ...(concentration?{}:{operation:'death-save' as const}),key: `session:${type}`, label, check: { ...prepareCatalogD20(context,{ability,total,mode:mode ?? 0,scopes:scopes.map(path=>({path,value:pathValue(system,path)})),coefficient:concentration ? save!.coefficient : flags.diamondSoul === true ? 1 : 0}),
+            roll: { ...(concentration?{}:{operation:'death-save' as const}),key: `session:${type}`, label, check: { ...prepareCatalogD20(context,{ability,total,mode:mode ?? 0,scopes:[...scopes.map(path=>({path,value:pathValue(system,path)})),ruleScopes606(rules)],coefficient:concentration ? save!.coefficient : flags.diamondSoul === true ? 1 : 0}),
                 ...(reason ? { formula: null, unavailableReason: reason } : {}) } } });
     }
     for (const [key, label] of [['success', 'Death successes'], ['failure', 'Death failures']]) {

@@ -1,3 +1,4 @@
+import {collectRollRules} from './effects/roll-rules';
 import { evaluatePhysical } from './shared/physical';
 import { sessionSections } from './shared/session';
 import { projectItemEnchantments } from './effects/items';
@@ -140,6 +141,10 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     const actorIssues = [...projection.issues];
     projection.applied += enchanted.applied; projection.issues.push(...enchanted.issues);
     const context = buildRulesContext(projection.actor, options);
+    context.rollRules = collectRollRules(effects);
+    projection.applied += context.rollRules.snapshot.execution.length;
+    const rollIssues = Object.entries(context.rollRules.issues).flatMap(([category,reasons])=>reasons.map(reason=>`${category}: ${reason}`));
+    projection.issues.push(...rollIssues); actorIssues.push(...rollIssues);
     context.itemIssues = enchanted.unresolvedItems;
     context.modeStates = projection.modeStates;
     context.conditions = prepareConditions(context, effects);

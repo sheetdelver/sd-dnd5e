@@ -53,7 +53,7 @@ runtime research remain separate.
 | Physical inventory | Nested carried/container weight, capacity usage, currency, attunement and controls | Container movement/limit enforcement and automatic encumbrance conditions |
 | Recovery | Reviewed short/long recovery, including bounded dice-based item/activity uses | Multi-day recovery, destructive recovery, effect expiry, native hooks/time |
 | Activity use | Reviewed combined costs, ammunition/thrown quantities and counters | Complex scaling/random costs, targeting and native use effects |
-| Effects | Mapped initial actor effects, permanent item enchantments, conditions | Later phases, dynamic predicates, transformations; authoritative time/combat context |
+| Effects | Initial scalar/trait effects, conditional D20 rules, permanent item enchantments, conditions | Later phases, advanced predicates, item-local/damage rules, transformations; authoritative time/combat context |
 | Presentation/integration | Beyond-style sheet, SDK navigation, shared model | Operator review and migration of retained legacy cards/actions |
 
 Coordinated deterministic activity spending is implemented. The next module-owned
@@ -784,7 +784,7 @@ snapshots, dynamic roll rules and later application phases remain unfinished.
 ## November29 — shared scalar and trait effects
 
 - [x] Native initial HP maximum/adjustment/threshold, AC overrides/cover, movement
-  multiplier, sense ranges, exhaustion and attunement/concentration limits share
+  multiplier, sense ranges and attunement/concentration limits share
   schema defaults, cleaning and ordered numeric operations. Nullable values accept
   explicit overrides; unknown nullable arithmetic remains pending.
 - [x] Set changes parse native JSON arrays, preserve priority and support negative
@@ -800,3 +800,29 @@ Reference: native6.1.2 AttributesFields, SensesField, MovementField,
 ActiveEffect5e._applyChangeAdd and existing qualified formula/trait-string helpers.
 Later phases, origin replacements and dynamic roll registrations remain unfinished.
 No new native comparison, live writes or SDK change is claimed.
+
+## November29 — configured D20 rules
+
+- [x] Shared initial actor/transfer registrations feed ability, skill/tool, passive,
+  initiative, saving throw and attack builders. The existing pure AppliedRules
+  interpreter supplies numeric bonuses, advantage counts/suppression and bounds.
+- [x] Change predicates use configured ability/type/training/skill/tool inputs.
+  Effect predicates re-evaluate against fresh roll data. Concentration/death keep
+  distinct roll types; flat attacks omit additive rules; fixed initiative uses its
+  own passive mode. Unknown categories/predicates do not become a zero bonus.
+- [x] Composed fixtures verify totals, mode cancellation/suppression, minimum dice,
+  fresh predicates, source preservation and locally unavailable rules. Existing
+  shared check/attack/session and AppliedRules suites pass; explicit typing passes.
+- [x] Current code still matches all34 saved core values for each of Krusky and
+  Zanna against the November27 native6.1.2 snapshot. This is a replay of retained
+  evidence, not a new live capture. Zanna's timed enchantment remains unresolved.
+
+Reference: native6.1.2 AppliedRules.collect/filterWith,
+D20RollModificationField.combineFields, CommonTemplate/CreatureTemplate check
+preparation and Actor5e/AttackActivity roll builders. No UI field-specific rules.
+Initial exhaustion scalar mapping was withdrawn on review: native derived
+preparation replaces it from the exhaustion effect. Existing condition-based
+exhaustion remains mapped; a raw initial scalar cannot claim to change it.
+Later-phase registration, item-local rules, dice-valued bonuses, damage/healing
+rules, richer predicates and native use hooks remain unfinished. No live mutation
+or new native/operator acceptance is claimed.
