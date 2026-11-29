@@ -170,8 +170,13 @@ normalization and petrification grants are captured before late Set/String chang
 late changes do not repeat condition suppression or immunity normalization.
 Language/training inspection and reviewed damage application consume those final
 values. Literal Set operations reuse the shared field adapter; unsupported
-references/predicates remain explicit. Remaining non-trait collections and cached
-formula consumers are separate work.
+references/predicates remain explicit. A bounded retained-expression registry covers HP bonuses, movement bonus,
+encumbrance bonuses/multipliers and spell DC bonus. Final expressions are kept
+separate from prepared input data, so cached HP, speed, capacity and DC do not
+recalculate. New action references resolve current expressions and numeric inputs
+with bounded dependency traversal; cycles/missing references remove the binding.
+AC bonus/min and prepared movement-speed fields remain outside this registry,
+as do non-trait final collections.
 
 ### Actions and source edits
 

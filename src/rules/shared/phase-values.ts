@@ -1,3 +1,4 @@
+import { deterministicFormula606 } from '../../logic/preparation/deterministic-formula';
 import type { RulesContext } from './context';
 import type { RuleCell } from '../model';
 
@@ -38,6 +39,23 @@ export function executionBindings(context: RulesContext, base = context.bindings
         delete bindings.mod;
         if (bindings[`abilities.${ability}.mod`] !== undefined) bindings.mod = bindings[`abilities.${ability}.mod`];
     }
+    // Resolve only registered deterministic fields. A cycle or unknown reference
+    // removes the binding instead of falling back to its previous prepared value.
+    const formulas = context.finalCachedFormulas ?? {}, active = new Set<string>(), done = new Set<string>();
+    const resolve = (key: string, depth = 0): number | null => {
+        if (done.has(key)) return bindings[key] ?? null;
+        if (active.has(key) || depth > 16) return null;
+        const expression = formulas[key];
+        active.add(key); delete bindings[key];
+        let valid = expression !== null && expression.length <= 1024;
+        if (valid) for (const match of expression!.matchAll(/@([a-zA-Z][\w.-]*)/g)) {
+            if (Object.hasOwn(formulas, match[1]) && resolve(match[1], depth + 1) === null) valid = false;
+        }
+        const value = valid ? deterministicFormula606(expression, bindings) : null;
+        if (value !== null) bindings[key] = value;
+        active.delete(key); done.add(key); return value;
+    };
+    for (const key of Object.keys(formulas)) resolve(key);
     return bindings;
 }
 

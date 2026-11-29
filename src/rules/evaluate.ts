@@ -29,6 +29,7 @@ import { effectiveMaximumHP, hitDicePools } from './shared/health';
 import { attachSourceControls, itemControls } from './shared/controls';
 import { attachCheckRolls } from './shared/rolls';
 import { prepareConditions } from './shared/conditions';
+import { cachedFormulaTarget, retainedFormulas } from './effects/final-formulas';
 import { projectFinalNumbers } from './effects/final';
 import { finalCell } from './shared/phase-values';
 
@@ -84,7 +85,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
     if (final?.formulas.length) groups.find(group => group.id === 'effects')!.sections.push({
         id: 'effect-final-formulas', title: 'Final formula contributions', ruleId: 'effects/final-formulas',
         cells: final.formulas.map(result => ({ id: result.key, label: result.key.slice(7), value: result.value,
-            state: result.reason ? 'pending' : 'calculated', note: result.reason ?? 'Composed formula for fresh actions; earlier prepared totals stay unchanged.',
+            state: result.reason ? 'pending' : 'calculated', note: result.reason ?? (cachedFormulaTarget(result.key) ? 'Current expression for new references; already-prepared HP, speed, capacity or DC stays unchanged.' : 'Composed formula for fresh actions; earlier prepared totals stay unchanged.'),
         })),
     });
     if (final?.traits.length) groups.find(group => group.id === 'effects')!.sections.push({
@@ -185,6 +186,7 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     context.itemIssues = enchanted.unresolvedItems;
     context.modeStates = projection.modeStates;
     context.conditions = prepareConditions(context, effects);
+    context.finalCachedFormulas = retainedFormulas(context.actor);
     projection.issues.push(...context.conditions.issues);
     actorIssues.push(...context.conditions.issues);
     const final = effects.entries.some(entry => entry.changes.some(change => change.phase === 'final')) ? projectFinalNumbers(context) : undefined;

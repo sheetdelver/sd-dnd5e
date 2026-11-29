@@ -6,6 +6,10 @@
 
 ## Current checkpoint — November29
 
+Retained HP, movement-bonus, encumbrance and spell-DC input formulas now resolve
+through one registry for fresh references. Late changes preserve earlier calculated
+HP, speed, capacity and DC. Unsupported dependencies remain unavailable.
+
 Final trait collections/custom text now compose after prepared defense normalization.
 Shared damage and inspection consume late defenses, bypasses, languages and training.
 Conditions already prepared are not suppressed again by a late immunity change.
@@ -123,14 +127,14 @@ The new recovery, inventory, spending and health controls still need local revie
 | Physical inventory | Nested weight, advisory capacity, currency, attunement, owner container movement | Automatic encumbrance condition writes (native fixed effect identity needs SDK create options) |
 | Recovery | Reviewed short/long recovery, including bounded dice-based item/activity uses | Effect expiry, native hooks/time |
 | Activity use | Reviewed combined deterministic/random costs, scaling, ammunition/thrown quantities and counters | Targeting and native use effects |
-| Effects | Initial scalar/trait effects, final cached numeric fields, initial/final roll rules, item enchantment phases/predicates, conditions | Non-trait final collections/cached-only fields, advanced predicates, transformations; authoritative time/combat context |
+| Effects | Initial scalar/trait effects, final numeric/trait fields, retained input formulas, initial/final roll rules, item enchantment phases/predicates, conditions | Other final fields (AC bonus/min, prepared speeds), non-trait collections, advanced predicates, transformations; authoritative time/combat context |
 | Presentation/integration | Beyond-style sheet, SDK navigation, shared sheet/dashboard/combat model | Operator review; retained older layouts and noncatalog action callbacks |
 
 Coordinated fixed/random activity spending is implemented. The next module-owned
 work remains advanced choices and consolidation of older development action helpers.
 This is code integration within an experimental module, not a production-data migration.
-The user deferred SDK/time-context changes and the final style comparison against
-main until primary rule work is complete. Arbitrary native scripts are not covered
+The user keeps SDK/time-context changes deferred. The selected first visual
+recovery pass has been implemented and seen by the user. Arbitrary native scripts are not covered
 by a static rules map.
 Creation/advancement UI and the parked browser experiment remain outside this pass.
 
@@ -1245,3 +1249,27 @@ operations, phase-entry filters and source preservation. No native-client runtim
 or Core/SDK changes were introduced. The catalog renderer test was aligned with
 the accepted “Unavailable” label; missing training now uses its catalog explanation
 rather than linking to the older diagnostics UI.
+
+### Retained formula consumers — November29
+
+The native6.1.2 CharacterData.prepareDerivedData and
+AttributesFields.prepareMovement/prepareEncumbrance plus Common.prepareAbilities
+consume these formulas before the final-effect phase. The input expressions remain
+available afterward. The shared registry includes HP per-level/overall bonuses,
+movement bonus, carrying threshold bonuses/multipliers and spell-DC bonus. It uses
+native defaults, including multiplier one, and serves base and final references.
+
+Final effects compose expressions by priority; current numeric bindings and known
+expression dependencies resolve for new actions. Cycles, unknown references and
+unsupported arithmetic stay unavailable. Prepared inputs remain separate so an
+execution-context read cannot accidentally re-run capacity or DC calculation.
+Effect inspection explains this distinction. AC bonus/min and movement-speed
+fields have different preparation and remain unimplemented final targets.
+
+One composed regression compares HP, movement, capacity and casting sections before
+and after late effects, checks a fresh healing expression, and covers defaults,
+unchanged/forward dependencies, current proficiency, cycles and source immutability.
+The prior late-trait checkpoint passed46 catalog suites and503-file typing.
+This checkpoint passes47 catalog suites and504-file typing. Isolated package and
+public-boundary checks are recorded with the current handoff. No live Actor, chat
+or resource writes and no Core/SDK changes; native/operator acceptance remains distinct.

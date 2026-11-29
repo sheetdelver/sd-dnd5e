@@ -100,8 +100,10 @@ from its current model. No formula or proficiency calculation lives in the UI. F
 nullable d20 limits and current modes feed fresh descriptors without changing
 passives or fixed initiative. `effects/final-traits.ts` composes literal defense/training/language collections
 and custom text after preparation; damage and inspection share the results without
-repeating condition suppression. Other final fields, cached-only formulas and derived
-item predicates remain pending. Ordinary dice-valued D20 bonuses are shared by the
+repeating condition suppression. A retained-expression registry supports base/final HP, movement-bonus,
+encumbrance and spell-DC formulas for new references without recomputing their
+cached outputs. Other final fields (including AC bonus/min and prepared movement
+speeds), non-trait collections and derived item predicates remain pending. Ordinary dice-valued D20 bonuses are shared by the
 roll builders; static totals exclude nondeterministic expressions like native
 `simplifyBonus`. Damage/healing registrations
 use `activities/damage-rules.ts`: ordinary dice formulas and conditions are

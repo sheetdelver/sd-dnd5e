@@ -6,6 +6,8 @@ import { number, record, text } from './source';
 import type { ConditionState } from './conditions';
 
 export interface RulesContext {
+    /** Late deterministic expressions whose earlier derived consumers stay cached. */
+    finalCachedFormulas?: Record<string, string | null>;
     /** Final trait fields, separate from cached condition/preparation inputs. */
     finalTraits?: Record<string, { value: string[] | string | null; reason?: string }>;
     /** Private final formula projection for fresh actions; never prepared caches. */

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Preserve late formula boundaries
+
 - Compose late trait effects
 
 - Restore sheet/dialog presentation

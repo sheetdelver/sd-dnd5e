@@ -7,11 +7,28 @@ import { normalizedTarget } from '../shared/normalize';
 import { composeFormulaEffect606 } from '../../logic/preparation/formula-effects';
 import { DAMAGE_LABELS_606 } from '../../logic/native/6.0.6/defense-identities';
 
-/** Native6.1.2 FormulaField + live roll consumers. Cached-only formula targets
- * stay outside this registry until their downstream behavior is mapped. */
+/** These FormulaFields retain their expressions after derived preparation.
+ * A final change changes future references, not the already-calculated output.
+ * AC bonus/min and movement speed fields have other preparation and stay excluded. */
+const RETAINED_FORMULA_DEFAULTS: Readonly<Record<string, string>> = {
+    'attributes.hp.bonuses.level': '', 'attributes.hp.bonuses.overall': '',
+    'attributes.movement.bonus': '', 'bonuses.spell.dc': '',
+    ...Object.fromEntries(['encumbered', 'heavilyEncumbered', 'maximum', 'overall'].flatMap(key => [
+        [`attributes.encumbrance.bonuses.${key}`, ''], [`attributes.encumbrance.multipliers.${key}`, '1'],
+    ])),
+};
+export const cachedFormulaTarget = (key: string) => key.startsWith('system.') && Object.hasOwn(RETAINED_FORMULA_DEFAULTS, key.slice(7));
+export function retainedFormulas(actor: Record<string, unknown>): Record<string, string | null> {
+    return Object.fromEntries(Object.entries(RETAINED_FORMULA_DEFAULTS).map(([key, initial]) => {
+        const value = pathValue(actor, `system.${key}`);
+        return [key, value === undefined ? initial : typeof value === 'string' || typeof value === 'number' ? String(value) : null];
+    }));
+}
+
+/** Native6.1.2 FormulaField + live and retained-expression consumers. */
 export function finalFormulaTarget(key: string): boolean {
     if (key.split('.').some(part => ['__proto__', 'constructor', 'prototype'].includes(part))) return false;
-    return /^system\.(?:rolls\.ability\.(?:check|save|skill|tool)|abilities\.(?:str|dex|con|int|wis|cha)\.(?:check|save|attack)\.roll|(?:skills|tools)\.[\w-]+\.roll|attributes\.(?:init|death|concentration)\.roll|rolls\.attack(?:\.(?:mwak|rwak|msak|rsak))?|rolls\.damage\.(?:mwak|rwak|msak|rsak|heal|save|other))\.bonus$/.test(key)
+    return cachedFormulaTarget(key) || /^system\.(?:rolls\.ability\.(?:check|save|skill|tool)|abilities\.(?:str|dex|con|int|wis|cha)\.(?:check|save|attack)\.roll|(?:skills|tools)\.[\w-]+\.roll|attributes\.(?:init|death|concentration)\.roll|rolls\.attack(?:\.(?:mwak|rwak|msak|rsak))?|rolls\.damage\.(?:mwak|rwak|msak|rsak|heal|save|other))\.bonus$/.test(key)
         || key.startsWith('system.traits.dm.amount.') && [...Object.keys(DAMAGE_LABELS_606), 'healing', 'temphp', 'maximum', 'untyped', 'ALL', 'falling'].includes(key.slice('system.traits.dm.amount.'.length));
 }
 
@@ -29,7 +46,8 @@ export function composeFinalFormulas(context: RulesContext, plan: EffectPlan): F
         .filter(({ change }) => change.phase === 'final' && finalFormulaTarget(change.key))
         .sort((a, b) => effectPriority(a.change) - effectPriority(b.change));
     for (const { entry, change } of changes) {
-        const before = pathValue(context.actor, change.key);
+        const source = pathValue(context.actor, change.key);
+        const before = source === undefined && change.key.startsWith('system.attributes.encumbrance.multipliers.') ? '1' : source;
         const result: FinalFormulaResult = results.get(change.key) ?? { key: change.key, before, value: before === undefined ? '' : typeof before === 'string' || typeof before === 'number' ? String(before) : null, contributions: [] };
         results.set(change.key, result);
         if (result.reason) continue;

@@ -2,7 +2,7 @@ import { composeFinalTraits, finalTraitTarget, type FinalTraitResult } from './f
 import { damageDefenses } from '../shared/damage';
 import { composeFinalModes, type FinalModeResult } from './final-modes';
 import { rollModeTarget, rollBoundTarget } from './roll-targets';
-import { composeFinalFormulas, finalFormulaTarget, type FinalFormulaResult } from './final-formulas';
+import { composeFinalFormulas, cachedFormulaTarget, finalFormulaTarget, type FinalFormulaResult } from './final-formulas';
 import type { RulesContext } from '../shared/context';
 import { number, pathValue } from '../shared/source';
 import { baseMaximumHP, effectiveMaximumHP } from '../shared/health';
@@ -101,6 +101,8 @@ export function projectFinalNumbers(context: RulesContext): {
     const modes = composeFinalModes(phaseContext, plan);
     for (const result of modes) if (result.reason) issues.push(`${result.key}: ${result.reason}`);
     const formulas = composeFinalFormulas(phaseContext, plan);
+    context.finalCachedFormulas = { ...context.finalCachedFormulas, ...Object.fromEntries(formulas.filter(result => cachedFormulaTarget(result.key))
+        .map(result => [result.key.slice(7), result.value])) };
     for (const result of formulas) if (result.reason) issues.push(`${result.key}: ${result.reason}`);
     for (const entry of plan.entries) if (entry.eligibility !== 'excluded') {
         if (entry.changesIssue) issues.push(entry.changesIssue);
@@ -130,7 +132,7 @@ export function projectFinalNumbers(context: RulesContext): {
             else delete context.executionModeStates[result.key];
             setProjectedValue(context.executionActor, result.key, result.reason ? { unavailableMode: result.reason } : result.value);
         }
-        for (const result of formulas) setProjectedValue(context.executionActor, result.key,
+        for (const result of formulas) if (!cachedFormulaTarget(result.key)) setProjectedValue(context.executionActor, result.key,
             result.value === null ? { unavailableFormula: result.reason ?? 'Prepared formula is unavailable.' } : result.value);
     }
     return { phaseContext, plan, numeric, formulas, modes, traits, issues: [...new Set(issues)],

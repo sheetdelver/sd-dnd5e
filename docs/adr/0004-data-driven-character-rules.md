@@ -223,3 +223,12 @@ bypasses. Earlier condition preparation and damage-set normalization stay cached
 Shared inspection and damage application consume the result; unsupported references
 remain explicit. Non-trait collections and cached-only formula consumers remain
 open. The visual pass was seen by the user; this is not blanket rules acceptance.
+
+## Retained formula checkpoint — November29
+
+A shared registry now distinguishes retained HP/movement/capacity/spell-DC input
+expressions from their already-prepared outputs. Late changes are available to
+fresh action references without recalculating earlier totals. Known dependencies
+resolve with current numeric inputs; unknown/cyclic references stay unavailable.
+This closes that bounded formula family, not all final fields or native parity.
+AC bonus/min, prepared movement-speed fields and other remaining mechanics stay open.
