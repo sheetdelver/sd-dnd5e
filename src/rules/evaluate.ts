@@ -159,7 +159,8 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     const effects = planEffects(initialContext), projection = projectEffects(initialContext, effects);
     const actorIssues = [...projection.issues];
     projection.applied += enchanted.applied; projection.issues.push(...enchanted.issues);
-    const context = buildRulesContext(projection.actor, options);
+    const preparedProficiency = projection.numeric.find(result => result.key === 'system.attributes.prof');
+    const context = buildRulesContext(projection.actor, options, preparedProficiency?.value);
     context.rollRules = collectRollRules(effects, { entries: [], issues: [] });
     context.itemRollRules = enchanted.rollRules;
     context.itemIssues = enchanted.unresolvedItems;

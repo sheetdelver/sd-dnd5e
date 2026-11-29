@@ -36,6 +36,10 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
     // References use the phase-entry snapshot, not earlier changes in the same phase.
     // Only schema-known source numbers are supplied; prepared roll context stays pending.
     const bindings: Record<string, number> = Object.assign(Object.create(null), options.bindings);
+    if (phase === 'initial' && context.proficiency !== null) {
+        bindings.prof = context.proficiency;
+        bindings['attributes.prof'] = context.proficiency;
+    }
     for (const ability of ['str', 'dex', 'con', 'int', 'wis', 'cha']) for (const field of ['value', 'proficient']) {
         const key = `system.abilities.${ability}.${field}`, target = numericTarget(key)!;
         const raw = pathValue(context.actor, key), value = raw === undefined ? target.initial : number(raw);
@@ -43,7 +47,10 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
     }
     return [...byKey].map(([key, changes]) => {
         const target = targetFor(key), raw = pathValue(context.actor, key);
-        const before = raw === undefined && target ? target.initial : number(raw);
+        // Character.prepareBaseData derives proficiency before initial effects; a
+        // persisted cache must never become the starting value.
+        const before = phase === 'initial' && key === 'system.attributes.prof' ? context.proficiency
+            : raw === undefined && target ? target.initial : number(raw);
         const result: NumericEffectResult = { key, label: target?.label ?? key, before, value: before, contributions: [] };
         const fail = (reason: string) => { result.value = null; result.reason = reason; return result; };
         if (!target) return fail(`This target schema is not mapped for ${phase} numeric composition.`);

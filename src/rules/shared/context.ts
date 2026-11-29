@@ -30,7 +30,7 @@ export interface RulesContext {
 }
 const originId = (value: unknown): string | null => text(value)?.split('.')[0] ?? null;
 
-export function buildRulesContext(source: unknown, options: CatalogOptions = {}): RulesContext {
+export function buildRulesContext(source: unknown, options: CatalogOptions = {}, preparedProficiency?: number | null): RulesContext {
     const actor = record(source), owned = (Array.isArray(actor.items) ? actor.items : []).map(record);
     const visible = owned.filter(item => record(item.system).identified !== false);
     const classes = visible.filter(item => item.type === 'class');
@@ -40,9 +40,12 @@ export function buildRulesContext(source: unknown, options: CatalogOptions = {})
     const originalId = text(record(record(actor.system).details).originalClass);
     const originalKnown = classes.filter(item => item._id === originalId).length === 1;
     const unique = (id: unknown) => { const matches = visible.filter(item => item._id === id); return matches.length === 1 ? matches[0] : null; };
-    const context: RulesContext = { options, actor, owned, level, proficiency: level === null ? null : Math.floor((level + 7) / 4),
+    const context: RulesContext = { options, actor, owned, level, proficiency: preparedProficiency === undefined ? level === null ? null : Math.floor((level + 7) / 4) : preparedProficiency,
         expressions: Object.create(null), bindings: Object.create(null), periods: Object.create(null), roots: new Map(), classOwners: new Map(), scales: new Map(), grants: new Map() };
-    if (context.proficiency !== null) context.bindings.prof = context.proficiency;
+    if (context.proficiency !== null) {
+        context.bindings.prof = context.proficiency;
+        context.bindings['attributes.prof'] = context.proficiency;
+    }
     if (level !== null) { context.bindings.detailsLevel = level; context.bindings['details.level'] = level; }
     const abilities = record(record(actor.system).abilities);
     for (const key of ['str', 'dex', 'con', 'int', 'wis', 'cha']) {

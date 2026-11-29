@@ -17,7 +17,8 @@ import { isRollRule } from './roll-rules';
  */
 export function finalNumericTarget(key: string): NumericTarget | null {
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.value$/.test(key)) return numericTarget(key);
-    if (key === 'system.attributes.prof' || /^system\.abilities\.(str|dex|con|int|wis|cha)\.mod$/.test(key))
+    if (key === 'system.attributes.prof') return numericTarget(key);
+    if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.mod$/.test(key))
         return { label: key.slice(7), initial: null, min: -Infinity };
     if (/^system\.attributes\.hp\.(max|tempmax|dt)$/.test(key)) return numericTarget(key);
     if (/^system\.attributes\.hp\.(value|temp)$/.test(key))

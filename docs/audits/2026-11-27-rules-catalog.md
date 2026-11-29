@@ -16,7 +16,10 @@ Private normalization handles older persisted AC, movement, bonus and initiative
 shapes. Mapped initial actor changes include Boolean flags and cross-scope mode
 counts; permanent item enchantments preserve magic bonuses and source identity.
 Initiative uses native fixed-score/tie-breaker settings and ability check scopes.
-The source remains immutable; generic UI consumes the resulting model.
+Initial proficiency contributions now feed class-derived preparation. Final numeric
+and ability/proficiency changes preserve cached fields while feeding fresh rolls
+according to native phase rules. The source remains immutable; generic UI consumes
+the resulting model.
 
 Offline comparison against the retained November27 native6.1.2 capture matched
 34 core values for Krusky and34 for Zanna: six ability scores, six saves,18 skills,
@@ -1085,3 +1088,29 @@ and a resumed run after updating the obsolete final-score expectation. Saved
 November27 native snapshots remain Krusky34/34 and Zanna34/34; Zanna's timed
 quarterstaff still requires external time context. Local guide links and diff
 whitespace checks pass. No Core/SDK changes, live writes or release changes.
+
+### Initial proficiency integration — November29
+
+Native Character.prepareBaseData assigns proficiency from class levels before
+initial effects. The shared numeric composer now uses that derived starting
+value, ignores persisted proficiency caches, and passes eligible initial changes
+into common preparation. `@prof` and `@attributes.prof` replacement values stay
+at phase entry, even if an earlier change modifies proficiency. Final Actor
+proficiency then layers over the prepared bonus using the previous checkpoint's
+separation. No item-name rule or repeated grant is introduced.
+
+Extended the composed regression with a renamed mastery-style transferred item:
+attuned/equipped bonuses apply once to cached saves, attacks, DCs and limits;
+unattuned transfer contributes nothing. Later skill rolls use the final bonus.
+Missing class context does not promote stored proficiency, and initial cross-field
+references do not observe earlier changes from the same pass. Reference:
+D&D6.1.2 Character.prepareBaseData and native ActiveEffect phase replacement,
+with prior6.0.6 base-proficiency fixtures retained as supporting history.
+
+Verification: all41 shared-catalog suites and explicit494-file typing passed after
+this follow-up; the extended composed regression also passed after the final
+resource-limit assertion. Saved native comparisons remain34/34 for both characters.
+The earlier full130-suite/tooling and isolated package checks remain the preceding
+checkpoint baseline. ADR0004's latest summary now reconciles completed container,
+random-cost and recovery work without erasing dated history. No release metadata
+or public contract changed.

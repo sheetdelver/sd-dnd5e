@@ -6,6 +6,7 @@ const ABILITIES: Record<string, string> = { str: 'Strength', dex: 'Dexterity', c
 export function numericTarget(key: string): NumericTarget | null {
     if (key.split('.').some(part => ['__proto__', 'constructor', 'prototype'].includes(part))) return null;
     const scalar: Record<string, NumericTarget> = {
+        'system.attributes.prof': {label:'Proficiency bonus',initial:null,min:-Infinity},
         'system.attributes.hp.max': {label:'HP maximum override',initial:null,integer:true,min:0},
         'system.attributes.hp.tempmax': {label:'Temporary HP maximum adjustment',initial:0,integer:true,min:-Infinity},
         'system.attributes.hp.dt': {label:'Damage threshold',initial:0,integer:true,min:0},

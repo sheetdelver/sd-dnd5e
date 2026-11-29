@@ -71,3 +71,41 @@ assert.equal(findRoll(missing, 'skill:prc')?.check.formula, null);
 assert.equal(missing.groups.find(g => g.id === 'activities')!.sections.flatMap(s => s.cells).find(c => c.id === 'damage-0')?.value, null);
 assert.equal(missing.groups[0].sections.find(s => s.ruleId === 'character/passive')!.cells[0].value, 14);
 console.log('Final inputs: current rolls/formulas, cached proficiency/DC/resources, dice mode and unresolved references PASS');
+
+// An ordinary transferred proficiency effect changes preparation first; final
+// proficiency is a separate later adjustment, never an extra grant from the name.
+const stone = structuredClone(actor);
+stone.effects = [{ system: { changes: [change('attributes.prof', 2)] } }];
+stone.items.push({ _id: 'stone', type: 'equipment', name: 'Renamed mastery item', system: {
+    type: { value: 'wondrous' }, equipped: true, attunement: 'required', attuned: true, properties: ['mgc'],
+}, effects: [{ transfer: true, type: 'base', system: { changes: [
+    { key: 'system.attributes.prof', type: 'add', value: 1, phase: 'initial' },
+] } }] });
+const mapped = evaluateCharacter(stone, options);
+assert.deepEqual(mapped.calculation?.issues, []);
+const mappedValue = (section: string, id: string) => mapped.groups[0].sections.find(s => s.ruleId === `character/${section}`)!.cells.find(c => c.id === id)!.value;
+assert.equal(mappedValue('checks', 'baseProficiency'), 5, 'Class2 + initial1 + final2, ignoring persisted99');
+assert.equal(mappedValue('saves', 'wis'), 5, 'Preparation uses proficiency3');
+assert.equal(mapped.groups.find(g => g.id === 'features')!.sections.find(s => s.title === 'Focus')!.cells.find(c => c.id === 'uses')?.value, '5 / 13', 'Prepared resource limit uses proficiency3, not final5');
+assert.equal(rollFormula(findRoll(mapped, 'save:wis')!), '1d20+5');
+assert.equal(rollFormula(findRoll(mapped, 'skill:prc')!), '1d20+7');
+assert.equal(rollFormula(findRoll(mapped, 'attack:focus:attack')!), '1d20+5');
+assert.equal(mapped.groups.find(g => g.id === 'activities')!.sections.flatMap(s => s.cells).find(c => c.id === 'dc')?.value, 13);
+stone.items.at(-1).system.attuned = false;
+const suppressed = evaluateCharacter(stone, options);
+assert.equal(rollFormula(findRoll(suppressed, 'save:wis')!), '1d20+4', 'Unattuned transfer contributes nothing');
+assert.equal(rollFormula(findRoll(suppressed, 'skill:prc')!), '1d20+6');
+console.log('Initial proficiency: class-derived base, transferred eligibility, prepared caches and final separation PASS');
+
+const reference = structuredClone(actor);
+reference.effects = [{ system: { changes: [
+    { key: 'system.attributes.prof', type: 'add', value: '@prof', phase: 'initial' },
+    { key: 'system.abilities.str.value', type: 'add', value: '@attributes.prof', phase: 'initial' },
+] } }];
+const baseReferences = prepareCharacterContext(reference, options);
+assert.equal(baseReferences.context.proficiency, 4);
+assert.equal(baseReferences.context.bindings['abilities.str.value'], 16, 'Initial references use class proficiency2, not earlier adjusted4');
+reference.items = [];
+const noClass = prepareCharacterContext(reference, options);
+assert.equal(noClass.context.proficiency, null, 'Missing class context never promotes persisted prof99');
+assert.ok(noClass.actorIssues.length);

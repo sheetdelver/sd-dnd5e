@@ -78,7 +78,11 @@ movement multipliers, sense ranges, resource limits and damage defenses feed the
 same shared calculations. Nullable scalars accept explicit overrides; unresolved
 arithmetic remains pending. Set operations accept native JSON arrays and removals;
 custom trait text stays descriptive. Non-persisted AC/movement fields are initialized
-before effects, never accepted as cached source totals. Global check/save/skill/tool
+before effects, never accepted as cached source totals. Actor proficiency starts
+from class levels; eligible initial effects modify that prepared bonus before
+checks, item profiles, DCs and resource limits are calculated. Both `@prof` and
+`@attributes.prof` references in that initial pass read its class-derived entry
+value. Stored proficiency is never accepted as the base. Global check/save/skill/tool
 training follows the same initialization; supported initial effects can grant
 training and set scoped D20 limits before the shared roll builders run. Mode counts survive cross-scope
 combination. Permanent item enchantments are separate from actor transfer effects.

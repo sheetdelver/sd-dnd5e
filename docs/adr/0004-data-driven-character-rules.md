@@ -178,3 +178,23 @@ Rest reviews now include bounded dice-based item/activity recovery. Shared formu
 binding and native UsesField clamping determine results; the existing journal
 records each SDK roll before updates, so retries/status cannot reroll. Multi-day
 recovery, item destruction and rest expiry remain explicit exceptions.
+
+## Later November29 consolidation
+
+Subsequent checkpoints add owned-container movement, bounded random activity costs,
+gritty multi-day recovery and configured consumable deletion. These supersede the
+corresponding open items in the earlier health checkpoint above; automatic
+encumbrance and complete rest-effect expiry remain unresolved.
+
+The common model now serves dashboard cards and combat resources as well as the
+sheet. Initial proficiency contributions modify class-derived preparation once.
+Final numeric effects preserve prepared HP/AC/check/passive/DC/resource caches;
+current ability/proficiency inputs feed the appropriate fresh rolls and formulas.
+Registered roll bonuses and permanent item enchantments retain their own phases
+and scopes. No presentation component owns these calculations.
+
+Offline regressions, typing, packaging and saved native comparisons are recorded
+in the active audit. The user confirmed dashboard/combat summaries visually.
+This is still partial mapping: final training/formula targets, advanced predicates,
+transformations, activity choices and the previously deferred SDK-context gaps
+remain. The ADR stays Accepted pending broader mapping and play acceptance.

@@ -75,6 +75,10 @@ Shared weapon setup choices compose mode and ammunition attack/damage variants.
 damage/healing and maximum-HP adjustments against shared prepared defenses.
 These use owner-bound server operations with retained receipts. Long-rest healing
 from zero also clears death counters.
+Initial numeric effects seed Actor proficiency from class levels, apply eligible
+Actor/item contributions once, and pass the result into shared preparation.
+Initial proficiency references retain their phase-entry value; later final
+proficiency stays separate from cached Proficiency objects.
 `effects/roll-rules.ts` registers supported initial/final actor/transfer roll rules;
 permanent enchantments retain separate item-local registrations for the selected
 item’s attack/damage/healing builders, without leaking into Actor checks;
