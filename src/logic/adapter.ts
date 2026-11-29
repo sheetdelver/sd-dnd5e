@@ -222,7 +222,8 @@ export class DnD5eAdapter extends BaseSystemAdapter {
         }
         const hp=hpProjection(prepared.derived),hd=prepared.derived.hitDice as any;
         const catalog = prepared.derived.catalogCharacter as CharacterRulesModel | undefined;
-        prepared.derived.combatStats=catalog?.combatStats??{hp:hp.value!==null&&hp.effectiveMax!==null?{value:hp.value,max:hp.effectiveMax}:null,hitDice:hd?.status==='ready'?{value:hd.value,max:hd.max}:null};
+        prepared.derived.combatStats=catalog ? catalog.combatStats ?? {hp:null,hitDice:null}
+            : {hp:hp.value!==null&&hp.effectiveMax!==null?{value:hp.value,max:hp.effectiveMax}:null,hitDice:hd?.status==='ready'?{value:hd.value,max:hd.max}:null};
         return prepared;
     }
 

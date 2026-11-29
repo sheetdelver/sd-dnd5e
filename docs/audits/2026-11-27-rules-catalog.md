@@ -1039,3 +1039,12 @@ older callback families are retained for the older layout and noncatalog paths;
 this is development-code consolidation, not data conversion or a player migration.
 The old preparation still runs to supply those compatibility projections. No SDK
 contract, host chrome or application version changed.
+
+Checkpoint verification after both changes: full offline suite passed9 tooling
+and129 module suites; explicit493-file module typing and isolated package/import/
+style boundary checks passed. The saved November27 native comparison still matches
+34/34 values for Krusky and34/34 for Zanna; the timed quarterstaff remains
+unresolved. A final absent-summary guard retains unknown HUD data as unavailable
+when a catalog model exists, rather than selecting an older projection; the
+focused host integration check passed afterward. No fresh browser/native acceptance:
+local services are listening, but the computer-use browser host was unavailable.
