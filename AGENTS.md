@@ -32,7 +32,9 @@ Final cached HP/AC/check/passive/initiative fields now preserve native preparati
 Initial proficiency effects feed class-derived shared preparation once.
 Final ability/proficiency inputs reach fresh roll/formula consumers without rebuilding
 prepared capacities, DCs or passive scores. Time-dependent effects, advanced predicate
-inputs and remaining final training/formula fields remain incomplete. See the active
+inputs and remaining final fields remain incomplete. Late check/save/attack/damage
+formulas and individual/global training now use the shared execution projection;
+prepared proficiency objects and skill/tool effectValue remain separate. See the active
 audit's current checkpoint for exact evidence and limitations.
 
 Owner controls use shared roll/source-edit descriptors and public SDK operations.

@@ -1,4 +1,4 @@
-import { executionBindings, executionProficiency } from './phase-values';
+import { executionContext, executionProficiency } from './phase-values';
 import {rollBonus,combineBonusDice} from './bonus';
 import {rollRules} from '../effects/roll-rules';
 import {ruleScopes606} from '../../logic/preparation/applied-rules';
@@ -14,9 +14,9 @@ import { prepareCatalogD20 } from './d20';
 
 /** Native6.1.2 rollDeathSave/rollConcentration: roll only; counters are deliberate edits. */
 export function sessionSections(context: RulesContext): RuleSection[] {
-    const system = record(context.actor.system), attrs = record(system.attributes), flags = record(record(context.actor.flags).dnd5e);
+    const execution = executionContext(context);
+    const system = record(execution.actor.system), attrs = record(system.attributes), flags = record(record(context.actor.flags).dnd5e);
     const cells: RuleCell[] = [];
-    const execution = { ...context, bindings: executionBindings(context) };
     for (const type of ['death', 'concentration'] as const) {
         const data = record(attrs[type]), concentration = type === 'concentration', ability = concentration ? text(data.ability) ?? 'con' : '';
         const scopes = concentration ? [`abilities.${ability}.save.roll`, 'rolls.ability.save', 'attributes.concentration.roll'] : ['rolls.ability.save', 'attributes.death.roll'];

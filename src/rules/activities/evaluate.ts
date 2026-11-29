@@ -1,4 +1,4 @@
-import { executionBindings } from '../shared/phase-values';
+import { executionBindings, executionContext } from '../shared/phase-values';
 import {damageRuleBonuses, type DamageRuleBonus} from './damage-rules';
 import { ammunitionDamage } from './ammunition';
 import { weaponRollChoices, weaponDamageSource } from './weapon-modes';
@@ -143,8 +143,12 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                     const firstIndex=baseIndex!==-1||hasAmmunition&&ammo.value?.formula&&!replace?0:hasAmmunition?1:0;
                     if (rawFormula && index === firstIndex) {
                         const actionType = selectedProfile?.actionType ?? (type === 'heal' ? 'heal' : type === 'save' ? 'save' : 'other');
-                        const bonus = record(record(record(context.actor.system).rolls).damage)[actionType];
-                        for (const value of [record(bonus).bonus, record(data.damage).bonus]) if (text(value)) rawFormula += `+(${value})`;
+                        const bonus = record(record(record(executionContext(context).actor.system).rolls).damage)[actionType];
+                        for (const value of [record(bonus).bonus, record(data.damage).bonus]) {
+                            if (value === undefined || value === null || value === '') continue;
+                            if (typeof value !== 'string' && typeof value !== 'number') { rawFormula = undefined; break; }
+                            rawFormula += `+(${value})`;
+                        }
                     }
                     const currentBindings = { ...executionBindings(context, bindings, selectedProfile?.ability ?? ability), ...selectedProfile?.bindings };
                     return rawFormula === undefined ? null : boundFormula(rawFormula, { ...currentBindings, ...(isSpell ? { 'item.level': castLevel } : {}) }, context.expressions);

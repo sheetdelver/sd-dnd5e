@@ -131,7 +131,20 @@ its tiebreaker. Current modifiers feed fresh rolls and hit-die healing, while
 prepared HP, AC, passives, activity DCs and resource maxima remain unchanged.
 Recovery and consumption formulas read current inputs without rebuilding capacities.
 Unresolved final references remove the binding instead of falling back to an old
-number. General later Actor field preparation,
+number. `effects/final-formulas.ts` composes supported final check/save, skill/tool,
+initiative, attack/damage, death/concentration and damage-adjustment expressions.
+The private `executionActor` contains these expressions and final training fields;
+`executionContext` selects them only for fresh actions. Source and prepared actor
+fields remain separate. Invalid formula composition produces an unavailable marker
+which consumers reject; it never disappears into a zero bonus.
+
+Final individual save training does not replace the cached save Proficiency object.
+Skill/tool rolls retain initial `effectValue` while recalculating against current
+global training. Their current `value` governs Reliable Talent independently. The
+model identifies changed current/prepared training and uses fresh proficiency for
+configured roll predicates. Formula predicates read the final-pass entry snapshot;
+the resulting expression reads current bindings when rolled. Cached-only formula
+targets and other later Actor field preparation,
 derived-item/target/origin predicates, transformations and advanced activity
 choices remain incomplete. These calculations are not full native parity.
 

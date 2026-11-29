@@ -90,8 +90,12 @@ category inputs remain local. `effects/final.ts` composes qualified cached numer
 outputs and ability/proficiency inputs using an immutable prepared snapshot.
 `shared/phase-values.ts` separates fresh formula bindings from prepared caches;
 roll builders retain or recalculate proficiency according to their native path.
-Remaining final training/formula fields and
-derived item predicates remain pending. Ordinary dice-valued D20 bonuses are shared by the
+`effects/final-formulas.ts` composes final roll and damage-adjustment expressions;
+a private execution actor carries those formulas and current training. Cached
+ability/save proficiency stays prepared; skill/tool effectValue stays at its initial
+value while current globals determine fresh proficiency. Reliable Talent reads
+current training separately. Other final fields, cached-only formulas and derived
+item predicates remain pending. Ordinary dice-valued D20 bonuses are shared by the
 roll builders; static totals exclude nondeterministic expressions like native
 `simplifyBonus`. Damage/healing registrations
 use `activities/damage-rules.ts`: ordinary dice formulas and conditions are

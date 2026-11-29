@@ -18,7 +18,9 @@ counts; permanent item enchantments preserve magic bonuses and source identity.
 Initiative uses native fixed-score/tie-breaker settings and ability check scopes.
 Initial proficiency contributions now feed class-derived preparation. Final numeric
 and ability/proficiency changes preserve cached fields while feeding fresh rolls
-according to native phase rules. The source remains immutable; generic UI consumes
+according to native phase rules. Supported late roll/damage-adjustment formulas
+and individual/global training share a private execution projection; cached
+proficiency and initial skill/tool effectValue remain separate. The source remains immutable; generic UI consumes
 the resulting model.
 
 Offline comparison against the retained November27 native6.1.2 capture matched
@@ -1114,3 +1116,42 @@ The earlier full130-suite/tooling and isolated package checks remain the precedi
 checkpoint baseline. ADR0004's latest summary now reconciles completed container,
 random-cost and recovery work without erasing dated history. No release metadata
 or public contract changed.
+
+### Late formulas and training — November29
+
+Completed shared final FormulaField composition for check/save/skill/tool,
+initiative, attack/damage, death/concentration bonuses and damage adjustments.
+Operations compose expressions in priority order. Predicates read phase-entry
+prepared data; expressions bind current values at their consuming action. The
+same execution context feeds sheet descriptors and server health operations.
+Invalid composition remains unavailable in its affected path, preserving unrelated
+rolls and cached totals. Final formula contributions are visible in effect details.
+
+Final numeric training includes individual save, skill/tool value and global
+check/save/skill/tool coefficients. Ability/save Proficiency objects stay cached.
+Skill/tool checks retain initial effectValue and recalculate with current globals;
+current value separately controls Reliable Talent. Fresh proficiency also feeds
+configured rule predicates and proficiency dice. The generic model distinguishes
+current training from prepared roll training when they differ.
+
+Primary evidence: D&D6.1.2 FormulaField._castChangeDelta/_applyChange methods,
+Common.prepareAbilities/calculateSkillToolProficiency, Creature.prepareSkill and
+prepareTools, Actor.rollSkillTool/rollD20Test/getInitiativeRollConfig,
+AttackData.getAttackData and calculateDamage. No browser dependency or copied
+native runtime is introduced. Two composed regressions cover these interactions,
+source immutability, unknown formulas/training, phase predicates and Reliable Talent.
+All43 shared-catalog suites and explicit497-file typing passed. No live actor,
+resource or chat writes were performed; native/operator acceptance is not inferred.
+
+Remaining final fields include cached-only formula targets and further numeric,
+mode and collection fields. Advanced predicates, transformations, activity/use
+choices and previously deferred SDK-context gaps remain open. This does not close
+ADR0004 or claim whole-system rules parity. README already describes supported
+effect bonuses and remains concise; no feature-list expansion is needed.
+
+Closeout verification: isolated module package/boundary/build checks passed;
+saved native snapshot replay remains Krusky34/34 and Zanna34/34 (timed quarterstaff
+still unresolved). Final composed formula/training tests passed again after the
+proficiency-dice assertion and a local execution-context cleanup. Guide links and
+diff whitespace checks passed. No UI assets, Core/SDK contracts, version floors
+or release metadata changed. ADR0004 remains Accepted, not completed.

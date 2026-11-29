@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Compose late training/formula effects
+
 - Apply initial proficiency bonuses
 
 - Separate final roll inputs

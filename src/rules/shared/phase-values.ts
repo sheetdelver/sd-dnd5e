@@ -45,3 +45,9 @@ export function executionProficiency(context: RulesContext): number | null {
     const result = context.finalNumbers?.['system.attributes.prof'];
     return result ? result.value : context.proficiency;
 }
+
+/** Select final formula fields for fresh actions while retaining cached proficiency.
+ * Prepared consumers continue using the original context and actor. */
+export function executionContext(context: RulesContext): RulesContext {
+    return { ...context, actor: context.executionActor ?? context.actor, bindings: executionBindings(context) };
+}

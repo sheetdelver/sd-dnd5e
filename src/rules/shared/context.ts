@@ -6,6 +6,8 @@ import { number, record, text } from './source';
 import type { ConditionState } from './conditions';
 
 export interface RulesContext {
+    /** Private final formula projection for fresh actions; never prepared caches. */
+    executionActor?: Record<string, unknown>;
     /** Immutable entry values for final-phase predicates; never arbitrary source traversal. */
     phaseNumbers?: Record<string, number | null>;
     /** Qualified numeric fields after the final pass, including unresolved results. */

@@ -6,7 +6,7 @@ import { number, record, text, pathValue } from './source';
 import { SKILL_LABELS, TOOL_LABELS_606 } from '../../logic/preparation/check-identities';
 import { resolveModes } from './modes';
 import { conditionCheckModes } from './conditions';
-import { cachedCheckPath, finalCell, executionBindings, executionProficiency } from './phase-values';
+import { cachedCheckPath, finalCell, executionContext, executionProficiency } from './phase-values';
 
 // Native6.1.2 CONFIG skill defaults. Owned source can select a different ability.
 const SKILL_ABILITIES: Record<string, string> = {
@@ -46,12 +46,17 @@ function proficiency(context: RulesContext, kind: Kind, ability: string, source:
 }
 
 export function baseCheck(context: RulesContext, kind: Kind, ability: string, source: unknown, key?: string, rollType?: string,phase:'prepared'|'execution'='execution'): CheckResult {
-    const system = record(context.actor.system), data = record(source), abl = record(record(system.abilities)[ability]);
+    const preparedContext = context, preparedSystem = record(context.actor.system);
+    if (phase === 'execution') context = executionContext(context);
+    const system = record(context.actor.system), data = key && (kind === 'skill' || kind === 'tool') ? record(record(system[kind === 'skill' ? 'skills' : 'tools'])[key]) : record(source), abl = record(record(system.abilities)[ability]);
     const proficiencyBase = phase === 'execution' && (kind === 'skill' || kind === 'tool') ? executionProficiency(context) : context.proficiency;
-    if (phase === 'execution') context = { ...context, bindings: executionBindings(context) };
     const modifier = context.bindings[`abilities.${ability}.mod`];
     if (modifier === undefined) return { total: null, coefficient: null, reason: 'The selected ability score is not recorded.' };
-    const prof = proficiency(context, kind, ability, kind === 'check' ? 0 : kind === 'save' ? abl.proficient : data.value);
+    // Native skill/tool effectValue retains initial training; final .value is
+    // presentation/Reliable Talent metadata, not a replacement for effectValue.
+    const preparedData = key && (kind === 'skill' || kind === 'tool') ? record(record(preparedSystem[kind === 'skill' ? 'skills' : 'tools'])[key]) : record(source);
+    const prof = proficiency(kind === 'check' || kind === 'save' ? preparedContext : context, kind, ability,
+        kind === 'check' ? 0 : kind === 'save' ? record(record(preparedSystem.abilities)[ability]).proficient : preparedData.value);
     if (!prof) return { total: null, coefficient: null, reason: 'Training or an edition-dependent feature needs valid source/settings.' };
     if (prof.value !== 0 && proficiencyBase === null) return { total: null, coefficient: prof.value, reason: 'Class levels are needed for proficiency.' };
     const bonuses = [bonus(system, `rolls.ability.${kind === 'save' ? 'save' : 'check'}.bonus`, context)];
@@ -94,7 +99,12 @@ export function checkSections(context: RulesContext): RuleSection[] {
     const section = (id: string, title: string, cells: RuleCell[]): RuleSection => ({ id: `character-${id}`, title, ruleId: `character/${id}`,
         cells: cells.map(cell => {
             const key = cachedCheckPath(`character/${id}`, cell.id);
-            return key ? finalCell(context, key, cell) : cell;
+            const result = key ? finalCell(context, key, cell) : cell;
+            const trainingPath = id === 'saves' ? `system.abilities.${cell.id}.proficient`
+                : id === 'skills' || id === 'tools' ? `system.${id}.${cell.id}.value` : null;
+            const current = trainingPath ? context.finalNumbers?.[trainingPath] : undefined;
+            if (current && current.value !== cell.checkContext?.training) result.detail = `${cell.checkContext?.ability.toUpperCase()} · Current training: ${current.value ?? 'unavailable'} · Prepared roll training: ${cell.checkContext?.training ?? 'unavailable'}`;
+            return result;
         }) });
     return [
         section('ability-checks', 'Ability checks (base)', Object.keys(ABILITIES).map(key => row(key, ABILITIES[key], key, baseCheck(context, 'check', key, abilities[key],undefined,undefined,'prepared')))),
@@ -115,9 +125,9 @@ export function initiativeCell(context: RulesContext,phase:'prepared'|'execution
     if (phase === 'prepared' && context.finalNumbers?.['system.attributes.init.total']) return finalCell(context, 'system.attributes.init.total', {
         ...initiativeCell({ ...context, finalNumbers: undefined }),
     });
+    const ability = text(pathValue(context.actor, 'system.attributes.init.ability')) ?? 'dex', modifier = context.bindings[`abilities.${ability}.mod`];
+    if (phase === 'execution') context = executionContext(context);
     const system = record(context.actor.system), init = record(record(system.attributes).init), flags = record(record(context.actor.flags).dnd5e);
-    const ability = text(init.ability) ?? 'dex', modifier = context.bindings[`abilities.${ability}.mod`];
-    if (phase === 'execution') context = { ...context, bindings: executionBindings(context) };
     const base: RuleCell = { id: 'baseInitiative', label: 'Initiative (base)', state: 'pending', value: null, format: 'signed' };
     if (modifier === undefined) return { ...base, note: 'Initiative ability score is not recorded.' };
     const dependsOnEdition = flags.initiativeAlert === true || flags.jackOfAllTrades === true || flags.remarkableAthlete === true;

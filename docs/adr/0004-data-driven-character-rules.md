@@ -195,6 +195,9 @@ and scopes. No presentation component owns these calculations.
 
 Offline regressions, typing, packaging and saved native comparisons are recorded
 in the active audit. The user confirmed dashboard/combat summaries visually.
-This is still partial mapping: final training/formula targets, advanced predicates,
+Late roll/damage-adjustment formulas and individual/global training now share the
+execution projection. Cached proficiency and initial skill/tool effectValue stay
+distinct from current training, including Reliable Talent eligibility.
+This is still partial mapping: other final fields, cached-only formulas, advanced predicates,
 transformations, activity choices and the previously deferred SDK-context gaps
 remain. The ADR stays Accepted pending broader mapping and play acceptance.

@@ -1,4 +1,4 @@
-import { executionBindings } from './phase-values';
+import { executionBindings, executionContext } from './phase-values';
 import {DAMAGE_LABELS_606,BYPASS_LABELS_606,PHYSICAL_DAMAGE_606} from '../../logic/native/6.0.6/defense-identities';
 import {normalizeDamageSets606} from '../../logic/preparation/defense-sets';
 import {deterministicFormula606 as formula} from '../../logic/preparation/deterministic-formula';
@@ -31,6 +31,7 @@ export function damageDefenses(context:RulesContext){
  * Shared adjustment budgets are used once across all components of this event.
  */
 export function planDamage(context:RulesContext,source:RulesContext,inputs:DamageInput[],multiplier=1,actorIssues:string[]=[]):DamagePlan {
+    context = executionContext(context);
     const result:DamagePlan={changes:[],issues:[],notes:[],maximumReduction:0,maximumAdjustment:0,amount:0,temporary:0,hp:0,temp:0,rows:[]};
     const {traits,issues}=damageDefenses(context);result.issues.push(...issues,...actorIssues);
     if(!Array.isArray(inputs)||!inputs.length||inputs.length>32||![.5,1,2].includes(multiplier)){result.issues.push('Choose bounded damage/healing amounts and a supported multiplier.');return result;}

@@ -1,4 +1,4 @@
-import { executionBindings } from '../shared/phase-values';
+import { executionBindings, executionContext } from '../shared/phase-values';
 import {rollBonus,combineBonusDice} from '../shared/bonus';
 import {rollRules} from '../effects/roll-rules';
 import {ruleScopes606} from '../../logic/preparation/applied-rules';
@@ -40,6 +40,7 @@ export function attackProfile(context: RulesContext, item: Record<string, unknow
 
 /** Native6.1.2 AttackData/WeaponData, default attack mode; targets/ammunition remain explicit choices. */
 export function attackCell(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, key: string, spellAbility: string | null, modeChoice = ''): RuleCell {
+    context = executionContext(context);
     const modes = weaponRollChoices(context,item),choice=modes.find(m=>m.value===modeChoice)||modes[0],modeValue=choice?.mode??'';
     const profile = attackProfile(context, item, activity, spellAbility,modeValue,choice?.ammunition), attack = record(activity.attack), system = record(context.actor.system);
     const paths = [`abilities.${profile.ability}.attack.roll`, 'rolls.attack', `rolls.attack.${profile.actionType}`];

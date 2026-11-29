@@ -1,0 +1,51 @@
+import type { RulesContext } from '../shared/context';
+import { pathValue } from '../shared/source';
+import type { EffectPlan } from './plan';
+import { effectPriority } from './numeric';
+import { initialPredicate } from './predicates';
+import { normalizedTarget } from '../shared/normalize';
+import { composeFormulaEffect606 } from '../../logic/preparation/formula-effects';
+import { DAMAGE_LABELS_606 } from '../../logic/native/6.0.6/defense-identities';
+
+/** Native6.1.2 FormulaField + live roll consumers. Cached-only formula targets
+ * stay outside this registry until their downstream behavior is mapped. */
+export function finalFormulaTarget(key: string): boolean {
+    if (key.split('.').some(part => ['__proto__', 'constructor', 'prototype'].includes(part))) return false;
+    return /^system\.(?:rolls\.ability\.(?:check|save|skill|tool)|abilities\.(?:str|dex|con|int|wis|cha)\.(?:check|save|attack)\.roll|(?:skills|tools)\.[\w-]+\.roll|attributes\.(?:init|death|concentration)\.roll|rolls\.attack(?:\.(?:mwak|rwak|msak|rsak))?|rolls\.damage\.(?:mwak|rwak|msak|rsak|heal|save|other))\.bonus$/.test(key)
+        || key.startsWith('system.traits.dm.amount.') && [...Object.keys(DAMAGE_LABELS_606), 'healing', 'temphp', 'maximum', 'untyped', 'ALL', 'falling'].includes(key.slice('system.traits.dm.amount.'.length));
+}
+
+export interface FinalFormulaResult {
+    key: string; before: unknown; value: string | null; reason?: string;
+    contributions: { effect: string; operation: string; after: string }[];
+}
+
+/** Strings compose in priority order; references are evaluated by the eventual
+ * consumer, not substituted while applying the effect. Predicates use phase entry. */
+export function composeFinalFormulas(context: RulesContext, plan: EffectPlan): FinalFormulaResult[] {
+    const results = new Map<string, FinalFormulaResult>();
+    const changes = plan.entries.filter(entry => entry.eligibility !== 'excluded').flatMap(entry =>
+        entry.changes.map(change => ({ entry, change: { ...change, key: normalizedTarget(change.key) } })))
+        .filter(({ change }) => change.phase === 'final' && finalFormulaTarget(change.key))
+        .sort((a, b) => effectPriority(a.change) - effectPriority(b.change));
+    for (const { entry, change } of changes) {
+        const before = pathValue(context.actor, change.key);
+        const result: FinalFormulaResult = results.get(change.key) ?? { key: change.key, before, value: before === undefined ? '' : typeof before === 'string' || typeof before === 'number' ? String(before) : null, contributions: [] };
+        results.set(change.key, result);
+        if (result.reason) continue;
+        const fail = (reason: string) => { result.value = null; result.reason = reason; };
+        if (plan.issues.length || plan.entries.some(row => row.eligibility !== 'excluded' && row.changesIssue)) {
+            fail('Some source changes are unavailable.'); continue;
+        }
+        if (entry.eligibility === 'pending') { fail(entry.reason); continue; }
+        const filter = initialPredicate(context, change.conditions);
+        if (filter.status !== 'ready') { fail('This formula needs unavailable predicate context.'); continue; }
+        if (!filter.matches) continue;
+        if (change.replacement && change.replacement !== 'target') { fail('Origin replacement data is unavailable.'); continue; }
+        const value = composeFormulaEffect606(result.value, change.value, change.operation);
+        if (value === null) { fail('Formula operation or source is unsupported.'); continue; }
+        result.value = value;
+        result.contributions.push({ effect: entry.name, operation: change.operation, after: value });
+    }
+    return [...results.values()];
+}

@@ -21,19 +21,22 @@ export function attachCheckRolls(context: RulesContext, groups: RuleGroup[]): vo
             const paths = initiative ? [`abilities.${ability}.check.roll`, 'attributes.init.roll', 'rolls.ability.check'] : type === 'ability' || type === 'save'
                 ? [`abilities.${ability}.${type === 'save' ? 'save' : 'check'}.roll`, `rolls.ability.${type === 'save' ? 'save' : 'check'}`]
                 : [`abilities.${ability}.check.roll`, 'rolls.ability.check', `rolls.ability.${type}`, `${type === 'skill' ? 'skills' : 'tools'}.${cell.id}.roll`];
-            const rules = rollRules(context,type === 'save' ? 'save' : 'check',{ability,proficient:(cell.checkContext?.training??0)>=1,type:type==='save'?'ability':type,...(type==='skill'||type==='tool'?{[type]:cell.id}:{})});
+            const fresh=initiative?null:baseCheck(context,type==='save'?'save':type==='ability'?'check':type as 'skill'|'tool',ability,type==='skill'||type==='tool'?record(system[type==='skill'?'skills':'tools'])[cell.id]:record(system.abilities)[ability],cell.id);
+            const rules = rollRules(context,type === 'save' ? 'save' : 'check',{ability,proficient:(fresh?.coefficient??cell.checkContext?.training??0)>=1,type:type==='save'?'ability':type,...(type==='skill'||type==='tool'?{[type]:cell.id}:{})});
             const scopes = [...paths.map(path => ({ path, value: pathValue(system, path) })),ruleScopes606(rules)];
             // Native Reliable Talent sets a minimum for trained skill/tool checks.
-            if (flags.reliableTalent === true && ['skill', 'tool'].includes(type) && Number(pathValue(system, `${type === 'skill' ? 'skills' : 'tools'}.${cell.id}.value`)) >= 1) scopes.push({ path: 'reliableTalent', value: { min: 10 } });
+            const trainingField = context.finalNumbers?.[`system.${type === 'skill' ? 'skills' : 'tools'}.${cell.id}.value`];
+            const reliable = flags.reliableTalent === true && ['skill', 'tool'].includes(type);
+            const reliableTraining = trainingField ? trainingField.value : cell.checkContext?.training;
+            if (reliable && reliableTraining != null && reliableTraining >= 1) scopes.push({ path: 'reliableTalent', value: { min: 10 } });
             const fixed = initiative && context.options.initiativeScore === 'all';
             const passiveMode = fixed ? initiativeMode(context, ability, true) : 0;
-            const fresh=initiative?null:baseCheck(context,type==='save'?'save':type==='ability'?'check':type as 'skill'|'tool',ability,type==='skill'||type==='tool'?record(system[type==='skill'?'skills':'tools'])[cell.id]:record(system.abilities)[ability],cell.id);
             const execution=initiative?initiativeCell(context,'execution'):null;
             const displayed = typeof cell.value === 'number' ? cell.value : null;
             const fixedScore = context.finalNumbers?.['system.attributes.init.score'];
             const total = fixed ? fixedScore ? fixedScore.value : displayed === null || passiveMode === null ? null : 10 + displayed + passiveMode * 5 : initiative?typeof execution?.value==='number'?execution.value:null:fresh?.total??null;
             const executionMode=initiative?execution?.rollMode:fresh?.mode;
-            const reason = rules.reason ?? fresh?.reason ?? (total === null ? cell.note ?? 'Check calculation is unavailable.'
+            const reason = rules.reason ?? fresh?.reason ?? (reliable && reliableTraining == null ? 'Reliable Talent needs a known current training value.' : undefined) ?? (total === null ? cell.note ?? 'Check calculation is unavailable.'
                 : !fixed && executionMode === null ? 'Roll mode needs interpretation.'
                 : initiative && context.options.initiativeScore === undefined ? 'Initiative score setting is unavailable.'
                 : initiative && !fixed && context.options.initiativeTiebreaker === undefined ? 'Initiative tie-breaker setting is unavailable.'
