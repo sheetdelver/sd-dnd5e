@@ -1048,3 +1048,40 @@ unresolved. A final absent-summary guard retains unknown HUD data as unavailable
 when a catalog model exists, rather than selecting an older projection; the
 focused host integration check passed afterward. No fresh browser/native acceptance:
 local services are listening, but the computer-use browser host was unavailable.
+
+### Operator confirmation — November29
+
+The user confirmed the dashboard/combat summaries show correctly after the shared
+catalog integration. This closes that visual review; it does not assert complete
+effect parity or acceptance of unrelated action/recovery workflows.
+
+### Final ability/proficiency inputs — November29
+
+Mapped final Actor ability scores/modifiers and proficiency through the common
+numeric registry. One shared execution-binding overlay exposes final numbers to
+fresh checks, attack/damage formulas, hit-die healing, damage adjustments and
+recovery/consumption expressions. Missing references remain unavailable.
+Preparation consumers retain their earlier inputs: HP/AC, passive scores, activity
+DCs, resource limits, ability/save and item attack Proficiency objects. Skill/tool
+rolls and Diamond Soul death saves use current proficiency. Initiative keeps its
+prepared modifier/proficiency and reads current score only for the tiebreaker.
+
+Primary source: native D&D6.1.2 Common.prepareAbilities,
+Creature.prepareSkill/prepareTools, Actor rollD20Test/getInitiativeRollConfig,
+Common.calculateSkillToolProficiency, Item.prepareFinalAttributes,
+AttackData.getAttackData and SaveData/CheckData.prepareFinalData. No native source
+is shipped or executed by the module. A composed regression covers changed and
+cached values together, proficiency dice, resource spending/recovery, source
+immutability and an unresolved modifier. It caught an undefined damage binding;
+that path now stays unavailable. No new native/browser acceptance is claimed.
+
+Final training/formula fields, advanced predicates/activity choices and external
+Core/SDK context boundaries remain open. This checkpoint does not close ADR0004.
+
+Verification: composed final-input and updated numeric snapshot regressions pass;
+explicit494-file typing and isolated module package/boundary/build checks pass.
+All130 offline module suites and9 tooling suites pass across the original run
+and a resumed run after updating the obsolete final-score expectation. Saved
+November27 native snapshots remain Krusky34/34 and Zanna34/34; Zanna's timed
+quarterstaff still requires external time context. Local guide links and diff
+whitespace checks pass. No Core/SDK changes, live writes or release changes.

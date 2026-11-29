@@ -118,7 +118,16 @@ these registrations. Disabled, template and duration-dependent enchantments reta
 their existing admission boundaries. Qualified source-item scalar/Set predicates
 are supported; per-change roll predicates resolve when rolling. Initial/final item
 changes share one priority pass. Actor registrations preserve earlier cached/passive
-totals and later fresh-roll contributions. General later Actor field preparation,
+totals and later fresh-roll contributions. Final ability scores, modifiers and Actor
+proficiency use the same numeric snapshot. `shared/phase-values.ts` exposes current
+formula bindings separately: ability/save and item attack proficiency stay cached;
+skill/tool proficiency and Diamond Soul death saves read current proficiency.
+Initiative retains its prepared modifier/proficiency but uses the current score for
+its tiebreaker. Current modifiers feed fresh rolls and hit-die healing, while
+prepared HP, AC, passives, activity DCs and resource maxima remain unchanged.
+Recovery and consumption formulas read current inputs without rebuilding capacities.
+Unresolved final references remove the binding instead of falling back to an old
+number. General later Actor field preparation,
 derived-item/target/origin predicates, transformations and advanced activity
 choices remain incomplete. These calculations are not full native parity.
 

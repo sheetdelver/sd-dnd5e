@@ -6,7 +6,7 @@ import { number, record, text, pathValue } from './source';
 import { SKILL_LABELS, TOOL_LABELS_606 } from '../../logic/preparation/check-identities';
 import { resolveModes } from './modes';
 import { conditionCheckModes } from './conditions';
-import { cachedCheckPath, finalCell } from './phase-values';
+import { cachedCheckPath, finalCell, executionBindings, executionProficiency } from './phase-values';
 
 // Native6.1.2 CONFIG skill defaults. Owned source can select a different ability.
 const SKILL_ABILITIES: Record<string, string> = {
@@ -16,7 +16,7 @@ const SKILL_ABILITIES: Record<string, string> = {
 };
 const ABILITIES: Record<string, string> = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
 type Kind = 'check' | 'save' | 'skill' | 'tool';
-interface CheckResult { diceBonus?:string; total: number | null; coefficient: number | null; roundUp?: boolean; flatProficiency?: number; mode?: -1 | 0 | 1 | null; passiveMode?: -1 | 0 | 1 | null; reason?: string }
+interface CheckResult { diceBonus?:string; total: number | null; coefficient: number | null; roundUp?: boolean; flatProficiency?: number; proficiencyBase?: number | null; mode?: -1 | 0 | 1 | null; passiveMode?: -1 | 0 | 1 | null; reason?: string }
 const BASE_NOTE = 'Flat display bonus from recorded training and mapped contributions. Rolls use the same shared configuration; unresolved rules remain explicit.';
 const coefficient = (value: unknown) => value === undefined ? 0 : typeof value === 'number' && [0, .5, 1, 1.5, 2].includes(value) ? value : null;
 const bonus = (source: unknown, path: string, context: RulesContext) => rollBonus(pathValue(source,path),context);
@@ -47,18 +47,20 @@ function proficiency(context: RulesContext, kind: Kind, ability: string, source:
 
 export function baseCheck(context: RulesContext, kind: Kind, ability: string, source: unknown, key?: string, rollType?: string,phase:'prepared'|'execution'='execution'): CheckResult {
     const system = record(context.actor.system), data = record(source), abl = record(record(system.abilities)[ability]);
+    const proficiencyBase = phase === 'execution' && (kind === 'skill' || kind === 'tool') ? executionProficiency(context) : context.proficiency;
+    if (phase === 'execution') context = { ...context, bindings: executionBindings(context) };
     const modifier = context.bindings[`abilities.${ability}.mod`];
     if (modifier === undefined) return { total: null, coefficient: null, reason: 'The selected ability score is not recorded.' };
     const prof = proficiency(context, kind, ability, kind === 'check' ? 0 : kind === 'save' ? abl.proficient : data.value);
     if (!prof) return { total: null, coefficient: null, reason: 'Training or an edition-dependent feature needs valid source/settings.' };
-    if (prof.value !== 0 && context.proficiency === null) return { total: null, coefficient: prof.value, reason: 'Class levels are needed for proficiency.' };
+    if (prof.value !== 0 && proficiencyBase === null) return { total: null, coefficient: prof.value, reason: 'Class levels are needed for proficiency.' };
     const bonuses = [bonus(system, `rolls.ability.${kind === 'save' ? 'save' : 'check'}.bonus`, context)];
     if (kind === 'check' || kind === 'save') bonuses.push(bonus(abl, `${kind}.roll.bonus`, context));
     else bonuses.push(bonus(data, 'roll.bonus', context), bonus(abl, 'check.roll.bonus', context), bonus(system, `rolls.ability.${kind}.bonus`, context));
     if (bonuses.some(value => value.flat === null)) return { total: null, coefficient: prof.value, reason: 'A bonus has an unresolved formula or unsupported dice expression.' };
     const rules = rollRules(context,kind === 'save' ? 'save' : 'check',{ability,proficient:prof.value>=1,type:rollType ?? (kind === 'skill' || kind === 'tool' ? kind : 'ability'),...(kind === 'skill' || kind === 'tool' ? {[kind]:key} : {})},context.bindings,false,undefined,phase);
     if(rules.reason)return {total:null,coefficient:prof.value,reason:rules.reason};
-    const flat = (prof.roundUp ? Math.ceil : Math.floor)((context.proficiency ?? 0) * prof.value);
+    const flat = (prof.roundUp ? Math.ceil : Math.floor)((proficiencyBase ?? 0) * prof.value);
     const paths = kind === 'check' || kind === 'save'
         ? [`abilities.${ability}.${kind}.roll`, `rolls.ability.${kind}`]
         : [`abilities.${ability}.check.roll`, 'rolls.ability.check', `rolls.ability.${kind}`, `${kind === 'skill' ? 'skills' : 'tools'}.${key}.roll`];
@@ -67,7 +69,7 @@ export function baseCheck(context: RulesContext, kind: Kind, ability: string, so
     if (kind === 'skill' && key === 'ath' && context.options.rulesVersion === 'modern' && record(record(context.actor.flags).dnd5e).remarkableAthlete === true) extra.push(1);
     const cover = kind === 'save' && ability === 'dex' ? Math.max(number(pathValue(system, 'attributes.ac.cover')) ?? 0, context.conditions?.cover ?? 0) : 0;
     return { total: modifier + flat + rules.bonus + bonuses.reduce<number>((sum, value) => sum + value.flat!, 0) + (context.conditions?.rollReduction ?? 0) + cover,
-        diceBonus:combineBonusDice([...bonuses.map(value=>value.dice),rules.diceBonus]), coefficient: prof.value, roundUp: prof.roundUp, flatProficiency: flat, mode: resolveModes(context, paths, extra, 'roll',rules.mode), passiveMode: resolveModes(context, passivePaths, extra, 'passive',rules.mode) };
+        diceBonus:combineBonusDice([...bonuses.map(value=>value.dice),rules.diceBonus]), coefficient: prof.value, roundUp: prof.roundUp, flatProficiency: flat, proficiencyBase, mode: resolveModes(context, paths, extra, 'roll',rules.mode), passiveMode: resolveModes(context, passivePaths, extra, 'passive',rules.mode) };
 }
 
 function row(id: string, label: string, ability: string, result: CheckResult): RuleCell {
@@ -115,6 +117,7 @@ export function initiativeCell(context: RulesContext,phase:'prepared'|'execution
     });
     const system = record(context.actor.system), init = record(record(system.attributes).init), flags = record(record(context.actor.flags).dnd5e);
     const ability = text(init.ability) ?? 'dex', modifier = context.bindings[`abilities.${ability}.mod`];
+    if (phase === 'execution') context = { ...context, bindings: executionBindings(context) };
     const base: RuleCell = { id: 'baseInitiative', label: 'Initiative (base)', state: 'pending', value: null, format: 'signed' };
     if (modifier === undefined) return { ...base, note: 'Initiative ability score is not recorded.' };
     const dependsOnEdition = flags.initiativeAlert === true || flags.jackOfAllTrades === true || flags.remarkableAthlete === true;

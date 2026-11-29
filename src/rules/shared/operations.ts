@@ -1,3 +1,4 @@
+import { finalCell, executionProficiency } from './phase-values';
 import {summarizeActivities} from '../activities/summary';
 import type { FieldMap, RuleCell, RuleSection } from '../model';
 import type { RulesContext } from './context';
@@ -16,7 +17,7 @@ const operations: Partial<Record<NonNullable<FieldMap['operation']>, Operation>>
         const parent = context.classOwners.get(source);
         return parent ? {value:itemName(parent),state:'source',note:'Linked by the recorded class identifier.'} : wait('This subclass needs one matching owned class.');
     },
-    'base-proficiency': (_, context) => ({ value: context.proficiency, note: baseNote }),
+    'base-proficiency': (_, context) => ({ value: executionProficiency(context), note: 'Calculated proficiency with mapped final adjustments; previously prepared roll proficiency stays separate.' }),
     'base-hp-maximum': (_, context) => {
         const result = baseMaximumHP(context);
         return result.value === null ? wait(result.reason ?? 'HP is not mapped yet.') : { value: result.value, note: 'Uses a stored maximum override or base Constitution and recorded HP choices; conditions/effects are not included.' };
@@ -61,10 +62,13 @@ const operations: Partial<Record<NonNullable<FieldMap['operation']>, Operation>>
 export function evaluateField(source: unknown, field: FieldMap, context: RulesContext, activities?: readonly RuleSection[]): RuleCell {
     if (field.operation === 'base-ability-modifier') {
         const value = context.bindings[field.input ?? ''];
-        return { id: field.id, label: field.label, value: value ?? null, state: value === undefined ? 'missing' : 'base' };
+        return finalCell(context, `system.${field.input}`, { id: field.id, label: field.label, value: value ?? null, state: value === undefined ? 'missing' : 'base' });
     }
     const operation = field.operation && operations[field.operation];
-    if (!operation) return sourceCell(source, field);
+    if (!operation) {
+        const cell = sourceCell(source, field);
+        return field.path && /^system\.abilities\.\w+\.value$/.test(field.path) ? finalCell(context, field.path, cell) : cell;
+    }
     const result = operation(record(source), context, activities);
     return { id: field.id, label: field.label, state: result.state ?? (result.value === null ? 'missing' : 'base'), value: result.value, note: result.note ?? field.note };
 }

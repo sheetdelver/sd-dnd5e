@@ -29,7 +29,9 @@ and damage while preserving earlier cached/passive totals.
 Damage/healing bonuses use ordered per-part allocation and fresh variant predicates.
 Permanent item enchantment rules stay scoped to the selected item.
 Final cached HP/AC/check/passive/initiative fields now preserve native preparation order.
-Time-dependent effects, advanced predicate inputs and remaining final fields remain incomplete. See the active
+Final ability/proficiency inputs reach fresh roll/formula consumers without rebuilding
+prepared capacities, DCs or passive scores. Time-dependent effects, advanced predicate
+inputs and remaining final training/formula fields remain incomplete. See the active
 audit's current checkpoint for exact evidence and limitations.
 
 Owner controls use shared roll/source-edit descriptors and public SDK operations.

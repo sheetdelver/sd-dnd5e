@@ -1,3 +1,4 @@
+import { executionBindings } from '../shared/phase-values';
 import {boundFormula,simpleRollFormula} from './formulas';
 import {alterDiceExpression,diceAtoms} from '../shared/dice-expression';
 import { weaponRollChoices } from './weapon-modes';
@@ -70,12 +71,12 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     const selected = descriptor?.requiresSlot ? casting.slots.find(pool => pool.key === slot && descriptor.slots.some(option => option.value === slot)) : null;
     if (descriptor?.requiresSlot && !selected) issue('Choose an available spell-slot pool at or above the spell level.');
     if (!descriptor?.requiresSlot && slot) issue('This activity does not consume a casting slot.');
-    const bindings = { ...context.bindings }, baseLevel = number(data.level) ?? 0, increase = selected ? selected.level - baseLevel : 0;
+    const bindings = executionBindings(context), baseLevel = number(data.level) ?? 0, increase = selected ? selected.level - baseLevel : 0;
     bindings['item.level'] = selected?.level ?? baseLevel;
     if (number(data.levels) !== null) bindings['item.levels'] = Number(data.levels);
     const ability = casting.activityAbilities.get(item);
     if (ability && bindings[`abilities.${ability}.mod`] !== undefined) bindings.mod = bindings[`abilities.${ability}.mod`];
-    const ownMax = formula(record(data.uses).max ?? '', bindings); if (ownMax !== null) bindings['item.uses.max'] = ownMax;
+    const ownMax = formula(record(data.uses).max ?? '', { ...context.bindings, 'item.level': baseLevel, ...(number(data.levels) === null ? {} : {'item.levels': Number(data.levels)}) }); if (ownMax !== null) bindings['item.uses.max'] = ownMax;
     const touch=(id:string|null)=>{if(!result.targets.includes(id))result.targets.push(id);};
     const resolveCost=(key:string,value:unknown,scaling:unknown,steps:number)=>{
         const expression=scaledConsumptionFormula(value,scaling,steps,bindings,context.expressions);

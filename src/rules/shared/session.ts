@@ -1,3 +1,4 @@
+import { executionBindings, executionProficiency } from './phase-values';
 import {rollBonus,combineBonusDice} from './bonus';
 import {rollRules} from '../effects/roll-rules';
 import {ruleScopes606} from '../../logic/preparation/applied-rules';
@@ -15,14 +16,15 @@ import { prepareCatalogD20 } from './d20';
 export function sessionSections(context: RulesContext): RuleSection[] {
     const system = record(context.actor.system), attrs = record(system.attributes), flags = record(record(context.actor.flags).dnd5e);
     const cells: RuleCell[] = [];
+    const execution = { ...context, bindings: executionBindings(context) };
     for (const type of ['death', 'concentration'] as const) {
         const data = record(attrs[type]), concentration = type === 'concentration', ability = concentration ? text(data.ability) ?? 'con' : '';
         const scopes = concentration ? [`abilities.${ability}.save.roll`, 'rolls.ability.save', 'attributes.concentration.roll'] : ['rolls.ability.save', 'attributes.death.roll'];
         const save = concentration ? baseCheck(context, 'save', ability, record(system.abilities)[ability],undefined,'concentration') : null;
         const base = concentration ? save!.total
-            : flags.diamondSoul === true ? context.proficiency : 0;
-        const ownBonus = rollBonus(pathValue(data,'roll.bonus'),context);
-        const global = concentration ? {flat:0} : rollBonus(pathValue(system,'rolls.ability.save.bonus'),context);
+            : flags.diamondSoul === true ? executionProficiency(context) : 0;
+        const ownBonus = rollBonus(pathValue(data,'roll.bonus'),execution);
+        const global = concentration ? {flat:0} : rollBonus(pathValue(system,'rolls.ability.save.bonus'),execution);
         const rules=rollRules(context,'save',{ability:concentration?ability:null,proficient:concentration?(save!.coefficient??0)>=1:false,type});
         const total = rules.reason || base === null || ownBonus.flat === null || global.flat === null ? null : base + ownBonus.flat! + global.flat! + (concentration ? 0 : rules.bonus) + (concentration ? 0 : context.conditions?.rollReduction ?? 0);
         const mode = resolveModes(context, scopes, conditionCheckModes(context, 'save', ability),'roll',rules.mode);
@@ -32,7 +34,7 @@ export function sessionSections(context: RulesContext): RuleSection[] {
         const label = concentration ? 'Concentration save' : 'Death saving throw';
         cells.push({ id: type, label, value: total, format: 'signed', state: total === null ? 'pending' : 'calculated', summary: true,
             note: concentration ? 'Compare against the required DC. This roll does not remove concentration effects.' : 'DC 10. Rolling applies success/failure counters and recovery. Automatic downed conditions remain manual.',
-            roll: { ...(concentration?{}:{operation:'death-save' as const}),key: `session:${type}`, label, check: { ...prepareCatalogD20(context,{ability,total,diceBonus:combineBonusDice([ownBonus.dice,global.dice,concentration?save?.diceBonus:rules.diceBonus]),mode:mode ?? 0,scopes:[...scopes.map(path=>({path,value:pathValue(system,path)})),ruleScopes606(rules)],coefficient:concentration ? save!.coefficient : flags.diamondSoul === true ? 1 : 0}),
+            roll: { ...(concentration?{}:{operation:'death-save' as const}),key: `session:${type}`, label, check: { ...prepareCatalogD20(context,{ability,total,proficiencyBase:concentration ? save?.proficiencyBase : executionProficiency(context),flatProficiency:concentration ? save?.flatProficiency : undefined,diceBonus:combineBonusDice([ownBonus.dice,global.dice,concentration?save?.diceBonus:rules.diceBonus]),mode:mode ?? 0,scopes:[...scopes.map(path=>({path,value:pathValue(system,path)})),ruleScopes606(rules)],coefficient:concentration ? save!.coefficient : flags.diamondSoul === true ? 1 : 0}),
                 ...(reason ? { formula: null, unavailableReason: reason } : {}) } } });
     }
     for (const [key, label] of [['success', 'Death successes'], ['failure', 'Death failures']]) {

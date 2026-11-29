@@ -1,3 +1,4 @@
+import { executionBindings } from '../shared/phase-values';
 import {rollBonus,combineBonusDice} from '../shared/bonus';
 import {rollRules} from '../effects/roll-rules';
 import {ruleScopes606} from '../../logic/preparation/applied-rules';
@@ -13,7 +14,8 @@ import { prepareCatalogD20 } from '../shared/d20';
 const TYPES: Record<string, string> = { simpleM: 'melee', simpleR: 'ranged', martialM: 'melee', martialR: 'ranged', siege: 'ranged' };
 const PROFICIENCIES: Record<string, string> = { simpleM: 'sim', simpleR: 'sim', martialM: 'mar', martialR: 'mar' };
 const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
-export function attackProfile(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, spellAbility: string | null, mode = '', ammunition?:Record<string,unknown>) {
+export function attackProfile(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, spellAbility: string | null, mode = '', ammunition?:Record<string,unknown>, phase: 'prepared' | 'execution' = 'execution') {
+    if (phase === 'execution') context = { ...context, bindings: executionBindings(context) };
     const system = record(context.actor.system), data = record(item.system), attack = record(activity.attack), weaponType = text(record(data.type).value) ?? '';
     const attackType = mode.includes('thrown') || mode === 'ranged' ? 'ranged' : text(record(attack.type).value) ?? TYPES[weaponType] ?? 'melee';
     const classification = text(record(attack.type).classification) ?? (item.type === 'spell' ? 'spell' : 'weapon');
@@ -25,7 +27,7 @@ export function attackProfile(context: RulesContext, item: Record<string, unknow
             ? properties.includes('fin') || weaponType === 'natural' ? ['str', 'dex'] : [TYPES[weaponType] === 'ranged' ? 'dex' : 'str']
             : classification === 'spell' ? [spellAbility] : [attackType === 'ranged' ? 'dex' : 'str'];
     const ability = candidates.filter((key): key is string => !!key && ABILITIES.includes(key)).sort((a, b) => (context.bindings[`abilities.${b}.mod`] ?? -Infinity) - (context.bindings[`abilities.${a}.mod`] ?? -Infinity))[0] ?? null;
-    const bindings: Record<string, number> = { ...context.bindings, ...(ability ? { mod: context.bindings[`abilities.${ability}.mod`] } : selected === 'none' ? { mod: 0 } : {}) };
+    const bindings: Record<string, number> = { ...context.bindings, ...(ability && context.bindings[`abilities.${ability}.mod`] !== undefined ? { mod: context.bindings[`abilities.${ability}.mod`] } : selected === 'none' ? { mod: 0 } : {}) };
     const magic = properties.includes('mgc') && (data.attunement !== 'required' || data.attuned === true) && !context.conditions?.statuses.has('antimagic');
     const weaponBonus = magic ? formula(data.magicalBonus ?? '', bindings) : 0,ammoBonus=ammunitionMagic(context,ammunition,bindings);
     const magicalBonus=weaponBonus===null||ammoBonus===null?null:weaponBonus+ammoBonus;

@@ -12,7 +12,7 @@ Support is still in development.
 - Damage/healing and maximum-HP adjustments, death saves, hit dice and spell-slot controls.
 - Hit-die healing, reviewed fixed/random activity costs and short/long rest recovery.
 - Item descriptions, artwork, effects, container movement/capacity and condition inspection.
-- Conditional roll bonuses, advantage and die limits from supported effects.
+- Supported effect bonuses, advantage, die limits and late ability/proficiency adjustments.
 - Explicit explanations for unfinished rule mappings.
 
 Requires **SheetDelver Core 0.19.3 or later** (native world context and caller-safe content contracts).

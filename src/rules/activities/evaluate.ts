@@ -1,3 +1,4 @@
+import { executionBindings } from '../shared/phase-values';
 import {damageRuleBonuses, type DamageRuleBonus} from './damage-rules';
 import { ammunitionDamage } from './ammunition';
 import { weaponRollChoices, weaponDamageSource } from './weapon-modes';
@@ -58,7 +59,8 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             const ability = ['save', 'check'].includes(type) ? ABILITIES.includes(calculation) ? calculation : calculation === 'spellcasting' ? castingAbility
                 : type === 'check' ? text(save.ability) : targets[0] ?? null : isSpell ? castingAbility : null;
             const profile = type === 'attack' ? attackProfile(context, item, activity, castingAbility) : null;
-            const bindings: Record<string, number> = { ...context.bindings, ...profile?.bindings };
+            const preparedProfile = type === 'attack' ? attackProfile(context, item, activity, castingAbility, '', undefined, 'prepared') : null;
+            const bindings: Record<string, number> = { ...context.bindings, ...preparedProfile?.bindings };
             if (!profile && ability && bindings[`abilities.${ability}.mod`] !== undefined) bindings.mod = bindings[`abilities.${ability}.mod`];
             else if (!ability && !profile && !(isSpell || calculation === 'spellcasting')) bindings.mod = 0;
             if (isSpell && number(data.level) !== null) bindings['item.level'] = Number(data.level);
@@ -70,7 +72,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             const activation = record(isSpell && record(activity.activation).override !== true ? data.activation : activity.activation);
             cells.push(field('activation', 'Activation (source)', [activation.value, activation.type, activation.condition].filter(v => v !== undefined && v !== null && v !== '').join(' ') || 'Not configured', 'Stored activation; availability is not evaluated.', 'source'));
             cells.push({ id: 'uses', label: 'Activity uses', ...resourceSummary(activity.uses, bindings), edit: resourceEdit(item, `system.activities.${key}.uses`, activity.uses, bindings, 'Activity uses remaining') },
-                { id: 'recovery', label: 'Activity recovery', ...recoverySummary(activity.uses, bindings, context.periods) }, ...costCells(item, activity, context, bindings));
+                { id: 'recovery', label: 'Activity recovery', ...recoverySummary(activity.uses, bindings, context.periods) }, ...costCells(item, activity, context, executionBindings(context, bindings, profile?.ability ?? ability)));
             if (isSpell) cells.push(field('spellSlot', 'Spell-slot consumption enabled', record(activity.consumption).spellSlot !== false, 'Casting method and spell level determine whether a slot is required. Use Spend resources to review and apply the cost.', 'source'));
             if (type === 'save' || type === 'check') {
                 let value: number | null;
@@ -100,7 +102,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                 const choice=modes.find(choice=>choice.value===mode),attackMode=choice?.mode??mode;
                 const selected=profile?attackProfile(context,item,activity,castingAbility,attackMode,choice?.ammunition):null;
                 const ammo=ammunitionDamage(context,choice?.ammunition),replace=record(record(choice?.ammunition?.system).damage).replace===true&&baseIndex!==-1;
-                const ruleBindings={...bindings,...selected?.bindings,...(isSpell?{'item.level':castLevel}:{})};
+                const ruleBindings={...executionBindings(context, bindings, selected?.ability ?? ability),...selected?.bindings,...(isSpell?{'item.level':castLevel}:{})};
                 const parts=damageParts.map((part,index)=>{
                     const base=replace&&ammo.value?.formula?ammo.value:part.fact.value;
                     const source=part.role==='base'?weaponDamageSource(item,base,attackMode):part.role==='ammunition'?ammo.value:part.fact.value;
@@ -144,7 +146,8 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                         const bonus = record(record(record(context.actor.system).rolls).damage)[actionType];
                         for (const value of [record(bonus).bonus, record(data.damage).bonus]) if (text(value)) rawFormula += `+(${value})`;
                     }
-                    return rawFormula === undefined ? null : boundFormula(rawFormula, { ...bindings, ...selectedProfile?.bindings, ...(isSpell ? { 'item.level': castLevel } : {}) }, context.expressions);
+                    const currentBindings = { ...executionBindings(context, bindings, selectedProfile?.ability ?? ability), ...selectedProfile?.bindings };
+                    return rawFormula === undefined ? null : boundFormula(rawFormula, { ...currentBindings, ...(isSpell ? { 'item.level': castLevel } : {}) }, context.expressions);
                 };
                 const value = build(scaling);
                 const cell = field(part.role==='ammunition'?'damage-ammunition':`damage-${damage?.parts.findIndex(original=>original.key===part.key)??index}`,  part.role === 'healing' ? (part.fact.value?.types.includes('temphp') ? 'Temporary HP formula (base)' : 'Healing formula (base)') : part.role==='ammunition'?'Ammunition damage (roll separately)':'Damage formula (base)', value,

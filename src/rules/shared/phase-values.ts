@@ -19,3 +19,29 @@ export function cachedCheckPath(section: string, id: string): string | null {
         default: return null;
     }
 }
+
+/** Fresh roll/formula data sees final numbers; cached preparation keeps context.bindings.
+ * An unresolved final reference is removed, never silently replaced by its old value.
+ */
+export function executionBindings(context: RulesContext, base = context.bindings, ability?: string | null): Record<string, number> {
+    const bindings = { ...base };
+    for (const [path, result] of Object.entries(context.finalNumbers ?? {})) {
+        const key = path.slice(7);
+        if (result.value === null) delete bindings[key];
+        else bindings[key] = result.value;
+        if (key === 'attributes.prof') {
+            if (result.value === null) delete bindings.prof;
+            else bindings.prof = result.value;
+        }
+    }
+    if (ability) {
+        delete bindings.mod;
+        if (bindings[`abilities.${ability}.mod`] !== undefined) bindings.mod = bindings[`abilities.${ability}.mod`];
+    }
+    return bindings;
+}
+
+export function executionProficiency(context: RulesContext): number | null {
+    const result = context.finalNumbers?.['system.attributes.prof'];
+    return result ? result.value : context.proficiency;
+}

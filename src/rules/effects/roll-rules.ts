@@ -1,3 +1,4 @@
+import { executionBindings } from '../shared/phase-values';
 import {rollBonus} from '../shared/bonus';
 import {configureRules606, ruleCondition606, type RuleRoll606, type RuleSnapshot606} from '../../logic/preparation/applied-rules';
 import type {EffectChange as RegisteredRule} from '../../logic/preparation/effects';
@@ -29,7 +30,8 @@ export function collectRollRules(plan:EffectPlan,finalPlan:EffectPlan=plan):Cata
 }
 
 /** Shared numeric bonuses/mode counts/bounds. Unknown predicates affect their category only. */
-export function rollRules(context:RulesContext,category:'check'|'save'|'attack',roll:RuleRoll606,bindings=context.bindings, skipBonus=false,item?:Record<string,unknown>,phase:'prepared'|'execution'='execution') {
+export function rollRules(context:RulesContext,category:'check'|'save'|'attack',roll:RuleRoll606,bindings:Record<string,number>|undefined=undefined, skipBonus=false,item?:Record<string,unknown>,phase:'prepared'|'execution'='execution') {
+    bindings ??= phase === 'execution' ? executionBindings(context) : context.bindings;
     const rules=rulesForItem(context,item);
     const snapshot=rules?.snapshot??{prepared:[],execution:[]};
     const selected={prepared:snapshot.prepared.filter(row=>row.type!=='dnd5e.bonus'),execution:snapshot.execution.filter(row=>row.type!=='dnd5e.bonus')};

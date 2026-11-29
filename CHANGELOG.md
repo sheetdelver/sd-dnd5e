@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Separate final roll inputs
+
 - Share dashboard/combat character totals
 
 - Compose final numeric effects

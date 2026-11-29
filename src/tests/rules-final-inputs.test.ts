@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { evaluateCharacter, prepareCharacterContext } from '../rules/evaluate';
+import { findRoll, rollFormula } from '../rules/shared/rolls';
+import { hitDiePlan } from '../rules/shared/hit-die';
+import { planConsumption } from '../rules/activities/consumption';
+import { planRecovery } from '../rules/shared/recovery';
+
+// Native6.1.2 Common.prepareAbilities caches Proficiency objects; Creature skill/tool
+// rolls recalculate from effectValue + current attributes.prof. Item.prepareFinalAttributes
+// caches item.prof and activity DC before actor final changes. Actor roll methods read
+// current ability.mod, except initiative's cached init.mod. No browser/runtime dependency.
+const options = { rulesVersion: 'modern' as const, proficiencyMode: 'bonus' as const,
+    initiativeScore: 'none' as const, initiativeTiebreaker: true, manualDailyRecovery: true };
+const change = (key: string, value: unknown) => ({ key: `system.${key}`, value, type: 'add', phase: 'final' });
+const actor: any = { type: 'character', name: 'Final inputs', system: {
+    abilities: Object.fromEntries(['str', 'dex', 'con', 'int', 'wis', 'cha'].map(key => [key, { value: 14, mod: 99, proficient: key === 'wis' ? 1 : 0 }])),
+    attributes: { hp: { max: 20, value: 5 }, ac: {}, prof: 99 },
+    skills: { prc: { value: 1 } }, tools: { thief: { ability: 'wis', value: 1 } },
+}, items: [
+    { _id: 'fighter', type: 'class', name: 'Fighter', system: { identifier: 'fighter', levels: 3, hd: { denomination: 'd10', spent: 0 } } },
+    { _id: 'focus', name: 'Focus', type: 'feat', system: {
+        uses: { max: '@prof + 10', spent: 8, recovery: [{ period: 'lr', type: 'formula', formula: '@prof' }] },
+        activities: {
+            attack: { type: 'attack', attack: { ability: 'wis' }, damage: { parts: [{ custom: { enabled: true, formula: '1d6 + @mod' }, types: ['force'] }] },
+                consumption: { targets: [{ type: 'itemUses', value: '@prof' }] } },
+            save: { type: 'save', save: { ability: ['dex'], dc: { calculation: 'wis' } } },
+        },
+    } },
+], effects: [{ name: 'Late inputs', system: { changes: [
+    change('abilities.dex.value', 6), change('abilities.wis.mod', 3), change('abilities.con.mod', 1),
+    change('attributes.prof', 2),
+] } }] };
+const original = JSON.stringify(actor), model = evaluateCharacter(actor, options);
+const cell = (section: string, id: string) => model.groups[0].sections.find(s => s.ruleId === `character/${section}`)!.cells.find(c => c.id === id)!;
+assert.deepEqual(model.calculation?.issues, []);
+assert.equal(cell('abilities', 'dex').value, 20);
+assert.equal(cell('abilities', 'dex-mod').value, 2, 'Final score does not rederive modifier');
+assert.equal(cell('abilities', 'wis-mod').value, 5);
+assert.equal(cell('checks', 'baseProficiency').value, 4);
+assert.equal(cell('health', 'baseMax').value, 20);
+assert.equal(cell('defenses', 'baseAC').value, 12);
+assert.equal(cell('saves', 'wis').value, 4);
+assert.equal(cell('skills', 'prc').value, 4);
+assert.equal(cell('passive', 'prc').value, 14);
+assert.equal(rollFormula(findRoll(model, 'save:wis')!), '1d20+7', 'Current modifier plus cached save proficiency');
+assert.equal(rollFormula(findRoll(model, 'skill:prc')!), '1d20+9', 'Skill recalculates current proficiency');
+assert.equal(rollFormula(findRoll(model, 'tool:thief')!), '1d20+9');
+assert.equal(rollFormula(findRoll(model, 'initiative:initiative')!), '1d20+2+0.2', 'Prepared init modifier; current score tiebreaker');
+assert.equal(rollFormula(findRoll(model, 'attack:focus:attack')!), '1d20+7', 'Item proficiency was cached before final actor pass');
+const activities = model.groups.find(g => g.id === 'activities')!.sections;
+assert.equal(activities.find(s => s.cells.some(c => c.roll?.key === 'attack:focus:attack'))!.cells.find(c => c.formulaRoll)?.formulaRoll?.formula, '1d6 + (5)');
+assert.equal(activities.flatMap(s => s.cells).find(c => c.id === 'dc')?.value, 12, 'Activity DC remains prepared');
+const prepared = prepareCharacterContext(actor, options);
+assert.equal(hitDiePlan(prepared.context, 'fighter').plan?.formula, 'max(1,1d10+(3))');
+const spend = planConsumption(prepared.context, prepared.sourceContext, 'focus', 'attack', '', prepared.actorIssues);
+assert.deepEqual(spend.issues, []);
+assert.equal(spend.changes.find(c => c.path === 'system.uses.spent')?.after, 12, 'Current cost4; prepared maximum12');
+const rest = planRecovery(actor, options, 'long', true);
+assert.equal(rest.changes.find(c => c.itemId === 'focus' && c.path === 'system.uses.spent')?.after, 4, 'Recovery formula sees current proficiency');
+assert.equal(JSON.stringify(actor), original);
+const dice = evaluateCharacter(actor, { ...options, proficiencyMode: 'dice' });
+assert.equal(rollFormula(findRoll(dice, 'save:wis')!), '1d20+5+1d4');
+assert.equal(rollFormula(findRoll(dice, 'skill:prc')!), '1d20+5+1d8');
+assert.equal(rollFormula(findRoll(dice, 'attack:focus:attack')!), '1d20+5+1d4');
+
+const unknown = structuredClone(actor);
+unknown.effects[0].system.changes = [change('abilities.wis.mod', '@origin.level')];
+const missing = evaluateCharacter(unknown, options);
+assert.equal(findRoll(missing, 'save:wis')?.check.formula, null);
+assert.equal(findRoll(missing, 'skill:prc')?.check.formula, null);
+assert.equal(missing.groups.find(g => g.id === 'activities')!.sections.flatMap(s => s.cells).find(c => c.id === 'damage-0')?.value, null);
+assert.equal(missing.groups[0].sections.find(s => s.ruleId === 'character/passive')!.cells[0].value, 14);
+console.log('Final inputs: current rolls/formulas, cached proficiency/DC/resources, dice mode and unresolved references PASS');

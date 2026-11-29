@@ -1,3 +1,4 @@
+import { executionBindings } from './phase-values';
 import {rollRules} from '../effects/roll-rules';
 import {ruleScopes606} from '../../logic/preparation/applied-rules';
 import type { RuleCell, RuleGroup, RuleRoll, CharacterRulesModel } from '../model';
@@ -38,10 +39,10 @@ export function attachCheckRolls(context: RulesContext, groups: RuleGroup[]): vo
                 : initiative && !fixed && context.options.initiativeTiebreaker === undefined ? 'Initiative tie-breaker setting is unavailable.'
                 : undefined);
             const sourceMode = fixed ? 0 : initiative?execution?.rollMode??0:fresh?.mode??0;
-            const trailingBonus = initiative && !fixed && context.options.initiativeTiebreaker ? (context.bindings[`abilities.${ability}.value`] ?? 0) / 100 : 0;
+            const trailingBonus = initiative && !fixed && context.options.initiativeTiebreaker ? (executionBindings(context)[`abilities.${ability}.value`] ?? 0) / 100 : 0;
             if (fixed && total !== null) cell.detail = `Fixed score ${total}`;
             cell.roll = { key: `${type}:${initiative ? 'initiative' : cell.id}`, label: `${cell.label}${type === 'save' ? ' Saving Throw' : initiative ? '' : ' Check'}`,
-                check: { ...prepareCatalogD20(context,{ ability, total,diceBonus:initiative?execution?.checkContext?.diceBonus:fresh?.diceBonus, mode:sourceMode, fixed, trailingBonus, scopes, coefficient:cell.checkContext?.training, roundUp:cell.checkContext?.roundUp, flatProficiency:cell.checkContext?.flatProficiency }),
+                check: { ...prepareCatalogD20(context,{ ability, total,diceBonus:initiative?execution?.checkContext?.diceBonus:fresh?.diceBonus, mode:sourceMode, fixed, trailingBonus, scopes, proficiencyBase:fresh?.proficiencyBase, coefficient:fresh?.coefficient ?? cell.checkContext?.training, roundUp:fresh?.roundUp ?? cell.checkContext?.roundUp, flatProficiency:fresh?.flatProficiency ?? cell.checkContext?.flatProficiency }),
                     ...(reason ? { formula: null, unavailableReason: reason } : {}) } };
         }
     }

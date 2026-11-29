@@ -1,3 +1,4 @@
+import { executionBindings } from './phase-values';
 import {DAMAGE_LABELS_606,BYPASS_LABELS_606,PHYSICAL_DAMAGE_606} from '../../logic/native/6.0.6/defense-identities';
 import {normalizeDamageSets606} from '../../logic/preparation/defense-sets';
 import {deterministicFormula606 as formula} from '../../logic/preparation/deterministic-formula';
@@ -42,7 +43,7 @@ export function planDamage(context:RulesContext,source:RulesContext,inputs:Damag
     for(const key of ['di','dr','dv','dm'])if(traits[key].custom)result.issues.push(`Custom ${key} requires manual interpretation: ${traits[key].custom}`);
     const adjustments:Record<string,number>={};
     for(const [key,raw] of Object.entries(record(record(record(system.traits).dm).amount))){
-        const amount=formula(raw,context.bindings);
+        const amount=formula(raw,executionBindings(context));
         if(amount===null||!Object.hasOwn(HEALTH_TYPES,key)&&!['ALL','falling','maximum'].includes(key))result.issues.push(`Damage adjustment ${key} needs interpretation.`);
         else adjustments[key]=amount;
     }

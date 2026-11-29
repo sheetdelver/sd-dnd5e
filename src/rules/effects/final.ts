@@ -13,9 +13,12 @@ import { isRollRule } from './roll-rules';
 
 /** Native6.1.2 Common/Creature/Attributes preparation finishes before final AEs.
  * A small registry of completed numeric outputs, not another calculation engine.
- * Formulas, proficiency objects and other unqualified targets remain explicit.
+ * Proficiency objects and other unqualified targets remain explicit.
  */
 export function finalNumericTarget(key: string): NumericTarget | null {
+    if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.value$/.test(key)) return numericTarget(key);
+    if (key === 'system.attributes.prof' || /^system\.abilities\.(str|dex|con|int|wis|cha)\.mod$/.test(key))
+        return { label: key.slice(7), initial: null, min: -Infinity };
     if (/^system\.attributes\.hp\.(max|tempmax|dt)$/.test(key)) return numericTarget(key);
     if (/^system\.attributes\.hp\.(value|temp)$/.test(key))
         return { label: key.endsWith('.value') ? 'Current HP' : 'Temporary HP', initial: null, integer: true, min: 0 };
@@ -34,6 +37,9 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
         phaseNumbers[key.slice(7)] = value;
         setProjectedValue(actor, key, value);
     };
+    put('system.attributes.prof', context.proficiency);
+    for (const ability of ['str', 'dex', 'con', 'int', 'wis', 'cha']) for (const field of ['value', 'mod'])
+        put(`system.abilities.${ability}.${field}`, context.bindings[`abilities.${ability}.${field}`] ?? null);
     const hp = 'system.attributes.hp.', maximum = baseMaximumHP(context), effective = effectiveMaximumHP(context);
     const current = number(pathValue(context.actor, hp + 'value'));
     const prepared = current === null || effective.value === null ? null : Math.min(current, effective.value);

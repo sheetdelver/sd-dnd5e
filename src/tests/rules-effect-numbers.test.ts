@@ -37,8 +37,9 @@ assert.deepEqual(result('skills.ath.value').contributions.map(c => c.after), [.5
 assert.equal(JSON.stringify(actor), before);
 const model = evaluateCharacter(actor);
 assert.equal(model.groups.find(g => g.id === 'effects')!.sections.find(s => s.ruleId === 'effects/numeric')!.cells[0].value, 22);
-assert.equal(model.groups[0].sections.find(s => s.ruleId === 'character/abilities')!.cells.find(c => c.id === 'str')!.value, 22, 'Mapped initial changes feed the shared derived calculation');
-assert.ok(model.calculation?.issues.some(issue => issue.includes('final phase')), 'Unmapped final effect is explicitly reported');
+assert.equal(model.groups[0].sections.find(s => s.ruleId === 'character/abilities')!.cells.find(c => c.id === 'str')!.value, 99, 'Mapped final score overlays the prepared score');
+assert.equal(model.groups[0].sections.find(s => s.ruleId === 'character/abilities')!.cells.find(c => c.id === 'str-mod')!.value, 6, 'Final score keeps the modifier prepared from22');
+assert.ok(!model.calculation?.issues.some(issue => issue.includes('final phase')), 'Final score changes are mapped');
 
 const unresolved = structuredClone(actor);
 unresolved.effects.push({ name: 'Unresolved', system: { changes: [

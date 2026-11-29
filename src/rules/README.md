@@ -83,7 +83,10 @@ bonuses, mode counts and bounds. Passive scores retain earlier prepared
 contributions; fresh rolls include final registrations. Item enchantments support
 qualified source predicates and native single-pass initial/final changes. Unknown
 category inputs remain local. `effects/final.ts` composes qualified cached numeric
-outputs using an immutable prepared snapshot. Remaining final inputs/formulas and
+outputs and ability/proficiency inputs using an immutable prepared snapshot.
+`shared/phase-values.ts` separates fresh formula bindings from prepared caches;
+roll builders retain or recalculate proficiency according to their native path.
+Remaining final training/formula fields and
 derived item predicates remain pending. Ordinary dice-valued D20 bonuses are shared by the
 roll builders; static totals exclude nondeterministic expressions like native
 `simplifyBonus`. Damage/healing registrations

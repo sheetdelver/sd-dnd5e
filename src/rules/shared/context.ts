@@ -8,7 +8,7 @@ import type { ConditionState } from './conditions';
 export interface RulesContext {
     /** Immutable entry values for final-phase predicates; never arbitrary source traversal. */
     phaseNumbers?: Record<string, number | null>;
-    /** Cached prepared fields after the final pass, including unresolved results. */
+    /** Qualified numeric fields after the final pass, including unresolved results. */
     finalNumbers?: Record<string, { value: number | null; reason?: string }>;
     rollRules?: CatalogRollRules;
     itemRollRules?: Record<string,CatalogRollRules>;

@@ -12,10 +12,10 @@ const validTerm = (term: string) => /^(?:[12]d(?:2|4|6|8|10|12)|(?:floor|ceil)\(
 /** Native6.1.2 Proficiency + D20Roll/D20Die: flat display totals stay separate from rolled dice. */
 export function prepareCatalogD20(context: RulesContext, input: {
     diceBonus?:string; ability: string; total: number | null; mode: -1 | 0 | 1; scopes: {path: string; value: unknown}[];
-    coefficient?: number | null; roundUp?: boolean; flatProficiency?: number; fixed?: boolean; trailingBonus?: number; attack?: boolean;
+    proficiencyBase?: number | null; coefficient?: number | null; roundUp?: boolean; flatProficiency?: number; fixed?: boolean; trailingBonus?: number; attack?: boolean;
 }): CatalogD20 {
     const { range, reason } = d20SourceRange(input.scopes), flags = record(record(context.actor.flags).dnd5e);
-    const coefficient = input.coefficient ?? 0, base = context.proficiency ?? 0, roundUp = input.roundUp === true;
+    const coefficient = input.coefficient ?? 0, base = (input.proficiencyBase === undefined ? context.proficiency : input.proficiencyBase) ?? 0, roundUp = input.roundUp === true;
     const flat = input.flatProficiency ?? (roundUp ? Math.ceil : Math.floor)(base * coefficient);
     const dice = !input.fixed && context.options.proficiencyMode === 'dice' && coefficient !== 0;
     const term = dice ? proficiencyTerm(base, coefficient, roundUp) : undefined;
