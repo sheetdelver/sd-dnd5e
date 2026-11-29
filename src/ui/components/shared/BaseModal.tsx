@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useId } from 'react';
 
 /**
  * BaseModal — theme-aware wrapper around the native <dialog> element.
@@ -24,6 +24,8 @@ interface Props {
 }
 
 export default function BaseModal({ open, onClose, title, children, maxWidth = 480, labelledBy }: Props) {
+    const generatedId = useId();
+    const titleId = labelledBy ?? (title ? generatedId : undefined);
     const ref = useRef<HTMLDialogElement | null>(null);
 
     useEffect(() => {
@@ -59,7 +61,7 @@ export default function BaseModal({ open, onClose, title, children, maxWidth = 4
     return (
         <dialog
             ref={ref}
-            aria-labelledby={labelledBy}
+            aria-labelledby={titleId}
             onClick={handleClick}
             className="dnd5e-modal"
             style={{
@@ -68,6 +70,7 @@ export default function BaseModal({ open, onClose, title, children, maxWidth = 4
                 margin: 'auto',
                 maxHeight: '90dvh',
                 overflowY: 'auto',
+                overflowX: 'hidden',
                 padding: 0,
                 border: '2px solid var(--theme-border)',
                 borderRadius: 'var(--block-radius)',
@@ -77,7 +80,7 @@ export default function BaseModal({ open, onClose, title, children, maxWidth = 4
                 boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5), 0 0 16px var(--theme-glow)',
             }}
         >
-            <div style={{ padding: 'var(--space-md) var(--space-lg)' }}>
+            <div className="dnd-modal-content" style={{ padding: 'var(--space-md) var(--space-lg)' }}>
                 {title && (
                     <div style={{
                         display: 'flex',
@@ -87,7 +90,7 @@ export default function BaseModal({ open, onClose, title, children, maxWidth = 4
                         paddingBottom: 'var(--space-sm)',
                         borderBottom: '1px solid var(--theme-border)',
                     }}>
-                        <h2 id={labelledBy} style={{
+                        <h2 id={titleId} style={{
                             margin: 0,
                             fontSize: '14px',
                             fontFamily: 'var(--font-heading)',

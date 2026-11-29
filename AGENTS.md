@@ -70,9 +70,10 @@ The latest local source investigation used Foundry14.371 / D&D6.1.2. Older
 6.0.6 fixtures remain useful history, not current parity evidence. Pin source
 references and distinguish2014/2024 content when populating the rules catalog. Minimum-version admission remains ADR0002.
 The user deferred SDK extensions on November28: leave authoritative time/combat
-context gaps explicit while completing module-owned rules. After that work, compare
-the sheets against main and restore the prior styling; do not start that visual
-pass now. Core contracts and extensions require a separately selected scope.
+context gaps explicit while completing module-owned rules. On November29 the user
+selected visual recovery after confirming the alternate-ability controls. Compare
+main read-only and restore sheet/dialog presentation while retaining shared
+models and operations; visual work does not close outstanding rule coverage. Core contracts and extensions require a separately selected scope.
 
 The user deferred simplifying resource prompts until after coverage work. Continue
 module-owned landmarks with local commits; do not stop after each checkpoint for

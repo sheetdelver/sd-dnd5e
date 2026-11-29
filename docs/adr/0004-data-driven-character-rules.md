@@ -205,3 +205,12 @@ ability-specific chat labels.
 This is still partial mapping: other final fields, cached-only formulas, advanced predicates,
 transformations, activity choices and the previously deferred SDK-context gaps
 remain. The ADR stays Accepted pending broader mapping and play acceptance.
+
+## Visual recovery checkpoint — November29
+
+Following user confirmation of alternate-ability checks, the next pass restores
+compact save/skill columns, combat summaries and themed dialogs from the earlier
+sheet design. SDK navigation and shared model/operation boundaries remain intact.
+Expanded details retain less prominent fields and limitations. Isolated responsive
+renderer checks cover presentation and callbacks, not native rules acceptance.
+The outstanding mechanical boundaries above remain open.

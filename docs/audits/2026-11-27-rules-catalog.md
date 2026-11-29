@@ -6,6 +6,16 @@
 
 ## Current checkpoint — November29
 
+The user confirmed skill/tool ability selection works. The following visual pass
+restores compact saves/skills, combat summaries, expandable card details and themed
+edit/health/rest/inventory controls while preserving SDK navigation. Defense and
+condition summaries open full inspection. No rule or server behavior changed.
+Isolated renderer fixtures passed at1440/1280/1024/820/360px in a constrained host
+container, including edit and ability-roll callbacks and dialog overflow checks.
+A separate SDK-mounted rest fixture passed at1280/820/360px through review and
+mocked rolled recovery. These checks do not replace operator visual acceptance or
+establish native rules parity. The first restored styling pass is ready for review.
+
 Common class/species mappings now feed shared stats, casting, equipment, activity
 profiles and desktop/mobile roll/resource controls. This replaces the initial
 read-only staging described in the dated landmarks below. Rolling remains separate

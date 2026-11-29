@@ -21,7 +21,13 @@ Core-authorized source and declared world settings enter this pure pipeline:
 
 The sheet mounts the SDK `PageHeader` without a heading, keeping character identity
 in the sheet and dashboard navigation in Core-owned chrome. Its placement covers
-the catalog and retained legacy layouts.
+the catalog and retained legacy layouts. Compact saving throws and skill rows use
+model-provided training/ability metadata. Defense and condition summaries open the
+existing themed dialog for full inspection. Other cards retain their values in
+expandable details; editable values and action controls remain visible. Shared
+`BaseModal` supplies title labeling and theme-scoped control styles for edit,
+recovery, health and inventory dialogs. These are presentation choices, not a
+second calculation path.
 
 Action sections mark summary cells in the model. The generic renderer keeps rolls,
 DCs and counters visible while collapsing diagnostic details; it does not select
