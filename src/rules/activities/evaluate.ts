@@ -1,7 +1,7 @@
 import { ammunitionDamage } from './ammunition';
 import { weaponRollChoices, weaponDamageSource } from './weapon-modes';
 import { consumptionDescriptor } from './consumption';
-import { simpleRollFormula, scaledDamageFormula, criticalDamageFormula } from './formulas';
+import { boundFormula, simpleRollFormula, scaledDamageFormula, criticalDamageFormula } from './formulas';
 import { resourceEdit } from '../shared/controls';
 import { attackCell, attackProfile } from './attack';
 import type { RuleCell, RuleSection } from '../model';
@@ -22,20 +22,6 @@ function resolveItem(target: string, context: RulesContext): Record<string, unkn
         : parts.length <= 2 ? context.owned.filter(item => (!type || item.type === type) && record(item.system).identifier === key) : [];
     return matches.length === 1 && record(matches[0].system).identified !== false ? matches[0] : null;
 }
-/** Replace only already resolved numeric references; this function never executes dice or code. */
-function boundFormula(source: string, bindings: Record<string, number>, expressions: Record<string, string> = {}): string | null {
-    if (source.length > 4096) return null;
-    let complete = true;
-    const value = source.replace(/@([a-zA-Z][\w.-]*)/g, (_, key) => {
-        if (Object.hasOwn(expressions, key)) return `(${expressions[key]})`;
-        if (!Object.hasOwn(bindings, key)) { complete = false; return `@${key}`; }
-        return `(${bindings[key]})`;
-    });
-    if (!complete) return null;
-    const total = formula(value, bindings);
-    return total === null ? value : String(total);
-}
-
 function costCells(item: Record<string, unknown>, activity: Record<string, unknown>, context: RulesContext, bindings: Record<string, number>): RuleCell[] {
     const consumption = record(activity.consumption), targets = consumption.targets;
     if (targets !== undefined && !Array.isArray(targets)) return [{ id: 'costs', label: 'Resource costs', state: 'pending', value: null, note: 'Malformed consumption targets.' }];

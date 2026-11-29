@@ -21,7 +21,9 @@ assert.ok(long.changes.some(c => c.path === 'system.attributes.hp.value' && c.af
 assert.ok(long.changes.some(c => c.path === 'system.attributes.exhaustion' && c.after === 1));
 assert.ok(long.changes.filter(c => c.path === 'system.hd.spent').every(c => c.after === 0));
 assert.equal(long.changes.find(c => c.itemId === 'wind')?.after, 0, 'Long-rest profile precedes short-rest formula');
-assert.ok(long.exclusions.some(note => note.includes('Wand') && note.includes('roll-based')));
+assert.equal(long.rolls?.[0].formula, '1d6+1');
+assert.equal(long.rolls?.[0].maximum, 7);
+assert.ok(planRecovery(source, {...options, restVariant:'gritty'}, 'long', true).exclusions.some(note => note.includes('multi-day')));
 const legacy = planRecovery(source, { ...options, rulesVersion: 'legacy' }, 'long', false);
 assert.equal(legacy.changes.find(c => c.itemId === 'fighter')?.after, 1, 'Half total HD, largest die first');
 assert.ok(!legacy.changes.some(c => c.itemId === 'warlock'));
@@ -37,22 +39,26 @@ assert.ok(planRecovery(enchanted,options,'long',false).changes.some(c=>c.path===
 
 function runtime() {
     const f = temporaryHpRuntime(); Object.assign(f.actor(), structuredClone(source));
-    let calls = 0, lose = false;
+    let calls = 0, lose = false, rolls = 0, loseRoll = false, total = 4;
+    f.req.runtime.rolls = {roll:async formula => {rolls++; if (loseRoll) throw Error('Lost roll acknowledgement'); return {formula,total};}};
     const write = async (target: Record<string, unknown>, patch: Record<string, unknown>) => {
         calls++; for (const [path, value] of Object.entries(patch)) setProjectedValue(target, path, value);
         if (lose) throw Error('Lost acknowledgement'); return structuredClone(target);
     };
     f.req.runtime.documents.patch = async (_type, _id, patch) => write(f.actor(), patch);
     f.req.runtime.documents.items = { update: async (_parent, id, patch) => write(record(f.actor().items!.find(item => item._id === id)), patch), create: async () => { throw Error('unexpected create'); }, delete: async () => { throw Error('unexpected delete'); } };
-    return { ...f, calls: () => calls, lose: () => { lose = true; } };
+    return { ...f, calls: () => calls, rolls:() => rolls, total:(value:number) => {total = value;}, loseRoll:() => {loseRoll = true;}, lose: () => { lose = true; } };
 }
 {
     const f = runtime(), c = new RecoveryCommands(new CommandJournal());
     const review = await c.review(f.req, 'hero', 'long', true);
     assert.equal(review.phase, 'reviewed'); assert.equal(f.calls(), 0);
     const done = await c.execute(f.req, 'hero', review.operationId!);
-    assert.equal(done.phase, 'confirmed'); assert.equal(f.calls(), 4, 'Actor and three item updates');
-    await c.execute(f.req, 'hero', review.operationId!); assert.equal(f.calls(), 4, 'Duplicate does not replay');
+    assert.equal(done.phase, 'confirmed'); assert.equal(f.calls(), 5, 'Actor, three fixed recoveries and rolled wand recovery');
+    assert.equal(done.preview.rolls?.[0].total, 4);
+    assert.equal(record(record(f.actor().items!.find(item => item._id === 'wand')?.system).uses).spent, 0);
+    await c.execute(f.req, 'hero', review.operationId!); assert.equal(f.calls(), 5, 'Duplicate does not replay');
+    assert.equal(f.rolls(), 1, 'Duplicate does not reroll');
 }
 {
     const f = runtime(), c = new RecoveryCommands(new CommandJournal()), review = await c.review(f.req, 'hero', 'long', false);
@@ -68,4 +74,17 @@ function runtime() {
     const f = runtime(), c = new RecoveryCommands(new CommandJournal()); f.owner(false);
     await assert.rejects(c.review(f.req, 'hero', 'long', false), /ownership/); assert.equal(f.calls(), 0);
 }
-console.log('Shared recovery: edition, pool order, calendar exclusions, ownership, reviewed writes and replay protection PASS');
+{
+    const f = runtime(), c = new RecoveryCommands(new CommandJournal()), review = await c.review(f.req, 'hero', 'long', true);
+    f.loseRoll();
+    assert.equal((await c.execute(f.req, 'hero', review.operationId!)).phase, 'uncertain');
+    await c.execute(f.req, 'hero', review.operationId!);
+    assert.equal(f.rolls(), 1); assert.equal(f.calls(), 0, 'Lost roll is not retried and no recovery is guessed');
+}
+{
+    const f = runtime(), c = new RecoveryCommands(new CommandJournal()), review = await c.review(f.req, 'hero', 'long', true);
+    f.total(0);
+    assert.equal((await c.execute(f.req, 'hero', review.operationId!)).phase, 'confirmed');
+    assert.equal(f.calls(), 4, 'Zero recovery confirms without an empty item update');
+}
+console.log('Shared recovery: edition, pool order, calendar, rolled uses, ownership and replay protection PASS');

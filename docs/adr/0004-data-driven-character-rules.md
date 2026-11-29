@@ -173,3 +173,8 @@ Container capacity now also comes from the shared physical tree, alongside carri
 weight. Generic inventory cards receive contents/count/capacity cells directly.
 Nested quantities, unit conversion and legacy normalization stay in shared rules;
 container movement and automatic encumbrance conditions remain separate.
+
+Rest reviews now include bounded dice-based item/activity recovery. Shared formula
+binding and native UsesField clamping determine results; the existing journal
+records each SDK roll before updates, so retries/status cannot reroll. Multi-day
+recovery, item destruction and rest expiry remain explicit exceptions.

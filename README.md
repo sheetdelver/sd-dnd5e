@@ -9,7 +9,7 @@ Support is still in development.
 - Shared class/species progression, stats, equipment and spellcasting calculations.
 - Ability checks, saves, attacks and damage/healing rolls with weapon, ammunition and cast-level/critical choices.
 - Typed damage/healing, automatic death saves, hit dice, spell slots and equipment controls.
-- Hit-die healing, reviewed activity costs and short/long rest recovery.
+- Hit-die healing, reviewed activity costs and short/long rest recovery, including rolled charges.
 - Item descriptions, artwork, effects, container capacity and condition inspection.
 - Explicit explanations for unfinished rule mappings.
 

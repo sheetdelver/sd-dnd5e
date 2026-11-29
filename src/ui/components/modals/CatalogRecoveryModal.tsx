@@ -18,7 +18,8 @@ export default function CatalogRecoveryModal({ onClose, initialType }: { onClose
         </>}
         {outcome && <>
             <h3>{outcome.phase === 'confirmed' ? 'Recovery applied' : 'Recovery changes'}</h3>
-            {outcome.preview.changes.length ? <ul>{outcome.preview.changes.map((change, i) => <li key={i}>{change.label}: {String(change.before ?? 'not recorded')} → {change.after}{outcome.completed.includes(change.itemId ?? actorId) ? ' (applied)' : ''}</li>)}</ul> : <p>Nothing needs recovery.</p>}
+            {!!outcome.preview.rolls?.length && <><h3>Recovery rolls</h3><ul>{outcome.preview.rolls.map((roll, i) => <li key={i}>{roll.label}: {roll.formula}{roll.total === undefined ? ' — roll when applied' : ` — rolled ${roll.total}`}</li>)}</ul></>}
+            {outcome.preview.changes.length ? <ul>{outcome.preview.changes.map((change, i) => <li key={i}>{change.label}: {String(change.before ?? 'not recorded')} → {change.after}{outcome.completed.includes(change.itemId ?? actorId) ? ' (applied)' : ''}</li>)}</ul> : !outcome.preview.rolls?.length ? <p>Nothing needs recovery.</p> : null}
             {outcome.preview.exclusions.length > 0 && <><h3>Handle separately</h3><ul>{outcome.preview.exclusions.map(note => <li key={note}>{note}</li>)}</ul></>}
             {outcome.reason && <p role="status">{outcome.reason}</p>}
             {['partial', 'uncertain', 'executing'].includes(outcome.phase) && <p role="status">Recovery may be incomplete. Inspect the character in Foundry before starting another rest. Completed document updates: {outcome.completed.length}.</p>}

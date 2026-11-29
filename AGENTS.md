@@ -34,8 +34,9 @@ configured deterministic costs together through the existing command journal. Th
 where not migrated. Shared rest recovery is reviewed and applied through the command journal;
 do not revive the old incomplete Rest.tsx execution. Hit-die healing, kept-d20 death
 outcomes and owner-entered typed damage/healing use the same scoped journal.
-Concentration cleanup and combat-dependent health conditions remain manual. Dice-based rest
-recovery and expiry/target effects remain manual. The user authorized continuing toward a practical80%
+Concentration cleanup and combat-dependent health conditions remain manual. Rest
+reviews include bounded dice-based resource recovery; multi-day recovery and
+expiry/target effects remain manual. The user authorized continuing toward a practical80%
 checkpoint, with local commits between landmarks. Percentage estimates must
 identify their scope and never imply measured native parity.
 

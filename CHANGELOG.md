@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Roll rest resource recovery
+
 - Show nested container capacity
 
 - Apply typed damage and healing

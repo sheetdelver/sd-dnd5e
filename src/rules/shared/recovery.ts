@@ -4,16 +4,24 @@ import { baseMaximumHP } from './health';
 import { evaluateCasting } from './casting';
 import { number, record, text, itemName, pathValue } from './source';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
+import {boundFormula, simpleRollFormula} from '../activities/formulas';
 
 export interface RecoveryChange { itemId: string | null; path: string; before: unknown; after: number; label: string }
-export interface RecoveryPlan { type: 'short' | 'long'; newDay: boolean; changes: RecoveryChange[]; exclusions: string[] }
+export interface RecoveryRoll {itemId: string; path: string; before: unknown; spent: number; maximum: number; label: string; formula: string; total?: number}
+export interface RecoveryPlan { type: 'short' | 'long'; newDay: boolean; changes: RecoveryChange[]; exclusions: string[]; rolls?: RecoveryRoll[] }
 const valid = (n: number | null): n is number => n !== null && Number.isSafeInteger(n) && n >= 0 && n <= 1e9;
 
-/** Native 6.1.2 rest defaults and UsesField recovery. Pure, no dice/time/target writes. */
+export function rolledRecoveryChange(roll: RecoveryRoll, total: number): RecoveryChange {
+    if (!Number.isSafeInteger(total) || Math.abs(total) > 1e9) throw new Error('Recovery total requires manual interpretation');
+    return {itemId:roll.itemId, path:roll.path, before:roll.before, label:roll.label,
+        after:Math.max(0, Math.min(roll.maximum, roll.spent - total))};
+}
+
+/** Native 6.1.2 rest defaults and UsesField recovery. Pure plans; the SDK rolls during execution. */
 export function planRecovery(source: unknown, options: CatalogOptions, type: 'short' | 'long', newDay: boolean): RecoveryPlan {
     const { context, sourceContext, actorIssues } = prepareCharacterContext(source, options);
     const original = sourceContext.actor, system = record(context.actor.system), attrs = record(system.attributes);
-    const result: RecoveryPlan = { type, newDay, changes: [], exclusions: [] };
+    const result: RecoveryPlan = { type, newDay, changes: [], exclusions: [], rolls:[] };
     const excluded = (label: string, reason: string) => result.exclusions.push(`${label}: ${reason}`);
     const add = (label: string, path: string, after: number | null, itemId: string | null = null) => {
         const document = itemId ? sourceContext.owned.find(item => item._id === itemId) : original;
@@ -90,7 +98,15 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
                 else add(`${pool.name} uses spent`, `${pool.path}.spent`, maximum, id);
             } else if (recoveryType === 'formula') {
                 const delta = formula(row.formula, bindings);
-                if (delta === null || !Number.isSafeInteger(delta) || newDay && ['day', 'dawn', 'dusk'].includes(period) && options.restVariant === 'gritty') excluded(pool.name, 'roll-based or multi-day recovery requires manual resolution.');
+                if (newDay && ['day', 'dawn', 'dusk'].includes(period) && options.restVariant === 'gritty') excluded(pool.name, 'multi-day recovery requires manual resolution.');
+                else if (delta === null) {
+                    const expression = typeof row.formula === 'string' ? boundFormula(row.formula, bindings, context.expressions) : null;
+                    if (!expression || !simpleRollFormula(expression)) excluded(pool.name, 'recovery formula requires manual resolution.');
+                    else if (record(data.uses).autoDestroy || data.autoDestroy) excluded(pool.name, 'rolled recovery may deplete and destroy this item; handle it in Foundry.');
+                    else result.rolls!.push({itemId:id, path:`${pool.path}.spent`, before:pathValue(sourceContext.owned.find(item => item._id === id), `${pool.path}.spent`) ?? null,
+                        spent, maximum, formula:expression, label:`${pool.name} uses spent`});
+                }
+                else if (!Number.isSafeInteger(delta)) excluded(pool.name, 'fractional recovery requires manual resolution.');
                 else if ((record(data.uses).autoDestroy || data.autoDestroy) && spent - delta >= maximum) excluded(pool.name, 'depletion may destroy the item; handle it in Foundry.');
                 else add(`${pool.name} uses spent`, `${pool.path}.spent`, Math.max(0, Math.min(maximum, spent - delta)), id);
             } else excluded(pool.name, 'unknown recovery type.');

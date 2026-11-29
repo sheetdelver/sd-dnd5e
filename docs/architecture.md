@@ -117,8 +117,12 @@ The dialog retains only its caller/world/actor-scoped operation reference.
 Short rests recover Pact slots and configured short-rest uses. Long rests recover
 HP/temp HP, edition-specific hit dice, slots, exhaustion and configured uses.
 Daily recovery follows calendar settings and an explicit new-day choice.
-Dice-based/multi-day formula recovery, rest-expiring effects and
-native rest hooks/time advancement are excluded. No legacy rest implementation is
+Bounded dice-based item/activity recovery formulas appear in the review. The
+server resolves references using the shared formula compiler, rolls each once via
+SDK, clamps spent uses and retains totals in the journal before document changes.
+Status does not reroll; zero-change rolls confirm without empty item writes.
+Unresolved formulas, gritty multi-day recovery, rolled recovery on auto-destroy
+items, rest-expiring effects and native rest hooks/time advancement are excluded. No legacy rest implementation is
 re-enabled.
 
 Class hit-die controls use `shared/hit-die.ts` and POST `health/hit-die`.
@@ -2029,5 +2033,5 @@ condition/time/subtype/local-effect combinations cannot use this admission.
 ## Native version admission
 
 Current native minimum: **6.0.6**, with no upper admission bound. See
-[ADR-0002](adr/0002-native-version-compatibility.md). Settings/defaults and rules-context admission use >=6.0.6. Foundry 14 build 367+, schema validation, rule-profile checks and context revision checks remain required. The module remains experimental and its broader lifecycle work stays paused.
+[ADR-0002](adr/0002-native-version-compatibility.md). Settings/defaults and rules-context admission use >=6.0.6. Foundry 14 build 367+, schema validation, rule-profile checks and context revision checks remain required. The module remains experimental; creation/advancement remains outside the active catalog pass.
 Dated native verification does not claim parity with every future release.

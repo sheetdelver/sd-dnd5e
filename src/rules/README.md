@@ -59,7 +59,8 @@ to native spent values. SDK document operations retain authorization/lifecycle.
 Rolling is separate from consuming a resource. `activities/consumption.ts` plans
 configured deterministic costs together, including ammunition/thrown quantities and
 ordinary additive upcast scaling; `shared/recovery.ts` plans short/long rest
-recovery. Both feed reviewed server operations through existing SDK documents and
+recovery, including bounded dice formulas evaluated once through SDK rolls during
+execution. Both feed reviewed server operations through existing SDK documents and
 the command journal. Presentation submits choices, never authoritative patches.
 Shared weapon setup choices compose mode and ammunition attack/damage variants.
 `shared/hit-die.ts` plans one-click class die healing through the same journal.

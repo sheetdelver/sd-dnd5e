@@ -51,7 +51,7 @@ runtime research remain separate.
 | Checks, attacks, damage/healing | Shared D20 traits, weapon/ammunition, cast-level and critical choices | Fractional dice counts and target-aware choices |
 | Health/session | Hit-die healing, death-save outcomes, typed damage/healing with shared defenses and HP/temp updates | Concentration cleanup, special damage rules and combat-dependent conditions |
 | Physical inventory | Nested carried/container weight, capacity usage, currency, attunement and controls | Container movement/limit enforcement and automatic encumbrance conditions |
-| Recovery | Reviewed short/long recovery through existing journal | Dice/multi-day recovery, effect expiry, native hooks/time |
+| Recovery | Reviewed short/long recovery, including bounded dice-based item/activity uses | Multi-day recovery, destructive recovery, effect expiry, native hooks/time |
 | Activity use | Reviewed combined costs, ammunition/thrown quantities and counters | Complex scaling/random costs, targeting and native use effects |
 | Effects | Mapped initial actor effects, permanent item enchantments, conditions | Later phases, dynamic predicates, transformations; authoritative time/combat context |
 | Presentation/integration | Beyond-style sheet, SDK navigation, shared model | Operator review and migration of retained legacy cards/actions |
@@ -66,8 +66,10 @@ Creation/advancement UI and the parked browser experiment remain outside this pa
 Verification: the November29 health checkpoint passed the full offline9 tooling/
 118 module suites, explicit466-file typing and isolated package/boundary checks
 on localCore0.22.4. Actual renderer fixtures passed360/820/1280 using mocked SDK
-operations. Subsequent container mapping has focused physical/normalization/catalog
-checks and explicit module typing; it did not repeat the historical full matrix.
+operations. Subsequent container and recovery mappings passed focused physical/normalization/
+catalog/recovery/activity/formula checks and explicit467-file typing. Rest renderer
+checks also passed360/820/1280. Final isolated package/boundary checks passed.
+These did not repeat the historical full matrix.
 No production/live Actor mutations, fresh native acceptance, remote CI, release
 or public-contract/floor change is claimed. Retained34-value native comparisons
 remain historical evidence; they were not rerun for these workflows.
@@ -748,3 +750,19 @@ Reference: native6.1.2 ContainerData contentsCount/contentsWeight/computeCapacit
 and capacity/quantity migrations. Volume does not determine native capacity.
 These are read models; moving items, enforcing limits and automatic encumbrance
 conditions remain unfinished. No UI-specific calculation or document write added.
+
+## November29 — rolled rest recovery
+
+- [x] Rest preview lists item/activity dice formulas with resolved actor/item/scale
+  references. Existing shared arithmetic/dice grammar bounds execution.
+- [x] Apply rolls once via SDK before document recovery, clamps spent uses, retains
+  totals and reports updated uses. Zero recovery needs no redundant Item update.
+- [x] Confirmed or uncertain operations never replay their rolls. Source/owner
+  changes still stop remaining writes through the existing command journal.
+- [x] Focused recovery, activity, controls and scaling suites pass; explicit467-file
+  typing and actual renderer360/820/1280 checks pass with mocked SDK operations.
+
+Reference: native6.1.2 UsesField.recoverUses. Gritty multi-day formulas, formulas
+outside the supported grammar, auto-destroy items, native hooks/time and effect
+expiry remain manual. The existing rest review is reused without another prompt.
+No live rest/resource acceptance or native hook parity is claimed.

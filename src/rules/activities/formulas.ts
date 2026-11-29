@@ -3,6 +3,20 @@ import type { CatalogOptions } from '../model';
 import type { DamageSource606 } from '../../logic/preparation/damage-source';
 import { deterministicFormula606 as constant } from '../../logic/preparation/deterministic-formula';
 
+/** Resolve known numeric/scale references without evaluating dice or scripts. */
+export function boundFormula(source: string, bindings: Record<string, number>, expressions: Record<string, string> = {}): string | null {
+    if (source.length > 4096) return null;
+    let complete = true;
+    const value = source.replace(/@([a-zA-Z][\w.-]*)/g, (_, key) => {
+        if (Object.hasOwn(expressions, key)) return `(${expressions[key]})`;
+        if (!Object.hasOwn(bindings, key)) { complete = false; return `@${key}`; }
+        return `(${bindings[key]})`;
+    });
+    if (!complete) return null;
+    const total = constant(value, bindings);
+    return total === null ? value : String(total);
+}
+
 /** Narrow ordinary dice grammar; unsupported native modifiers remain readable previews. */
 export function simpleRollFormula(source: string): boolean {
     if (!source || source.length > 4096 || !/^[\d\s.d()+*/-]+$/i.test(source)) return false;

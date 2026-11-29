@@ -3,10 +3,10 @@ import { SdkError } from '@sheet-delver/sdk';
 import type { ModuleServerRequest } from '@sheet-delver/sdk/server';
 import { resolveRulesContext } from '../../logic/rules-context';
 import { catalogOptions } from '../../rules/shared/options';
-import { planRecovery, type RecoveryPlan } from '../../rules/shared/recovery';
+import { planRecovery, rolledRecoveryChange, type RecoveryPlan } from '../../rules/shared/recovery';
 import { record } from '../../rules/shared/source';
 import { characterFingerprint as fingerprint, ownedCharacter as owned, documentChangesDriver } from './document-changes';
-import { CommandJournal, commandJournal, type CommandPlan, type CommandRecord, type Json } from './journal';
+import { CommandJournal, commandJournal, type CommandPlan, type CommandRecord, type CommandReceipt, type Json } from './journal';
 
 function settings(req: ModuleServerRequest) {
     const rules = resolveRulesContext(req.runtime.world?.snapshot());
@@ -27,16 +27,37 @@ export class RecoveryCommands {
         const rules = settings(req), actor = await owned(req, actorId);
         req.runtime.world!.assertRevision(rules.identity!.contextRevision);
         const preview = planRecovery(actor, catalogOptions(rules), type, newDay);
-        if (!preview.changes.length) return { operationId: null, actorId, phase: 'nothing-to-recover', preview, completed: [] as string[] };
-        const targets = [...new Set(preview.changes.map(change => change.itemId))];
+        if (!preview.changes.length && !preview.rolls?.length) return { operationId: null, actorId, phase: 'nothing-to-recover', preview, completed: [] as string[] };
+        const targets = [...new Set([...preview.changes.map(change => change.itemId), ...(preview.rolls ?? []).map(roll => roll.itemId)])];
         const plan: CommandPlan = { intent: { kind: 'rest', ...preview } as unknown as Json, fingerprints: { source: fingerprint(actor) },
-            steps: targets.map((target, i) => ({ id: `recovery-${i}`, kind: target ? 'item' : 'actor', summary: target ?? actorId })) };
+            steps: [...(preview.rolls ?? []).map((roll, i) => ({id:`roll-${i}`, kind:'roll', summary:roll.label})),
+                ...targets.map((target, i) => ({ id: `recovery-${i}`, kind: target ? 'item' : 'actor', summary: target ?? actorId }))] };
         return this.view(await this.journal.review(req, actorId, randomUUID(), plan));
     }
     async execute(req: ModuleServerRequest, actorId: string, operationId: string) {
         return this.view(await this.journal.executeReviewed(req, actorId, operationId, plan => {
             const preview = recovery(plan);
-            return documentChangesDriver(req, actorId, plan, preview, () => { settings(req); });
+            const changes = {changes:structuredClone(preview.changes)};
+            const driver = documentChangesDriver(req, actorId, plan, changes, () => { settings(req); });
+            const totals = new Map<string, number>();
+            return {...driver, dispatch:async (step):Promise<CommandReceipt> => {
+                if (step.kind === 'roll') {
+                    const profile = preview.rolls?.[Number(step.id.slice(5))];
+                    if (!profile) throw new SdkError('conflict', 'Recovery roll was not reviewed');
+                    const actor = await owned(req, actorId);
+                    const roll = await req.runtime.rolls.roll(profile.formula, `Recovery: ${profile.label}`, {displayChat:true, speaker:{actor:actorId, alias:String(actor.name ?? 'Character')}});
+                    if (roll.formula !== profile.formula) throw new SdkError('not_ready', 'Recovery formula acknowledgement changed');
+                    const change = rolledRecoveryChange(profile, roll.total);
+                    if (change.after !== profile.spent) changes.changes.push(change);
+                    totals.set(step.id, roll.total);
+                    return {ids:[`Actor.${actorId}.Item.${profile.itemId}`], details:{total:roll.total}};
+                }
+                const target = step.kind === 'item' ? step.summary : null;
+                if (!changes.changes.some(change => change.itemId === target)) return {ids:[`Actor.${actorId}`], details:{matches:true}};
+                return driver.dispatch(step);
+            }, confirm:async (step, receipt) => step.kind === 'roll'
+                ? totals.has(step.id) && record(receipt.details).total === totals.get(step.id)
+                : driver.confirm(step, receipt)};
         }));
     }
     async status(req: ModuleServerRequest, actorId: string, operationId: string) {
@@ -46,8 +67,17 @@ export class RecoveryCommands {
         return this.view(row);
     }
     private view(row: CommandRecord) {
-        return { operationId: row.scope.operation, actorId: row.scope.actor, phase: row.phase, preview: recovery(row.plan),
-            completed: row.steps.filter(step => step.state === 'confirmed').map(step => step.summary), ...(row.reason ? { reason: row.reason } : {}) };
+        const preview = structuredClone(recovery(row.plan));
+        for (const [index, roll] of (preview.rolls ?? []).entries()) {
+            const step = row.steps.find(step => step.id === `roll-${index}`), total = record(step?.receipt?.details).total;
+            if (step?.state === 'confirmed' && typeof total === 'number') {
+                roll.total = total;
+                const change = rolledRecoveryChange(roll, total);
+                if (change.after !== roll.spent) preview.changes.push(change);
+            }
+        }
+        return { operationId: row.scope.operation, actorId: row.scope.actor, phase: row.phase, preview,
+            completed: row.steps.filter(step => step.state === 'confirmed' && step.kind !== 'roll').map(step => step.summary), ...(row.reason ? { reason: row.reason } : {}) };
     }
 }
 export const recoveryCommands = new RecoveryCommands();
