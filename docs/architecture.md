@@ -2117,3 +2117,11 @@ Native applyDamage does not itself automate massive damage or damage-triggered
 death failures. Those remain explicit player/GM decisions, rather than a missing
 Core capability. Automatic downed status creation needs combat/settings context;
 concentration cleanup additionally needs authoritative dependent-effect identity.
+
+Actor roll registrations keep distinct prepared and execution snapshots. Initial
+registrations contribute to earlier cached checks and passive scores; final
+registrations join fresh check/save/attack/damage construction after initial
+field effects. Final eligibility is evaluated against that later snapshot. The
+UI displays the model's cached values and uses its separate roll descriptor; no
+component recalculates a bonus. This maps registered rules, not arbitrary final
+Actor field changes or unqualified origin/target inputs.

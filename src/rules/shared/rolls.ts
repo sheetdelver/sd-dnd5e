@@ -2,7 +2,7 @@ import {rollRules} from '../effects/roll-rules';
 import {ruleScopes606} from '../../logic/preparation/applied-rules';
 import type { RuleCell, RuleGroup, RuleRoll, CharacterRulesModel } from '../model';
 import type { RulesContext } from './context';
-import { initiativeMode } from './checks';
+import { initiativeMode,initiativeCell,baseCheck } from './checks';
 import { record, pathValue } from './source';
 import { catalogD20Roll, prepareCatalogD20 } from './d20';
 
@@ -26,18 +26,21 @@ export function attachCheckRolls(context: RulesContext, groups: RuleGroup[]): vo
             if (flags.reliableTalent === true && ['skill', 'tool'].includes(type) && Number(pathValue(system, `${type === 'skill' ? 'skills' : 'tools'}.${cell.id}.value`)) >= 1) scopes.push({ path: 'reliableTalent', value: { min: 10 } });
             const fixed = initiative && context.options.initiativeScore === 'all';
             const passiveMode = fixed ? initiativeMode(context, ability, true) : 0;
+            const fresh=initiative?null:baseCheck(context,type==='save'?'save':type==='ability'?'check':type as 'skill'|'tool',ability,type==='skill'||type==='tool'?record(system[type==='skill'?'skills':'tools'])[cell.id]:record(system.abilities)[ability],cell.id);
+            const execution=initiative?initiativeCell(context,'execution'):null;
             const displayed = typeof cell.value === 'number' ? cell.value : null;
-            const total = fixed ? displayed === null || passiveMode === null ? null : 10 + displayed + passiveMode * 5 : typeof cell.value === 'number' ? cell.value : null;
-            const reason = rules.reason ?? (total === null ? cell.note ?? 'Check calculation is unavailable.'
-                : cell.rollMode === null ? 'Roll mode needs interpretation.'
+            const total = fixed ? displayed === null || passiveMode === null ? null : 10 + displayed + passiveMode * 5 : initiative?typeof execution?.value==='number'?execution.value:null:fresh?.total??null;
+            const executionMode=initiative?execution?.rollMode:fresh?.mode;
+            const reason = rules.reason ?? fresh?.reason ?? (total === null ? cell.note ?? 'Check calculation is unavailable.'
+                : !fixed && executionMode === null ? 'Roll mode needs interpretation.'
                 : initiative && context.options.initiativeScore === undefined ? 'Initiative score setting is unavailable.'
                 : initiative && !fixed && context.options.initiativeTiebreaker === undefined ? 'Initiative tie-breaker setting is unavailable.'
                 : undefined);
-            const sourceMode = fixed ? 0 : cell.rollMode ?? 0;
+            const sourceMode = fixed ? 0 : initiative?execution?.rollMode??0:fresh?.mode??0;
             const trailingBonus = initiative && !fixed && context.options.initiativeTiebreaker ? (context.bindings[`abilities.${ability}.value`] ?? 0) / 100 : 0;
             if (fixed && total !== null) cell.detail = `Fixed score ${total}`;
             cell.roll = { key: `${type}:${initiative ? 'initiative' : cell.id}`, label: `${cell.label}${type === 'save' ? ' Saving Throw' : initiative ? '' : ' Check'}`,
-                check: { ...prepareCatalogD20(context,{ ability, total,diceBonus:cell.checkContext?.diceBonus, mode:sourceMode, fixed, trailingBonus, scopes, coefficient:cell.checkContext?.training, roundUp:cell.checkContext?.roundUp, flatProficiency:cell.checkContext?.flatProficiency }),
+                check: { ...prepareCatalogD20(context,{ ability, total,diceBonus:initiative?execution?.checkContext?.diceBonus:fresh?.diceBonus, mode:sourceMode, fixed, trailingBonus, scopes, coefficient:cell.checkContext?.training, roundUp:cell.checkContext?.roundUp, flatProficiency:cell.checkContext?.flatProficiency }),
                     ...(reason ? { formula: null, unavailableReason: reason } : {}) } };
         }
     }

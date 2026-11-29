@@ -11,31 +11,32 @@ export const isRollRule = (change:EffectChange) => (CATEGORIES.includes(change.k
 export interface CatalogRollRules {snapshot:RuleSnapshot606; issues:Record<string,string[]>}
 
 /** Register initial actor rules once; conditions are evaluated again for each configured roll. */
-export function collectRollRules(plan:EffectPlan):CatalogRollRules {
+export function collectRollRules(plan:EffectPlan,finalPlan:EffectPlan=plan):CatalogRollRules {
     const rows:RegisteredRule[]=[],issues:Record<string,string[]>={};
-    for(const entry of plan.entries) {
+    const entries=[...plan.entries.map(entry=>({...entry,changes:entry.changes.filter(change=>change.phase!=='final')})),...finalPlan.entries.map(entry=>({...entry,changes:entry.changes.filter(change=>change.phase==='final')}))];
+    for(const entry of entries) {
         if(entry.eligibility==='excluded')continue;
         for(const change of entry.changes.filter(isRollRule)) {
-            const reason=entry.eligibility==='pending'?entry.reason:change.phase!=='initial'?'Later-phase roll rule registration is not mapped.'
+            const reason=entry.eligibility==='pending'?entry.reason:!['initial','final'].includes(change.phase)?'Unknown roll rule preparation phase.'
                 :change.replacement&&change.replacement!=='target'?'Origin replacement for roll rules is not mapped.':undefined;
             if(reason){(issues[change.key]??=[]).push(reason);continue;}
             rows.push({effectId:entry.id,itemId:entry.item?String(entry.item._id):null,key:change.key,type:change.operation,value:change.value,
-                phase:'initial',priority:change.priority??100,order:rows.length,ruleCondition:change.conditions,effectCondition:record(entry.source.system).conditions});
+                phase:change.phase as 'initial'|'final',priority:change.priority??100,order:rows.length,ruleCondition:change.conditions,effectCondition:record(entry.source.system).conditions});
         }
     }
-    rows.sort((a,b)=>a.priority-b.priority||a.order-b.order);
-    return {snapshot:{prepared:rows,execution:rows},issues};
+    rows.sort((a,b)=>Number(a.phase==='final')-Number(b.phase==='final')||a.priority-b.priority||a.order-b.order);
+    return {snapshot:{prepared:rows.filter(row=>row.phase==='initial'),execution:rows},issues};
 }
 
 /** Shared numeric bonuses/mode counts/bounds. Unknown predicates affect their category only. */
-export function rollRules(context:RulesContext,category:'check'|'save'|'attack',roll:RuleRoll606,bindings=context.bindings, skipBonus=false,item?:Record<string,unknown>) {
+export function rollRules(context:RulesContext,category:'check'|'save'|'attack',roll:RuleRoll606,bindings=context.bindings, skipBonus=false,item?:Record<string,unknown>,phase:'prepared'|'execution'='execution') {
     const rules=rulesForItem(context,item);
     const snapshot=rules?.snapshot??{prepared:[],execution:[]};
     const selected={prepared:snapshot.prepared.filter(row=>row.type!=='dnd5e.bonus'),execution:snapshot.execution.filter(row=>row.type!=='dnd5e.bonus')};
-    const result:ReturnType<typeof configureRules606>&{diceBonus?:string}=configureRules606(selected,category,roll,bindings);
+    const result:ReturnType<typeof configureRules606>&{diceBonus?:string}=configureRules606(selected,category,roll,bindings,phase);
     if(!skipBonus) {
         const values:string[]=[];
-        for(const key of ['d20',category])for(const row of snapshot.execution.filter(row=>row.key===key&&row.type==='dnd5e.bonus')) {
+        for(const key of ['d20',category])for(const row of snapshot[phase].filter(row=>row.key===key&&row.type==='dnd5e.bonus')) {
             const effect=ruleCondition606(row.effectCondition,roll,bindings),condition=ruleCondition606(row.ruleCondition,roll,bindings);
             if(effect.status!=='ready'||condition.status!=='ready'){result.reason??='Applied rule condition snapshot/property requires qualification';continue;}
             if(!effect.matches||!condition.matches||row.value==null||row.value==='')continue;

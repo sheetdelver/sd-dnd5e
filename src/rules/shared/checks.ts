@@ -44,7 +44,7 @@ function proficiency(context: RulesContext, kind: Kind, ability: string, source:
     return { value, roundUp: false };
 }
 
-export function baseCheck(context: RulesContext, kind: Kind, ability: string, source: unknown, key?: string, rollType?: string): CheckResult {
+export function baseCheck(context: RulesContext, kind: Kind, ability: string, source: unknown, key?: string, rollType?: string,phase:'prepared'|'execution'='execution'): CheckResult {
     const system = record(context.actor.system), data = record(source), abl = record(record(system.abilities)[ability]);
     const modifier = context.bindings[`abilities.${ability}.mod`];
     if (modifier === undefined) return { total: null, coefficient: null, reason: 'The selected ability score is not recorded.' };
@@ -55,7 +55,7 @@ export function baseCheck(context: RulesContext, kind: Kind, ability: string, so
     if (kind === 'check' || kind === 'save') bonuses.push(bonus(abl, `${kind}.roll.bonus`, context));
     else bonuses.push(bonus(data, 'roll.bonus', context), bonus(abl, 'check.roll.bonus', context), bonus(system, `rolls.ability.${kind}.bonus`, context));
     if (bonuses.some(value => value.flat === null)) return { total: null, coefficient: prof.value, reason: 'A bonus has an unresolved formula or unsupported dice expression.' };
-    const rules = rollRules(context,kind === 'save' ? 'save' : 'check',{ability,proficient:prof.value>=1,type:rollType ?? (kind === 'skill' || kind === 'tool' ? kind : 'ability'),...(kind === 'skill' || kind === 'tool' ? {[kind]:key} : {})});
+    const rules = rollRules(context,kind === 'save' ? 'save' : 'check',{ability,proficient:prof.value>=1,type:rollType ?? (kind === 'skill' || kind === 'tool' ? kind : 'ability'),...(kind === 'skill' || kind === 'tool' ? {[kind]:key} : {})},context.bindings,false,undefined,phase);
     if(rules.reason)return {total:null,coefficient:prof.value,reason:rules.reason};
     const flat = (prof.roundUp ? Math.ceil : Math.floor)((context.proficiency ?? 0) * prof.value);
     const paths = kind === 'check' || kind === 'save'
@@ -77,7 +77,7 @@ function row(id: string, label: string, ability: string, result: CheckResult): R
 
 function passiveCell(context: RulesContext, key: string, source: unknown): RuleCell {
     const system = record(context.actor.system), data = record(source), flags = record(record(context.actor.flags).dnd5e);
-    const ability = text(data.ability) ?? SKILL_ABILITIES[key], check = baseCheck(context, 'skill', ability, data, key);
+    const ability = text(data.ability) ?? SKILL_ABILITIES[key], check = baseCheck(context, 'skill', ability, data, key,undefined,'prepared');
     const passiveBonus = bonus(data, 'bonuses.passive', context).flat;
     const mode = check.passiveMode ?? null;
     const observant = flags.observantFeat === true && ['prc', 'inv'].includes(key) ? 5 : 0;
@@ -90,21 +90,21 @@ export function checkSections(context: RulesContext): RuleSection[] {
     const system = record(context.actor.system), abilities = record(system.abilities), skills = record(system.skills), tools = record(system.tools);
     const section = (id: string, title: string, cells: RuleCell[]): RuleSection => ({ id: `character-${id}`, title, ruleId: `character/${id}`, cells });
     return [
-        section('ability-checks', 'Ability checks (base)', Object.keys(ABILITIES).map(key => row(key, ABILITIES[key], key, baseCheck(context, 'check', key, abilities[key])))),
-        section('saves', 'Saving throws (base)', Object.keys(ABILITIES).map(key => row(key, ABILITIES[key], key, baseCheck(context, 'save', key, abilities[key])))),
+        section('ability-checks', 'Ability checks (base)', Object.keys(ABILITIES).map(key => row(key, ABILITIES[key], key, baseCheck(context, 'check', key, abilities[key],undefined,undefined,'prepared')))),
+        section('saves', 'Saving throws (base)', Object.keys(ABILITIES).map(key => row(key, ABILITIES[key], key, baseCheck(context, 'save', key, abilities[key],undefined,undefined,'prepared')))),
         section('skills', 'Skills (base)', Object.keys(SKILL_ABILITIES).map(key => {
             const source = record(skills[key]), ability = text(source.ability) ?? SKILL_ABILITIES[key];
-            return row(key, SKILL_LABELS[key], ability, baseCheck(context, 'skill', ability, source, key));
+            return row(key, SKILL_LABELS[key], ability, baseCheck(context, 'skill', ability, source, key,undefined,'prepared'));
         })),
         section('tools', 'Tools (base)', Object.entries(tools).map(([key, source]) => {
             const ability = text(record(source).ability) ?? 'int';
-            return row(key, TOOL_LABELS_606[key] ?? key, ability, baseCheck(context, 'tool', ability, source, key));
+            return row(key, TOOL_LABELS_606[key] ?? key, ability, baseCheck(context, 'tool', ability, source, key,undefined,'prepared'));
         })),
         section('passive', 'Passive senses (base)', ['prc', 'inv', 'ins'].map(key => passiveCell(context, key, skills[key]))),
     ];
 }
 
-export function initiativeCell(context: RulesContext): RuleCell {
+export function initiativeCell(context: RulesContext,phase:'prepared'|'execution'='prepared'): RuleCell {
     const system = record(context.actor.system), init = record(record(system.attributes).init), flags = record(record(context.actor.flags).dnd5e);
     const ability = text(init.ability) ?? 'dex', modifier = context.bindings[`abilities.${ability}.mod`];
     const base: RuleCell = { id: 'baseInitiative', label: 'Initiative (base)', state: 'pending', value: null, format: 'signed' };
@@ -117,7 +117,7 @@ export function initiativeCell(context: RulesContext): RuleCell {
     if (multiple && context.proficiency === null) return { ...base, note: 'Class levels are needed for initiative proficiency.' };
     const bonuses = [bonus(init, 'roll.bonus', context), bonus(system, `abilities.${ability}.check.roll.bonus`, context), bonus(system, 'rolls.ability.check.bonus', context), bonus(system, 'attributes.quality.value', context)];
     if (bonuses.some(value => value.flat === null)) return { ...base, note: 'Initiative bonus requires an unresolved formula or dice term.' };
-    const rules = rollRules(context,'check',{ability,proficient:multiple>=1,type:'initiative'});
+    const rules = rollRules(context,'check',{ability,proficient:multiple>=1,type:'initiative'},context.bindings,false,undefined,phase);
     if(rules.reason)return {...base,note:rules.reason};
     const mode = initiativeMode(context, ability);
     return { ...base, checkContext: {ability, training:multiple, roundUp:athlete,diceBonus:combineBonusDice([...bonuses.map(value=>value.dice),rules.diceBonus])}, state: 'base', value: modifier + (athlete ? Math.ceil : Math.floor)((context.proficiency ?? 0) * multiple)

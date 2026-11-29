@@ -969,3 +969,16 @@ from extra automation. Native applyDamage does not automatically add death failu
 from damage or resolve massive-damage outcomes; these remain manual decisions.
 Combat-gated downed status and dependent concentration cleanup are real context
 boundaries and are not claimed complete.
+
+### Actor registered-rule phases — November29
+
+Initial/final registrations are ordered by phase, then priority/source order.
+The model preserves earlier cached saves, skill bonuses and passives while fresh
+roll descriptors include final bonuses/modes/bounds. Final whole-effect eligibility
+uses the post-initial field snapshot. The same shared check evaluator builds
+both configurations; the presentation receives them, not raw formula logic.
+
+Regressions cover a final save bonus changing the roll but not the earlier cache,
+final skill bonuses leaving passives unchanged, and final eligibility changed by
+an initial ability override. Existing check, initiative, session, dice and item-rule
+regressions pass. General final Actor field composition remains separately open.

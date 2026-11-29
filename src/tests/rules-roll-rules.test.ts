@@ -46,8 +46,9 @@ assert.equal(rollFormula(findRoll(modified,'save:con')!),'1d20+3','An unknown ch
 const late=structuredClone(actor);
 late.effects[0].system.changes.push({...rule('save','bonus','2'),phase:'final'});
 modified=evaluateCharacter(late,options);
-assert.equal(rollFormula(findRoll(modified,'save:con')!),null,'Later-phase registrations are explicit rather than partially applied');
-assert.ok(modified.calculation?.issues.some(issue=>issue.includes('Later-phase')));
+assert.equal(rollFormula(findRoll(modified,'save:con')!),'1d20+5','Final registrations enter fresh rolls');
+assert.equal(modified.groups[0].sections.find(row=>row.ruleId==='character/saves')!.cells.find(row=>row.id==='con')!.value,3,'Final rules do not rewrite earlier cached save bonuses');
+assert.deepEqual(modified.calculation?.issues,[]);
 assert.equal(rollFormula(findRoll(modified,'skill:ath')!),'2d20kh1min10+10');
 const fresh=structuredClone(actor);
 fresh.effects.push({_id:'fresh',system:{conditions:JSON.stringify({k:'abilities.str.value',o:'gte',v:10}),changes:[rule('check','bonus','10')]}});
@@ -66,3 +67,14 @@ fixed.effects[0].system.changes.push(rule('check','advantage','1',filter('roll.t
 modified=evaluateCharacter(fixed,{...options,initiativeScore:'all'});
 assert.equal(rollFormula(findRoll(modified,'initiative:initiative')!),'15','Native fixed initiative includes rule bonuses but uses only its own passive mode');
 console.log('Shared roll rules: conditional totals, type scopes, passives, mode counts/bounds, local gaps and immutable source PASS');
+
+const lateChecks=structuredClone(actor);
+lateChecks.effects[0].system.changes.push({...rule('check','bonus','5'),phase:'final'});
+const earlier=evaluateCharacter(actor,options),later=evaluateCharacter(lateChecks,options);
+assert.deepEqual(later.groups[0].sections.find(row=>row.ruleId==='character/passive')?.cells,earlier.groups[0].sections.find(row=>row.ruleId==='character/passive')?.cells,'Final registrations do not back-propagate into passive scores');
+assert.equal(rollFormula(findRoll(later,'skill:ath')!),'2d20kh1min10+15');
+const changing=structuredClone(actor);
+changing.effects.push({_id:'initial-score',system:{changes:[{key:'system.abilities.str.value',type:'override',value:8}]}});
+changing.effects.push({_id:'final-condition',system:{conditions:JSON.stringify({k:'abilities.str.value',o:'lt',v:10}),changes:[{...rule('save','bonus','4'),phase:'final'}]}});
+assert.equal(rollFormula(findRoll(evaluateCharacter(changing,options),'save:con')!),'1d20+7','Final eligibility uses the post-initial field snapshot');
+console.log('Actor rule phases: fresh final registrations, unchanged cached/passive totals, post-initial eligibility PASS');

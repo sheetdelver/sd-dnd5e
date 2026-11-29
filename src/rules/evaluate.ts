@@ -143,7 +143,7 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     const actorIssues = [...projection.issues];
     projection.applied += enchanted.applied; projection.issues.push(...enchanted.issues);
     const context = buildRulesContext(projection.actor, options);
-    context.rollRules = collectRollRules(effects);
+    context.rollRules = collectRollRules(effects,planEffects(context));
     context.itemRollRules = enchanted.rollRules;
     projection.applied += context.rollRules.snapshot.execution.length;
     const rollIssues = Object.entries(context.rollRules.issues).flatMap(([category,reasons])=>reasons.map(reason=>`${category}: ${reason}`));

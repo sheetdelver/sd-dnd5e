@@ -4,6 +4,7 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Preserve roll preparation phases
 - Apply maximum-HP adjustments
 - Compose conditional item enchantments
 - Resolve random resource costs
