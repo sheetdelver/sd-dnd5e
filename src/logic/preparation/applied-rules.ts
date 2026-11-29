@@ -38,8 +38,9 @@ export function ruleScopes606(rules:RuleConfiguration606){return {path:'applied-
 export function ruleCondition606(raw:unknown,roll:RuleRoll606,bindings:FormulaBindings606) {
  return ruleFilter606(raw,path=>{
   if(path==='roll.properties' && roll.properties)return {key:path,kind:'set',value:roll.properties,sourceValue:roll.properties,origin:'schema-initialized-source'};
-  if(path==='roll.damage.type')return {key:path,kind:'scalar',value:roll.damage?.type,origin:'configured-roll'};
-  if(path.startsWith('roll.attack.') && ['type','classification','mode'].includes(path.slice(12)))return {key:path,kind:'scalar',value:roll.attack?.[path.slice(12) as keyof NonNullable<RuleRoll606['attack']>],origin:'configured-roll'};
+  if(path==='roll.damage.type' && roll.damage)return {key:path,kind:'scalar',value:roll.damage?.type,origin:'configured-roll'};
+  if(roll.attack && path.startsWith('roll.attack.') && ['type','classification','mode'].includes(path.slice(12)))return {key:path,kind:'scalar',value:roll.attack?.[path.slice(12) as keyof NonNullable<RuleRoll606['attack']>],origin:'configured-roll'};
+  if(path==='roll.isCritical' && !Object.hasOwn(roll,'isCritical'))return null;
   if(path.startsWith('roll.')&&['ability','proficient','type','skill','tool','isCritical'].includes(path.slice(5)))return {key:path,kind:'scalar',value:roll[path.slice(5) as 'ability'|'proficient'|'type'|'skill'|'tool'|'isCritical'],origin:'configured-roll'};
   if(path==='prof')return null; // Native root is a Proficiency object, not a scalar filter field.
   const value=Object.hasOwn(bindings,path)?bindings[path]:undefined;

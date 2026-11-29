@@ -27,12 +27,23 @@ export function collectRollRules(plan:EffectPlan):CatalogRollRules {
 }
 
 /** Shared numeric bonuses/mode counts/bounds. Unknown predicates affect their category only. */
-export function rollRules(context:RulesContext,category:'check'|'save'|'attack',roll:RuleRoll606,bindings=context.bindings, skipBonus=false) {
-    const rules=context.rollRules;
+export function rollRules(context:RulesContext,category:'check'|'save'|'attack',roll:RuleRoll606,bindings=context.bindings, skipBonus=false,item?:Record<string,unknown>) {
+    const rules=rulesForItem(context,item);
     const snapshot=rules?.snapshot??{prepared:[],execution:[]};
     const selected=skipBonus?{prepared:snapshot.prepared.filter(row=>row.type!=='dnd5e.bonus'),execution:snapshot.execution.filter(row=>row.type!=='dnd5e.bonus')}:snapshot;
     const result=configureRules606(selected,category,roll,bindings);
     const reasons=[...(rules?.issues.d20??[]),...(rules?.issues[category]??[])];
     result.reason??=reasons[0];
     return result;
+}
+
+/** Native collection keeps Actor registrations before the selected Item's rules.
+ * The D20/category grouping remains in the shared evaluator. Never transfer an
+ * enchantment registration to unrelated attacks or actor checks. */
+export function rulesForItem(context:RulesContext,item?:Record<string,unknown>):CatalogRollRules|undefined {
+    const actor=context.rollRules,local=item?context.itemRollRules?.[String(item._id)]:undefined;
+    if(!local)return actor;
+    const issues:Record<string,string[]>=Object.create(null);
+    for(const source of [actor?.issues,local.issues])for(const [key,values] of Object.entries(source??{})) (issues[key]??=[]).push(...values);
+    return {snapshot:{prepared:[...actor?.snapshot.prepared??[],...local.snapshot.prepared],execution:[...actor?.snapshot.execution??[],...local.snapshot.execution]},issues};
 }

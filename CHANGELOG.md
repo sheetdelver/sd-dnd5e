@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Scope enchanted item bonuses
+
 - Apply conditional damage bonuses
 
 - Unify activity summary calculations

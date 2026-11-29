@@ -1,3 +1,4 @@
+import {rulesForItem} from '../effects/roll-rules';
 import {ruleCondition606, type RuleRoll606} from '../../logic/preparation/applied-rules';
 import type {RulesContext} from '../shared/context';
 import {boundFormula, simpleRollFormula} from './formulas';
@@ -7,12 +8,13 @@ export interface DamageRuleBonus {formula:string|null; reason?:string}
 
 /** Native6.1.2 AppliedRules.filterWith: each rule contributes to its first matching
  * part only. A new variant starts a new consumption set; no persistent cache. */
-export function damageRuleBonuses(context:RulesContext,category:'damage'|'healing',parts:DamageRulePart[]):DamageRuleBonus[] {
-    const rows=context.rollRules?.snapshot.execution.filter(row=>row.key===category)??[];
+export function damageRuleBonuses(context:RulesContext,category:'damage'|'healing',parts:DamageRulePart[],item?:Record<string,unknown>):DamageRuleBonus[] {
+    const rules=rulesForItem(context,item);
+    const rows=rules?.snapshot.execution.filter(row=>row.key===category)??[];
     const results:DamageRuleBonus[]=parts.map(()=>({formula:''}));
     const consumed=new Set<number>();
     const unavailable=(reason:string)=>parts.map(()=>({formula:null,reason}));
-    const issues=context.rollRules?.issues[category];
+    const issues=rules?.issues[category];
     if(issues?.length)return unavailable(issues[0]);
     for(const [index,part] of parts.entries()) for(const [ruleIndex,row] of rows.entries()) {
         if(consumed.has(ruleIndex))continue;

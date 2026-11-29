@@ -75,10 +75,12 @@ damage/healing against the same prepared defenses used for inspection and hit di
 These use owner-bound server operations with retained receipts. Long-rest healing
 from zero also clears death counters.
 `effects/roll-rules.ts` registers supported initial actor/transfer D20 rules once;
+permanent enchantments retain separate item-local registrations for the selected
+item’s attack/damage/healing builders, without leaking into Actor checks;
 shared check/attack builders resolve predicates for each roll type and combine
 bonuses, mode counts and bounds. Passive scores use the same numeric contributions.
-Unknown category inputs remain local; later registration, item-local and
-nondeterministic D20 rule bonuses remain pending. Damage/healing registrations
+Unknown category inputs remain local; later registration, richer item effect
+predicates and nondeterministic D20 rule bonuses remain pending. Damage/healing registrations
 use `activities/damage-rules.ts`: ordinary dice formulas and conditions are
 allocated once to the first matching part per cast/weapon/critical variant.
 Feature summaries reuse evaluated Actions cells instead of recalculating formulas.

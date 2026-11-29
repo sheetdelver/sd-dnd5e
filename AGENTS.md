@@ -24,6 +24,7 @@ HP/hit dice, checks, equipment, casting and activity profiles. Normalization han
 older persisted shapes; mapped initial actor effects, permanent item enchantments
 and edition-aware conditions feed shared calculations. Initial conditional D20 registrations feed shared checks, saves and attacks.
 Damage/healing bonuses use ordered per-part allocation and fresh variant predicates.
+Permanent item enchantment rules stay scoped to the selected item.
 Time-dependent effects, advanced predicate inputs and later preparation phases remain incomplete. See the active
 audit's current checkpoint for exact evidence and limitations.
 

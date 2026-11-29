@@ -109,12 +109,12 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                     const lastType=record(last.damageType)[String(index)];
                     const damageType=typeof lastType==='string'&&types.includes(lastType)?lastType:types[0];
                     return {bindings:ruleBindings,roll:{...(selected?{ability:selected.ability,type:'attack',attack:{
-                        classification:selected.actionType.endsWith('sak')?'spell':'weapon',type:selected.actionType.startsWith('r')?'ranged':'melee',mode:attackMode||undefined,
+                        classification:selected.classification,type:selected.attackType,mode:attackMode||undefined,
                     }}:{}),...(type!=='heal'?{isCritical,properties:(Array.isArray(data.properties)?data.properties:[]).filter((v):v is string=>['ada','mgc','sil'].includes(String(v)))}:{}),damage:{type:damageType}}};
                 });
                 // Absent/replaced ammunition is not a native damage part and must not consume a bonus.
                 const active=parts.map((part,index)=>({part,index})).filter(({index})=>damageParts[index].role!=='ammunition'||!!ammo.value?.formula&&!replace);
-                const results=damageRuleBonuses(context,type==='heal'?'healing':'damage',active.map(entry=>entry.part));
+                const results=damageRuleBonuses(context,type==='heal'?'healing':'damage',active.map(entry=>entry.part),item);
                 const all:DamageRuleBonus[]=parts.map(()=>({formula:''}));
                 active.forEach((entry,index)=>{all[entry.index]=results[index];});
                 ruleVariants.set(variant,all);return all;

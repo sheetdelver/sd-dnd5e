@@ -32,7 +32,7 @@ export function attackProfile(context: RulesContext, item: Record<string, unknow
     const trained = Array.isArray(traits) ? traits : [];
     const proficiency = item.type === 'weapon' ? explicit ?? Number(weaponType === 'natural' || weaponType === 'improv' && record(record(context.actor.flags).dnd5e).tavernBrawlerFeat === true
         || trained.includes(PROFICIENCIES[weaponType]) || trained.includes(record(data.type).baseItem)) : 1;
-    return { ability, bindings, magicalBonus, actionType, proficiency, flat: attack.flat === true, selected };
+    return { ability, bindings, magicalBonus, actionType, attackType, classification, proficiency, flat: attack.flat === true, selected };
 }
 
 /** Native6.1.2 AttackData/WeaponData, default attack mode; targets/ammunition remain explicit choices. */
@@ -42,7 +42,7 @@ export function attackCell(context: RulesContext, item: Record<string, unknown>,
     const paths = [`abilities.${profile.ability}.attack.roll`, 'rolls.attack', `rolls.attack.${profile.actionType}`];
     const bonuses = [formula(attack.bonus ?? '', profile.bindings), ...(profile.flat ? [] : paths.map(path => formula(pathValue(system, `${path}.bonus`) ?? '', profile.bindings)))];
     const modifier = profile.flat ? 0 : profile.bindings.mod;
-    const rules=rollRules(context,'attack',{ability:profile.ability,proficient:profile.proficiency>=1,type:'attack'},profile.bindings,profile.flat);
+    const rules=rollRules(context,'attack',{ability:profile.ability,proficient:profile.proficiency>=1,type:'attack',attack:{type:profile.attackType,classification:profile.classification,mode:modeValue||undefined}},profile.bindings,profile.flat,item);
     const total = rules.reason || modifier === undefined || bonuses.some(value => value === null) || !profile.flat && (profile.magicalBonus === null || context.proficiency === null)
         ? null : bonuses.reduce<number>((sum, value) => sum + value!, 0) + modifier + (profile.flat ? 0 : rules.bonus)
             + (profile.flat ? 0 : Math.floor(context.proficiency! * profile.proficiency) + profile.magicalBonus! + (context.conditions?.rollReduction ?? 0));

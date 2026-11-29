@@ -7,6 +7,7 @@ import type { ConditionState } from './conditions';
 
 export interface RulesContext {
     rollRules?: CatalogRollRules;
+    itemRollRules?: Record<string,CatalogRollRules>;
     conditions?: ConditionState;
     itemIssues?: Record<string, string[]>;
     modeStates?: Record<string, EffectModeState>;

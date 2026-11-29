@@ -55,9 +55,18 @@ allocation. Ordinary dice, damage-type/physical-property predicates, stored type
 choices, temporary HP exclusions, critical conditions and cast-level bindings are
 covered by composed offline regressions. Weapon ability damage is not duplicated
 when a rule supplies `@mod`. Source references are native6.1.2 BaseActivityData,
-AttackData, HealData and AppliedRules. Item-local registration and later phases
-remain separate; complex critical arithmetic and target-dependent conditions remain
+AttackData, HealData and AppliedRules. Permanent initial item-enchantment registrations now remain scoped to the selected
+item and compose after actor registrations. Item-only D20 rules never enter unrelated
+checks. Later phases and nonconstant item effect predicates remain separate; complex critical arithmetic and target-dependent conditions remain
 unavailable. No live damage/resource operation was performed.
+
+Verification for this continuation: the broad offline suite passed9 tooling and
+124 module suites; the added item-local composition regression also passed directly. The subsequent
+attack-context correction passed the same failing fixture plus shared D20/damage,
+weapon-mode and retained AppliedRules regressions.
+Explicit478-file typing and final isolated package/boundary checks passed. These
+checks cover code composition and source
+preservation, not fresh native/operator acceptance.
 
 ## Coverage disposition at this handoff
 
@@ -69,7 +78,7 @@ unavailable. No live damage/resource operation was performed.
 | Physical inventory | Nested carried/container weight, capacity usage, currency, attunement and controls | Container movement/limit enforcement and automatic encumbrance conditions |
 | Recovery | Reviewed short/long recovery, including bounded dice-based item/activity uses | Multi-day recovery, destructive recovery, effect expiry, native hooks/time |
 | Activity use | Reviewed combined costs, ammunition/thrown quantities and counters | Complex scaling/random costs, targeting and native use effects |
-| Effects | Initial scalar/trait effects, conditional D20 rules, permanent item enchantments, conditions | Later phases, advanced predicates, item-local rules, transformations; authoritative time/combat context |
+| Effects | Initial scalar/trait effects, conditional D20 rules, permanent item enchantments, conditions | Later phases, advanced predicates, transformations; authoritative time/combat context |
 | Presentation/integration | Beyond-style sheet, SDK navigation, shared model | Operator review and migration of retained legacy cards/actions |
 
 Coordinated deterministic activity spending is implemented. The next module-owned

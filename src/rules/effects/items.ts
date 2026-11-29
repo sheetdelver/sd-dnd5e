@@ -1,3 +1,4 @@
+import {collectRollRules,isRollRule,type CatalogRollRules} from './roll-rules';
 import type { RulesContext } from '../shared/context';
 import type { EffectPlan } from './plan';
 import { record, pathValue } from '../shared/source';
@@ -10,6 +11,7 @@ import { deterministicFormula606 as formula } from '../../logic/preparation/dete
 /** Permanent item enchantment contributions, separate from Actor transfer effects. */
 export function projectItemEnchantments(context: RulesContext, plan: EffectPlan) {
     const actor = structuredClone(context.actor), items = (Array.isArray(actor.items) ? actor.items : []).map(record);
+    const rulePlans:Record<string,EffectPlan> = Object.create(null);
     const issues: string[] = []; const unresolvedItems: Record<string, string[]> = {}; let applied = 0;
     for (const entry of plan.entries) {
         if (!entry.item || entry.source.type !== 'enchantment' || entry.reason !== 'Item enchantment; not a direct character effect.') continue;
@@ -23,6 +25,11 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
         if (!filter.matches) continue;
         for (const change of [...entry.changes].sort((a, b) => effectPriority(a) - effectPriority(b))) {
             if (change.phase !== 'initial' || change.replacement && change.replacement !== 'target') { issue(`${change.key}: enchantment phase/origin is not mapped.`); continue; }
+            if(isRollRule(change)) {
+                const plan=rulePlans[String(item._id)]??={entries:[],issues:[]};
+                plan.entries.push({...entry,eligibility:'eligible',changes:[change]});
+                applied++; continue; // Conditions are evaluated when this item supplies a roll.
+            }
             const predicate = constantFilter606(change.conditions);
             if (predicate.status !== 'ready') { issue(`${change.key}: predicate needs context.`); continue; }
             if (!predicate.matches) continue;
@@ -62,5 +69,7 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
             }
         }
     }
-    return { actor, applied, issues: [...new Set(issues)], unresolvedItems };
+    const rollRules:Record<string,CatalogRollRules>=Object.create(null);
+    for(const [id,plan] of Object.entries(rulePlans))rollRules[id]=collectRollRules(plan);
+    return { actor, applied, rollRules, issues: [...new Set(issues)], unresolvedItems };
 }

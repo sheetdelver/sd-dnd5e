@@ -101,7 +101,13 @@ and configured attack/critical fields. Healing and temporary HP stay distinct.
 Unresolved allocation prevents partial bonus omission. Initial registration and
 current-roll effect conditions both apply. Native6.1.2 BaseActivityData, AttackData,
 HealData and AppliedRules are the source references.
-Later registrations, item-local rules, dice-valued D20 bonuses and target/origin
+Permanent item enchantments register supported initial roll rules separately.
+Attack and damage/healing builders collect actor rules followed by the selected
+item rules; category grouping is preserved and unrelated items/checks never inherit
+these registrations. Disabled, template and duration-dependent enchantments retain
+their existing admission boundaries. Item effect predicates must currently be
+constant; per-change roll predicates resolve when rolling.
+Later registrations, richer item effect predicates, dice-valued D20 bonuses and target/origin
 predicates remain incomplete, along with transformations and advanced activity
 choices. These calculations are not full native parity.
 
