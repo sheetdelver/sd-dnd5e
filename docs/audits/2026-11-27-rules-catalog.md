@@ -766,3 +766,17 @@ Reference: native6.1.2 UsesField.recoverUses. Gritty multi-day formulas, formula
 outside the supported grammar, auto-destroy items, native hooks/time and effect
 expiry remain manual. The existing rest review is reused without another prompt.
 No live rest/resource acceptance or native hook parity is claimed.
+
+## November29 — initial effect predicates
+
+- [x] Catalog effect eligibility and numeric/formula/Set/mode changes reuse the
+  existing qualified predicate evaluator over the pre-initial scalar/Set snapshot.
+- [x] Ability scores, class-derived level/proficiency and recorded trait membership
+  resolve without a native client. Earlier changes do not contaminate predicates
+  in the same phase; unknown branches remain explicit even in boolean combinations.
+- [x] Focused effect-plan, numeric, projection and predicate integration tests pass.
+
+Native6.1.2 Actor5e.applyActiveEffects and ActiveEffect5e.shouldApplyChange retain
+this phase-entry contract. Existing qualified initial-field/filter primitives are
+reused, not replaced by another parser. Target/origin/time and later derived
+snapshots, dynamic roll rules and later application phases remain unfinished.

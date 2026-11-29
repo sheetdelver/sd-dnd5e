@@ -9,7 +9,7 @@ import type { EffectPlan } from './plan';
 import { composeNumericEffects, effectPriority } from './numeric';
 import { numericTarget } from './numeric-targets';
 import { composeFormulaEffect606, checkBonusPath606 } from '../../logic/preparation/formula-effects';
-import { constantFilter606 } from '../../logic/preparation/constant-filters';
+import { initialPredicate } from './predicates';
 
 export interface EffectProjection { modeStates: Record<string, EffectModeState>; actor: Record<string, unknown>; applied: number; paths: string[]; issues: string[] }
 const FLAGS = new Set<string>(BOOLEAN_FLAG_KEYS_606);
@@ -56,7 +56,7 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
         if (numericTarget(change.key)) continue;
         const issue = (message: string) => projection.issues.push(`${change.key}: ${message}`);
         if (entry.eligibility === 'pending') { issue(entry.reason); continue; }
-        const filter = constantFilter606(change.conditions);
+        const filter = initialPredicate(context, change.conditions);
         if (filter.status !== 'ready') { issue('Prepared predicate context needed.'); continue; }
         if (!filter.matches) continue;
         if (change.replacement && change.replacement !== 'target') { issue('Origin replacement context needed.'); continue; }

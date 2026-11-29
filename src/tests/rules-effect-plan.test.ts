@@ -37,7 +37,7 @@ assert.equal(get('Timed').eligibility, 'pending');
 assert.equal(get('Permanent').eligibility, 'eligible', 'Persisted expiry is not prepared duration');
 assert.equal(get('Poisoned').eligibility, 'excluded');
 assert.equal(get('Magic boost').eligibility, 'excluded');
-assert.equal(get('Conditional').eligibility, 'pending');
+assert.equal(get('Conditional').eligibility, 'excluded', 'Initialized STR10 does not meet STR12 condition');
 assert.equal(get('False predicate').eligibility, 'excluded');
 assert.equal(get('Weapon bonus').eligibility, 'excluded');
 assert.equal(get('Feature bonus').eligibility, 'eligible');

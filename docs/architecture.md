@@ -63,7 +63,12 @@ Mapped conditions include edition-sensitive exhaustion, cover and movement/check
 contributions. Initiative rolls combine check scopes and honor declared fixed-score
 and ability-score tie-breaker settings; bounded HUD rolls remain unavailable.
 
-Unknown targets/phases and predicates remain visible in calculation details.
+Initial effect/change predicates reuse the shared qualified scalar/Set evaluator.
+Stored abilities, class-derived level/proficiency and recorded trait membership
+read the pre-initial snapshot; earlier changes in that phase do not feed back into
+later predicates. Every branch must be understood, including branches that would
+otherwise short-circuit. Unknown target/origin/time/derived predicates remain
+visible in calculation details, alongside unmapped targets and phases.
 Timed enchantments prevent affected item rolls/AC from claiming a complete result;
 unrelated sections remain available. `ModuleWorldSnapshot` currently supplies
 identity/settings, not authoritative world time or combat duration context. Do not

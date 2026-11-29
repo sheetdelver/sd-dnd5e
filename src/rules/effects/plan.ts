@@ -1,6 +1,6 @@
 import type { RulesContext } from '../shared/context';
 import { itemName, number, record, text } from '../shared/source';
-import { constantFilter606 } from '../../logic/preparation/constant-filters';
+import { initialPredicate } from './predicates';
 import { itemEffectState606 } from '../../logic/preparation/item-effect-state';
 
 /** Normalized source, not a mutated Actor or a claim of complete native preparation. */
@@ -62,7 +62,7 @@ function eligibility(entry: EffectEntry, context: RulesContext): Pick<EffectEntr
         || record(record(effect.flags).dnd5e).isTemporary === true)
         return pending('Duration requires an authoritative world-time/combat snapshot.');
     // Persisted expired/isSuppressed/active flags are not prepared applicability.
-    const filter = constantFilter606(data.conditions);
+    const filter = initialPredicate(context, data.conditions);
     if (filter.status !== 'ready') return pending('Effect condition requires a prepared rule snapshot.');
     if (!filter.matches) return excluded('Effect condition is false.');
     if (type === 'condition') {

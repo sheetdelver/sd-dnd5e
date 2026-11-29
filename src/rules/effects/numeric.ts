@@ -4,7 +4,7 @@ import { number, pathValue } from '../shared/source';
 import type { EffectPlan, EffectEntry, EffectChange } from './plan';
 import { numericTarget, cleanNumeric } from './numeric-targets';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
-import { constantFilter606 } from '../../logic/preparation/constant-filters';
+import { initialPredicate } from './predicates';
 
 // Core14 default priorities, with stable source order when priorities tie.
 const OPERATIONS: Record<string, { priority: number; apply: (base: number, delta: number) => number }> = {
@@ -50,7 +50,7 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan): 
         changes.sort((a, b) => effectPriority(a.change) - effectPriority(b.change));
         for (const { entry, change } of changes) {
             if (entry.eligibility === 'pending') return fail(entry.reason);
-            const filter = constantFilter606(change.conditions);
+            const filter = initialPredicate(context, change.conditions);
             if (filter.status !== 'ready') return fail('This change requires a prepared predicate snapshot.');
             if (!filter.matches) continue;
             if (change.replacement && change.replacement !== 'target') return fail('Origin replacement data is not mapped for this preview.');

@@ -16,6 +16,8 @@ is layout, not another rule implementation.
 - `effects/` plans eligibility and projects mapped changes without source writes.
 
 Each field selects a source path, shared operation or pending explanation.
+Initial effect predicates share the qualified scalar/Set snapshot evaluator;
+unknown target/origin/time inputs stay explicit.
 Replacing a stub with a mapping updates the generic renderer. Use typed functions
 for formulas and dependencies; never dynamic scripts or a component per rule.
 Names identify documents for presentation, not mechanical grants. Exact owned
