@@ -33,6 +33,7 @@ export interface RuleSection {
 }
 export interface RuleGroup { id: string; title: string; sections: RuleSection[] }
 export interface CharacterRulesModel {
+    inventory?: import('./shared/inventory').InventoryChoice[];
     schema: 1;
     name: string;
     img: string;

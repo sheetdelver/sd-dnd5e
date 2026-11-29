@@ -9,6 +9,8 @@ import { CatalogGroup } from '../ui/components/layout/CatalogView';
 import { DnD5eAdapter } from '../logic/adapter';
 import type { ActorPreparationContext, FoundryActor } from '@sheet-delver/sdk';
 import Sheet from '../ui/Sheet';
+import {SheetProvider} from '../ui/components/shared/SheetContext';
+import CatalogInventoryModal from '../ui/components/modals/CatalogInventoryModal';
 
 assert.equal(classes.length, 12);
 assert.equal(species.length, 15);
@@ -81,3 +83,6 @@ assert.equal(classScales({ system: { advancement: [{ ...scale, classRestriction:
 assert.equal(classScales({ system: { advancement: [{ ...scale, classRestriction: 'primary' }] } }, 5, null)[0].state, 'pending');
 assert.equal(classScales({ system: { advancement: [scale] } }, null, null)[0].state, 'pending');
 console.log('D&D catalog: registry, composed source model, progression and shared renderer PASS');
+
+const inventoryMarkup=renderToStaticMarkup(createElement(MockSDKProvider, {}, createElement(SheetProvider,{actor:prepared,isOwner:true,children:createElement(CatalogInventoryModal,{items:[{id:'bag',label:'Backpack',container:'',destinations:[{id:'',label:'Carried directly'}]}],onClose:()=>{}})})));
+assert.match(inventoryMarkup,/Item to move/);assert.match(inventoryMarkup,/Destination container/);assert.match(inventoryMarkup,/Move item/);

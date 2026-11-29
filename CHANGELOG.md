@@ -4,6 +4,7 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Move items between containers
 - Complete grouped critical formulas
 - Recover multi-day consumable resources
 

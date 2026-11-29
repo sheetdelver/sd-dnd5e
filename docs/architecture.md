@@ -2085,3 +2085,9 @@ condition/time/subtype/local-effect combinations cannot use this admission.
 Current native minimum: **6.0.6**, with no upper admission bound. See
 [ADR-0002](adr/0002-native-version-compatibility.md). Settings/defaults and rules-context admission use >=6.0.6. Foundry 14 build 367+, schema validation, rule-profile checks and context revision checks remain required. The module remains experimental; creation/advancement remains outside the active catalog pass.
 Dated native verification does not claim parity with every future release.
+
+Owned inventory moves use shared containment choices and a server-recomputed plan
+through the existing command journal. Destination identities are restricted to
+readable owned containers, excluding cycles; capacity remains advisory as in native
+Foundry. Native automatic encumbrance creation requires preserving its fixed effect
+ID (`keepId`), which the current public SDK creation options do not expose.

@@ -1,3 +1,4 @@
+import {inventoryChoices} from './shared/inventory';
 import {collectRollRules} from './effects/roll-rules';
 import { evaluatePhysical } from './shared/physical';
 import { sessionSections } from './shared/session';
@@ -128,7 +129,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             }
         }
     }
-    return { schema: 1, name: text(actor.name) ?? 'Unnamed character', img: text(actor.img) ?? '', groups,
+    return { schema: 1, inventory:inventoryChoices(sourceContext.actor), name: text(actor.name) ?? 'Unnamed character', img: text(actor.img) ?? '', groups,
         calculation: { appliedEffects: projection.applied, appliedConditions: (context.conditions?.statuses.size ?? 0), issues: [...new Set(projection.issues)] } };
 }
 

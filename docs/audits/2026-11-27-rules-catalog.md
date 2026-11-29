@@ -86,7 +86,7 @@ SDK tests cover these paths. No host contract, release version or floor changes.
 | Common class/species and base stats | Shared source/grant/scale maps feed the sheet | More representative native comparisons; custom contributions |
 | Checks, attacks, damage/healing | Shared D20 traits, weapon/ammunition, cast-level and critical choices | Fractional dice counts and target-aware choices |
 | Health/session | Hit-die healing, death-save outcomes, typed damage/healing with shared defenses and HP/temp updates | Concentration cleanup, special damage rules and combat-dependent conditions |
-| Physical inventory | Nested carried/container weight, capacity usage, currency, attunement and controls | Container movement/limit enforcement and automatic encumbrance conditions |
+| Physical inventory | Nested weight, advisory capacity, currency, attunement, owner container movement | Automatic encumbrance condition writes (native fixed effect identity needs SDK create options) |
 | Recovery | Reviewed short/long recovery, including bounded dice-based item/activity uses | Effect expiry, native hooks/time |
 | Activity use | Reviewed combined costs, ammunition/thrown quantities and counters | Complex scaling/random costs, targeting and native use effects |
 | Effects | Initial scalar/trait effects, conditional D20 rules, permanent item enchantments, conditions | Later phases, advanced predicates, transformations; authoritative time/combat context |
@@ -906,3 +906,23 @@ covers474 module files. Package/boundary verification uses isolated temporary
 output; no default Core startup, live character/resource/chat writes, public
 contract changes or native acceptance are claimed. Retained native core-value
 comparisons continue to match34/34 for each of the two captured characters.
+
+### Owned inventory movement — November29
+
+Shared containment choices feed the inventory dialog and server-recomputed move
+plan. Physical items move between owned containers or direct carrying; descendants
+move with their parent. Cyclic destinations, missing/duplicate identities and
+concealed containers/contents are excluded. No arbitrary paths come from the UI.
+The journal checks current ownership/source state and prevents uncertain-write replay.
+
+Native6.1.2 ContainerData.computeCapacity reports usage, not an enforced limit.
+The previous “limit enforcement” task was an incorrect assumption; usage remains
+advisory. Native Actor5e.updateEncumbrance creates the fixed
+ActiveEffect5e.ID.ENCUMBERED with keepId:true. Public SDK effects.create accepts
+access/minOwnership only and dispatches no keepId option. Creating a random-ID
+duplicate would conflict with native lifecycle. Automatic encumbrance effect
+creation therefore joins the explicitly deferred SDK work; no private transport
+or alternate effect identity was added. Existing conditions still affect totals.
+
+Focused containment/journal tests and shared catalog/modal SSR pass. Native
+operator acceptance remains separate. No live Actor changes or Core edits.

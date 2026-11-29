@@ -1,4 +1,4 @@
 /** Server-recomputed document changes; presentation is never write authority. */
-export interface DocumentFieldChange { itemId: string | null; path: string; before: unknown; after: number; label: string }
+export interface DocumentFieldChange<T = number> { itemId: string | null; path: string; before: unknown; after: T; label: string }
 export interface DocumentDeletion { itemId: string; label: string }
-export interface DocumentChanges { changes: DocumentFieldChange[]; deletions?: DocumentDeletion[] }
+export interface DocumentChanges<T = number> { changes: DocumentFieldChange<T>[]; deletions?: DocumentDeletion[] }

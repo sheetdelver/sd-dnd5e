@@ -1,3 +1,4 @@
+import {inventoryRoutes} from '../src/server/routes/inventory';
 import type { ModuleRouteTable } from '@sheet-delver/sdk/server';
 import { contentRoutes } from '../src/server/routes/content';
 import { commandRoutes } from '../src/server/routes/commands';
@@ -9,4 +10,4 @@ import { consumptionRoutes } from '../src/server/routes/consumption';
 import { recoveryRoutes } from '../src/server/routes/recovery';
 
 /** Caller-bound content, journal inspection and bounded reviewed health edits. */
-export const apiRoutes: ModuleRouteTable = { ...contentRoutes, ...commandRoutes, ...healthRoutes, ...recoveryRoutes, ...consumptionRoutes, ...hitDieRoutes, ...deathSaveRoutes, ...damageRoutes };
+export const apiRoutes: ModuleRouteTable = { ...inventoryRoutes, ...contentRoutes, ...commandRoutes, ...healthRoutes, ...recoveryRoutes, ...consumptionRoutes, ...hitDieRoutes, ...deathSaveRoutes, ...damageRoutes };

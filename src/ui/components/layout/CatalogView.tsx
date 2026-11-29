@@ -15,6 +15,7 @@ import HitDieControl from '../shared/HitDieControl';
 import CatalogConsumptionModal from '../modals/CatalogConsumptionModal';
 import CatalogDamageModal from '../modals/CatalogDamageModal';
 import CatalogRecoveryModal from '../modals/CatalogRecoveryModal';
+import CatalogInventoryModal from '../modals/CatalogInventoryModal';
 
 /** Formatting only. Rules and availability come from the shared model. */
 function Value({ cell, signed = false }: { cell?: RuleCell; signed?: boolean }) {
@@ -76,6 +77,7 @@ const MOBILE_TABS = [['abilities', 'Abilities'], ['skills', 'Skills'], ...TABS] 
 
 /** Restores the established sheet composition; never reads Actor source or computes rules. */
 export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner = false }: { model: CharacterRulesModel; foundryUrl?: string; isOwner?: boolean; onEdit?: (edit: RuleEdit, value: string | number | boolean) => Promise<void>; onRoll?: (type: string, key: string, options?: Record<string, unknown>) => Promise<void> }) {
+    const [inventoryOpen,setInventoryOpen]=useState(false);
     const [consumption, setConsumption] = useState<RuleConsumption>();
     const chooseConsumption = isOwner ? setConsumption : undefined;
     const [damageOpen,setDamageOpen]=useState(false);
@@ -146,7 +148,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
             case 'actions': return <>{renderSections('session', 'Health saves', [section('session'), section('hit-dice')])}<p className="dnd-sheet-footnote">Default activity calculations · attack rolls do not spend resources. Cast-level choices change roll formulas only. Use Spend resources to review configured costs. Target-dependent effects remain manual.</p><CatalogGroup onConsume={chooseConsumption} onFormula={chooseFormula} onEdit={chooseEdit} foundryUrl={foundryUrl} onRoll={chooseRoll} group={group('activities')}/></>;
             case 'spells': return <><div className="dnd-sheet-stack">{overview.sections.filter(entry => entry.ruleId.startsWith('character/casting-')).map(entry =>
                 <CheckRows onEdit={chooseEdit} key={entry.id} section={entry} title={entry.title}/>)}</div><CatalogGroup onConsume={chooseConsumption} onFormula={chooseFormula} onEdit={chooseEdit} foundryUrl={foundryUrl} onRoll={chooseRoll} group={group('spells')}/></>;
-            case 'inventory': return <>{renderSections('currency', 'Currency', [section('currency'), section('carrying')])}<CatalogGroup onConsume={chooseConsumption} onFormula={chooseFormula} onEdit={chooseEdit} foundryUrl={foundryUrl} onRoll={chooseRoll} group={group('inventory')}/></>;
+            case 'inventory': return <>{isOwner&&!!model.inventory?.length&&<button type="button" onClick={()=>setInventoryOpen(true)}>Move item</button>}{renderSections('currency', 'Currency', [section('currency'), section('carrying')])}<CatalogGroup onConsume={chooseConsumption} onFormula={chooseFormula} onEdit={chooseEdit} foundryUrl={foundryUrl} onRoll={chooseRoll} group={group('inventory')}/></>;
             case 'features': return renderSections('features', 'Features & traits', [...group('classes').sections, ...group('species').sections, ...group('features').sections]);
             case 'background': return renderSections('identity', 'Character', [section('identity')]);
             case 'notes': return placeholder('Notes');
@@ -192,6 +194,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
         {activeEdit && onEdit && <CatalogEditModal edit={activeEdit} onSave={onEdit} onClose={() => setActiveEdit(undefined)}/>}
         {activeRoll && onRoll && <RollModal rollType="catalog-check" rollKey={activeRoll.key} label={activeRoll.label} subtitle={model.name} preparedDefaultMode={activeRoll.check.sourceMode} resolveFormula={options => rollFormula(activeRoll, options)} configFields={activeRoll.choices ? [{...activeRoll.choices,options:activeRoll.choices.options.map(({value,label,check})=>({value,label,disabled:!!check.unavailableReason}))}] : []} resolveCheck={options => selectedRollCheck(activeRoll,options)} onConfirm={options => onRoll('catalog-check', activeRoll.key, options)} onClose={() => setActiveRoll(undefined)}/>}
         {consumption && <CatalogConsumptionModal value={consumption} onClose={() => setConsumption(undefined)}/>}
+        {inventoryOpen&&<CatalogInventoryModal items={model.inventory??[]} onClose={()=>setInventoryOpen(false)}/>}
         {damageOpen&&<CatalogDamageModal onClose={()=>setDamageOpen(false)}/>}
         {restType && <CatalogRecoveryModal initialType={restType} onClose={() => setRestType(undefined)}/>}
         {themeOpen && <ThemeModal current={theme} onSelect={setTheme} onClose={() => setThemeOpen(false)}/>}

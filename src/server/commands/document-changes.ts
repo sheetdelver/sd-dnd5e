@@ -20,7 +20,7 @@ export async function ownedCharacter(req: ModuleServerRequest, actorId: string) 
 }
 
 /** One SDK operation per step, shared by recovery and activity spending. */
-export function documentChangesDriver(req: ModuleServerRequest, actorId: string, plan: Readonly<CommandPlan>, preview: DocumentChanges, validate: () => void): CommandDriver {
+export function documentChangesDriver(req: ModuleServerRequest, actorId: string, plan: Readonly<CommandPlan>, preview: DocumentChanges<number | string | boolean | null>, validate: () => void): CommandDriver {
     let expected: Record<string, unknown> | null = null;
     const changes = (step: { kind: string; summary: string }) => preview.changes.filter(change => change.itemId === (step.kind === 'item' ? step.summary : null));
     return {
