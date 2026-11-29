@@ -844,3 +844,29 @@ D20RollModificationField. Focused roll-target, check, conditional-rule and
 normalization tests plus explicit module typing pass. No new renderer layout or
 SDK contract. This supplements the configured-roll checkpoint; it is not a
 claim that arbitrary dynamic predicates or later phases are complete.
+
+## November29 — subclass and background presentation maps
+
+- [x] Subclasses now show their owning class, casting configuration, exact grants,
+  recorded choices and feature resources. Backgrounds show edition, grants,
+  choices and resources using the existing shared operations.
+- [x] One class-owner map supplies subclass presentation, linked feature scales
+  and spell origin resolution. Renamed documents retain identifier-based links;
+  missing/duplicate class matches remain explicit.
+- [x] Composed fixtures verify multiclass ownership, grant deduplication, resource
+  counts, recorded ASI/trait choices, hidden feature privacy and immutable source.
+  Existing casting, spell ownership and catalog renderer suites pass.
+
+Reference: native6.1.2 SubclassData, BackgroundData, AdvancementTemplate and
+Item5e.class. The persisted results of advancement are displayed, never applied
+again. Character creation/level-up choice execution is still outside this pass.
+
+### Verification for this continuation
+
+The existing offline suite passed9 tooling/121 module suites at the conditional
+roll checkpoint. Subsequent direct roll-target and origin maps passed focused
+checks/casting/normalization/catalog-renderer coverage. Final explicit typing
+covers474 module files. Package/boundary verification uses isolated temporary
+output; no default Core startup, live character/resource/chat writes, public
+contract changes or native acceptance are claimed. Retained native core-value
+comparisons continue to match34/34 for each of the two captured characters.

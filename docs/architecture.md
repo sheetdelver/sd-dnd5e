@@ -28,7 +28,10 @@ raw rule fields to decide which values to show.
 The adapter publishes `derived.catalogCharacter`. Class/species/item catalogs
 organize source mappings and progressions; shared functions handle arithmetic,
 formulas and dependencies. Exact owned grants and advancement roots supply scale,
-resource and spell context. Stored grants are not granted again. No native browser,
+resource and spell context. A shared class-owner map links subclasses and their
+features to the owning class for both progression and casting. Subclass/background
+sections show linked grants, recorded choices and resource summaries; missing or
+ambiguous class links remain explicit. Stored grants are not granted again. No native browser,
 Beyond service, parallel world store or direct Foundry transport is required.
 
 ### Calculations and effects

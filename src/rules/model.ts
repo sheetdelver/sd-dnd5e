@@ -45,7 +45,7 @@ export interface FieldMap {
     path?: string;
     kind?: 'number' | 'text' | 'boolean' | 'list';
     pending?: string;
-    operation?: 'class-level-total' | 'base-proficiency' | 'owned-grants' | 'recorded-choices'
+    operation?: 'class-parent' | 'class-level-total' | 'base-proficiency' | 'owned-grants' | 'recorded-choices'
         | 'resource-uses' | 'resource-recovery' | 'feature-origin' | 'activity-formulas' | 'grant-resources'
         | 'base-ability-modifier' | 'base-hp-maximum' | 'base-hit-dice';
     input?: string;

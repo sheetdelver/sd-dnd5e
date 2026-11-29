@@ -12,6 +12,10 @@ const wait = (note: string): Result => ({ value: null, state: 'pending', note })
 const baseNote = 'Calculated from stored inputs; effect adjustments are not included.';
 
 const operations: Partial<Record<NonNullable<FieldMap['operation']>, Operation>> = {
+    'class-parent': (source, context) => {
+        const parent = context.classOwners.get(source);
+        return parent ? {value:itemName(parent),state:'source',note:'Linked by the recorded class identifier.'} : wait('This subclass needs one matching owned class.');
+    },
     'base-proficiency': (_, context) => ({ value: context.proficiency, note: baseNote }),
     'base-hp-maximum': (_, context) => {
         const result = baseMaximumHP(context);

@@ -19,6 +19,7 @@ export interface RulesContext {
     bindings: Record<string, number>;
     periods: Record<string, string>;
     roots: Map<Record<string, unknown>, Record<string, unknown> | null>;
+    classOwners: Map<Record<string, unknown>, Record<string, unknown> | null>;
     scales: Map<Record<string, unknown>, ScaleResult[]>;
     grants: Map<Record<string, unknown>, Record<string, unknown>[]>;
 }
@@ -35,7 +36,7 @@ export function buildRulesContext(source: unknown, options: CatalogOptions = {})
     const originalKnown = classes.filter(item => item._id === originalId).length === 1;
     const unique = (id: unknown) => { const matches = visible.filter(item => item._id === id); return matches.length === 1 ? matches[0] : null; };
     const context: RulesContext = { options, actor, owned, level, proficiency: level === null ? null : Math.floor((level + 7) / 4),
-        expressions: Object.create(null), bindings: Object.create(null), periods: Object.create(null), roots: new Map(), scales: new Map(), grants: new Map() };
+        expressions: Object.create(null), bindings: Object.create(null), periods: Object.create(null), roots: new Map(), classOwners: new Map(), scales: new Map(), grants: new Map() };
     if (context.proficiency !== null) context.bindings.prof = context.proficiency;
     if (level !== null) { context.bindings.detailsLevel = level; context.bindings['details.level'] = level; }
     const abilities = record(record(actor.system).abilities);
@@ -81,6 +82,7 @@ export function buildRulesContext(source: unknown, options: CatalogOptions = {})
         let classItem = rootItem?.type === 'class' ? rootItem : item.type === 'class' ? item : null;
         const subclass = rootItem?.type === 'subclass' ? rootItem : item.type === 'subclass' ? item : null;
         if (subclass) { const matches = classes.filter(c => record(c.system).identifier === record(subclass.system).classIdentifier); classItem = matches.length === 1 ? matches[0] : null; }
+        context.classOwners.set(item,classItem);
         const scaleLevel = rootItem === null || subclass && !classItem ? null : classItem ? number(record(classItem.system).levels) : level;
         const scales = resolveScales(item, scaleLevel, originalKnown && classItem ? classItem._id === originalId : null);
         context.scales.set(item, scales);

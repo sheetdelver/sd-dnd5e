@@ -138,9 +138,9 @@ function spellOrigin(spell: Record<string, unknown>, context: RulesContext, all:
     let caster: Caster | null = null;
     if (root?.type === 'class') caster = all.find(c => c.item === root) ?? null;
     else if (root?.type === 'subclass') {
-        const key = record(root.system).classIdentifier, matches = all.filter(c => record(c.item.system).identifier === key);
-        if (matches.length !== 1) return { source, caster: null, reason: 'The granting subclass needs one matching class.' };
-        caster = matches[0];
+        const parent = context.classOwners.get(root);
+        caster = all.find(c => c.item === parent) ?? null;
+        if (!caster) return { source, caster: null, reason: 'The granting subclass needs one matching class.' };
     }
     return { source, caster: caster?.progression === 'none' ? null : caster, ...(caster?.reason ? { reason: caster.reason } : {}) };
 }

@@ -23,7 +23,9 @@ changes feed the same models used by health actions and the sheet.
 Replacing a stub with a mapping updates the generic renderer. Use typed functions
 for formulas and dependencies; never dynamic scripts or a component per rule.
 Names identify documents for presentation, not mechanical grants. Exact owned
-advancement roots supply scales/resources/spell context. Do not reapply grants.
+advancement roots and class-owner links supply scales/resources/spell context.
+Subclass/background tables reuse grant, choice and resource operations; their
+recorded choices never reapply grants.
 
 ## Calculation pipeline
 
