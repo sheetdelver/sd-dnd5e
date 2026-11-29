@@ -25,6 +25,22 @@ export function damageDefenses(context:RulesContext){
     }
     const normalized=normalizeDamageSets606({di:traits.di.value,dr:traits.dr.value,dv:traits.dv.value});
     for(const key of ['di','dr','dv'])traits[key].value=normalized[key as 'di'|'dr'|'dv']??[];
+    // Late traits replace the completed fields; do not reapply petrification or
+    // remove resistances a second time after final immunity changes.
+    for (const [path, result] of Object.entries(context.finalTraits ?? {})) {
+        const match = /^system\.traits\.(di|dr|dv|dm)\.(value|bypasses|custom)$/.exec(path);
+        if (!match) continue;
+        const [, key, field] = match;
+        if (result.reason || result.value === null) { issues.push(result.reason ?? `${path}: final trait is unavailable.`); continue; }
+        if (field === 'custom' && typeof result.value === 'string') traits[key].custom = result.value;
+        else if (field !== 'custom' && Array.isArray(result.value)) {
+            const valid = field === 'bypasses'
+                ? result.value.every(id => Object.hasOwn(BYPASS_LABELS_606, id))
+                : result.value.every(id => Object.hasOwn(HEALTH_TYPES, id) || ['ALL', 'falling', 'maximum'].includes(id));
+            if (!valid) issues.push(`${path}: final defense values need interpretation.`);
+            traits[key][field as 'value' | 'bypasses'] = [...result.value];
+        }
+    }
     return {traits,issues};
 }
 /** Native6.1.2 calculateDamage/applyDamage for ordinary damage, healing and temp HP.

@@ -6,6 +6,10 @@
 
 ## Current checkpoint — November29
 
+Final trait collections/custom text now compose after prepared defense normalization.
+Shared damage and inspection consume late defenses, bypasses, languages and training.
+Conditions already prepared are not suppressed again by a late immunity change.
+
 The user confirmed skill/tool ability selection works. The following visual pass
 restores compact saves/skills, combat summaries, expandable card details and themed
 edit/health/rest/inventory controls while preserving SDK navigation. Defense and
@@ -119,7 +123,7 @@ The new recovery, inventory, spending and health controls still need local revie
 | Physical inventory | Nested weight, advisory capacity, currency, attunement, owner container movement | Automatic encumbrance condition writes (native fixed effect identity needs SDK create options) |
 | Recovery | Reviewed short/long recovery, including bounded dice-based item/activity uses | Effect expiry, native hooks/time |
 | Activity use | Reviewed combined deterministic/random costs, scaling, ammunition/thrown quantities and counters | Targeting and native use effects |
-| Effects | Initial scalar/trait effects, final cached numeric fields, initial/final roll rules, item enchantment phases/predicates, conditions | Remaining final collection/cached-only fields, advanced predicates, transformations; authoritative time/combat context |
+| Effects | Initial scalar/trait effects, final cached numeric fields, initial/final roll rules, item enchantment phases/predicates, conditions | Non-trait final collections/cached-only fields, advanced predicates, transformations; authoritative time/combat context |
 | Presentation/integration | Beyond-style sheet, SDK navigation, shared sheet/dashboard/combat model | Operator review; retained older layouts and noncatalog action callbacks |
 
 Coordinated fixed/random activity spending is implemented. The next module-owned
@@ -1223,3 +1227,21 @@ Closeout: isolated package/boundary/build checks pass; local documentation links
 and diff whitespace checks pass. The existing generic roll modal consumes the
 new profiles without component changes. Its interactive ability selector still
 needs operator review; no new browser screenshot or live roll is claimed.
+
+### Late trait collections — November29
+
+The module reuses its literal Set/String field adapters for final defense,
+condition-immunity, language and equipment-training fields. Prepared damage sets
+and petrification grants form the immutable phase-entry snapshot. Changes compose
+by priority; predicates see that snapshot, not preceding final changes. Source
+arrays remain untouched. Invalid operands or unavailable predicates remain visible
+and prevent affected reviewed damage from silently ignoring the effect.
+
+Reference: Foundry14.371 SetField/StringField and D&D6.1.2
+TraitsFields.prepareResistImmune, CharacterData.prepareDerivedData and
+Actor.applyActiveEffects. The composed regression covers normalization order,
+petrification, late immunity versus existing poison, damage bypasses, literal Set
+operations, phase-entry filters and source preservation. No native-client runtime
+or Core/SDK changes were introduced. The catalog renderer test was aligned with
+the accepted “Unavailable” label; missing training now uses its catalog explanation
+rather than linking to the older diagnostics UI.

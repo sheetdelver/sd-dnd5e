@@ -69,7 +69,7 @@ function CheckRows({ section, title, onRoll, onEdit }: CellActions & { section?:
         <h2 className="block-heading">{title}</h2>
         {!section ? <span className="dnd-rules-stub">Unavailable</span> : !section.cells.length ? <p className="dnd-rules-muted">None recorded</p>
             : <dl>{section.cells.map(cell => <div key={cell.id} className="dnd-check-row" title={[cell.detail, cell.note].filter(Boolean).join(' · ')}>
-                <dt>{checks && <ProficiencyIndicator value={cell.checkContext?.training} label={`${cell.label} training`}/>}
+                <dt>{checks && <ProficiencyIndicator value={cell.checkContext?.training} label={`${cell.label} training`} unavailableDescription={cell.note ?? 'Training is unavailable.'}/>}
                     {checks && !saves && <abbr title={ABILITY_FULL_NAME[cell.checkContext?.ability ?? '']}>{cell.checkContext?.ability?.toUpperCase()}</abbr>}
                     <span>{saves ? cell.id.toUpperCase() : cell.label}</span>
                     {!checks && cell.detail && <small>{cell.detail}</small>}</dt>

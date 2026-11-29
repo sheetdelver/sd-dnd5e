@@ -1,3 +1,5 @@
+import { composeFinalTraits, finalTraitTarget, type FinalTraitResult } from './final-traits';
+import { damageDefenses } from '../shared/damage';
 import { composeFinalModes, type FinalModeResult } from './final-modes';
 import { rollModeTarget, rollBoundTarget } from './roll-targets';
 import { composeFinalFormulas, finalFormulaTarget, type FinalFormulaResult } from './final-formulas';
@@ -68,13 +70,22 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
             : section.ruleId === 'character/tools' ? `system.tools.${cell.id}.value` : null;
         if (training) put(training, cell.checkContext?.training ?? null);
     }
+    // Native trait preparation precedes final effects and their predicates.
+    const defenses = damageDefenses(context);
+    for (const [key, trait] of Object.entries(defenses.traits)) {
+        for (const field of key === 'dm' ? ['bypasses'] as const : ['value', 'bypasses'] as const)
+            setProjectedValue(actor, `system.traits.${key}.${field}`, defenses.issues.length ? { unavailableTrait: defenses.issues.join(' ') } : trait[field]);
+    }
+    const ci = pathValue(actor, 'system.traits.ci.value');
+    if (ci === undefined || Array.isArray(ci)) setProjectedValue(actor, 'system.traits.ci.value',
+        [...new Set([...(Array.isArray(ci) ? ci : []), ...(context.conditions?.statuses.has('petrified') ? ['poisoned', 'diseased'] : [])])]);
     const bindings = { ...context.bindings };
     for (const [key, value] of Object.entries(phaseNumbers)) if (value !== null) bindings[key] = value;
     return { ...context, actor, phaseNumbers, bindings };
 }
 
 export function projectFinalNumbers(context: RulesContext): {
-    phaseContext: RulesContext; plan: EffectPlan; numeric: NumericEffectResult[]; formulas: FinalFormulaResult[]; modes: FinalModeResult[]; issues: string[]; applied: number;
+    phaseContext: RulesContext; plan: EffectPlan; numeric: NumericEffectResult[]; formulas: FinalFormulaResult[]; modes: FinalModeResult[]; traits: FinalTraitResult[]; issues: string[]; applied: number;
 } {
     const phaseContext = finalPhaseContext(context), plan = planEffects(phaseContext), issues = [...plan.issues];
     const numericPlan: EffectPlan = { ...plan, entries: plan.entries.map(entry => ({ ...entry,
@@ -84,18 +95,21 @@ export function projectFinalNumbers(context: RulesContext): {
     const numeric = composeNumericEffects(phaseContext, numericPlan, {
         phase: 'final', target: finalNumericTarget, bindings: phaseContext.bindings,
     });
+    const traits = composeFinalTraits(phaseContext, plan);
+    for (const result of traits) if (result.reason) issues.push(`${result.key}: ${result.reason}`);
+    context.finalTraits = Object.fromEntries(traits.map(result => [result.key, { value: result.value, reason: result.reason }]));
     const modes = composeFinalModes(phaseContext, plan);
     for (const result of modes) if (result.reason) issues.push(`${result.key}: ${result.reason}`);
     const formulas = composeFinalFormulas(phaseContext, plan);
     for (const result of formulas) if (result.reason) issues.push(`${result.key}: ${result.reason}`);
     for (const entry of plan.entries) if (entry.eligibility !== 'excluded') {
         if (entry.changesIssue) issues.push(entry.changesIssue);
-        for (const change of entry.changes) if (change.phase === 'final' && !isRollRule(change) && !finalNumericTarget(normalizedTarget(change.key)) && !finalFormulaTarget(normalizedTarget(change.key)) && !rollModeTarget(normalizedTarget(change.key)))
+        for (const change of entry.changes) if (change.phase === 'final' && !isRollRule(change) && !finalNumericTarget(normalizedTarget(change.key)) && !finalFormulaTarget(normalizedTarget(change.key)) && !rollModeTarget(normalizedTarget(change.key)) && !finalTraitTarget(normalizedTarget(change.key)))
             issues.push(`${change.key}: final phase target is not composed yet.`);
     }
     // Freeze the completed fields together: changing max must not recalculate
     // effectiveMax/damage; changing a check total must not recalculate passives.
-    if (!numeric.length && !formulas.length && !modes.length) return { phaseContext, plan, numeric, formulas, modes, issues: [...new Set(issues)], applied: 0 };
+    if (!numeric.length && !formulas.length && !modes.length) return { phaseContext, plan, numeric, formulas, modes, traits, issues: [...new Set(issues)], applied: traits.filter(result => !result.reason).reduce((sum, result) => sum + result.applied, 0) };
     context.finalNumbers = Object.fromEntries(Object.entries(phaseContext.phaseNumbers!).map(([key, value]) =>
         [`system.${key}`, { value, ...(value === null ? { reason: 'Prepared field is unavailable.' } : {}) }]));
     for (const result of numeric) {
@@ -119,6 +133,6 @@ export function projectFinalNumbers(context: RulesContext): {
         for (const result of formulas) setProjectedValue(context.executionActor, result.key,
             result.value === null ? { unavailableFormula: result.reason ?? 'Prepared formula is unavailable.' } : result.value);
     }
-    return { phaseContext, plan, numeric, formulas, modes, issues: [...new Set(issues)],
-        applied: modes.filter(result => !result.reason).reduce((sum, result) => sum + result.applied, 0) + formulas.filter(result => !result.reason).reduce((sum, result) => sum + result.contributions.length, 0) + numeric.filter(result => !result.reason).reduce((sum, result) => sum + result.contributions.length, 0) };
+    return { phaseContext, plan, numeric, formulas, modes, traits, issues: [...new Set(issues)],
+        applied: traits.filter(result => !result.reason).reduce((sum, result) => sum + result.applied, 0) + modes.filter(result => !result.reason).reduce((sum, result) => sum + result.applied, 0) + formulas.filter(result => !result.reason).reduce((sum, result) => sum + result.contributions.length, 0) + numeric.filter(result => !result.reason).reduce((sum, result) => sum + result.contributions.length, 0) };
 }

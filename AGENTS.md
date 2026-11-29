@@ -36,7 +36,8 @@ inputs and remaining final fields remain incomplete. Late check/save/attack/dama
 formulas and individual/global training now use the shared execution projection;
 prepared proficiency objects and skill/tool effectValue remain separate. Final roll
 modes/bounds also use that execution projection; retain initial mode counts and
-prepared passive/fixed scores. See the active
+prepared passive/fixed scores. Final trait sets/custom text now feed inspection
+and damage without repeating condition or immunity preparation. See the active
 audit's current checkpoint for exact evidence and limitations.
 
 Skill/tool ability choices reuse those shared roll descriptors, including current

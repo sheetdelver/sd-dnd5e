@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Compose late trait effects
+
 - Restore sheet/dialog presentation
 
 - Choose skill/tool check abilities

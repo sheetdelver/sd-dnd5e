@@ -45,7 +45,7 @@ const sheet = renderToStaticMarkup(createElement(MockSDKProvider, {}, createElem
     actor: prepared, isOwner: true, onRoll: async () => {}, onUpdate: async () => {},
 })));
 assert.match(sheet, /Total class levels/);
-assert.match(sheet, /Not mapped yet/);
+assert.match(sheet, /Unavailable/);
 assert.doesNotMatch(sheet, /See sheet diagnostics|Campaign Name/);
 assert.equal(JSON.stringify(actor), before, 'Rules never mutate stored source');
 const overview = model.groups[0].sections;
@@ -69,8 +69,8 @@ const html = renderToStaticMarkup(createElement(CatalogGroup, { group: updated.g
 assert.match(html, /Renamed fighter/);
 assert.match(html, /Feature uses \(base progression\)/);
 assert.match(html, /<dd>4<\/dd>/);
-assert.match(html, /Not mapped yet/);
-assert.doesNotMatch(html, /Unavailable|See sheet diagnostics/);
+assert.match(html, /Unavailable/);
+assert.doesNotMatch(html, /Not mapped yet|See sheet diagnostics/);
 
 const unknown = evaluateCharacter({ type: 'character', system: { details: { race: 'unresolved-secret-id' } }, items: [
     { _id: 'custom', type: 'class', name: 'Fighter', system: { identifier: 'custom-class', levels: 2 } },

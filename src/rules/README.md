@@ -98,7 +98,9 @@ current training separately. Skill/tool ability choices are precomputed by the
 same shared builder; the modal selects a profile and the server resolves it again
 from its current model. No formula or proficiency calculation lives in the UI. Final roll modes retain initial contribution counts;
 nullable d20 limits and current modes feed fresh descriptors without changing
-passives or fixed initiative. Other final fields, cached-only formulas and derived
+passives or fixed initiative. `effects/final-traits.ts` composes literal defense/training/language collections
+and custom text after preparation; damage and inspection share the results without
+repeating condition suppression. Other final fields, cached-only formulas and derived
 item predicates remain pending. Ordinary dice-valued D20 bonuses are shared by the
 roll builders; static totals exclude nondeterministic expressions like native
 `simplifyBonus`. Damage/healing registrations

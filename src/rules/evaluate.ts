@@ -87,6 +87,13 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             state: result.reason ? 'pending' : 'calculated', note: result.reason ?? 'Composed formula for fresh actions; earlier prepared totals stay unchanged.',
         })),
     });
+    if (final?.traits.length) groups.find(group => group.id === 'effects')!.sections.push({
+        id: 'effect-final-traits', title: 'Final trait contributions', ruleId: 'effects/final-traits',
+        cells: final.traits.map(result => ({ id: result.key, label: result.key.slice(7),
+            value: Array.isArray(result.value) ? result.value.join(', ') || 'None' : result.value,
+            state: result.reason ? 'pending' : 'calculated', note: result.reason ?? 'Late trait changes do not repeat condition or derived preparation.',
+        })),
+    });
     if (final?.modes.length) groups.find(group => group.id === 'effects')!.sections.push({
         id: 'effect-final-modes', title: 'Final roll modes', ruleId: 'effects/final-modes',
         cells: final.modes.map(result => ({ id: result.key, label: result.key.slice(7), value: result.value,
@@ -184,6 +191,7 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     context.rollRules = collectRollRules(effects, final?.plan ?? planEffects(context));
     if (final) {
         projection.applied += final.applied;
+        projection.paths.push(...final.traits.filter(result => !result.reason && result.applied).map(result => result.key));
         projection.paths.push(...final.modes.filter(result => !result.reason && result.applied).map(result => result.key));
         projection.paths.push(...final.formulas.filter(result => !result.reason && result.contributions.length).map(result => result.key));
         projection.paths.push(...final.numeric.filter(result => !result.reason && result.contributions.length).map(result => result.key));

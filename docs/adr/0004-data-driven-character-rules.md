@@ -214,3 +214,12 @@ sheet design. SDK navigation and shared model/operation boundaries remain intact
 Expanded details retain less prominent fields and limitations. Isolated responsive
 renderer checks cover presentation and callbacks, not native rules acceptance.
 The outstanding mechanical boundaries above remain open.
+
+## Late traits checkpoint — November29
+
+Mapped defense, condition-immunity, language and equipment-training collections
+now support final-phase literal changes, including custom text and physical damage
+bypasses. Earlier condition preparation and damage-set normalization stay cached.
+Shared inspection and damage application consume the result; unsupported references
+remain explicit. Non-trait collections and cached-only formula consumers remain
+open. The visual pass was seen by the user; this is not blanket rules acceptance.

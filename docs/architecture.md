@@ -165,6 +165,14 @@ targets and other later Actor field preparation,
 derived-item/target/origin predicates, transformations and advanced activity
 choices remain incomplete. These calculations are not full native parity.
 
+Final trait collections and custom text use the same phase boundary. Defense
+normalization and petrification grants are captured before late Set/String changes;
+late changes do not repeat condition suppression or immunity normalization.
+Language/training inspection and reviewed damage application consume those final
+values. Literal Set operations reuse the shared field adapter; unsupported
+references/predicates remain explicit. Remaining non-trait collections and cached
+formula consumers are separate work.
+
 ### Actions and source edits
 
 The model publishes check/formula descriptors. The server adapter resolves

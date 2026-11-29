@@ -35,7 +35,15 @@ function trait(id: string, label: string, source: unknown, known: Readonly<Recor
 }
 
 export function traitSections(context: RulesContext): RuleSection[] {
-    const traits = record(record(context.actor.system).traits);
+    const traits = structuredClone(record(record(context.actor.system).traits));
+    for (const [path, result] of Object.entries(context.finalTraits ?? {})) {
+        const [, , key, field] = path.split('.');
+        traits[key] = { ...record(traits[key]), [field]: result.value };
+    }
+    if (context.conditions?.statuses.has('petrified') && !context.finalTraits?.['system.traits.ci.value']) {
+        const ci = record(traits.ci), values = strings(ci.value);
+        if (values) traits.ci = { ...ci, value: [...new Set([...values, 'poisoned', 'diseased'])] };
+    }
     const training = [trait('armor', 'Armor training', traits.armorProf, TRAINING_606.armor),
         trait('weapons', 'Weapon training', traits.weaponProf, TRAINING_606.weapons),
         trait('languages', 'Languages', traits.languages, languageLabels)];
@@ -54,6 +62,15 @@ export function traitSections(context: RulesContext): RuleSection[] {
     for (const [key, value] of Object.entries(record(record(traits.dm).amount))) {
         defenses.push({ id: `damage-${key}`, label: `Damage adjustment: ${names([key], DAMAGE_LABELS_606)}`, state: 'source',
             value: typeof value === 'string' || typeof value === 'number' ? value : null, note: 'Shared damage application resolves this adjustment once per damage event.' });
+    }
+    for (const cell of [...training, ...defenses]) {
+        const key = ({ armor: 'armorProf', weapons: 'weaponProf' } as Record<string, string>)[cell.id] ?? cell.id;
+        const applied = Object.entries(context.finalTraits ?? {}).filter(([path]) => path.startsWith(`system.traits.${key}.`));
+        if (!applied.length) continue;
+        const reasons = applied.flatMap(([, result]) => result.reason ? [result.reason] : []);
+        cell.state = reasons.length || cell.state === 'pending' ? 'pending' : 'calculated';
+        if (cell.state === 'pending') cell.value = null;
+        cell.note = reasons.join(' ') || 'Final trait values; earlier condition and derived preparation is not repeated.';
     }
     return [
         { id: 'character-training', ruleId: 'character/training', title: 'Proficiencies & languages (recorded)', cells: training },
