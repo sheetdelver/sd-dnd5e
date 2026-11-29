@@ -30,7 +30,9 @@ evaluated action cells, including partial/unresolved results and temporary HP.
 Effect inspection reuses the applied numeric contributions rather than treating
 Set, scalar or registered-rule changes as failed numeric previews.
 
-The adapter publishes `derived.catalogCharacter`. Class/species/item catalogs
+The adapter publishes `derived.catalogCharacter`. Dashboard card summaries and
+combat HP/hit-die counters consume that model too; missing values never fall back
+to a conflicting older projection. Older cards/layouts remain a noncatalog fallback. Class/species/item catalogs
 organize source mappings and progressions; shared functions handle arithmetic,
 formulas and dependencies. Exact owned grants and advancement roots supply scale,
 resource and spell context. A shared class-owner map links subclasses and their

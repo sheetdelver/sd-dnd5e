@@ -1,3 +1,4 @@
+import { olderCard } from './fixtures/older-card';
 import assert from 'node:assert/strict';
 import {DnD5eAdapter} from '../logic/adapter';
 import {equipmentCases,equipmentSource} from './fixtures/equipment-scenarios';
@@ -13,7 +14,7 @@ for(const row of equipmentCases){
         assert.equal(adapter.getRollData(prepared,'initiative','initiative')?.formula,`${e.initiativeMode===1?'2d20kh1':e.initiativeMode===-1?'2d20kl1':'1d20'}${e.initiativeTotal!<0?'':'+'}${e.initiativeTotal}`,row.id);
         if(row.selected){assert.equal(adapter.getRollData(prepared,'skill','ste',{tool:'thief'})?.formula,'1d20+5');assert.equal(adapter.getRollData(prepared,'tool','thief',{skill:'ste'})?.formula,'2d20kh1+5');assert.equal(adapter.getRollData(prepared,'skill','ste',{ability:'wis'})?.formula,'2d20kl1+6');}
         for(const [advantage,manualDie] of [['normal','1d20'],['adv','2d20kh1'],['dis','2d20kl1']] as const)assert.equal(adapter.getRollData(prepared,'skill','ste',{advantage,situationalBonus:'2'})?.formula,`${manualDie}+${e.skill}+(2)`);
-        const card=adapter.getActorCardData(prepared);assert.equal(card.blocks?.find(stat=>stat.title==='AC')?.value,e.ac);
+        const card=olderCard(adapter, prepared);assert.equal(card.blocks?.find(stat=>stat.title==='AC')?.value,e.ac);
     }
     for(const {context} of unavailableContexts()){
         const lost=adapter.prepareActorData(source,context);assert.equal(lost.derived.ac,null);assert.equal(adapter.getRollData(lost,'skill','ste'),null);

@@ -1,3 +1,4 @@
+import { olderCard } from './fixtures/older-card';
 import assert from 'node:assert/strict';
 import {DnD5eAdapter} from '../logic/adapter';
 import {defenseTraitCases,defenseTraitSource} from './fixtures/defense-trait-scenarios';
@@ -22,11 +23,11 @@ for(const row of defenseTraitCases){
         }
         if(key!=='dm')assert.deepEqual(fact.custom,'custom' in expected?expected.custom:[]);
     }
-    assert.equal(adapter.getActorCardData(prepared).blocks?.find(block=>block.title==='Defenses')?.value,facts.summary);
+    assert.equal(olderCard(adapter, prepared).blocks?.find(block=>block.title==='Defenses')?.value,facts.summary);
     for(const {context} of unavailableContexts()){
         const lost=adapter.prepareActorData(source,context);
         assert.equal((lost.derived as any).defenses.status,'unavailable');
-        assert.equal(adapter.getActorCardData(lost).blocks?.find(block=>block.title==='Defenses')?.value,'—');
+        assert.equal(olderCard(adapter, lost).blocks?.find(block=>block.title==='Defenses')?.value,'—');
         assert.deepEqual((adapter.prepareActorData(source,skillContext()).derived as any).defenses,facts);
     }
     assert.deepEqual(source,before,row.id);

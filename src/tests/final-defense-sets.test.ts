@@ -1,3 +1,4 @@
+import { olderCard } from './fixtures/older-card';
 import assert from 'node:assert/strict';
 import {DnD5eAdapter} from '../logic/adapter';
 import {finalDefenseCases,finalDefenseSource} from './fixtures/final-defense-scenarios';
@@ -23,7 +24,7 @@ for(const row of finalDefenseCases){
   const bounded=structuredClone(source);(bounded.system as any).skills.prc.roll={min:10};const boundedActor=adapter.prepareActorData(bounded,skillContext());assert.ok(adapter.getRollData(boundedActor,'skill','prc',{advantage:'normal'}));assert.equal(adapter.getRollData(boundedActor,'skill','prc',{advantage:'adv'}),null);assert.equal(adapter.getRollData(boundedActor,'skill','prc',{advantage:'dis'}),null);assert.equal((boundedActor.derived as any).skills.prc.passive,15);
  }
  const receipt=d.effectPreparation.applied.find((v:any)=>v.effectId==='finalDefense'),[key,field]=row.field.split('.');assert.deepEqual(receipt.before,(row.expectedBefore as any)[key][field]);assert.deepEqual(receipt.value,(row.expectedAfter as any)[key][field]);assert.equal(receipt.phase,'final');assert.equal(receipt.operandPhase,'prepared');
- assert.equal(adapter.getActorCardData(actor).blocks?.find(block=>block.title==='Defenses')?.value,d.defenses.summary);
+ assert.equal(olderCard(adapter, actor).blocks?.find(block=>block.title==='Defenses')?.value,d.defenses.summary);
  for(const [advantage,prefix]of [[undefined,'1d20'],['normal','1d20'],['adv','2d20kh1'],['dis','2d20kl1']]as const){const options=advantage?{advantage,situationalBonus:'2'}:{};assert.equal(adapter.getRollData(actor,'skill','prc',options)?.formula,prefix+'+5'+(advantage?'+(2)':''));assert.equal(preparedRollFormula(actor,'skill','prc',options),prefix+'+5'+(advantage?'+(2)':''));}
  for(const {context}of unavailableContexts()){const lost=adapter.prepareActorData(source,context);assert.equal((lost.derived as any).defenses.status,'unavailable');assert.equal(adapter.getRollData(lost,'skill','prc'),null);assert.equal((adapter.prepareActorData(source,skillContext()).derived as any).defenses.status,'ready');}
  const changed=structuredClone(source);(changed.effects![0]as any)._id='differentFinalDefense';assert.notEqual(rollIntentSignature(actor,'skill'),rollIntentSignature(adapter.prepareActorData(changed,skillContext()),'skill'));assert.deepEqual(source,before);

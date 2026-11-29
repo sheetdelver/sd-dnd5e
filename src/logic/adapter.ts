@@ -1,4 +1,5 @@
 import { catalogOptions } from '../rules/shared/options';
+import { catalogActorCard } from './catalog-presentation';
 import { findFormulaRoll, formulaRoll } from '../rules/activities/formulas';
 import { findRoll, rollFormula } from '../rules/shared/rolls';
 import type { CharacterRulesModel } from '../rules/model';
@@ -220,7 +221,8 @@ export class DnD5eAdapter extends BaseSystemAdapter {
             }
         }
         const hp=hpProjection(prepared.derived),hd=prepared.derived.hitDice as any;
-        prepared.derived.combatStats={hp:hp.value!==null&&hp.effectiveMax!==null?{value:hp.value,max:hp.effectiveMax}:null,hitDice:hd?.status==='ready'?{value:hd.value,max:hd.max}:null};
+        const catalog = prepared.derived.catalogCharacter as CharacterRulesModel | undefined;
+        prepared.derived.combatStats=catalog?.combatStats??{hp:hp.value!==null&&hp.effectiveMax!==null?{value:hp.value,max:hp.effectiveMax}:null,hitDice:hd?.status==='ready'?{value:hd.value,max:hd.max}:null};
         return prepared;
     }
 
@@ -409,6 +411,8 @@ export class DnD5eAdapter extends BaseSystemAdapter {
     }
 
     getActorCardData(actor: PreparedActorData): ActorCardData {
+        const catalog = actor.derived.catalogCharacter as CharacterRulesModel | undefined;
+        if (catalog?.schema === 1) return catalogActorCard(catalog);
         const s = actor.system as Partial<D5eSystem>;
         const hp = hpProjection(actor.derived);
         const ac = armorClassProjection(actor.derived);

@@ -1,3 +1,4 @@
+import { olderCard } from './fixtures/older-card';
 import assert from 'node:assert/strict';
 import type { PreparedActorData } from '@sheet-delver/sdk';
 import { DnD5eAdapter } from '../logic/adapter';
@@ -24,8 +25,8 @@ const ability = (prepared: PreparedActorData) => (prepared.derived.abilities as 
 const initial = prepare();
 assert.equal(ability(initial).check.total, 5); assert.equal(ability(initial).saveRoll.total, 10);
 assert.equal(initial.derived.profBonus, 3); assert.equal(initial.derived.level, 5);
-assert.equal(adapter.getActorCardData(initial).blocks?.find(block => block.title === 'Prof')?.value, '+3');
-assert.equal(adapter.getActorCardData(initial).blocks?.find(block => block.title === 'Level')?.value, 5);
+assert.equal(olderCard(adapter, initial).blocks?.find(block => block.title === 'Prof')?.value, '+3');
+assert.equal(olderCard(adapter, initial).blocks?.find(block => block.title === 'Level')?.value, 5);
 assert.equal(adapter.getRollData(initial, 'save', baseRow.ability, { advantage: 'adv', situationalBonus: '2' })?.formula, '2d20kh1+10+(2)');
 assert.equal(adapter.getRollData(initial, 'ability', baseRow.ability, { advantage: 'dis' })?.formula, '2d20kl1+5');
 assert.equal(adapter.getRollData(initial, 'ability', baseRow.ability, { situationalBonus: '2+1d4' }), null);

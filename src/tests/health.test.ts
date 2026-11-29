@@ -1,3 +1,4 @@
+import { olderCard } from './fixtures/older-card';
 import assert from 'node:assert/strict';
 import {DnD5eAdapter} from '../logic/adapter';
 import {healthCases,healthSource} from './fixtures/health-scenarios';
@@ -15,7 +16,7 @@ for(const row of healthCases){
  if(row.expected){
   const e=row.expected;if(d.hp?.max!==e.max||d.hp?.value!==e.value||d.hp?.effectiveMax!==e.effectiveMax){failures.push(row.id);continue;}
   assert.equal(d.hp.status,'ready');assert.equal(d.hp.temp,e.temp);assert.equal(d.hitDice.max,e.hdMax);assert.equal(d.hitDice.value,e.hdValue);assert.deepEqual(d.hitDice.bySize,e.bySize);
-  const card=adapter.getActorCardData(prepared),hp=card.blocks!.find(block=>block.title==='HP')!;assert.equal(hp.value,e.value);assert.equal(hp.subValue,`/ ${e.effectiveMax}`);
+  const card=olderCard(adapter, prepared),hp=card.blocks!.find(block=>block.title==='HP')!;assert.equal(hp.value,e.value);assert.equal(hp.subValue,`/ ${e.effectiveMax}`);
  }else{
   if(d.hp?.status!==('hpUnavailable' in row&&row.hpUnavailable?'unavailable':'ready')||d.hitDice?.status!==('hdUnavailable' in row&&row.hdUnavailable?'unavailable':'ready')){failures.push(row.id);continue;}
  }

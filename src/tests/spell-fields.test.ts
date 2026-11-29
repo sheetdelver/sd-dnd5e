@@ -1,3 +1,4 @@
+import { olderCard } from './fixtures/older-card';
 import assert from 'node:assert/strict';
 import {DnD5eAdapter} from '../logic/adapter';
 import {spellFieldCases,saveFieldCases,spellFieldSource,saveFieldSource,spellFieldContext} from './fixtures/spell-field-scenarios';
@@ -9,7 +10,7 @@ for(const row of spellFieldCases){try{const source=spellFieldSource(row),before=
  assert.equal(item.spellCommon?.status,'ready',row.id+': '+item.spellCommon?.reason);assert.deepEqual(read(item.spellCommon),row.expected.parent,row.id+'/parent');assert.equal(item.activities[0].common.status,'ready',row.id+': '+item.activities[0].common.reason);assert.deepEqual(read(item.activities[0].common),row.expected.activity,row.id+'/child');assert.deepEqual(item.activities[0].common.visibility,{requireMagic:true,requireAttunement:false,requireIdentification:false});assert.deepEqual(source,before);
 }catch(error){failures.push(String(error));}}
 for(const row of saveFieldCases){try{const source=saveFieldSource(row),before=structuredClone(source),actor=prepare(source),a=(actor.derived as any).ownedItems.items.SaveFields000001.activities[0],save=a.save;
- assert.equal(save?.status,'ready',JSON.stringify(row)+': '+save?.reason);assert.equal(save.value.dc,row.expected);if(row.isSpell)assert.equal(adapter.getActorCardData(actor).blocks?.find(block=>block.title==='Spell default DC')?.value,'noCaster'in row?11:15);assert.equal(save.value.ability,row.ability);assert.deepEqual(save.value.targets,row.targets);const projected=toActionRows([source.items.at(-1)!],itemRowsContext(actor.derived))[0];assert.equal(projected.save,`DC ${row.expected} ${row.targets.map(k=>k.toUpperCase()).join('/')}`.trim());assert.equal(projected.executionReady,false);assert.deepEqual(source,before);
+ assert.equal(save?.status,'ready',JSON.stringify(row)+': '+save?.reason);assert.equal(save.value.dc,row.expected);if(row.isSpell)assert.equal(olderCard(adapter, actor).blocks?.find(block=>block.title==='Spell default DC')?.value,'noCaster'in row?11:15);assert.equal(save.value.ability,row.ability);assert.deepEqual(save.value.targets,row.targets);const projected=toActionRows([source.items.at(-1)!],itemRowsContext(actor.derived))[0];assert.equal(projected.save,`DC ${row.expected} ${row.targets.map(k=>k.toUpperCase()).join('/')}`.trim());assert.equal(projected.executionReady,false);assert.deepEqual(source,before);
 }catch(error){failures.push(String(error));}}
 if(failures.length){process.stderr.write(failures.slice(0,5).join('\n')+'\n');throw Error(`${failures.length}/157 spell common/save DC profiles failed`);}
 for(const row of spellFieldCases){const source=spellFieldSource(row),ready=prepare(source),item=source.items.at(-1)!.system as any;

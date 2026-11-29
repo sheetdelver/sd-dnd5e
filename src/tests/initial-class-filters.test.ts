@@ -1,3 +1,4 @@
+import { olderCard } from './fixtures/older-card';
 import assert from 'node:assert/strict';
 import {initializeClassFacts606} from '../logic/preparation/class-initialization';
 import {initialFilterData606} from '../logic/preparation/initial-filter-data';
@@ -16,7 +17,7 @@ for(const row of cases){
     const read=initialFilterData606(source)(row.path);assert.ok(read&&read.origin==='class-base-preparation');
     if(read&&read.origin==='class-base-preparation')assert.deepEqual(read.classSources.map(entry=>entry.id),source.items.filter(item=>item.type==='class').map(item=>item._id));
     const facts=(actor.derived as any).characterFacts;assert.equal(facts.level.value,row.expectedLevel,row.id);assert.equal(facts.proficiency.value,row.expectedProficiency,row.id);
-    const card=adapter.getActorCardData(actor);assert.equal(card.blocks?.find(block=>block.title==='Level')?.value,row.expectedLevel);assert.equal(card.blocks?.find(block=>block.title==='Prof')?.value,'+'+row.expectedProficiency);
+    const card=olderCard(adapter, actor);assert.equal(card.blocks?.find(block=>block.title==='Level')?.value,row.expectedLevel);assert.equal(card.blocks?.find(block=>block.title==='Prof')?.value,'+'+row.expectedProficiency);
     assert.equal((actor.derived as any).skills.prc.passive,expected.passive);
     assert.equal(adapter.getRollData(actor,'ability','wis')?.formula,`1d20+${expected.check}`);
     assert.equal(adapter.getRollData(actor,'save','wis')?.formula,`1d20+${expected.save}`);

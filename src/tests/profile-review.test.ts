@@ -1,3 +1,4 @@
+import { olderCard } from './fixtures/older-card';
 import assert from 'node:assert/strict';
 import { DnD5eAdapter } from '../logic/adapter';
 import { skillSource, skillContext, unavailableContexts } from './fixtures/skill-scenarios';
@@ -9,7 +10,7 @@ cases.push({ id: 'invalid-class', actor: invalid, context: skillContext(), expec
 const poison = skillSource(); Object.assign(poison.system as any, { details: { level: 99 }, attributes: { prof: 99 } });
 cases.push({ id: 'unsupported-poison', actor: poison, context: unavailableContexts()[1].context, expected: null });
 for (const row of cases) {
-    const before = structuredClone(row.actor), prepared = adapter.prepareActorData(row.actor, row.context), card = adapter.getActorCardData(prepared);
+    const before = structuredClone(row.actor), prepared = adapter.prepareActorData(row.actor, row.context), card = olderCard(adapter, prepared);
     try {
         assert.equal(prepared.derived.level, null); assert.equal(prepared.derived.profBonus, null);
         assert.equal(card.blocks?.find(b => b.title === 'Level')?.value, '—');

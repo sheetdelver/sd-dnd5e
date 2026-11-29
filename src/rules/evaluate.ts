@@ -25,7 +25,7 @@ import { planEffects } from './effects/plan';
 import { numericEffectSection } from './effects/numeric';
 import { evaluateActivities } from './activities/evaluate';
 import { projectEffects } from './effects/project';
-import { effectiveMaximumHP } from './shared/health';
+import { effectiveMaximumHP, hitDicePools } from './shared/health';
 import { attachSourceControls, itemControls } from './shared/controls';
 import { attachCheckRolls } from './shared/rolls';
 import { prepareConditions } from './shared/conditions';
@@ -140,7 +140,13 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             }
         }
     }
-    return { schema: 1, inventory:inventoryChoices(sourceContext.actor), name: text(actor.name) ?? 'Unnamed character', img: text(actor.img) ?? '', groups,
+    const hpValue = health?.cells.find(cell => cell.id === 'hp')?.value, hpMaximum = health?.cells.find(cell => cell.id === 'max')?.value;
+    const pools = hitDicePools(context);
+    const combatStats = {
+        hp: typeof hpValue === 'number' && typeof hpMaximum === 'number' ? { value: hpValue, max: hpMaximum } : null,
+        hitDice: pools ? [...pools.values()].reduce((total, pool) => ({ value: total.value + pool.remaining, max: total.max + pool.max }), { value: 0, max: 0 }) : null,
+    };
+    return { schema: 1, combatStats, inventory:inventoryChoices(sourceContext.actor), name: text(actor.name) ?? 'Unnamed character', img: text(actor.img) ?? '', groups,
         calculation: { appliedEffects: projection.applied, appliedConditions: (context.conditions?.statuses.size ?? 0), issues: [...new Set(projection.issues)] } };
 }
 

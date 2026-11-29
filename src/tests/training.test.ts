@@ -1,3 +1,4 @@
+import { olderCard } from './fixtures/older-card';
 import assert from 'node:assert/strict';
 import {DnD5eAdapter} from '../logic/adapter';
 import {trainingCases,trainingSource,trainingContext} from './fixtures/training-scenarios';
@@ -8,7 +9,7 @@ for(const row of trainingCases){
     const facts=(prepared.derived as any).training,e=row.expected;
     assert.deepEqual(source,before,row.id);
     if(!facts){failures.push(row.id);continue;}
-    assert.equal(adapter.getActorCardData(prepared).blocks?.find((stat:any)=>stat.title==='Training')?.value,facts.summary,row.id+'/card projection');
+    assert.equal(olderCard(adapter, prepared).blocks?.find((stat:any)=>stat.title==='Training')?.value,facts.summary,row.id+'/card projection');
     // C60 admits this unchanged C27 final-field input; its source-only native
     // capture remains separate from the later final-effect comparisons.
     if(row.id==='unqualified-effect'){

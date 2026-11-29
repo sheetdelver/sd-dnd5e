@@ -1,3 +1,4 @@
+import { olderCard } from './fixtures/older-card';
 import assert from 'node:assert/strict';
 import {DnD5eAdapter} from '../logic/adapter';
 import {featCustomCases,featCustomSource} from './fixtures/feat-custom-scenarios';
@@ -15,7 +16,7 @@ for(const row of featCustomCases){
  assert.deepEqual(d.training.categories.languages.spoken,key==='languages'?row.expectedCurrentLabels:[],row.id+'/current labels');
  const receipt=d.effectPreparation.applied.find((entry:any)=>entry.effectId==='finalCustom');assert.equal(receipt.before,row.expectedBefore);assert.equal(receipt.value,row.expectedAfter);assert.equal(receipt.phase,'final');assert.equal(receipt.operandPhase,'prepared');assert.equal(receipt.itemId,'finalFeat');
  for(const [advantage,prefix]of [['normal','1d20'],['adv','2d20kh1'],['dis','2d20kl1']]as const){const options={advantage,situationalBonus:'2.5'};assert.equal(adapter.getRollData(actor,'skill','prc',options)?.formula,prefix+'+5+(2.5)');assert.equal(preparedRollFormula(actor,'skill','prc',options),prefix+'+5+(2.5)');}
- assert.equal(d.skills.prc.passive,15);const card=adapter.getActorCardData(actor);assert.equal(card.blocks?.find(block=>block.title==='Defenses')?.value,d.defenses.summary);assert.equal(card.blocks?.find(block=>block.title==='Training')?.value,d.training.summary);
+ assert.equal(d.skills.prc.passive,15);const card=olderCard(adapter, actor);assert.equal(card.blocks?.find(block=>block.title==='Defenses')?.value,d.defenses.summary);assert.equal(card.blocks?.find(block=>block.title==='Training')?.value,d.training.summary);
  for(const {context}of unavailableContexts()){assert.equal(adapter.getRollData(adapter.prepareActorData(source,context),'skill','prc'),null);assert.equal(adapter.getRollData(adapter.prepareActorData(source,skillContext()),'skill','prc')?.formula,'1d20+5');}
  const poisoned=structuredClone(source);(poisoned.system as any).rolls={ability:Object.fromEntries(['check','save','skill','tool'].map(key=>[key,{proficiency:99}]))};const poisonBefore=structuredClone(poisoned),again=adapter.prepareActorData(poisoned,skillContext());assert.deepEqual((again.derived as any).training,d.training);assert.deepEqual((again.derived as any).defenses,d.defenses);assert.equal(adapter.getRollData(again,'skill','prc')?.formula,'1d20+5');assert.deepEqual(poisoned,poisonBefore);
  const changed=structuredClone(source);changed.items.at(-1)!._id='differentFeat';assert.notEqual(rollIntentSignature(actor,'skill'),rollIntentSignature(adapter.prepareActorData(changed,skillContext()),'skill'));assert.deepEqual(source,before);

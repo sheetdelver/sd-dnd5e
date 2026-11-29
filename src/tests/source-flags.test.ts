@@ -1,3 +1,4 @@
+import { olderCard } from './fixtures/older-card';
 import assert from 'node:assert/strict';
 import {DnD5eAdapter} from '../logic/adapter';
 import {sourceFlagCases,sourceFlagSource,sourceFlagFormula as formula} from './fixtures/source-flag-scenarios';
@@ -8,7 +9,7 @@ for(const row of sourceFlagCases){
  const source=sourceFlagSource(row),before=structuredClone(source),actor=adapter.prepareActorData(source,skillContext()),d=actor.derived as any,e=row.expected;
  assert.deepEqual(source,before);
  if(adapter.getRollData(actor,'skill','prc')?.formula!==formula(e.sourceMode,e.skill)){failures.push(row.id);continue;}
- const card=adapter.getActorCardData(actor);assert.equal(card.blocks?.find(block=>block.title==='Level')?.value,row.level);assert.equal(card.blocks?.find(block=>block.title==='Prof')?.value,'+'+e.baseProficiency);
+ const card=olderCard(adapter, actor);assert.equal(card.blocks?.find(block=>block.title==='Level')?.value,row.level);assert.equal(card.blocks?.find(block=>block.title==='Prof')?.value,'+'+e.baseProficiency);
  assert.equal(d.skills.prc.prof,e.skillProf);assert.equal(d.skills.prc.passive,e.passive);assert.equal(d.tools.thief.prof,e.toolProf);assert.equal(d.initiativeFacts.value,e.initiative);assert.equal(d.initiativeFacts.score,e.score);assert.equal(d.characterFacts.proficiency.value,e.baseProficiency);
  for(const [kind,key,options,total,mode]of [['skill','prc',{},e.skill,e.sourceMode],['tool','thief',{},e.tool,e.sourceMode],['skill','prc',{tool:'thief'},e.combined,e.combinedMode],['tool','thief',{skill:'prc',ability:'wis'},e.combined,e.combinedMode],['ability','wis',{},e.check,e.sourceMode],['save','wis',{},e.save,0],['initiative','initiative',{},e.initiative,e.sourceMode]]as const){
   assert.equal(adapter.getRollData(actor,kind,key,options)?.formula,formula(mode,total),row.id+'/'+kind);assert.equal(preparedRollFormula(actor,kind,key,options),formula(mode,total));

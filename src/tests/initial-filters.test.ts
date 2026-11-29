@@ -1,3 +1,4 @@
+import { olderCard } from './fixtures/older-card';
 import assert from 'node:assert/strict';
 import {DnD5eAdapter} from '../logic/adapter';
 import {initialFilterCases,initialFilterSource,initialFilterExpected} from './fixtures/initial-filter-scenarios';
@@ -10,7 +11,7 @@ for(const row of initialFilterCases){
     if(expected){
         if(formula!==`1d20+${expected.skill}`||(adapter.getRollData(actor,'save','wis')?.formula??null)!==`1d20+${expected.save}`){failures.push(row.id);continue;}
         assert.equal((actor.derived as any).skills.prc.passive,expected.passive);
-        const card=adapter.getActorCardData(actor);assert.equal(card.blocks?.find(block=>block.title==='Level')?.value,5);assert.equal(card.blocks?.find(block=>block.title==='Prof')?.value,'+3');
+        const card=olderCard(adapter, actor);assert.equal(card.blocks?.find(block=>block.title==='Level')?.value,5);assert.equal(card.blocks?.find(block=>block.title==='Prof')?.value,'+3');
         if(row.omitProficient)assert.ok((actor.derived as any).effectPreparation.initialized.some((entry:any)=>entry.key==='system.abilities.wis.proficient'&&entry.value===0&&entry.origin==='schema-default'));
         assert.equal(adapter.getRollData(actor,'ability','wis')?.formula,`1d20+${expected.check}`);
         assert.equal(adapter.getRollData(actor,'save','wis')?.formula,`1d20+${expected.save}`,row.id);

@@ -1,3 +1,4 @@
+import { olderCard } from './fixtures/older-card';
 import assert from 'node:assert/strict';
 import {DnD5eAdapter} from '../logic/adapter';
 import {finalTrainingCases,finalTrainingSource} from './fixtures/final-training-scenarios';
@@ -13,7 +14,7 @@ for(const row of finalTrainingCases){
  assert.deepEqual(c.languages.preparedKeys,row.expectedBefore['languages.value']);assert.deepEqual(c.languages.preparedSpoken,row.expectedSpokenBeforeAndAfter);assert.deepEqual(c.languages.spoken,row.expectedCallerSpoken);assert.equal(c.languages.display,row.expectedCallerSpoken.join('; ')||'None');
  if(JSON.stringify(row.expectedCallerSpoken)!==JSON.stringify(row.expectedSpokenBeforeAndAfter))assert.ok(c.languages.preparationNote);else assert.equal(c.languages.preparationNote,undefined);
  const applied=d.effectPreparation.applied.find((v:any)=>v.effectId==='finalTraining');assert.deepEqual(applied.before,(row.expectedBefore as any)[row.change.key.slice('system.traits.'.length)]);assert.deepEqual(applied.value,(row.expectedAfter as any)[row.change.key.slice('system.traits.'.length)]);assert.equal(applied.phase,'final');assert.equal(applied.operandPhase,'prepared');
- assert.equal(adapter.getActorCardData(actor).blocks?.find(block=>block.title==='Training')?.value,d.training.summary);
+ assert.equal(olderCard(adapter, actor).blocks?.find(block=>block.title==='Training')?.value,d.training.summary);
  for(const [advantage,prefix]of [[undefined,'1d20'],['normal','1d20'],['adv','2d20kh1'],['dis','2d20kl1']]as const){const options=advantage?{advantage,situationalBonus:'2'}:{};assert.equal(adapter.getRollData(actor,'skill','prc',options)?.formula,prefix+'+5'+(advantage?'+(2)':''));assert.equal(preparedRollFormula(actor,'skill','prc',options),prefix+'+5'+(advantage?'+(2)':''));}
  for(const {context}of unavailableContexts()){assert.equal((adapter.prepareActorData(source,context).derived as any).training.status,'unavailable');assert.equal(adapter.getRollData(adapter.prepareActorData(source,context),'skill','prc'),null);assert.equal(adapter.getRollData(adapter.prepareActorData(source,skillContext()),'skill','prc')?.formula,'1d20+5');}
  const changed=structuredClone(source);(changed.effects![0]as any)._id='differentTraining';assert.notEqual(rollIntentSignature(actor,'skill'),rollIntentSignature(adapter.prepareActorData(changed,skillContext()),'skill'));assert.deepEqual(source,before);

@@ -14,7 +14,9 @@ Tables organize lookup/progression data and rule contributions; shared functions
 handle formulas, dependencies and effect ordering. Do not duplicate rules by UI
 component or class, count grants twice, or claim stored data contains all behavior.
 
-`derived.catalogCharacter` from `src/rules/` feeds one responsive character view.
+`derived.catalogCharacter` from `src/rules/` feeds the responsive character view,
+dashboard card summaries and combat HP/hit-die counters. Older layout/card fallback
+regressions are distinct from active catalog integration coverage.
 Preserve the D&D Beyond-style ability tiles, stat blocks, saves/skills columns,
 content tabs, class themes and mobile navigation. Render model values/states only;
 do not reconnect raw-field calculations to recover styling.

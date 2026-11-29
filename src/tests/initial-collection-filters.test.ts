@@ -1,3 +1,4 @@
+import { olderCard } from './fixtures/older-card';
 import assert from 'node:assert/strict';
 import {initialFilterData606} from '../logic/preparation/initial-filter-data';
 import {DnD5eAdapter} from '../logic/adapter';
@@ -27,7 +28,7 @@ for(const row of cases){
     assert.equal(adapter.getRollData(actor,'save','wis')?.formula,`1d20+${expected.save}`,row.id);
     assert.equal(adapter.getRollData(actor,'tool','thief')?.formula,`1d20+${expected.tool}`,row.id);
     assert.equal(adapter.getRollData(actor,'skill','prc',{tool:'thief',advantage:'dis',situationalBonus:'2'})?.formula,`2d20kl1+${expected.combined}+(2)`,row.id);
-    assert.equal(adapter.getActorCardData(actor).blocks?.find(block=>block.title==='Prof')?.value,'+3');
+    assert.equal(olderCard(adapter, actor).blocks?.find(block=>block.title==='Prof')?.value,'+3');
     const poisoned=structuredClone(source);(poisoned.system as any).abilities.wis.mod=99;
     (poisoned.system as any).rolls={ability:Object.fromEntries(['check','save','skill','tool'].map(key=>[key,{proficiency:99}]))};
     assert.equal(adapter.getRollData(adapter.prepareActorData(poisoned,skillContext()),'skill','prc')?.formula,formula,row.id+'/nonpersisted poison');

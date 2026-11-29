@@ -1,3 +1,4 @@
+import { olderCard } from './fixtures/older-card';
 import assert from 'node:assert/strict';
 import {DnD5eAdapter} from '../logic/adapter';
 import {transferredFieldCases,transferredFieldInput,transferredFieldSource,transferredFieldContext} from './fixtures/transferred-field-scenarios';
@@ -25,7 +26,7 @@ for(const c of transferredFieldCases){try{
   assert.equal(adapter.getRollData(actor,'skill','prc',{advantage:'normal'})?.formula??null,blocked?null:'1d20+'+skill);assert.equal(adapter.getRollData(actor,'tool','thief',{advantage:'normal'})?.formula??null,blocked?null:'1d20'+(talent?'min10':'')+'+'+tool);
  }
  if(c.family!=='flag')assert.equal(adapter.getRollData(actor,'skill','prc')?.formula,'1d20+5');
- const card=adapter.getActorCardData(actor);assert.equal(card.blocks?.find(b=>b.title==='Training')?.value,d.training.summary);assert.equal(card.blocks?.find(b=>b.title==='Defenses')?.value,d.defenses.summary);assert.deepEqual(source,before);
+ const card=olderCard(adapter, actor);assert.equal(card.blocks?.find(b=>b.title==='Training')?.value,d.training.summary);assert.equal(card.blocks?.find(b=>b.title==='Defenses')?.value,d.defenses.summary);assert.deepEqual(source,before);
 }catch(error){failures.push(String(error));}}
 if(failures.length){process.stderr.write(failures.slice(0,4).join('\n')+'\n');throw Error(`${failures.length}/${transferredFieldCases.length} transferred field profiles failed`);}
 for(const family of ['training','defense','custom','flag']){

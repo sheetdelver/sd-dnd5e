@@ -35,7 +35,8 @@ outside the completed mapping. Affected item rolls/AC stay pending.
 
 Still required for broader table readiness: operator review, advanced activity
 choices, automatic targeting,
-concentration cleanup and combat-dependent health conditions. Older development card/action helpers remain partly separate from the catalog. Shared stat/action coverage
+concentration cleanup and combat-dependent health conditions. Dashboard cards and combat resources now consume the catalog; older development
+layout/action helpers remain a separate fallback. Shared stat/action coverage
 is substantially improved, but whole-system90% is not established by these checks.
 
 The [previous audit](2026-11-26-table-readiness.md) and dated landmarks below retain
@@ -102,7 +103,7 @@ The new recovery, inventory, spending and health controls still need local revie
 | Recovery | Reviewed short/long recovery, including bounded dice-based item/activity uses | Effect expiry, native hooks/time |
 | Activity use | Reviewed combined deterministic/random costs, scaling, ammunition/thrown quantities and counters | Targeting and native use effects |
 | Effects | Initial scalar/trait effects, final cached numeric fields, initial/final roll rules, item enchantment phases/predicates, conditions | Remaining final inputs/formulas, advanced predicates, transformations; authoritative time/combat context |
-| Presentation/integration | Beyond-style sheet, SDK navigation, shared model | Operator review; consolidate any older development card/action helpers still used |
+| Presentation/integration | Beyond-style sheet, SDK navigation, shared sheet/dashboard/combat model | Operator review; retained older layouts and noncatalog action callbacks |
 
 Coordinated fixed/random activity spending is implemented. The next module-owned
 work remains advanced choices and consolidation of older development action helpers.
@@ -1019,3 +1020,22 @@ AttributesFields.prepareHitPoints/prepareArmorClass/prepareInitiative.
 Validation: one composed final-phase regression plus affected numeric/scalar,
 roll-rule, health, damage and recovery suites passed; explicit module typing
 passed. No live Foundry mutations or fresh native/operator acceptance claimed.
+
+## Host summaries use the catalog — November29
+
+- [x] Dashboard card HP, AC, level, proficiency, identity and trait/training
+  summaries now format the same cells as the sheet. Missing catalog values
+  cannot fall back to older prepared-looking values.
+- [x] Combat HP and hit-die counters use the shared health/pool calculation.
+  Hit-die totals are structured data, not parsed from a rendered string.
+- [x] The older card path remains only for models without a catalog. Historical
+  preparation suites now explicitly exercise that fallback; a new composed host
+  regression covers the active path, poisoned older projections, multiclass hit
+  dice and final numeric effects.
+
+The catalog character view does not mount the older ItemModal/ModalHost. Its rolls
+and resource operations already use shared catalog descriptors. The remaining
+older callback families are retained for the older layout and noncatalog paths;
+this is development-code consolidation, not data conversion or a player migration.
+The old preparation still runs to supply those compatibility projections. No SDK
+contract, host chrome or application version changed.

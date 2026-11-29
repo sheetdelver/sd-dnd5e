@@ -7,6 +7,7 @@ Support is still in development.
 
 - D&D Beyond-style desktop sheet and mobile navigation.
 - Shared class/species progression, stats, equipment and spellcasting calculations.
+- Consistent sheet, dashboard and combat health summaries.
 - Ability checks, saves, attacks and damage/healing rolls with weapon, ammunition and cast-level/critical choices.
 - Damage/healing and maximum-HP adjustments, death saves, hit dice and spell-slot controls.
 - Hit-die healing, reviewed fixed/random activity costs and short/long rest recovery.

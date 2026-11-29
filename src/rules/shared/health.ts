@@ -48,7 +48,7 @@ export function baseMaximumHP(context: RulesContext): BaseTotal {
     return result.value === null ? result : { value: Math.floor(result.value * (context.conditions?.halfHealth ? 0.5 : 1)) };
 }
 
-export function baseHitDice(context: RulesContext): string | null {
+export function hitDicePools(context: RulesContext): Map<string, { max: number; remaining: number }> | null {
     const classes = context.owned.filter(item => item.type === 'class' && record(item.system).identified !== false);
     if (!classes.length) return null;
     const pools = new Map<string, { max: number; remaining: number }>();
@@ -62,7 +62,12 @@ export function baseHitDice(context: RulesContext): string | null {
         const pool = pools.get(die) ?? { max: 0, remaining: 0 };
         pool.max += maximum; pool.remaining += Math.max(maximum - spent, 0); pools.set(die, pool);
     }
-    return [...pools].map(([die, pool]) => `${pool.remaining} / ${pool.max} ${die}`).join('; ');
+    return pools;
+}
+
+export function baseHitDice(context: RulesContext): string | null {
+    const pools = hitDicePools(context);
+    return pools ? [...pools].map(([die, pool]) => `${pool.remaining} / ${pool.max} ${die}`).join('; ') : null;
 }
 
 export function effectiveMaximumHP(context: RulesContext): BaseTotal {

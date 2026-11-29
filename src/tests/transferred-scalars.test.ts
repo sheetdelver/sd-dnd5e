@@ -1,3 +1,4 @@
+import { olderCard } from './fixtures/older-card';
 import assert from 'node:assert/strict';
 import {DnD5eAdapter} from '../logic/adapter';
 import {transferredScalarCases,transferredScalarInput,transferredScalarSource,transferredScalarContext} from './fixtures/transferred-scalar-scenarios';
@@ -17,7 +18,7 @@ for(const c of transferredScalarCases)for(const includeUtility of c.utility?[fal
  if(c.family==='formula'&&'expectedMax'in row){assert.equal(d.movement.max,row.expectedMax);assert.equal(d.movement.speeds[c.path.split('.').at(-1)!],c.expected.current);}
  if(c.family==='zero'){assert.equal(d.armorClass.value,12);if(c.path.includes('.movement.')){assert.equal(d.movement.speeds.burrow,c.expected.current);assert.equal(d.movement.max,30);}}
  if(includeUtility){const item=d.ownedItems.items.ExactGear,activity=item.activities[0];assert.equal(item.uses.remaining,2);assert.equal(activity.common.duration.value,2);assert.equal(activity.common.range.value,5);assert.equal(activity.uses.remaining,1);}
- const card=adapter.getActorCardData(actor);assert.ok(card.blocks);assert.equal(card.blocks.find(b=>b.title==='HP')?.value,d.hp.value);assert.equal(card.blocks.find(b=>b.title==='HP')?.subValue,'/ '+d.hp.effectiveMax);assert.equal(card.blocks.find(b=>b.title==='AC')?.value,d.armorClass.value);
+ const card=olderCard(adapter, actor);assert.ok(card.blocks);assert.equal(card.blocks.find(b=>b.title==='HP')?.value,d.hp.value);assert.equal(card.blocks.find(b=>b.title==='HP')?.subValue,'/ '+d.hp.effectiveMax);assert.equal(card.blocks.find(b=>b.title==='AC')?.value,d.armorClass.value);
  assert.equal(adapter.getRollData(actor,'skill','prc')?.formula,'1d20+'+(2+(row.currentProf??3)));assert.deepEqual(source,before);
 }catch(error){failures.push(String(error));}}
 if(failures.length){process.stderr.write(failures.slice(0,4).join('\n')+'\n');throw Error(`${failures.length}/${count} transferred scalar profiles failed`);}

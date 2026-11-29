@@ -1,3 +1,4 @@
+import { olderCard } from './fixtures/older-card';
 import assert from 'node:assert/strict';
 import {DnD5eAdapter} from '../logic/adapter';
 import {prepareNumericEffects606} from '../logic/preparation/numeric-effects';
@@ -33,7 +34,7 @@ for(const row of trainingEffectCases){
         if(row.spoken)assert.deepEqual((actor.derived as any).training.categories.languages.spoken,row.spoken,row.id+'/spoken');
         const training=(actor.derived as any).training;
         assert.notEqual(training.status,'unavailable');
-        assert.equal(adapter.getActorCardData(actor).blocks?.find(block=>block.title==='Training')?.value,training.summary);
+        assert.equal(olderCard(adapter, actor).blocks?.find(block=>block.title==='Training')?.value,training.summary);
         for(const {context} of unavailableContexts()){
             assert.equal(adapter.getRollData(adapter.prepareActorData(source,context),'skill','prc'),null);
             assert.equal((adapter.prepareActorData(source,context).derived as any).training.status,'unavailable');

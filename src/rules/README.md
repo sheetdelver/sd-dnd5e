@@ -110,3 +110,8 @@ Halfling Lucky, Reliable Talent with advantage/disadvantage, and eligible Elven
 Accuracy attacks through existing SDK dice notation. Display/passive totals stay
 flat; roll formulas carry the dice. Fractional dice counts remain unsupported.
 Native6.1.2 Proficiency, D20Roll and D20Die are the reference. No SDK/floor change.
+
+Dashboard cards format catalog cells through `logic/catalog-presentation.ts`.
+`CharacterRulesModel.combatStats` supplies the existing host HP/hit-die contract
+using the same health/pool calculation. Neither consumer uses older preparation
+values when a catalog model exists. Older layouts retain an explicit fallback.
