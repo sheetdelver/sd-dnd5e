@@ -29,7 +29,7 @@ export class DamageCommands {
     private view(row:CommandRecord){
         if(record(row.plan.intent).kind!=='health-application')throw new SdkError('conflict','Not a health operation');
         const plan=row.plan.intent as unknown as DamagePlan;
-        return {actorId:row.scope.actor,operationId:row.scope.operation,phase:row.phase,message:row.phase==='confirmed'?`HP ${plan.hp}; temporary HP ${plan.temp}. ${plan.rows.map(r=>`${HEALTH_TYPES[r.type]} ${Math.abs(r.after)}${r.adjustments.length?' ('+r.adjustments.join(', ')+')':''}.`).join(' ')} ${plan.notes.join(' ')}`:row.reason??'Check health operation status.',rows:plan.rows};
+        return {actorId:row.scope.actor,operationId:row.scope.operation,phase:row.phase,message:row.phase==='confirmed'?`${plan.maximumReduction?`Maximum-HP adjustment ${plan.maximumAdjustment}; HP recalculates on the sheet`:`HP ${plan.hp}`}; temporary HP ${plan.temp}. ${plan.rows.map(r=>`${HEALTH_TYPES[r.type]} ${Math.abs(r.after)}${r.adjustments.length?' ('+r.adjustments.join(', ')+')':''}.`).join(' ')} ${plan.notes.join(' ')}`:row.reason??'Check health operation status.',rows:plan.rows};
     }
 }
 export const damageCommands=new DamageCommands();

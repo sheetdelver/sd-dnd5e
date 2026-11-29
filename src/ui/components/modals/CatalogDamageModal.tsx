@@ -11,7 +11,8 @@ export default function CatalogDamageModal({onClose}:{onClose:()=>void}){
         <p>Enter the rolled amounts. Mapped defenses and temporary HP apply automatically.</p>
         {!command.operation&&<>
             {rows.map((row,index)=><fieldset key={index}><legend>Component {index+1}</legend>
-                <label>Type <select aria-label={`Type ${index+1}`} value={row.type} disabled={command.busy} onChange={e=>change(index,{type:e.target.value})}>{Object.entries(HEALTH_TYPES).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+                <label>Type <select aria-label={`Type ${index+1}`} value={row.type} disabled={command.busy} onChange={e=>change(index,{type:e.target.value,restoreMaximum:undefined})}>{Object.entries(HEALTH_TYPES).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+                {row.type==='maximum'&&<label><input type="checkbox" checked={row.restoreMaximum===true} disabled={command.busy} onChange={e=>change(index,{restoreMaximum:e.target.checked})}/>Restore maximum HP instead of reducing it</label>}
                 <label>Amount <input type="number" min={0} max={1e9} step={1} aria-label={`Amount ${index+1}`} value={row.amount} disabled={command.busy} onChange={e=>change(index,{amount:Number(e.target.value)})}/></label>
                 <details><summary>Damage properties</summary>{Object.entries(HEALTH_PROPERTIES).map(([value,label])=><label key={value}><input type="checkbox" checked={row.properties.includes(value)} disabled={command.busy} onChange={e=>change(index,{properties:e.target.checked?[...row.properties,value]:row.properties.filter(key=>key!==value)})}/>{label}</label>)}</details>
                 {rows.length>1&&<button type="button" disabled={command.busy} onClick={()=>setRows(current=>current.filter((_,i)=>i!==index))}>Remove component {index+1}</button>}

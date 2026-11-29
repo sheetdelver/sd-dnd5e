@@ -8,9 +8,9 @@ Support is still in development.
 - D&D Beyond-style desktop sheet and mobile navigation.
 - Shared class/species progression, stats, equipment and spellcasting calculations.
 - Ability checks, saves, attacks and damage/healing rolls with weapon, ammunition and cast-level/critical choices.
-- Typed damage/healing, automatic death saves, hit dice, spell slots and equipment controls.
-- Hit-die healing, reviewed activity costs and short/long rest recovery, including rolled charges.
-- Item descriptions, artwork, effects, container capacity and condition inspection.
+- Damage/healing and maximum-HP adjustments, death saves, hit dice and spell-slot controls.
+- Hit-die healing, reviewed fixed/random activity costs and short/long rest recovery.
+- Item descriptions, artwork, effects, container movement/capacity and condition inspection.
 - Conditional roll bonuses, advantage and die limits from supported effects.
 - Explicit explanations for unfinished rule mappings.
 

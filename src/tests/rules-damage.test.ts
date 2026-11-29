@@ -53,3 +53,19 @@ function runtime(){const f=temporaryHpRuntime();Object.assign(f.actor(),structur
  assert.equal(f.writes(),0,'Immunity confirms without a redundant document write');
 }
 console.log('Damage/healing: typed defenses, adjustment budgets, bypasses, petrification, caps/temp HP and no duplicate writes PASS');
+
+const maxSource=structuredClone(source);maxSource.system.traits={};maxSource.system.attributes.hp.tempmax=-2;
+let maxPlan=plan(maxSource,[row('maximum',5)]);
+assert.equal(maxPlan.maximumAdjustment,-7);assert.equal(maxPlan.hp,13,'Reduction lowers current HP only to the new maximum');
+assert.equal(maxPlan.temp,3,'Maximum-HP loss bypasses temporary HP');
+maxPlan=plan(maxSource,[{...row('maximum',4),restoreMaximum:true}]);
+assert.equal(maxPlan.maximumAdjustment,2);assert.equal(maxPlan.hp,19,'Restoring maximum also restores the native corresponding HP amount');
+maxPlan=plan(maxSource,[row('untyped',8),row('maximum',5)]);
+assert.equal(maxPlan.hp,10);assert.equal(maxPlan.temp,0);
+maxSource.system.traits={di:{value:['maximum']}};
+assert.equal(plan(maxSource,[row('maximum',5)]).maximumAdjustment,-2,'Maximum immunity uses the same defense mapping');
+assert.ok(plan(maxSource,[{...row('healing',4),restoreMaximum:true}]).issues.length);
+console.log('Maximum HP: source adjustment, current-HP bounds, restoration, combined damage and immunity PASS');
+
+maxSource.system.traits={di:{value:['ALL']},dm:{amount:{ALL:'-99'}}};
+assert.equal(plan(maxSource,[row('maximum',5)]).maximumAdjustment,-7,'Maximum HP is a healing type for ALL defenses, even when reducing the maximum');

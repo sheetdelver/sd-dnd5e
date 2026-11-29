@@ -2107,3 +2107,13 @@ conditions retain configured attack/damage context. Predicates read the entry
 snapshot and do not observe preceding changes. Derived uses, runtime origins and
 arbitrary flags still need mapped context. Actor later-phase preparation remains
 a separate calculation stage; item support does not imply Actor parity.
+
+The health command also applies maximum-HP reduction/restoration through native
+`tempmax` source adjustments. It shares defense processing, keeps maximum changes
+separate from temporary HP absorption, and uses native current-HP bounds. Maximum
+restoration also contributes healing as in Actor5e.calculateDamage. The updated
+source is prepared again for display; it is not persisted as an effective maximum.
+Native applyDamage does not itself automate massive damage or damage-triggered
+death failures. Those remain explicit player/GM decisions, rather than a missing
+Core capability. Automatic downed status creation needs combat/settings context;
+concentration cleanup additionally needs authoritative dependent-effect identity.

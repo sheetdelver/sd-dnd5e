@@ -4,7 +4,7 @@ import { number, record, text, pending } from './source';
 import { armorFormulas, type ArmorFormula } from '../items/armor/calculations';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 
-const NOTE = 'Base calculation from stored configuration and equipment. Effects, conditions, cover and transformation merges are not included.';
+const NOTE = 'Calculated from stored configuration, equipment and mapped effects/conditions. Transformation merges remain unresolved.';
 const armorType = (item: Record<string, unknown>) => text(record(record(item.system).type).value);
 function equipment(context: RulesContext) {
     const worn = context.owned.filter(item => item.type === 'equipment' && record(item.system).equipped === true);
@@ -97,7 +97,7 @@ export function movementSection(context: RulesContext): RuleSection {
         }
         return { id: key, label: `${label} speed (base)`, state: value === null ? 'pending' : 'base', value: value === null ? null : units ? `${value} ${units}` : value,
             note: value === null ? 'Speed formula, species selection, armor strength or distance units need interpretation.'
-                : `Stored speed with species fallback, speed bonus and armor strength reduction. Effects, conditions and encumbrance are excluded.${units ? '' : ' Distance units are not recorded.'}` };
+                : `Stored speed with species fallback, speed bonus and armor strength reduction. Mapped effects, conditions and recorded encumbrance included.${units ? '' : ' Distance units are not recorded.'}` };
     });
     cells.push({ id: 'hover', label: 'Hover (base)', state: species.length > 1 ? 'pending' : 'base', value: species.length > 1 ? null : source.hover === true || racial.hover === true });
     return { id: 'character-movement', title: 'Movement (base)', ruleId: 'character/movement', cells };

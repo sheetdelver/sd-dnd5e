@@ -83,7 +83,7 @@ function passiveCell(context: RulesContext, key: string, source: unknown): RuleC
     const observant = flags.observantFeat === true && ['prc', 'inv'].includes(key) ? 5 : 0;
     const value = check.total === null || passiveBonus === null || mode === null ? null : 10 + check.total + passiveBonus + observant + mode * 5;
     return { id: key, label: `Passive ${SKILL_LABELS[key]}`, value, state: value === null ? 'pending' : 'base',
-        note: value === null ? check.reason ?? 'Passive bonus or roll mode needs interpretation.' : 'Base passive score; source advantage/disadvantage and Observant included. Effects and conditions excluded.' };
+        note: value === null ? check.reason ?? 'Passive bonus or roll mode needs interpretation.' : 'Passive score includes mapped bonuses, modes, conditions and Observant.' };
 }
 
 export function checkSections(context: RulesContext): RuleSection[] {

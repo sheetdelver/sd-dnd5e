@@ -85,7 +85,7 @@ SDK tests cover these paths. No host contract, release version or floor changes.
 | --- | --- | --- |
 | Common class/species and base stats | Shared source/grant/scale maps feed the sheet | More representative native comparisons; custom contributions |
 | Checks, attacks, damage/healing | Shared D20 traits, weapon/ammunition, cast-level and critical choices | Fractional dice counts and target-aware choices |
-| Health/session | Hit-die healing, death-save outcomes, typed damage/healing with shared defenses and HP/temp updates | Concentration cleanup, special damage rules and combat-dependent conditions |
+| Health/session | Hit-die healing, death-save outcomes, typed damage/healing and maximum-HP adjustment with shared defenses | Concentration cleanup and combat-dependent conditions; non-native special outcomes stay manual |
 | Physical inventory | Nested weight, advisory capacity, currency, attunement, owner container movement | Automatic encumbrance condition writes (native fixed effect identity needs SDK create options) |
 | Recovery | Reviewed short/long recovery, including bounded dice-based item/activity uses | Effect expiry, native hooks/time |
 | Activity use | Reviewed combined deterministic/random costs, scaling, ammunition/thrown quantities and counters | Targeting and native use effects |
@@ -953,3 +953,19 @@ Configured roll leaves stay deferred until attack/damage construction. Tests cov
 matching/excluded/unknown conditions, cross-item isolation, initial/final item
 changes, global priorities and source immutability. Actor later-phase totals,
 derived item predicates and authoritative time remain distinct open boundaries.
+
+### Maximum-HP adjustment — November29
+
+Native6.1.2 Actor5e.calculateDamage/applyDamage supplies maximum-HP loss/restoration
+semantics: separate source tempmax delta, maximum restoration also heals, temp HP
+absorbs ordinary damage only, and maximum is a healing type for ALL defenses.
+Shared health planning/commands/dialog now support these operations. Tests cover
+combined damage/max loss, restore, immunity and bounded amounts. Current sheet
+preparation handles the resulting HP display. Stale armor/movement/passive notes
+were corrected to acknowledge their already-mapped effects and conditions.
+
+The previous “special health outcomes” queue did not distinguish native behavior
+from extra automation. Native applyDamage does not automatically add death failures
+from damage or resolve massive-damage outcomes; these remain manual decisions.
+Combat-gated downed status and dependent concentration cleanup are real context
+boundaries and are not claimed complete.
