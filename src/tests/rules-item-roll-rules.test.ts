@@ -41,3 +41,26 @@ assert.equal(findFormulaRoll(pending,'activity:enchanted:hit:damage-0'),undefine
 assert.ok(findFormulaRoll(pending,'activity:plain:hit:damage-0'));
 assert.equal(rollFormula(findRoll(pending,'attack:enchanted:hit')!),'1d20+12','Unknown damage predicate does not disable mapped attack');
 console.log('Item-local rules: actor/item composition, no cross-item/check leakage, damage allocation and disabled/timed isolation PASS');
+
+const conditional=structuredClone(actor);
+conditional.items[1].system.properties=['fin','mgc'];
+conditional.items[1].effects=[{_id:'conditional',type:'enchantment',transfer:true,system:{conditions:JSON.stringify({k:'item.type.value',v:'martialM'}),changes:[
+    {key:'system.magicalBonus',type:'add',value:'1',phase:'final',conditions:JSON.stringify({k:'item.properties',o:'has',v:'fin'})},
+    {...rule('attack','2',JSON.stringify({o:'AND',v:[{k:'sourceItem.name',v:'enchanted'},{k:'roll.attack.type',v:'melee'}]})),phase:'final'},
+]}}];
+const original=JSON.stringify(conditional),conditionalModel=evaluateCharacter(conditional,options);
+assert.equal(rollFormula(findRoll(conditionalModel,'attack:enchanted:hit')!),'1d20+10','Item final changes share native single-pass preparation');
+assert.deepEqual(conditionalModel.calculation?.issues,[]);
+assert.equal(JSON.stringify(conditional),original);
+conditional.items[1].system.type.value='simpleM';
+assert.equal(rollFormula(findRoll(evaluateCharacter(conditional,options),'attack:enchanted:hit')!),'1d20+7','Whole item predicate excludes enchantment');
+conditional.items[1].effects[0].system.conditions=JSON.stringify({k:'item.uses.value',o:'gt',v:0});
+assert.equal(findRoll(evaluateCharacter(conditional,options),'attack:enchanted:hit'),undefined,'Derived item inputs are never read as raw facts');
+console.log('Item predicates: qualified scalar/Set snapshots, whole/per-change conditions and native item phases PASS');
+const priority=structuredClone(actor);
+priority.items[1].system.properties=['mgc'];priority.items[1].system.magicalBonus='1';
+priority.items[1].effects=[
+    {_id:'add',type:'enchantment',transfer:true,system:{changes:[{key:'system.magicalBonus',type:'add',value:'3',phase:'final'}]}},
+    {_id:'multiply',type:'enchantment',transfer:true,system:{changes:[{key:'system.magicalBonus',type:'multiply',value:'2'}]}},
+];
+assert.equal(rollFormula(findRoll(evaluateCharacter(priority,options),'attack:enchanted:hit')!),'1d20+12','Priorities are global across item effects: multiply first, then add');

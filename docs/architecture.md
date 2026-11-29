@@ -2099,3 +2099,11 @@ and checks affordability before any resource write. An unaffordable bill spends
 nothing; an uncertain roll/write is never replayed by the same operation. Native
 slot-level selection remains deterministic. Targeting, combat-only pools and
 arbitrary native use hooks remain outside this source-only operation.
+
+Permanent item enchantments use native Item5e's single priority-sorted pass over
+initial/final changes. Whole-effect and per-change predicates can read qualified
+source item scalars/Sets (category, properties, identity, equipment state); roll
+conditions retain configured attack/damage context. Predicates read the entry
+snapshot and do not observe preceding changes. Derived uses, runtime origins and
+arbitrary flags still need mapped context. Actor later-phase preparation remains
+a separate calculation stage; item support does not imply Actor parity.

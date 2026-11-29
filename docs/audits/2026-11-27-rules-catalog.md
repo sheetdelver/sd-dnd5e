@@ -942,3 +942,14 @@ Focused checks cover aggregate random costs against one pool, unaffordable/negat
 results, unknown roll responses, source changes between rolling and spending,
 scaling, ammunition and recovery. Explicit486-file typing passes. No new Core
 contract, native hooks or live mutation is claimed.
+
+### Item predicate/phase completion — November29
+
+Native6.1.2 Item5e.applyActiveEffects passes each change's own phase and sorts all
+item changes globally, unlike Actor preparation. The shared item evaluator now
+composes initial/final item changes in that single pass, including registered roll
+rules, and uses qualified item/sourceItem fields for scalar/Set predicates.
+Configured roll leaves stay deferred until attack/damage construction. Tests cover
+matching/excluded/unknown conditions, cross-item isolation, initial/final item
+changes, global priorities and source immutability. Actor later-phase totals,
+derived item predicates and authoritative time remain distinct open boundaries.

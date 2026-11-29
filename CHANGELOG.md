@@ -4,6 +4,7 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Compose conditional item enchantments
 - Resolve random resource costs
 - Move items between containers
 - Complete grouped critical formulas

@@ -1,18 +1,21 @@
 import {collectRollRules,isRollRule,type CatalogRollRules} from './roll-rules';
 import type { RulesContext } from '../shared/context';
-import type { EffectPlan } from './plan';
+import type { EffectPlan,EffectEntry,EffectChange } from './plan';
 import { record, pathValue } from '../shared/source';
 import { effectPriority } from './numeric';
 import { setProjectedValue } from './project';
-import { constantFilter606 } from '../../logic/preparation/constant-filters';
+import {itemPredicate,bindItemPredicate} from './item-predicates';
 import { composeFormulaEffect606 } from '../../logic/preparation/formula-effects';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 
-/** Permanent item enchantment contributions, separate from Actor transfer effects. */
+/** Permanent item enchantment contributions, separate from Actor transfer effects.
+ * Native Item5e applies all declared initial/final changes in one priority pass.
+ * Predicates see the unchanged phase-entry item snapshot, not earlier changes. */
 export function projectItemEnchantments(context: RulesContext, plan: EffectPlan) {
     const actor = structuredClone(context.actor), items = (Array.isArray(actor.items) ? actor.items : []).map(record);
     const rulePlans:Record<string,EffectPlan> = Object.create(null);
     const issues: string[] = []; const unresolvedItems: Record<string, string[]> = {}; let applied = 0;
+    const contributions:{entry:EffectEntry;item:Record<string,unknown>;change:EffectChange;issue:(reason:string)=>void}[]=[];
     for (const entry of plan.entries) {
         if (!entry.item || entry.source.type !== 'enchantment' || entry.reason !== 'Item enchantment; not a direct character effect.') continue;
         const item = items.find(item => item._id === entry.item!._id); if (!item) continue;
@@ -20,17 +23,20 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
         const duration = record(entry.source.duration), data = record(entry.source.system);
         if (['value', 'seconds', 'rounds', 'turns'].some(key => duration[key] != null) || record(record(entry.source.flags).dnd5e).isTemporary === true) { issue('Enchantment duration needs world-time context.'); continue; }
         if (entry.changesIssue) { issue(entry.changesIssue); continue; }
-        const filter = constantFilter606(data.conditions);
+        const filter = itemPredicate(context,entry.item,data.conditions);
         if (filter.status !== 'ready') { issue('Enchantment predicate needs context.'); continue; }
         if (!filter.matches) continue;
-        for (const change of [...entry.changes].sort((a, b) => effectPriority(a) - effectPriority(b))) {
-            if (change.phase !== 'initial' || change.replacement && change.replacement !== 'target') { issue(`${change.key}: enchantment phase/origin is not mapped.`); continue; }
+        for(const change of entry.changes)contributions.push({entry,item,change,issue});
+    }
+    for(const {entry,item,change,issue} of contributions.sort((a,b)=>effectPriority(a.change)-effectPriority(b.change))){
+        const data=record(entry.source.system);
+            if (!['initial','final'].includes(change.phase) || change.replacement && change.replacement !== 'target') { issue(`${change.key}: enchantment phase/origin is not mapped.`); continue; }
             if(isRollRule(change)) {
                 const plan=rulePlans[String(item._id)]??={entries:[],issues:[]};
-                plan.entries.push({...entry,eligibility:'eligible',changes:[change]});
+                plan.entries.push({...entry,source:{...entry.source,system:{...data,conditions:bindItemPredicate(context,entry.item!,data.conditions)}},eligibility:'eligible',changes:[{...change,phase:'initial',conditions:bindItemPredicate(context,entry.item!,change.conditions)}]});
                 applied++; continue; // Conditions are evaluated when this item supplies a roll.
             }
-            const predicate = constantFilter606(change.conditions);
+            const predicate = itemPredicate(context,entry.item!,change.conditions);
             if (predicate.status !== 'ready') { issue(`${change.key}: predicate needs context.`); continue; }
             if (!predicate.matches) continue;
             const selector = /^activities\[([a-z]+)\]\.([a-zA-Z0-9_.]+)$/.exec(change.key);
@@ -67,7 +73,6 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
                 if (key === 'system.rarity' && typeof value === 'string') setProjectedValue(item, 'system.rarities', value ? [value] : []);
                 applied++;
             }
-        }
     }
     const rollRules:Record<string,CatalogRollRules>=Object.create(null);
     for(const [id,plan] of Object.entries(rulePlans))rollRules[id]=collectRollRules(plan);
