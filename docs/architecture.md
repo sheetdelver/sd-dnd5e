@@ -93,9 +93,17 @@ counts/suppression and die bounds using each configured roll's type and training
 Effect predicates re-evaluate against current roll data; static registration is
 not a cached match. Flat attacks skip additive bonuses; fixed initiative keeps
 its native passive-mode behavior. Unknown inputs leave affected categories pending.
-Later registrations, item-local rules, dice-valued rule bonuses, damage/healing
-rules and target/origin predicates remain incomplete, along with transformations
-and advanced activity choices. These calculations are not full native parity.
+Damage/healing bonus registrations also accept ordinary dice formulas. Shared
+activity evaluation consumes each bonus at its first matching part, respects the
+stored valid damage type, and recomputes allocation/bindings for cast-level, weapon
+and critical variants. Conditions can inspect damage type, physical properties
+and configured attack/critical fields. Healing and temporary HP stay distinct.
+Unresolved allocation prevents partial bonus omission. Initial registration and
+current-roll effect conditions both apply. Native6.1.2 BaseActivityData, AttackData,
+HealData and AppliedRules are the source references.
+Later registrations, item-local rules, dice-valued D20 bonuses and target/origin
+predicates remain incomplete, along with transformations and advanced activity
+choices. These calculations are not full native parity.
 
 ### Actions and source edits
 

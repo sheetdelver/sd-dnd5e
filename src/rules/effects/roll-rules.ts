@@ -6,7 +6,7 @@ import type {EffectChange, EffectPlan} from './plan';
 
 const CATEGORIES = ['d20','check','save','attack'];
 const TYPES = ['dnd5e.bonus','dnd5e.advantage','dnd5e.minimum','dnd5e.maximum'];
-export const isRollRule = (change:EffectChange) => CATEGORIES.includes(change.key) && TYPES.includes(change.operation);
+export const isRollRule = (change:EffectChange) => (CATEGORIES.includes(change.key) && TYPES.includes(change.operation)) || (['damage','healing'].includes(change.key) && change.operation==='dnd5e.bonus');
 export interface CatalogRollRules {snapshot:RuleSnapshot606; issues:Record<string,string[]>}
 
 /** Register initial actor rules once; conditions are evaluated again for each configured roll. */

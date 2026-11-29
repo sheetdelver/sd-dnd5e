@@ -3,7 +3,7 @@ import type {FormulaBindings606} from './deterministic-formula';
 import {deterministicFormula606,qualifiedFormulaBonus606} from './deterministic-formula';
 import {ruleFilter606} from './constant-filters';
 import {initializedModeState,type EffectModeState} from './mode-effects';
-export interface RuleRoll606 {ability:string|null;proficient?:boolean;type:string;skill?:string;tool?:string}
+export interface RuleRoll606 {ability?:string|null;proficient?:boolean;type?:string;skill?:string;tool?:string;isCritical?:boolean;damage?:{type?:string};attack?:{type?:string;classification?:string;mode?:string};properties?:string[]}
 export interface RuleSnapshot606 {prepared:EffectChange[];execution:EffectChange[]}
 export const ruleSnapshot606=(plan:EffectPlan):RuleSnapshot606=>({prepared:plan.initial.filter(c=>c.type.startsWith('dnd5e.')),execution:[...plan.initial,...plan.final].filter(c=>c.type.startsWith('dnd5e.'))});
 export interface RuleConfiguration606 {bonus:number;mode:EffectModeState;minimum?:number;maximum?:number;reason?:string;receipts:Array<{effectId:string;itemId?:string|null;key:string;type:string;value:unknown;matches:boolean}>}
@@ -15,12 +15,7 @@ export function configureRules606(snapshot:RuleSnapshot606|undefined,category:'c
  if(!rows){result.reason='Applied rule preparation unavailable;current preparation required';return result;}
  for(const key of [...(['check','save','attack'].includes(category)?['d20']:[]),category])for(const row of rows.filter(row=>row.key===key)){
   if(phase==='prepared'&&['dnd5e.minimum','dnd5e.maximum'].includes(row.type))continue;
-  const check=(raw:unknown)=>ruleFilter606(raw,path=>{
-   if(path.startsWith('roll.')&&['ability','proficient','type','skill','tool'].includes(path.slice(5)))return {key:path,kind:'scalar',value:roll[path.slice(5)as keyof RuleRoll606],origin:'configured-roll'};
-   if(path==='prof')return null; // Native root is a Proficiency object,not a scalar filter field.
-   const value=Object.hasOwn(ruleBindings,path)?ruleBindings[path]:undefined;return typeof value==='number'?{key:path,value,origin:'source'}:null;
-  });
-  const effect=check(row.effectCondition),condition=check(row.ruleCondition);
+  const effect=ruleCondition606(row.effectCondition,roll,ruleBindings),condition=ruleCondition606(row.ruleCondition,roll,ruleBindings);
   if(effect.status==='unavailable'||condition.status==='unavailable'){result.reason??='Applied rule condition snapshot/property requires qualification';continue;}
   const matches=effect.matches&&condition.matches;result.receipts.push({effectId:row.effectId,itemId:row.itemId,key,type:row.type,value:row.value,matches});if(!matches)continue;
   if(row.type==='dnd5e.advantage'){
@@ -38,3 +33,16 @@ export function configureRules606(snapshot:RuleSnapshot606|undefined,category:'c
  return result;
 }
 export function ruleScopes606(rules:RuleConfiguration606){return {path:'applied-rules',value:{min:rules.minimum,max:rules.maximum},effectMode:rules.mode};}
+
+/** Configured roll predicates, shared by D20 and ordered damage/healing parts. */
+export function ruleCondition606(raw:unknown,roll:RuleRoll606,bindings:FormulaBindings606) {
+ return ruleFilter606(raw,path=>{
+  if(path==='roll.properties' && roll.properties)return {key:path,kind:'set',value:roll.properties,sourceValue:roll.properties,origin:'schema-initialized-source'};
+  if(path==='roll.damage.type')return {key:path,kind:'scalar',value:roll.damage?.type,origin:'configured-roll'};
+  if(path.startsWith('roll.attack.') && ['type','classification','mode'].includes(path.slice(12)))return {key:path,kind:'scalar',value:roll.attack?.[path.slice(12) as keyof NonNullable<RuleRoll606['attack']>],origin:'configured-roll'};
+  if(path.startsWith('roll.')&&['ability','proficient','type','skill','tool','isCritical'].includes(path.slice(5)))return {key:path,kind:'scalar',value:roll[path.slice(5) as 'ability'|'proficient'|'type'|'skill'|'tool'|'isCritical'],origin:'configured-roll'};
+  if(path==='prof')return null; // Native root is a Proficiency object, not a scalar filter field.
+  const value=Object.hasOwn(bindings,path)?bindings[path]:undefined;
+  return typeof value==='number'?{key:path,value,origin:'source'}:null;
+ });
+}

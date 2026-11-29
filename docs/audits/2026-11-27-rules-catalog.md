@@ -50,6 +50,15 @@ Numeric effect inspection uses the actual applied numeric subset, removing false
 failures for mapped nonnumeric changes. Focused contributions, scalar/numeric
 effects, health/effects and catalog renderer regressions cover this checkpoint.
 
+Initial actor/transfer damage and healing bonuses now share ordered first-match
+allocation. Ordinary dice, damage-type/physical-property predicates, stored type
+choices, temporary HP exclusions, critical conditions and cast-level bindings are
+covered by composed offline regressions. Weapon ability damage is not duplicated
+when a rule supplies `@mod`. Source references are native6.1.2 BaseActivityData,
+AttackData, HealData and AppliedRules. Item-local registration and later phases
+remain separate; complex critical arithmetic and target-dependent conditions remain
+unavailable. No live damage/resource operation was performed.
+
 ## Coverage disposition at this handoff
 
 | Area | Current state | Remaining work |
@@ -60,7 +69,7 @@ effects, health/effects and catalog renderer regressions cover this checkpoint.
 | Physical inventory | Nested carried/container weight, capacity usage, currency, attunement and controls | Container movement/limit enforcement and automatic encumbrance conditions |
 | Recovery | Reviewed short/long recovery, including bounded dice-based item/activity uses | Multi-day recovery, destructive recovery, effect expiry, native hooks/time |
 | Activity use | Reviewed combined costs, ammunition/thrown quantities and counters | Complex scaling/random costs, targeting and native use effects |
-| Effects | Initial scalar/trait effects, conditional D20 rules, permanent item enchantments, conditions | Later phases, advanced predicates, item-local/damage rules, transformations; authoritative time/combat context |
+| Effects | Initial scalar/trait effects, conditional D20 rules, permanent item enchantments, conditions | Later phases, advanced predicates, item-local rules, transformations; authoritative time/combat context |
 | Presentation/integration | Beyond-style sheet, SDK navigation, shared model | Operator review and migration of retained legacy cards/actions |
 
 Coordinated deterministic activity spending is implemented. The next module-owned
