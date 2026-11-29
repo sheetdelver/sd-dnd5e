@@ -61,6 +61,17 @@ export function normalizeCharacterSource(source: unknown): Record<string, unknow
     for (const item of Array.isArray(actor.items) ? actor.items.map(record) : []) {
         const data = record(item.system); movement(data.movement);
         if (data.rarities === undefined && typeof data.rarity === 'string') data.rarities = data.rarity ? [data.rarity] : [];
+        if (item.type === 'container') {
+            // Native ContainerData migration; normalize privately, never write migrations here.
+            data.quantity = 1;
+            const capacity = record(data.capacity);
+            const hasWeightObject = capacity.weight !== null && typeof capacity.weight === 'object' && !Array.isArray(capacity.weight);
+            if (capacity.type && capacity.value && capacity.count === undefined && !hasWeightObject) {
+                if (capacity.type === 'weight') capacity.weight = {value:capacity.value};
+                else if (capacity.type === 'items') capacity.count = capacity.value;
+                delete capacity.type; delete capacity.value;
+            }
+        }
     }
     return actor;
 }

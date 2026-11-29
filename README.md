@@ -10,7 +10,7 @@ Support is still in development.
 - Ability checks, saves, attacks and damage/healing rolls with weapon, ammunition and cast-level/critical choices.
 - Typed damage/healing, automatic death saves, hit dice, spell slots and equipment controls.
 - Hit-die healing, reviewed activity costs and short/long rest recovery.
-- Item descriptions, artwork, effects and condition inspection.
+- Item descriptions, artwork, effects, container capacity and condition inspection.
 - Explicit explanations for unfinished rule mappings.
 
 Requires **SheetDelver Core 0.19.3 or later** (native world context and caller-safe content contracts).

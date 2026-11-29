@@ -98,6 +98,13 @@ exposes attunement state, properties and price from the shared item maps.
 configured currency weight and size/Powerful Build capacity. It uses native unit
 conversions and declared settings, rejecting invalid container graphs. Native
 non-persisted encumbrance fields are rebuilt; thresholds do not create statuses.
+The same physical-tree evaluation supplies inventory container cells: nested item
+quantities, contents weight, configured capacity and load percentage. Native count
+limits take precedence over weight limits, with weight converted into capacity
+units. Weightless contents still count against container capacity. Legacy capacity
+shapes and container quantity normalize in a private clone. Unknown/hidden contents
+remain unavailable. Capacity is informational; moving items, applying encumbrance
+conditions and enforcing limits are not part of this mapping.
 
 Shared rest recovery uses `shared/recovery.ts` and the existing server command
 journal. POST `recovery` accepts review (actorId, type, newDay), execute or status

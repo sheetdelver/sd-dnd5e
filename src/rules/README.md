@@ -35,6 +35,9 @@ advancement roots supply scales/resources/spell context. Do not reapply grants.
 
 Shared calculations cover HP/hit dice, abilities/checks, equipped AC, movement,
 traits/senses, ordinary/Pact pools, spell preparation and default activity profiles.
+The shared physical tree supplies both carried totals and inventory container
+counts, capacity and converted contents weight; presentation does not recalculate
+nested items. Container limits are informational.
 Damage assembly reuses the pure native-source builder; basic cantrip die-count
 scaling is supported. Unknown formulas affect their own results. Timed item
 contributions keep affected rolls/AC pending; unrelated sections remain available.

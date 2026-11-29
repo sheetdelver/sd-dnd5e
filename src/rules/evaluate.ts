@@ -1,4 +1,4 @@
-import { physicalSections } from './shared/physical';
+import { evaluatePhysical } from './shared/physical';
 import { sessionSections } from './shared/session';
 import { projectItemEnchantments } from './effects/items';
 import { normalizeCharacterSource } from './shared/normalize';
@@ -52,7 +52,8 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
     }
     const movement = movementSection(context);
     const casting = evaluateCasting(context);
-    overview.push(...physicalSections(context), ...sessionSections(context), ...checkSections(context), movement, ...casting.sections, ...traitSections(context), sensesSection(context), conditionSection(effects, context.conditions));
+    const physical = evaluatePhysical(context);
+    overview.push(...physical.sections, ...sessionSections(context), ...checkSections(context), movement, ...casting.sections, ...traitSections(context), sensesSection(context), conditionSection(effects, context.conditions));
     const defense = overview.find(entry => entry.ruleId === 'character/defenses');
     if (defense) defense.cells.splice(1, 0, initiativeCell(context), armorClassCell(context), { ...movement.cells[0], id: 'baseSpeed' });
 
@@ -100,9 +101,11 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             const armorType = text(record(data.type).value);
             const key = item.type === 'equipment' && ['light', 'medium', 'heavy', 'shield'].includes(armorType ?? '') ? 'armor' : item.type;
             const table = itemTables.find(entry => entry.identifiers.includes(String(key)));
-            groups[3].sections.push(table ? section(table, item, context, id, title) : {
+            const result = table ? section(table, item, context, id, title) : {
                 id, title, ruleId: 'items/custom', cells: [pending('rules', 'Item rules', 'This item type is not mapped yet.')],
-            });
+            };
+            result.cells.push(...(physical.containers.get(String(item._id)) ?? []));
+            groups[3].sections.push(result);
         }
     }
     if (!groups[2].sections.length) groups[2].sections.push({

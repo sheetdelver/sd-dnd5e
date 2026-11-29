@@ -168,3 +168,8 @@ counter recovery. Repeated or uncertain operations do not replay. No public host
 contract or compatibility floor changed. Automatic targeting, concentration cleanup,
 combat-dependent conditions and special damage mechanics remain separate gaps.
 The active audit distinguishes offline/renderer checks from native acceptance.
+
+Container capacity now also comes from the shared physical tree, alongside carried
+weight. Generic inventory cards receive contents/count/capacity cells directly.
+Nested quantities, unit conversion and legacy normalization stay in shared rules;
+container movement and automatic encumbrance conditions remain separate.

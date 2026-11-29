@@ -3,6 +3,7 @@ import type { RulesContext } from './context';
 import { number, record, text, itemName } from './source';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 import { convertWeight606 } from '../../logic/preparation/physical';
+import {containerCells} from '../items/containers/capacity';
 
 const TYPES = new Set(['weapon', 'equipment', 'consumable', 'tool', 'loot', 'container']);
 const UNITS = new Set(['lb', 'kg', 'tn', 'Mg']);
@@ -14,7 +15,7 @@ const positive = (value: unknown, initial: number) => { const n = value === unde
 interface Weight { total: number; contents: number; count: number; units: string; parent: string | null; quantity: number }
 
 /** Native6.1.2 PhysicalItem/Container and prepareEncumbrance, owned documents only. */
-export function physicalSections(context: RulesContext): RuleSection[] {
+export function evaluatePhysical(context: RulesContext): {sections: RuleSection[]; containers: Map<string, RuleCell[]>} {
     const units = context.options.metricWeight === undefined ? null : context.options.metricWeight ? 'kg' : 'lb';
     const system = record(context.actor.system), items = context.owned.filter(item => TYPES.has(String(item.type)));
     const byId = new Map(items.map(item => [String(item._id), item]));
@@ -71,5 +72,13 @@ export function physicalSections(context: RulesContext): RuleSection[] {
     const cells = [row('weight', 'Carried weight', issues.size ? null : total, [...issues].join(' ') || 'Nested contents and enabled currency weight included once.'),
         ...thresholds.map((value, i) => row(['encumbered', 'heavy', 'capacity'][i], ['Encumbered threshold', 'Heavily encumbered threshold', 'Carrying capacity'][i], value))];
     cells.push({ id: 'mode', label: 'Encumbrance rule', state: context.options.encumbrance ? 'source' : 'pending', value: context.options.encumbrance ?? null, note: 'Thresholds are calculated here. Recorded encumbrance conditions control movement; this view does not create conditions.' });
-    return [{ id: 'character-carrying', title: 'Carrying capacity', ruleId: 'character/carrying', cells }];
+    const containers = new Map<string, RuleCell[]>();
+    for (const item of items.filter(item => item.type === 'container')) {
+        const contents = units && context.options.currencyWeight !== undefined && byId.size === items.length
+            ? cache.get(String(item._id)) ?? null : null;
+        containers.set(String(item._id), containerCells(item, contents, units));
+    }
+    return {sections:[{ id: 'character-carrying', title: 'Carrying capacity', ruleId: 'character/carrying', cells }], containers};
 }
+
+export const physicalSections = (context: RulesContext): RuleSection[] => evaluatePhysical(context).sections;
