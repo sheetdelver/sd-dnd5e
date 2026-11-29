@@ -92,7 +92,7 @@ Timed enchantments prevent affected item rolls/AC from claiming a complete resul
 unrelated sections remain available. `ModuleWorldSnapshot` currently supplies
 identity/settings, not authoritative world time or combat duration context. Do not
 replace that missing context with wall time or persisted prepared-looking flags.
-Initial actor/transfer AppliedRules registrations now feed shared ability/skill/tool
+Initial/final actor/transfer AppliedRules registrations now feed shared ability/skill/tool
 checks, passives, initiative, saves (including concentration/death) and attacks.
 The existing predicate/formula evaluator composes numeric bonuses, advantage
 counts/suppression and die bounds using each configured roll's type and training.
@@ -107,15 +107,16 @@ and configured attack/critical fields. Healing and temporary HP stay distinct.
 Unresolved allocation prevents partial bonus omission. Initial registration and
 current-roll effect conditions both apply. Native6.1.2 BaseActivityData, AttackData,
 HealData and AppliedRules are the source references.
-Permanent item enchantments register supported initial roll rules separately.
+Permanent item enchantments register supported roll rules separately.
 Attack and damage/healing builders collect actor rules followed by the selected
 item rules; category grouping is preserved and unrelated items/checks never inherit
 these registrations. Disabled, template and duration-dependent enchantments retain
-their existing admission boundaries. Item effect predicates must currently be
-constant; per-change roll predicates resolve when rolling.
-Later registrations, richer item effect predicates, target/origin
-predicates remain incomplete, along with transformations and advanced activity
-choices. These calculations are not full native parity.
+their existing admission boundaries. Qualified source-item scalar/Set predicates
+are supported; per-change roll predicates resolve when rolling. Initial/final item
+changes share one priority pass. Actor registrations preserve earlier cached/passive
+totals and later fresh-roll contributions. General later Actor field preparation,
+derived-item/target/origin predicates, transformations and advanced activity
+choices remain incomplete. These calculations are not full native parity.
 
 ### Actions and source edits
 

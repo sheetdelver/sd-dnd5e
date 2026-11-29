@@ -43,7 +43,8 @@ Shared calculations cover HP/hit dice, abilities/checks, equipped AC, movement,
 traits/senses, ordinary/Pact pools, spell preparation and default activity profiles.
 The shared physical tree supplies both carried totals and inventory container
 counts, capacity and converted contents weight; presentation does not recalculate
-nested items. Container limits are informational.
+nested items. Container limits are informational. Shared inventory choices and a server plan
+move owned items between containers with cycle/visibility checks.
 Damage assembly reuses the pure native-source builder; basic cantrip die-count
 scaling is supported. Unknown formulas affect their own results. Timed item
 contributions keep affected rolls/AC pending; unrelated sections remain available.
@@ -63,23 +64,25 @@ keep current counters distinct from calculated totals and convert remaining uses
 to native spent values. SDK document operations retain authorization/lifecycle.
 
 Rolling is separate from consuming a resource. `activities/consumption.ts` plans
-configured deterministic costs together, including ammunition/thrown quantities and
-ordinary additive upcast scaling; `shared/recovery.ts` plans short/long rest
-recovery, including bounded dice formulas evaluated once through SDK rolls during
-execution. Both feed reviewed server operations through existing SDK documents and
+configured fixed/random costs together, including ammunition/thrown quantities and
+native top-level term scaling; `shared/recovery.ts` plans short/long rest
+recovery, including bounded dice formulas, gritty multi-day recovery and configured
+depletion deletion. Dice are evaluated once through SDK rolls during execution. Both feed reviewed server operations through existing SDK documents and
 the command journal. Presentation submits choices, never authoritative patches.
 Shared weapon setup choices compose mode and ammunition attack/damage variants.
 `shared/hit-die.ts` plans one-click class die healing through the same journal.
 `shared/death-save.ts` maps kept-d20 outcomes; `shared/damage.ts` maps typed
-damage/healing against the same prepared defenses used for inspection and hit dice.
+damage/healing and maximum-HP adjustments against shared prepared defenses.
 These use owner-bound server operations with retained receipts. Long-rest healing
 from zero also clears death counters.
-`effects/roll-rules.ts` registers supported initial actor/transfer D20 rules once;
+`effects/roll-rules.ts` registers supported initial/final actor/transfer roll rules;
 permanent enchantments retain separate item-local registrations for the selected
 item’s attack/damage/healing builders, without leaking into Actor checks;
 shared check/attack builders resolve predicates for each roll type and combine
-bonuses, mode counts and bounds. Passive scores use the same numeric contributions.
-Unknown category inputs remain local; later registration, richer item effect
+bonuses, mode counts and bounds. Passive scores retain earlier prepared
+contributions; fresh rolls include final registrations. Item enchantments support
+qualified source predicates and native single-pass initial/final changes. Unknown
+category inputs remain local; general later Actor fields and derived item
 predicates remain pending. Ordinary dice-valued D20 bonuses are shared by the
 roll builders; static totals exclude nondeterministic expressions like native
 `simplifyBonus`. Damage/healing registrations

@@ -30,7 +30,7 @@ World-time/combat duration inputs are absent from the current public
 `ModuleWorldSnapshot` contract (identity/settings only). Timed effects cannot be
 completed faithfully by substituting wall time. This is an external-context gap;
 no Core change or parked browser experiment is selected. Advanced predicate inputs,
-later phases, transformation merges and arbitrary module scripts also remain
+general later Actor field preparation, transformation merges and arbitrary module scripts remain
 outside the completed mapping. Affected item rolls/AC stay pending.
 
 Still required for broader table readiness: operator review, advanced activity
@@ -55,12 +55,12 @@ allocation. Ordinary dice, damage-type/physical-property predicates, stored type
 choices, temporary HP exclusions, critical conditions and cast-level bindings are
 covered by composed offline regressions. Weapon ability damage is not duplicated
 when a rule supplies `@mod`. Source references are native6.1.2 BaseActivityData,
-AttackData, HealData and AppliedRules. Permanent initial item-enchantment registrations now remain scoped to the selected
+AttackData, HealData and AppliedRules. Permanent item-enchantment registrations remain scoped to the selected
 item and compose after actor registrations. Item-only D20 rules never enter unrelated
-checks. Later phases and nonconstant item effect predicates remain separate; complex critical arithmetic and target-dependent conditions remain
-unavailable. No live damage/resource operation was performed.
+checks. Qualified item predicates, initial/final item changes and grouped critical
+arithmetic are now mapped. Target-dependent conditions remain unavailable. No live damage/resource operation was performed.
 
-Verification for this continuation: the broad offline suite passed9 tooling and
+Earlier checkpoint verification: the broad offline suite passed9 tooling and
 124 module suites; the added item-local composition regression also passed directly. The subsequent
 attack-context correction passed the same failing fixture plus shared D20/damage,
 weapon-mode and retained AppliedRules regressions.
@@ -77,7 +77,19 @@ regressions cover actual formulas, unknown references and native static-zero
 behavior. Grouped critical formulas now preserve native top-level term semantics. Recovery
 adds gritty repeated daily rolls and the native auto-destroy/lose-all rule, with
 reviewed removals and journaled deletion/readback. Focused calculation and synthetic
-SDK tests cover these paths. No host contract, release version or floor changes.
+SDK tests cover these paths. The same pass also adds owned container movement,
+random/scaled costs with all-or-nothing affordability checks, source-item predicates,
+native item phase/priority ordering, maximum-HP adjustment, and distinct prepared
+versus final registered roll contributions. General later Actor field composition
+and transformations are not closed by this checkpoint. No host contract, release
+version or floor changes.
+
+Final verification for this pass:9 tooling suites and127 module suites passed,
+with explicit487-file typing and isolated package/boundary/build checks. Replaying
+the retained November27 native snapshots still matches34/34 recorded values each
+for Krusky and Zanna. Zanna's timed quarterstaff remains unresolved. These are
+offline/saved-source checks, not current native-write or operator acceptance.
+The new recovery, inventory, spending and health controls still need local review.
 
 ## Coverage disposition at this handoff
 
@@ -89,10 +101,10 @@ SDK tests cover these paths. No host contract, release version or floor changes.
 | Physical inventory | Nested weight, advisory capacity, currency, attunement, owner container movement | Automatic encumbrance condition writes (native fixed effect identity needs SDK create options) |
 | Recovery | Reviewed short/long recovery, including bounded dice-based item/activity uses | Effect expiry, native hooks/time |
 | Activity use | Reviewed combined deterministic/random costs, scaling, ammunition/thrown quantities and counters | Targeting and native use effects |
-| Effects | Initial scalar/trait effects, conditional D20 rules, permanent item enchantments, conditions | Later phases, advanced predicates, transformations; authoritative time/combat context |
+| Effects | Initial scalar/trait effects, initial/final roll rules, item enchantment phases/predicates, conditions | General later Actor fields, advanced predicates, transformations; authoritative time/combat context |
 | Presentation/integration | Beyond-style sheet, SDK navigation, shared model | Operator review and migration of retained legacy cards/actions |
 
-Coordinated deterministic activity spending is implemented. The next module-owned
+Coordinated fixed/random activity spending is implemented. The next module-owned
 work remains advanced choices and migration of retained actions.
 The user deferred SDK/time-context changes and the final style comparison against
 main until primary rule work is complete. Arbitrary native scripts are not covered
