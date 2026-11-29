@@ -49,5 +49,5 @@ export function executionProficiency(context: RulesContext): number | null {
 /** Select final formula fields for fresh actions while retaining cached proficiency.
  * Prepared consumers continue using the original context and actor. */
 export function executionContext(context: RulesContext): RulesContext {
-    return { ...context, actor: context.executionActor ?? context.actor, bindings: executionBindings(context) };
+    return { ...context, actor: context.executionActor ?? context.actor, modeStates: context.executionModeStates ?? context.modeStates, bindings: executionBindings(context) };
 }

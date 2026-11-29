@@ -27,7 +27,7 @@ export function sessionSections(context: RulesContext): RuleSection[] {
         const global = concentration ? {flat:0} : rollBonus(pathValue(system,'rolls.ability.save.bonus'),execution);
         const rules=rollRules(context,'save',{ability:concentration?ability:null,proficient:concentration?(save!.coefficient??0)>=1:false,type});
         const total = rules.reason || base === null || ownBonus.flat === null || global.flat === null ? null : base + ownBonus.flat! + global.flat! + (concentration ? 0 : rules.bonus) + (concentration ? 0 : context.conditions?.rollReduction ?? 0);
-        const mode = resolveModes(context, scopes, conditionCheckModes(context, 'save', ability),'roll',rules.mode);
+        const mode = resolveModes(execution, scopes, conditionCheckModes(context, 'save', ability),'roll',rules.mode);
         const hp = number(record(attrs.hp).value), success = number(record(attrs.death).success) ?? 0, failure = number(record(attrs.death).failure) ?? 0;
         const reason = rules.reason ?? (total === null ? 'Save bonus needs mapped source inputs.' : mode === null ? 'Save mode needs interpretation.'
                         : !concentration && (hp === null || hp > 0 || success >= 3 || failure >= 3) ? 'Death saves apply at 0 HP before three successes or failures.' : undefined);

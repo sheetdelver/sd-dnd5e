@@ -54,7 +54,7 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
         const result: NumericEffectResult = { key, label: target?.label ?? key, before, value: before, contributions: [] };
         const fail = (reason: string) => { result.value = null; result.reason = reason; return result; };
         if (!target) return fail(`This target schema is not mapped for ${phase} numeric composition.`);
-        if (phase === 'final' && before === null) return fail('The prepared starting value is unavailable.');
+        if (phase === 'final' && before === null && !target.nullableFinal) return fail('The prepared starting value is unavailable.');
         if (before === null && (target.initial !== null || raw != null)) return fail('The starting value is not a mapped source number.');
         if (plan.issues.length || plan.entries.some(entry => entry.eligibility !== 'excluded' && entry.changesIssue))
             return fail('Some source changes are unavailable; this preview cannot establish their impact.');

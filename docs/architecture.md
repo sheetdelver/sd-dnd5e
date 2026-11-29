@@ -142,7 +142,11 @@ Final individual save training does not replace the cached save Proficiency obje
 Skill/tool rolls retain initial `effectValue` while recalculating against current
 global training. Their current `value` governs Reliable Talent independently. The
 model identifies changed current/prepared training and uses fresh proficiency for
-configured roll predicates. Formula predicates read the final-pass entry snapshot;
+configured roll predicates. Final advantage/disadvantage fields retain their initial
+contribution counts and suppression in a separate execution projection. Final
+nullable d20 limits apply to fresh checks, attacks, initiative and health saves;
+passive scores and fixed initiative stay prepared. Unresolved modes/limits disable
+the affected roll instead of dropping the contribution. Formula predicates read the final-pass entry snapshot;
 the resulting expression reads current bindings when rolled. Cached-only formula
 targets and other later Actor field preparation,
 derived-item/target/origin predicates, transformations and advanced activity

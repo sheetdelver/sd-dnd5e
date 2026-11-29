@@ -1,3 +1,5 @@
+import { composeFinalModes, type FinalModeResult } from './final-modes';
+import { rollModeTarget, rollBoundTarget } from './roll-targets';
 import { composeFinalFormulas, finalFormulaTarget, type FinalFormulaResult } from './final-formulas';
 import type { RulesContext } from '../shared/context';
 import { number, pathValue } from '../shared/source';
@@ -19,7 +21,7 @@ import { isRollRule } from './roll-rules';
 export const finalTrainingTarget = (key: string) => /^system\.(?:abilities\.(?:str|dex|con|int|wis|cha)\.proficient|(?:skills|tools)\.[\w-]+\.value|rolls\.ability\.(?:check|save|skill|tool)\.proficiency)$/.test(key);
 
 export function finalNumericTarget(key: string): NumericTarget | null {
-    if (finalTrainingTarget(key)) return numericTarget(key);
+    if (finalTrainingTarget(key) || rollBoundTarget(key)) return numericTarget(key);
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.value$/.test(key)) return numericTarget(key);
     if (key === 'system.attributes.prof') return numericTarget(key);
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.mod$/.test(key))
@@ -72,7 +74,7 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
 }
 
 export function projectFinalNumbers(context: RulesContext): {
-    phaseContext: RulesContext; plan: EffectPlan; numeric: NumericEffectResult[]; formulas: FinalFormulaResult[]; issues: string[]; applied: number;
+    phaseContext: RulesContext; plan: EffectPlan; numeric: NumericEffectResult[]; formulas: FinalFormulaResult[]; modes: FinalModeResult[]; issues: string[]; applied: number;
 } {
     const phaseContext = finalPhaseContext(context), plan = planEffects(phaseContext), issues = [...plan.issues];
     const numericPlan: EffectPlan = { ...plan, entries: plan.entries.map(entry => ({ ...entry,
@@ -82,16 +84,18 @@ export function projectFinalNumbers(context: RulesContext): {
     const numeric = composeNumericEffects(phaseContext, numericPlan, {
         phase: 'final', target: finalNumericTarget, bindings: phaseContext.bindings,
     });
+    const modes = composeFinalModes(phaseContext, plan);
+    for (const result of modes) if (result.reason) issues.push(`${result.key}: ${result.reason}`);
     const formulas = composeFinalFormulas(phaseContext, plan);
     for (const result of formulas) if (result.reason) issues.push(`${result.key}: ${result.reason}`);
     for (const entry of plan.entries) if (entry.eligibility !== 'excluded') {
         if (entry.changesIssue) issues.push(entry.changesIssue);
-        for (const change of entry.changes) if (change.phase === 'final' && !isRollRule(change) && !finalNumericTarget(normalizedTarget(change.key)) && !finalFormulaTarget(normalizedTarget(change.key)))
+        for (const change of entry.changes) if (change.phase === 'final' && !isRollRule(change) && !finalNumericTarget(normalizedTarget(change.key)) && !finalFormulaTarget(normalizedTarget(change.key)) && !rollModeTarget(normalizedTarget(change.key)))
             issues.push(`${change.key}: final phase target is not composed yet.`);
     }
     // Freeze the completed fields together: changing max must not recalculate
     // effectiveMax/damage; changing a check total must not recalculate passives.
-    if (!numeric.length && !formulas.length) return { phaseContext, plan, numeric, formulas, issues: [...new Set(issues)], applied: 0 };
+    if (!numeric.length && !formulas.length && !modes.length) return { phaseContext, plan, numeric, formulas, modes, issues: [...new Set(issues)], applied: 0 };
     context.finalNumbers = Object.fromEntries(Object.entries(phaseContext.phaseNumbers!).map(([key, value]) =>
         [`system.${key}`, { value, ...(value === null ? { reason: 'Prepared field is unavailable.' } : {}) }]));
     for (const result of numeric) {
@@ -102,13 +106,19 @@ export function projectFinalNumbers(context: RulesContext): {
     // separate from sourceContext, used to compare and write authorized edits.
     for (const [key, result] of Object.entries(context.finalNumbers)) if (key.startsWith('system.attributes.hp.'))
         setProjectedValue(context.actor, key, result.value);
-    if (formulas.length || numeric.some(result => finalTrainingTarget(result.key))) {
+    if (formulas.length || modes.length || numeric.some(result => finalTrainingTarget(result.key) || rollBoundTarget(result.key))) {
         context.executionActor = { ...context.actor, system: structuredClone(context.actor.system) };
-        for (const [key, result] of Object.entries(context.finalNumbers)) if (finalTrainingTarget(key))
-            setProjectedValue(context.executionActor, key, result.value);
+        for (const [key, result] of Object.entries(context.finalNumbers)) if (finalTrainingTarget(key) || rollBoundTarget(key))
+            setProjectedValue(context.executionActor, key, result.reason && rollBoundTarget(key) ? { unavailableBound: result.reason } : result.value);
+        context.executionModeStates = structuredClone(context.modeStates ?? {});
+        for (const result of modes) {
+            if (result.state) context.executionModeStates[result.key] = result.state;
+            else delete context.executionModeStates[result.key];
+            setProjectedValue(context.executionActor, result.key, result.reason ? { unavailableMode: result.reason } : result.value);
+        }
         for (const result of formulas) setProjectedValue(context.executionActor, result.key,
             result.value === null ? { unavailableFormula: result.reason ?? 'Prepared formula is unavailable.' } : result.value);
     }
-    return { phaseContext, plan, numeric, formulas, issues: [...new Set(issues)],
-        applied: formulas.filter(result => !result.reason).reduce((sum, result) => sum + result.contributions.length, 0) + numeric.filter(result => !result.reason).reduce((sum, result) => sum + result.contributions.length, 0) };
+    return { phaseContext, plan, numeric, formulas, modes, issues: [...new Set(issues)],
+        applied: modes.filter(result => !result.reason).reduce((sum, result) => sum + result.applied, 0) + formulas.filter(result => !result.reason).reduce((sum, result) => sum + result.contributions.length, 0) + numeric.filter(result => !result.reason).reduce((sum, result) => sum + result.contributions.length, 0) };
 }

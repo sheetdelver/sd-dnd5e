@@ -1,3 +1,4 @@
+import { rollModeTarget } from './roll-targets';
 import {isRollRule} from './roll-rules';
 import { initializedModeState, applyEffectMode, type EffectModeState } from '../../logic/preparation/mode-effects';
 import { deterministicFormula606 } from '../../logic/preparation/deterministic-formula';
@@ -95,7 +96,7 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
             const initial = initializeCustomString606(previous);
             const value = initial === null ? null : applyCustomString606(initial,change.operation,change.value);
             if (value === null) issue('Custom trait text requires a literal string operation.'); else write(change.key,value);
-        } else if (/^system\.(?:abilities\.(?:str|dex|con|int|wis|cha)\.(?:check|save|attack)\.roll|(?:skills|tools)\.[a-zA-Z0-9_-]+\.roll|attributes\.(?:init|death|concentration)\.roll|rolls\.ability\.(?:check|save|skill|tool)|rolls\.attack(?:\.(?:mwak|rwak|msak|rsak))?)\.mode$/.test(change.key)) {
+        } else if (rollModeTarget(change.key)) {
             const state = projection.modeStates[change.key] ?? initializedModeState(previous);
             const delta = deterministicFormula606(change.value, context.bindings);
             const value = state && delta !== null ? applyEffectMode(state, change.operation, delta) : null;

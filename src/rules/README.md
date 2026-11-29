@@ -94,7 +94,9 @@ roll builders retain or recalculate proficiency according to their native path.
 a private execution actor carries those formulas and current training. Cached
 ability/save proficiency stays prepared; skill/tool effectValue stays at its initial
 value while current globals determine fresh proficiency. Reliable Talent reads
-current training separately. Other final fields, cached-only formulas and derived
+current training separately. Final roll modes retain initial contribution counts;
+nullable d20 limits and current modes feed fresh descriptors without changing
+passives or fixed initiative. Other final fields, cached-only formulas and derived
 item predicates remain pending. Ordinary dice-valued D20 bonuses are shared by the
 roll builders; static totals exclude nondeterministic expressions like native
 `simplifyBonus`. Damage/healing registrations

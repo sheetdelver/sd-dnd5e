@@ -87,6 +87,12 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             state: result.reason ? 'pending' : 'calculated', note: result.reason ?? 'Composed formula for fresh actions; earlier prepared totals stay unchanged.',
         })),
     });
+    if (final?.modes.length) groups.find(group => group.id === 'effects')!.sections.push({
+        id: 'effect-final-modes', title: 'Final roll modes', ruleId: 'effects/final-modes',
+        cells: final.modes.map(result => ({ id: result.key, label: result.key.slice(7), value: result.value,
+            state: result.reason ? 'pending' : 'calculated', note: result.reason ?? 'Fresh rolls use current counts; prepared passives remain unchanged.',
+        })),
+    });
     for (const [index, item] of owned.entries()) {
         const data = record(item.system), identifier = text(data.identifier);
         const id = `${text(item._id) ?? 'item'}-${index}`, title = itemName(item);
@@ -178,6 +184,7 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     context.rollRules = collectRollRules(effects, final?.plan ?? planEffects(context));
     if (final) {
         projection.applied += final.applied;
+        projection.paths.push(...final.modes.filter(result => !result.reason && result.applied).map(result => result.key));
         projection.paths.push(...final.formulas.filter(result => !result.reason && result.contributions.length).map(result => result.key));
         projection.paths.push(...final.numeric.filter(result => !result.reason && result.contributions.length).map(result => result.key));
         projection.issues.push(...final.issues); actorIssues.push(...final.issues);

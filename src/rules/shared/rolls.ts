@@ -1,4 +1,4 @@
-import { executionBindings } from './phase-values';
+import { executionBindings, executionContext } from './phase-values';
 import {rollRules} from '../effects/roll-rules';
 import {ruleScopes606} from '../../logic/preparation/applied-rules';
 import type { RuleCell, RuleGroup, RuleRoll, CharacterRulesModel } from '../model';
@@ -9,6 +9,7 @@ import { catalogD20Roll, prepareCatalogD20 } from './d20';
 
 /** Public roll descriptors are calculated once; the UI only selects a descriptor. */
 export function attachCheckRolls(context: RulesContext, groups: RuleGroup[]): void {
+    const executionSystem = record(executionContext(context).actor.system);
     const system = record(context.actor.system), flags = record(record(context.actor.flags).dnd5e);
     for (const section of groups.find(group => group.id === 'overview')?.sections ?? []) {
         const kind = ({ 'character/ability-checks': 'ability', 'character/saves': 'save', 'character/skills': 'skill', 'character/tools': 'tool' } as Record<string, string>)[section.ruleId];
@@ -23,7 +24,7 @@ export function attachCheckRolls(context: RulesContext, groups: RuleGroup[]): vo
                 : [`abilities.${ability}.check.roll`, 'rolls.ability.check', `rolls.ability.${type}`, `${type === 'skill' ? 'skills' : 'tools'}.${cell.id}.roll`];
             const fresh=initiative?null:baseCheck(context,type==='save'?'save':type==='ability'?'check':type as 'skill'|'tool',ability,type==='skill'||type==='tool'?record(system[type==='skill'?'skills':'tools'])[cell.id]:record(system.abilities)[ability],cell.id);
             const rules = rollRules(context,type === 'save' ? 'save' : 'check',{ability,proficient:(fresh?.coefficient??cell.checkContext?.training??0)>=1,type:type==='save'?'ability':type,...(type==='skill'||type==='tool'?{[type]:cell.id}:{})});
-            const scopes = [...paths.map(path => ({ path, value: pathValue(system, path) })),ruleScopes606(rules)];
+            const scopes = [...paths.map(path => ({ path, value: pathValue(executionSystem, path) })),ruleScopes606(rules)];
             // Native Reliable Talent sets a minimum for trained skill/tool checks.
             const trainingField = context.finalNumbers?.[`system.${type === 'skill' ? 'skills' : 'tools'}.${cell.id}.value`];
             const reliable = flags.reliableTalent === true && ['skill', 'tool'].includes(type);

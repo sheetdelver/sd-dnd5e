@@ -34,7 +34,9 @@ Final ability/proficiency inputs reach fresh roll/formula consumers without rebu
 prepared capacities, DCs or passive scores. Time-dependent effects, advanced predicate
 inputs and remaining final fields remain incomplete. Late check/save/attack/damage
 formulas and individual/global training now use the shared execution projection;
-prepared proficiency objects and skill/tool effectValue remain separate. See the active
+prepared proficiency objects and skill/tool effectValue remain separate. Final roll
+modes/bounds also use that execution projection; retain initial mode counts and
+prepared passive/fixed scores. See the active
 audit's current checkpoint for exact evidence and limitations.
 
 Owner controls use shared roll/source-edit descriptors and public SDK operations.

@@ -197,7 +197,9 @@ Offline regressions, typing, packaging and saved native comparisons are recorded
 in the active audit. The user confirmed dashboard/combat summaries visually.
 Late roll/damage-adjustment formulas and individual/global training now share the
 execution projection. Cached proficiency and initial skill/tool effectValue stay
-distinct from current training, including Reliable Talent eligibility.
+distinct from current training, including Reliable Talent eligibility. Final roll
+modes and d20 limits now use current descriptors while preserving initial mode
+counts and prepared passive/fixed scores.
 This is still partial mapping: other final fields, cached-only formulas, advanced predicates,
 transformations, activity choices and the previously deferred SDK-context gaps
 remain. The ADR stays Accepted pending broader mapping and play acceptance.

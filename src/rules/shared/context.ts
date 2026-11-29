@@ -7,6 +7,7 @@ import type { ConditionState } from './conditions';
 
 export interface RulesContext {
     /** Private final formula projection for fresh actions; never prepared caches. */
+    executionModeStates?: Record<string, EffectModeState>;
     executionActor?: Record<string, unknown>;
     /** Immutable entry values for final-phase predicates; never arbitrary source traversal. */
     phaseNumbers?: Record<string, number | null>;

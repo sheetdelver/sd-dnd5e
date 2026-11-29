@@ -1155,3 +1155,21 @@ still unresolved). Final composed formula/training tests passed again after the
 proficiency-dice assertion and a local execution-context cleanup. Guide links and
 diff whitespace checks passed. No UI assets, Core/SDK contracts, version floors
 or release metadata changed. ADR0004 remains Accepted, not completed.
+
+### Late roll modes and limits — November29
+
+Final advantage/disadvantage contributions now clone the qualified initial counts
+instead of reconstructing them from a resolved mode. Cross-scope suppression and
+ordered overrides remain intact. Nullable d20 bounds support explicit overrides
+and mapped arithmetic; unresolved values disable only their affected rolls. The
+shared execution projection feeds checks, attacks, initiative and health saves,
+while passive scores and fixed initiative retain their prepared values. No UI
+calculation, host contract or runtime dependency was added.
+
+Reference: D&D6.1.2 AdvantageModeField, D20RollModificationField, Actor rollSkillTool,
+rollD20Test and getInitiativeRollConfig. One composed regression checks counts
+across phases, scoped suppression, nullable defaults, phase-entry predicates, all
+roll consumers, unknown input and source preservation. All44 catalog suites and
+explicit500-file typing pass. This is offline evidence, not native/operator
+acceptance. Remaining collection fields, cached-only formulas, advanced predicates
+and activity choices are still separate from deferred SDK-context gaps.
