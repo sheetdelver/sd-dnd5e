@@ -74,7 +74,10 @@ The user selected finishing remaining work that can use existing Core/SDK contra
 Dice-valued D20 scope/rule bonuses now share static and rolled representations,
 including passives, fixed initiative and concentration composition. Focused
 regressions cover actual formulas, unknown references and native static-zero
-behavior. No host contract, release version or floor changes.
+behavior. Grouped critical formulas now preserve native top-level term semantics. Recovery
+adds gritty repeated daily rolls and the native auto-destroy/lose-all rule, with
+reviewed removals and journaled deletion/readback. Focused calculation and synthetic
+SDK tests cover these paths. No host contract, release version or floor changes.
 
 ## Coverage disposition at this handoff
 
@@ -84,7 +87,7 @@ behavior. No host contract, release version or floor changes.
 | Checks, attacks, damage/healing | Shared D20 traits, weapon/ammunition, cast-level and critical choices | Fractional dice counts and target-aware choices |
 | Health/session | Hit-die healing, death-save outcomes, typed damage/healing with shared defenses and HP/temp updates | Concentration cleanup, special damage rules and combat-dependent conditions |
 | Physical inventory | Nested carried/container weight, capacity usage, currency, attunement and controls | Container movement/limit enforcement and automatic encumbrance conditions |
-| Recovery | Reviewed short/long recovery, including bounded dice-based item/activity uses | Multi-day recovery, destructive recovery, effect expiry, native hooks/time |
+| Recovery | Reviewed short/long recovery, including bounded dice-based item/activity uses | Effect expiry, native hooks/time |
 | Activity use | Reviewed combined costs, ammunition/thrown quantities and counters | Complex scaling/random costs, targeting and native use effects |
 | Effects | Initial scalar/trait effects, conditional D20 rules, permanent item enchantments, conditions | Later phases, advanced predicates, transformations; authoritative time/combat context |
 | Presentation/integration | Beyond-style sheet, SDK navigation, shared model | Operator review and migration of retained legacy cards/actions |

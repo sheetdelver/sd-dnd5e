@@ -1,3 +1,4 @@
+import {diceAtoms,diceExtreme} from '../shared/dice-expression';
 import type { CharacterRulesModel, RuleFormula } from '../model';
 import type { CatalogOptions } from '../model';
 import type { DamageSource606 } from '../../logic/preparation/damage-source';
@@ -40,25 +41,23 @@ export function formulaRoll(roll: RuleFormula, options: Record<string, unknown> 
 export function findFormulaRoll(model: CharacterRulesModel | undefined, key: string): RuleFormula | undefined {
     return model?.groups.flatMap(group => group.sections).flatMap(section => section.cells).find(cell => cell.formulaRoll?.key === key)?.formulaRoll;
 }
-/** Native DamageRoll additive-term criticals. Complex arithmetic stays manual. */
+/** Native6.1.2 DamageRoll term-wise critical scaling, preserving multiplication and groups. */
 export function criticalDamageFormula(source: string, options: CatalogOptions, bonusDice: number | null = 0, bonusDamage = ''): string | null {
     if (options.criticalMultiplyNumeric === undefined || options.powerfulCritical === undefined || bonusDice === null || !Number.isSafeInteger(bonusDice) || bonusDice < 0 || bonusDice > 1000) return null;
-    let flat = source;
-    // Remove only parentheses around single literals/dice, never change precedence.
-    for (let i = 0; i < 32; i++) {
-        const next = flat.replace(/\(\s*([+-]?(?:\d*d\d+|\d+(?:\.\d+)?))\s*\)/gi, '$1');
-        if (flat === next) break; flat = next;
-    }
-    flat = flat.replace(/\s+/g, '').replace(/\+\-/g, '-').replace(/--/g, '+');
-    const terms = flat.match(/[+-]?(?:\d*d\d+|\d+(?:\.\d+)?)/gi);
-    if (!terms || terms.join('') !== flat || terms.slice(1).some(term => !/^[+-]/.test(term))) return null;
-    const transformed = terms.map((term, index) => {
-        const sign = term.startsWith('-') ? '-' : index ? '+' : '', raw = term.replace(/^[+-]/, '');
-        const dice = raw.match(/^(\d*)d(\d+)$/i);
-        if (!dice) return sign + String(Number(raw) * (options.criticalMultiplyNumeric ? 2 : 1));
-        const count = Number(dice[1] || 1), sides = Number(dice[2]), extra = index === 0 ? bonusDice : 0;
-        return options.powerfulCritical ? `${sign}(${count}d${sides}+${count * sides * (1 + extra)})` : `${sign}${count * 2 + extra}d${sides}`;
-    }).join('');
+    if(!simpleRollFormula(source))return null;
+    const terms=diceAtoms(source);if(!terms)return null;
+    const transformed=terms.map((term,index)=>{
+        if(term.kind==='operator')return term.source;
+        if(term.kind==='number')return String(Number(term.source)*(options.criticalMultiplyNumeric?2:1));
+        const extra=index===0?bonusDice:0;
+        if(options.powerfulCritical){
+            const maximum=diceExtreme(term.source,true);
+            return maximum!==null&&maximum>0?`(${term.source}+${maximum*(1+extra)})`:term.source;
+        }
+        if(term.kind==='dice')return term.source.replace(/^(\d*)d/i,(_,count)=>`${Number(count||1)*2+extra}d`);
+        if(!/\d*d\d+/i.test(term.source))return term.source;
+        return `(${Array.from({length:2+extra},()=>term.source).join('+')})`;
+    }).join('').replace(/\+-/g,'-').replace(/--/g,'+');
     const result = bonusDamage ? `${transformed}+(${bonusDamage})` : transformed;
     return simpleRollFormula(result) ? result : null;
 }

@@ -23,7 +23,7 @@ assert.ok(long.changes.filter(c => c.path === 'system.hd.spent').every(c => c.af
 assert.equal(long.changes.find(c => c.itemId === 'wind')?.after, 0, 'Long-rest profile precedes short-rest formula');
 assert.equal(long.rolls?.[0].formula, '1d6+1');
 assert.equal(long.rolls?.[0].maximum, 7);
-assert.ok(planRecovery(source, {...options, restVariant:'gritty'}, 'long', true).exclusions.some(note => note.includes('multi-day')));
+assert.equal(planRecovery(source, {...options, restVariant:'gritty'}, 'long', true).rolls?.[0].formula,'4d6+4','Seven-day recovery caps repeated dice by maximum/minimum recovery');
 const legacy = planRecovery(source, { ...options, rulesVersion: 'legacy' }, 'long', false);
 assert.equal(legacy.changes.find(c => c.itemId === 'fighter')?.after, 1, 'Half total HD, largest die first');
 assert.ok(!legacy.changes.some(c => c.itemId === 'warlock'));
@@ -46,7 +46,7 @@ function runtime() {
         if (lose) throw Error('Lost acknowledgement'); return structuredClone(target);
     };
     f.req.runtime.documents.patch = async (_type, _id, patch) => write(f.actor(), patch);
-    f.req.runtime.documents.items = { update: async (_parent, id, patch) => write(record(f.actor().items!.find(item => item._id === id)), patch), create: async () => { throw Error('unexpected create'); }, delete: async () => { throw Error('unexpected delete'); } };
+    f.req.runtime.documents.items = { update: async (_parent, id, patch) => write(record(f.actor().items!.find(item => item._id === id)), patch), create: async () => { throw Error('unexpected create'); }, delete: async (_parent,id) => {calls++;f.actor().items=f.actor().items!.filter(item=>item._id!==id);if(lose)throw Error('Lost deletion acknowledgement');} };
     return { ...f, calls: () => calls, rolls:() => rolls, total:(value:number) => {total = value;}, loseRoll:() => {loseRoll = true;}, lose: () => { lose = true; } };
 }
 {
@@ -88,3 +88,27 @@ function runtime() {
     assert.equal(f.calls(), 4, 'Zero recovery confirms without an empty item update');
 }
 console.log('Shared recovery: edition, pool order, calendar, rolled uses, ownership and replay protection PASS');
+
+{
+    const f=runtime(),c=new RecoveryCommands(new CommandJournal());
+    const wand=record(f.actor().items!.find(item=>item._id==='wand'));
+    record(wand.system).uses={max:'7',spent:4,autoDestroy:true,recovery:[{period:'lr',type:'loseAll'}]};
+    const review=await c.review(f.req,'hero','long',false);
+    assert.deepEqual(review.preview.deletions?.map(row=>row.itemId),['wand']);
+    assert.ok(!review.preview.changes.some(row=>row.itemId==='wand'));
+    assert.equal((await c.execute(f.req,'hero',review.operationId!)).phase,'confirmed');
+    assert.ok(!f.actor().items!.some(item=>item._id==='wand'));
+    const writes=f.calls();await c.execute(f.req,'hero',review.operationId!);assert.equal(f.calls(),writes);
+}
+{
+    const f=runtime(),c=new RecoveryCommands(new CommandJournal());
+    const wand=record(f.actor().items!.find(item=>item._id==='wand'));
+    record(wand.system).uses={max:'7',spent:4,autoDestroy:true,recovery:[{period:'dawn',type:'formula',formula:'-1d6'},{period:'lr',type:'loseAll'}]};
+    f.total(-4);
+    const review=await c.review(f.req,'hero','long',true);
+    assert.equal(review.preview.rolls?.[0].destroyOnDepletion,true);
+    const done=await c.execute(f.req,'hero',review.operationId!);
+    assert.equal(done.phase,'confirmed');assert.equal(done.preview.deletions?.[0].itemId,'wand');
+    assert.ok(!f.actor().items!.some(item=>item._id==='wand'));
+    assert.equal(f.rolls(),1);
+}

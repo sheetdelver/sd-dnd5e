@@ -25,7 +25,9 @@ assert.equal(criticalDamageFormula('1d8+(3)+(1)', criticalOptions), '2d8+3+1');
 assert.equal(criticalDamageFormula('1d8+(3)', {...criticalOptions,criticalMultiplyNumeric:true}), '2d8+6');
 assert.equal(criticalDamageFormula('1d8+(-1)', {...criticalOptions,powerfulCritical:true}), '(1d8+8)-1');
 assert.equal(criticalDamageFormula('2d6+3', criticalOptions, 1, '1d6'), '5d6+3+(1d6)');
-assert.equal(criticalDamageFormula('2*(1d6+3)', criticalOptions), null, 'Complex terms stay explicit');
+assert.equal(criticalDamageFormula('2*(1d6+3)', criticalOptions), '2*((1d6+3)+(1d6+3))', 'Native duplicates complex groups without changing surrounding precedence');
+assert.equal(criticalDamageFormula('1d8-(1d4+2)',criticalOptions),'2d8-((1d4+2)+(1d4+2))');
+assert.equal(criticalDamageFormula('2*(1d6+3)',{...criticalOptions,powerfulCritical:true}),'2*((1d6+3)+9)');
 assert.equal(criticalDamageFormula('1d8+3', {}), null, 'Never invent missing world settings');
 const spellAttack = structuredClone(actor);
 spellAttack.items.push({_id:'bolt',name:'Bolt',type:'spell',system:{level:1,ability:'int',activities:{attack:{type:'attack',damage:{parts:[{number:2,denomination:6,scaling:{mode:'whole',number:1}}]}}}}} as any);
@@ -37,3 +39,5 @@ console.log('Shared criticals: configured dice/numeric/maximized variants and ca
 
 (spellAttack.items.at(-1)!.system as any).activities.attack.damage.critical = {bonus:'@item.level'};
 assert.equal(formulaRoll(findFormulaRoll(evaluateCharacter(spellAttack, criticalOptions), 'activity:bolt:attack:damage-0')!, {castLevel:'3',damageMode:'critical'}), '8d6+(3)');
+
+assert.equal(criticalDamageFormula('(1d6-1d6)',criticalOptions),'((1d6-1d6)+(1d6-1d6))','Equal min/max samples do not make independent dice deterministic');

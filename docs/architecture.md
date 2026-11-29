@@ -47,7 +47,8 @@ profiles include default ability, training, magic and ordinary damage additions;
 cantrip scaling, explicit cast-level/critical formula choices and ordinary custom scaling
 terms are supported. Dice-valued owned class scales supply bounded roll expressions. Additive critical
 damage honors numeric/maximized-dice world settings, melee bonus dice and activity
-critical bonuses. Complex critical arithmetic remains unavailable.
+critical bonuses. Ordinary grouped/arithmetic critical terms preserve native precedence and duplicate
+nondeterministic groups; unsupported dice modifiers remain explicit.
 
 Catalog checks now support proficiency dice (including half-proficiency rounding),
 Halfling Lucky, Reliable Talent with advantage/disadvantage, and eligible Elven
@@ -166,8 +167,12 @@ Bounded dice-based item/activity recovery formulas appear in the review. The
 server resolves references using the shared formula compiler, rolls each once via
 SDK, clamps spent uses and retains totals in the journal before document changes.
 Status does not reroll; zero-change rolls confirm without empty item writes.
-Unresolved formulas, gritty multi-day recovery, rolled recovery on auto-destroy
-items, rest-expiring effects and native rest hooks/time advancement are excluded. No legacy rest implementation is
+Gritty long rests apply native repeated daily recovery, capped by the minimum
+recovery roll and pool maximum. Native auto-destroy/lose-all combinations show
+item removal in the review; conditional rolled depletion is labeled before
+confirmation. The journal confirms exact deletion and never retries uncertain
+writes. Unresolved formulas, rest-expiring effects and native rest hooks/time
+advancement are excluded. No legacy rest implementation is
 re-enabled.
 
 Class hit-die controls use `shared/hit-die.ts` and POST `health/hit-die`.

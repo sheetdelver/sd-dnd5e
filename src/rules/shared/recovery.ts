@@ -1,3 +1,5 @@
+import {alterDiceExpression,diceExtreme} from './dice-expression';
+import type {DocumentDeletion} from './changes';
 import type { CatalogOptions } from '../model';
 import { prepareCharacterContext } from '../evaluate';
 import { baseMaximumHP } from './health';
@@ -7,8 +9,8 @@ import { deterministicFormula606 as formula } from '../../logic/preparation/dete
 import {boundFormula, simpleRollFormula} from '../activities/formulas';
 
 export interface RecoveryChange { itemId: string | null; path: string; before: unknown; after: number; label: string }
-export interface RecoveryRoll {itemId: string; path: string; before: unknown; spent: number; maximum: number; label: string; formula: string; total?: number}
-export interface RecoveryPlan { type: 'short' | 'long'; newDay: boolean; changes: RecoveryChange[]; exclusions: string[]; rolls?: RecoveryRoll[] }
+export interface RecoveryRoll { destroyOnDepletion?:boolean;itemId: string; path: string; before: unknown; spent: number; maximum: number; label: string; formula: string; total?: number}
+export interface RecoveryPlan { type: 'short' | 'long'; newDay: boolean; deletions?:DocumentDeletion[]; changes: RecoveryChange[]; exclusions: string[]; rolls?: RecoveryRoll[] }
 const valid = (n: number | null): n is number => n !== null && Number.isSafeInteger(n) && n >= 0 && n <= 1e9;
 
 export function rolledRecoveryChange(roll: RecoveryRoll, total: number): RecoveryChange {
@@ -21,7 +23,7 @@ export function rolledRecoveryChange(roll: RecoveryRoll, total: number): Recover
 export function planRecovery(source: unknown, options: CatalogOptions, type: 'short' | 'long', newDay: boolean): RecoveryPlan {
     const { context, sourceContext, actorIssues } = prepareCharacterContext(source, options);
     const original = sourceContext.actor, system = record(context.actor.system), attrs = record(system.attributes);
-    const result: RecoveryPlan = { type, newDay, changes: [], exclusions: [], rolls:[] };
+    const result: RecoveryPlan = { type, newDay, changes: [], deletions:[], exclusions: [], rolls:[] };
     const excluded = (label: string, reason: string) => result.exclusions.push(`${label}: ${reason}`);
     const add = (label: string, path: string, after: number | null, itemId: string | null = null) => {
         const document = itemId ? sourceContext.owned.find(item => item._id === itemId) : original;
@@ -92,23 +94,27 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
             const maximum = formula(pool.uses.max, bindings), spent = number(pool.uses.spent ?? 0);
             if (unresolved || context.itemIssues?.[id]?.length || !valid(maximum) || !valid(spent)) { excluded(pool.name, 'use limits or effects need interpretation.'); continue; }
             const recoveryType = text(row.type) ?? 'recoverAll';
+            const destroys=pool.path==='system.uses'&&pool.uses.autoDestroy===true&&rows.some(row=>row.type==='loseAll');
+            const finish=(after:number)=>{
+                if(destroys&&after>=maximum&&after!==spent)result.deletions!.push({itemId:id,label:`Remove depleted ${pool.name}`});
+                else add(`${pool.name} uses spent`,`${pool.path}.spent`,after,id);
+            };
             if (recoveryType === 'recoverAll') add(`${pool.name} uses spent`, `${pool.path}.spent`, 0, id);
             else if (recoveryType === 'loseAll') {
-                if (record(data.uses).autoDestroy || data.autoDestroy) excluded(pool.name, 'depletion may destroy the item; handle it in Foundry.');
-                else add(`${pool.name} uses spent`, `${pool.path}.spent`, maximum, id);
+                finish(maximum);
             } else if (recoveryType === 'formula') {
-                const delta = formula(row.formula, bindings);
-                if (newDay && ['day', 'dawn', 'dusk'].includes(period) && options.restVariant === 'gritty') excluded(pool.name, 'multi-day recovery requires manual resolution.');
-                else if (delta === null) {
-                    const expression = typeof row.formula === 'string' ? boundFormula(row.formula, bindings, context.expressions) : null;
-                    if (!expression || !simpleRollFormula(expression)) excluded(pool.name, 'recovery formula requires manual resolution.');
-                    else if (record(data.uses).autoDestroy || data.autoDestroy) excluded(pool.name, 'rolled recovery may deplete and destroy this item; handle it in Foundry.');
-                    else result.rolls!.push({itemId:id, path:`${pool.path}.spent`, before:pathValue(sourceContext.owned.find(item => item._id === id), `${pool.path}.spent`) ?? null,
-                        spent, maximum, formula:expression, label:`${pool.name} uses spent`});
+                let expression=typeof row.formula==='string'?boundFormula(row.formula,bindings,context.expressions):typeof row.formula==='number'?String(row.formula):null;
+                if(newDay&&type==='long'&&['day','dawn','dusk'].includes(period)&&options.restVariant==='gritty'&&expression){
+                    const minimum=diceExtreme(expression,false);
+                    const count=minimum===null?null:Math.min(7,Math.ceil(maximum/(minimum||1)));
+                    expression=count===0?'0':count===null?null:alterDiceExpression(expression,count);
                 }
-                else if (!Number.isSafeInteger(delta)) excluded(pool.name, 'fractional recovery requires manual resolution.');
-                else if ((record(data.uses).autoDestroy || data.autoDestroy) && spent - delta >= maximum) excluded(pool.name, 'depletion may destroy the item; handle it in Foundry.');
-                else add(`${pool.name} uses spent`, `${pool.path}.spent`, Math.max(0, Math.min(maximum, spent - delta)), id);
+                const delta=expression===null?null:formula(expression,{});
+                if(expression===null||!simpleRollFormula(expression))excluded(pool.name,'recovery formula requires manual resolution.');
+                else if(delta===null)result.rolls!.push({itemId:id,path:`${pool.path}.spent`,before:pathValue(sourceContext.owned.find(item=>item._id===id),`${pool.path}.spent`)??null,
+                    spent,maximum,formula:expression,label:`${pool.name} uses spent`,...(destroys?{destroyOnDepletion:true}:{})});
+                else if(!Number.isSafeInteger(delta))excluded(pool.name,'fractional recovery requires manual resolution.');
+                else finish(Math.max(0,Math.min(maximum,spent-delta)));
             } else excluded(pool.name, 'unknown recovery type.');
         }
     }
@@ -116,6 +122,15 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
     for (const document of [context.actor, ...context.owned]) for (const raw of Array.isArray(document.effects) ? document.effects : []) {
         if (events.includes(String(record(record(raw).duration).expiry))) { excluded('Rest-expiring effects', 'remove the relevant effects in Foundry; automatic expiry is not mapped.'); break; }
     }
+    result.changes=result.changes.filter(change=>!result.deletions!.some(row=>row.itemId===change.itemId));
     result.exclusions = [...new Set(result.exclusions)];
     return result;
+}
+
+export function applyRolledRecovery(plan:Pick<RecoveryPlan,'changes'|'deletions'>,roll:RecoveryRoll,total:number) {
+    const change=rolledRecoveryChange(roll,total);
+    if(roll.destroyOnDepletion&&change.after>=roll.maximum&&change.after!==roll.spent){
+        (plan.deletions??=[]).push({itemId:roll.itemId,label:`Remove depleted ${roll.label.replace(/ uses spent$/,'')}`});
+        plan.changes=plan.changes.filter(row=>row.itemId!==roll.itemId);
+    } else if(change.after!==roll.spent&&!plan.deletions?.some(row=>row.itemId===roll.itemId))plan.changes.push(change);
 }

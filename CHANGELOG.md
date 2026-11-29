@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Complete grouped critical formulas
+- Recover multi-day consumable resources
+
 - Support dice-valued check bonuses
 
 - Scope enchanted item bonuses
