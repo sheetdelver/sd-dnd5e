@@ -27,8 +27,8 @@ export function sessionSections(context: RulesContext): RuleSection[] {
                         : !concentration && (hp === null || hp > 0 || success >= 3 || failure >= 3) ? 'Death saves apply at 0 HP before three successes or failures.' : undefined;
         const label = concentration ? 'Concentration save' : 'Death saving throw';
         cells.push({ id: type, label, value: total, format: 'signed', state: total === null ? 'pending' : 'calculated', summary: true,
-            note: concentration ? 'Compare against the required DC. This roll does not remove concentration effects.' : 'DC 10. Record success/failure separately; a natural 1 adds two failures and a natural 20 restores 1 HP.',
-            roll: { key: `session:${type}`, label, check: { ...prepareCatalogD20(context,{ability,total,mode:mode ?? 0,scopes:scopes.map(path=>({path,value:pathValue(system,path)})),coefficient:concentration ? save!.coefficient : flags.diamondSoul === true ? 1 : 0}),
+            note: concentration ? 'Compare against the required DC. This roll does not remove concentration effects.' : 'DC 10. Rolling applies success/failure counters and recovery. Automatic downed conditions remain manual.',
+            roll: { ...(concentration?{}:{operation:'death-save' as const}),key: `session:${type}`, label, check: { ...prepareCatalogD20(context,{ability,total,mode:mode ?? 0,scopes:scopes.map(path=>({path,value:pathValue(system,path)})),coefficient:concentration ? save!.coefficient : flags.diamondSoul === true ? 1 : 0}),
                 ...(reason ? { formula: null, unavailableReason: reason } : {}) } } });
     }
     for (const [key, label] of [['success', 'Death successes'], ['failure', 'Death failures']]) {

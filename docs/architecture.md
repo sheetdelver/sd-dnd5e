@@ -87,8 +87,12 @@ source artwork use SDK helpers. No additional host contract or dependency is add
 
 Health saves share the same descriptors: concentration composes its selected
 ability save and local bonus; death saves include global save bonuses and Diamond
-Soul, with native zero-HP/counter eligibility. Death-save outcomes remain manual, with bounded
-success/failure counters and per-class remaining hit-die controls. Inventory also
+Soul, with native zero-HP/counter eligibility. Death saves use the shared native outcome mapper and an owner-bound roll/apply
+command. It reads the kept d20 term rather than flattened dice, updates counters,
+resets them on stabilization and restores1HP on a successful critical save. Blind
+results retain SDK visibility. Missing dice acknowledgements or intervening source
+edits leave an explicit incomplete outcome without rerolling. Native hooks and
+combat-dependent downed conditions are not applied. Inventory also
 exposes attunement state, properties and price from the shared item maps.
 `shared/physical.ts` calculates nested carried weight, weightless containers,
 configured currency weight and size/Powerful Build capacity. It uses native unit
@@ -1997,3 +2001,9 @@ condition/time/subtype/local-effect combinations cannot use this admission.
 Current native minimum: **6.0.6**, with no upper admission bound. See
 [ADR-0002](adr/0002-native-version-compatibility.md). Settings/defaults and rules-context admission use >=6.0.6. Foundry 14 build 367+, schema validation, rule-profile checks and context revision checks remain required. The module remains experimental and its broader lifecycle work stays paused.
 Dated native verification does not claim parity with every future release.
+
+Death saves and class hit-die controls share `useCharacterOperation`: caller/world/
+actor-scoped retained operation references, status recovery and no duplicate replay.
+POST `health/death-save` accepts roll with actorId/operationId/options (advantage,
+situationalBonus,rollMode), or status with actorId/operationId. Server-owned current
+rules determine the formula and counter changes; client totals are never accepted.

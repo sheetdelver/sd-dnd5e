@@ -8,7 +8,7 @@ Support is still in development.
 - D&D Beyond-style desktop sheet and mobile navigation.
 - Shared class/species progression, stats, equipment and spellcasting calculations.
 - Ability checks, saves, attacks and damage/healing rolls with weapon, ammunition and cast-level/critical choices.
-- HP, death-save/hit-die counters, spell slots, uses and equipment controls.
+- HP, automatic death-save outcomes, hit-die counters, spell slots and equipment controls.
 - Hit-die healing, reviewed activity costs and short/long rest recovery.
 - Item descriptions, artwork, effects and condition inspection.
 - Explicit explanations for unfinished rule mappings.

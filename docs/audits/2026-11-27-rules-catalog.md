@@ -35,7 +35,7 @@ outside the completed mapping. Affected item rolls/AC stay pending.
 
 Still required for broader table readiness: operator review, advanced activity
 choices, target application and
-automated death/concentration outcomes. Legacy cards/actions remain partly separate. Shared stat/action coverage
+concentration cleanup and combat-dependent health conditions. Legacy cards/actions remain partly separate. Shared stat/action coverage
 is substantially improved, but whole-system90% is not established by these checks.
 
 The [previous audit](2026-11-26-table-readiness.md) and dated landmarks below retain
@@ -49,7 +49,7 @@ runtime research remain separate.
 | --- | --- | --- |
 | Common class/species and base stats | Shared source/grant/scale maps feed the sheet | More representative native comparisons; custom contributions |
 | Checks, attacks, damage/healing | Shared D20 traits, weapon/ammunition, cast-level and critical choices | Fractional dice counts and target-aware choices |
-| Health/session | HP/death/hit-die counters, hit-die healing; death/concentration rolls | Automatic death/concentration outcomes |
+| Health/session | HP/death/hit-die counters, hit-die healing; death/concentration rolls | Concentration cleanup and combat-dependent conditions |
 | Physical inventory | Nested weight/capacity, currency, attunement and controls | Container limits/movement and automatic encumbrance conditions |
 | Recovery | Reviewed short/long recovery through existing journal | Dice/multi-day recovery, effect expiry, native hooks/time |
 | Activity use | Reviewed combined costs, ammunition/thrown quantities and counters | Complex scaling/random costs, targeting and native use effects |
@@ -695,3 +695,18 @@ The final renderer check passes on plain local-network HTTP as well as HTTPS;
 operation IDs use Web Crypto random bytes without the HTTPS-only UUID API.
 Interrupted hit-die status remains available when HP is full or the die pool is
 empty. Phone/tablet/desktop verification used mocked SDK responses, not live writes.
+
+## Death-save outcome landmark — November29
+
+- [x] Shared6.1.2 applyDeathSaveResult mapping: ordinary success/failure, natural1,
+  natural20 and third success, preserving native success-first evaluation.
+- [x] Existing roll dialog now applies outcomes through caller-bound SDK/journal.
+- [x] Kept d20 extraction ignores discarded/rerolled/proficiency dice. Missing
+  structured acknowledgement never guesses a natural result or rerolls.
+- [x] Focused outcome/visibility/ownership/source-change/replay tests and renderer
+  checks at360/820/1280 passed; no live Actor/chat writes.
+
+Native reference:Actor5e.rollDeathSave, AttributesFields.applyDeathSaveResult,
+D20Die critical getters. Foundry's rollConcentration itself only rolls; automatic
+concentration cleanup, downed condition updates, native hooks and message delta
+undo are separate. User's SDK/time-context deferral remains in effect.

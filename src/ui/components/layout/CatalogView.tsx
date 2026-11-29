@@ -10,6 +10,7 @@ import RollModal from '../modals/RollModal';
 import { formulaRoll } from '../../../rules/activities/formulas';
 import { rollFormula, selectedRollCheck, rollAvailable } from '../../../rules/shared/rolls';
 import ThemeModal from '../modals/ThemeModal';
+import DeathSaveControl from '../shared/DeathSaveControl';
 import HitDieControl from '../shared/HitDieControl';
 import CatalogConsumptionModal from '../modals/CatalogConsumptionModal';
 import CatalogRecoveryModal from '../modals/CatalogRecoveryModal';
@@ -24,6 +25,7 @@ function Value({ cell, signed = false }: { cell?: RuleCell; signed?: boolean }) 
 
 type CellActions = { onConsume?: (value: RuleConsumption) => void; onFormula?: (roll: RuleFormula) => void; onRoll?: (roll: RuleRoll) => void; onEdit?: (edit: RuleEdit) => void };
 function CellValue({ cell, signed, onRoll, onEdit, onFormula }: CellActions & { cell?: RuleCell; signed?: boolean }) {
+    if (onRoll && cell?.roll?.operation==='death-save') return <DeathSaveControl roll={cell.roll}><Value cell={cell} signed={signed}/></DeathSaveControl>;
     if (onRoll && cell?.roll) return <button type="button" className="dnd-catalog-roll" disabled={!rollAvailable(cell)} title={cell.roll.check.unavailableReason ?? cell.roll.label} aria-label={`Roll ${cell.roll.label}`} onClick={() => onRoll(cell.roll!)}><Value cell={cell} signed={signed}/></button>;
     if (onFormula && cell?.formulaRoll) return <button type="button" className="dnd-catalog-roll" aria-label={`Roll ${cell.formulaRoll.label}`} onClick={() => onFormula(cell.formulaRoll!)}><Value cell={cell}/></button>;
     if (onEdit && cell?.hitDie) return <>{cell.edit?<button type="button" className="dnd-catalog-roll" aria-label={`Edit ${cell.edit.label}`} onClick={() => onEdit(cell.edit!)}><Value cell={cell} signed={signed}/></button>:<Value cell={cell} signed={signed}/>} <HitDieControl value={cell.hitDie}/></>;
