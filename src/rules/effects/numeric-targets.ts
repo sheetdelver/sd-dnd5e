@@ -1,7 +1,7 @@
 /** Native6.1.2 Common/Creature NumberField constraints for the initial phase.
  * Extend this registry as additional schema families and phases are mapped. */
 import { SKILL_LABELS, TOOL_LABELS_606 } from '../../logic/preparation/check-identities';
-export interface NumericTarget { label: string; initial: number | null; integer?: boolean; min: number; max?: number; step?: number }
+export interface NumericTarget { label: string; initial: number | null; integer?: boolean; min: number; max?: number; step?: number; choices?: readonly number[] }
 const ABILITIES: Record<string, string> = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
 export function numericTarget(key: string): NumericTarget | null {
     if (key.split('.').some(part => ['__proto__', 'constructor', 'prototype'].includes(part))) return null;
@@ -19,6 +19,11 @@ export function numericTarget(key: string): NumericTarget | null {
     if (Object.hasOwn(scalar,key)) return scalar[key];
     const sense = /^system\.attributes\.senses\.ranges\.(blindsight|darkvision|tremorsense|truesight)$/.exec(key);
     if (sense) return {label:`${sense[1]} range`,initial:null,integer:true,min:0};
+    const bounds = /^system\.(?:abilities\.(?:str|dex|con|int|wis|cha)\.(?:check|save|attack)\.roll|(?:skills|tools)\.[a-zA-Z0-9_-]+\.roll|attributes\.(?:init|death|concentration)\.roll|rolls\.ability\.(?:check|save|skill|tool)|rolls\.attack(?:\.(?:mwak|rwak|msak|rsak))?)\.(min|max)$/.exec(key);
+    if (bounds) return {label:bounds[1] === 'min' ? 'Minimum d20 result' : 'Maximum d20 result',initial:null,integer:true,min:1,max:20};
+    const globalTraining = /^system\.rolls\.ability\.(check|save|skill|tool)\.proficiency$/.exec(key);
+    if (globalTraining) return {label:`${globalTraining[1]} proficiency`,initial:0,min:0,
+        choices:globalTraining[1] === 'save' ? [0,1] : [0,.5,1,2]};
     const ability = /^system\.abilities\.(str|dex|con|int|wis|cha)\.(value|proficient)$/.exec(key);
     if (ability) return ability[2] === 'value'
         ? { label: `${ABILITIES[ability[1]]} score`, initial: 10, integer: true, min: 0 }
@@ -39,5 +44,6 @@ export function cleanNumeric(value: number, target: NumericTarget): number | nul
     value = Math.max(target.min, value);
     if (target.step) value = target.min + Math.round((value - target.min) / target.step) * target.step;
     if (target.max !== undefined) value = Math.min(target.max, value);
+    if (target.choices && !target.choices.includes(value)) return null;
     return value;
 }

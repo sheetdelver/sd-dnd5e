@@ -14,6 +14,6 @@ export function itemTable(id: string, label: string): RuleTable {
             { id: 'rarity', label: 'Rarity', path: 'system.rarities', kind: 'list' },
             { id: 'value', label: 'Value per item', path: 'system.price.value', kind: 'number' },
             { id: 'denomination', label: 'Value denomination', path: 'system.price.denomination' },
-            { id: 'actions', label: 'Use item', pending: 'Ordinary rolls are available in Actions. Automatic item use and resource consumption remain pending.' },
+            { id: 'actions', label: 'Use item', pending: 'Rolls and reviewed resource costs are available in Actions. Target selection and automatic use effects remain manual.' },
         ] };
 }

@@ -14,7 +14,6 @@ export function speciesTable(identifier: string, label: string): RuleTable {
             { id: 'traits', label: 'Granted traits', operation: 'owned-grants' },
             { id: 'choices', label: 'Recorded choices', operation: 'recorded-choices' },
             { id: 'resources', label: 'Trait resources (base)', operation: 'grant-resources' },
-            { id: 'effectiveTraits', label: 'Effective trait contributions', pending: 'Trait and effect composition is not mapped yet.' },
         ],
     };
 }

@@ -29,7 +29,7 @@ does not establish every optional mechanic or workflow.
 World-time/combat duration inputs are absent from the current public
 `ModuleWorldSnapshot` contract (identity/settings only). Timed effects cannot be
 completed faithfully by substituting wall time. This is an external-context gap;
-no Core change or parked browser experiment is selected. Dynamic predicates,
+no Core change or parked browser experiment is selected. Advanced predicate inputs,
 later phases, transformation merges and arbitrary module scripts also remain
 outside the completed mapping. Affected item rolls/AC stay pending.
 
@@ -826,3 +826,21 @@ exhaustion remains mapped; a raw initial scalar cannot claim to change it.
 Later-phase registration, item-local rules, dice-valued bonuses, damage/healing
 rules, richer predicates and native use hooks remain unfinished. No live mutation
 or new native/operator acceptance is claimed.
+
+## November29 — direct roll targets and progress labels
+
+- [x] Initial effects can override global check/save/skill/tool training and scoped
+  D20 minimum/maximum values. Native schema bounds/choices apply; malformed choices
+  remain explicit. Non-persisted global training starts from zero, never a cached
+  source value. The same checks, passives and roll descriptors consume the result.
+- [x] Composed checks cover global half training, skill expertise, tool/save
+  training, combined die limits, source preservation and invalid choices.
+- [x] Removed the completed species trait-composition placeholder and corrected
+  outdated feature, inventory, spell and recovery messages. Remaining placeholders
+  describe manual targeting/use effects and advanced recovery, not work now done.
+
+Reference: native6.1.2 CreatureTemplate.defineSchema and
+D20RollModificationField. Focused roll-target, check, conditional-rule and
+normalization tests plus explicit module typing pass. No new renderer layout or
+SDK contract. This supplements the configured-roll checkpoint; it is not a
+claim that arbitrary dynamic predicates or later phases are complete.

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Map global training and limits
+
 - Apply conditional roll rules
 
 - Expand shared effect targets

@@ -72,7 +72,7 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan): 
                 updated = operation.apply(current ?? 0, delta);
             }
             const cleaned = cleanNumeric(updated, target);
-            if (cleaned === null) return fail('Numeric change produced a nonfinite result.');
+            if (cleaned === null) return fail('Numeric change is outside the supported target schema.');
             result.value = cleaned;
             result.contributions.push({ effect: entry.name, operation: change.operation, before: current, after: cleaned });
         }

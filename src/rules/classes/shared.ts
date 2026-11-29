@@ -16,7 +16,7 @@ export function classTable(identifier: string, label: string): RuleTable {
             { id: 'grants', label: 'Granted features', operation: 'owned-grants' },
             { id: 'choices', label: 'Recorded choices', operation: 'recorded-choices' },
             { id: 'resources', label: 'Feature resources (base)', operation: 'grant-resources' },
-            { id: 'actions', label: 'Use class features', pending: 'Feature execution and effective modifiers are not mapped yet.' },
+            { id: 'actions', label: 'Use class features', pending: 'Mapped feature rolls and costs are available in Actions. Target selection and automatic feature effects remain manual.' },
         ],
     };
 }

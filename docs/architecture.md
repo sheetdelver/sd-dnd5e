@@ -62,7 +62,9 @@ movement multipliers, sense ranges, resource limits and damage defenses feed the
 same shared calculations. Nullable scalars accept explicit overrides; unresolved
 arithmetic remains pending. Set operations accept native JSON arrays and removals;
 custom trait text stays descriptive. Non-persisted AC/movement fields are initialized
-before effects, never accepted as cached source totals. Mode counts survive cross-scope
+before effects, never accepted as cached source totals. Global check/save/skill/tool
+training follows the same initialization; supported initial effects can grant
+training and set scoped D20 limits before the shared roll builders run. Mode counts survive cross-scope
 combination. Permanent item enchantments are separate from actor transfer effects.
 Mapped conditions include edition-sensitive exhaustion, cover and movement/check
 contributions. Initiative rolls combine check scopes and honor declared fixed-score

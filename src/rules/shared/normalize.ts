@@ -40,6 +40,7 @@ export function normalizeCharacterSource(source: unknown): Record<string, unknow
     const actor = structuredClone(record(source)), system = record(actor.system), attributes = record(system.attributes), ac = record(attributes.ac);
     delete attributes.encumbrance; // Native non-persisted model; derive from source/effects.
     for (const key of ['bonus','min','cover']) delete ac[key];
+    for (const key of ['check','save','skill','tool']) delete record(record(record(system.rolls).ability)[key]).proficiency;
     migrateBonuses(system, BONUSES);
     for (const ability of Object.values(record(system.abilities))) migrateBonuses(record(ability), { 'bonuses.check': 'check.roll.bonus', 'bonuses.save': 'save.roll.bonus' });
     for (const group of ['skills', 'tools']) for (const entry of Object.values(record(system[group]))) migrateBonuses(record(entry), { 'bonuses.check': 'roll.bonus' });

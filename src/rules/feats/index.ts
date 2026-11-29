@@ -9,7 +9,7 @@ const table: RuleTable = {
         { id: 'uses', label: 'Uses remaining (base)', operation: 'resource-uses' },
         { id: 'recovery', label: 'Recovery schedule', operation: 'resource-recovery' },
         { id: 'preview', label: 'Activity preview (base)', operation: 'activity-formulas' },
-        { id: 'rules', label: 'Use feature', pending: 'Action execution and effect composition are not mapped yet.' },
+        { id: 'rules', label: 'Use feature', pending: 'Mapped rolls, resource costs and effects are available. Target selection and automatic feature effects remain manual.' },
     ],
 };
 export default table;

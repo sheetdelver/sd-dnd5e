@@ -33,7 +33,7 @@ export const characterTables: RuleTable[] = [
         { id: 'baseProficiency', label: 'Proficiency (base)', operation: 'base-proficiency' },
     ]),
     table('casting', 'Spellcasting', [
-        { id: 'cast', label: 'Cast a spell', pending: 'Casting, upcasting and resource consumption are not mapped yet.' },
+        { id: 'cast', label: 'Cast a spell', pending: 'Roll spells and review slot/resource costs in Actions. Target selection and automatic spell effects remain manual.' },
     ]),
     table('currency', 'Currency', ['pp', 'gp', 'ep', 'sp', 'cp'].map(id => ({
         id, label: id.toUpperCase(), path: `system.currency.${id}`, kind: 'number' as const,
