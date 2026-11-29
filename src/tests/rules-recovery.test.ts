@@ -26,6 +26,11 @@ const legacy = planRecovery(source, { ...options, rulesVersion: 'legacy' }, 'lon
 assert.equal(legacy.changes.find(c => c.itemId === 'fighter')?.after, 1, 'Half total HD, largest die first');
 assert.ok(!legacy.changes.some(c => c.itemId === 'warlock'));
 assert.equal(JSON.stringify(source), before);
+const downed = structuredClone(source);
+downed.system.attributes.hp.value = 0;
+Object.assign(downed.system.attributes, { death: { success: 2, failure: 1 } });
+assert.deepEqual(planRecovery(downed, options, 'long', false).changes.filter(c => c.path.includes('.death.')).map(c => c.after), [0, 0], 'Rest healing from zero clears death counters');
+assert.ok(!planRecovery(downed, options, 'short', false).changes.some(c => c.path.includes('.death.')));
 const enchanted = structuredClone(source);
 (enchanted.items[3] as any).effects = [{_id:'timed',type:'enchantment',duration:{seconds:60},system:{changes:[{key:'system.magicalBonus',type:'add',phase:'initial',value:'1'}]}}];
 assert.ok(planRecovery(enchanted,options,'long',false).changes.some(c=>c.path==='system.attributes.hp.value'), 'An unrelated timed item enchantment must not prevent HP recovery');

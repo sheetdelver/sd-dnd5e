@@ -123,6 +123,29 @@ acknowledgements never automatically reroll or spend again. Chat uses SDK rolls.
 Partial writes require inspection; custom hooks and automatic conditions are not
 executed. This action does not add a rest or resource review dialog.
 
+Death saves, class hit dice and damage/healing share `useCharacterOperation`:
+caller/world/actor-scoped retained operation references, status recovery and no
+replay. POST `health/death-save` accepts roll with actorId/operationId/options
+(advantage, situationalBonus, rollMode), or status with actorId/operationId.
+Server-owned current rules determine formulas and counter changes.
+
+`shared/damage.ts` maps native6.1.2 ordinary damage, healing and temporary HP.
+POST `health/apply` accepts apply with actorId/operationId/rows/multiplier, or
+status with actorId/operationId. Each component has a type, nonnegative integer
+amount and declared physical/falling properties. Current shared preparation
+supplies immunity, resistance, vulnerability, deterministic adjustment budgets,
+petrification, thresholds and HP caps. The same normalized defenses feed sheet
+inspection and hit-die recovery. Temporary HP absorbs damage and never stacks.
+Healing from zero clears death counters, including long-rest recovery.
+
+The owner enters already-rolled amounts and applies them in one dialog action.
+The server recomputes all changes; caller patches are never accepted. Immune or
+full-HP outcomes receive a confirmed journal receipt without a redundant write.
+Custom defense text and unresolved effects/formulas require manual interpretation.
+Maximum-HP damage, target-origin flags, concentration cleanup, massive damage,
+death failures from damage, downed conditions and native hooks remain manual.
+This is owner-directed health application, not automatic targeting from chat.
+
 `activities/consumption.ts` prepares combined deterministic resource costs from
 current source and shared casting pools. POST `consumption` accepts review
 (actorId, itemId, activityId, slot), execute or status (actorId, operationId).
@@ -2001,9 +2024,3 @@ condition/time/subtype/local-effect combinations cannot use this admission.
 Current native minimum: **6.0.6**, with no upper admission bound. See
 [ADR-0002](adr/0002-native-version-compatibility.md). Settings/defaults and rules-context admission use >=6.0.6. Foundry 14 build 367+, schema validation, rule-profile checks and context revision checks remain required. The module remains experimental and its broader lifecycle work stays paused.
 Dated native verification does not claim parity with every future release.
-
-Death saves and class hit-die controls share `useCharacterOperation`: caller/world/
-actor-scoped retained operation references, status recovery and no duplicate replay.
-POST `health/death-save` accepts roll with actorId/operationId/options (advantage,
-situationalBonus,rollMode), or status with actorId/operationId. Server-owned current
-rules determine the formula and counter changes; client totals are never accepted.

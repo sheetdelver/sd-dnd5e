@@ -13,6 +13,7 @@ import ThemeModal from '../modals/ThemeModal';
 import DeathSaveControl from '../shared/DeathSaveControl';
 import HitDieControl from '../shared/HitDieControl';
 import CatalogConsumptionModal from '../modals/CatalogConsumptionModal';
+import CatalogDamageModal from '../modals/CatalogDamageModal';
 import CatalogRecoveryModal from '../modals/CatalogRecoveryModal';
 
 /** Formatting only. Rules and availability come from the shared model. */
@@ -77,6 +78,7 @@ const MOBILE_TABS = [['abilities', 'Abilities'], ['skills', 'Skills'], ...TABS] 
 export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner = false }: { model: CharacterRulesModel; foundryUrl?: string; isOwner?: boolean; onEdit?: (edit: RuleEdit, value: string | number | boolean) => Promise<void>; onRoll?: (type: string, key: string, options?: Record<string, unknown>) => Promise<void> }) {
     const [consumption, setConsumption] = useState<RuleConsumption>();
     const chooseConsumption = isOwner ? setConsumption : undefined;
+    const [damageOpen,setDamageOpen]=useState(false);
     const [restType, setRestType] = useState<'short' | 'long'>();
     const [activeFormula, setActiveFormula] = useState<RuleFormula>();
     const chooseFormula = isOwner && onRoll ? setActiveFormula : undefined;
@@ -118,7 +120,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
         {block('Inspiration', cell('identity', 'inspiration'))}
         <section className="block-card dnd-sheet-hp"><h2 className="block-heading">Hit points</h2>
             <div><strong><CellValue cell={cell('health', 'hp')} onEdit={chooseEdit}/></strong><span> / </span><strong><Value cell={cell('health', 'max')}/></strong></div>
-            <small>Current / {basis} maximum</small><p>Temporary <CellValue cell={cell('health', 'temp')} onEdit={chooseEdit}/></p>
+            <small>Current / {basis} maximum</small>{isOwner&&<button type="button" className="dnd-catalog-roll" onClick={()=>setDamageOpen(true)}>Damage &amp; healing</button>}<p>Temporary <CellValue cell={cell('health', 'temp')} onEdit={chooseEdit}/></p>
         </section>
     </div>;
     const defenses = <div className="dnd-sheet-defense-row">
@@ -190,6 +192,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
         {activeEdit && onEdit && <CatalogEditModal edit={activeEdit} onSave={onEdit} onClose={() => setActiveEdit(undefined)}/>}
         {activeRoll && onRoll && <RollModal rollType="catalog-check" rollKey={activeRoll.key} label={activeRoll.label} subtitle={model.name} preparedDefaultMode={activeRoll.check.sourceMode} resolveFormula={options => rollFormula(activeRoll, options)} configFields={activeRoll.choices ? [{...activeRoll.choices,options:activeRoll.choices.options.map(({value,label,check})=>({value,label,disabled:!!check.unavailableReason}))}] : []} resolveCheck={options => selectedRollCheck(activeRoll,options)} onConfirm={options => onRoll('catalog-check', activeRoll.key, options)} onClose={() => setActiveRoll(undefined)}/>}
         {consumption && <CatalogConsumptionModal value={consumption} onClose={() => setConsumption(undefined)}/>}
+        {damageOpen&&<CatalogDamageModal onClose={()=>setDamageOpen(false)}/>}
         {restType && <CatalogRecoveryModal initialType={restType} onClose={() => setRestType(undefined)}/>}
         {themeOpen && <ThemeModal current={theme} onSelect={setTheme} onClose={() => setThemeOpen(false)}/>}
     </div>;

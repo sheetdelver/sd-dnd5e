@@ -32,7 +32,9 @@ is separate from resource spending. HP, slots, uses, quantities, equipment and
 spell preparation can be edited manually. Activity cards also review and spend
 configured deterministic costs together through the existing command journal. The old action/card engine is retained
 where not migrated. Shared rest recovery is reviewed and applied through the command journal;
-do not revive the old incomplete Rest.tsx execution. Hit-die healing uses a one-click, owner-bound journal operation. Dice-based rest
+do not revive the old incomplete Rest.tsx execution. Hit-die healing, kept-d20 death
+outcomes and owner-entered typed damage/healing use the same scoped journal.
+Concentration cleanup and combat-dependent health conditions remain manual. Dice-based rest
 recovery and expiry/target effects remain manual. The user authorized continuing toward a practical80%
 checkpoint, with local commits between landmarks. Percentage estimates must
 identify their scope and never imply measured native parity.

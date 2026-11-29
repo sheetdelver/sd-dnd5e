@@ -1,3 +1,4 @@
+import {damageDefenses} from './damage';
 import type { RulesContext } from './context';
 import { effectiveMaximumHP } from './health';
 import { number, record, text } from './source';
@@ -14,9 +15,11 @@ export function hitDiePlan(context:RulesContext,classId:string):{plan?:HitDiePla
     if(value>=maximum)return {reason:'Already at maximum HP.'};
     const traits=record(system.traits),bonus=formula(record(record(traits.dm).amount).healing??'',context.bindings),threshold=number(hp.dt??0);
     if(bonus===null||threshold===null)return {reason:'Healing adjustments need interpretation.'};
-    const death=record(record(system.attributes).death),success=number(death.success),failure=number(death.failure);
+    const death=record(record(system.attributes).death),success=number(death.success??0),failure=number(death.failure??0);
     if(value===0&&(success===null||failure===null))return {reason:'Death-save counters are unavailable.'};
-    const has=(key:string)=>Array.isArray(record(traits[key]).value)&&(record(traits[key]).value as unknown[]).includes('healing');
+    const defenses=damageDefenses(context);
+    if(defenses.issues.length||Object.values(defenses.traits).some(trait=>trait.custom))return {reason:'Healing defenses need interpretation.'};
+    const has=(key:string)=>defenses.traits[key].value.includes('healing');
     return {plan:{classId,label:`${String(cls.name??'Class')} hit die`,formula:`max(${context.options.rulesVersion==='modern'?1:0},1${die}+(${con}))`,spent,hp:value,maximum,healingBonus:bonus,immune:has('di'),resistant:has('dr'),vulnerable:has('dv'),threshold,death:value===0?{success:success!,failure:failure!}:null}};
 }
 export function hitDieHealing(plan:HitDiePlan,total:number):number {

@@ -31,7 +31,12 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
         if (unresolved) excluded('Hit points', 'unmapped effects may change the recovery maximum.');
         else {
             // Native computes HP recovery from the pre-rest actor, before exhaustion updates.
-            add('Hit points', 'system.attributes.hp.value', baseMaximumHP(context).value);
+            const maximum = baseMaximumHP(context).value;
+            add('Hit points', 'system.attributes.hp.value', maximum);
+            if (number(record(attrs.hp).value) === 0 && valid(maximum) && maximum > 0) {
+                add('Death successes', 'system.attributes.death.success', 0);
+                add('Death failures', 'system.attributes.death.failure', 0);
+            }
         }
         add('Temporary HP', 'system.attributes.hp.temp', 0);
         add('Temporary maximum HP', 'system.attributes.hp.tempmax', 0);

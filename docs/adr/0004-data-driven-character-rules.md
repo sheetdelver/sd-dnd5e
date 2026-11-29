@@ -158,3 +158,13 @@ world-time/combat duration inputs. Rounds/turns and seconds/minutes remain visib
 context gaps; do not substitute wall-clock estimates. Continue module-owned work.
 The user also requested a later comparison against main to restore prior sheet
 styling after primary rule coverage is complete; this visual pass is deferred.
+
+## Health checkpoint — November29
+
+Shared death-save outcomes and owner-entered typed damage/healing now use current
+catalog preparation and the existing command journal. The presentation collects
+choices; shared rules calculate defense adjustments, HP/temp changes and death
+counter recovery. Repeated or uncertain operations do not replay. No public host
+contract or compatibility floor changed. Automatic targeting, concentration cleanup,
+combat-dependent conditions and special damage mechanics remain separate gaps.
+The active audit distinguishes offline/renderer checks from native acceptance.

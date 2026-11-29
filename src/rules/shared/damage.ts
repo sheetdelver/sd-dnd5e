@@ -1,0 +1,82 @@
+import {DAMAGE_LABELS_606,BYPASS_LABELS_606,PHYSICAL_DAMAGE_606} from '../../logic/native/6.0.6/defense-identities';
+import {normalizeDamageSets606} from '../../logic/preparation/defense-sets';
+import {deterministicFormula606 as formula} from '../../logic/preparation/deterministic-formula';
+import {effectiveMaximumHP} from './health';
+import {number,pathValue,record,text} from './source';
+import type {RulesContext} from './context';
+import type {DocumentChanges} from './changes';
+export const HEALTH_TYPES:Readonly<Record<string,string>>={...DAMAGE_LABELS_606,healing:'Healing',temphp:'Temporary HP',untyped:'Untyped damage'};
+export const HEALTH_PROPERTIES:Readonly<Record<string,string>>={...BYPASS_LABELS_606,falling:'Falling'};
+export interface DamageInput {type:string;amount:number;properties:string[]}
+export interface DamagePlan extends DocumentChanges {issues:string[];notes:string[];amount:number;temporary:number;hp:number;temp:number;rows:{type:string;before:number;after:number;adjustments:string[]}[]}
+const valid=(n:number|null):n is number=>n!==null&&Number.isSafeInteger(n)&&n>=0&&n<=1e9;
+const strings=(raw:unknown)=>raw===undefined?[]:Array.isArray(raw)&&raw.every(v=>typeof v==='string')?[...new Set(raw)] as string[]:null;
+/** Native6.1.2 TraitsFields.prepareResistImmune, after mapped initial effects. */
+export function damageDefenses(context:RulesContext){
+    const source=record(record(context.actor.system).traits),issues:string[]=[],traits:Record<string,{value:string[];bypasses:string[];custom:string}>={};
+    for(const key of ['di','dr','dv','dm']){
+        const entry=record(source[key]),values=key==='dm'?[]:strings(entry.value),bypasses=strings(entry.bypasses);
+        if(!values||values.some(id=>!Object.hasOwn(HEALTH_TYPES,id)&&!['ALL','falling','maximum'].includes(id))||!bypasses||bypasses.some(id=>!Object.hasOwn(BYPASS_LABELS_606,id)))issues.push(`${key}: defense values need interpretation.`);
+        traits[key]={value:values??[],bypasses:bypasses??[],custom:text(entry.custom)??''};
+    }
+    if(context.conditions?.statuses.has('petrified')){
+        traits.dr.value.push('ALL');traits.dr.bypasses=[];traits.di.value.push('poison');
+    }
+    const normalized=normalizeDamageSets606({di:traits.di.value,dr:traits.dr.value,dv:traits.dv.value});
+    for(const key of ['di','dr','dv'])traits[key].value=normalized[key as 'di'|'dr'|'dv']??[];
+    return {traits,issues};
+}
+/** Native6.1.2 calculateDamage/applyDamage for ordinary damage, healing and temp HP.
+ * Shared adjustment budgets are used once across all components of this event.
+ */
+export function planDamage(context:RulesContext,source:RulesContext,inputs:DamageInput[],multiplier=1,actorIssues:string[]=[]):DamagePlan {
+    const result:DamagePlan={changes:[],issues:[],notes:[],amount:0,temporary:0,hp:0,temp:0,rows:[]};
+    const {traits,issues}=damageDefenses(context);result.issues.push(...issues,...actorIssues);
+    if(!Array.isArray(inputs)||!inputs.length||inputs.length>32||![.5,1,2].includes(multiplier)){result.issues.push('Choose bounded damage/healing amounts and a supported multiplier.');return result;}
+    for(const row of inputs)if(!row||!Object.hasOwn(HEALTH_TYPES,row.type)||!valid(row.amount)||!Array.isArray(row.properties)||row.properties.some(id=>!Object.hasOwn(HEALTH_PROPERTIES,id)))result.issues.push('A damage component is invalid.');
+    const system=record(context.actor.system),attrs=record(system.attributes),hp=record(attrs.hp),current=number(hp.value),temp=number(hp.temp??0),maximum=effectiveMaximumHP(context).value,threshold=number(hp.dt??0);
+    if(!valid(current)||!valid(temp)||!valid(maximum)||threshold===null){result.issues.push('Current, temporary or maximum HP is unavailable.');return result;}
+    result.hp=current;result.temp=temp;
+    for(const key of ['di','dr','dv','dm'])if(traits[key].custom)result.issues.push(`Custom ${key} requires manual interpretation: ${traits[key].custom}`);
+    const adjustments:Record<string,number>={};
+    for(const [key,raw] of Object.entries(record(record(record(system.traits).dm).amount))){
+        const amount=formula(raw,context.bindings);
+        if(amount===null||!Object.hasOwn(HEALTH_TYPES,key)&&!['ALL','falling','maximum'].includes(key))result.issues.push(`Damage adjustment ${key} needs interpretation.`);
+        else adjustments[key]=amount;
+    }
+    if(result.issues.length)return result;
+    for(const row of inputs){
+        const healing=['healing','temphp'].includes(row.type),physical=(PHYSICAL_DAMAGE_606 as readonly string[]).includes(row.type),notes:string[]=[];
+        const bypass=(key:string)=>physical&&traits[key].bypasses.some(id=>row.properties.includes(id));
+        const applies=(key:string)=>!bypass(key)&&(traits[key].value.includes(row.type)||!healing&&traits[key].value.includes('ALL')||row.properties.includes('falling')&&traits[key].value.includes('falling'));
+        let amount=row.amount;
+        if(applies('di')){amount=0;notes.push('Immune');}
+        else {
+            if(!bypass('dm'))for(const key of [row.type,...(row.properties.includes('falling')?['falling']:[]),...(!healing?['ALL']:[])]){
+                const bonus=adjustments[key]??0;if(!bonus)continue;
+                const before=amount;amount=Math.sign(amount)!==Math.sign(amount+bonus)?0:amount+bonus;
+                adjustments[key]+=before-amount;if(before!==amount)notes.push(`${key} adjustment ${amount-before}`);
+            }
+            amount*=multiplier;
+            if(applies('dr')){amount=Math.trunc(amount/2);notes.push('Resistant');}
+            if(applies('dv')){amount*=2;notes.push('Vulnerable');}
+        }
+        if(row.type==='healing')amount=-amount;
+        if(row.type==='temphp')result.temporary+=amount;else result.amount+=amount;
+        result.rows.push({type:row.type,before:row.amount,after:amount,adjustments:notes});
+    }
+    result.amount=Math.trunc(result.amount);
+    if(result.amount>0&&result.amount<threshold){
+        result.amount=0;result.notes.push('Below damage threshold.');
+        for(const row of result.rows){row.after=0;row.adjustments.push('Below damage threshold');}
+    }
+    const absorbed=result.amount>0?Math.min(temp,result.amount):0;
+    result.temp=Math.max(temp-absorbed,result.temporary);
+    result.hp=Math.min(maximum,Math.max(0,current-(result.amount-absorbed)));
+    if(!valid(result.temp)||!valid(result.hp)){result.issues.push('The resulting HP values require manual interpretation.');return result;}
+    const add=(path:string,after:number,label:string)=>{const before=pathValue(source.actor,path)??null;if(before!==after)result.changes.push({itemId:null,path,before,after,label});};
+    add('system.attributes.hp.value',result.hp,'Hit points');add('system.attributes.hp.temp',result.temp,'Temporary HP');
+    if(current===0&&result.hp>0){add('system.attributes.death.success',0,'Death successes');add('system.attributes.death.failure',0,'Death failures');}
+    if(result.amount>0)result.notes.push('Concentration, death failures from damage, massive damage and automatic conditions remain manual.');
+    return result;
+}

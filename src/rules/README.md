@@ -60,7 +60,11 @@ recovery. Both feed reviewed server operations through existing SDK documents an
 the command journal. Presentation submits choices, never authoritative patches.
 Shared weapon setup choices compose mode and ammunition attack/damage variants.
 `shared/hit-die.ts` plans one-click class die healing through the same journal.
-Unknown costs prevent partial spending. Target application, use hooks, advanced
+`shared/death-save.ts` maps kept-d20 outcomes; `shared/damage.ts` maps typed
+damage/healing against the same prepared defenses used for inspection and hit dice.
+These use owner-bound server operations with retained receipts. Long-rest healing
+from zero also clears death counters.
+Unknown costs prevent partial spending. Automatic targeting, use hooks, advanced
 attack choices, later effect phases, dynamic predicates and timed context remain
 unfinished. Activity sections provide compact summary hints so roll controls remain visible
 without showing every diagnostic row. UI may format/select and open existing shared modals; it must

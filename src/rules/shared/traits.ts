@@ -1,3 +1,4 @@
+import {damageDefenses,HEALTH_TYPES} from './damage';
 import type { RuleCell, RuleSection } from '../model';
 import type { RulesContext } from './context';
 import { record, text, number } from './source';
@@ -44,13 +45,15 @@ export function traitSections(context: RulesContext): RuleSection[] {
         training.push({ id: `communication-${key}`, label: key === 'telepathy' ? 'Telepathy' : key, state: distance === null || distance < 0 ? 'pending' : 'source',
             value: distance === null || distance < 0 ? null : unit ? `${distance} ${unit}` : distance, note: NOTE });
     }
-    const defenses = [trait('dr', 'Damage resistances', traits.dr, DAMAGE_LABELS_606, true),
-        trait('di', 'Damage immunities', traits.di, DAMAGE_LABELS_606, true),
-        trait('dv', 'Damage vulnerabilities', traits.dv, DAMAGE_LABELS_606, true),
+    const prepared=damageDefenses(context);
+    const defenses = [trait('dr', 'Damage resistances', prepared.traits.dr, HEALTH_TYPES, true),
+        trait('di', 'Damage immunities', prepared.traits.di, HEALTH_TYPES, true),
+        trait('dv', 'Damage vulnerabilities', prepared.traits.dv, HEALTH_TYPES, true),
         trait('ci', 'Condition immunities', traits.ci, CONDITION_LABELS_606)];
+    for(const cell of defenses.filter(cell=>['di','dr','dv'].includes(cell.id))){cell.state=prepared.issues.length?'pending':'calculated';cell.note=prepared.issues.join(' ')||'Mapped defenses, including petrification and native immunity normalization.';}
     for (const [key, value] of Object.entries(record(record(traits.dm).amount))) {
         defenses.push({ id: `damage-${key}`, label: `Damage adjustment: ${names([key], DAMAGE_LABELS_606)}`, state: 'source',
-            value: typeof value === 'string' || typeof value === 'number' ? value : null, note: 'Stored damage adjustment expression; not applied to damage by this view.' });
+            value: typeof value === 'string' || typeof value === 'number' ? value : null, note: 'Shared damage application resolves this adjustment once per damage event.' });
     }
     return [
         { id: 'character-training', ruleId: 'character/training', title: 'Proficiencies & languages (recorded)', cells: training },

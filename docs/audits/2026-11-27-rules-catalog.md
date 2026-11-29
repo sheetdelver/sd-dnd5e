@@ -4,7 +4,7 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
-## Current checkpoint — November28
+## Current checkpoint — November29
 
 Common class/species mappings now feed shared stats, casting, equipment, activity
 profiles and desktop/mobile roll/resource controls. This replaces the initial
@@ -34,7 +34,7 @@ later phases, transformation merges and arbitrary module scripts also remain
 outside the completed mapping. Affected item rolls/AC stay pending.
 
 Still required for broader table readiness: operator review, advanced activity
-choices, target application and
+choices, automatic targeting,
 concentration cleanup and combat-dependent health conditions. Legacy cards/actions remain partly separate. Shared stat/action coverage
 is substantially improved, but whole-system90% is not established by these checks.
 
@@ -49,7 +49,7 @@ runtime research remain separate.
 | --- | --- | --- |
 | Common class/species and base stats | Shared source/grant/scale maps feed the sheet | More representative native comparisons; custom contributions |
 | Checks, attacks, damage/healing | Shared D20 traits, weapon/ammunition, cast-level and critical choices | Fractional dice counts and target-aware choices |
-| Health/session | HP/death/hit-die counters, hit-die healing; death/concentration rolls | Concentration cleanup and combat-dependent conditions |
+| Health/session | Hit-die healing, death-save outcomes, typed damage/healing with shared defenses and HP/temp updates | Concentration cleanup, special damage rules and combat-dependent conditions |
 | Physical inventory | Nested weight/capacity, currency, attunement and controls | Container limits/movement and automatic encumbrance conditions |
 | Recovery | Reviewed short/long recovery through existing journal | Dice/multi-day recovery, effect expiry, native hooks/time |
 | Activity use | Reviewed combined costs, ammunition/thrown quantities and counters | Complex scaling/random costs, targeting and native use effects |
@@ -710,3 +710,24 @@ Native reference:Actor5e.rollDeathSave, AttributesFields.applyDeathSaveResult,
 D20Die critical getters. Foundry's rollConcentration itself only rolls; automatic
 concentration cleanup, downed condition updates, native hooks and message delta
 undo are separate. User's SDK/time-context deferral remains in effect.
+
+## November29 — shared health outcomes
+
+- [x] Kept-d20 death saves update counters, stabilize or restore1HP using native
+  outcome ordering. SDK chat visibility remains authoritative.
+- [x] Owner-entered damage/healing applies typed defenses, shared adjustment
+  budgets, physical bypasses, petrification, thresholds, HP caps and temporary HP.
+- [x] Inspection and hit-die healing use the same defense normalization. Healing
+  from zero clears death counters, including long-rest recovery.
+- [x] Immediate operations retain scoped references; repeated/uncertain requests
+  do not replay. Immune/full-HP events confirm without redundant document writes.
+- [x] Focused shared-rule and command tests cover outcomes, mixed damage, defenses,
+  source preservation, ownership and lost acknowledgements. Actual sheet fixtures
+  pass360/820/1280 with mocked SDK operations; the phone render was inspected.
+
+Reference: native D&D6.1.2 Actor5e.calculateDamage/applyDamage,
+TraitsFields.prepareResistImmune and AttributesFields.applyDeathSaveResult/preUpdateHP.
+Custom defense prose, unresolved effects, maximum-HP damage, originating-target
+flags, concentration cleanup, death failures from damage, massive damage, downed
+conditions and native hooks remain manual. No live Actor/resource/chat mutation
+or new native acceptance is claimed.

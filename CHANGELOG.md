@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Apply typed damage and healing
+
 - Apply death save outcomes
 
 - Map ammunition rolls and spending
