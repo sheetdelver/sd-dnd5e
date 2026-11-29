@@ -82,8 +82,9 @@ shared check/attack builders resolve predicates for each roll type and combine
 bonuses, mode counts and bounds. Passive scores retain earlier prepared
 contributions; fresh rolls include final registrations. Item enchantments support
 qualified source predicates and native single-pass initial/final changes. Unknown
-category inputs remain local; general later Actor fields and derived item
-predicates remain pending. Ordinary dice-valued D20 bonuses are shared by the
+category inputs remain local. `effects/final.ts` composes qualified cached numeric
+outputs using an immutable prepared snapshot. Remaining final inputs/formulas and
+derived item predicates remain pending. Ordinary dice-valued D20 bonuses are shared by the
 roll builders; static totals exclude nondeterministic expressions like native
 `simplifyBonus`. Damage/healing registrations
 use `activities/damage-rules.ts`: ordinary dice formulas and conditions are
@@ -93,8 +94,8 @@ Unknown costs prevent partial spending. Automatic targeting, use hooks, advanced
 attack choices, later effect phases, advanced predicate inputs and timed context remain
 unfinished. Activity sections provide compact summary hints so roll controls remain visible
 without showing every diagnostic row. UI may format/select and open existing shared modals; it must
-not interpret Actor fields to fill these gaps. Legacy action/card helpers remain
-retained where not migrated.
+not interpret Actor fields to fill these gaps. Older development action/card helpers remain retained where not yet consolidated;
+this is code integration, not production-data migration.
 
 See [architecture](../../docs/architecture.md), the
 [active audit](../../docs/audits/2026-11-27-rules-catalog.md) and

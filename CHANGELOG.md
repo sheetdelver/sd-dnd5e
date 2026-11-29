@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Compose final numeric effects
+
 - Preserve roll preparation phases
 - Apply maximum-HP adjustments
 - Compose conditional item enchantments

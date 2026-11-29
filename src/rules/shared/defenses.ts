@@ -3,6 +3,7 @@ import type { RulesContext } from './context';
 import { number, record, text, pending } from './source';
 import { armorFormulas, type ArmorFormula } from '../items/armor/calculations';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
+import { finalCell } from './phase-values';
 
 const NOTE = 'Calculated from stored configuration, equipment and mapped effects/conditions. Transformation merges remain unresolved.';
 const armorType = (item: Record<string, unknown>) => text(record(record(item.system).type).value);
@@ -26,6 +27,9 @@ function armorValue(item: Record<string, unknown> | undefined, context: RulesCon
 }
 
 export function armorClassCell(context: RulesContext): RuleCell {
+    if (context.finalNumbers?.['system.attributes.ac.value']) return finalCell(context, 'system.attributes.ac.value', {
+        id: 'baseAC', label: 'Armor class', value: null, state: 'calculated', note: NOTE,
+    });
     const ac = record(record(record(context.actor.system).attributes).ac);
     const base = pending('baseAC', 'Armor class (base)', 'An armor value or selected AC formula needs interpretation.');
     const override = number(ac.override);

@@ -7,5 +7,12 @@ import type {RulesContext} from '../shared/context';
  * Item/origin, target, time and roll-specific inputs remain outside this snapshot.
  */
 export function initialPredicate(context: RulesContext, definition: unknown) {
-    return initialFieldFilter606(definition, initialFilterData606(context.actor));
+    const initial = initialFilterData606(context.actor);
+    return initialFieldFilter606(definition, key => {
+        if (context.phaseNumbers && Object.hasOwn(context.phaseNumbers, key)) {
+            const value = context.phaseNumbers[key];
+            return value === null ? null : { key, value, origin: 'source' };
+        }
+        return initial(key);
+    });
 }

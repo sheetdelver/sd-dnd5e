@@ -29,7 +29,8 @@ export function attachCheckRolls(context: RulesContext, groups: RuleGroup[]): vo
             const fresh=initiative?null:baseCheck(context,type==='save'?'save':type==='ability'?'check':type as 'skill'|'tool',ability,type==='skill'||type==='tool'?record(system[type==='skill'?'skills':'tools'])[cell.id]:record(system.abilities)[ability],cell.id);
             const execution=initiative?initiativeCell(context,'execution'):null;
             const displayed = typeof cell.value === 'number' ? cell.value : null;
-            const total = fixed ? displayed === null || passiveMode === null ? null : 10 + displayed + passiveMode * 5 : initiative?typeof execution?.value==='number'?execution.value:null:fresh?.total??null;
+            const fixedScore = context.finalNumbers?.['system.attributes.init.score'];
+            const total = fixed ? fixedScore ? fixedScore.value : displayed === null || passiveMode === null ? null : 10 + displayed + passiveMode * 5 : initiative?typeof execution?.value==='number'?execution.value:null:fresh?.total??null;
             const executionMode=initiative?execution?.rollMode:fresh?.mode;
             const reason = rules.reason ?? fresh?.reason ?? (total === null ? cell.note ?? 'Check calculation is unavailable.'
                 : !fixed && executionMode === null ? 'Roll mode needs interpretation.'

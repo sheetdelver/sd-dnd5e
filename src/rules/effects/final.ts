@@ -1,0 +1,89 @@
+import type { RulesContext } from '../shared/context';
+import { number, pathValue } from '../shared/source';
+import { baseMaximumHP, effectiveMaximumHP } from '../shared/health';
+import { armorClassCell } from '../shared/defenses';
+import { checkSections, initiativeCell, initiativeMode } from '../shared/checks';
+import { cachedCheckPath } from '../shared/phase-values';
+import { numericTarget, type NumericTarget } from './numeric-targets';
+import { composeNumericEffects, type NumericEffectResult } from './numeric';
+import { planEffects, type EffectPlan } from './plan';
+import { setProjectedValue } from './project';
+import { normalizedTarget } from '../shared/normalize';
+import { isRollRule } from './roll-rules';
+
+/** Native6.1.2 Common/Creature/Attributes preparation finishes before final AEs.
+ * A small registry of completed numeric outputs, not another calculation engine.
+ * Formulas, proficiency objects and other unqualified targets remain explicit.
+ */
+export function finalNumericTarget(key: string): NumericTarget | null {
+    if (/^system\.attributes\.hp\.(max|tempmax|dt)$/.test(key)) return numericTarget(key);
+    if (/^system\.attributes\.hp\.(value|temp)$/.test(key))
+        return { label: key.endsWith('.value') ? 'Current HP' : 'Temporary HP', initial: null, integer: true, min: 0 };
+    if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.(check|save)\.value$/.test(key))
+        return { label: key.slice(7), initial: null, integer: true, min: -Infinity };
+    if (/^system\.(?:attributes\.(?:hp\.(?:effectiveMax|damage|pct)|ac\.value|init\.(?:total|score))|(?:skills|tools)\.[\w-]+\.total|skills\.[\w-]+\.passive)$/.test(key))
+        return { label: key.slice(7), initial: null, min: -Infinity };
+    return null;
+}
+
+/** Only current, privately calculated fields enter this snapshot. Persisted cached
+ * numbers are never promoted to prepared values. No new source or world reads. */
+export function finalPhaseContext(context: RulesContext): RulesContext {
+    const actor = structuredClone(context.actor), phaseNumbers: Record<string, number | null> = Object.create(null);
+    const put = (key: string, value: number | null) => {
+        phaseNumbers[key.slice(7)] = value;
+        setProjectedValue(actor, key, value);
+    };
+    const hp = 'system.attributes.hp.', maximum = baseMaximumHP(context), effective = effectiveMaximumHP(context);
+    const current = number(pathValue(context.actor, hp + 'value'));
+    const prepared = current === null || effective.value === null ? null : Math.min(current, effective.value);
+    put(hp + 'max', maximum.value); put(hp + 'effectiveMax', effective.value); put(hp + 'value', prepared);
+    put(hp + 'damage', prepared === null || effective.value === null ? null : effective.value - prepared);
+    put(hp + 'pct', prepared === null || effective.value === null ? null : Math.max(0, Math.min(100, effective.value ? prepared / effective.value * 100 : 0)));
+    for (const key of ['temp', 'tempmax', 'dt']) put(hp + key, number(pathValue(context.actor, hp + key) ?? 0));
+    put('system.attributes.ac.value', number(armorClassCell(context).value));
+    const initiative = number(initiativeCell(context).value);
+    const mode = initiativeMode(context, String(pathValue(context.actor, 'system.attributes.init.ability') || 'dex'), true);
+    put('system.attributes.init.total', initiative);
+    put('system.attributes.init.score', initiative === null || mode === null ? null : 10 + initiative + mode * 5);
+    for (const section of checkSections(context)) for (const cell of section.cells) {
+        const key = cachedCheckPath(section.ruleId, cell.id);
+        if (key) put(key, number(cell.value));
+    }
+    const bindings = { ...context.bindings };
+    for (const [key, value] of Object.entries(phaseNumbers)) if (value !== null) bindings[key] = value;
+    return { ...context, actor, phaseNumbers, bindings };
+}
+
+export function projectFinalNumbers(context: RulesContext): {
+    phaseContext: RulesContext; plan: EffectPlan; numeric: NumericEffectResult[]; issues: string[]; applied: number;
+} {
+    const phaseContext = finalPhaseContext(context), plan = planEffects(phaseContext), issues = [...plan.issues];
+    const numericPlan: EffectPlan = { ...plan, entries: plan.entries.map(entry => ({ ...entry,
+        changes: entry.changes.map(change => ({ ...change, key: normalizedTarget(change.key) }))
+            .filter(change => change.phase === 'final' && finalNumericTarget(change.key)),
+    })) };
+    const numeric = composeNumericEffects(phaseContext, numericPlan, {
+        phase: 'final', target: finalNumericTarget, bindings: phaseContext.bindings,
+    });
+    for (const entry of plan.entries) if (entry.eligibility !== 'excluded') {
+        if (entry.changesIssue) issues.push(entry.changesIssue);
+        for (const change of entry.changes) if (change.phase === 'final' && !isRollRule(change) && !finalNumericTarget(normalizedTarget(change.key)))
+            issues.push(`${change.key}: final phase target is not composed yet.`);
+    }
+    // Freeze the completed fields together: changing max must not recalculate
+    // effectiveMax/damage; changing a check total must not recalculate passives.
+    if (!numeric.length) return { phaseContext, plan, numeric, issues: [...new Set(issues)], applied: 0 };
+    context.finalNumbers = Object.fromEntries(Object.entries(phaseContext.phaseNumbers!).map(([key, value]) =>
+        [`system.${key}`, { value, ...(value === null ? { reason: 'Prepared field is unavailable.' } : {}) }]));
+    for (const result of numeric) {
+        if (result.reason) issues.push(`${result.label}: ${result.reason}`);
+        context.finalNumbers[result.key] = { value: result.value, reason: result.reason };
+    }
+    // Health workflows read these current fields. Keep private prepared fields
+    // separate from sourceContext, used to compare and write authorized edits.
+    for (const [key, result] of Object.entries(context.finalNumbers)) if (key.startsWith('system.attributes.hp.'))
+        setProjectedValue(context.actor, key, result.value);
+    return { phaseContext, plan, numeric, issues: [...new Set(issues)],
+        applied: numeric.filter(result => !result.reason).reduce((sum, result) => sum + result.contributions.length, 0) };
+}

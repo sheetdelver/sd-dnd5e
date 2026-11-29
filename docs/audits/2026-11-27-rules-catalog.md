@@ -30,12 +30,12 @@ World-time/combat duration inputs are absent from the current public
 `ModuleWorldSnapshot` contract (identity/settings only). Timed effects cannot be
 completed faithfully by substituting wall time. This is an external-context gap;
 no Core change or parked browser experiment is selected. Advanced predicate inputs,
-general later Actor field preparation, transformation merges and arbitrary module scripts remain
+remaining later Actor field preparation, transformation merges and arbitrary module scripts remain
 outside the completed mapping. Affected item rolls/AC stay pending.
 
 Still required for broader table readiness: operator review, advanced activity
 choices, automatic targeting,
-concentration cleanup and combat-dependent health conditions. Legacy cards/actions remain partly separate. Shared stat/action coverage
+concentration cleanup and combat-dependent health conditions. Older development card/action helpers remain partly separate from the catalog. Shared stat/action coverage
 is substantially improved, but whole-system90% is not established by these checks.
 
 The [previous audit](2026-11-26-table-readiness.md) and dated landmarks below retain
@@ -101,11 +101,12 @@ The new recovery, inventory, spending and health controls still need local revie
 | Physical inventory | Nested weight, advisory capacity, currency, attunement, owner container movement | Automatic encumbrance condition writes (native fixed effect identity needs SDK create options) |
 | Recovery | Reviewed short/long recovery, including bounded dice-based item/activity uses | Effect expiry, native hooks/time |
 | Activity use | Reviewed combined deterministic/random costs, scaling, ammunition/thrown quantities and counters | Targeting and native use effects |
-| Effects | Initial scalar/trait effects, initial/final roll rules, item enchantment phases/predicates, conditions | General later Actor fields, advanced predicates, transformations; authoritative time/combat context |
-| Presentation/integration | Beyond-style sheet, SDK navigation, shared model | Operator review and migration of retained legacy cards/actions |
+| Effects | Initial scalar/trait effects, final cached numeric fields, initial/final roll rules, item enchantment phases/predicates, conditions | Remaining final inputs/formulas, advanced predicates, transformations; authoritative time/combat context |
+| Presentation/integration | Beyond-style sheet, SDK navigation, shared model | Operator review; consolidate any older development card/action helpers still used |
 
 Coordinated fixed/random activity spending is implemented. The next module-owned
-work remains advanced choices and migration of retained actions.
+work remains advanced choices and consolidation of older development action helpers.
+This is code integration within an experimental module, not a production-data migration.
 The user deferred SDK/time-context changes and the final style comparison against
 main until primary rule work is complete. Arbitrary native scripts are not covered
 by a static rules map.
@@ -994,3 +995,27 @@ Regressions cover a final save bonus changing the roll but not the earlier cache
 final skill bonuses leaving passives unchanged, and final eligibility changed by
 an initial ability override. Existing check, initiative, session, dice and item-rule
 regressions pass. General final Actor field composition remains separately open.
+
+## Final cached numeric fields — November29
+
+- [x] Capture final-phase entry values from shared HP, AC, check, passive and
+  initiative calculations. Persisted cached values are never accepted as evidence.
+- [x] Apply supported final numeric changes in native priority order, with
+  phase-entry formula references and whole/per-change predicates. Unknown
+  references/targets remain explicit and do not substitute zero.
+- [x] Preserve cached dependency order: final HP max/tempmax does not recalculate
+  effectiveMax or damage; a final check total does not change a passive or fresh
+  roll. Fixed initiative score remains distinct from initiative total.
+- [x] Shared health application reads current prepared HP and cached damage; rest
+  reads current maximum. Source comparisons and writes remain journal-owned.
+
+This covers health numeric fields and cached AC/check/passive/initiative outputs.
+Final ability/training inputs, formula-field changes, derived-item/origin/target
+predicates and transformations remain open. No Core/SDK change. Native source
+reference: D&D6.1.2 Actor5e.applyActiveEffects/rollD20Test/getInitiativeRollConfig/
+applyDamage, CommonTemplate.prepareAbilities, CreatureTemplate.prepareSkill,
+AttributesFields.prepareHitPoints/prepareArmorClass/prepareInitiative.
+
+Validation: one composed final-phase regression plus affected numeric/scalar,
+roll-rule, health, damage and recovery suites passed; explicit module typing
+passed. No live Foundry mutations or fresh native/operator acceptance claimed.

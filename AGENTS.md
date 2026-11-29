@@ -26,15 +26,16 @@ and edition-aware conditions feed shared calculations. Initial/final conditional
 and damage while preserving earlier cached/passive totals.
 Damage/healing bonuses use ordered per-part allocation and fresh variant predicates.
 Permanent item enchantment rules stay scoped to the selected item.
-Time-dependent effects, advanced predicate inputs and later preparation phases remain incomplete. See the active
+Final cached HP/AC/check/passive/initiative fields now preserve native preparation order.
+Time-dependent effects, advanced predicate inputs and remaining final fields remain incomplete. See the active
 audit's current checkpoint for exact evidence and limitations.
 
 Owner controls use shared roll/source-edit descriptors and public SDK operations.
 Checks, default attacks and ordinary damage/healing rolls are available; rolling
 is separate from resource spending. HP, slots, uses, quantities, equipment and
 spell preparation can be edited manually. Activity cards also review and spend
-configured deterministic or bounded dice-based costs together through the existing command journal. The old action/card engine is retained
-where not migrated. Shared rest recovery is reviewed and applied through the command journal;
+configured deterministic or bounded dice-based costs together through the existing command journal. Older development action/card helpers are retained where not consolidated;
+this means code integration, not production-data migration. Shared rest recovery is reviewed and applied through the command journal;
 do not revive the old incomplete Rest.tsx execution. Hit-die healing, kept-d20 death
 outcomes and owner-entered typed damage/healing use the same scoped journal.
 Concentration cleanup and combat-dependent health conditions remain manual. Rest

@@ -2,7 +2,7 @@ import type { RuleSection } from '../model';
 import type { RulesContext } from '../shared/context';
 import { number, pathValue } from '../shared/source';
 import type { EffectPlan, EffectEntry, EffectChange } from './plan';
-import { numericTarget, cleanNumeric } from './numeric-targets';
+import { numericTarget, cleanNumeric, type NumericTarget } from './numeric-targets';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 import { initialPredicate } from './predicates';
 
@@ -23,27 +23,31 @@ export interface NumericEffectResult {
 }
 
 /** Initial-phase preview only. Does not promote an intermediate to an effective stat. */
-export function composeNumericEffects(context: RulesContext, plan: EffectPlan): NumericEffectResult[] {
+export function composeNumericEffects(context: RulesContext, plan: EffectPlan, options: {
+    phase?: 'initial' | 'final'; target?: (key: string) => NumericTarget | null; bindings?: Record<string, number>;
+} = {}): NumericEffectResult[] {
+    const phase = options.phase ?? 'initial', targetFor = options.target ?? numericTarget;
     const byKey = new Map<string, { entry: EffectEntry; change: EffectChange }[]>();
     for (const entry of plan.entries) if (entry.eligibility !== 'excluded') for (const change of entry.changes) {
-        if (change.phase !== 'initial' || !change.key) continue;
+        if (change.phase !== phase || !change.key) continue;
         const list = byKey.get(change.key) ?? [];
         list.push({ entry, change }); byKey.set(change.key, list);
     }
     // References use the phase-entry snapshot, not earlier changes in the same phase.
     // Only schema-known source numbers are supplied; prepared roll context stays pending.
-    const bindings: Record<string, number> = Object.create(null);
+    const bindings: Record<string, number> = Object.assign(Object.create(null), options.bindings);
     for (const ability of ['str', 'dex', 'con', 'int', 'wis', 'cha']) for (const field of ['value', 'proficient']) {
         const key = `system.abilities.${ability}.${field}`, target = numericTarget(key)!;
         const raw = pathValue(context.actor, key), value = raw === undefined ? target.initial : number(raw);
-        if (value !== null) bindings[key.slice(7)] = value;
+        if (value !== null && phase === 'initial') bindings[key.slice(7)] = value;
     }
     return [...byKey].map(([key, changes]) => {
-        const target = numericTarget(key), raw = pathValue(context.actor, key);
+        const target = targetFor(key), raw = pathValue(context.actor, key);
         const before = raw === undefined && target ? target.initial : number(raw);
         const result: NumericEffectResult = { key, label: target?.label ?? key, before, value: before, contributions: [] };
         const fail = (reason: string) => { result.value = null; result.reason = reason; return result; };
-        if (!target) return fail('This target schema is not mapped for initial numeric composition.');
+        if (!target) return fail(`This target schema is not mapped for ${phase} numeric composition.`);
+        if (phase === 'final' && before === null) return fail('The prepared starting value is unavailable.');
         if (before === null && (target.initial !== null || raw != null)) return fail('The starting value is not a mapped source number.');
         if (plan.issues.length || plan.entries.some(entry => entry.eligibility !== 'excluded' && entry.changesIssue))
             return fail('Some source changes are unavailable; this preview cannot establish their impact.');

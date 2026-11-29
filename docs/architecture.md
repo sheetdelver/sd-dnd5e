@@ -13,7 +13,9 @@ Core-authorized source and declared world settings enter this pure pipeline:
 2. `effects/plan.ts` identifies visible effects, eligibility and missing context.
 3. `effects/items.ts` projects supported permanent item enchantments privately.
 4. `effects/project.ts` applies mapped initial actor changes; conditions and shared
-   calculations produce one `CharacterRulesModel`.
+   calculations prepare the character. `effects/final.ts` captures qualified cached
+   numeric outputs and applies final changes without re-running earlier dependencies.
+   The resulting `CharacterRulesModel` is shared by reads and operations.
 5. `CatalogView` formats that model in the established D&D Beyond-style desktop
    and mobile layouts. It never interprets raw Actor rules.
 
@@ -2126,3 +2128,14 @@ field effects. Final eligibility is evaluated against that later snapshot. The
 UI displays the model's cached values and uses its separate roll descriptor; no
 component recalculates a bonus. This maps registered rules, not arbitrary final
 Actor field changes or unqualified origin/target inputs.
+
+### Final numeric snapshot
+
+The catalog final pass seeds qualified fields from shared health, AC, checks,
+passives and initiative calculations. Its immutable entry snapshot supplies final
+effect predicates and formula references. Final results overlay cached outputs;
+they do not feed back through earlier derivation. In particular, HP max/tempmax,
+effectiveMax, current HP and damage remain distinct, as do check totals, passive
+scores, fresh roll parts and fixed initiative scores. Unknown final fields or
+references stay unresolved. The generic sheet renders the shared model unchanged.
+The older development helpers are retained code, not a production-data migration.

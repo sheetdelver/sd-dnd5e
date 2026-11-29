@@ -6,6 +6,7 @@ import { number, record, text, pathValue } from './source';
 import { SKILL_LABELS, TOOL_LABELS_606 } from '../../logic/preparation/check-identities';
 import { resolveModes } from './modes';
 import { conditionCheckModes } from './conditions';
+import { cachedCheckPath, finalCell } from './phase-values';
 
 // Native6.1.2 CONFIG skill defaults. Owned source can select a different ability.
 const SKILL_ABILITIES: Record<string, string> = {
@@ -88,7 +89,11 @@ function passiveCell(context: RulesContext, key: string, source: unknown): RuleC
 
 export function checkSections(context: RulesContext): RuleSection[] {
     const system = record(context.actor.system), abilities = record(system.abilities), skills = record(system.skills), tools = record(system.tools);
-    const section = (id: string, title: string, cells: RuleCell[]): RuleSection => ({ id: `character-${id}`, title, ruleId: `character/${id}`, cells });
+    const section = (id: string, title: string, cells: RuleCell[]): RuleSection => ({ id: `character-${id}`, title, ruleId: `character/${id}`,
+        cells: cells.map(cell => {
+            const key = cachedCheckPath(`character/${id}`, cell.id);
+            return key ? finalCell(context, key, cell) : cell;
+        }) });
     return [
         section('ability-checks', 'Ability checks (base)', Object.keys(ABILITIES).map(key => row(key, ABILITIES[key], key, baseCheck(context, 'check', key, abilities[key],undefined,undefined,'prepared')))),
         section('saves', 'Saving throws (base)', Object.keys(ABILITIES).map(key => row(key, ABILITIES[key], key, baseCheck(context, 'save', key, abilities[key],undefined,undefined,'prepared')))),
@@ -105,6 +110,9 @@ export function checkSections(context: RulesContext): RuleSection[] {
 }
 
 export function initiativeCell(context: RulesContext,phase:'prepared'|'execution'='prepared'): RuleCell {
+    if (phase === 'prepared' && context.finalNumbers?.['system.attributes.init.total']) return finalCell(context, 'system.attributes.init.total', {
+        ...initiativeCell({ ...context, finalNumbers: undefined }),
+    });
     const system = record(context.actor.system), init = record(record(system.attributes).init), flags = record(record(context.actor.flags).dnd5e);
     const ability = text(init.ability) ?? 'dex', modifier = context.bindings[`abilities.${ability}.mod`];
     const base: RuleCell = { id: 'baseInitiative', label: 'Initiative (base)', state: 'pending', value: null, format: 'signed' };

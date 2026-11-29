@@ -43,6 +43,7 @@ function unconditionedMaximumHP(context: RulesContext): BaseTotal {
 }
 
 export function baseMaximumHP(context: RulesContext): BaseTotal {
+    if (context.finalNumbers?.['system.attributes.hp.max']) return context.finalNumbers['system.attributes.hp.max'];
     const result = unconditionedMaximumHP(context);
     return result.value === null ? result : { value: Math.floor(result.value * (context.conditions?.halfHealth ? 0.5 : 1)) };
 }
@@ -65,6 +66,7 @@ export function baseHitDice(context: RulesContext): string | null {
 }
 
 export function effectiveMaximumHP(context: RulesContext): BaseTotal {
+    if (context.finalNumbers?.['system.attributes.hp.effectiveMax']) return context.finalNumbers['system.attributes.hp.effectiveMax'];
     const base = baseMaximumHP(context), raw = record(record(record(context.actor.system).attributes).hp).tempmax;
     const adjustment = raw === undefined || raw === null ? 0 : number(raw);
     return base.value === null || adjustment === null ? { value: null, reason: base.reason ?? 'Temporary maximum HP needs a numeric value.' } : { value: Math.max(0, base.value + adjustment) };

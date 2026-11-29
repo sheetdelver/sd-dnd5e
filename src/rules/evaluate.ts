@@ -29,6 +29,8 @@ import { effectiveMaximumHP } from './shared/health';
 import { attachSourceControls, itemControls } from './shared/controls';
 import { attachCheckRolls } from './shared/rolls';
 import { prepareConditions } from './shared/conditions';
+import { projectFinalNumbers } from './effects/final';
+import { finalCell } from './shared/phase-values';
 
 function section(table: RuleTable, source: unknown, context: RulesContext, id = table.id, title = table.label, activities?: readonly RuleSection[]): RuleSection {
     const item = record(source), data = record(item.system);
@@ -40,17 +42,19 @@ function section(table: RuleTable, source: unknown, context: RulesContext, id = 
 
 /** Reads immutable, authorized source documents. Does not use legacy prepared totals or apply grants. */
 export function evaluateCharacter(source: unknown, options: CatalogOptions = {}): CharacterRulesModel {
-    const { context, sourceContext, sourceEffectsPlan, effects, projection } = prepareCharacterContext(source, options);
+    const { context, sourceContext, sourceEffectsPlan, effects, projection, final } = prepareCharacterContext(source, options);
     const { actor, owned } = context;
     const overview = characterTables.map(table => section(table, actor, context));
     const health = overview.find(entry => entry.ruleId === 'character/health');
     if (health) {
         const maximum = effectiveMaximumHP(context), index = health.cells.findIndex(cell => cell.id === 'max');
         const temporary = health.cells.find(cell => cell.id === 'temp');
-        if (temporary?.value === null && record(record(record(actor.system).attributes).hp).temp == null) { temporary.value = 0; temporary.state = 'base'; }
+        if (temporary?.value === null && !context.finalNumbers && record(record(record(actor.system).attributes).hp).temp == null) { temporary.value = 0; temporary.state = 'base'; }
         const current = health.cells.find(cell => cell.id === 'hp');
-        if (current && typeof current.value === 'number' && maximum.value !== null) current.value = Math.min(current.value, maximum.value);
+        if (current && typeof current.value === 'number' && maximum.value !== null && !context.finalNumbers) current.value = Math.min(current.value, maximum.value);
         health.cells[index] = { id: 'max', label: 'Maximum HP with temporary adjustment', state: maximum.value === null ? 'pending' : 'calculated', value: maximum.value, note: maximum.reason ?? 'Mapped maximum plus the recorded temporary maximum adjustment.' };
+        health.cells = health.cells.map(cell => cell.id === 'hp' || cell.id === 'temp'
+            ? finalCell(context, `system.attributes.hp.${cell.id === 'hp' ? 'value' : 'temp'}`, cell) : cell);
     }
     const movement = movementSection(context);
     const casting = evaluateCasting(context);
@@ -70,6 +74,13 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
         { id: 'effects', title: 'Effects and actions', sections: [...sourceEffects(sourceContext, sourceEffectsPlan), numericEffectSection(projection.numeric), section(effectTable, actor, context), section(activityTable, actor, context), section(resourceTable, actor, context)] },
         { id: 'activities', title: 'Activity previews', sections: activities.sections },
     ];
+    if (final?.numeric.length) groups.find(group => group.id === 'effects')!.sections.push({
+        ...numericEffectSection(final.numeric), id: 'effect-final-numbers', title: 'Final numeric contributions', ruleId: 'effects/final-numeric',
+        cells: final.numeric.map(result => ({ id: result.key, label: result.label, value: result.value,
+            state: result.reason ? 'pending' : 'calculated', detail: `Prepared: ${result.before ?? 'unresolved'}`,
+            note: result.reason ?? `${result.contributions.map(change => `${change.effect}: ${change.before} → ${change.after}`).join('; ')}. Final changes do not recalculate earlier totals.`,
+        })),
+    });
     for (const [index, item] of owned.entries()) {
         const data = record(item.system), identifier = text(data.identifier);
         const id = `${text(item._id) ?? 'item'}-${index}`, title = itemName(item);
@@ -143,15 +154,22 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     const actorIssues = [...projection.issues];
     projection.applied += enchanted.applied; projection.issues.push(...enchanted.issues);
     const context = buildRulesContext(projection.actor, options);
-    context.rollRules = collectRollRules(effects,planEffects(context));
+    context.rollRules = collectRollRules(effects, { entries: [], issues: [] });
     context.itemRollRules = enchanted.rollRules;
-    projection.applied += context.rollRules.snapshot.execution.length;
-    const rollIssues = Object.entries(context.rollRules.issues).flatMap(([category,reasons])=>reasons.map(reason=>`${category}: ${reason}`));
-    projection.issues.push(...rollIssues); actorIssues.push(...rollIssues);
     context.itemIssues = enchanted.unresolvedItems;
     context.modeStates = projection.modeStates;
     context.conditions = prepareConditions(context, effects);
     projection.issues.push(...context.conditions.issues);
     actorIssues.push(...context.conditions.issues);
-    return { context, sourceContext, sourceEffectsPlan, effects, projection, actorIssues };
+    const final = effects.entries.some(entry => entry.changes.some(change => change.phase === 'final')) ? projectFinalNumbers(context) : undefined;
+    context.rollRules = collectRollRules(effects, final?.plan ?? planEffects(context));
+    if (final) {
+        projection.applied += final.applied;
+        projection.paths.push(...final.numeric.filter(result => !result.reason && result.contributions.length).map(result => result.key));
+        projection.issues.push(...final.issues); actorIssues.push(...final.issues);
+    }
+    projection.applied += context.rollRules.snapshot.execution.length;
+    const rollIssues = Object.entries(context.rollRules.issues).flatMap(([category,reasons])=>reasons.map(reason=>`${category}: ${reason}`));
+    projection.issues.push(...rollIssues); actorIssues.push(...rollIssues);
+    return { context, sourceContext, sourceEffectsPlan, effects, projection, actorIssues, final };
 }

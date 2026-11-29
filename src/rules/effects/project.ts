@@ -60,6 +60,7 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
     for (const { entry, change } of changes) {
         if (!change.key) continue;
         if (isRollRule(change)) continue; // Registered separately; predicates need configured roll data.
+        if (change.phase === 'final') continue; // Evaluated against the completed prepared snapshot.
         if (change.phase !== 'initial') { projection.issues.push(`${change.key}: ${change.phase} phase is not composed yet.`); continue; }
         if (numericTarget(change.key)) continue;
         const issue = (message: string) => projection.issues.push(`${change.key}: ${message}`);

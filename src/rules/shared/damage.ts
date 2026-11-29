@@ -38,7 +38,7 @@ export function planDamage(context:RulesContext,source:RulesContext,inputs:Damag
     if(!valid(current)||!valid(temp)||!valid(maximum)||threshold===null){result.issues.push('Current, temporary or maximum HP is unavailable.');return result;}
     const sourceAdjustment=number(pathValue(source.actor,'system.attributes.hp.tempmax')??0);
     if(sourceAdjustment===null){result.issues.push('The source maximum-HP adjustment is unavailable.');return result;}
-    result.maximumAdjustment=sourceAdjustment;result.hp=Math.min(current,maximum);result.temp=temp;
+    result.maximumAdjustment=sourceAdjustment;result.hp=current;result.temp=temp;
     for(const key of ['di','dr','dv','dm'])if(traits[key].custom)result.issues.push(`Custom ${key} requires manual interpretation: ${traits[key].custom}`);
     const adjustments:Record<string,number>={};
     for(const [key,raw] of Object.entries(record(record(record(system.traits).dm).amount))){
@@ -75,7 +75,8 @@ export function planDamage(context:RulesContext,source:RulesContext,inputs:Damag
     }
     const absorbed=result.amount>0?Math.min(temp,result.amount):0;
     result.temp=Math.max(temp-absorbed,result.temporary);
-    const preparedHP=Math.min(current,maximum),damage=maximum-preparedHP;
+    const preparedHP=context.finalNumbers?current:Math.min(current,maximum);
+    const damage=context.finalNumbers?.['system.attributes.hp.damage']?.value ?? maximum-preparedHP;
     // Native applyDamage updates the source tempmax, keeping prepared effect
     // adjustments separate. The next character preparation clamps displayed HP.
     const deltaHP=Math.min(Math.max(result.amount-absorbed,-damage+result.maximumReduction),preparedHP-result.maximumReduction);
