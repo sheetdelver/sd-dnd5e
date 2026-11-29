@@ -20,7 +20,9 @@ Initial proficiency contributions now feed class-derived preparation. Final nume
 and ability/proficiency changes preserve cached fields while feeding fresh rolls
 according to native phase rules. Supported late roll/damage-adjustment formulas
 and individual/global training share a private execution projection; cached
-proficiency and initial skill/tool effectValue remain separate. The source remains immutable; generic UI consumes
+proficiency and initial skill/tool effectValue remain separate. Late modes/bounds
+retain initial contribution counts; skill/tool ability choices share the same
+roll builder and modal descriptors. The source remains immutable; generic UI consumes
 the resulting model.
 
 Offline comparison against the retained November27 native6.1.2 capture matched
@@ -102,12 +104,12 @@ The new recovery, inventory, spending and health controls still need local revie
 | Area | Current state | Remaining work |
 | --- | --- | --- |
 | Common class/species and base stats | Shared source/grant/scale maps feed the sheet | More representative native comparisons; custom contributions |
-| Checks, attacks, damage/healing | Shared D20 traits, weapon/ammunition, cast-level and critical choices | Fractional dice counts and target-aware choices |
+| Checks, attacks, damage/healing | Shared D20 traits, alternate skill/tool abilities, weapon/ammunition, cast-level and critical choices | Combined skill/tool and travel pace; fractional dice counts and target-aware choices |
 | Health/session | Hit-die healing, death-save outcomes, typed damage/healing and maximum-HP adjustment with shared defenses | Concentration cleanup and combat-dependent conditions; non-native special outcomes stay manual |
 | Physical inventory | Nested weight, advisory capacity, currency, attunement, owner container movement | Automatic encumbrance condition writes (native fixed effect identity needs SDK create options) |
 | Recovery | Reviewed short/long recovery, including bounded dice-based item/activity uses | Effect expiry, native hooks/time |
 | Activity use | Reviewed combined deterministic/random costs, scaling, ammunition/thrown quantities and counters | Targeting and native use effects |
-| Effects | Initial scalar/trait effects, final cached numeric fields, initial/final roll rules, item enchantment phases/predicates, conditions | Remaining final inputs/formulas, advanced predicates, transformations; authoritative time/combat context |
+| Effects | Initial scalar/trait effects, final cached numeric fields, initial/final roll rules, item enchantment phases/predicates, conditions | Remaining final collection/cached-only fields, advanced predicates, transformations; authoritative time/combat context |
 | Presentation/integration | Beyond-style sheet, SDK navigation, shared sheet/dashboard/combat model | Operator review; retained older layouts and noncatalog action callbacks |
 
 Coordinated fixed/random activity spending is implemented. The next module-owned
@@ -1173,3 +1175,41 @@ roll consumers, unknown input and source preservation. All44 catalog suites and
 explicit500-file typing pass. This is offline evidence, not native/operator
 acceptance. Remaining collection fields, cached-only formulas, advanced predicates
 and activity choices are still separate from deferred SDK-context gaps.
+
+### Alternate skill/tool abilities — November29
+
+Skill and tool checks now publish six ability profiles through the existing generic
+roll-choice contract. One builder recomputes current modifiers, proficiency,
+ability scopes, AppliedRules predicates, mode counts and die limits. The default
+recorded ability, cached totals and passive values remain unchanged. Missing
+profiles are disabled; a known alternative can still be selected. Dialog/chat
+labels identify the chosen ability. The server consumes only choices present in
+its current model and rejects caller formulas or unsupported combined checks.
+
+Reference: native6.1.2 Actor.rollSkillTool/_buildSkillToolConfig and
+Common.calculateSkillToolProficiency. The composed regression covers legacy
+Remarkable Athlete, Tool Expertise, Reliable Talent, late ability effects,
+conditional rules, proficiency dice and source preservation. All45 catalog suites
+and explicit501-file typing pass. Saved November27 native comparisons remain
+Krusky34/34 and Zanna34/34; the timed quarterstaff remains unresolved. This is not
+fresh native/operator acceptance. No public contract, version or floor changed.
+
+Before visual recovery, keep the remaining mechanics distinguished:
+
+- **Module work:** combined skill/tool and travel-pace choices; remaining final
+  collections and cached-only formula consumers; transformation source merges;
+  advanced origin/target predicates; rest-expiry dependency handling and older
+  callback consolidation. They are not completed by the new ability selector.
+- **External context:** timed/combat-dependent effects, automatic fixed-ID
+  encumbrance effects and runtime concentration dependents retain their SDK gaps.
+- **Separate scope:** creation/advancement, native browser runtime and arbitrary
+  third-party scripts. No implicit resumption.
+
+The planned visual pass compares main's sheet and modal styling while keeping
+the catalog data/operations and SDK navigation. It must not reconnect older
+field-by-field calculations merely to restore appearance.
+
+Closeout: isolated package/boundary/build checks pass; local documentation links
+and diff whitespace checks pass. The existing generic roll modal consumes the
+new profiles without component changes. Its interactive ability selector still
+needs operator review; no new browser screenshot or live roll is claimed.

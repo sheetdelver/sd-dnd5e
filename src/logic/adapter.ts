@@ -1,7 +1,7 @@
 import { catalogOptions } from '../rules/shared/options';
 import { catalogActorCard } from './catalog-presentation';
 import { findFormulaRoll, formulaRoll } from '../rules/activities/formulas';
-import { findRoll, rollFormula } from '../rules/shared/rolls';
+import { findRoll, rollFormula, rollLabel } from '../rules/shared/rolls';
 import type { CharacterRulesModel } from '../rules/model';
 import {prepareCombatModifiers606} from './preparation/combat-modifiers';
 import { evaluateCharacter } from '../rules/evaluate';
@@ -322,7 +322,7 @@ export class DnD5eAdapter extends BaseSystemAdapter {
         if (type === 'catalog-check') {
             const roll = findRoll(actor.derived.catalogCharacter as CharacterRulesModel | undefined, key);
             const formula = roll && rollFormula(roll, _options);
-            return formula ? { formula, label: roll.label } : null;
+            return formula ? { formula, label: rollLabel(roll, _options) } : null;
         }
         const s = actor.system as Partial<D5eSystem>;
         const lifecycle = actor.derived.lifecycle as { status?: string; profile?: string } | undefined;

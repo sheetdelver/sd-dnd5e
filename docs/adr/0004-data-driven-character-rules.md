@@ -199,7 +199,9 @@ Late roll/damage-adjustment formulas and individual/global training now share th
 execution projection. Cached proficiency and initial skill/tool effectValue stay
 distinct from current training, including Reliable Talent eligibility. Final roll
 modes and d20 limits now use current descriptors while preserving initial mode
-counts and prepared passive/fixed scores.
+counts and prepared passive/fixed scores. Skill/tool ability choices now share
+one builder and the existing generic modal, with current server validation and
+ability-specific chat labels.
 This is still partial mapping: other final fields, cached-only formulas, advanced predicates,
 transformations, activity choices and the previously deferred SDK-context gaps
 remain. The ADR stays Accepted pending broader mapping and play acceptance.

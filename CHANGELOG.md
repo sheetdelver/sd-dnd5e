@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Choose skill/tool check abilities
+
 - Apply late roll modes/limits
 
 - Compose late training/formula effects

@@ -39,6 +39,8 @@ modes/bounds also use that execution projection; retain initial mode counts and
 prepared passive/fixed scores. See the active
 audit's current checkpoint for exact evidence and limitations.
 
+Skill/tool ability choices reuse those shared roll descriptors, including current
+mode/bonus/proficiency inputs; recorded abilities and passives stay unchanged.
 Owner controls use shared roll/source-edit descriptors and public SDK operations.
 Checks, default attacks and ordinary damage/healing rolls are available; rolling
 is separate from resource spending. HP, slots, uses, quantities, equipment and

@@ -4,7 +4,7 @@ import { d20SourceRange, numericD20Roll } from '../../logic/preparation/d20-conf
 import type { RulesContext } from './context';
 import { record } from './source';
 
-export interface CatalogD20 extends PreparedNumericD20 { bonusFormula?:string; catalogDice?: { lucky: boolean; accuracy: boolean } }
+export interface CatalogD20 extends PreparedNumericD20 { label?: string; bonusFormula?:string; catalogDice?: { lucky: boolean; accuracy: boolean } }
 const proficiencyTerm = (base: number, coefficient: number, roundUp: boolean) => coefficient === .5
     ? `${roundUp ? 'ceil' : 'floor'}(1d${base * 2} / 2)` : `${coefficient}d${base * 2}`;
 const validTerm = (term: string) => /^(?:[12]d(?:2|4|6|8|10|12)|(?:floor|ceil)\(1d(?:2|4|6|8|10|12) \/ 2\))$/.test(term);

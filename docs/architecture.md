@@ -139,6 +139,13 @@ fields remain separate. Invalid formula composition produces an unavailable mark
 which consumers reject; it never disappears into a zero bonus.
 
 Final individual save training does not replace the cached save Proficiency object.
+Skill/tool dialogs select from six shared ability profiles. Each profile recomputes
+current proficiency, ability scopes, registered predicates, bonuses, modes and
+limits; the recorded ability, displayed total and passive remain unchanged. The
+existing modal renders these choices and server roll preparation resolves them
+from the current catalog. Missing profiles stay unavailable, and chat labels name
+the selected ability. Combined skill/tool and travel-pace choices remain unmapped.
+
 Skill/tool rolls retain initial `effectValue` while recalculating against current
 global training. Their current `value` governs Reliable Talent independently. The
 model identifies changed current/prepared training and uses fresh proficiency for
