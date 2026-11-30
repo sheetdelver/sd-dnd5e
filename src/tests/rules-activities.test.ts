@@ -61,3 +61,38 @@ const uncertain = evaluateCharacter(ambiguous).groups.find(g => g.id === 'activi
 assert.equal(uncertain.find(s => s.title === 'Utility · utility')!.cells.find(c => c.id === 'cost-0')?.state, 'pending');
 assert.equal(uncertain.find(s => s.title === 'Burst · save')!.cells.find(c => c.id === 'dc')?.value, 16);
 console.log('D&D activities: shared feature/spell contexts, resource links, formulas and source preservation PASS');
+
+// Native6.1.2 Summon/Transform profile limits and configured calculations.
+// No external creature fields are available in this owning-character projection.
+{
+    const source:any={_id:'hero',type:'character',system:{abilities:{wis:{value:16},int:{value:12}}},items:[
+        {_id:'druid',type:'class',system:{identifier:'druid',levels:3,spellcasting:{progression:'full',ability:'wis'}}},
+        {_id:'fighter',type:'class',system:{identifier:'fighter',levels:5}},
+        {_id:'feature',name:'Creature feature',type:'feat',system:{activities:{
+            summon:{type:'summon',visibility:{identifier:'druid'},summon:{mode:'cr'},profiles:[
+                {_id:'ordinary',name:'Beasts',count:'1 + @classes.druid.levels',cr:'0.5',level:{min:2,max:3},types:['beast']},
+                {_id:'later',name:'Later profile',count:'8',cr:'2',level:{min:4}},
+            ],match:{ability:'wis',attacks:true,proficiency:true},bonuses:{hp:'5 * @classes.druid.levels + @mod',ac:'@summon.attributes.prof',attackDamage:'1d6'},tempHP:'@prof',creatureSizes:['sm','med']},
+            transform:{type:'transform',visibility:{identifier:'druid'},transform:{mode:'cr'},profiles:[{name:'Wild Shape',cr:'',level:{min:2},movement:['fly'],sizes:['sm','med'],types:['beast']}]},
+        }}}
+    ]};
+    const original=JSON.stringify(source),m=evaluateCharacter(source,{}),sections=m.groups.flatMap(g=>g.sections);
+    const summon=sections.find(s=>s.itemId==='feature'&&s.activityId==='summon')!;
+    const cell=(id:string)=>summon.cells.find(c=>c.id===id)!;
+    assert.equal(cell('creature-profile-0').value,'Count: 4 · Maximum CR: 0.5 · Types: Beast');
+    assert.equal(summon.cells.find(c=>c.id==='creature-profile-1'),undefined,'Druid3 owns the gate, not total level8');
+    assert.equal(cell('creature-bonus-hp').value,'18');
+    assert.equal(cell('creature-bonus-ac').value,null,'Target creature proficiency is not inferred from summoner');
+    assert.equal(cell('creature-bonus-attackDamage').value,'1d6');
+    assert.equal(cell('creature-temporary-hp').value,'3');
+    assert.equal(cell('creature-creatureSizes').value,'Small, Medium');
+    const transform=sections.find(s=>s.itemId==='feature'&&s.activityId==='transform')!;
+    assert.ok(String(transform.cells.find(c=>c.id==='creature-profile-0')!.value).includes('No CR limit'));
+    assert.ok(String(transform.cells.find(c=>c.id==='creature-profile-0')!.value).includes('Excluded movement: Fly'));
+    assert.equal(JSON.stringify(source),original);
+    source.items[2].system.activities.summon.visibility.identifier='missing';
+    const unknown=evaluateCharacter(source,{}).groups.flatMap(g=>g.sections).find(s=>s.itemId==='feature'&&s.activityId==='summon')!;
+    assert.equal(unknown.cells.find(c=>c.id==='creature-profile-0')!.state,'pending');
+    assert.equal(unknown.cells.find(c=>c.id==='creature-none'),undefined,'Unknown eligibility is not an empty list');
+}
+console.log('Creature profiles: class gates, count/CR/bonus formulas, transform exclusions and unknown target context PASS');

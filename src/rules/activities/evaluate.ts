@@ -1,3 +1,4 @@
+import {creatureProfileCells} from './creature-profiles';
 import { actionContextCells } from '../shared/action-context';
 import {activityUnavailable} from './availability';
 import {enchantmentChoice} from './enchantment';
@@ -232,6 +233,12 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             }
             for (const cell of cells.filter(cell => cell.id.startsWith('damage-') || cell.id === 'roll')) {
                 if (!cell.formulaRoll && typeof cell.value === 'string' && simpleRollFormula(cell.value) && text(item._id)) cell.formulaRoll = { key: `activity:${item._id}:${key}:${cell.id}`, label: `${itemName(item)} · ${cell.label.replace(/ \(base\)/, '')}`, formula: cell.value };
+            }
+            if(type==='summon'||type==='transform'){
+                const matchAbility=text(record(activity.match).ability)??text(data.ability)??castingAbility;
+                const creatureBindings=executionBindings(context,bindings,matchAbility);
+                if(!matchAbility)delete creatureBindings.mod;
+                cells.push(...creatureProfileCells(context,item,activity,creatureBindings));
             }
             cells.push(field('application', 'Automatic use effects', null, 'Rolls and reviewed costs are available separately. Target effects and advanced scaling remain manual.'));
             const itemIssues = [...(unavailable ? [unavailable] : []), ...(context.itemIssues?.[String(item._id)] ?? []), ...(linked.reason ? [linked.reason] : []), ...(scalingIssue ? [scalingIssue] : [])];

@@ -2520,3 +2520,14 @@ Enchantment removal checks stored reverse links from effects, activities and
 items before deleting a parent; missing serialized outgoing links do not imply
 that a bundle has no children. Known dependent copies require removal in Foundry.
 This guard does not replace the native runtime registry or its lifecycle hooks.
+
+### Creature activity profiles
+
+Summon and transform details share a read-only profile evaluator. Owned source
+profiles are filtered by their configured class, character or spell level;
+counts, CR limits and summon bonuses use the shared formula bindings. Creature
+restrictions, matched statistics and transformation forms remain visible without
+resolving an external Actor. Unknown creature references stay unresolved. This
+shows the current activity configuration, not a selected upcast or a projected
+creature. Selection, placement, transformation merging and application remain
+separate unfinished workflows.

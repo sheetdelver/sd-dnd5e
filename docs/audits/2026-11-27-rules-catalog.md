@@ -19,6 +19,20 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — creature profile inspection
+
+Summon/transform profiles now expose eligible forms, counts, CR bounds, creature
+restrictions and configured bonuses through the shared activity detail model.
+Class-specific bounds do not use total multiclass level. Unknown class/target
+context remains pending; no external Actor is fetched or mutated. This is a
+calculation foundation, not H5/H7 execution completion or native acceptance.
+
+Oracle: native6.1.2 BaseActivityData.relevantLevel/applicableEffects,
+BaseSummonActivityData.availableProfiles and BaseTransformActivityData.availableProfiles.
+The composed regression covers class-level filtering, spell/source formulas,
+unknown creature data, empty CR limits and unchanged source. Full71module/9tooling
+suites passed; explicit471-file typing passed. Existing detail rendering is reused.
+
 ## November30 — numeric scale-family extension
 
 CR, distance and usage ScaleValue subclasses now share initial/final numeric

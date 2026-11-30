@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Inspect creature activity profiles
+
 - Extend numeric scale effects
 
 - Choose alternate linked casting costs

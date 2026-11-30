@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
   "moduleBase": "1798057",
-  "implementationState": "Resumed module-only checkpoints through fixed Cast alternatives; numeric scale-family extension identified by the owning commit.",
+  "implementationState": "Resumed module-only checkpoints through creature profile inspection; execution gaps remain explicit.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -775,10 +775,11 @@
       "status": "missing",
       "credit": 0,
       "module": [
-        "src/rules/activities/evaluate.ts"
+        "src/rules/activities/evaluate.ts",
+        "src/rules/activities/creature-profiles.ts"
       ],
       "native": "module/documents/activity/summon.mjs",
-      "limit": "Generic source/cost inspection is not execution of this activity. Implementation may require workflow/context design; not all seven are proven SDK blockers."
+      "limit": "Owned profile eligibility, counts/CR and configured summon bonuses are inspected. External creature selection, target calculation/application and transformation merging are unfinished. Inspection is not execution; score unchanged."
     },
     {
       "id": "H6",
@@ -799,10 +800,11 @@
       "status": "missing",
       "credit": 0,
       "module": [
-        "src/rules/activities/evaluate.ts"
+        "src/rules/activities/evaluate.ts",
+        "src/rules/activities/creature-profiles.ts"
       ],
       "native": "module/documents/activity/transform.mjs",
-      "limit": "Generic source/cost inspection is not execution of this activity. Implementation may require workflow/context design; not all seven are proven SDK blockers."
+      "limit": "Owned profile eligibility, counts/CR and configured summon bonuses are inspected. External creature selection, target calculation/application and transformation merging are unfinished. Inspection is not execution; score unchanged."
     },
     {
       "id": "I1",
