@@ -1,0 +1,35 @@
+import type {RuleFilterRead606} from '../../logic/preparation/constant-filters';
+import type {RulesContext} from '../shared/context';
+import {record,pathValue} from '../shared/source';
+import {resourceFormulaBindings} from '../shared/resources';
+import {ITEM_PREDICATE_SCALARS,ITEM_PREDICATE_SETS} from './item-predicates';
+
+/** Native Item5e.getRollData aliases the selected item and Scaling into roll.
+ * Only qualified schema leaves and prepared resource counters enter filters;
+ * no arbitrary source traversal, flags, target actors or implicit zero values. */
+export function configuredPredicateData(context:RulesContext,item:Record<string,unknown>|undefined,bindings:Record<string,number>) {
+    const result:Record<string,RuleFilterRead606|null>=Object.create(null);
+    const data=record(item?.system),resources=item?resourceFormulaBindings(item,context.bindings,[],context.expressions):{};
+    const scalar=(key:string,value:unknown):RuleFilterRead606|null=>
+        typeof value==='number'&&Number.isFinite(value)?{key,value,origin:'source'}
+        :value===null||typeof value==='boolean'||typeof value==='string'?{key,kind:'scalar',value,origin:'configured-roll'}:null;
+    for(const prefix of ['item.','roll.item.']) {
+        for(const path of ITEM_PREDICATE_SCALARS){
+            const key=prefix+path;
+            const value=path==='name'?item?.name:Object.hasOwn(bindings,'item.'+path)?bindings['item.'+path]:pathValue(data,path);
+            result[key]=item?scalar(key,value):{key,kind:'scalar',value:undefined,origin:'configured-roll'};
+        }
+        for(const path of ITEM_PREDICATE_SETS){
+            const key=prefix+path,value=pathValue(data,path);
+            result[key]=Array.isArray(value)&&value.every(entry=>typeof entry==='string')
+                ?{key,kind:'set',value,sourceValue:value,origin:'schema-initialized-source'}:null;
+        }
+        for(const leaf of ['max','spent','value']){
+            const key=prefix+'uses.'+leaf;
+            result[key]=scalar(key,resources['item.uses.'+leaf]);
+        }
+    }
+    for(const key of ['value','increase'])for(const prefix of ['scaling.','roll.scaling.'])
+        result[prefix+key]=scalar(prefix+key,bindings['scaling.'+key]);
+    return result;
+}

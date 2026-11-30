@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "a24f091",
-  "implementationState": "Resumed checkpoints through shared prepared resource-limit formulas.",
+  "moduleBase": "0768410",
+  "implementationState": "Resumed checkpoints through selected-item/scaling predicates and ammunition damage properties.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -687,7 +687,7 @@
         "src/rules/effects/replacement.ts"
       ],
       "native": "module/documents/active-effect.mjs: getReplacementData, getRuleConditionData, forApplication",
-      "limit": "Self/owning-item/roll and substituted origin values; derived item/scaling/target/cross-actor inputs incomplete."
+      "limit": "Self/owning-item/selected-item/roll, prepared item resources, variant scaling and substituted origin values. Target/cross-actor inputs and unregistered derived item fields remain incomplete."
     },
     {
       "id": "G9",
@@ -930,10 +930,10 @@
   "implementationFiles": {
     "module/server.ts": "b256a8132e7b6c965b0c6a1aeed96a8f50de81cecb1a02cdeae13342bec7db6c",
     "src/rules/README.md": "319eb830297d06e10aa4ee15ee129d6c45b760a86c23a7c4cf7165c08d33b8ae",
-    "src/rules/activities/attack.ts": "d9ac9c4821f4ddf61e5e4e34dd1f6ed10c58f811a5ec7a6db9d6d314a3afc943",
+    "src/rules/activities/attack.ts": "410afda7db526eb42dc8baf230ad046fc9a544bfdd56eba6ccb48e5b1531d1a2",
     "src/rules/activities/consumption.ts": "a5defbd65e596371d48acc9f1fdedde44c7ec92c61597e63b60da336ec0221ee",
     "src/rules/activities/enchantment.ts": "367a6eb7ac0fd716f279a638ef56fc3c7c12e5fcd4f57388bd499403ca17b60c",
-    "src/rules/activities/evaluate.ts": "c6abbec6ed31a09131c172f8a1bbc9cdd49633dee10c95c35f08623989318c28",
+    "src/rules/activities/evaluate.ts": "86e8d7e5d3f6d8878c05b28089a7a88590edd7d8ff37bd618894c3f41373d9a5",
     "src/rules/activities/formulas.ts": "addc01cfc3d270d9f04468324ec6a73fd29d6c0a8514124ae7fa5ded0985f950",
     "src/rules/activities/forward.ts": "002f34277b4661f12859075bc6c98dcdf9c306da4f5c68614919b530943731fc",
     "src/rules/activities/linked-spell.ts": "fb52656cd6d7c6b5753aa5f9b6ecb33159c0c694a99bcd264ff8474867242cb1",
@@ -1010,15 +1010,23 @@
     "src/rules/shared/operations.ts": "85a9e73de62fe32350c293385f57efb99b4798026a9bc6c207422cbb1fc1c13d",
     "src/rules/shared/recovery.ts": "111ff037e642f1b7ae940374369451df4e47d09c76be825ebd6b79a8e433d8cb",
     "src/rules/shared/resources.ts": "af8488dda63c6d8d9d94ada7bee319f3596075a9efb2aba706a0f5f517be3777",
-    "src/tests/rules-consumption.test.ts": "a3557fde579c91c7af48782e830c4fdcf5c25fe2ea5418607ad9495cf5d8596b"
+    "src/tests/rules-consumption.test.ts": "a3557fde579c91c7af48782e830c4fdcf5c25fe2ea5418607ad9495cf5d8596b",
+    "src/logic/preparation/applied-rules.ts": "bb0ee2a39b9ff34326893c5f7ac9fc918ef924e17a95164da67797ef35b81194",
+    "src/rules/activities/damage-rules.ts": "01a34fafbf59049cb27ec8603b9df20b9b6ad62868e824d8b0e344740eb1683a",
+    "src/rules/effects/item-predicates.ts": "23840be36723664dabdaed64981b7ed1d226a3ebaf2c024249df88d10b85047c",
+    "src/rules/effects/roll-rules.ts": "286e44a062d71230704f72410726fbbf271976a1489d01c1980e3533c9e9ea4f",
+    "src/tests/rules-ammunition.test.ts": "d01d1ee79be5ffdaba7ff3500eb2e31a309a30080ea08d79fdd0b38a08b80bf2",
+    "src/tests/rules-damage-rules.test.ts": "f05efcca9ae12d19f23f73ec36b98edb742ecda48e68c507bdf223553393f458",
+    "src/tests/rules-roll-rules.test.ts": "0a93a81e92ad3129c4d6630e2bcaab5450dce2fb5ed58724e6d0eba58567ed32",
+    "src/rules/effects/configured-predicates.ts": "ed7c22e2a1f7bd5373013336c914b57387a4909f24ad66ba9204b3e2d24756e1"
   },
   "verification": {
     "moduleSuites": 71,
     "toolingFiles": 9,
     "toolingChecks": 62,
-    "typedFiles": 475,
+    "typedFiles": 476,
     "fullCheckpoint": "Shared resource formulas after a24f091",
-    "followup": "Full71module suites/9tooling files/62checks and475-file typing pass.",
+    "followup": "Selected-item/scaling and ammo followup: roll/item-rule/damage/weapon/ammo checks and476-file typing pass.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

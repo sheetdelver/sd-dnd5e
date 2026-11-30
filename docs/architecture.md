@@ -2,6 +2,13 @@
 
 ## Current rules architecture
 
+Configured roll predicates receive qualified selected-item scalars/Sets and
+prepared uses, plus scaling value/increase for the current variant. D20 and
+ordered damage allocation share this snapshot. Unknown item internals and target
+state remain unavailable; the Scaling object itself is not treated as a number
+in comparisons. Selected ammunition contributes its physical properties to damage
+conditions without duplicating bonuses on later parts.
+
 Resource maxima share deterministic formula binding with other catalog outputs,
 including mapped string scales. Item/activity counters, edit limits, spending and
 rest recovery use the same prepared capacity. Fresh amount-limit formulas can

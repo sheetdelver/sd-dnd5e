@@ -1,3 +1,4 @@
+import {formulaScaling,scalingBindings} from './scaling';
 import {linkedSpell} from './linked-spell';
 import { executionBindings, executionContext } from '../shared/phase-values';
 import {rollBonus,combineBonusDice} from '../shared/bonus';
@@ -31,10 +32,13 @@ export function attackProfile(context: RulesContext, item: Record<string, unknow
     const ability = [...new Set([...seeded, ...candidates])].filter((key): key is string => !!key && ABILITIES.includes(key)).sort((a, b) => (context.bindings[`abilities.${b}.mod`] ?? -Infinity) - (context.bindings[`abilities.${a}.mod`] ?? -Infinity))[0] ?? null;
     const bindings: Record<string, number> = { ...context.bindings, ...(ability && context.bindings[`abilities.${ability}.mod`] !== undefined ? { mod: context.bindings[`abilities.${ability}.mod`] } : selected === 'none' ? { mod: 0 } : {}) };
     const magic = properties.includes('mgc') && (data.attunement !== 'required' || data.attuned === true) && !context.conditions?.statuses.has('antimagic');
+    let increase=number(record(record(item.flags).dnd5e).scaling??0);
     if (item.type === 'spell') {
-        const level = linkedSpell(context,item).level ?? number(data.level);
+        const linked=linkedSpell(context,item),level = linked.level ?? number(data.level),base=number(data.level);
         if (level !== null) bindings['item.level'] = level;
+        increase=linked.reason||level===null||base===null?null:formulaScaling(context,item,level-base);
     }
+    if(increase!==null)Object.assign(bindings,scalingBindings(increase));
     const weaponBonus = magic ? formula(data.magicalBonus ?? '', bindings) : 0,ammoBonus=ammunitionMagic(context,ammunition,bindings);
     const magicalBonus=weaponBonus===null||ammoBonus===null?null:weaponBonus+ammoBonus;
     const explicit = number(data.proficient), traits = record(record(system.traits).weaponProf).value;

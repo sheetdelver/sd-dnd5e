@@ -1,3 +1,4 @@
+import {configuredPredicateData} from '../effects/configured-predicates';
 import {executionExpressions} from '../shared/phase-values';
 import {rulesForItem} from '../effects/roll-rules';
 import {ruleCondition606, type RuleRoll606} from '../../logic/preparation/applied-rules';
@@ -10,6 +11,7 @@ export interface DamageRuleBonus {formula:string|null; reason?:string}
 /** Native6.1.2 AppliedRules.filterWith: each rule contributes to its first matching
  * part only. A new variant starts a new consumption set; no persistent cache. */
 export function damageRuleBonuses(context:RulesContext,category:'damage'|'healing',parts:DamageRulePart[],item?:Record<string,unknown>):DamageRuleBonus[] {
+    parts=parts.map(part=>({...part,roll:{...part.roll,predicateData:configuredPredicateData(context,item,part.bindings)}}));
     const rules=rulesForItem(context,item);
     const rows=rules?.snapshot.execution.filter(row=>row.key===category)??[];
     const results:DamageRuleBonus[]=parts.map(()=>({formula:''}));

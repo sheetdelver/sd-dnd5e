@@ -19,6 +19,21 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — selected-item and scaling predicates
+
+Shared configured predicates now expose qualified item scalar/Set fields and
+prepared uses through native item/roll.item aliases. Scaling value/increase is
+variant-specific; an object comparison against Scaling itself is not invented.
+D20 and damage/healing reuse this context, preserving first-matching-part bonus
+allocation. Selected ammunition adds its physical properties to damage conditions.
+
+Native6.1.2 Item5e.getRollData, BaseAttackData.getRollData/getDamageConfig and
+DamageActivityMixin.getDamageConfig are the oracle. Selected-item and silvered
+ammo regressions failed before implementation. Roll/item-rule, damage, weapon
+and ammo checks plus476-file typing pass. G8 remains partial: arbitrary item
+internals, target/cross-actor conditions and unregistered derived fields are not
+inferred. No new target actions, UI layout changes or SDK contracts.
+
 ## November30 — shared resource formula binding
 
 UsesField.prepareData resolves deterministic formulas against item/activity roll

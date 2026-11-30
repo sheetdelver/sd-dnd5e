@@ -132,7 +132,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                     const damageType=typeof lastType==='string'&&types.includes(lastType)?lastType:types[0];
                     return {bindings:ruleBindings,roll:{...(selected?{ability:selected.ability,type:'attack',attack:{
                         classification:selected.classification,type:selected.attackType,mode:attackMode||undefined,
-                    }}:{}),...(type!=='heal'?{isCritical,properties:(Array.isArray(data.properties)?data.properties:[]).filter((v):v is string=>['ada','mgc','sil'].includes(String(v)))}:{}),damage:{type:damageType}}};
+                    }}:{}),...(type!=='heal'?{isCritical,properties:[...(Array.isArray(data.properties)?data.properties:[]),...(Array.isArray(record(choice?.ammunition?.system).properties)?record(choice?.ammunition?.system).properties as unknown[]:[])].filter((v):v is string=>['ada','mgc','sil'].includes(String(v)))}:{}),damage:{type:damageType}}};
                 });
                 // Absent/replaced ammunition is not a native damage part and must not consume a bonus.
                 const active=parts.map((part,index)=>({part,index})).filter(({index})=>damageParts[index].role!=='ammunition'||!!ammo.value?.formula&&!replace);

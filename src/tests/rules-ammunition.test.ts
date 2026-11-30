@@ -40,3 +40,12 @@ actor.items[2].effects=[{_id:'timed',type:'enchantment',duration:{seconds:60},ch
 r=rolls();assert.equal(rollFormula(r.attack,{attackMode:mode}),null,'Unresolved ammunition effects cannot create a complete attack');
 assert.equal(rollFormula(r.attack,{attackMode:'twoHanded'}),'1d20+7','Unrelated ammunition-free roll remains available');
 console.log('Ammunition: exact matching, magic, added/replaced damage, criticals, source preservation and effect boundaries PASS');
+
+{
+ const a=JSON.parse(before);a.items[2].system.properties.push('sil');
+ a.effects=[{_id:'silver',system:{changes:[{key:'damage',type:'dnd5e.bonus',value:'5',conditions:JSON.stringify({k:'roll.properties',o:'has',v:'sil'})}]}}];
+ const m=evaluateCharacter(a,options),base=findFormulaRoll(m,'activity:bow:attack:damage-0')!,ammo=findFormulaRoll(m,'activity:bow:attack:damage-ammunition')!;
+ assert.equal(formulaRoll(base,{attackMode:mode}),'1d6 + (5)+(3)+(3)+(2)','Selected ammunition properties reach native damage predicates');
+ assert.equal(formulaRoll(base,{attackMode:'twoHanded'}),'1d6+(3)+(1)+(2)');
+ assert.equal(formulaRoll(ammo,{attackMode:mode}),'1d4','The bonus is not duplicated on the separate ammo part');
+}

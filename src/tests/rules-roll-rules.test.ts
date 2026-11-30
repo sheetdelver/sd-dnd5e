@@ -78,3 +78,19 @@ changing.effects.push({_id:'initial-score',system:{changes:[{key:'system.abiliti
 changing.effects.push({_id:'final-condition',system:{conditions:JSON.stringify({k:'abilities.str.value',o:'lt',v:10}),changes:[{...rule('save','bonus','4'),phase:'final'}]}});
 assert.equal(rollFormula(findRoll(evaluateCharacter(changing,options),'save:con')!),'1d20+7','Final eligibility uses the post-initial field snapshot');
 console.log('Actor rule phases: fresh final registrations, unchanged cached/passive totals, post-initial eligibility PASS');
+
+{
+ const selected=structuredClone(actor);selected.effects=[];
+ selected.items[1].system.properties=['fin'];
+ selected.effects=[{_id:'choice',system:{changes:[rule('attack','bonus','2',JSON.stringify({k:'roll.item.properties',o:'has',v:'fin'})),rule('attack','bonus','1',filter('roll.item.type.value','martialM'))]}}];
+ const original=JSON.stringify(selected);
+ assert.equal(rollFormula(findRoll(evaluateCharacter(selected,options),'attack:sword:hit')!),'1d20+9','Configured item Set and scalar predicates compose');
+ selected.effects[0].system.changes.push(rule('attack','bonus','0',filter('roll.scaling.increase',0)));
+ selected.items[1].system.properties=[];
+ assert.equal(rollFormula(findRoll(evaluateCharacter(selected,options),'attack:sword:hit')!),'1d20+7','A different selected property set changes the bonus');
+ selected.items[1].system.properties=['fin'];
+ selected.effects[0].system.changes.pop();
+ assert.equal(JSON.stringify(selected),original);
+ selected.effects[0].system.changes.push(rule('attack','bonus','100',filter('roll.item.flags.custom.secret',true)));
+ assert.equal(rollFormula(findRoll(evaluateCharacter(selected,options),'attack:sword:hit')!),null,'Unknown item internals remain unavailable, not assumed absent');
+}

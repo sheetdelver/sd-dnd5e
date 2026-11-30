@@ -54,3 +54,15 @@ assert.equal(formulaRoll(scaling,{castLevel:'3'}),'3d6 + ((3))','Each cast varia
 const physical=structuredClone(actor);
 physical.effects[0].system.changes=[rule('damage','2',JSON.stringify({k:'roll.properties',o:'has',v:'mgc'}))];
 assert.equal(formulaRoll(findFormulaRoll(evaluateCharacter(physical,options),'activity:blade:hit:damage-0')!),'1d8 + (2)+(3)');
+
+{
+ const scaling:any={type:'character',system:{abilities:{wis:{value:16}}},items:[actor.items[0],
+  {_id:'burst',name:'Burst',type:'spell',system:{ability:'wis',level:1,activities:{damage:{type:'damage',damage:{parts:[{number:1,denomination:6},{number:1,denomination:4}]}}}}}],
+  effects:[{_id:'condition',system:{changes:[rule('damage','2',JSON.stringify({o:'AND',v:[{k:'roll.item.level',o:'gte',v:2},{k:'roll.scaling.increase',o:'gte',v:1}]}))]}}]};
+ const original=JSON.stringify(scaling),model=evaluateCharacter(scaling,options);
+ const first=findFormulaRoll(model,'activity:burst:damage:damage-0')!,second=findFormulaRoll(model,'activity:burst:damage:damage-1')!;
+ assert.equal(formulaRoll(first),'1d6');
+ assert.equal(formulaRoll(first,{castLevel:'2'}),'1d6 + (2)');
+ assert.equal(formulaRoll(second,{castLevel:'2'}),'1d4','One qualified bonus is consumed by the first matching part');
+ assert.equal(JSON.stringify(scaling),original);
+}
