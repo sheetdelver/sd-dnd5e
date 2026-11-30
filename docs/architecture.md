@@ -2418,7 +2418,8 @@ review consume the same list. The review endpoint accepts an optional `castLevel
 choice, validates it against current source, and retains it in the journal through
 random-cost resolution. It does not select or spend ordinary character spell slots.
 Limits use mapped deterministic actor/item references; unresolved limits block the
-affected linked action. Cantrip resource scaling and cache replacement remain open.
+affected linked action. Cantrip resource scaling remains open. Changed-source cache replacement uses the
+explicit repair flow below.
 
 ### Activity strength
 
@@ -2430,3 +2431,15 @@ support variable healing pools without class-specific presentation code. The
 bounded engine exposes up to101 amounts and labels larger uses manual; unknown
 limits, unsupported activity types and combined alternate weapon/scaling damage
 remain explicit exceptions. Target healing/effects still require separate actions.
+
+### Changed-source linked spells
+
+A unique owned cache with a different source UUID receives a replacement descriptor.
+Only the explicit replacement action can act on it; normal load/refresh cannot
+silently discard it. The server resolves the new source under caller permissions,
+creates and confirms that copy, then removes the old cache through a second
+journal step. Expected actor state includes only the confirmed creation/removal;
+concurrent source/world/actor changes stop further writes. Dependencies recorded
+on or pointing into the old spell prevent replacement. Partial/uncertain outcomes
+retain operation identity and direct the user to inspect both copies in Foundry.
+This does not implement native runtime-dependent target cleanup.

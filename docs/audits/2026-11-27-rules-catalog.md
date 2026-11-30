@@ -4,6 +4,29 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — linked source replacement
+
+A changed source UUID on an owned Cast activity now offers explicit **Replace
+spell**. Casting-settings refresh still preserves the existing spell; replacement
+creates the newly authorized source copy and removes the old copy only after
+readback confirms the new identity/content. The dialog explains that old local
+spell edits/resources are replaced; granting-item charges remain unchanged.
+Native6.1.2 CastActivity.cachedSpell/getCachedSpellData defines source identity and
+copy format. This two-step repair workflow is module-owned, not a native-use hook.
+
+Both steps use the existing journal with current ownership, world/source and actor
+checks. Ambiguous copies, unreadable sources and stored incoming/outgoing spell
+dependencies stay blocked with recovery guidance. Lost acknowledgement, mismatched
+payloads or concurrent changes preserve the old copy; partial outcomes require
+inspection rather than automatic replay. Runtime-only target dependencies remain
+outside the source model and are not automatically cleaned up.
+
+All71module suites/9tooling files and468-file typing pass. Isolated390/1440 dialog
+checks verify no request on open and explicit ID-only replacement submission;
+phone screenshot inspected. No real character changes or native acceptance.
+Source replacement closes this bounded linked-spell repair gap; broader feature
+and dependency categories remain partial, with no percentage increase claimed.
+
 ## November30 — variable-strength activity rules
 
 Ordinary non-spell activities now share amount choices across healing, damage,

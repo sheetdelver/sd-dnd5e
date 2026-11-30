@@ -34,7 +34,7 @@ export function linkedSpell(context: RulesContext, spell: Record<string, unknown
     const sourceUuid = text(record(activity.spell).uuid);
     const cachedUuid = text(record(spell._stats).compendiumSource) ?? text(record(record(spell.flags).dnd5e).sourceId);
     const caches = context.owned.filter(other => record(record(other.flags).dnd5e).cachedFor === flag && other.type === 'spell');
-    if (!sourceUuid || sourceUuid !== cachedUuid || caches.length !== 1) return missing('The cached spell no longer uniquely matches its Cast activity. Refresh the linked spell in Foundry.');
+    if (!sourceUuid || sourceUuid !== cachedUuid || caches.length !== 1) return missing('The spell copy no longer uniquely matches its granting item. Open the item’s Actions to replace it or resolve duplicate copies in Foundry.');
     try {
         if (spellCastingRefresh(activity, spell).needed) return missing('Item casting settings changed. Refresh spell from the granting item’s Actions.');
     } catch (cause) { return missing((cause as Error).message); }

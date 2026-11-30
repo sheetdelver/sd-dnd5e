@@ -4,7 +4,27 @@ import {record, text} from '../shared/source';
 // Native6.1.2 CastActivity.ENCHANTMENT_ID = staticID("dnd5espellchanges").
 export const CAST_ENCHANTMENT_ID = 'dnd5espellchanges'.slice(0, 16);
 const safeId = (value: unknown): value is string => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
-export interface SpellCacheChoice {itemId: string; activityId: string; label: string; cached: boolean; needsRefresh?: boolean; unavailable?: string}
+export interface SpellCacheChoice {itemId: string; activityId: string; label: string; cached: boolean; needsRefresh?: boolean; replacement?: {id:string;label:string}; unavailable?: string}
+
+/** Replacing an owned cache is distinct from updating its casting settings.
+ * Stored incoming/outgoing dependencies need their own cleanup, never a blind
+ * delete of a spell that still grants something to this character. */
+function replacementIssue(context: RulesContext, cache: Record<string, unknown>): string | undefined {
+    if (!safeId(cache._id) || record(cache.system).identified === false) return 'The old spell copy cannot be safely identified.';
+    const root = `Actor.${context.actor._id}.Item.${cache._id}`;
+    const documents = [context.actor, ...context.owned].flatMap(document => [document,
+        ...(Array.isArray(document.effects) ? document.effects.map(record) : []),
+        ...Object.values(record(record(document.system).activities)).map(record)]);
+    const inside = [cache, ...(Array.isArray(cache.effects) ? cache.effects.map(record) : []), ...Object.values(record(record(cache.system).activities)).map(record)];
+    const pointsInside = (value: unknown) => typeof value === 'string' && (value === root || value.startsWith(`${root}.`) || value === `.Item.${cache._id}` || value.startsWith(`.Item.${cache._id}.`));
+    if (inside.some(document => {
+        const flags = record(record(document.flags).dnd5e);
+        return !!flags.dependentOn || flags.dependents !== undefined && (!Array.isArray(flags.dependents) || flags.dependents.length > 0);
+    }) || documents.some(document => pointsInside(record(record(document.flags).dnd5e).dependentOn)
+        || pointsInside(document.origin) || pointsInside(record(record(document.system).origin).activity)
+        || (Array.isArray(record(record(document.flags).dnd5e).dependents) && (record(record(document.flags).dnd5e).dependents as unknown[]).some(ref=>pointsInside(record(ref).uuid)))))
+        return 'The old spell has stored dependencies. Remove its linked effects in Foundry before replacing it.';
+}
 
 /** Source resolution stays server-owned. This descriptor contains only owned IDs. */
 export function spellCacheChoice(context: RulesContext, item: Record<string, unknown>, activityId: string): SpellCacheChoice | undefined {
@@ -15,14 +35,17 @@ export function spellCacheChoice(context: RulesContext, item: Record<string, unk
     const uuid = text(record(activity.spell).uuid);
     const sourceOf = (candidate: Record<string, unknown>) => text(record(candidate._stats).compendiumSource) ?? text(record(record(candidate.flags).dnd5e).sourceId);
     const cached = caches.length === 1 && caches[0].type === 'spell' && !!uuid && sourceOf(caches[0]) === uuid;
+    const replacement = caches.length === 1 && caches[0].type === 'spell' && !!uuid && !!sourceOf(caches[0]) && sourceOf(caches[0]) !== uuid
+        ? {id: String(caches[0]._id), label: text(caches[0].name) ?? 'Old spell'} : undefined;
+    const replacementProblem = replacement ? replacementIssue(context, caches[0]) : undefined;
     let needsRefresh = false, refreshProblem: string | undefined;
     if (cached) {
         try { needsRefresh = spellCastingRefresh(activity, caches[0]).needed; }
         catch (cause) { refreshProblem = (cause as Error).message; }
     }
-    return {itemId: item._id, activityId, label: text(activity.name) ?? text(item.name) ?? 'Linked spell', cached, needsRefresh,
-        ...(!uuid ? {unavailable: 'Choose a source spell on the Cast activity in Foundry.'} : caches.length > 1 || caches.length === 1 && (caches[0].type !== 'spell' || sourceOf(caches[0]) !== uuid)
-            ? {unavailable: 'The stored linked spell is duplicated or belongs to a different source. Resolve the existing copy before loading another.'} : context.itemIssues?.[item._id]?.length
+    return {itemId: item._id, activityId, label: text(activity.name) ?? text(item.name) ?? 'Linked spell', cached, needsRefresh, ...(replacement ? {replacement} : {}),
+        ...(!uuid ? {unavailable: 'Choose a source spell on the Cast activity in Foundry.'} : caches.length > 1 || caches.length === 1 && !cached && !replacement
+            ? {unavailable: 'The stored linked spell is duplicated or has an unknown source. Resolve the existing copy before loading another.'} : replacementProblem ? {unavailable: replacementProblem} : context.itemIssues?.[item._id]?.length
                 ? {unavailable: 'The granting item has unresolved effects.'} : refreshProblem ? {unavailable: refreshProblem} : {})};
 }
 

@@ -132,3 +132,57 @@ console.log('Linked spell refresh: stale gating, retained content/resources, sam
     assert.equal((await c.load(f.req,'hero','refresh-race','wand','cast','refresh')).phase,'rejected-zero-write');
     assert.equal(f.updates(),0,'A changed granting item invalidates the plan before dispatch');
 }
+
+// Source changes require an explicit replacement, not an ordinary refresh.
+// New authorized content is confirmed before the old cache can be deleted.
+async function replacementFixture(){
+    const f=fixture(),c=new SpellCacheCommands(new CommandJournal());
+    await c.load(f.req,'hero','initial','wand','cast');
+    (f.actor().items![1] as any).system.activities.cast.spell.uuid='Item.other';
+    const get=f.req.runtime.documents.get;let denied=false,removed=0;
+    f.req.runtime.documents.get=async(type,id,options)=>type==='Item'&&id==='other'
+        ?denied?null:{...structuredClone(source),_id:'other',uuid:'Item.other',name:'Different spell'}:get(type,id,options);
+    f.req.runtime.documents.items.delete=async(parent,id)=>{assert.equal(parent.id,'hero');assert.equal(id,'new1');removed++;f.actor().items=f.actor().items!.filter(item=>item._id!==id);};
+    return {...f,c,denied:()=>{denied=true;},removed:()=>removed};
+}
+{
+    const f=await replacementFixture(),p=prepareCharacterContext(f.actor(),{}),choice=spellCacheChoice(p.context,p.context.owned[1],'cast');
+    assert.deepEqual(choice?.replacement,{id:'new1',label:'Bolt'});assert.equal(choice?.unavailable,undefined);
+    await assert.rejects(f.c.load(f.req,'hero','implicit','wand','cast'),/Replace spell/);
+    await assert.rejects(f.c.load(f.req,'hero','wrong-refresh','wand','cast','refresh'),/Replace spell/);
+    const result=await f.c.load(f.req,'hero','replace','wand','cast','replace');
+    assert.equal(result.phase,'confirmed');assert.equal(f.removed(),1);assert.equal(f.writes(),2);
+    const items=f.actor().items as any[];assert.equal(items.length,3);assert.equal(items[2]._stats.compendiumSource,'Item.other');assert.equal(items[2].name,'Different spell');
+    assert.equal(items[1].system.uses.spent,2);
+    await f.c.load(f.req,'hero','replace','wand','cast','replace');assert.equal(f.removed(),1);assert.equal(f.writes(),2);
+}
+{
+    const f=await replacementFixture();f.denied();
+    await assert.rejects(f.c.load(f.req,'hero','unreadable','wand','cast','replace'));
+    assert.equal(f.removed(),0);assert.equal(f.writes(),1);assert.ok(f.actor().items!.some(item=>item._id==='new1'));
+}
+{
+    const f=await replacementFixture();f.lose();
+    assert.equal((await f.c.load(f.req,'hero','lost-replacement','wand','cast','replace')).phase,'uncertain');
+    assert.equal(f.removed(),0,'A lost new-copy acknowledgement never deletes the old spell');
+    await f.c.load(f.req,'hero','lost-replacement','wand','cast','replace');assert.equal(f.writes(),2);
+}
+{
+    const f=await replacementFixture();const set=f.req.runtime.dataStore.set;
+    f.req.runtime.dataStore.set=async(key,value)=>{await set(key,value);const row=record(value);if(row.phase==='executing'&&Array.isArray(row.steps)&&record(row.steps[0]).state==='confirmed')f.actor().name='Concurrent edit';};
+    assert.equal((await f.c.load(f.req,'hero','race-replacement','wand','cast','replace')).phase,'partial');
+    assert.equal(f.removed(),0,'Changes after creation prevent removal; both copies remain for inspection');
+}
+for(const dependency of ['incoming','outgoing']){
+    const f=await replacementFixture(),items=f.actor().items as any[];
+    if(dependency==='outgoing')items[2].flags.dnd5e.dependents=[{uuid:'Actor.other.ActiveEffect.external'}];
+    else f.actor().effects=[{_id:'active',origin:'Actor.hero.Item.new1.Activity.attack'}] as any;
+    await assert.rejects(f.c.load(f.req,'hero','dependent-'+dependency,'wand','cast','replace'),/dependencies/);assert.equal(f.removed(),0);assert.equal(f.writes(),1);
+}
+console.log('Linked spell replacement: explicit choice, authorized source, create-before-delete, dependencies, concurrent changes and no replay PASS');
+{
+    const f=await replacementFixture(),create=f.req.runtime.documents.items.create;
+    f.req.runtime.documents.items.create=async(parent,payload)=>{const result=await create(parent,payload);(result.system as any).level=9;(f.actor().items!.at(-1)!.system as any).level=9;return result;};
+    assert.equal((await f.c.load(f.req,'hero','changed-payload','wand','cast','replace')).phase,'uncertain');
+    assert.equal(f.removed(),0,'An incorrect new spell payload must not destroy the old copy');
+}
