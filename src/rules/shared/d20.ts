@@ -6,13 +6,13 @@ import { record } from './source';
 
 export interface CatalogD20 extends PreparedNumericD20 { label?: string; criticalThreshold?:number; bonusFormula?:string; catalogDice?: { lucky: boolean; accuracy: boolean } }
 export const proficiencyRollTerm = (base: number, coefficient: number, roundUp: boolean) => base===0||coefficient===0?'0':coefficient === .5
-    ? `${roundUp ? 'ceil' : 'floor'}(1d${base * 2} / 2)` : `${coefficient}d${base * 2}`;
+    ? `${roundUp ? 'ceil' : 'floor'}(1d${base * 2} / 2)` : `${Math.ceil(coefficient)}d${base * 2}`;
 // Foundry14's grammar accepts fractional counts; DiceTerm rolls while n < count.
-// Keep the exact native term for the SDK and use ceil only to bound work here.
+// Emit that equivalent integer count: the SDK grammar rejects fractional counts.
 const validTerm = (term: string) => {
     if(term==='0')return true;
     const fraction=/^(\d+(?:\.\d+)?)d([1-9]\d*)$/.exec(term);
-    if(fraction)return Number(fraction[1])<=999&&simpleRollFormula(`${Math.ceil(Number(fraction[1]))}d${fraction[2]}`);
+    if(fraction)return Number.isInteger(Number(fraction[1]))&&Number(fraction[1])<=100&&simpleRollFormula(`${Math.ceil(Number(fraction[1]))}d${fraction[2]}`);
     return /^(?:floor|ceil)\(1d[1-9]\d* \/ 2\)$/.test(term)&&simpleRollFormula(term);
 };
 
@@ -48,5 +48,6 @@ export function catalogD20Roll(check: CatalogD20, options: Record<string, unknow
     const range = check.range ?? {};
     if (Object.values(range).some(v=>typeof v !== 'number'||!Number.isInteger(v)||v<1||v>20)) return null;
     const die = `${count}d20${check.catalogDice.lucky ? 'r1=1' : ''}${mode === 'adv' ? 'kh1' : mode === 'dis' ? 'kl1' : ''}${range.minimum === undefined ? '' : `min${range.minimum}`}${range.maximum === undefined ? '' : `max${range.maximum}`}`;
-    return plain.replace(/^\d+d20(?:kh1|kl1)?/,die)+(check.proficiencyTerm ? '+'+check.proficiencyTerm : '')+(check.bonusFormula?`+(${check.bonusFormula})`:'');
+    const result=plain.replace(/^\d+d20(?:kh1|kl1)?/,die)+(check.proficiencyTerm ? '+'+check.proficiencyTerm : '')+(check.bonusFormula?`+(${check.bonusFormula})`:'');
+    return simpleRollFormula(result)?result:null;
 }

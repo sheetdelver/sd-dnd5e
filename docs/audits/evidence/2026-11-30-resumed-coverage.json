@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "6bf18e9",
-  "implementationState": "Resumed checkpoints through concentration reminders/ability choices; lifecycle cleanup and target execution remain open.",
+  "moduleBase": "198fa19",
+  "implementationState": "Resumed checkpoints through preparation expressions and SDK-executable numeric dice modifiers.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -308,7 +308,7 @@
         "src/rules/shared/dice-expression.ts"
       ],
       "native": "module/documents/actor/actor.mjs: getRollData; module/documents/activity/mixin.mjs",
-      "limit": "Bounded arithmetic functions, keep/drop, one-pass rerolls and min/max dice supported. Recursive explosions, pools, arbitrary scripts and unqualified references remain gaps."
+      "limit": "SDK-bounded arithmetic, keep/drop, one-pass rerolls, min/max, explicit success/failure counts, parity, deductions and margins. Recursive explosions, pools, arbitrary scripts and unqualified references remain gaps."
     },
     {
       "id": "D1",
@@ -944,8 +944,8 @@
     "src/rules/evaluate.ts": "f7879bd96a81d10115a18d8fac0b23827d9a0acb61fa7b947e785f8a1cfbbc72",
     "src/rules/model.ts": "f06826f3d022d29162a88d170fe332150a452c1d813def4d71829203faa863de",
     "src/rules/shared/context.ts": "549e2633bf46471763ce7cc9d8e7da72acf781e124b45b8af56d6734696fce31",
-    "src/rules/shared/d20.ts": "70394b1e5f1096df9ae27a7ed665aebbece1d7638dea17f76eb7310bbe6505fa",
-    "src/rules/shared/dice-expression.ts": "fd373439f50e699985fb763c4333389f1d92034504dea256f1ea0ee181302164",
+    "src/rules/shared/d20.ts": "b6d02001db32857ccb4ff06206d1bbc26c9cc9241aa50efb9f4c5b6a300c3225",
+    "src/rules/shared/dice-expression.ts": "8f6005893721ae573fc5c9498326b2c2f0e47086c04751a558e7fad6e62afe5f",
     "src/rules/shared/identifiers.ts": "249033aaa4d959be24ac87546fe182640194dfd5f3c1b25d263e20fd2caf99f4",
     "src/rules/shared/inventory.ts": "619d680a5b32545f5f5007b37412c4ffaa4aba5184b4af2c74aee60f306f976b",
     "src/rules/shared/normalize.ts": "b4f0e9d4af6823ef01e15917d438d85124d416f950d23bb411576ecaae5e8470",
@@ -963,8 +963,8 @@
     "src/server/routes/inventory.ts": "162c2bc2904a5769fc71580f32d501436accf49dcff3f27afcd17604a28a4e6f",
     "src/server/routes/spell-cache.ts": "e3eda01facdf102180c8e1ab3fd20f33aef04dac54f9138b4c90a0354769f0d9",
     "src/tests/rules-catalog.test.ts": "3eda6c428d8d922c1d4c3e9cb9c9ddef3ceab149084eded8075800ce58f930dd",
-    "src/tests/rules-d20.test.ts": "faae5bc0f58af35579cf0486e00db5203e9e7d95d3b2e0d180b3d5661b5e4657",
-    "src/tests/rules-dice-expressions.test.ts": "e42891c8c6331d8c6e5a34aef4e4e2ce310c8e192b5557a088cd1d370603ef35",
+    "src/tests/rules-d20.test.ts": "35dec9d74e935e3dfe47a96fb44dd16a9c55de7a5e81cb92c4b981915edb6b3c",
+    "src/tests/rules-dice-expressions.test.ts": "8b46cc39995e3dd5ae1a87318d43e7338bc5d954631b9940c6cbb4db9f3094c7",
     "src/tests/rules-enchantment-application.test.ts": "4637586cb9a62b7ded32975bd0130d2f80498a433aead3b93ad31f41db1c4f8e",
     "src/tests/rules-final-flags.test.ts": "b1a04cb4c4d00bf41965a76b5e424f70cf0179873541bd8e52376f3bd90833b1",
     "src/tests/rules-forward.test.ts": "9299ba12a6b2be039b87d5e754b1f86e6baaa1993e8e3e08672e4902383381ff",
@@ -991,8 +991,8 @@
     "toolingFiles": 9,
     "toolingChecks": 62,
     "typedFiles": 473,
-    "fullCheckpoint": "471dced, before its small pre-upcast follow-up",
-    "followup": "Forwarded cantrip and concentration followups: affected suites and473-file typing; cantrip dialog isolated390/1440 browser checks.",
+    "fullCheckpoint": "Dice modifier checkpoint after198fa19",
+    "followup": "Full71module/9tooling suites and473-file typing; offline Core evaluator16formulas/32extremes/6rejections.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

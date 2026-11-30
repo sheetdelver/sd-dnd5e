@@ -2,6 +2,14 @@
 
 ## Current rules architecture
 
+Executable formulas use the existing SDK numeric-die limits, separate from the
+broader deterministic preparation evaluator. Unsupported arithmetic, oversized
+terms and excessive nesting remain unavailable before dispatch. Fractional native
+proficiency counts emit the equivalent ceiling number of dice; half proficiency
+retains its floor/ceil division. Ordered success/failure counts, odd/even counts,
+deductions and margins join the shared modifier mapping for rolls, criticals,
+scales and recovery. Count modifiers require explicit targets, matching Core.
+
 Class preparation formulas resolve mapped numeric and deterministic string-scale
 expressions through the shared binder. Narrative, random or missing inputs remain
 unavailable. The obsolete unconditional “casting remains to be mapped” placeholder

@@ -16,3 +16,29 @@ assert.equal(scale[0].expression,'2d6kh1');
 console.log('Dice expressions: bounded native modifiers/math, modified critical distributions, maximize, scaled costs and class scales PASS');
 
 assert.equal(scaledDamageFormula({formula:'1d8',custom:{enabled:false},scaling:{mode:'whole',number:0,formula:'1d6kh1+2'}} as any,2),'1d8 + (2d6kh1+4)','Scaling must not alter the keep/drop modifier');
+
+// Core0.19.3 and current0.22.4 share these execution bounds. Preparation-only
+// arithmetic supports more functions, but emitted rolls must use SDK grammar.
+for(const expression of ['101d6','0d6','round(1d6/2)','1d6%2','('.repeat(17)+'1d6'+')'.repeat(17),'1d6+'+'1+'.repeat(125)+'1'])
+ assert.equal(boundedRollFormula(expression),false,`Reject before dispatch: ${expression}`);
+assert.equal(boundedRollFormula('100d6'),true);
+
+for(const expression of ['4d6cs>=5','4d6cf=1','4d6cs>3df','4d6sf<3','2d6even','2d6odd','2d6ms>7','2d6ms<7'])
+ assert.equal(boundedRollFormula(expression),true,expression);
+for(const expression of ['2d6cs','2d6cf','2d6ms','2d6cs>=','2d6cs!=2'])assert.equal(boundedRollFormula(expression),false,expression);
+assert.equal(diceExtreme('4d6cs>=5',true),4);
+assert.equal(diceExtreme('4d6cs>=5',false),0);
+assert.equal(diceExtreme('4d6cs>3df',false),-4);
+assert.equal(diceExtreme('4d6cs>3df',true),4);
+assert.equal(diceExtreme('4d6sf<3',false),-4);
+assert.equal(diceExtreme('4d6sf<3',true),24);
+assert.equal(diceExtreme('2d6even',false),0);
+assert.equal(diceExtreme('2d6odd',false),2);
+assert.equal(diceExtreme('2d6ms>7',true),5);
+assert.equal(diceExtreme('2d6ms<7',true),-5);
+assert.equal(diceExtreme('2d6min3cs=1',false),2,'Counts inspect rolled faces, not prior count overrides');
+assert.equal(diceExtreme('2d6cs=1min3',false),6,'Later min overrides the success count');
+assert.equal(criticalDamageFormula('2d6cs>=5',options),'(2d6cs>=5+2d6cs>=5)');
+assert.equal(criticalDamageFormula('2d6cs>=5',{...options,powerfulCritical:true}),'(2d6cs>=5+2)');
+assert.equal(alterDiceExpression('2d6cs>=5+2',2),'4d6cs>=5+4');
+console.log('Native count/parity/deduction/margin modifiers: literal targets, ordering, criticals and scaling PASS');

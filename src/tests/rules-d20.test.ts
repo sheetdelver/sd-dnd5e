@@ -33,5 +33,7 @@ const context=buildRulesContext({type:'character',system:{}},{proficiencyMode:'d
 assert.equal(prepareCatalogD20(context,{ability:'str',total:21,mode:0,scopes:[],proficiencyBase:7,coefficient:3}).formula,'1d20+0+3d14');
 assert.equal(prepareCatalogD20(context,{ability:'str',total:2,mode:0,scopes:[],proficiencyBase:0,coefficient:1}).formula,'1d20+2+0');
 
-assert.equal(prepareCatalogD20(context,{ability:'str',total:4,mode:0,scopes:[],proficiencyBase:3,coefficient:1.5}).formula,'1d20+0+1.5d6','Fractional native die count is preserved for the SDK');
-assert.equal(prepareCatalogD20(context,{ability:'str',total:2,mode:0,scopes:[],proficiencyBase:3,coefficient:.75}).formula,'1d20+0+0.75d6');
+assert.equal(prepareCatalogD20(context,{ability:'str',total:4,mode:0,scopes:[],proficiencyBase:3,coefficient:1.5}).formula,'1d20+0+2d6','Native fractional counts roll ceil(count) dice; emit executable integer notation');
+assert.equal(prepareCatalogD20(context,{ability:'str',total:2,mode:0,scopes:[],proficiencyBase:3,coefficient:.75}).formula,'1d20+0+1d6');
+
+assert.equal(prepareCatalogD20(context,{ability:'str',total:4,mode:0,scopes:[],proficiencyBase:3,coefficient:101}).formula,null,'Oversized proficiency terms are unavailable before dispatch');

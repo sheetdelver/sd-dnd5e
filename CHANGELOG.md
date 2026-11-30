@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Expand executable dice modifiers
+- Correct fractional proficiency rolls
+
 - Resolve preparation scale expressions
 
 - Guide concentration saves

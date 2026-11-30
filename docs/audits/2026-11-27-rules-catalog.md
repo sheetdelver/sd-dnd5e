@@ -2405,3 +2405,23 @@ class/subclass ownership and earlier cached casting fields are unchanged. Remove
 the unconditional obsolete casting placeholder; field-specific gaps remain.
 Affected casting, spell-ownership and final-cached-formula suites pass. B7 stays
 partial pending wider prepared-reference and Cast-origin qualification.
+
+
+### November30 — executable dice admission and counters
+
+A failing regression established that the module offered101d6 although the host
+allows100dice per term. Roll admission now respects Core0.19.3/current0.22.4 length,
+nesting and numeric-die limits, and excludes preparation-only round/modulo syntax.
+Fractional native proficiency counts now emit ceil(count) integer dice, preserving
+native DiceTerm iteration while avoiding the host's fractional-count rejection.
+Full assembled d20 formulas pass through the same check.
+
+Added ordered cs/cf, even/odd, df/sf and ms modifiers. Literal count targets are
+required by the SDK. Min/max substitutions follow native rolled-face semantics,
+including modifier ordering; critical duplication and scaling retain modifiers.
+Offline comparison with the local Core evaluator:16accepted formulas,32extreme
+comparisons and6rejected inputs matched. No transport, actors or chat were used;
+this is evaluator evidence, not native browser acceptance. Source reference:
+Foundry14.371 client/dice/terms/die.mjs and dice.mjs; D&D6.1.2 BasicRoll/DamageRoll.
+All71module suites and9tooling suites pass;473-file typing passes. C8/E4 remain
+partial: pools, recursive explosions and unqualified references remain open.
