@@ -1,3 +1,4 @@
+import {itemIdentifier} from './identifiers';
 import { record, pathValue, text } from './source';
 import { armorFormulas } from '../items/armor/calculations';
 
@@ -63,6 +64,7 @@ export function normalizeCharacterSource(source: unknown): Record<string, unknow
     delete record(attributes.movement).multiplier; // Non-persisted; initial effects set it after normalization.
     for (const item of Array.isArray(actor.items) ? actor.items.map(record) : []) {
         const data = record(item.system); movement(data.movement);
+        const identifier=itemIdentifier(item);if(identifier&&!text(data.identifier))data.identifier=identifier;
         if (data.rarities === undefined && typeof data.rarity === 'string') data.rarities = data.rarity ? [data.rarity] : [];
         if (item.type === 'container') {
             // Native ContainerData migration; normalize privately, never write migrations here.

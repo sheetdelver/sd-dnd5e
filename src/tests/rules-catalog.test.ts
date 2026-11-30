@@ -84,5 +84,5 @@ assert.equal(classScales({ system: { advancement: [{ ...scale, classRestriction:
 assert.equal(classScales({ system: { advancement: [scale] } }, null, null)[0].state, 'pending');
 console.log('D&D catalog: registry, composed source model, progression and shared renderer PASS');
 
-const inventoryMarkup=renderToStaticMarkup(createElement(MockSDKProvider, {}, createElement(SheetProvider,{actor:prepared,isOwner:true,children:createElement(CatalogInventoryModal,{items:[{id:'bag',label:'Backpack',container:'',destinations:[{id:'',label:'Carried directly'}]}],onClose:()=>{}})})));
-assert.match(inventoryMarkup,/Item to move/);assert.match(inventoryMarkup,/Destination container/);assert.match(inventoryMarkup,/Move item/);
+const inventoryMarkup=renderToStaticMarkup(createElement(MockSDKProvider, {}, createElement(SheetProvider,{actor:prepared,isOwner:true,children:createElement(CatalogInventoryModal,{items:[{id:'bag',label:'Backpack',container:'',quantity:1,destinations:[{id:'',label:'Carried directly'}]}],onClose:()=>{}})})));
+assert.match(inventoryMarkup,/Inventory item/);assert.match(inventoryMarkup,/Destination container/);assert.match(inventoryMarkup,/Move item/);

@@ -24,3 +24,14 @@ assert.equal(rollFormula(findRoll(evaluateCharacter(actor,{...options,rulesVersi
 const fixed=evaluateCharacter(JSON.parse(before),{...options,initiativeScore:'all'});
 assert.equal(rollFormula(findRoll(fixed,'initiative:initiative')!),'14','Fixed initiative contains no dice');
 console.log('Catalog D20: proficiency dice, half rounding, Lucky, Reliable Talent, Elven Accuracy and fixed scores PASS');
+
+// Native Proficiency.dice permits bounded integer counts and die sizes produced
+// by custom proficiency effects; it returns literal zero for zero base PB.
+const {prepareCatalogD20}=await import('../rules/shared/d20');
+const {buildRulesContext}=await import('../rules/shared/context');
+const context=buildRulesContext({type:'character',system:{}},{proficiencyMode:'dice'});
+assert.equal(prepareCatalogD20(context,{ability:'str',total:21,mode:0,scopes:[],proficiencyBase:7,coefficient:3}).formula,'1d20+0+3d14');
+assert.equal(prepareCatalogD20(context,{ability:'str',total:2,mode:0,scopes:[],proficiencyBase:0,coefficient:1}).formula,'1d20+2+0');
+
+assert.equal(prepareCatalogD20(context,{ability:'str',total:4,mode:0,scopes:[],proficiencyBase:3,coefficient:1.5}).formula,'1d20+0+1.5d6','Fractional native die count is preserved for the SDK');
+assert.equal(prepareCatalogD20(context,{ability:'str',total:2,mode:0,scopes:[],proficiencyBase:3,coefficient:.75}).formula,'1d20+0+0.75d6');

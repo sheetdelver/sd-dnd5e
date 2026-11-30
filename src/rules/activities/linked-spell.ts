@@ -1,0 +1,40 @@
+import {INVENTORY_TYPES} from '../shared/inventory';
+import type {RulesContext} from '../shared/context';
+import {number, record, text} from '../shared/source';
+
+export interface LinkedSpell {
+    linked: boolean;
+    item?: Record<string, unknown>;
+    activity?: Record<string, unknown>;
+    activityId?: string;
+    level?: number;
+    reason?: string;
+}
+
+/** Native6.1.2 SpellData.linkedActivity / CastActivity.cachedSpell.
+ * Resolve an existing owned cache by identity, never by the spell's name or a
+ * second source lookup. This does not create a cache or perform native use hooks.
+ */
+export function linkedSpell(context: RulesContext, spell: Record<string, unknown>): LinkedSpell {
+    const flag = record(record(spell.flags).dnd5e).cachedFor;
+    if (flag == null || flag === '') return {linked: false};
+    const missing = (reason: string): LinkedSpell => ({linked: true, reason});
+    const match = typeof flag === 'string' ? /^\.Item\.([A-Za-z0-9_-]+)\.Activity\.([A-Za-z0-9_-]+)$/.exec(flag) : null;
+    if (spell.type !== 'spell' || !match) return missing('The linked spell needs an exact owned Cast activity reference.');
+    const items = context.owned.filter(item => item._id === match[1]);
+    if (items.length !== 1 || record(items[0].system).identified === false) return missing('The linked spell’s source item is missing, ambiguous or concealed.');
+    const item = items[0], data = record(item.system), activity = record(record(data.activities)[match[2]]);
+    if (item.type === 'spell' || activity.type !== 'cast') return missing('The linked source is not a Cast activity.');
+    const sourceUuid = text(record(activity.spell).uuid);
+    const cachedUuid = text(record(spell._stats).compendiumSource) ?? text(record(record(spell.flags).dnd5e).sourceId);
+    const caches = context.owned.filter(other => record(record(other.flags).dnd5e).cachedFor === flag && other.type === 'spell');
+    if (!sourceUuid || sourceUuid !== cachedUuid || caches.length !== 1) return missing('The cached spell no longer uniquely matches its Cast activity. Refresh the linked spell in Foundry.');
+    if (context.itemIssues?.[String(item._id)]?.length) return missing('The linked source item has unresolved effects.');
+    if (data.attunement === 'required' && data.attuned !== true || context.conditions?.statuses.has('antimagic')) return missing('The linked source’s magic is unavailable: check attunement and antimagic.');
+    if (INVENTORY_TYPES.has(String(item.type)) && (!Array.isArray(data.properties) || !data.properties.includes('mgc'))) return missing('The linked source is not marked as a magical item.');
+    const base = number(record(spell.system).level), requested = number(record(activity.spell).level);
+    if (base === null || !Number.isInteger(base) || base < 0 || base > 9 || requested !== null && (!Number.isInteger(requested) || requested < 0 || requested > 9)) return missing('The linked spell’s casting level is invalid.');
+    // Native usage chooses the configured Cast level; no ordinary caster slot is
+    // charged. Optional higher-level choices are separate from this default.
+    return {linked: true, item, activity, activityId: match[2], level: Math.max(base, requested ?? base)};
+}

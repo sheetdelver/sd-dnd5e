@@ -4,6 +4,19 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Load linked item spells
+- Apply permanent enchantment profiles
+- Expand class enchantment mappings
+
+- Resolve cached spell charges
+
+- Restore inventory management controls
+- Transfer owned inventory stacks
+- Expand scales and dice
+- Resolve local forward chains
+- Extend live and item effects
+- Preserve fixed spell DCs
+
 - Combined checks and pace
 - Final movement and defenses
 - Reviewed rest-effect expiry

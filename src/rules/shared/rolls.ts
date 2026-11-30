@@ -14,7 +14,7 @@ const ABILITY_LABELS: Record<string, string> = { str: 'Strength', dex: 'Dexterit
  * It reevaluates training, formulas, predicates, modes and bounds together. */
 function buildCheckRoll(context: RulesContext, cell: RuleCell, type: string, ability: string, selection: {partner?:string;pace?:string} = {}): RuleRoll {
     const executionSystem = record(executionContext(context).actor.system);
-    const system = record(context.actor.system), flags = record(record(context.actor.flags).dnd5e);
+    const system = record(context.actor.system), flags = record(record((context.executionActor??context.actor).flags).dnd5e);
     const initiative = type === 'initiative';
     const paths = initiative ? [`abilities.${ability}.check.roll`, 'attributes.init.roll', 'rolls.ability.check'] : type === 'ability' || type === 'save'
         ? [`abilities.${ability}.${type === 'save' ? 'save' : 'check'}.roll`, `rolls.ability.${type === 'save' ? 'save' : 'check'}`]

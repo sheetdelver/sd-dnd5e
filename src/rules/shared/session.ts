@@ -15,7 +15,7 @@ import { prepareCatalogD20 } from './d20';
 /** Native6.1.2 rollDeathSave/rollConcentration: roll only; counters are deliberate edits. */
 export function sessionSections(context: RulesContext): RuleSection[] {
     const execution = executionContext(context);
-    const system = record(execution.actor.system), attrs = record(system.attributes), flags = record(record(context.actor.flags).dnd5e);
+    const system = record(execution.actor.system), attrs = record(system.attributes), flags = record(record((context.executionActor??context.actor).flags).dnd5e);
     const cells: RuleCell[] = [];
     for (const type of ['death', 'concentration'] as const) {
         const data = record(attrs[type]), concentration = type === 'concentration', ability = concentration ? text(data.ability) ?? 'con' : '';

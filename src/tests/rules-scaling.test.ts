@@ -16,7 +16,7 @@ assert.equal(formulaRoll(heal, { castLevel: '99' }), null);
 assert.equal(formulaRoll(heal, { formula: '999d20' }), null);
 assert.equal(formulaRoll(findFormulaRoll(model, 'activity:f:roll:roll')!), '(3d6)', 'Owned class dice scale is a bounded roll expression');
 const custom = prepareDamageSource606({ number: 1, denomination: 8, scaling: { mode: 'half', number: 1, formula: '1d6 + 2' } }).value;
-assert.equal(scaledDamageFormula(custom, 4), '3d8 + (2d6 + 4)', 'Half progression and per-term custom scaling');
+assert.equal(scaledDamageFormula(custom, 4), '3d8 + (2d6+4)', 'Half progression and per-term custom scaling');
 assert.equal(JSON.stringify(actor), before);
 console.log('Shared scaling: cast-level variants, class dice scales, custom terms and rejected caller choices PASS');
 

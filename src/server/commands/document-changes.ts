@@ -7,7 +7,10 @@ import { setProjectedValue } from '../../rules/effects/project';
 import type { CommandDriver, CommandPlan, CommandReceipt } from './journal';
 
 export function characterFingerprint(actor: unknown): string {
-    const json = JSON.stringify(actor, (key, value) => key === '_stats' ? undefined : value && typeof value === 'object' && !Array.isArray(value)
+    // Modification timestamps are receipt noise; compendiumSource is identity
+    // used by linked spells and resource targets and must invalidate a review.
+    const json = JSON.stringify(actor, (key, value) => key === '_stats' ?
+        (record(value).compendiumSource === undefined ? undefined : {compendiumSource: record(value).compendiumSource}) : value && typeof value === 'object' && !Array.isArray(value)
         ? Object.fromEntries(Object.keys(value).sort().map(k => [k, value[k]])) : value);
     if (!json || json.length > 8 * 1024 * 1024) throw new SdkError('not_ready', 'Character source exceeds operation bounds');
     return createHash('sha256').update(json).digest('hex');

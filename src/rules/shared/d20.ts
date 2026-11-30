@@ -5,16 +5,23 @@ import type { RulesContext } from './context';
 import { record } from './source';
 
 export interface CatalogD20 extends PreparedNumericD20 { label?: string; bonusFormula?:string; catalogDice?: { lucky: boolean; accuracy: boolean } }
-const proficiencyTerm = (base: number, coefficient: number, roundUp: boolean) => coefficient === .5
+const proficiencyTerm = (base: number, coefficient: number, roundUp: boolean) => base===0||coefficient===0?'0':coefficient === .5
     ? `${roundUp ? 'ceil' : 'floor'}(1d${base * 2} / 2)` : `${coefficient}d${base * 2}`;
-const validTerm = (term: string) => /^(?:[12]d(?:2|4|6|8|10|12)|(?:floor|ceil)\(1d(?:2|4|6|8|10|12) \/ 2\))$/.test(term);
+// Foundry14's grammar accepts fractional counts; DiceTerm rolls while n < count.
+// Keep the exact native term for the SDK and use ceil only to bound work here.
+const validTerm = (term: string) => {
+    if(term==='0')return true;
+    const fraction=/^(\d+(?:\.\d+)?)d([1-9]\d*)$/.exec(term);
+    if(fraction)return Number(fraction[1])<=999&&simpleRollFormula(`${Math.ceil(Number(fraction[1]))}d${fraction[2]}`);
+    return /^(?:floor|ceil)\(1d[1-9]\d* \/ 2\)$/.test(term)&&simpleRollFormula(term);
+};
 
 /** Native6.1.2 Proficiency + D20Roll/D20Die: flat display totals stay separate from rolled dice. */
 export function prepareCatalogD20(context: RulesContext, input: {
     diceBonus?:string; ability: string; total: number | null; mode: -1 | 0 | 1; scopes: {path: string; value: unknown}[];
     proficiencyBase?: number | null; coefficient?: number | null; roundUp?: boolean; flatProficiency?: number; fixed?: boolean; trailingBonus?: number; attack?: boolean;
 }): CatalogD20 {
-    const { range, reason } = d20SourceRange(input.scopes), flags = record(record(context.actor.flags).dnd5e);
+    const { range, reason } = d20SourceRange(input.scopes), flags = record(record((context.executionActor??context.actor).flags).dnd5e);
     const coefficient = input.coefficient ?? 0, base = (input.proficiencyBase === undefined ? context.proficiency : input.proficiencyBase) ?? 0, roundUp = input.roundUp === true;
     const flat = input.flatProficiency ?? (roundUp ? Math.ceil : Math.floor)(base * coefficient);
     const dice = !input.fixed && context.options.proficiencyMode === 'dice' && coefficient !== 0;

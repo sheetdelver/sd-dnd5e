@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict';
+import {evaluateCharacter, prepareCharacterContext} from '../rules/evaluate';
+import {linkedSpell} from '../rules/activities/linked-spell';
+import {planConsumption, consumptionDescriptor} from '../rules/activities/consumption';
+import {findFormulaRoll, formulaRoll} from '../rules/activities/formulas';
+import {findRoll, rollFormula} from '../rules/shared/rolls';
+import {record} from '../rules/shared/source';
+import {ConsumptionCommands} from '../server/commands/consumption';
+import {CommandJournal} from '../server/commands/journal';
+import {temporaryHpRuntime} from './fixtures/temporary-hp-runtime';
+import {setProjectedValue} from '../rules/effects/project';
+
+// Native6.1.2 CastActivity cache shape and ActivityMixin consumption semantics.
+// These fixtures model an already-created cache, not a native use-hook execution.
+const actor: any = {_id: 'hero', type: 'character', system: {abilities: {int: {value: 16}}, attributes: {spellcasting: 'int'}, spells: {spell1: {value: 4}}}, items: [
+    {_id: 'wizard', type: 'class', system: {identifier: 'wizard', levels: 3, spellcasting: {progression: 'full', ability: 'int'}}},
+    {_id: 'wand', name: 'Wand', type: 'equipment', system: {identifier: 'wand', properties: ['mgc'], quantity: 1, uses: {max: '7', spent: 0}, activities: {
+        cast: {_id: 'cast', type: 'cast', spell: {uuid: 'Compendium.test.spells.Item.bolt', level: 2}, consumption: {targets: [{type: 'itemUses', value: '1', scaling: {mode: 'amount'}}]}}
+    }}},
+    {_id: 'cache', name: 'Bolt', type: 'spell', _stats: {compendiumSource: 'Compendium.test.spells.Item.bolt'}, flags: {dnd5e: {cachedFor: '.Item.wand.Activity.cast'}}, system: {
+        level: 1, method: 'spell', ability: 'int', sourceItem: 'equipment:wand', properties: ['vocal', 'somatic', 'material'], activities: {
+            attack: {type: 'attack', attack: {type: {classification: 'spell', value: 'ranged'}}, consumption: {spellSlot: true, targets: [{type: 'itemUses', target: 'wand', value: '1'}]}, damage: {parts: [{number: 2, denomination: 6, scaling: {mode: 'whole', number: 1}}]}}
+        }
+    }, effects: [{_id: 'spellchanges', type: 'enchantment', transfer: true, system: {changes: [
+        {key: 'system.activation', type: 'override', value: '{"type":"bonus","value":1,"condition":""}'},
+        {key: 'system.range', type: 'override', value: '{"value":"30","units":"ft","special":""}'},
+        {key: 'system.properties', type: 'add', value: '-material'},
+        {key: 'activities[attack].attack.flat', type: 'override', value: true},
+        {key: 'activities[attack].attack.bonus', type: 'override', value: '7'}
+    ]}}]}
+]};
+const options = {proficiencyMode: 'bonus' as const, rulesVersion: 'modern' as const, criticalMultiplyNumeric: false, powerfulCritical: false};
+const plan = (source = actor, costs = {}) => {
+    const p = prepareCharacterContext(source, options);
+    return planConsumption(p.context, p.sourceContext, 'cache', 'attack', '', p.actorIssues, '', costs);
+};
+const before = JSON.stringify(actor), p = prepareCharacterContext(actor, options), cache = p.context.owned[2];
+assert.deepEqual(p.actorIssues, []);
+assert.equal(linkedSpell(p.context, cache).level, 2);
+assert.equal(record(record(cache.system).activation).type, 'bonus');
+assert.equal(record(record(cache.system).range).value, '30');
+assert.deepEqual(record(cache.system).properties, ['vocal', 'somatic']);
+const descriptor = consumptionDescriptor(p.context, cache, record(record(record(cache.system).activities).attack), 'attack')!;
+assert.equal(descriptor.requiresSlot, false); assert.deepEqual(descriptor.slots, []);
+const costs = plan();
+assert.deepEqual(costs.issues, []);
+assert.deepEqual(costs.changes.map(row => [row.itemId, row.path, row.after]), [['wand', 'system.uses.spent', 3]], 'Own one-charge cost and linked upcast two-charge cost share one pool; no caster slot');
+const model = evaluateCharacter(actor, options), damage = findFormulaRoll(model, 'activity:cache:attack:damage-0')!;
+assert.equal(formulaRoll(damage), '3d6'); assert.equal(formulaRoll(damage, {damageMode: 'critical'}), '6d6');
+assert.equal(damage.choices, undefined, 'Use the granting activity level; do not offer unrelated caster levels');
+assert.equal(rollFormula(findRoll(model, 'attack:cache:attack')!), '1d20+7');
+assert.equal(JSON.stringify(actor), before, 'Calculations and review preserve all native source');
+
+for (const mutate of [
+    (a: any) => {a.items[1].system.uses.spent = 6;},
+    (a: any) => {a.items[1].system.activities.cast.spell.uuid = 'Compendium.test.spells.Item.changed';},
+    (a: any) => {a.items[1].system.identified = false;},
+    (a: any) => {a.items[1].system.properties = [];},
+    (a: any) => {a.items[1].system.attunement = 'required'; a.items[1].system.attuned = false;},
+    (a: any) => {a.items[2].flags.dnd5e.cachedFor = 'Actor.someoneElse.Item.wand.Activity.cast';},
+    (a: any) => {a.items.push({...structuredClone(a.items[2]), _id: 'duplicate'});},
+]) {
+    const changed = structuredClone(actor); mutate(changed);
+    assert.ok(plan(changed).issues.length); assert.deepEqual(plan(changed).changes, [], 'Invalid linkage or unaffordable combined costs cannot partially spend');
+}
+{
+    const changed = structuredClone(actor); changed.items[2].system.activities.attack.consumption.spellSlot = false;
+    assert.equal(plan(changed).changes[0].after, 1, 'Native spellSlot=false skips linked costs but keeps the spell activity’s own costs');
+}
+{
+    const changed = structuredClone(actor); changed.items[2].system.activities.attack.consumption.targets = [];
+    changed.items[1].system.uses = {max: '2', spent: 0, autoDestroy: true};
+    assert.deepEqual(plan(changed).deletions?.map(row => row.itemId), ['wand', 'cache'], 'Depleted linked consumable removes its cached spell too');
+    assert.ok(plan(changed).targets.includes('cache'), 'Deletion participates in the journal, including when a cost is rolled');
+    changed.items[1].system.activities.cast.consumption.targets[0] = {type: 'itemUses', value: '1d2'};
+    const review = plan(changed), resolved = plan(changed, {'linked-cost-0': 2});
+    assert.equal(review.rolls[0].key, 'linked-cost-0');
+    assert.deepEqual(resolved.issues, []); assert.deepEqual(resolved.deletions?.map(row => row.itemId), ['wand', 'cache']);
+    assert.ok(resolved.targets.every(id => review.targets.includes(id)));
+}
+{
+    const changed = structuredClone(actor); changed.items[1].system.activities.cast.consumption.targets = [{type: 'activityUses', value: '1'}];
+    changed.items[1].system.activities.cast.uses = {max: '2', spent: 0};
+    const result = plan(changed);
+    assert.deepEqual(result.issues, []);
+    assert.ok(result.changes.some(row => row.itemId === 'wand' && row.path === 'system.activities.cast.uses.spent' && row.after === 1));
+}
+{
+    const f = temporaryHpRuntime(); Object.assign(f.actor(), structuredClone(actor)); let writes = 0;
+    f.req.runtime.documents.items = {create: async () => {throw Error('No creation expected');}, delete: async () => {throw Error('No deletion expected');},
+        update: async (_parent, id, patch) => {writes++; const item = record(f.actor().items!.find(item => item._id === id)); for (const [path, value] of Object.entries(patch)) setProjectedValue(item, path, value); return structuredClone(item);}};
+    const c = new ConsumptionCommands(new CommandJournal()), review = await c.review(f.req, 'hero', 'cache', 'attack', '');
+    assert.equal(review.phase, 'reviewed');
+    assert.equal((await c.execute(f.req, 'hero', review.operationId!)).phase, 'confirmed');
+    await c.execute(f.req, 'hero', review.operationId!); assert.equal(writes, 1, 'Linked costs use the existing no-replay command journal');
+    const second = await c.review(f.req, 'hero', 'cache', 'attack', '');
+    (f.actor().items![2] as any)._stats.compendiumSource = 'Compendium.test.spells.Item.other';
+    assert.equal((await c.execute(f.req, 'hero', second.operationId!)).phase, 'rejected-zero-write');
+    assert.equal(writes, 1, 'Changing source identity invalidates the reviewed link even though timestamps are ignored');
+}
+{
+    const f = temporaryHpRuntime(); Object.assign(f.actor(), structuredClone(actor)); let deletes = 0;
+    const items = f.actor().items as any[];
+    items[2].system.activities.attack.consumption.targets = [];
+    items[1].system.uses = {max: '2', spent: 0, autoDestroy: true};
+    f.req.runtime.documents.items = {create: async () => {throw Error('No creation expected');}, update: async () => {throw Error('No update expected');},
+        delete: async (_parent, id) => {deletes++; f.actor().items = f.actor().items!.filter(item => item._id !== id);}};
+    const c = new ConsumptionCommands(new CommandJournal()), review = await c.review(f.req, 'hero', 'cache', 'attack', '');
+    assert.equal((await c.execute(f.req, 'hero', review.operationId!)).phase, 'confirmed');
+    assert.equal(deletes, 2); assert.deepEqual(f.actor().items!.map(item => item._id), ['wizard']);
+}
+console.log('Cached Cast spells: exact source, native overrides, level, combined costs, depletion and journal PASS');

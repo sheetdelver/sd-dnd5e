@@ -111,6 +111,7 @@ export function buildRulesContext(source: unknown, options: CatalogOptions = {},
             if (scale.expression) context.expressions[path] = scale.expression;
             if (scale.numeric !== undefined) context.bindings[path] = scale.numeric;
             if (scale.period) context.periods[path] = scale.period;
+            for(const [field,value]of Object.entries(scale.fields??{})){if(typeof value==='number')context.bindings[`${path}.${field}`]=value;else if(['die','denom'].includes(field))context.expressions[`${path}.${field}`]=value;}
         }
     }
     return context;

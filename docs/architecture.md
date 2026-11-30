@@ -75,7 +75,8 @@ nondeterministic groups; unsupported dice modifiers remain explicit.
 Catalog checks now support proficiency dice (including half-proficiency rounding),
 Halfling Lucky, Reliable Talent with advantage/disadvantage, and eligible Elven
 Accuracy attacks through existing SDK dice notation. Display/passive totals stay
-flat; roll formulas carry the dice. Fractional dice counts remain unsupported.
+flat; roll formulas carry the dice. Bounded fractional proficiency counts preserve
+the native term; general fractional custom-damage dice remain unqualified.
 Native6.1.2 Proficiency, D20Roll and D20Die are the reference. No SDK/floor change.
 Ordinary dice-valued scope and registered-rule bonuses now reach checks, attacks,
 saves, concentration/death and initiative rolls. Static/passive totals follow
@@ -162,7 +163,8 @@ current proficiency, ability scopes, registered predicates, bonuses, modes and
 limits; the recorded ability, displayed total and passive remain unchanged. The
 existing modal renders these choices and server roll preparation resolves them
 from the current catalog. Missing profiles stay unavailable, and chat labels name
-the selected ability. Combined skill/tool and travel-pace choices remain unmapped.
+the selected ability. Combined skill/tool profiles use the higher training and
+native dual-proficiency advantage; travel pace contributes to perception profiles.
 
 Skill/tool rolls retain initial `effectValue` while recalculating against current
 global training. Their current `value` governs Reliable Talent independently. The
@@ -2209,3 +2211,76 @@ effectiveMax, current HP and damage remain distinct, as do check totals, passive
 scores, fresh roll parts and fixed initiative scores. Unknown final fields or
 references stay unresolved. The generic sheet renders the shared model unchanged.
 The older development helpers are retained code, not a production-data migration.
+
+## November29 coverage expansion
+
+`shared/progression.ts` maps native number, string, usage, dice, CR and distance
+scales with per-property inheritance. Distance formula values retain configured
+units; numeric/die subfields feed the same formula bindings. Explicit identifiers
+win; ASCII name fallbacks follow native formatting, while unqualified Unicode
+transliteration remains unavailable. Duplicate identifiers never select a winner.
+`shared/dice-expression.ts` validates bounded dice/math syntax without rolling.
+Keep/drop, nonrecursive rerolls and min/max preserve native modifier order.
+Critical modified dice duplicate terms; cost/damage scaling alters top-level terms
+without rewriting modifiers or nested groups. Randomness remains SDK-owned.
+
+`activities/forward.ts` resolves bounded same-item forward chains, retaining the
+outer consumption cause and leaf activation/rolls. It rejects cycles, missing
+identities and linked Cast targets. This is not automatic application of leaf effects.
+`effects/final-flags.ts` separates current Boolean flags from earlier prepared
+consumers. Permanent item fields remain centrally mapped in `effects/items.ts`;
+unknown fields, unresolved origin data and timed effects remain explicit gaps.
+
+The inventory modal submits intent-only requests to `/inventory/items` and
+`/inventory/transfer`; `/inventory/recipients` lists caller-owned characters.
+Imports use the server-only `callerItemSource` with native source policy and caller
+permissions. No raw Item payload is accepted from the browser. Creation is plain
+loot; rules-bearing equipment comes from an exact native template. Edits are
+name/quantity only. Removing a container reparents direct children rather than
+removing them. Transfers require both actors' ownership and empty containers;
+the acknowledged new copy is confirmed before decrementing/deleting its source.
+Cross-actor operations are not atomic. Partial/uncertain outcomes retain operation
+references and never automatically replay. Both actor stores refresh after receipt.
+Existing document contracts, session scoping and world revision checks remain in use;
+no host contract, version floor or production connection was added.
+
+
+### Existing linked spell caches
+
+`activities/linked-spell.ts` resolves a cached spell through its exact
+`flags.dnd5e.cachedFor` and matching `_stats.compendiumSource` (or legacy sourceId).
+A source name or ambiguous identifier is not sufficient. The shared activity
+model uses the granting Cast level and item enchantment overrides. The existing
+consumption planner groups the cached activity's costs and source activity's costs
+against the same resource balances; the ordinary casting slot is suppressed.
+Linked depletion includes the cached spell in the command journal's targets, even
+when depletion depends on a rolled cost. Receipt fingerprints retain source UUIDs
+but ignore incidental timestamps. `activities/spell-cache.ts` also describes and
+builds a missing cache. The caller-bound server resolves the exact readable source,
+revalidates its identity and the actor, creates the native cached spell/enchantment
+shape through the SDK, and confirms the copy through the command journal. Loading
+spends no resources; the generic sheet action opens Spells after confirmation.
+Existing exact caches are reused. Stale-source replacement/refresh and optional
+upcasting remain unfinished; native scene, clock and hook execution stay separate.
+
+### Permanent enchantment application
+
+`activities/enchantment.ts` owns profile-level gates and native target restrictions
+for physical items, spells and features. The shared descriptor feeds one sheet
+modal; the server rebuilds that choice from owned documents before applying or
+removing an exact enchantment. Source profiles remain templates. Applied effects
+have their own identity, native activity/profile origin, enabled/transfer state
+and original changes. Already applied profiles cannot be duplicated; removal stays
+available when the added magic would otherwise disqualify a new application.
+Resource spending remains the separate reviewed action, matching the distinction
+between native use and later enchantment application.
+
+This workflow supports permanent owned profiles only. External profile UUIDs,
+riders/dependent documents, timed/concentration effects and unresolved origin/target
+substitution explain why application is unavailable. It uses existing nested
+SDK effect operations and owner/world/journal protections, with no new contract.
+Alternate attack ability sets are seeded by enchantments before ordinary ability
+choices; derived sets in stored data are ignored. Additional item formula, damage,
+preparation and training mappings cover field families used by native class
+profiles. Mapping their fields is not proof that every attached rider or optional
+feature workflow is complete.

@@ -14,6 +14,11 @@ import { deterministicFormula606 as formula } from '../../logic/preparation/dete
  * Predicates see the unchanged phase-entry item snapshot, not earlier changes. */
 export function projectItemEnchantments(context: RulesContext, plan: EffectPlan) {
     const actor = structuredClone(context.actor), items = (Array.isArray(actor.items) ? actor.items : []).map(record);
+    // Attack abilities are a non-persisted native SetField. Enchantments seed
+    // it before final activity preparation adds ordinary/default abilities.
+    for (const item of items) for (const activity of Object.values(record(record(item.system).activities)).map(record)) {
+        if (activity.type === 'attack') record(activity.attack).abilities = [];
+    }
     const rulePlans:Record<string,EffectPlan> = Object.create(null);
     const issues: string[] = []; const unresolvedItems: Record<string, string[]> = {}; let applied = 0;
     const contributions:{entry:EffectEntry;item:Record<string,unknown>;change:EffectChange;issue:(reason:string)=>void}[]=[];
@@ -41,10 +46,12 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
             if (predicate.status !== 'ready') { issue(`${change.key}: predicate needs context.`); continue; }
             if (!predicate.matches) continue;
             const selector = /^activities\[([a-z]+)\]\.([a-zA-Z0-9_.]+)$/.exec(change.key);
-            const keys = selector ? Object.entries(record(record(item.system).activities)).filter(([, value]) => record(value).type === selector[1]).map(([id]) => `system.activities.${id}.${selector[2]}`) : [change.key];
+            const keys = change.key === 'system.ability' && item.type !== 'spell'
+                ? Object.entries(record(record(item.system).activities)).filter(([, value]) => record(value).type === 'attack').map(([id]) => `system.activities.${id}.attack.abilities`)
+                : selector ? Object.entries(record(record(item.system).activities)).filter(([, value]) => record(value).type === selector[1]).map(([id]) => `system.activities.${id}.${selector[2]}`) : [change.key];
             for (const key of keys) {
                 const previous = pathValue(item, key); let value: unknown;
-                if (['system.properties', 'system.damage.base.types'].includes(key)) {
+                if (['system.properties', 'system.damage.base.types'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.attack\.abilities$/.test(key)) {
                     const before = previous === undefined ? [] : previous, incoming = Array.isArray(change.value) ? change.value : [change.value];
                     if (!Array.isArray(before) || before.some(v => typeof v !== 'string') || incoming.some(v => typeof v !== 'string')) { issue(`${key}: invalid set.`); continue; }
                     const values = new Set(before as string[]);
@@ -55,20 +62,44 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
                         }
                         value = [...values];
                     } else { issue(`${key}: set operation is not mapped.`); continue; }
-                } else if (['name', 'img', 'system.rarity', 'system.description.value', 'system.method'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.attack\.ability$/.test(key)) {
+                } else if (['name', 'img', 'system.rarity', 'system.description.value', 'system.method', 'system.ability', 'system.attunement', 'system.price.denomination', 'system.weight.units'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.(?:attack\.ability|save\.dc\.calculation|check\.dc\.calculation)$/.test(key)) {
                     if (typeof change.value !== 'string' || !['add', 'override'].includes(change.operation)) { issue(`${key}: text operation is not mapped.`); continue; }
-                    const delta = change.value.replaceAll('{}', String(previous ?? ''));
+                    const delta = change.operation==='override'?change.value.replace('{}',String(previous??'')):change.value;
                     value = change.operation === 'add' ? String(previous ?? '') + delta : delta;
-                } else if (['system.armor.magicalBonus', 'system.magicalBonus'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.attack\.bonus$/.test(key)) {
+                } else if (['system.armor.magicalBonus', 'system.magicalBonus', 'system.uses.max', 'system.damage.bonus', 'system.range.value'].includes(key) || /^system\.damage\.(?:base|versatile)\.(?:bonus|custom\.formula)$/.test(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.(?:attack\.bonus|healing\.(?:bonus|custom\.formula)|damage\.critical\.bonus|(?:save|check)\.dc\.formula|flat\.(?:attack|save))$/.test(key)) {
                     value = composeFormulaEffect606(previous, change.value, change.operation);
                     if (value === null) { issue(`${key}: formula operation needs context.`); continue; }
-                } else if (['system.price.value', 'system.armor.value'].includes(key)) {
+                } else if (['system.price.value', 'system.armor.value', 'system.weight.value', 'system.proficient', 'system.prepared', 'system.strength'].includes(key) || /^system\.damage\.(?:base|versatile)\.(?:number|denomination)$/.test(key)) {
                     const before = formula(previous ?? 0, context.bindings), delta = formula(change.value, context.bindings);
                     if (before === null || delta === null) { issue(`${key}: numeric input needs context.`); continue; }
                     const operations: Record<string, () => number> = { add: () => before + delta, subtract: () => before - delta, multiply: () => before * delta, override: () => delta, upgrade: () => Math.max(before, delta), downgrade: () => Math.min(before, delta) };
                     if (!Object.hasOwn(operations, change.operation)) { issue(`${key}: numeric operation is not mapped.`); continue; }
                     value = Math.max(0, operations[change.operation]());
-                } else if (key === 'system.activation' && change.operation === 'override' && change.value && typeof change.value === 'object' && !Array.isArray(change.value)) value = structuredClone(change.value);
+                } else if (/^system\.activities\.[a-zA-Z0-9_-]+\.attack\.flat$/.test(key) || /^system\.damage\.(?:base|versatile)\.custom\.enabled$/.test(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.healing\.custom\.enabled$/.test(key)) {
+                    if(change.value!==null&&!['boolean','string','number'].includes(typeof change.value)){issue(`${key}: invalid Boolean delta.`);continue;}
+                    const before=Boolean(previous),delta=change.value==='false'?false:Boolean(change.value);
+                    const operations:Record<string,()=>boolean>={add:()=>before||delta,subtract:()=>before!==delta,multiply:()=>before&&delta,override:()=>delta,upgrade:()=>before||delta,downgrade:()=>before&&delta};
+                    if(!Object.hasOwn(operations,change.operation)){issue(`${key}: Boolean operation is not mapped.`);continue;}
+                    value=operations[change.operation]();
+                } else if (['system.activation', 'system.duration', 'system.range', 'system.target'].includes(key) && change.operation === 'override') {
+                    // Native CastActivity serializes these schema overrides as
+                    // JSON. They describe the spell; they do not run a timer,
+                    // place a template or mutate the actor's stored spell.
+                    let parsed: unknown = change.value;
+                    if (typeof parsed === 'string') {
+                        try { parsed = parsed.length <= 16384 ? JSON.parse(parsed) : null; }
+                        catch { parsed = null; }
+                    }
+                    const plain = (input: unknown, depth = 0): boolean => {
+                        if (depth > 4) return false;
+                        if (input === null || ['string', 'boolean'].includes(typeof input)) return true;
+                        if (typeof input === 'number') return Number.isFinite(input);
+                        return !!input && typeof input === 'object' && !Array.isArray(input) && Object.entries(input).every(([key, value]) =>
+                            !['__proto__', 'prototype', 'constructor'].includes(key) && plain(value, depth + 1));
+                    };
+                    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !plain(parsed)) { issue(`${key}: invalid schema override.`); continue; }
+                    value = structuredClone(parsed);
+                }
                 else { issue(`${key}: item contribution is not mapped yet.`); continue; }
                 setProjectedValue(item, key, value);
                 if (key === 'system.rarity' && typeof value === 'string') setProjectedValue(item, 'system.rarities', value ? [value] : []);

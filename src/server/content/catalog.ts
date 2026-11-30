@@ -1,5 +1,6 @@
 import { SdkError, type SystemAdapter } from '@sheet-delver/sdk';
 import info from '../../../info.json';
+import { INVENTORY_TYPES } from '../../rules/shared/inventory';
 import { itemSummary, itemDetail } from '../../logic/content/projection';
 import { documentIdentity, record } from '../../logic/native/6.0.6/source';
 import { assertSameRulesContext, resolveRulesContext, type RulesContext } from '../../logic/rules-context';
@@ -24,7 +25,7 @@ function revalidate(runtime: CallerContentRuntime, reviewed: RulesContext) {
 function allowed(runtime: CallerContentRuntime, packId: string) {
     return runtime.access?.canReadPack(packId) === true && runtime.access.packs().some(pack => pack.id === packId && pack.type === 'Item');
 }
-export async function callerCatalog(runtime: CallerContentRuntime, options: { page?: number; pageSize?: number; packId?: string } = {}) {
+export async function callerCatalog(runtime: CallerContentRuntime, options: { page?: number; pageSize?: number; packId?: string; inventoryOnly?: boolean } = {}) {
     const page = options.page ?? 1, pageSize = options.pageSize ?? 50;
     if (!Number.isSafeInteger(page) || page < 1 || page > 10000 || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 100) throw new SdkError('validation', 'Invalid content page');
     const { context, policy } = begin(runtime);
@@ -52,6 +53,7 @@ export async function callerCatalog(runtime: CallerContentRuntime, options: { pa
         }
         try {
             const summary = itemSummary(row, uuid);
+            if(options.inventoryOnly && (!summary.identified || !INVENTORY_TYPES.has(String(summary.type))))return [];
             return [{ ...summary, defaultSelected: summary.edition === '2024' }];
         } catch {
             unavailable.push({ uuid, reason: 'invalid-content-source' });
@@ -62,7 +64,7 @@ export async function callerCatalog(runtime: CallerContentRuntime, options: { pa
     const world = selected ? { rows: [], total: 0 } : await runtime.documents.list('Item', { page, pageSize }, { minOwnership: 'observer' });
     const worldItems = world.rows.flatMap(row => {
         if (typeof row._id !== 'string') return [];
-        try { return [itemSummary(row, `Item.${row._id}`)]; } catch { return []; }
+        try { const summary=itemSummary(row, `Item.${row._id}`);return options.inventoryOnly && (!summary.identified || !INVENTORY_TYPES.has(String(summary.type)))?[]:[summary]; } catch { return []; }
     });
     revalidate(runtime, context);
     return {
@@ -75,7 +77,7 @@ export async function callerCatalog(runtime: CallerContentRuntime, options: { pa
         limitations: ['E01: optional undeclared packs cannot be read through the current public contract', 'Metadata only; native descriptions and creation choices are not implemented'],
     };
 }
-export async function callerItemDetail(runtime: CallerContentRuntime, uuid: string) {
+export async function callerItemSource(runtime: CallerContentRuntime, uuid: string) {
     const identity = documentIdentity(uuid);
     if (!identity) throw new SdkError('validation', 'Canonical Item UUID required');
     const { context, policy } = begin(runtime);
@@ -93,5 +95,10 @@ export async function callerItemDetail(runtime: CallerContentRuntime, uuid: stri
     // Reject mismatched receipts; a same-name row from another pack/copy is never a substitute.
     if (row._id !== identity.id || identity.kind === 'catalog' && row.uuid !== uuid
         || typeof row.uuid === 'string' && row.uuid !== uuid) throw new SdkError('conflict', 'Content identity changed; reload');
-    return { context: { identity: context.identity, profile: context.profile }, item: itemDetail(row, uuid) };
+    return { context: { identity: context.identity, profile: context.profile }, source: row };
+}
+/** Raw source stays server-only; public detail remains a deliberate projection. */
+export async function callerItemDetail(runtime: CallerContentRuntime, uuid: string) {
+    const result = await callerItemSource(runtime, uuid);
+    return { context: result.context, item: itemDetail(result.source, uuid) };
 }

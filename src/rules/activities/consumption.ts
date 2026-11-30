@@ -1,3 +1,5 @@
+import {linkedSpell} from './linked-spell';
+import {resolveForward} from './forward';
 import { executionBindings } from '../shared/phase-values';
 import {boundFormula,simpleRollFormula} from './formulas';
 import {alterDiceExpression,diceAtoms} from '../shared/dice-expression';
@@ -40,12 +42,13 @@ export function scaledConsumptionValue(value:unknown,scalingFormula:unknown,step
 }
 
 export function consumptionDescriptor(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, activityId: string, casting?: CastingResult): RuleConsumption | undefined {
+    const resolved=resolveForward(item,activity);if(resolved.reason)return;activity=resolved.activity;
     const data = record(item.system), consume = record(activity.consumption), level = number(data.level) ?? 0;
-    const method = spellMethod(data);
+    const method = spellMethod(data), linked = linkedSpell(context, item);
     const weaponChoices=activity.type==='attack'?weaponRollChoices(context,item):[];
     const hasWeaponCost=weaponChoices.some(choice=>choice.ammunition||choice.mode.startsWith('thrown'));
-    const requiresSlot = item.type === 'spell' && level > 0 && ['spell', 'pact'].includes(method) && consume.spellSlot !== false;
-    if (!safeId(item._id) || !safeId(activityId) || data.identified === false || !hasWeaponCost && !requiresSlot && !(Array.isArray(consume.targets) && consume.targets.length) && !(item.type === 'spell' && !METHODS.has(method))) return;
+    const requiresSlot = !linked.linked && item.type === 'spell' && level > 0 && ['spell', 'pact'].includes(method) && consume.spellSlot !== false;
+    if (!safeId(item._id) || !safeId(activityId) || data.identified === false || !linked.linked && !hasWeaponCost && !requiresSlot && !(Array.isArray(consume.targets) && consume.targets.length) && !(item.type === 'spell' && !METHODS.has(method))) return;
     const slots = requiresSlot ? (casting ?? evaluateCasting(context)).slots.filter(pool => pool.level >= level && pool.maximum !== null && pool.maximum > 0)
         .map(pool => ({ value: pool.key, label: `${pool.label} · ${pool.current ?? '?'} remaining` })) : [];
     return { ...(hasWeaponCost?{weaponChoices:weaponChoices.map(({value,label})=>({value,label})),defaultWeaponChoice:weaponChoices[0]?.value}:{}),itemId: item._id, activityId, label: `${itemName(item)} · ${text(activity.name) ?? text(activity.type) ?? 'Activity'}`, requiresSlot, slots,
@@ -57,13 +60,16 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     const result: ConsumptionPlan = { label: 'Activity resources', itemId, activityId, slot, weaponChoice, rolls:[], targets:[], changes: [], deletions: [], issues: [] };
     const issue = (reason: string) => result.issues.push(reason);
     const item = context.owned.find(item => item._id === itemId && record(item.system).identified !== false);
-    const activity = record(record(record(item?.system).activities)[activityId]);
+    const forwarded=resolveForward(item??{},record(record(item?.system).activities)[activityId]);
+    const activity = forwarded.activity;
+    if(forwarded.reason){issue(forwarded.reason);return result;}
     if (!safeId(itemId) || !safeId(activityId) || !item || !Object.keys(activity).length) { issue('The exact owned activity is unavailable.'); return result; }
     const casting = evaluateCasting(context), descriptor = consumptionDescriptor(context, item, activity, activityId, casting), data = record(item.system), consume = record(activity.consumption);
     result.label = descriptor?.label ?? itemName(item);
     if (context.itemIssues?.[itemId]?.length || actorIssues.length) issue('Effects affecting this activity or its resource limits need interpretation.');
-    const flags = record(record(item.flags).dnd5e);
-    if (['cast', 'forward'].includes(String(activity.type)) || flags.cachedFor) issue('Linked activity consumption must be resolved in Foundry.');
+    const flags = record(record(item.flags).dnd5e), linked = linkedSpell(context, item);
+    if (linked.reason) issue(linked.reason);
+    if (['cast', 'forward'].includes(String(activity.type))) issue('Open the cached spell to review linked activity consumption.');
     if (flags.spellLevel || flags.scaling) issue('Preset activity scaling must be resolved in Foundry.');
     if (['legendary', 'mythic', 'crew'].includes(String(record(activity.activation).type))) issue('This activation has additional action costs not mapped for character spending.');
     const method = spellMethod(data);
@@ -71,15 +77,15 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     const selected = descriptor?.requiresSlot ? casting.slots.find(pool => pool.key === slot && descriptor.slots.some(option => option.value === slot)) : null;
     if (descriptor?.requiresSlot && !selected) issue('Choose an available spell-slot pool at or above the spell level.');
     if (!descriptor?.requiresSlot && slot) issue('This activity does not consume a casting slot.');
-    const bindings = executionBindings(context), baseLevel = number(data.level) ?? 0, increase = selected ? selected.level - baseLevel : 0;
-    bindings['item.level'] = selected?.level ?? baseLevel;
+    const bindings = executionBindings(context), baseLevel = number(data.level) ?? 0, castLevel = selected?.level ?? linked.level ?? baseLevel, increase = castLevel - baseLevel;
+    bindings['item.level'] = castLevel;
     if (number(data.levels) !== null) bindings['item.levels'] = Number(data.levels);
     const ability = casting.activityAbilities.get(item);
     if (ability && bindings[`abilities.${ability}.mod`] !== undefined) bindings.mod = bindings[`abilities.${ability}.mod`];
     const ownMax = formula(record(data.uses).max ?? '', { ...context.bindings, 'item.level': baseLevel, ...(number(data.levels) === null ? {} : {'item.levels': Number(data.levels)}) }); if (ownMax !== null) bindings['item.uses.max'] = ownMax;
     const touch=(id:string|null)=>{if(!result.targets.includes(id))result.targets.push(id);};
-    const resolveCost=(key:string,value:unknown,scaling:unknown,steps:number)=>{
-        const expression=scaledConsumptionFormula(value,scaling,steps,bindings,context.expressions);
+    const resolveCost=(key:string,value:unknown,scaling:unknown,steps:number,costBindings=bindings)=>{
+        const expression=scaledConsumptionFormula(value,scaling,steps,costBindings,context.expressions);
         if(expression===null)return null;
         const deterministic=formula(expression,{});if(deterministic!==null)return deterministic;
         const total=resolvedCosts[key];
@@ -134,46 +140,64 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
             if (!result.deletions!.some(row => row.itemId === id)) write(id, `${path}.spent`, 0, `${label} spent`);
         } else write(id, `${path}.spent`, after, `${label} spent`);
     };
-    const targets = consume.targets ?? [];
-    if (!Array.isArray(targets)) issue('Consumption targets are malformed.');
-    for (const [index,raw] of (Array.isArray(targets) ? targets : []).entries()) {
-        const row = record(raw), type = text(row.type) ?? 'activityUses', target = text(row.target) ?? '';
-        const scaling = record(row.scaling), mode = text(scaling.mode);
-        if (increase && mode && !['amount', 'level'].includes(mode)) { issue('This resource scaling mode is not mapped.'); continue; }
-        const costKey=`cost-${index}`,cost=resolveCost(costKey,row.value??'1',scaling.formula,mode==='amount'?increase:0);
-        if (!valid(cost)) { issue('Negative, fractional or unresolved costs require manual resolution.'); continue; }
-        if (!cost&&(!result.rolls.some(roll=>roll.key===costKey)||Object.hasOwn(resolvedCosts,costKey))) continue;
-        if (type === 'activityUses') uses(item, `system.activities.${activityId}.uses`, cost, result.label);
-        else if (type === 'itemUses' || type === 'material') {
-            const found = !target && type === 'itemUses' ? item : ownedTarget(target);
-            if (!found || !safeId(found._id)) { issue('A resource item is missing, ambiguous, concealed or has unresolved effects.'); continue; }
-            if (result.deletions!.some(row => row.itemId === found._id)) { issue('Multiple costs attempt to consume the same depleted item.'); continue; }
-            if (type === 'itemUses') uses(found, 'system.uses', cost, itemName(found));
-            else { spend(found._id, 'system.quantity', cost, `${itemName(found)} quantity`); if (cost&&record(record(found.system).uses).autoDestroy === true) deplete(found); }
-        } else if (type === 'attribute') {
-            // Only resource counters, never arbitrary Actor fields or derived stats.
-            if (!/^(?:resources\.[A-Za-z0-9_-]+\.value|attributes\.hp\.(?:value|temp)|currency\.(?:pp|gp|ep|sp|cp))$/.test(target)) issue('This attribute cost is not a mapped source resource.');
-            else spend(null, `system.${target}`, cost, target);
-        } else if (type === 'spellSlots') {
-            touch(null);
-            const level = scaledConsumptionValue(target,scaling.formula,mode==='level'?increase:0,bindings), key = level === null ? '' : `spell${Math.min(9, Math.max(1, level))}`;
-            const pool = casting.slots.find(pool => pool.key === key);
-            if (!pool?.maximum) issue('The configured spell-slot pool is unavailable.');
-            else spend(null, `system.spells.${key}.value`, cost, pool.label, 0);
-        } else if (type === 'hitDice') {
-            const classes = context.owned.filter(item => item.type === 'class' && record(item.system).identified !== false && (['smallest', 'largest'].includes(target) || record(record(item.system).hd).denomination === target));
-            if (['smallest', 'largest'].includes(target)) classes.sort((a,b) => String(record(record(a.system).hd).denomination).localeCompare(String(record(record(b.system).hd).denomination), 'en', {numeric:true}) * (target === 'largest' ? -1 : 1));
-            let remaining = cost;
-            for (const cls of classes) {
-                touch(String(cls._id));
-                if (context.itemIssues?.[String(cls._id)]?.length) { issue('Effects affecting a hit-die pool need interpretation.'); break; }
-                const data = record(cls.system), hd = record(data.hd), extra = formula(hd.additional ?? '', bindings), levels = number(data.levels), spent = current(String(cls._id), 'system.hd.spent', 0);
-                if (!valid(levels) || extra === null || !valid(spent)) { issue('A hit-die pool is unresolved.'); break; }
-                const delta = Math.min(remaining, Math.max(0, levels + extra - spent)); remaining -= delta;
-                if (delta) write(String(cls._id), 'system.hd.spent', spent + delta, `${itemName(cls)} hit dice spent`);
-            }
-            if (remaining) issue('Not enough eligible hit dice.');
-        } else issue(`Consumption type ${type} is not mapped.`);
+    const groups = [{item, activityId, consume, bindings, prefix: ''}];
+    if (linked.item && linked.activity && linked.activityId && consume.spellSlot !== false) {
+        const sourceBindings = executionBindings(context), sourceData = record(linked.item.system);
+        // CastActivity.getRollData supplies the linked spell's effective level,
+        // while all other item fields and costs belong to the source item.
+        sourceBindings['item.level'] = castLevel;
+        if (number(sourceData.levels) !== null) sourceBindings['item.levels'] = Number(sourceData.levels);
+        const sourceMax = formula(record(sourceData.uses).max ?? '', sourceBindings);
+        if (sourceMax !== null) sourceBindings['item.uses.max'] = sourceMax;
+        groups.push({item: linked.item, activityId: linked.activityId, consume: record(linked.activity.consumption), bindings: sourceBindings, prefix: 'linked-'});
+        if (['legendary', 'mythic', 'crew'].includes(String(record(linked.activity.activation).type))) issue('The linked source has additional action costs not mapped for character spending.');
+    }
+    for (const group of groups) {
+        const targets = group.consume.targets ?? [];
+        if (!Array.isArray(targets)) issue('Consumption targets are malformed.');
+        for (const [index,raw] of (Array.isArray(targets) ? targets : []).entries()) {
+            const row = record(raw), type = text(row.type) ?? 'activityUses', target = text(row.target) ?? '';
+            const scaling = record(row.scaling), mode = text(scaling.mode);
+            if (increase && mode && !['amount', 'level'].includes(mode)) { issue('This resource scaling mode is not mapped.'); continue; }
+            const costKey=`${group.prefix}cost-${index}`,cost=resolveCost(costKey,row.value??'1',scaling.formula,mode==='amount'?increase:0,group.bindings);
+            if (!valid(cost)) { issue('Negative, fractional or unresolved costs require manual resolution.'); continue; }
+            if (!cost&&(!result.rolls.some(roll=>roll.key===costKey)||Object.hasOwn(resolvedCosts,costKey))) continue;
+            if (type === 'activityUses') uses(group.item, `system.activities.${group.activityId}.uses`, cost, itemName(group.item));
+            else if (type === 'itemUses' || type === 'material') {
+                const found = !target && type === 'itemUses' ? group.item : ownedTarget(target);
+                if (!found || !safeId(found._id)) { issue('A resource item is missing, ambiguous, concealed or has unresolved effects.'); continue; }
+                if (result.deletions!.some(row => row.itemId === found._id)) { issue('Multiple costs attempt to consume the same depleted item.'); continue; }
+                if (type === 'itemUses') uses(found, 'system.uses', cost, itemName(found));
+                else { spend(found._id, 'system.quantity', cost, `${itemName(found)} quantity`); if (cost&&record(record(found.system).uses).autoDestroy === true) deplete(found); }
+            } else if (type === 'attribute') {
+                // Only resource counters, never arbitrary Actor fields or derived stats.
+                if (!/^(?:resources\.[A-Za-z0-9_-]+\.value|attributes\.hp\.(?:value|temp)|currency\.(?:pp|gp|ep|sp|cp))$/.test(target)) issue('This attribute cost is not a mapped source resource.');
+                else spend(null, `system.${target}`, cost, target);
+            } else if (type === 'spellSlots') {
+                touch(null);
+                const level = scaledConsumptionValue(target,scaling.formula,mode==='level'?increase:0,group.bindings), key = level === null ? '' : `spell${Math.min(9, Math.max(1, level))}`;
+                const pool = casting.slots.find(pool => pool.key === key);
+                if (!pool?.maximum) issue('The configured spell-slot pool is unavailable.');
+                else spend(null, `system.spells.${key}.value`, cost, pool.label, 0);
+            } else if (type === 'hitDice') {
+                const classes = context.owned.filter(item => item.type === 'class' && record(item.system).identified !== false && (['smallest', 'largest'].includes(target) || record(record(item.system).hd).denomination === target));
+                if (['smallest', 'largest'].includes(target)) classes.sort((a,b) => String(record(record(a.system).hd).denomination).localeCompare(String(record(record(b.system).hd).denomination), 'en', {numeric:true}) * (target === 'largest' ? -1 : 1));
+                let remaining = cost;
+                for (const cls of classes) {
+                    touch(String(cls._id));
+                    if (context.itemIssues?.[String(cls._id)]?.length) { issue('Effects affecting a hit-die pool need interpretation.'); break; }
+                    const data = record(cls.system), hd = record(data.hd), extra = formula(hd.additional ?? '', bindings), levels = number(data.levels), spent = current(String(cls._id), 'system.hd.spent', 0);
+                    if (!valid(levels) || extra === null || !valid(spent)) { issue('A hit-die pool is unresolved.'); break; }
+                    const delta = Math.min(remaining, Math.max(0, levels + extra - spent)); remaining -= delta;
+                    if (delta) write(String(cls._id), 'system.hd.spent', spent + delta, `${itemName(cls)} hit dice spent`);
+                }
+                if (remaining) issue('Not enough eligible hit dice.');
+            } else issue(`Consumption type ${type} is not mapped.`);
+        }
+    }
+    if (linked.item && consume.spellSlot !== false) touch(itemId); // Include possible cache deletion before rolling any cost.
+    if (linked.item && result.deletions!.some(row => row.itemId === linked.item!._id)) {
+        result.deletions!.push({itemId, label: `Remove linked ${itemName(item)}`});
     }
     if(weaponChoice){
         const choice=activity.type==='attack'?weaponRollChoices(context,item).find(choice=>choice.value===weaponChoice):undefined;

@@ -245,3 +245,31 @@ additional authorized preparation context; they remain outside this pass. No SDK
 extension or native browser dependency was introduced. ADR status remains Accepted:
 GUI recovery and operator acceptance are still needed, and whole-system parity is
 not established by offline regressions.
+
+## Coverage iteration — November29
+
+The upper-90% request selected another module-only mapping/operation pass. Shared
+scales/dice, forwarding, final flags, item fields and inventory workflows now have
+additional implementations and regressions. The fresh audit retains the 65-row
+baseline and records improvements without claiming the target has been reached.
+Time/combat/original-actor contracts and creation/advancement remain separate scope
+decisions; expanding Core or removing deferred rows is not an implicit consequence
+of a percentage target. The user subsequently confirmed module-only scope. Foundry clock/combat/scene
+automation is a separate integration backlog, not a deduction from module-only
+completion. Rule calculations and relevant sheet workflows remain in scope;
+character creation/advancement remains a separately deferred workflow. Preserve
+the historical broader rubric and publish an explicitly scoped assessment rather
+than silently changing its denominator. This ADR remains Accepted pending
+remaining module workflows and native/operator acceptance.
+
+
+The subsequent cached-spell checkpoint adds source-identity resolution, configured
+casting levels and aggregated linked charges through the same catalog/journal.
+Permanent spell-detail JSON overrides are item projections. The next checkpoint
+adds missing-cache creation from exact caller-readable sources and permanent
+owned-item/spell enchantment application/removal. Shared descriptors supply both
+UI and server choices; no rule calculation returns to presentation components.
+Native6.1.2 installed pack inventories identify class profiles and their remaining
+riders, duration and workflow dependencies. Optional linked upcasting, cache
+refresh and native use hooks remain separate. No Core contract is introduced;
+ADR0004 remains Accepted pending remaining mappings and operator acceptance.

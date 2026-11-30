@@ -9,7 +9,7 @@ export function weaponModes(context: RulesContext, item: Record<string,unknown>)
     const data=record(item.system),properties=Array.isArray(data.properties)?data.properties:[],kind=record(data.type).value;
     const melee=['simpleM','martialM'].includes(String(kind)),ranged=['simpleR','martialR','siege'].includes(String(kind));
     const versatile=properties.includes('ver'),two=properties.includes('two'),thrown=properties.includes('thr');
-    const light=properties.includes('lgt') || record(record(context.actor.flags).dnd5e).enhancedDualWielding===true&&melee&&!two;
+    const light=properties.includes('lgt') || record(record((context.executionActor??context.actor).flags).dnd5e).enhancedDualWielding===true&&melee&&!two;
     const modes:{value:string;label:string}[]=[];
     if(!(thrown&&ranged)) {
         if(versatile||!two)modes.push({value:'oneHanded',label:'One-handed'});

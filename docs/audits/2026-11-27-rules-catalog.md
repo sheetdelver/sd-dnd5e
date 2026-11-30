@@ -4,7 +4,308 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
-## Current checkpoint — November29
+## Current scope — November29, user clarification
+
+The user confirmed **module-only rules and character-sheet workflows**. The
+upper-90% target is not Foundry feature parity. Combat turns, authoritative clock
+synchronization, scene/token placement and native client hooks are a separate
+integration backlog. Their absence must not lower the module-only completion
+score. Durations, concentration, conditions and their mathematical consequences
+are still D&D rules; this scope decision does not erase those calculations.
+
+The older 65-row assessment below remains historical evidence. The current
+checkpoint publishes a scoped selection with each exclusion recorded. It mixes some
+rule calculations with VTT execution in the same row, so neither that total nor
+its effects-category ceiling is the target for this pass. Keep unresolved rule portions of mixed capabilities partial; do not turn a
+missing rule into a completed rule just by excluding its automation. Existing
+creation/advancement deferrals remain separately identified workflows, not clock
+or scene integration. No Core/SDK or native-runtime work is selected.
+
+### Current checkpoint — linked spells and permanent enchantments
+
+Missing linked-spell caches now load from exact caller-readable sources through
+existing SDK Item operations. The copy retains native mechanics/artwork and Cast
+adjustments. Exact existing caches are reused; missing source access, changed
+sources and uncertain writes cannot silently create/spend again. Successful loading
+opens the Spells tab. Loading itself does not spend resources.
+
+Permanent native enchantment profiles can now be applied or removed on owned
+physical items, features and spells. The shared rules descriptor supplies profile
+level gates, target restrictions, effects summaries and availability. The server
+recomputes the choice and uses nested SDK effects plus the command journal.
+Timed/concentration profiles, riders/dependents, external profiles and unresolved
+origin/target substitutions remain explicit exceptions. Resource spending is a
+separate action. Existing effects are not duplicated, and removal remains available
+when the enchantment itself makes an item ineligible for another application.
+
+Native6.1.2 class profiles exposed additional mapped fields: alternate attack ability
+sets, healing/item damage bonuses, custom weapon formulas, preparation, proficiency
+and range formulas. These feed the shared evaluator; the UI contains no new
+calculations. This does not complete profiles whose riders or other workflows
+remain unsupported.
+
+**Fresh scoped assessment:** 59 active capabilities: 38 implemented, 19 partial,
+2 missing = **80.5%** with half credit for partial capabilities. The 54 routine
+rule families are **85.2%**. These are conservative planning estimates, not native
+parity, code coverage or playtest results. The upper-90% target is **not reached**.
+The [current evidence](evidence/2026-11-29-item-workflows.json) preserves the older
+65-row rubric, lists all active IDs and explicitly separates deferred clock/combat,
+original-actor delivery, token-order/teleport orchestration and previously deferred
+creation/advancement. Their exclusion is a scope correction, not work completed.
+Summon/Transform rule workflows stay visible as missing; partial rule consequences
+remain partial even when associated VTT automation is deferred.
+
+The [installed catalog inventory](evidence/2026-11-29-native-catalog-inventory.json)
+counts top-level Items separately from embedded effects across nine native packs.
+It includes 280 modern class/feature/subclass Items, 235 legacy class-feature Items,
+35 legacy race/feature Items and 63 modern origin Items. Pack data was copied before
+opening databases; no original pack or local world was changed. Names and field
+families guide the remaining work; loading/counting documents proves no behavior.
+
+Verification: 58 existing/affected catalog and journal suites, explicit 530-file
+typing, isolated package checks and both new modal flows at360/820/1280px pass.
+Browser checks use a mocked SDK; no live Foundry/operator acceptance is claimed.
+Next substantive gaps are rider/dependency bundles, class/species feature acceptance,
+remaining effect targets/predicate contexts, linked-cache refresh and advanced use
+choices, concentration workflows, and summon/transform rule projections. No Core
+or SDK work was performed or selected.
+
+### Previous linked-spell checkpoint
+
+Existing native cached Cast spells now resolve the exact owned granting activity
+and matching source UUID. Their configured casting level, serialized spell-detail
+overrides, flat attack/DC effects and component removals feed the shared model.
+Resource review combines spell and granting-item costs, skips the ordinary caster
+slot, preserves the native `spellSlot=false` opt-out, and includes cached-spell
+removal when a linked consumable is depleted. Costs sharing a pool are aggregated;
+failed affordability checks cannot spend the supported subset. All writes use the
+existing command journal. Source-identity changes invalidate a reviewed operation
+while incidental modification timestamps remain ignored.
+
+This is **partial Cast workflow coverage**: creating/refreshing the cache from an
+external source, optional higher casting levels and full native use side effects
+are not implemented. Missing, concealed, stale or duplicate links remain explicit.
+No name matching, browser runtime or transport was added. The
+[latest evidence](evidence/2026-11-29-linked-spell-coverage.json) records the original
+rubric separately from the accepted scope, source references and current hashes.
+
+Seven affected rule suites and explicit 520-file typing pass. The command fixture
+covers combined costs, confirmed depletion and no replay; these are offline SDK
+checks, not live Foundry/operator acceptance. No presentation component changed
+in this checkpoint. The earlier packaging artifact predates this checkpoint.
+
+## Previous coverage iteration — November29
+
+The user requested further work toward the upper 90s followed by a fresh audit.
+This module-only iteration adds shared calculations and practical inventory
+operations. **That target is not yet reached:** routine existing-character coverage
+is **82.1%**, up from 77.7%; broader native-character coverage
+is **71.5%**, up from 66.9%, using the unchanged 65-row rubric.
+This is an implementation estimate, not measured native parity or a release gate.
+
+The [iteration evidence](evidence/2026-11-29-coverage-iteration.json) retains every
+capability, its status and limitations, baseline link, native source-map hash,
+base commit and hashes of changed implementation files. The original evidence
+below remains the pre-implementation baseline. Partial work remains partial even
+when several new paths now work; neither test counts nor registry-file counts earn
+coverage points.
+
+| Category | Before | After | Implemented / partial / missing |
+| --- | ---: | ---: | ---: |
+| Character preparation | 93.8% | 93.8% | 7 / 1 / 0 |
+| Class, species and casting | 81.2% | 87.5% | 6 / 2 / 0 |
+| Checks and roll calculations | 87.5% | 93.8% | 7 / 1 / 0 |
+| Equipment and inventory | 71.4% | 92.9% | 6 / 1 / 0 |
+| Actions and health | 81.2% | 81.2% | 5 / 3 / 0 |
+| Resources and rests | 85.7% | 85.7% | 5 / 2 / 0 |
+| Effects and preparation | 50.0% | 50.0% | 2 / 6 / 2 |
+| Other native activity types | 0.0% | 7.1% | 0 / 1 / 6 |
+| Character lifecycle | 0.0% | 0.0% | 0 / 0 / 2 |
+
+Routine scope has 38 implemented,
+16 partial and 2 missing capabilities of 56.
+Its partial-credit sensitivity is 75.0–89.3%.
+Broader scope retains 65 capabilities and sensitivity
+65.0–78.1%.
+These ranges describe rubric sensitivity, not statistical confidence.
+
+### Implemented in this iteration
+
+- Inventory imports use exact caller-readable source identities, preserve native
+  mechanics/artwork and create unequipped copies. Ordinary gear creation,
+  name/quantity editing and container-preserving removal use the command journal.
+  Partial/whole stack transfers require ownership of both characters. Recipient
+  acknowledgement precedes source reduction; uncertain copies never deplete or
+  automatically replay. Dependency-bound items need native transfer handling. This is not atomic
+  cross-actor transfer or arbitrary Item authoring.
+- All six native scale types now map, including CR and distance; modified dice,
+  numeric/die subfields, inheritance and ASCII identifier fallbacks feed the shared model.
+- Shared roll expressions support keep/drop, one-pass rerolls, min/max and bounded
+  arithmetic functions. Criticals preserve modified-dice distributions; scaling
+  changes term counts without altering keep/drop modifiers. Native fractional
+  proficiency counts and bounded custom die sizes pass through to SDK rolls.
+- Same-item forward chains reuse supported target rolls and outer-cause costs;
+  missing/cyclic references and linked Cast targets remain explicit.
+- Final Boolean feature flags affect fresh rolls without rebuilding cached totals.
+  Permanent item enchantments now map attunement, weight, currency denomination,
+  use maxima, flat attacks and save/check DC fields. Explicit fixed spell DCs
+  now remain fixed instead of falling back to the default casting DC; a failing
+  regression reproduced the defect before its correction.
+
+### Audit corrections and remaining decisions
+
+Native 6.1.2 `Actor5e.applyDamage` updates HP/temp/max counters and invokes hooks;
+it does **not** itself automate massive damage or damage-at-zero death failures.
+The earlier wording overstated that native automation. Its actual downstream
+concentration challenges and combat-dependent downed/bloodied/prone lifecycle
+remain gaps. No coverage credit was added for correcting the wording.
+
+Keeping the previously deferred time/combat and original-actor context capabilities
+missing imposes an **80% ceiling on the effects category**, even if its other eight
+rows become fully implemented. Keeping those two and creation/advancement deferred
+also prevents a 95% broader-scope result (maximum 61/65 = 93.8%). This was a scope
+conflict in the original rubric; the subsequent user clarification above resolves
+it by separating integration work, not by reopening Core or claiming it completed.
+No Core/SDK change or parked runtime experiment was selected or implemented here.
+
+Remaining module-owned coverage work:
+
+1. **Linked Cast activities:** resolve the exact authorized spell, preserve native
+   cached-spell identity/enchantment overrides, and route cost/scaling ownership
+   to the originating item. Ordinary spell rolls are already available.
+2. **Enchant activities:** target-item selection, reviewed permanent effect creation
+   and recipient/source ownership. Timed application still needs authoritative context.
+3. **Spell/feature mapping inventory:** qualify preparation references and enumerate
+   class/species-specific features; shared wrappers are not proof of every feature.
+4. **Remaining effect schemas/predicates:** item JSON overrides, registered native
+   field expansion and derived item/scaling references. Arbitrary scripts stay outside scope.
+5. **Target check/save requests and application**, plus unowned-recipient transfer
+   design. Neither is proven to require new host contracts without a workflow audit.
+6. **Concentration lifecycle/dependent cleanup:** separate stored local graphs from
+   native runtime-only targets before selecting implementation.
+
+Time/combat, original-actor dependencies, scene-based activity workflows and
+creation/advancement remain visibly separate from this module-only pass. Expanding that scope requires a separate decision; these gaps remain in the
+historical broader denominator, not the clarified module-only target.
+
+### Verification
+
+55 shared catalog/content suites pass; final forward-chain regression also passes.
+Explicit 518-file module typing passes. The inventory modal passes all six controls
+at 360/820/1280px in an isolated mocked-SDK browser fixture, including refreshing
+both transfer actors and no horizontal overflow. Screenshots were inspected;
+this is not live Foundry acceptance. Isolated packaging/boundaries and local
+Markdown/JSON/whitespace checks pass. The package precedes the final fixed-DC
+correction, which passed six affected suites and final typing; no release artifact
+is selected. No live actors, users or worlds changed.
+The prior saved native Krusky/Zanna comparisons were not rerun and do not validate
+these new workflows. ADR0004 stays Accepted; no version, SDK floor or release change.
+
+## Coverage audit — November29 (baseline)
+
+Audited module commit `6a06186` against the locally installed **D&D 6.1.2**
+source map. This is a read-only implementation audit, not a new native acceptance
+run. The [65-capability evidence](evidence/2026-11-29-capability-coverage.json)
+records the exact module revision, native source-map hash, implementation paths,
+native references, status and limits for each row.
+
+**Estimate: approximately 75–80% for routine existing-character use; approximately
+65–70% against broader native character workflows. Whole-system 90% is not established.**
+The previous checkpoint completed its selected mechanics pass; it did not prove
+that all remaining work requires Core/SDK changes. Module-owned gaps remain.
+
+### Basis and denominator
+
+Each named capability receives 1 for implemented, 0.5 for partial and 0 for missing.
+“Implemented” describes the bounded capability, not every possible interaction.
+Rows are equally weighted and deliberately group related mechanics: this is a
+planning rubric, not code coverage, an exhaustive native-field census, play-frequency
+weighting or a measure of remaining effort. GUI quality is outside these scores.
+
+| Capability group | Implemented | Partial | Missing | Estimated coverage |
+| --- | ---: | ---: | ---: | ---: |
+| Character preparation | 7 | 1 | 0 | 93.8% |
+| Class, species and casting | 5 | 3 | 0 | 81.2% |
+| Checks and roll calculations | 6 | 2 | 0 | 87.5% |
+| Equipment and inventory | 5 | 0 | 2 | 71.4% |
+| Actions and health | 5 | 3 | 0 | 81.2% |
+| Resources and rests | 5 | 2 | 0 | 85.7% |
+| Effects and preparation | 2 | 6 | 2 | 50.0% |
+| Other native activity types | 0 | 0 | 7 | 0.0% |
+| Character lifecycle | 0 | 0 | 2 | 0.0% |
+
+- **Routine existing-character scope:** 56 capabilities, 35 implemented, 17 partial,
+  4 missing; 43.5/56 points, or 77.7%. This excludes the seven additional activity
+  types and the creation/advancement lifecycle rows below.
+- **Broader native character scope:** 65 capabilities, 35 implemented, 17 partial,
+  13 missing; 43.5/65 points, or 66.9%. This includes those workflows, even where
+  currently deferred. Counting a deferred gap does not select it for implementation.
+- Changing partial credit from 0.25 to 0.75 gives 70.1–85.3% and 60.4–73.5%
+  respectively. These are rubric sensitivity ranges, not statistical confidence
+  intervals. The rounded estimates above use the 0.5 midpoint.
+- Neither scope includes NPC/group/vehicle sheets, GM scene/canvas tools,
+  bastions, compendium authoring or third-party scripts. No percentage for the
+  entire native D&D system is claimed.
+
+### What works and what remains
+
+Shared preparation, ordinary checks/attacks, casting progression, common resource
+spending and rests are the strongest areas. Equipment calculations and moving
+owned items between containers work; that does not provide a general inventory
+acquisition/editing/transfer workflow.
+
+The 12 class entries and 15 species entries mostly register reusable source mappings.
+They are not 12 fully completed class implementations or 15 fully completed species.
+Owned grants, scales, activities and supported flags feed common calculations.
+There is no complete named-feature inventory for every class/subclass/species, so
+**a class-feature completion percentage cannot yet be defended**. Generic support
+may cover classes without a dedicated wrapper; wrapper counts are not a denominator.
+
+The main gaps are:
+
+1. **Activity execution:**native 6.1.2 registers 13 activity types. Attack, damage,
+   healing, utility and check/save calculations have implementations of varying
+   completeness. Specialized `cast`, `enchant`, `forward`, `order`, `summon`,
+   `teleport` and `transform` execution is absent from the active catalog workflow.
+   `cast` here means an activity invoking another spell; ordinary spell attacks,
+   damage and cast-level choices already work. Source/cost inspection alone is
+   not execution. Check/save target requests and result application are partial.
+2. **Effects and context:**registered initial/final targets, ordinary formulas,
+   self/owning-item predicates and permanent enchantment fields cover bounded
+   families. Unregistered fields, complex dice/formulas, derived source scaling,
+   target/other-actor predicates and complete transformation merges remain gaps.
+   Timed/combat effects need authoritative host context; concentration lifecycle
+   and runtime dependent cleanup remain incomplete.
+3. **Health consequences:**typed damage and death-save rolls work, but damage at
+   zero, massive damage and automatic status consequences remain manual. Some of
+   these are module-owned rule/workflow gaps, not inherently SDK blockers.
+4. **Inventory and lifecycle:**general add/import/create/remove and inter-character
+   transfer controls are not restored in the active catalog workflow. Creation,
+   applying advancement choices, level-up/rebuild and automatic status lifecycle
+   are not complete there. Parked implementations are not accepted functionality.
+
+Do not classify all advanced activities as SDK blockers without examining their
+public document operations and required workflows. Conversely, the synchronous
+cached actor preparation contract currently lacks an original actor and its
+revision; transformation merges cannot safely assume that dependency exists.
+
+### Verification and disposition
+
+This audit inspected local source and retained regression evidence; it made no
+live actor changes and did not rerun the mechanics suites. Previous 47-suite,
+typecheck and package results establish regression checks, not percentage coverage.
+Retained native comparison remains **Krusky 34/34 and Zanna 34/34 core values** from
+November 27. The other six saved characters have no native comparison baseline;
+Zanna's timed True Strike remains unresolved. This is insufficient for broad
+class/subclass or native workflow acceptance.
+
+The appropriate next planning distinction is module-owned workflow gaps versus
+explicitly deferred host context, followed by representative native character
+acceptance. This audit does not reopen creation/advancement, SDK extensions or the
+parked browser experiment, and does not implement GUI changes. ADR-0004 remains
+Accepted. The dated checkpoint below is retained as implementation history.
+
+## Implementation checkpoint — November29
 
 The final module-owned pass adds combined skill/tool checks and travel pace;
 prepared AC inputs, speed/range fields and AC calculation collections; reviewed

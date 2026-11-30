@@ -1,8 +1,8 @@
 import type {DocumentChanges} from './changes';
 import {itemName,record,text} from './source';
 
-const TYPES=new Set(['weapon','equipment','consumable','tool','loot','container']);
-export interface InventoryChoice {id:string;label:string;container:string;destinations:{id:string;label:string}[]}
+export const INVENTORY_TYPES=new Set(['weapon','equipment','consumable','tool','loot','container']);
+export interface InventoryChoice {id:string;label:string;container:string;quantity:number;destinations:{id:string;label:string}[]}
 export interface InventoryMovePlan extends DocumentChanges<string|null> {label:string;destination:string;issues:string[]}
 const owned=(actor:unknown)=>Array.isArray(record(actor).items)?(record(actor).items as unknown[]).map(record):[];
 /** Owned containment only. A destination cannot be this item or any descendant.
@@ -21,9 +21,9 @@ export function inventoryChoices(actor:unknown):InventoryChoice[]{
         }
         return false;
     };
-    return items.filter(item=>TYPES.has(String(item.type))&&text(item._id)&&accessible(item)).map(item=>{
+    return items.filter(item=>INVENTORY_TYPES.has(String(item.type))&&text(item._id)&&accessible(item)).map(item=>{
         const id=String(item._id);
-        return {id,label:itemName(item),container:text(record(item.system).container)??'',destinations:[{id:'',label:'Carried directly'},
+        return {id,label:itemName(item),container:text(record(item.system).container)??'',quantity:typeof record(item.system).quantity==='number'?Number(record(item.system).quantity):1,destinations:[{id:'',label:'Carried directly'},
             ...items.filter(other=>other.type==='container'&&accessible(other,id)).map(other=>({id:String(other._id),label:itemName(other)}))]};
     });
 }
@@ -34,4 +34,45 @@ export function planInventoryMove(actor:unknown,itemId:string,destination:string
     result.label=choice.label;result.destination=target.label;
     if(choice.container!==destination)result.changes.push({itemId,path:'system.container',before:record(owned(actor).find(item=>item._id===itemId)?.system).container??null,after:destination||null,label:'Container'});
     return result;
+}
+
+export interface InventoryDetails {name:string;quantity:number}
+const count=(value:unknown):value is number=>typeof value==='number'&&Number.isSafeInteger(value)&&value>=1&&value<=1e6;
+export function inventoryDetailIssue(details:InventoryDetails):string|null {
+    return !details||typeof details.name!=='string'||!details.name.trim()||details.name.length>200||/[\u0000-\u001f]/.test(details.name)||!count(details.quantity)
+        ? 'Enter a name and a whole quantity between 1 and 1,000,000.' : null;
+}
+/** A server-resolved source copy, never an arbitrary browser-provided Item. */
+export function inventoryCopy(source:unknown,quantity:number,uuid?:string):Record<string,unknown> {
+    const item=record(source),system=record(item.system);
+    if(!INVENTORY_TYPES.has(String(item.type))||system.identified===false||!count(quantity))throw Error('Choose an identified physical item and a valid quantity.');
+    if(item.type==='container'&&quantity!==1)throw Error('Containers are individual items; choose quantity 1.');
+    if(Array.isArray(system.advancement)&&system.advancement.length||Object.keys(record(system.advancement)).length)throw Error('Items with advancement choices require their advancement workflow.');
+    for(const document of [item,...(Array.isArray(item.effects)?item.effects:[]).map(record)]){
+        const flags=record(record(document.flags).dnd5e);
+        if(flags.dependentOn||flags.dependents!==undefined&&(!Array.isArray(flags.dependents)||flags.dependents.length))throw Error('Items linked to dependent documents need their native transfer workflow.');
+    }
+    const copy:Record<string,unknown>={name:itemName(item),type:item.type,img:item.img??'icons/svg/item-bag.svg',system:structuredClone(system),effects:structuredClone(Array.isArray(item.effects)?item.effects:[]),flags:structuredClone(record(item.flags))};
+    const data=record(copy.system);data.container=null;data.quantity=quantity;
+    if(Object.hasOwn(data,'equipped'))data.equipped=false;
+    if(Object.hasOwn(data,'attuned'))data.attuned=false;
+    const flags=record(record(copy.flags).dnd5e);delete flags.advancementOrigin;delete flags.advancementRoot;delete flags.sourceId;
+    if(uuid)copy._stats={compendiumSource:uuid};
+    return copy;
+}
+export function planInventoryEdit(actor:unknown,itemId:string,details:InventoryDetails):DocumentChanges<string|number>{
+    const issue=inventoryDetailIssue(details);if(issue)throw Error(issue);
+    if(!inventoryChoices(actor).some(item=>item.id===itemId))throw Error('Choose an available owned inventory item.');
+    const source=owned(actor).find(item=>item._id===itemId)!;
+    if(source.type==='container'&&details.quantity!==1)throw Error('Containers are individual items; choose quantity 1.');
+    return {changes:[{itemId,path:'name',before:source.name??null,after:details.name.trim(),label:'Name'},
+        {itemId,path:'system.quantity',before:record(source.system).quantity??null,after:details.quantity,label:'Quantity'}].filter(row=>row.before!==row.after)};
+}
+/** Move direct children to the removed container's parent; never delete contents. */
+export function planInventoryRemove(actor:unknown,itemId:string):DocumentChanges<string|null>{
+    const choices=inventoryChoices(actor),choice=choices.find(item=>item.id===itemId);
+    if(!choice)throw Error('Choose an available owned inventory item.');
+    const children=owned(actor).filter(item=>record(item.system).container===itemId);
+    if(children.some(item=>!choices.some(choice=>choice.id===item._id)))throw Error('Move or reveal unavailable container contents before removing this container.');
+    return {changes:children.map(item=>({itemId:String(item._id),path:'system.container',before:itemId,after:choice.container||null,label:'Keep contained item'})),deletions:[{itemId,label:choice.label}]};
 }

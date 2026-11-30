@@ -26,7 +26,9 @@ export function useCharacterOperation(endpoint:string,namespace:string){
                 localStorage.removeItem(key);setOperation(null);
                 setMessage(result.phase==='confirmed'?describe(result):'No changes applied; try again with current character data.');
             }else setMessage(result.message??result.reason??'Check status before trying again.');
-            sdk!.documents.invalidate('Actor',actor!._id);await sdk!.documents.refresh('Actor',actor!._id);
+            const actors=new Set<string>([actor!._id,...(Array.isArray(result.actorIds)?result.actorIds.filter((id:unknown):id is string=>typeof id==='string'&&/^[\w-]{1,128}$/.test(id)):[])]);
+            for(const id of actors){sdk!.documents.invalidate('Actor',id);await sdk!.documents.refresh('Actor',id);}
+            return latest.current === key ? result : undefined;
         }catch(error){if(latest.current===key)setMessage(error instanceof Error?error.message:'Check operation status');}
         finally{inFlight.current=false;setBusy(false);}
     }

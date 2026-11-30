@@ -1,3 +1,7 @@
+import {enchantmentChoice} from './enchantment';
+import {spellCacheChoice} from './spell-cache';
+import {linkedSpell} from './linked-spell';
+import {resolveForward} from './forward';
 import { executionBindings, executionContext } from '../shared/phase-values';
 import {damageRuleBonuses, type DamageRuleBonus} from './damage-rules';
 import { ammunitionDamage } from './ammunition';
@@ -48,12 +52,13 @@ function costCells(item: Record<string, unknown>, activity: Record<string, unkno
 export function evaluateActivities(context: RulesContext, casting: CastingResult) {
     const byItem = new Map<Record<string, unknown>, RuleSection[]>();
     const sections = context.owned.filter(item => record(item.system).identified !== false).flatMap((item, itemIndex) => {
-        const data = record(item.system);
+        const data = record(item.system), linked = linkedSpell(context, item), defaultLevel = linked.level ?? number(data.level) ?? 0;
         const entries = Object.entries(record(data.activities)).map(([key, raw]): RuleSection => {
-            const activity = record(raw), type = text(activity.type) ?? 'unknown', isSpell = item.type === 'spell';
+            const forwarded=resolveForward(item,raw);
+            const activity = forwarded.activity, type = text(activity.type) ?? 'unknown', isSpell = item.type === 'spell';
             const castingAbility = isSpell ? casting.activityAbilities.get(item) ?? null : casting.defaultAbility;
             const save = record(type === 'check' ? activity.check : activity.save), dc = record(save.dc);
-            let calculation = text(dc.calculation) ?? (type === 'save' ? 'initial' : '');
+            let calculation = dc.calculation===''?'':text(dc.calculation) ?? (type === 'save' ? 'initial' : '');
             if (calculation === 'initial') calculation = isSpell ? 'spellcasting' : '';
             const targets = Array.isArray(save.ability) ? save.ability.filter((v): v is string => typeof v === 'string') : [];
             const ability = ['save', 'check'].includes(type) ? ABILITIES.includes(calculation) ? calculation : calculation === 'spellcasting' ? castingAbility
@@ -63,12 +68,14 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             const bindings: Record<string, number> = { ...context.bindings, ...preparedProfile?.bindings };
             if (!profile && ability && bindings[`abilities.${ability}.mod`] !== undefined) bindings.mod = bindings[`abilities.${ability}.mod`];
             else if (!ability && !profile && !(isSpell || calculation === 'spellcasting')) bindings.mod = 0;
-            if (isSpell && number(data.level) !== null) bindings['item.level'] = Number(data.level);
+            if (isSpell && number(data.level) !== null) bindings['item.level'] = defaultLevel;
             const level = number(data.levels); if (level !== null) bindings['item.levels'] = level;
             const itemMax = formula(record(data.uses).max ?? '', bindings);
             if (itemMax !== null) bindings['item.uses.max'] = itemMax;
             const field = (id: string, label: string, value: RuleCell['value'], note = NOTE, state: RuleCell['state'] = 'base'): RuleCell => ({ id, label, value, state: value === null ? 'pending' : state, note });
-            const cells: RuleCell[] = [field('type', 'Activity type', type, 'Recorded activity definition.', 'source')];
+            const cells: RuleCell[] = [field('type', 'Activity type', record(raw).type==='forward'?`Forward → ${type}`:type, 'Recorded activity definition.', 'source')];
+            if (linked.linked) cells.push(field('linked-source', 'Cast from', linked.reason ? null : itemName(linked.item!), linked.reason ?? `Configured cast level ${defaultLevel}. Review resources to spend the granting item’s costs; no automatic caster slot.`));
+            if(forwarded.reason)cells.push(field('forward-target','Forwarded action',null,forwarded.reason));
             const activation = record(isSpell && record(activity.activation).override !== true ? data.activation : activity.activation);
             cells.push(field('activation', 'Activation (source)', [activation.value, activation.type, activation.condition].filter(v => v !== undefined && v !== null && v !== '').join(' ') || 'Not configured', 'Stored activation; availability is not evaluated.', 'source'));
             cells.push({ id: 'uses', label: 'Activity uses', ...resourceSummary(activity.uses, bindings), edit: resourceEdit(item, `system.activities.${key}.uses`, activity.uses, bindings, 'Activity uses remaining') },
@@ -122,8 +129,8 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                 ruleVariants.set(variant,all);return all;
             };
             for (const [index, part] of damageParts.entries()) {
-                const scaling = isSpell && data.level === 0 ? context.level === null ? null : Math.floor((context.level + 1) / 6) : 0;
-                const build = (increase: number | null, castLevel = number(data.level) ?? 0, mode = modes[0]?.value ?? '', isCritical=false) => {
+                const scaling = isSpell && data.level === 0 ? context.level === null ? null : Math.floor((context.level + 1) / 6) : defaultLevel - (number(data.level) ?? 0);
+                const build = (increase: number | null, castLevel = defaultLevel, mode = modes[0]?.value ?? '', isCritical=false) => {
                     const choice=modes.find(choice=>choice.value===mode),attackMode=choice?.mode??mode;
                     const selectedProfile = profile ? attackProfile(context,item,activity,castingAbility,attackMode,choice?.ammunition) : null;
                     const ammo=ammunitionDamage(context,choice?.ammunition),replace=record(record(choice?.ammunition?.system).damage).replace===true&&baseIndex!==-1;
@@ -155,11 +162,11 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                 };
                 const value = build(scaling);
                 const cell = field(part.role==='ammunition'?'damage-ammunition':`damage-${damage?.parts.findIndex(original=>original.key===part.key)??index}`,  part.role === 'healing' ? (part.fact.value?.types.includes('temphp') ? 'Temporary HP formula (base)' : 'Healing formula (base)') : part.role==='ammunition'?'Ammunition damage (roll separately)':'Damage formula (base)', value,
-                    bonusesFor(number(data.level)??0,modes[0]?.value??'',false)[index].reason ?? 'Mapped damage and scaling. Rolling does not spend a slot; weapon modes and critical choices are available; ammunition spending is separate.');
+                    bonusesFor(defaultLevel,modes[0]?.value??'',false)[index].reason ?? 'Mapped damage and scaling. Rolling does not spend a slot; weapon modes and critical choices are available; ammunition spending is separate.');
                 if (typeof value === 'string' && simpleRollFormula(value) && text(item._id)) {
                     cell.formulaRoll = { key: `activity:${item._id}:${key}:${cell.id}`, label: `${itemName(item)} · ${cell.label.replace(/ \(base\)/, '')}`, formula: value };
                     const spellLevel = number(data.level);
-                    if (isSpell && spellLevel !== null && Number.isInteger(spellLevel) && spellLevel >= 1 && spellLevel <= 9) cell.formulaRoll.choices = {
+                    if (isSpell && !linked.linked && spellLevel !== null && Number.isInteger(spellLevel) && spellLevel >= 1 && spellLevel <= 9) cell.formulaRoll.choices = {
                         key: 'castLevel', label: 'Cast level (roll only)', initialValue: String(spellLevel),
                         options: Array.from({ length: 10 - spellLevel }, (_, i) => ({ value: String(spellLevel + i), label: `Level ${spellLevel + i}`, formula: build(i, spellLevel + i) })),
                     };
@@ -167,7 +174,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                 }
                 if (cell.formulaRoll && type === 'attack') {
                     const flags = record(record(context.actor.flags).dnd5e);
-                    const critical = (_value: string | null, castLevel = number(data.level) ?? 0, mode = modes[0]?.value ?? '') => {
+                    const critical = (_value: string | null, castLevel = defaultLevel, mode = modes[0]?.value ?? '') => {
                         const value=build(isSpell && (number(data.level)??0)>0 ? castLevel-Number(data.level) : scaling,castLevel,mode,true);
                         const choice=modes.find(choice=>choice.value===mode);
                         const selectedProfile=profile ? attackProfile(context,item,activity,castingAbility,choice?.mode??mode,choice?.ammunition) : null;
@@ -193,12 +200,12 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                 if (!cell.formulaRoll && typeof cell.value === 'string' && simpleRollFormula(cell.value) && text(item._id)) cell.formulaRoll = { key: `activity:${item._id}:${key}:${cell.id}`, label: `${itemName(item)} · ${cell.label.replace(/ \(base\)/, '')}`, formula: cell.value };
             }
             cells.push(field('application', 'Automatic use effects', null, 'Rolls and reviewed costs are available separately. Target effects and advanced scaling remain manual.'));
-            const itemIssues = context.itemIssues?.[String(item._id)];
+            const itemIssues = [...(context.itemIssues?.[String(item._id)] ?? []), ...(linked.reason ? [linked.reason] : [])];
             if (itemIssues?.length) for (const cell of cells.filter(cell => cell.roll || cell.formulaRoll)) {
-                delete cell.roll; delete cell.formulaRoll; cell.state = 'pending'; cell.value = null; cell.note = `This item's enchantment needs interpretation: ${itemIssues.join(' ')}`;
+                delete cell.roll; delete cell.formulaRoll; cell.state = 'pending'; cell.value = null; cell.note = `This item's rules need interpretation: ${itemIssues.join(' ')}`;
             }
             for (const cell of cells) cell.summary = ['activation', 'attack', 'dc', 'targets', 'roll'].includes(cell.id) || cell.id.startsWith('damage-') || !!cell.edit;
-            return { consumption: consumptionDescriptor(context, item, activity, key, casting), presentation: 'compact', img: text(item.img) ?? undefined, id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${type}`, cells };
+            return { enchantment: enchantmentChoice(context, item, key), spellCache: spellCacheChoice(context, item, key), consumption: consumptionDescriptor(context, item, activity, key, casting), presentation: 'compact', img: text(item.img) ?? undefined, id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${record(raw).type==='forward'?'forward':type}`, cells };
         });
         byItem.set(item, entries);
         return entries;

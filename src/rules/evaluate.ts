@@ -88,6 +88,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             state: result.reason ? 'pending' : 'calculated', note: result.reason ?? (cachedFormulaTarget(result.key) ? 'Current expression for new references; already-prepared HP, speed, capacity or DC stays unchanged.' : 'Composed formula for fresh actions; earlier prepared totals stay unchanged.'),
         })),
     });
+    if(final?.flags.length)groups.find(group=>group.id==='effects')!.sections.push({id:'effect-final-flags',title:'Final feature flags',ruleId:'effects/final-flags',cells:final.flags.map(result=>({id:result.key,label:result.key.slice(12),value:result.value,state:result.reason?'pending':'calculated',note:result.reason??'Current feature flag; already prepared totals remain unchanged.'}))});
     if (final?.traits.length) groups.find(group => group.id === 'effects')!.sections.push({
         id: 'effect-final-traits', title: 'Final trait contributions', ruleId: 'effects/final-traits',
         cells: final.traits.map(result => ({ id: result.key, label: result.key.slice(7),

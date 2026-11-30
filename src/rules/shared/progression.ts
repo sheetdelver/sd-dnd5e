@@ -1,7 +1,9 @@
+import {fallbackIdentifier} from './identifiers';
+import {boundedRollFormula} from './dice-expression';
 import type { RuleCell } from '../model';
 import { number, pending, record, text } from './source';
 
-export interface ScaleResult { identifier: string | null; cell: RuleCell; numeric?: number; expression?: string; period?: string }
+export interface ScaleResult { identifier: string | null; cell: RuleCell; numeric?: number; expression?: string; period?: string; fields?:Record<string,number|string> }
 export function advancements(item: unknown): Record<string, unknown>[] {
     const raw = record(record(item).system).advancement;
     return (Array.isArray(raw) ? raw : Object.values(record(raw))).map(record);
@@ -10,7 +12,7 @@ export function advancements(item: unknown): Record<string, unknown>[] {
 /** Native ScaleValue's property inheritance, without effects or reapplied grants. */
 export function resolveScales(item: unknown, level: number | null, primary: boolean | null): ScaleResult[] {
     return advancements(item).filter(entry => entry.type === 'ScaleValue').map((advancement, index) => {
-        const config = record(advancement.configuration), identifier = text(config.identifier);
+        const config = record(advancement.configuration), identifier = text(config.identifier)??fallbackIdentifier(advancement.name??advancement.title);
         const id = `scale-${String(advancement._id ?? index)}`;
         const label = `${text(advancement.name) ?? text(advancement.title) ?? identifier ?? 'Class scale'} (base progression)`;
         const fail = (note: string): ScaleResult => ({ identifier, cell: pending(id, label, note) });
@@ -20,26 +22,33 @@ export function resolveScales(item: unknown, level: number | null, primary: bool
         if ((restriction === 'primary' && primary === false) || (restriction === 'secondary' && primary === true))
             return { identifier, cell: { id, label, state: 'base', value: 'Not applicable to this class' } };
         if (level === null || !Number.isInteger(level) || level < 0) return fail('A valid advancement level is needed.');
-        if (!['number', 'string', 'usage', 'dice'].includes(String(config.type))) return fail('This progression value type is not mapped yet.');
+        if (!['number', 'numeric', 'string', 'usage', 'dice', 'cr', 'distance'].includes(String(config.type))) return fail('This progression value type is not mapped yet.');
         const steps = Object.entries(record(config.scale));
         if (steps.some(([key]) => !/^\d+$/.test(key))) return fail('Progression contains an invalid level.');
         const merged: Record<string, unknown> = {};
         for (const [, raw] of steps.filter(([key]) => Number(key) <= level).sort(([a], [b]) => Number(a) - Number(b)))
             for (const [key, value] of Object.entries(record(raw))) if (value !== null && value !== undefined) merged[key] = value;
         let value: RuleCell['value'] = null, numeric: number | undefined;
+        const fields:Record<string,number|string>={};
         if (config.type === 'string') value = text(merged.value);
         else if (config.type === 'dice') {
             const faces = number(merged.faces), count = number(merged.number);
-            if (Array.isArray(merged.modifiers) && merged.modifiers.length) return fail('Modified scale dice are not mapped yet.');
+            const modifiers=merged.modifiers??[];
+            if(!Array.isArray(modifiers)||modifiers.some(value=>typeof value!=='string'))return fail('Scale dice modifiers are malformed.');
             if (faces !== null && Number.isInteger(faces) && faces > 0 && (count === null || Number.isInteger(count) && count >= 0))
-                value = `${count ?? ''}d${faces}`;
+                value = `${count ?? ''}d${faces}${modifiers.join('')}`;
+            if(typeof value==='string'&&!boundedRollFormula(value))return fail('Scale dice use an unsupported or unbounded expression.');
+            if(typeof value==='string'){fields.faces=faces!;if(count!==null)fields.number=count;fields.die=`d${faces}${modifiers.join('')}`;fields.mods=modifiers.join('');fields.denom=`d${faces}`;}
         } else {
             value = number(merged.value);
             if (config.type === 'usage' && value !== null && (!Number.isInteger(value) || value < 0)) return fail('Usage progression needs a nonnegative integer.');
-            if (typeof value === 'number') numeric = value;
+            if(config.type==='cr'&&value!==null&&Number(value)<0)return fail('Challenge rating needs a nonnegative value.');
+            if (typeof value === 'number') {numeric = value;fields.value=value;}
         }
         const period = text(merged.period) ?? undefined;
-        return { identifier, numeric, expression: config.type === 'dice' && typeof value === 'string' ? value : undefined, period, cell: { id, label, state: value === null ? 'missing' : 'base', value,
+        const expression=typeof value==='string'&&boundedRollFormula(value)?value:undefined;
+        const detail=config.type==='distance'?`Distance (${text(record(config.distance).units)??'ft'})`:config.type==='cr'?'Challenge rating':undefined;
+        return { identifier, numeric, expression, period, fields, cell: { id, label, state: value === null ? 'missing' : 'base', value, detail,
             note: value === null ? 'No value at this level.' : 'From owned advancement; effect adjustments are not included.' } };
     });
 }

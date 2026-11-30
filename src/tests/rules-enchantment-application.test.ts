@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import {enchantmentChoice, enchantmentPlan} from '../rules/activities/enchantment';
+import {prepareCharacterContext, evaluateCharacter} from '../rules/evaluate';
+import {EnchantmentCommands} from '../server/commands/enchantment';
+import {CommandJournal} from '../server/commands/journal';
+import {temporaryHpRuntime} from './fixtures/temporary-hp-runtime';
+import {record} from '../rules/shared/source';
+import {enchantmentRoutes} from '../server/routes/enchantment';
+
+const source: any = {_id:'infusion',type:'feat',name:'Infusion',system:{activities:{enchant:{type:'enchant',name:'Enhanced Defense',effects:[{_id:'profile',level:{min:2,max:20}}],
+    restrictions:{type:'equipment',categories:['light','medium','heavy'],properties:[],allowMagical:false},duration:{units:'perm'},enchant:{self:false}}}},
+    effects:[{_id:'profile',name:'Enhanced Defense',type:'enchantment',transfer:false,system:{changes:[{key:'system.armor.magicalBonus',type:'add',value:'1'},{key:'system.properties',type:'add',value:'mgc'}]}}]};
+const armor: any = {_id:'armor',name:'Chain Mail',type:'equipment',system:{type:{value:'heavy'},properties:[],equipped:true,armor:{value:16,dex:0,magicalBonus:''}},effects:[]};
+const actor: any = {_id:'hero',type:'character',system:{abilities:{dex:{value:10}}},items:[{_id:'class',type:'class',system:{identifier:'artificer',levels:3}},source,armor]};
+const context = (value=actor) => prepareCharacterContext(value,{rulesVersion:'modern'}).context;
+const before=JSON.stringify(actor),ctx=context(),choice=enchantmentChoice(ctx,ctx.owned[1],'enchant')!;
+assert.equal(choice.profiles[0].unavailable,undefined);assert.equal(choice.targets.find(target=>target.id==='armor')!.unavailable,undefined);
+assert.ok(choice.targets.some(target=>target.id==='armor'));assert.equal(choice.profiles[0].changes.length,2);
+const plan=enchantmentPlan(ctx,'infusion','enchant','armor','profile','apply');
+assert.equal(plan.payload!.transfer,true);assert.equal(plan.payload!._id,undefined);
+assert.equal(record(record(plan.payload!.system).origin).activity,'Actor.hero.Item.infusion.Activity.enchant');
+const enchanted=structuredClone(actor);enchanted.items[2].effects.push({...plan.payload,_id:'applied'});
+const projected=context(enchanted);assert.equal(record(projected.owned[2].system).properties instanceof Array,true);
+assert.equal(record(record(projected.owned[2].system).armor).magicalBonus,'1');
+assert.throws(()=>enchantmentPlan(projected,'infusion','enchant','armor','profile','apply'),/nonmagical|existing/);
+assert.equal(enchantmentPlan(projected,'infusion','enchant','armor','profile','remove').effectId,'applied','Removal remains possible after enchantment makes the item magical');
+const low=structuredClone(actor);low.items[0].system.levels=1;assert.equal(enchantmentChoice(context(low),context(low).owned[1],'enchant')!.profiles.length,0);
+const restricted=structuredClone(actor);restricted.items[1].system.activities.enchant.restrictions.properties=['lgt'];assert.throws(()=>enchantmentPlan(context(restricted),'infusion','enchant','armor','profile','apply'),/property/);
+for (const modify of [
+    (a:any)=>{a.items[1].system.activities.enchant.duration={units:'hour',value:'1'};},
+    (a:any)=>{a.items[1].effects[0].system.rider={items:['Item.extra']};},
+    (a:any)=>{a.items[1].effects[0].system.changes[0].replacement='origin';a.items[1].effects[0].system.changes[0].value='@prof';},
+    (a:any)=>{a.items[1].effects[0].system.isConcealed=true;},
+]) {const a=structuredClone(actor);modify(a);assert.throws(()=>enchantmentPlan(context(a),'infusion','enchant','armor','profile','apply'));}
+assert.ok(evaluateCharacter(actor,{}).groups.flatMap(g=>g.sections).some(section=>section.enchantment?.itemId==='infusion'));
+assert.equal(JSON.stringify(actor),before);
+
+function fixture(){
+    const f=temporaryHpRuntime();Object.assign(f.actor(),structuredClone(actor));let writes=0,loss=false;
+    const target=()=>f.actor().items!.find(item=>item._id==='armor')!;
+    f.req.runtime.documents.effects={create:async(parent,payload)=>{
+        assert.deepEqual(parent,{type:'Actor.hero.Item',id:'armor'});writes++;
+        const created={...structuredClone(payload),_id:`effect${writes}`};(target().effects as any[]).push(created);
+        if(loss)throw Error('Lost acknowledgement');return created;
+    },delete:async(parent,id)=>{assert.deepEqual(parent,{type:'Actor.hero.Item',id:'armor'});writes++;target().effects=(target().effects as any[]).filter(effect=>effect._id!==id);},update:async()=>{throw Error('Unexpected update');}};
+    return {...f,writes:()=>writes,lose:()=>{loss=true;}};
+}
+{
+    const f=fixture(),commands=new EnchantmentCommands(new CommandJournal());
+    assert.equal((await commands.apply(f.req,'hero','apply','infusion','enchant','armor','profile','apply')).phase,'confirmed');
+    await commands.apply(f.req,'hero','apply','infusion','enchant','armor','profile','apply');assert.equal(f.writes(),1,'Duplicate request does not reapply');
+    assert.equal((await commands.apply(f.req,'hero','remove','infusion','enchant','armor','profile','remove')).phase,'confirmed');assert.equal(f.writes(),2);
+    f.owner(false);await assert.rejects(commands.status(f.req,'hero','apply'),/ownership/);
+}
+{
+    const f=fixture(),commands=new EnchantmentCommands(new CommandJournal());f.lose();
+    assert.equal((await commands.apply(f.req,'hero','lost','infusion','enchant','armor','profile','apply')).phase,'uncertain');
+    await commands.apply(f.req,'hero','lost','infusion','enchant','armor','profile','apply');assert.equal(f.writes(),1);
+}
+{
+    const f=fixture();Object.assign(f.req,{method:'POST',json:async()=>({action:'apply',actorId:'hero',operationId:'injected',itemId:'infusion',activityId:'enchant',targetId:'armor',profileId:'profile',payload:{}})});
+    const response=await enchantmentRoutes.enchantment(f.req,{params:Promise.resolve({systemId:'dnd5e',route:['enchantment']})}) as {status:number};
+    assert.equal(response.status,400);assert.equal(f.writes(),0);
+}
+console.log('Permanent enchantment application: profile levels, item restrictions, native payload, removal, owner-scoped SDK and no replay PASS');

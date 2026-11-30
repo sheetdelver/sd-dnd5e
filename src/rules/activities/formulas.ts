@@ -1,4 +1,4 @@
-import {diceAtoms,diceExtreme} from '../shared/dice-expression';
+import {diceAtoms,diceExtreme,boundedRollFormula,alterDiceExpression} from '../shared/dice-expression';
 import type { CharacterRulesModel, RuleFormula } from '../model';
 import type { CatalogOptions } from '../model';
 import type { DamageSource606 } from '../../logic/preparation/damage-source';
@@ -19,18 +19,8 @@ export function boundFormula(source: string, bindings: Record<string, number>, e
     return total === null ? value : String(total);
 }
 
-/** Narrow ordinary dice grammar; unsupported native modifiers remain readable previews. */
-export function simpleRollFormula(source: string): boolean {
-    if (!source || source.length > 4096 || !/^[\d\s.d()+*/-]+$/i.test(source)) return false;
-    let dice = 0, valid = true;
-    const numeric = source.replace(/(\d*)d(\d+)/gi, (_, count, sides) => {
-        const n = count ? Number(count) : 1, d = Number(sides);
-        dice += n;
-        if (!Number.isInteger(n) || n < 1 || d < 1 || d > 1_000_000) valid = false;
-        return '1';
-    });
-    return valid && dice <= 1000 && constant(numeric, {}) !== null;
-}
+/** Bounded native dice terms and ordinary arithmetic functions. */
+export const simpleRollFormula = boundedRollFormula;
 export function formulaRoll(roll: RuleFormula, options: Record<string, unknown> = {}): string | null {
     if (Object.keys(options).some(key => !['rollMode', 'speaker', 'advantage', 'situationalBonus', ...(roll.choices ? [roll.choices.key] : []), ...(Object.hasOwn(roll, 'critical') ? ['damageMode'] : [])].includes(key))) return null;
     if (options.advantage !== undefined && options.advantage !== 'normal' || options.situationalBonus !== undefined) return null;
@@ -55,7 +45,7 @@ export function criticalDamageFormula(source: string, options: CatalogOptions, b
             const maximum=diceExtreme(term.source,true);
             return maximum!==null&&maximum>0?`(${term.source}+${maximum*(1+extra)})`:term.source;
         }
-        if(term.kind==='dice')return term.source.replace(/^(\d*)d/i,(_,count)=>`${Number(count||1)*2+extra}d`);
+        if(term.kind==='dice'&&/^\d*d\d+$/i.test(term.source))return term.source.replace(/^(\d*)d/i,(_,count)=>`${Number(count||1)*2+extra}d`);
         if(!/\d*d\d+/i.test(term.source))return term.source;
         return `(${Array.from({length:2+extra},()=>term.source).join('+')})`;
     }).join('').replace(/\+-/g,'-').replace(/--/g,'+');
@@ -75,7 +65,8 @@ export function scaledDamageFormula(source: DamageSource606 | null | undefined, 
     if (source.scaling.formula) {
         if (!simpleRollFormula(source.scaling.formula)) return;
         // Native Roll.alter with multiplyNumeric changes each dice/numeric term.
-        const additional = source.scaling.formula.replace(/(\d*)d(\d+)|(\d+(?:\.\d+)?|\.\d+)/gi, (_, count, sides, numeric) => sides ? `${Number(count || 1) * steps}d${sides}` : String(Number(numeric) * steps));
+        const additional = alterDiceExpression(source.scaling.formula, steps);
+        if(additional===null)return;
         result = result ? `${result} + (${additional})` : additional;
     }
     return result;

@@ -125,10 +125,30 @@ Fixture counts are not native or operator acceptance.
 Catalog checks now support proficiency dice (including half-proficiency rounding),
 Halfling Lucky, Reliable Talent with advantage/disadvantage, and eligible Elven
 Accuracy attacks through existing SDK dice notation. Display/passive totals stay
-flat; roll formulas carry the dice. Fractional dice counts remain unsupported.
+flat; roll formulas carry the dice, including native bounded fractional proficiency
+counts. General fractional custom-damage dice remain unqualified.
 Native6.1.2 Proficiency, D20Roll and D20Die are the reference. No SDK/floor change.
 
 Dashboard cards format catalog cells through `logic/catalog-presentation.ts`.
 `CharacterRulesModel.combatStats` supplies the existing host HP/hit-die contract
 using the same health/pool calculation. Neither consumer uses older preparation
 values when a catalog model exists. Older layouts retain an explicit fallback.
+
+The November29 extension maps all six ScaleValue types and bounded dice modifiers,
+local forward chains, final Boolean feature flags and additional permanent item
+fields. Inventory add/edit/remove/transfer planners share source validation and
+public SDK command orchestration; their controls do not calculate rules.
+The current coverage audit retains unimplemented workflows and context dependencies.
+
+
+Existing Cast spell caches use `activities/linked-spell.ts` for exact ownership,
+source UUID and configured level. Their costs are combined in the shared
+consumption planner, including linked depletion; cached spells do not implicitly
+spend ordinary caster slots. Spell-detail JSON enchantments stay private to the
+item projection. `spell-cache.ts` builds missing caches from a server-resolved,
+caller-readable source; refresh/replacement and optional linked upcasting remain
+pending. `enchantment.ts` supplies profile/target choices and permanent application
+payloads. UI selects IDs only; command handlers revalidate and apply through the
+SDK journal. Timed, dependent/rider and external profiles remain explicit gaps.
+The item-effect projector also handles seeded attack ability sets and the mapped
+healing/damage/custom-weapon/preparation/range fields used by native class profiles.

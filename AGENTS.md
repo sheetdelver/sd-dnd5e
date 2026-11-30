@@ -220,3 +220,23 @@ module work from original-actor/target/time/runtime dependencies. Do not reopen 
 remaining-work paragraphs as an implementation queue. GUI recovery is next;
 Core/SDK changes stay deferred. Preserve explicit unsupported states for unregistered
 effects, arbitrary scripts and extended formula syntax. No full-parity claim.
+
+## Latest coverage direction — November29
+
+The user selected further category coverage toward the upper 90s and a fresh audit.
+The current iteration evidence is linked at the top of the active rules-catalog
+report; preserve its baseline denominator and explicit unsupported states. Do not
+claim the target is met from test totals or shared wrapper counts. Inventory
+management/transfers, six scale types, bounded dice modifiers, fractional native
+proficiency terms, forward chains and final flags now have focused implementations.
+The user confirmed module-only scope: report deferred host clock/combat/scene
+synchronization separately from module rules and sheet workflows. Keep rule
+consequences and module-owned missing features visible; do not exclude a feature
+merely because Foundry exposes it through an activity. The older GUI-next closeout is historical, not the current task queue.
+
+Missing linked-spell caches and permanent owned-item/spell enchantment profiles
+now have shared descriptors, caller-bound source resolution and journaled SDK
+application. Timed effects, riders/dependent copies and unresolved origin/target
+substitution are separate gaps. Keep native pack inventory counts separate from
+functional coverage; loading a pack or recognizing a field does not prove a
+feature works. The latest audit records this checkpoint and its acceptance limits.
