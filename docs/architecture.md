@@ -8,7 +8,10 @@ terms and excessive nesting remain unavailable before dispatch. Fractional nativ
 proficiency counts emit the equivalent ceiling number of dice; half proficiency
 retains its floor/ceil division. Ordered success/failure counts, odd/even counts,
 deductions and margins join the shared modifier mapping for rolls, criticals,
-scales and recovery. Count modifiers require explicit targets, matching Core.
+scales and recovery. Count modifiers require explicit targets, matching Core. Ordinary roll pools
+support ordered keep/drop and explicit success/failure counts. Criticals copy
+whole pools; scaling changes top-level terms rather than pool children. Nested
+pools remain unavailable because the current SDK evaluator rejects them.
 
 Class preparation formulas resolve mapped numeric and deterministic string-scale
 expressions through the shared binder. Narrative, random or missing inputs remain

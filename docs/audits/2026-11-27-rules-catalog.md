@@ -19,6 +19,19 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — bounded roll pools
+
+Shared formulas now admit ordinary pools with ordered keep/drop and explicit
+success/failure counts. Selection uses original child totals after counting;
+critical damage copies whole pools and native Roll.alter leaves their children
+unchanged. Nested pools remain unavailable because Core rejects their grammar.
+No private host imports, contract changes or new execution path were added.
+
+Focused dice/scaling/recovery suites and473-file typing pass. An offline Core
+comparison checks21admitted formulas/42minimized-maximized totals and7rejected
+shapes, plus8pool admission cases. This verifies the supported host path without
+socket access or native actor mutation. C8/E4 remain partial; totals are unchanged.
+
 ## November30 — forwarded cantrip resources and H3 reconciliation
 
 Cantrip forwarding methods now expose bounded resource amounts in the existing

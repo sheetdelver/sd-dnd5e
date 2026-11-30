@@ -1,9 +1,45 @@
 import {deterministicFormula606 as arithmetic} from '../../logic/preparation/deterministic-formula';
 
 // Bounded native Die modifiers: keep/drop, one-pass rerolls, bounds and counters.
-// Recursive explosions, pools, scripts and random dice counts stay explicit gaps.
+// Recursive explosions, scripts and random dice counts stay explicit gaps.
 const DICE = /(?:\d*)d\d+(?:(?:cs|cf|df|sf)(?:(?:<=|>=|=|<|>)?\d+)?|ms(?:<=|>=|=|<|>)?\d+|even|odd|(?:k[hl]?|d[hl]?)\d*|r(?:\d+)?(?:(?:<=|>=|=|<|>)\d+)?|(?:min|max)\d+)*/gi;
 const MODIFIER = /^(?:(?:cs|cf|df|sf)(?:(?:<=|>=|=|<|>)?\d+)?|ms(?:<=|>=|=|<|>)?\d+|even|odd|(?:k[hl]?|d[hl]?)\d*|r(?:\d+)?(?:(?:<=|>=|=|<|>)\d+)?|(?:min|max)\d+)/i;
+const POOL_MODIFIERS=/^(?:(?:k[hl]?|d[hl]?)\d*|(?:cs|cf)(?:<=|>=|=|<|>)?\d+)*/i;
+const compare=(face:number,operator:string,target:number)=>operator==='<'?face<target:operator==='<='?face<=target:operator==='>'?face>target:operator==='>='?face>=target:face===target;
+
+/** Reduce innermost pools after dice have been replaced with known numbers.
+ * Pool selection uses the original child total, even after a count modifier. */
+function foldPools(source:string):string|null {
+    let result=source;
+    for(let iteration=0;result.includes('{')&&iteration<64;iteration++){
+        const match=/\{([^{}]*)\}/.exec(result);if(!match)return null;
+        const parts:string[]=[];let depth=0,start=0;
+        for(let i=0;i<match[1].length;i++){
+            const char=match[1][i];if(char==='(')depth++;else if(char===')')depth--;
+            else if(char===','&&depth===0){parts.push(match[1].slice(start,i));start=i+1;}
+        }
+        parts.push(match[1].slice(start));
+        if(parts.some(part=>!part.trim())||parts.length>64)return null;
+        const values=parts.map(part=>arithmetic(part,{}));if(values.some(value=>value===null))return null;
+        const rows=values.map((value,index)=>({value:value!,count:value!,active:true,index}));
+        const offset=match.index+match[0].length,modifiers=POOL_MODIFIERS.exec(result.slice(offset))![0];
+        const list=modifiers.match(/(?:k[hl]?|d[hl]?)\d*|(?:cs|cf)(?:<=|>=|=|<|>)?\d+/gi)??[];
+        if(list.length>16||list.some(modifier=>[...modifier.matchAll(/\d+/g)].some(value=>Number(value[0])>1e6)))return null;
+        for(const modifier of list){
+            const count=/^(cs|cf)(<=|>=|=|<|>)?(\d+)$/i.exec(modifier);
+            if(count){for(const row of rows)row.count=compare(row.value,count[2]||'=',Number(count[3]))?1:0;continue;}
+            const selection=/^([kd])([hl])?(\d*)$/i.exec(modifier)!;
+            const keep=selection[1].toLowerCase()==='k',highest=(selection[2]?.toLowerCase()??(keep?'h':'l'))==='h';
+            const active=rows.filter(row=>row.active),quantity=Number(selection[3]||1);
+            active.sort((a,b)=>(keep===highest?a.value-b.value:b.value-a.value)||a.index-b.index);
+            for(const row of active.slice(0,Math.min(active.length,keep?Math.max(0,active.length-quantity):quantity)))row.active=false;
+        }
+        const total=rows.reduce((sum,row)=>sum+(row.active?row.count:0),0);
+        if(!Number.isFinite(total)||Math.abs(total)>1e9)return null;
+        result=result.slice(0,match.index)+`(${total})`+result.slice(offset+modifiers.length);
+    }
+    return /[{}]/.test(result)?null:result;
+}
 export function diceLiteral(source:string):{count:number;sides:number;modifiers:string[]}|null {
     const head=/^(\d*)d(\d+)/i.exec(source);if(!head||/rr/i.test(source))return null;
     const count=Number(head[1]||1),sides=Number(head[2]);
@@ -21,16 +57,20 @@ export function boundedRollFormula(source:string):boolean {
     // deterministic preparation grammar. Keep this module-side, without private
     // host imports. Unavailable formulas must not be offered as runnable rolls.
     if(!source||source.length>256||/[%]|\bround\s*\(/i.test(source))return false;
-    let depth=0;
-    for(const char of source){if(char==='('&&++depth>16)return false;if(char===')'&&--depth<0)return false;}
-    if(depth!==0)return false;
+    const stack:string[]=[];
+    for(const char of source){
+        if(char==='('||char==='{'){if(char==='{'&&stack.includes('{'))return false;stack.push(char);if(stack.length>16)return false;}
+        else if(char===')'||char==='}')if(stack.pop()!==(char===')'?'(':'{'))return false;
+    }
+    if(stack.length)return false;
     let count=0,valid=true;
     const numeric=source.replace(DICE,(term,offset:number)=>{
         const die=diceLiteral(term);if(!die||offset>0&&/[\w.]/.test(source[offset-1])){valid=false;return term;}
         count+=die.count*(1+die.modifiers.filter(modifier=>modifier.startsWith('r')).length);return '1';
     });
     const tokens=numeric.match(/\d+(?:\.\d+)?|[a-zA-Z]+|[^\s]/g)??[];
-    return valid&&count<=1000&&tokens.length<=120&&arithmetic(numeric,{})!==null;
+    const folded=foldPools(numeric);
+    return valid&&count<=1000&&tokens.length<=120&&folded!==null&&arithmetic(folded,{})!==null;
 }
 export type DiceAtom={kind:'number'|'dice'|'group'|'operator';source:string};
 /** Bounded ordinary Roll terms. Parenthetical rolls remain whole terms: native
@@ -45,6 +85,13 @@ export function diceAtoms(input:string):DiceAtom[]|null {
         const tail=source.slice(cursor),die=tail.match(new RegExp('^'+DICE.source,'i'))?.[0],literal=die??/^\d+(?:\.\d+)?/.exec(tail)?.[0];
         if(literal){result.push({kind:/d/i.test(literal)?'dice':'number',source:literal});cursor+=literal.length;continue;}
         if('+-*/%'.includes(source[cursor])){result.push({kind:'operator',source:source[cursor++]});continue;}
+        if(source[cursor]==='{'){
+            const start=cursor++;let depth=1;
+            while(cursor<source.length&&depth){if(source[cursor]==='{')depth++;if(source[cursor]==='}')depth--;cursor++;}
+            if(depth)return null;
+            cursor+=POOL_MODIFIERS.exec(source.slice(cursor))![0].length;
+            result.push({kind:'group',source:source.slice(start,cursor)});continue;
+        }
         const fn=/^(?:floor|ceil|round|abs|min|max)\(/.exec(tail)?.[0];
         if(source[cursor]!=='('&&!fn)return null;
         const start=cursor;cursor+=fn?.length??1;let depth=1;
@@ -61,7 +108,6 @@ export function diceAtoms(input:string):DiceAtom[]|null {
  * Modifiers inspect the rolled face; count overrides do not replace that face. */
 export function diceExtreme(source:string,maximize:boolean):number|null {
     if(!boundedRollFormula(source))return null;
-    const compare=(face:number,operator:string,target:number)=>operator==='<'?face<target:operator==='<='?face<=target:operator==='>'?face>target:operator==='>='?face>=target:face===target;
     const expression=source.replace(DICE,term=>{
         const die=diceLiteral(term)!;let active=die.count,value=maximize?die.sides:1;
         const rolled=value;
@@ -92,7 +138,8 @@ export function diceExtreme(source:string,maximize:boolean):number|null {
         const total=active*value;
         return String(marginSuccess?total-marginSuccess:marginFailure?marginFailure-total:total);
     });
-    return arithmetic(expression,{});
+    const folded=foldPools(expression);
+    return folded===null?null:arithmetic(folded,{});
 }
 export function alterDiceExpression(source:string,multiplier:number):string|null {
     if(!Number.isSafeInteger(multiplier)||multiplier<1||multiplier>1000||diceExtreme(source,false)===null)return null;

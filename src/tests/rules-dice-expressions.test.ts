@@ -42,3 +42,17 @@ assert.equal(criticalDamageFormula('2d6cs>=5',options),'(2d6cs>=5+2d6cs>=5)');
 assert.equal(criticalDamageFormula('2d6cs>=5',{...options,powerfulCritical:true}),'(2d6cs>=5+2)');
 assert.equal(alterDiceExpression('2d6cs>=5+2',2),'4d6cs>=5+4');
 console.log('Native count/parity/deduction/margin modifiers: literal targets, ordering, criticals and scaling PASS');
+
+for(const expression of ['{1d6,1d8}kh1','{1d6,1d8}dl1','{1d6+2,2d4}cs>=7','{min(1d6,3),max(1d4,2)}kh1'])
+ assert.equal(boundedRollFormula(expression),true,expression);
+for(const expression of ['{{1d6,1d8}kh1,1d10}kl1','{1d6,}','{,1d6}','{}','{1d6,1d8}cs','{1d6,1d8}r1','{(1d6},2)','{'.repeat(17)+'1d6'+'}'.repeat(17)])
+ assert.equal(boundedRollFormula(expression),false,expression);
+assert.equal(diceExtreme('{1d6,1d8}kh1',true),8);
+assert.equal(diceExtreme('{1d6,1d8}kh1',false),1);
+assert.equal(diceExtreme('{1d6+2,2d4}cs>=7',true),2);
+assert.equal(diceExtreme('{min(1d6,3),max(1d4,2)}kh1',true),4);
+assert.equal(diceExtreme('{1d6,1d8}cs<7kh1',true),0,'Keep/drop still compares original child totals');
+assert.equal(criticalDamageFormula('{1d6,1d8}kh1+2',options),'({1d6,1d8}kh1+{1d6,1d8}kh1)+2');
+assert.equal(criticalDamageFormula('{1d6,1d8}kh1',{...options,powerfulCritical:true}),'({1d6,1d8}kh1+8)');
+assert.equal(alterDiceExpression('{1d6,1d8}kh1+2',2),'{1d6,1d8}kh1+4','Native alter leaves child pool rolls unchanged');
+console.log('Roll pools: bounded selection/counts, original child totals, criticals and top-level scaling PASS');

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Support ordinary roll pools
+
 - Expand executable dice modifiers
 - Correct fractional proficiency rolls
 
