@@ -1,5 +1,5 @@
 import {needsOriginContext} from './replacement';
-import { executionBindings } from '../shared/phase-values';
+import { executionBindings,executionExpressions } from '../shared/phase-values';
 import {rollBonus} from '../shared/bonus';
 import {configureRules606, ruleCondition606, type RuleRoll606, type RuleSnapshot606} from '../../logic/preparation/applied-rules';
 import type {EffectChange as RegisteredRule} from '../../logic/preparation/effects';
@@ -46,7 +46,7 @@ export function rollRules(context:RulesContext,category:'check'|'save'|'attack',
             if(typeof row.value!=='number'&&typeof row.value!=='string'){result.reason??='Applied rule bonus needs a formula.';continue;}
             values.push(String(row.value));
         }
-        const bonus=rollBonus(values.join(' + '),bonusContext ?? {bindings,expressions:context.expressions});
+        const bonus=rollBonus(values.join(' + '),bonusContext ?? {bindings,expressions:phase==='execution'?executionExpressions(context):context.expressions});
         if(bonus.flat===null)result.reason??='Applied rule expression/reference requires qualification';
         else {result.bonus=bonus.flat;result.diceBonus=bonus.dice;}
     }

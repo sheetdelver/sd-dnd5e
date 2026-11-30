@@ -1,3 +1,4 @@
+import {applyScaleText} from './effects/scale-text';
 import {rebuildDiceScale,type ScaleResult} from './shared/progression';
 import { attachReadableDescriptions } from './shared/description';
 import { characterNarrative } from './shared/narrative';
@@ -200,6 +201,7 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     const preparedProficiency = projection.numeric.find(result => result.key === 'system.attributes.prof');
     const context = buildRulesContext(projection.actor, options, preparedProficiency?.value);
     applyScaleEffects(context,projection.numeric.filter(result=>result.key.startsWith('system.scale.')));
+    applyScaleText(context,projection.scaleText,'initial');
     context.rollRules = collectRollRules(effects, { entries: [], issues: [] });
     context.itemRollRules = enchanted.rollRules;
     context.itemIssues = enchanted.unresolvedItems;
@@ -217,8 +219,9 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
             const row=dice.get(scale)??{path:result.key.slice(7,result.key.lastIndexOf('.')),changes:[]};
             row.changes.push(result);dice.set(scale,row);
         }
-        context.finalScaleExpressions={};
+        context.finalScaleExpressions??={};
         for(const [scale,row]of dice){
+            if(Object.hasOwn(context.finalScaleExpressions,row.path))continue;
             const fresh=structuredClone(scale);rebuildDiceScale(fresh,row.changes);
             scale.cell=fresh.cell;
             for(const field of ['','die','denom']){

@@ -1,4 +1,4 @@
-import {executionExpressions} from './phase-values';
+import {executionPeriods,executionExpressions} from './phase-values';
 import {restExpiry} from './rest-expiry';
 import { executionBindings } from './phase-values';
 import {alterDiceExpression,diceExtreme} from './dice-expression';
@@ -89,7 +89,7 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
         const pools = [{ name: itemName(item), path: 'system.uses', uses: record(data.uses) }, ...Object.entries(record(data.activities)).map(([key, value]) => ({ name: `${itemName(item)} · ${text(record(value).name) ?? key}`, path: `system.activities.${key}.uses`, uses: record(record(value).uses) }))];
         for (const pool of pools) {
             const rows = Array.isArray(pool.uses.recovery) ? pool.uses.recovery.map(record) : [];
-            const periodOf = (row: Record<string, unknown>) => { const p = text(row.period) ?? 'lr'; return p.startsWith('@scale.') ? context.periods[p.slice(1)] : p; };
+            const periodOf = (row: Record<string, unknown>) => { const p = text(row.period) ?? 'lr'; return p.startsWith('@scale.') ? executionPeriods(context)[p.slice(1)] : p; };
             if (rows.some(row => !periodOf(row))) { excluded(pool.name, 'recovery period needs a resolved class scale.'); continue; }
             const period = periods.find(p => rows.some(row => periodOf(row) === p));
             const row = rows.find(row => periodOf(row) === period);

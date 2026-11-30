@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Compose progression metadata effects
+
 - Apply progression dice effects
 
 - Inspect creature activity profiles

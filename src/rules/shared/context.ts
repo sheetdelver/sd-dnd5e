@@ -8,6 +8,7 @@ import type { ConditionState } from './conditions';
 export interface RulesContext {
     /** Final scale formula aliases; prepared consumers retain expressions. */
     finalScaleExpressions?: Record<string,string|null>;
+    finalScalePeriods?: Record<string,string|null>;
     /** Complete pre-collected binary statuses for effect predicates; undefined means unknown. */
     predicateStatuses?: Set<string>;
     /** Late deterministic expressions whose earlier derived consumers stay cached. */
@@ -43,7 +44,7 @@ const originId = (value: unknown): string | null => text(value)?.split('.')[0] ?
 
 /** Resolve only a unique, owned numeric advancement; arbitrary persisted system.scale is not authority. */
 export function ownedScale(context:RulesContext,key:string):ScaleResult | null {
-    const match=/^system\.scale\.([\w-]+)\.([\w-]+)\.(?:value|number|faces|modifiers)$/.exec(key);
+    const match=/^system\.scale\.([\w-]+)\.([\w-]+)\.(?:value|number|faces|modifiers|period)$/.exec(key);
     if(!match)return null;
     const owners=context.owned.filter(item=>record(item.system).identified!==false&&record(item.system).identifier===match[1]);
     if(owners.length!==1)return null;
@@ -75,7 +76,7 @@ export function applyScaleEffects(context:RulesContext,changes:{key:string;value
         if(scale.expression)context.expressions[row.path]=scale.expression;
         for(const [field,value]of Object.entries(scale.fields??{})){
             if(typeof value==='number')context.bindings[`${row.path}.${field}`]=value;
-            else if(['die','denom'].includes(field))context.expressions[`${row.path}.${field}`]=value;
+            else if(['die','denom'].includes(field)||field==='value'&&scale.expression===value)context.expressions[`${row.path}.${field}`]=value;
         }
     }
     for(const change of changes){
@@ -164,7 +165,7 @@ export function buildRulesContext(source: unknown, options: CatalogOptions = {},
             if (scale.expression) context.expressions[path] = scale.expression;
             if (scale.numeric !== undefined) context.bindings[path] = scale.numeric;
             if (scale.period) context.periods[path] = scale.period;
-            for(const [field,value]of Object.entries(scale.fields??{})){if(typeof value==='number')context.bindings[`${path}.${field}`]=value;else if(['die','denom'].includes(field))context.expressions[`${path}.${field}`]=value;}
+            for(const [field,value]of Object.entries(scale.fields??{})){if(typeof value==='number')context.bindings[`${path}.${field}`]=value;else if(['die','denom'].includes(field)||field==='value'&&scale.expression===value)context.expressions[`${path}.${field}`]=value;}
         }
     }
     return context;

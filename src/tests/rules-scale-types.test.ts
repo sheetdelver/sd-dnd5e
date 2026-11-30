@@ -1,3 +1,4 @@
+import {planRecovery} from '../rules/shared/recovery';
 import assert from 'node:assert/strict';
 import {resolveScales} from '../rules/shared/progression';
 import {evaluateCharacter,prepareCharacterContext} from '../rules/evaluate';
@@ -141,3 +142,40 @@ console.log('Numeric CR, distance and usage scale effects retain native bounds, 
     assert.equal([...zero.context.scales.values()].flat().find(s=>s.identifier==='healing-die')!.cell.state,'pending');
 }
 console.log('Dice scale effects: ordered count/faces, fresh action aliases, cached preparation, invalid dice and immutable source PASS');
+
+// String and Set progression changes share native field semantics. Literal
+// labels are displayable but cannot be executed as arbitrary formulas.
+{
+    const source=structuredClone(actor);
+    source.items.push({_id:'pool',type:'feat',name:'Recovery pool',system:{uses:{max:'3',spent:2,recovery:[{period:'@scale.druid.daily-uses',type:'recoverAll'}]}}});
+    source.effects=[{name:'Progression adjustments',system:{changes:[
+        {key:'system.scale.druid.formula.value',type:'add',value:'+1'},
+        {key:'system.scale.druid.formula.value',type:'override',value:'2d4',phase:'final'},
+        {key:'system.scale.druid.healing-die.modifiers',type:'add',value:'min2'},
+        {key:'system.scale.druid.healing-die.modifiers',type:'subtract',value:'kh1',phase:'final'},
+        {key:'system.scale.druid.healing-die.faces',type:'override',value:10,phase:'final'},
+        {key:'system.scale.druid.daily-uses.period',type:'override',value:'sr',phase:'final'},
+    ]}}];
+    const original=JSON.stringify(source),p=prepareCharacterContext(source),live=executionContext(p.context);
+    assert.deepEqual(p.projection.issues,[]);
+    assert.equal(p.context.expressions['scale.druid.formula'],'1d6+2+1');
+    assert.equal(p.context.expressions['scale.druid.formula.value'],'1d6+2+1');
+    assert.equal(live.expressions['scale.druid.formula'],'2d4');
+    assert.equal(live.expressions['scale.druid.formula.value'],'2d4');
+    assert.equal(p.context.expressions['scale.druid.healing-die'],'2d8kh1min2');
+    assert.equal(live.expressions['scale.druid.healing-die'],'2d10min2');
+    assert.equal(p.context.periods['scale.druid.daily-uses'],'lr');
+    assert.equal(live.periods['scale.druid.daily-uses'],'sr');
+    const rest=planRecovery(source,{rulesVersion:'modern',restVariant:'normal'},'short',false);
+    assert.equal(rest.changes.find(c=>c.itemId==='pool')?.after,0,'Fresh rest uses final period');
+    assert.equal(JSON.stringify(source),original);
+    source.effects[0].system.changes[1].value='A visible narrative label';
+    const label=prepareCharacterContext(source);
+    assert.equal([...label.context.scales.values()].flat().find(s=>s.identifier==='formula')!.cell.value,'A visible narrative label');
+    assert.equal(executionContext(label.context).expressions['scale.druid.formula'],undefined);
+    source.effects[0].system.changes[1].value='@unknown';
+    const unknown=prepareCharacterContext(source);
+    assert.ok(unknown.projection.issues.some(issue=>issue.includes('literal values')));
+    assert.equal(executionContext(unknown.context).expressions['scale.druid.formula'],undefined);
+}
+console.log('String, modifier-set and recovery-period effects: composed phases, live rest, literal display and no stale formula fallback PASS');

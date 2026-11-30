@@ -1,3 +1,4 @@
+import {composeScaleText,scaleTextTarget,applyScaleText} from './scale-text';
 import {composeFinalFlags,finalFlagTarget,type FinalFlagResult} from './final-flags';
 import { composeFinalTraits, finalTraitTarget, type FinalTraitResult } from './final-traits';
 import { sensesSection } from '../shared/traits';
@@ -111,6 +112,8 @@ export function projectFinalNumbers(context: RulesContext): {
     const numeric = composeNumericEffects(phaseContext, numericPlan, {
         phase: 'final', target: key=>finalNumericTarget(key,phaseContext), bindings: phaseContext.bindings,
     });
+    const scaleText=composeScaleText(phaseContext,plan,'final');
+    for(const result of scaleText)if(result.reason)issues.push(`${result.key}: ${result.reason}`);
     const flags = composeFinalFlags(phaseContext,plan);
     for(const result of flags)if(result.reason)issues.push(`${result.key}: ${result.reason}`);
     const traits = composeFinalTraits(phaseContext, plan);
@@ -124,18 +127,19 @@ export function projectFinalNumbers(context: RulesContext): {
     for (const result of formulas) if (result.reason) issues.push(`${result.key}: ${result.reason}`);
     for (const entry of plan.entries) if (entry.eligibility !== 'excluded') {
         if (entry.changesIssue) issues.push(entry.changesIssue);
-        for (const change of entry.changes) if (change.phase === 'final' && !isRollRule(change) && !finalNumericTarget(normalizedTarget(change.key),phaseContext) && !finalFormulaTarget(normalizedTarget(change.key)) && !rollModeTarget(normalizedTarget(change.key)) && !finalTraitTarget(normalizedTarget(change.key)) && !finalFlagTarget(change.key))
+        for (const change of entry.changes) if (change.phase === 'final' && !isRollRule(change) && !finalNumericTarget(normalizedTarget(change.key),phaseContext) && !finalFormulaTarget(normalizedTarget(change.key)) && !rollModeTarget(normalizedTarget(change.key)) && !finalTraitTarget(normalizedTarget(change.key)) && !finalFlagTarget(change.key)&&!scaleTextTarget(phaseContext,change.key))
             issues.push(`${change.key}: final phase target is not composed yet.`);
     }
     // Freeze the completed fields together: changing max must not recalculate
     // effectiveMax/damage; changing a check total must not recalculate passives.
-    if (!numeric.length && !formulas.length && !modes.length && !flags.length) return { phaseContext, plan, numeric, formulas, modes, traits, flags, issues: [...new Set(issues)], applied: flags.filter(result=>!result.reason).reduce((sum,result)=>sum+result.applied,0) + traits.filter(result => !result.reason).reduce((sum, result) => sum + result.applied, 0) };
+    if (!numeric.length && !formulas.length && !modes.length && !flags.length && !scaleText.length) return { phaseContext, plan, numeric, formulas, modes, traits, flags, issues: [...new Set(issues)], applied: scaleText.filter(result=>!result.reason).reduce((sum,result)=>sum+result.applied,0) + flags.filter(result=>!result.reason).reduce((sum,result)=>sum+result.applied,0) + traits.filter(result => !result.reason).reduce((sum, result) => sum + result.applied, 0) };
     context.finalNumbers = Object.fromEntries(Object.entries(phaseContext.phaseNumbers!).map(([key, value]) =>
         [`system.${key}`, { value, ...(value === null ? { reason: 'Prepared field is unavailable.' } : {}) }]));
     for (const result of numeric) {
         if (result.reason) issues.push(`${result.label}: ${result.reason}`);
         context.finalNumbers[result.key] = { value: result.value, reason: result.reason };
     }
+    applyScaleText(context,scaleText,'final');
     // Health workflows read these current fields. Keep private prepared fields
     // separate from sourceContext, used to compare and write authorized edits.
     for (const [key, result] of Object.entries(context.finalNumbers)) if (key.startsWith('system.attributes.hp.'))
@@ -155,5 +159,5 @@ export function projectFinalNumbers(context: RulesContext): {
             result.value === null ? { unavailableFormula: result.reason ?? 'Prepared formula is unavailable.' } : result.value);
     }
     return { phaseContext, plan, numeric, formulas, modes, traits, flags, issues: [...new Set(issues)],
-        applied: flags.filter(result=>!result.reason).reduce((sum,result)=>sum+result.applied,0) + traits.filter(result => !result.reason).reduce((sum, result) => sum + result.applied, 0) + modes.filter(result => !result.reason).reduce((sum, result) => sum + result.applied, 0) + formulas.filter(result => !result.reason).reduce((sum, result) => sum + result.contributions.length, 0) + numeric.filter(result => !result.reason).reduce((sum, result) => sum + result.contributions.length, 0) };
+        applied: scaleText.filter(result=>!result.reason).reduce((sum,result)=>sum+result.applied,0) + flags.filter(result=>!result.reason).reduce((sum,result)=>sum+result.applied,0) + traits.filter(result => !result.reason).reduce((sum, result) => sum + result.applied, 0) + modes.filter(result => !result.reason).reduce((sum, result) => sum + result.applied, 0) + formulas.filter(result => !result.reason).reduce((sum, result) => sum + result.contributions.length, 0) + numeric.filter(result => !result.reason).reduce((sum, result) => sum + result.contributions.length, 0) };
 }

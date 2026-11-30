@@ -2538,4 +2538,7 @@ Owned dice advancements accept numeric effects on count and faces in both phases
 The shared evaluator rebuilds the root, die and denomination aliases together.
 Final aliases feed activity rolls, costs and recovery formulas while earlier
 prepared values keep their original bindings. Unknown or unsupported dice remain
-unavailable. String-value and modifier-set effects are separate remaining mappings.
+unavailable. Literal StringField values, dice modifier sets and usage recovery periods also
+compose in both phases. Narrative values remain displayable without becoming
+executable formulas; unsupported syntax is not evaluated. Final recovery periods
+feed rest execution without rebuilding earlier resource capacities.

@@ -19,6 +19,21 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — progression metadata effects
+
+String values, dice modifier sets and usage recovery periods now use shared
+StringField/SetField operations in both phases. Final dice modifiers combine with
+final count/faces before alias generation. String root/value aliases update
+together; narrative strings remain display-only. Rest recovery reads the final
+period without rebuilding a resource maximum. Unknown references and unbounded
+roll syntax remain explicit limitations.
+
+Oracle: native6.1.2 ScaleValueType/Dice/Usage schema and Foundry14 StringField/
+SetField operations. A composed scale/rest regression verifies all three field
+types, immutable source, phase separation and removal of stale formula aliases.
+Full71module/9tooling suites and472-file typing pass. The accepted UI and host
+contracts are unchanged.
+
 ## November30 — dice progression effects
 
 Native6.1.2 ScaleValueTypeDice count/faces NumberFields now compose in initial and

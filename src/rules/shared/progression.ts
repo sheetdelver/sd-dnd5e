@@ -3,7 +3,7 @@ import {boundedRollFormula} from './dice-expression';
 import type { RuleCell } from '../model';
 import { number, pending, record, text } from './source';
 
-export interface ScaleResult { identifier: string | null; type?: string; cell: RuleCell; numeric?: number; expression?: string; period?: string; fields?:Record<string,number|string> }
+export interface ScaleResult { modifiers?:string[]; identifier: string | null; type?: string; cell: RuleCell; numeric?: number; expression?: string; period?: string; fields?:Record<string,number|string> }
 export function advancements(item: unknown): Record<string, unknown>[] {
     const raw = record(record(item).system).advancement;
     return (Array.isArray(raw) ? raw : Object.values(record(raw))).map(record);
@@ -30,7 +30,7 @@ export function resolveScales(item: unknown, level: number | null, primary: bool
             for (const [key, value] of Object.entries(record(raw))) if (value !== null && value !== undefined) merged[key] = value;
         let value: RuleCell['value'] = null, numeric: number | undefined;
         const fields:Record<string,number|string>={};
-        if (config.type === 'string') value = text(merged.value);
+        if (config.type === 'string') {value = text(merged.value);if(typeof value==='string')fields.value=value;}
         else if (config.type === 'dice') {
             const faces = number(merged.faces), count = number(merged.number);
             const modifiers=merged.modifiers??[];
@@ -48,7 +48,7 @@ export function resolveScales(item: unknown, level: number | null, primary: bool
         const period = text(merged.period) ?? undefined;
         const expression=typeof value==='string'&&boundedRollFormula(value)?value:undefined;
         const detail=config.type==='distance'?`Distance (${text(record(config.distance).units)??'ft'})`:config.type==='cr'?'Challenge rating':undefined;
-        return { identifier, type: String(config.type), numeric, expression, period, fields, cell: { id, label, state: value === null ? 'missing' : 'base', value, detail,
+        return { identifier, type: String(config.type), ...(config.type==='dice'?{modifiers:[...merged.modifiers as string[]??[]]}:{}), numeric, expression, period, fields, cell: { id, label, state: value === null ? 'missing' : 'base', value, detail,
             note: value === null ? 'No value at this level.' : 'From owned advancement; effect adjustments are not included.' } };
     });
 }
@@ -65,7 +65,7 @@ export function rebuildDiceScale(scale:ScaleResult,changes:{key:string;value:num
         if(change.key.endsWith('.number'))count=change.value;
         else if(change.key.endsWith('.faces'))faces=change.value;
     }
-    const mods=typeof scale.fields?.mods==='string'?scale.fields.mods:'';
+    const mods=scale.modifiers?.join('')??(typeof scale.fields?.mods==='string'?scale.fields.mods:'');
     const expression=faces!==null&&faces>0&&Number.isInteger(faces)&&(count===null||Number.isInteger(count)&&count>=0)?`${count??''}d${faces}${mods}`:null;
     if(!expression||!boundedRollFormula(expression))reason??='Adjusted scale dice are unavailable or outside the bounded roll engine.';
     scale.expression=reason?undefined:expression!;

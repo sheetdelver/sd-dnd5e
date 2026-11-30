@@ -1,3 +1,4 @@
+import {composeScaleText,scaleTextTarget,type ScaleTextResult} from './scale-text';
 import {needsOriginContext} from './replacement';
 import {composeArmorFormulas} from '../items/armor/calculations';
 import { rollModeTarget } from './roll-targets';
@@ -17,7 +18,7 @@ import { initialPredicate } from './predicates';
 import {applyCustomString606, customTraitPath606, initializeCustomString606} from '../../logic/preparation/trait-strings';
 import {DAMAGE_LABELS_606} from '../../logic/native/6.0.6/defense-identities';
 
-export interface EffectProjection { numeric: NumericEffectResult[]; modeStates: Record<string, EffectModeState>; actor: Record<string, unknown>; applied: number; paths: string[]; issues: string[] }
+export interface EffectProjection { scaleText:ScaleTextResult[]; numeric: NumericEffectResult[]; modeStates: Record<string, EffectModeState>; actor: Record<string, unknown>; applied: number; paths: string[]; issues: string[] }
 const FLAGS = new Set<string>(BOOLEAN_FLAG_KEYS_606);
 export const formulaTarget = (key: string) => checkBonusPath606(key)
     || /^system\.attributes\.(?:ac\.(?:bonus|min)|hp\.bonuses\.(?:level|overall)|(?:death|concentration)\.roll\.bonus)$/.test(key)
@@ -59,7 +60,7 @@ export function validProjectionParents(source: Record<string, unknown>, key: str
 
 /** Compose mapped initial source fields before rebuilding the shared derived context. */
 export function projectEffects(context: RulesContext, plan: EffectPlan): EffectProjection {
-    const projection: EffectProjection = { numeric: [], modeStates: {}, actor: structuredClone(context.actor), applied: 0, paths: [], issues: [...plan.issues] };
+    const projection: EffectProjection = { scaleText:composeScaleText(context,plan,'initial'), numeric: [], modeStates: {}, actor: structuredClone(context.actor), applied: 0, paths: [], issues: [...plan.issues] };
     const write = (key: string, value: unknown, count = 1) => {
         setProjectedValue(projection.actor, key, value); projection.applied += count; projection.paths.push(key);
     };
@@ -68,6 +69,10 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
     for (const result of projection.numeric) {
         if (result.reason) projection.issues.push(`${result.label}: ${result.reason}`);
         else if (result.contributions.length) write(result.key, result.value, result.contributions.length);
+    }
+    for(const result of projection.scaleText){
+        if(result.reason)projection.issues.push(`${result.key}: ${result.reason}`);
+        else {projection.applied+=result.applied;if(result.applied)projection.paths.push(result.key);}
     }
     const changes = plan.entries.filter(entry => entry.eligibility !== 'excluded').flatMap(entry => {
         if (entry.changesIssue) projection.issues.push(entry.changesIssue);
@@ -78,7 +83,7 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
         if (isRollRule(change)) continue; // Registered separately; predicates need configured roll data.
         if (change.phase === 'final') continue; // Evaluated against the completed prepared snapshot.
         if (change.phase !== 'initial') { projection.issues.push(`${change.key}: ${change.phase} phase is not composed yet.`); continue; }
-        if (numericTarget(change.key,context)) continue;
+        if (numericTarget(change.key,context)||scaleTextTarget(context,change.key)) continue;
         const issue = (message: string) => projection.issues.push(`${change.key}: ${message}`);
         if (entry.eligibility === 'pending') { issue(entry.reason); continue; }
         const filter = initialPredicate(context, change.conditions);
