@@ -43,5 +43,16 @@
     "Synthetic class/abilities do not supply every owning-class or casting context.",
     "Applied spell/enchantment templates were not forced active.",
     "Source corrections after this probe need separate evidence."
-  ]
+  ],
+  "followup": {
+    "moduleBase": "b092a56",
+    "items": 976,
+    "exceptions": 0,
+    "projectionIssues": 0,
+    "resolved": [
+      "Blank nullable denomination in fixed healing (Aid, Potion of Heroism, Ioun Stone of Regeneration).",
+      "Default scaling, deterministic powers and prepared spell-modifier references in action context."
+    ],
+    "remaining": "Consumable attack base gate, missing isolated container parents, unresolved contextual formulas and activity/rider templates remain distinct. No native acceptance claimed."
+  }
 }

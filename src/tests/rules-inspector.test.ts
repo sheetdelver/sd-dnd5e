@@ -43,6 +43,20 @@ const spell={type:'spell',system:{activation:{type:'bonus'},range:{value:60,unit
 assert.equal(actionContextCells(spell,{range:{override:false,value:10,units:'ft'}}).find(cell=>cell.id==='range')?.value,'60 ft');
 assert.equal(actionContextCells(spell,{range:{override:true,value:10,units:'ft'}}).find(cell=>cell.id==='range')?.value,'10 ft');
 assert.equal(actionContextCells(spell).find(cell=>cell.id==='duration')?.state,'pending','Unresolved formulas are not advertised as computed');
+const scaledContext:any={type:'character',system:{abilities:{wis:{value:16}},attributes:{spellcasting:'wis'}},items:[
+    {_id:'c',type:'class',system:{identifier:'cleric',levels:5}},
+    {_id:'cantrip',type:'spell',system:{level:0,ability:'wis',range:{value:'15 * pow(2, @scaling.increase)',units:'ft'},target:{affects:{count:'@attributes.spell.mod',type:'object'}},activities:{heal:{type:'heal',healing:{bonus:'1'}}}}},
+]};
+const scaledModel=evaluateCharacter(scaledContext);
+const scaledSection=scaledModel.groups.flatMap(g=>g.sections).find(s=>s.itemId==='cantrip'&&s.activityId==='heal')!;
+assert.equal(scaledSection.cells.find(c=>c.id==='range')?.value,'30 ft');
+assert.equal(scaledSection.cells.find(c=>c.id==='target')?.value,'3 object');
+assert.equal(actionContextCells({type:'spell',system:{level:1,range:{value:'15 * pow(2, @missing)',units:'ft'}}}).find(c=>c.id==='range')?.state,'pending');
+scaledContext.effects=[{system:{changes:[{key:'system.abilities.wis.mod',type:'override',value:8,phase:'final'}]}}];
+const lateTarget=()=>evaluateCharacter(scaledContext).groups.flatMap(g=>g.sections).find(s=>s.itemId==='cantrip'&&s.activityId==='heal')!.cells.find(c=>c.id==='target')?.value;
+assert.equal(lateTarget(),'3 object','Prepared spell modifier is not recomputed from final ability inputs');
+scaledContext.effects[0].system.changes.push({key:'system.attributes.spell.mod',type:'override',value:4,phase:'final'});
+assert.equal(lateTarget(),'4 object','An explicit final spell modifier reaches fresh context');
 const enchanted=structuredClone(actor); Object.assign(enchanted.items[0].effects[0],{type:'enchantment'});
 const shown=evaluateCharacter(enchanted).groups.find(group=>group.id==='effects')!.sections.find(section=>section.itemId==='first')!;
 assert.ok(shown.list?.cells.includes('scope'));assert.ok(!shown.list?.cells.includes('eligibility'));

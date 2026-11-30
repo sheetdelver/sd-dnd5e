@@ -51,3 +51,14 @@ const countRoll=findFormulaRoll(evaluateCharacter(countActor,criticalOptions),'a
 assert.equal(formulaRoll(countRoll),'1d6');
 assert.equal(formulaRoll(countRoll,{damageMode:'critical'}),'2d6');
 assert.deepEqual(countActor,countBefore);
+
+const fixedHealing:any={type:'character',system:{abilities:{wis:{value:16}},attributes:{spellcasting:'wis'}},items:[
+    {_id:'cleric',type:'class',system:{identifier:'cleric',levels:5}},
+    {_id:'aid',name:'Aid',type:'spell',system:{level:2,ability:'wis',activities:{heal:{type:'heal',healing:{number:null,denomination:'',types:['healing'],custom:{enabled:false},scaling:{number:null,mode:'whole',formula:'5'},bonus:'5'}}}}},
+]};
+const fixedBefore=structuredClone(fixedHealing);
+const fixedRoll=findFormulaRoll(evaluateCharacter(fixedHealing),'activity:aid:heal:damage-0');
+assert.ok(fixedRoll,'Native blank denomination still permits fixed healing');
+assert.equal(formulaRoll(fixedRoll),'5');
+assert.equal(formulaRoll(fixedRoll,{castLevel:'3'}),'10');
+assert.deepEqual(fixedHealing,fixedBefore);

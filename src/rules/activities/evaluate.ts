@@ -88,7 +88,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             if (linked.linked) cells.push(field('linked-source', 'Cast from', linked.reason ? null : itemName(linked.item!), linked.reason ?? `Configured cast level ${defaultLevel}. Review resources to spend the granting item’s costs; no automatic caster slot.`));
             if(forwarded.reason)cells.push(field('forward-target','Forwarded action',null,forwarded.reason));
             const activation = record(isSpell && record(activity.activation).override !== true ? data.activation : activity.activation);
-            cells.push(...actionContextCells(item, activity, context));
+            cells.push(...actionContextCells(item, activity, context, executionBindings(context,bindings)));
             cells.push(field('activation', 'Activation (source)', [activation.value, activation.type, activation.condition].filter(v => v !== undefined && v !== null && v !== '').join(' ') || 'Not configured', 'Stored activation; availability is not evaluated.', 'source'));
             cells.push({ id: 'uses', label: 'Activity uses', ...resourceSummary(activity.uses, bindings), edit: resourceEdit(item, `system.activities.${key}.uses`, activity.uses, bindings, 'Activity uses remaining') },
                 { id: 'recovery', label: 'Activity recovery', ...recoverySummary(activity.uses, bindings, context.periods) }, ...costCells(item, activity, context, executionBindings(context, bindings, profile?.ability ?? ability)));

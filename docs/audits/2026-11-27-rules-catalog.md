@@ -19,6 +19,21 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — fixed healing and action formula context
+
+Blank nullable DamageData denominations now preserve fixed healing, including
+Aid's scaling. Shared action context binds default/cantrip scaling and the
+prepared actor spell modifier; bounded deterministic powers support range
+formulas without expanding the SDK's random expression grammar. Final modifier
+changes retain native preparation order. No source fields are written.
+
+Native6.1.2 prepareSpellcastingAbility and Foundry14 NumberField nullable casting
+provide the oracle. Aid and range regressions failed first. Full71module suites,
+9tooling files/62checks and475-file typing pass; this also verifies the previous
+sense-spacing correction. The976-item offline probe still reports0exceptions
+and0projection issues; fixed-healing and missing default scaling/spell-modifier
+findings are gone. Synthetic content probes do not establish native acceptance.
+
 ## November30 — size, senses and activity descriptions
 
 Shared string mappings cover standard ActorSizeField ordinal operations and

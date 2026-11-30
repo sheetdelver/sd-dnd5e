@@ -217,6 +217,11 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     context.itemIssues = enchanted.unresolvedItems;
     context.modeStates = projection.modeStates;
     context.conditions = prepareConditions(context, effects);
+    // Native prepareSpellcastingAbility caches the configured actor ability
+    // modifier before final effects. Do not recalculate it after a late score change.
+    const spellAbility=text(record(record(context.actor.system).attributes).spellcasting);
+    const spellModifier=spellAbility?context.bindings[`abilities.${spellAbility}.mod`]:0;
+    if(spellModifier!==undefined)context.bindings['attributes.spell.mod']=spellModifier;
     context.finalCachedFormulas = retainedFormulas(context.actor);
     projection.issues.push(...context.conditions.issues);
     actorIssues.push(...context.conditions.issues);

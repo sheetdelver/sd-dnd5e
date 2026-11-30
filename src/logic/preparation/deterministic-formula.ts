@@ -4,6 +4,7 @@ const functions:Readonly<Record<string,{min:number;max:number;run:(...values:num
     floor:{min:1,max:1,run:Math.floor},ceil:{min:1,max:1,run:Math.ceil},
     round:{min:1,max:1,run:Math.round},abs:{min:1,max:1,run:Math.abs},
     min:{min:1,max:16,run:Math.min},max:{min:1,max:16,run:Math.max},
+    pow:{min:2,max:2,run:Math.pow},
 };
 const precedence:Readonly<Record<string,number>>={'+':10,'-':10,'*':20,'/':20,'%':20};
 /** Pure deterministic rule arithmetic only. No dice grammar, entropy, eval,

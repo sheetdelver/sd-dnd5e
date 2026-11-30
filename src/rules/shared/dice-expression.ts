@@ -97,7 +97,7 @@ export function boundedRollFormula(source:string):boolean {
     // Existing SDK execution limits (Core0.19.3 onward), not the broader
     // deterministic preparation grammar. Keep this module-side, without private
     // host imports. Unavailable formulas must not be offered as runnable rolls.
-    if(!source||source.length>256||/[%]|\bround\s*\(/i.test(source))return false;
+    if(!source||source.length>256||/[%]|\b(?:round|pow)\s*\(/i.test(source))return false;
     const stack:string[]=[];
     for(const char of source){
         if(char==='('||char==='{'){if(char==='{'&&stack.includes('{'))return false;stack.push(char);if(stack.length>16)return false;}

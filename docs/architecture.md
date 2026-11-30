@@ -2,6 +2,13 @@
 
 ## Current rules architecture
 
+Fixed healing accepts native blank nullable dice fields. Range, target, duration
+and activation formulas share cast/cantrip scaling and prepared spell-modifier
+bindings. The actor's configured casting ability supplies that cached modifier;
+final changes update its own alias without recalculating it from a late ability
+change. Deterministic powers fold before SDK execution; random powers remain
+unavailable under the existing SDK grammar.
+
 Standard size effects use native ordinal add/subtract/upgrade/downgrade rules.
 Initial size feeds carrying capacity; late size is displayed without rebuilding
 that capacity. Special senses are combined with species once before effects;

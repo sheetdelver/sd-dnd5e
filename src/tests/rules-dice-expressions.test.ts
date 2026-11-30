@@ -72,3 +72,6 @@ assert.equal(boundFormula('(@count)d6',{count:101}),null);
 assert.equal(boundFormula('1d(@faces)',{faces:0}),null);
 assert.equal(boundFormula('(@count)d6cs>=5',{count:0}),null,'Zero-count modifier behavior needs separate qualification');
 assert.equal(boundFormula('floor(1d6/2)+(@count)d8',{count:2}),'floor(1d6/2)+2d8','Random surrounding expressions remain rolls');
+assert.equal(boundFormula('15*pow(2,@increase)',{increase:3}),'120');
+assert.equal(boundFormula('pow(2,1000)',{}),'pow(2,1000)','Out-of-bound deterministic results are not folded');
+assert.equal(boundedRollFormula('pow(1d6,2)'),false,'Preparation pow does not expand SDK roll grammar');

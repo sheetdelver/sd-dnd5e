@@ -33,6 +33,7 @@ export function finalNumericTarget(key: string, context?:RulesContext): NumericT
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.(value|max)$/.test(key)) return numericTarget(key);
     if (/^system\.attributes\.(?:ac\.(?:flat|override|cover)|movement\.multiplier|attunement\.max|concentration\.limit|senses\.ranges\.(?:blindsight|darkvision|tremorsense|truesight))$/.test(key)) return numericTarget(key);
     if (key === 'system.attributes.prof') return numericTarget(key);
+    if(key==='system.attributes.spell.mod')return {label:'Prepared spellcasting modifier',initial:null,min:-Infinity};
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.mod$/.test(key))
         return { label: key.slice(7), initial: null, min: -Infinity };
     if (/^system\.attributes\.hp\.(max|tempmax|dt)$/.test(key)) return numericTarget(key);
@@ -55,6 +56,7 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
         setProjectedValue(actor, key, value);
     };
     put('system.attributes.prof', context.proficiency);
+    put('system.attributes.spell.mod',context.bindings['attributes.spell.mod']??null);
     for (const kind of ['check', 'save', 'skill', 'tool']) put(`system.rolls.ability.${kind}.proficiency`, number(pathValue(context.actor, `system.rolls.ability.${kind}.proficiency`) ?? 0));
     for (const ability of ['str', 'dex', 'con', 'int', 'wis', 'cha']) for (const field of ['value', 'mod', 'max'])
         put(`system.abilities.${ability}.${field}`, context.bindings[`abilities.${ability}.${field}`] ?? null);
