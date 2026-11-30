@@ -7,7 +7,7 @@ import { useReviewedOperation } from '../shared/useReviewedOperation';
 
 export default function CatalogConsumptionModal({ value, onClose }: { value: RuleConsumption; onClose: () => void }) {
     const [slot, setSlot] = useState(value.defaultSlot),[weaponChoice,setWeaponChoice]=useState(value.defaultWeaponChoice??'');
-    const [scaling, setScaling] = useState(String(value.scaling?.values[0] ?? ''));
+    const [scaling, setScaling] = useState(String(value.scaling?.initialValue ?? value.scaling?.values[0] ?? ''));
     const [castLevel, setCastLevel] = useState(value.defaultCastLevel ?? '');
     const { actorId, operationId, outcome, setOutcome, busy, error, setError, submitted, connected, request, clear } = useReviewedOperation<ConsumptionPlan>(
         '/api/modules/dnd5e/consumption', 'dnd5e-consumption-v1', { itemId: value.itemId, activityId: value.activityId, slot,...(value.weaponChoices?{weaponChoice}:{}),...(value.castLevels?{castLevel}:{}),...(value.scaling?{scaling}:{}) });

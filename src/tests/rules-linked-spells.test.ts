@@ -54,6 +54,33 @@ assert.equal(damage.choices, undefined, 'Use the granting activity level; do not
 assert.equal(rollFormula(findRoll(model, 'attack:cache:attack')!), '1d20+7');
 assert.equal(JSON.stringify(actor), before, 'Calculations and review preserve all native source');
 
+// Native linked consumption resolves the granting activity itself, not a scaled
+// clone of the spell. Its roll data and configured Cast level stay source-owned;
+// selected config.scaling still multiplies its explicitly scalable costs.
+{
+    const a=structuredClone(actor);
+    a.items[0].system.levels=11;
+    a.items[1].system.uses.max='10';
+    a.items[1].system.activities.cast.spell.level=0;
+    a.items[1].system.activities.cast.consumption={scaling:{allowed:true,max:'4'},targets:[{type:'itemUses',value:'@scaling + @item.level',scaling:{mode:'amount',formula:'1'}}]};
+    a.items[2].system.level=0;
+    a.items[2].system.activities.attack.consumption.targets=[{type:'itemUses',target:'wand',value:'@scaling'}];
+    const p=prepareCharacterContext(a,options), own=p.context.owned[2], activity=record(record(record(own.system).activities).attack);
+    assert.deepEqual(consumptionDescriptor(p.context,own,activity,'attack')?.scaling?.values,[1,2,3,4]);
+    const result=planConsumption(p.context,p.sourceContext,'cache','attack','',p.actorIssues,'',{},'','3');
+    assert.deepEqual(result.issues,[]);
+    assert.equal(result.changes[0].after,6,'Spell formula3 + grant formula1 + selected cost increase2');
+    assert.equal(result.changes.length,1);
+    assert.equal(formulaRoll(findFormulaRoll(evaluateCharacter(a,options),'activity:cache:attack:damage-0')!),'4d6','Cantrip damage remains automatically level-scaled');
+    a.items[1].system.activities.cast.spell.level=2;
+    const configured=prepareCharacterContext(a,options), configuredSpell=configured.context.owned[2];
+    assert.equal(consumptionDescriptor(configured.context,configuredSpell,record(record(record(configuredSpell.system).activities).attack),'attack')?.scaling?.initialValue,3);
+    assert.equal(planConsumption(configured.context,configured.sourceContext,'cache','attack','',configured.actorIssues).changes[0].after,8,'Configured increase2 initializes amount3 and retains the source Cast level2');
+    a.items[1].system.activities.cast.consumption.scaling.max='@unknown';
+    const broken=prepareCharacterContext(a,options);
+    assert.deepEqual(planConsumption(broken.context,broken.sourceContext,'cache','attack','',broken.actorIssues,'',{},'','3').changes,[]);
+}
+
 // Native6.1.2 ActivityUsageDialog: maximum level = configured minimum + max - 1.
 // Independent expectations: base1, configured2, three choices => levels2/3/4;
 // 2d6 + one die per level above1 => 5d6 at4; linked charge1 scales to4, plus own1.

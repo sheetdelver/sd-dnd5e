@@ -2427,8 +2427,12 @@ shared by damage, utility, displayed costs and spending. Native automatic cantri
 scaling does not increase a fixed resource cost: formula data and selected cost
 increase are distinct. Unknown character levels leave scaling references
 unresolved, while fixed costs can still be reviewed. Cantrips remain level0 and
-do not spend a casting slot. Optional user-selected cantrip strength and NPC
-cantrip levels are not covered by this character workflow.
+do not spend a casting slot. Cantrip activities can opt into resource amount
+choices; an item-granted cantrip takes its limits/default from the Cast activity.
+Those choices affect explicit cost scaling, not automatic character-level damage.
+Linked cost formulas retain the granting item's own scaling/configured Cast level,
+while explicit amount/level cost steps use the selected usage configuration.
+NPC cantrip levels are not covered by this character workflow.
 
 ### Activity strength
 

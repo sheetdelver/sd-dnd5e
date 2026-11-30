@@ -1,4 +1,4 @@
-import {activityScaling, formulaScaling, scalingBindings} from './scaling';
+import {resourceScaling, formulaScaling, scalingBindings} from './scaling';
 import {activityUnavailable} from './availability';
 import {linkedSpell} from './linked-spell';
 import {resolveForward} from './forward';
@@ -54,8 +54,8 @@ export function consumptionDescriptor(context: RulesContext, item: Record<string
     if (!safeId(item._id) || !safeId(activityId) || data.identified === false || !linked.linked && !hasWeaponCost && !requiresSlot && !(Array.isArray(consume.targets) && consume.targets.length) && !(item.type === 'spell' && !METHODS.has(method))) return;
     const slots = requiresSlot ? (casting ?? evaluateCasting(context)).slots.filter(pool => pool.level >= level && pool.maximum !== null && pool.maximum > 0)
         .map(pool => ({ value: pool.key, label: `${pool.label} · ${pool.current ?? '?'} remaining` })) : [];
-    const scaling = activityScaling(context, item, activity);
-    return { ...(scaling && !scaling.unavailable ? {scaling: {values: scaling.values, note: scaling.note}} : {}), ...(linked.levels ? {castLevels: linked.levels.map(level => ({value: String(level), label: `Level ${level}`})), defaultCastLevel: String(linked.level)} : {}),
+    const scaling = resourceScaling(context, item, activity, linked);
+    return { ...(scaling && !scaling.unavailable ? {scaling: {values: scaling.values, initialValue:scaling.initialValue, note: scaling.note}} : {}), ...(linked.levels ? {castLevels: linked.levels.map(level => ({value: String(level), label: `Level ${level}`})), defaultCastLevel: String(linked.level)} : {}),
         ...(hasWeaponCost?{weaponChoices:weaponChoices.map(({value,label})=>({value,label})),defaultWeaponChoice:weaponChoices[0]?.value}:{}),itemId: item._id, activityId, label: `${itemName(item)} · ${text(activity.name) ?? text(activity.type) ?? 'Activity'}`, requiresSlot, slots,
         defaultSlot: slots.find(pool => pool.value === (method === 'pact' ? 'pact' : `spell${level}`))?.value ?? slots[0]?.value ?? '' };
 }
@@ -84,9 +84,9 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     const selected = descriptor?.requiresSlot ? casting.slots.find(pool => pool.key === slot && descriptor.slots.some(option => option.value === slot)) : null;
     if (descriptor?.requiresSlot && !selected) issue('Choose an available spell-slot pool at or above the spell level.');
     if (!descriptor?.requiresSlot && slot) issue('This activity does not consume a casting slot.');
-    const strength = activityScaling(context, item, activity);
+    const strength = resourceScaling(context, item, activity, linked);
     if (strength?.unavailable) issue(strength.unavailable);
-    const scaleValue = requestedScaling ? strength?.values.find(value => String(value) === requestedScaling) : strength?.values[0];
+    const scaleValue = requestedScaling ? strength?.values.find(value => String(value) === requestedScaling) : strength?.initialValue ?? strength?.values[0];
     if (requestedScaling && scaleValue === undefined) issue('Choose an allowed resource scaling amount.');
     if (scaleValue !== undefined) result.scaling = String(scaleValue);
     const chosenLevel = requestedLevel ? linked.levels?.find(level => String(level) === requestedLevel) : undefined;
@@ -95,7 +95,7 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     const formulaIncrease = formulaScaling(context, item, increase);
     if (formulaIncrease !== null) Object.assign(bindings, scalingBindings(formulaIncrease));
     if (linked.levels) result.castLevel = String(castLevel);
-    bindings['item.level'] = castLevel;
+    bindings['item.level'] = item.type==='spell' && baseLevel===0 ? increase : castLevel;
     if (number(data.levels) !== null) bindings['item.levels'] = Number(data.levels);
     const ability = casting.activityAbilities.get(item);
     if (ability && bindings[`abilities.${ability}.mod`] !== undefined) bindings.mod = bindings[`abilities.${ability}.mod`];
@@ -159,10 +159,13 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     };
     const groups = [{item, activityId, consume, bindings, prefix: ''}];
     if (linked.item && linked.activity && linked.activityId && consume.spellSlot !== false) {
-        const sourceBindings: Record<string, number> = {...executionBindings(context), ...scalingBindings(increase)}, sourceData = record(linked.item.system);
-        // CastActivity.getRollData supplies the linked spell's effective level,
-        // while all other item fields and costs belong to the source item.
-        sourceBindings['item.level'] = castLevel;
+        const sourceIncrease=number(record(record(linked.item.flags).dnd5e).scaling??0);
+        if(sourceIncrease===null||!Number.isSafeInteger(sourceIncrease)||sourceIncrease<0||sourceIncrease>100)issue('The granting item’s preset scaling is unresolved.');
+        const sourceBindings: Record<string, number> = {...executionBindings(context), ...scalingBindings(sourceIncrease??0)}, sourceData = record(linked.item.system);
+        // Native getLinkedActivity returns the original granting activity.
+        // Its formulas keep its own scaling and configured Cast level; only
+        // explicit cost-scaling steps inherit the selected usage configuration.
+        sourceBindings['item.level'] = linked.level ?? baseLevel;
         if (number(sourceData.levels) !== null) sourceBindings['item.levels'] = Number(sourceData.levels);
         const sourceMax = formula(record(sourceData.uses).max ?? '', sourceBindings);
         if (sourceMax !== null) sourceBindings['item.uses.max'] = sourceMax;

@@ -4,6 +4,23 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — optional cantrip resource amounts
+
+Cantrips with consumption scaling enabled now offer the configured amount choices
+in resource review. Linked cantrips use the granting Cast activity's limit and
+default; limits remain source-owned, bounded and rechecked by the server. Automatic
+character-level damage and `@scaling` references remain separate from selected
+cost-scaling steps, and no ordinary casting slot is charged.
+
+Native6.1.2 ActivityUsageDialog._prepareScalingContext,
+ActivityMixin.getLinkedActivity/_prepareUsageUpdates and CastActivity.getRollData
+also exposed an incorrect shared binding: the granting item's cost formulas had
+inherited the spell's selected scaling. They now retain the original item's
+scaling/configured Cast level. Only explicitly scaled costs inherit usage steps.
+A linked-cantrip regression failed8 instead of6charges before the correction;
+ordinary upcasting, combined resource affordability and source integrity remain
+covered. This is offline source/reference evidence, not live native acceptance.
+
 ## November30 — combined weapon setup and activity amount
 
 Native6.1.2 weapon modes, DamageField scaling and critical processing now compose

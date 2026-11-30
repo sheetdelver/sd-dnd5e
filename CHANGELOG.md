@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Support configurable cantrip costs
+- Preserve granting-item formula context
+
 - Combine weapon and amount choices
 
 - Preserve attached enchantment copies

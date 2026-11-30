@@ -238,6 +238,17 @@ console.log('Variable activity strength: native scaling value, remaining pool li
     const utility=findFormulaRoll(evaluateCharacter(actor),'activity:spell:cast:roll')!;
     assert.equal(formulaRoll(utility),'5');
     assert.equal(JSON.stringify(actor),original);
+    spell.system.activities.cast.consumption.scaling={allowed:true,max:'4'};
+    const p=prepareCharacterContext(actor,{});
+    const descriptor=consumptionDescriptor(p.context,p.context.owned[4],record(record(record(p.context.owned[4].system).activities).cast),'cast')!;
+    assert.deepEqual(descriptor.scaling?.values,[1,2,3,4]);
+    const chosen=planConsumption(p.context,p.sourceContext,'spell','cast','',p.actorIssues,'',{},'','3');
+    assert.deepEqual(chosen.issues,[]);
+    assert.equal(chosen.changes[0].after,6,'Automatic @scaling cost3 plus selected amount3, without a casting slot');
+    assert.equal(chosen.changes.some(change=>change.path.startsWith('system.spells.')),false);
+    assert.equal(formulaRoll(findFormulaRoll(evaluateCharacter(actor),'activity:spell:cast:roll')!),'5','Resource choice does not change the default cantrip roll');
+    assert.deepEqual(planConsumption(p.context,p.sourceContext,'spell','cast','',p.actorIssues,'',{},'','5').changes,[]);
+    delete spell.system.activities.cast.consumption.scaling;
     actor.items[0].system.levels = 'unknown';
     assert.ok(plan(actor,'').issues.length, 'Unknown character level cannot invent cantrip formula scaling');
     assert.deepEqual(plan(actor,'').changes,[]);
