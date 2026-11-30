@@ -2,6 +2,27 @@ import type { RuleCell } from '../model';
 import { number, record, text } from './source';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 
+/** Native item roll-data counters, derived from the owning item's source rather
+ * than stale prepared uses.value/max fields. Slots come from shared casting. */
+export function resourceFormulaBindings(item:Record<string,unknown>,base:Record<string,number>,slots:{key:string;maximum:number|null;current:number|null}[]=[]):Record<string,number>{
+    const bindings={...base},data=record(item.system),uses=record(data.uses);
+    for(const key of ['level','levels','quantity'])if(!Object.hasOwn(bindings,`item.${key}`)){
+        const value=number(data[key]);if(value!==null)bindings[`item.${key}`]=value;
+    }
+    for(const key of ['max','spent','value'])delete bindings[`item.uses.${key}`];
+    const spent=number(uses.spent??0),maximum=formula(uses.max??'',bindings);
+    if(spent!==null&&Number.isSafeInteger(spent)&&spent>=0)bindings['item.uses.spent']=spent;
+    if(maximum!==null&&Number.isSafeInteger(maximum)&&maximum>=0){
+        bindings['item.uses.max']=maximum;
+        if(Object.hasOwn(bindings,'item.uses.spent'))bindings['item.uses.value']=Math.max(0,maximum-spent!);
+    }
+    for(const pool of slots){
+        if(pool.maximum!==null)bindings[`spells.${pool.key}.max`]=pool.maximum;
+        if(pool.current!==null)bindings[`spells.${pool.key}.value`]=pool.current;
+    }
+    return bindings;
+}
+
 type Summary = Pick<RuleCell, 'state' | 'value' | 'note'>;
 export function resourceSummary(source: unknown, bindings: Record<string, number>): Summary {
     const uses = record(source);

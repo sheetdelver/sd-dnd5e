@@ -17,7 +17,7 @@ import type { RuleCell, RuleSection } from '../model';
 import type { RulesContext } from '../shared/context';
 import type { CastingResult } from '../shared/casting';
 import { record, text, number, itemName } from '../shared/source';
-import { resourceSummary, recoverySummary } from '../shared/resources';
+import { resourceFormulaBindings, resourceSummary, recoverySummary } from '../shared/resources';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 import { prepareActivityDamageSource606,prepareDamageSource606,type DamageSourceFact606 } from '../../logic/preparation/damage-source';
 
@@ -36,18 +36,19 @@ function costCells(item: Record<string, unknown>, activity: Record<string, unkno
     if (targets !== undefined && !Array.isArray(targets)) return [{ id: 'costs', label: 'Resource costs', state: 'pending', value: null, note: 'Malformed consumption targets.' }];
     return (Array.isArray(targets) ? targets : []).map((raw, index): RuleCell => {
         const row = record(raw), type = text(row.type) ?? 'activityUses', target = text(row.target), amount = formula(row.value ?? '1', bindings);
-        const base: RuleCell = { id: `cost-${index}`, label: 'Resource cost', state: 'pending', value: null, note: NOTE };
+        const base: RuleCell = { id: `cost-${index}`, label: amount !== null && amount < 0 ? 'Resource recovery' : 'Resource cost', state: 'pending', value: null, note: NOTE };
         if (amount === null) return { ...base, note: 'Resource cost formula is unresolved.' };
-        if (type === 'activityUses') return { ...base, state: 'base', value: `${amount} activity use(s)` };
+        const quantity = Math.abs(amount);
+        if (type === 'activityUses') return { ...base, state: 'base', value: `${quantity} activity use(s)` };
         if (type === 'itemUses' || type === 'material') {
             const owned = target ? resolveItem(target, context) : item;
             if (!owned) return { ...base, note: 'Referenced resource is missing, ambiguous or concealed. No content lookup or same-name substitution is performed.' };
             const count = type === 'itemUses' ? resourceSummary(record(owned.system).uses, context.bindings).value : number(record(owned.system).quantity);
-            return { ...base, state: 'base', value: `${amount} ${type === 'itemUses' ? 'use(s)' : 'item(s)'}: ${itemName(owned)}`, detail: count === null ? 'Pool amount unresolved' : `Pool: ${count}` };
+            return { ...base, state: 'base', value: `${quantity} ${type === 'itemUses' ? 'use(s)' : 'item(s)'}: ${itemName(owned)}`, detail: count === null ? 'Pool amount unresolved' : `Pool: ${count}` };
         }
-        if (type === 'hitDice') return { ...base, state: 'source', value: `${amount} hit dice (${target ?? 'no pool selected'})`, note: 'Review resource cost to check remaining hit dice.' };
-        if (type === 'spellSlots') return { ...base, state: 'source', value: `${amount} spell slot(s), level ${target ?? '?'}`, note: 'Review resource cost to check the selected pool.' };
-        if (type === 'attribute') return { ...base, state: 'source', value: `${amount} from ${target ?? 'no counter selected'}`, note: 'Supported source counters are validated when reviewing resource costs.' };
+        if (type === 'hitDice') return { ...base, state: 'source', value: `${quantity} hit dice (${target ?? 'no pool selected'})`, note: 'Review resource cost to check remaining hit dice.' };
+        if (type === 'spellSlots') return { ...base, state: 'source', value: `${quantity} spell slot(s), level ${target ?? '?'}`, note: 'Review resource cost to check the selected pool.' };
+        if (type === 'attribute') return { ...base, state: 'source', value: `${quantity} ${amount < 0 ? 'to' : 'from'} ${target ?? 'no counter selected'}`, note: 'Supported source counters are validated when reviewing resource costs.' };
         return { ...base, note: `Consumption type ${type} requires manual resolution.` };
     });
 }
@@ -77,8 +78,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             else if (!ability && !profile && !(isSpell || calculation === 'spellcasting')) bindings.mod = 0;
             if (isSpell && number(data.level) !== null) bindings['item.level'] = defaultLevel;
             const level = number(data.levels); if (level !== null) bindings['item.levels'] = level;
-            const itemMax = formula(record(data.uses).max ?? '', bindings);
-            if (itemMax !== null) bindings['item.uses.max'] = itemMax;
+            Object.assign(bindings,resourceFormulaBindings(item,bindings,casting.slots));
             const field = (id: string, label: string, value: RuleCell['value'], note = NOTE, state: RuleCell['state'] = 'base'): RuleCell => ({ id, label, value, state: value === null ? 'pending' : state, note });
             const cells: RuleCell[] = [field('type', 'Activity type', record(raw).type==='forward'?`Forward → ${type}`:type, 'Recorded activity definition.', 'source')];
             if (linked.linked) cells.push(field('linked-source', 'Cast from', linked.reason ? null : itemName(linked.item!), linked.reason ?? `Configured cast level ${defaultLevel}. Review resources to spend the granting item’s costs; no automatic caster slot.`));
@@ -88,7 +88,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             cells.push(field('activation', 'Activation (source)', [activation.value, activation.type, activation.condition].filter(v => v !== undefined && v !== null && v !== '').join(' ') || 'Not configured', 'Stored activation; availability is not evaluated.', 'source'));
             cells.push({ id: 'uses', label: 'Activity uses', ...resourceSummary(activity.uses, bindings), edit: resourceEdit(item, `system.activities.${key}.uses`, activity.uses, bindings, 'Activity uses remaining') },
                 { id: 'recovery', label: 'Activity recovery', ...recoverySummary(activity.uses, bindings, context.periods) }, ...costCells(item, activity, context, executionBindings(context, bindings, profile?.ability ?? ability)));
-            if (isSpell) cells.push(field('spellSlot', 'Spell-slot consumption enabled', record(activity.consumption).spellSlot !== false, 'Casting method and spell level determine whether a slot is required. Use Spend resources to review and apply the cost.', 'source'));
+            if (isSpell) cells.push(field('spellSlot', 'Spell-slot consumption enabled', record(activity.consumption).spellSlot !== false, 'Casting method and spell level determine whether a slot is required. Use Review resources to inspect and apply the changes.', 'source'));
             if (type === 'save' || type === 'check') {
                 let value: number | null;
                 if (!calculation) value = formula(dc.formula ?? '', bindings);

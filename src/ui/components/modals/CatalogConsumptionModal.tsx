@@ -11,9 +11,9 @@ export default function CatalogConsumptionModal({ value, onClose }: { value: Rul
     const [castLevel, setCastLevel] = useState(value.defaultCastLevel ?? '');
     const { actorId, operationId, outcome, setOutcome, busy, error, setError, submitted, connected, request, clear } = useReviewedOperation<ConsumptionPlan>(
         '/api/modules/dnd5e/consumption', 'dnd5e-consumption-v1', { itemId: value.itemId, activityId: value.activityId, slot,...(value.weaponChoices?{weaponChoice}:{}),...(value.castLevels?{castLevel}:{}),...(value.scaling?{scaling}:{}) });
-    return <BaseModal open onClose={onClose} title="Spend resources" maxWidth={600}><div className="dnd5e-recovery-review">
+    return <BaseModal open onClose={onClose} title="Review resources" maxWidth={600}><div className="dnd5e-recovery-review">
         <h3>{outcome?.preview.label ?? value.label}</h3>
-        <p>Spend this activity’s configured resources. Roll separately; target effects and concentration are handled separately.</p>
+        <p>Review this activity’s resource costs and recovery. Roll separately; target effects and concentration are handled separately.</p>
         {!operationId && <>
             {value.scaling && <label>Amount <select aria-label="Amount" value={scaling} disabled={busy} onChange={e => {setScaling(e.target.value); setOutcome(undefined);}}>
                 {value.scaling.values.map(amount => <option key={amount} value={String(amount)}>{amount}</option>)}
@@ -28,29 +28,29 @@ export default function CatalogConsumptionModal({ value, onClose }: { value: Rul
             {value.weaponChoices&&<label>Weapon setup <select aria-label="Weapon setup" value={weaponChoice} disabled={busy} onChange={e=>{setWeaponChoice(e.target.value);setOutcome(undefined);}}>
                 {value.weaponChoices.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
             </select></label>}
-            <p><button type="button" disabled={!connected || busy} onClick={() => void request('review')}>Review resource cost</button></p>
+            <p><button type="button" disabled={!connected || busy} onClick={() => void request('review')}>Review changes</button></p>
         </>}
         {outcome && <>
-            <h3>{outcome.phase === 'confirmed' ? 'Resources spent' : 'Resource changes'}</h3>
+            <h3>{outcome.phase === 'confirmed' ? 'Resources updated' : 'Resource changes'}</h3>
             {outcome.preview.scaling && <p>Activity amount: {outcome.preview.scaling}</p>}
             {outcome.preview.castLevel && <p>Cast at level {outcome.preview.castLevel} using the granting item.</p>}
             {outcome.preview.rolls?.length>0&&<><p>Roll these costs once, then check all resources before spending. If the total is unaffordable, nothing is spent.</p><ul>{outcome.preview.rolls.map(roll=><li key={roll.key}>{roll.label}: {roll.formula}{roll.total===undefined?'':` = ${roll.total}`}</li>)}</ul></>}
             <ul>{outcome.preview.changes.map((change, i) => <li key={i}>{change.label}: {String(change.before ?? 'not recorded')} → {change.after}{outcome.completed.includes(change.itemId ?? actorId) ? ' (applied)' : ''}</li>)}
                 {outcome.preview.deletions?.map(row => <li key={row.itemId}>{row.label}{outcome.completed.includes(row.itemId) ? ' (removed)' : ' — this item will be deleted from inventory'}</li>)}
             </ul>
-            {outcome.phase === 'no-cost' && <p>No resources need spending.</p>}
-            {outcome.preview.issues.length > 0 && <><p>No resources were spent. These costs could not be paid.</p><ul>{outcome.preview.issues.map(issue => <li key={issue}>{issue}</li>)}</ul></>}
+            {outcome.phase === 'no-cost' && <p>No resource changes are needed.</p>}
+            {outcome.preview.issues.length > 0 && <><p>No resources were changed. These requirements could not be resolved.</p><ul>{outcome.preview.issues.map(issue => <li key={issue}>{issue}</li>)}</ul></>}
             {outcome.reason && <p role="status">{outcome.reason}</p>}
-            {['partial', 'uncertain', 'executing'].includes(outcome.phase) && <p role="status">Spending may be incomplete. Inspect the character before attempting another use. Confirmed document updates: {outcome.completed.length}.</p>}
-            {outcome.phase === 'rejected-zero-write' && <p>No resources were spent. Start a fresh review.</p>}
+            {['partial', 'uncertain', 'executing'].includes(outcome.phase) && <p role="status">Resource changes may be incomplete. Inspect the character before attempting another use. Confirmed document updates: {outcome.completed.length}.</p>}
+            {outcome.phase === 'rejected-zero-write' && <p>No resources were changed. Start a fresh review.</p>}
         </>}
-        {operationId && !submitted && outcome?.phase === 'reviewed' && <button type="button" disabled={!connected || busy} onClick={() => void request('execute')}>Spend listed resources</button>}
+        {operationId && !submitted && outcome?.phase === 'reviewed' && <button type="button" disabled={!connected || busy} onClick={() => void request('execute')}>Apply listed changes</button>}
         {operationId && !submitted && outcome?.phase === 'reviewed' && <button type="button" disabled={busy} onClick={() => { try { clear(); onClose(); } catch { setError('Unable to clear the operation reference'); } }}>Cancel review</button>}
-        {operationId && (submitted || !outcome) && <button type="button" disabled={!connected || busy} onClick={() => void request('status')}>Check spending status</button>}
+        {operationId && (submitted || !outcome) && <button type="button" disabled={!connected || busy} onClick={() => void request('status')}>Check status</button>}
         {operationId && outcome && !['reviewed', 'executing'].includes(outcome.phase) && <button type="button" disabled={busy} onClick={() => { try { clear(); onClose(); } catch { setError('Unable to clear the operation reference'); } }}>
             {['confirmed', 'rejected-zero-write'].includes(outcome.phase) ? 'Done' : 'I have inspected the character'}
         </button>}
         {error && <p role="alert">{error}</p>}
-        {!connected && <p role="status">Connect as this character’s owner to spend resources.</p>}
+        {!connected && <p role="status">Connect as this character’s owner to change resources.</p>}
     </div></BaseModal>;
 }

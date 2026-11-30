@@ -100,6 +100,35 @@ function runtime() {
         create:async()=>{throw Error('Unexpected create');},delete:async(_parent,id)=>{calls++;f.actor().items=f.actor().items!.filter(i=>i._id!==id);if(calls===loseAt)throw Error('Lost delete acknowledgement');}};
     return {...f,calls:()=>calls,lose:(at:number)=>{loseAt=at;}};
 }
+// Native Bardic Inspiration and Magical Cunning recover counters through signed costs.
+{
+ const s=structuredClone(source);s.items[2].system.uses.spent=3;
+ s.items[2].system.activities={cast:{type:'utility',consumption:{targets:[{type:'itemUses',value:'min(0, @item.uses.value - 2)'}]}}};
+ const before=JSON.stringify(s),p=plan(s,'','power');
+ assert.deepEqual(p.issues,[]);
+ assert.equal(p.changes[0].after,2,'One remaining use recovers to two (spent3 becomes2 of max4)');
+ assert.equal(JSON.stringify(s),before);
+ s.items[2].system.activities.cast.consumption.targets[0].value='-20';
+ assert.equal(plan(s,'','power').changes[0].after,0,'Native uses.spent floors recovery at zero');
+ s.items[2].system.activities.cast.consumption.targets=[{type:'material',target:'gem',value:'-1'}];
+ assert.ok(plan(s,'','power').issues.some(i=>i.includes('Recovery for this resource type')));
+}
+{
+ const f=runtime(),s=f.actor() as any,c=new ConsumptionCommands(new CommandJournal());
+ s.system.spells.pact.value=0;s.system.spells.pact.max=999;
+ s.items[2].system.activities={cast:{type:'utility',consumption:{targets:[
+  {type:'itemUses',value:'1'},{type:'attribute',target:'spells.pact.value',value:'-ceil(@spells.pact.max / 2)'},
+ ]}}};
+ const review=await c.review(f.req,'hero','power','cast','');
+ assert.equal(review.phase,'reviewed');
+ assert.equal(review.preview.changes.find(row=>row.path==='system.spells.pact.value')?.after,1,'Uses class-derived pact maximum2, never persisted999');
+ assert.equal((await c.execute(f.req,'hero',review.operationId!)).phase,'confirmed');
+ assert.equal(s.system.spells.pact.value,1);assert.equal(s.items[2].system.uses.spent,2);
+ const calls=f.calls();await c.execute(f.req,'hero',review.operationId!);assert.equal(f.calls(),calls,'Recovery cannot replay');
+ s.items[2].system.uses.spent=4;
+ const rejected=await c.review(f.req,'hero','power','cast','');
+ assert.equal(rejected.phase,'unavailable');assert.deepEqual(rejected.preview.changes,[],'Unpayable feature cost also prevents its recovery');
+}
 {
     const f=runtime(),c=new ConsumptionCommands(new CommandJournal()),r=await c.review(f.req,'hero','spell','cast','pact');
     assert.equal(r.phase,'reviewed');assert.equal(f.calls(),0);
@@ -187,6 +216,11 @@ console.log('Random costs: one roll, aggregate affordability, no partial bill, s
     assert.equal(spend('7').changes[0].after,10); assert.equal(spend('22').changes[0].after,25);
     for(const amount of ['0','23','1.5','-1','01']){assert.ok(spend(amount).issues.length);assert.deepEqual(spend(amount).changes,[]);}
     assert.equal(JSON.stringify(actor),original);
+    actor.items[1].system.activities.heal.consumption.scaling.max='@item.uses.value';
+    assert.equal(consumptionDescriptor(prep().context,prep().context.owned[1],actor.items[1].system.activities.heal,'heal')?.scaling?.values.at(-1),22,'Legacy Lay on Hands uses remaining pool');
+    actor.items[1].system.activities.heal.consumption.scaling.max='floor(@item.uses.value / 5)';
+    assert.equal(consumptionDescriptor(prep().context,prep().context.owned[1],actor.items[1].system.activities.heal,'heal')?.scaling?.values.at(-1),4,'Legacy curing costs five pool points');
+    actor.items[1].system.activities.heal.consumption.scaling.max='@item.uses.value';
     actor.items[1].system.uses.spent=25;
     assert.ok(spend('1').issues.length);assert.deepEqual(spend('1').changes,[]);
     actor.items[1].system.uses.spent=3;

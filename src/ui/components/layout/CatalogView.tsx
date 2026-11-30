@@ -52,7 +52,7 @@ function SectionActions({ section, onEnchant, onSpellCache, onConsume }: CellAct
                 {section.enchantment && onEnchant && <button type="button" className="dnd-catalog-roll" onClick={() => onEnchant(section.enchantment!)}>Item enchantment</button>}
                 {section.spellCache && onSpellCache && <button type="button" className="dnd-catalog-roll" disabled={!!section.spellCache.unavailable} title={section.spellCache.unavailable} onClick={() => onSpellCache(section.spellCache!)}>{section.spellCache.replacement ? 'Replace spell' : section.spellCache.needsRefresh ? 'Refresh spell' : section.spellCache.cached ? 'View spell' : 'Add to spells'}</button>}
                 {section.spellCache?.unavailable && <p className="dnd-rules-muted">{section.spellCache.unavailable}</p>}
-                {section.consumption && !section.spellCache && onConsume && <button type="button" className="dnd-catalog-roll" onClick={() => onConsume(section.consumption!)}>Spend resources</button>}
+                {section.consumption && !section.spellCache && onConsume && <button type="button" className="dnd-catalog-roll" onClick={() => onConsume(section.consumption!)}>Review resources</button>}
     </>;
 }
 

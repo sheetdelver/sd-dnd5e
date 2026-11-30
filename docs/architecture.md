@@ -2,6 +2,15 @@
 
 ## Current rules architecture
 
+Activity resource formulas derive owning-item remaining uses from source maximum
+and spent counters, and slot values from shared casting. Deterministic signed costs
+can restore item/activity uses or mapped actor/slot counters. Uses spent floors at
+zero; generic counters follow native subtraction without an invented upper cap.
+All costs and recovery are reviewed together through the existing command journal;
+an unpaid requirement prevents the whole operation. Negative random totals,
+material creation and hit-die restoration through consumption remain unsupported.
+The shared dialog uses “Review resources” and shows before/after changes.
+
 Effect predicates use unique owned class levels and a complete pre-collected binary
 status snapshot. Hidden, timed or circular status providers prevent absence claims.
 Original transferred item effects with no application origin may use their owner's

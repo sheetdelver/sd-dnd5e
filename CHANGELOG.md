@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Recover activity resource pools
+- Resolve remaining-use limits
+
 - Honor conditional feature grants
 - Apply critical feature bonuses
 - Show weapon mastery choices

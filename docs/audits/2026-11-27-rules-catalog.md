@@ -4,6 +4,25 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — activity resource recovery
+
+Native6.1.2 Bardic Inspiration recovery and Magical Cunning use negative consumption
+costs. These deterministic costs now restore supported pools through the same
+reviewed journal as spending, including a simultaneous feature-use payment. Shared
+item uses.value/max/spent and derived spell-slot bindings resolve their formulas;
+stale stored slot maxima are ignored. Legacy Lay on Hands amount limits also use
+remaining points, including five-point curing increments.
+
+References: ConsumptionTargetData.consumeAttribute/_usesConsumption and UsesField
+preparation. Uses spent is floored at zero; generic actor counters retain native
+subtraction semantics. No random negative-cost, material-creation or hit-die
+recovery support is claimed. Focused checks cover aggregate affordability, replay,
+source integrity and legacy limits. All71module/9tooling suites and469-file typing
+pass. The613-item offline probe remains exception-free; missing companion classes
+in isolated legacy fixtures are not scored as new defects. No live/native acceptance,
+Core/SDK change or coverage-score increase. Resource review wording now covers both
+costs and recovery; the accepted layout stays unchanged.
+
 ## November30 — conditional and critical feature grants
 
 The [native feature probe](evidence/2026-11-30-native-feature-grants.json) now has no

@@ -1,8 +1,9 @@
 import type {RulesContext} from '../shared/context';
 import {executionBindings} from '../shared/phase-values';
-import {number, pathValue, record} from '../shared/source';
+import {number, record} from '../shared/source';
 import {boundFormula} from './formulas';
 import {deterministicFormula606 as formula} from '../../logic/preparation/deterministic-formula';
+import {resourceFormulaBindings} from '../shared/resources';
 
 /** Native6.1.2 Scaling: formulas stringify to increase + 1, not increase. */
 export function scalingBindings(increase: number) {
@@ -22,14 +23,9 @@ export function formulaScaling(context: RulesContext, item: Record<string, unkno
 /** Deterministic activity-limit context. Unknown/runtime references stay unresolved. */
 export function activityScalingMaximum(context: RulesContext, item: Record<string, unknown>, raw: unknown, level?: number): number | null {
     if (raw == null || raw === '') return Infinity;
-    const bindings = executionBindings(context), data = record(item.system);
-    for (const path of ['level', 'levels', 'quantity', 'uses.spent']) {
-        const value = number(pathValue(data, path));
-        if (value !== null) bindings[`item.${path}`] = value;
-    }
-    if (level !== undefined) bindings['item.level'] = level;
-    const maximum = formula(record(data.uses).max ?? '', bindings);
-    if (maximum !== null) bindings['item.uses.max'] = maximum;
+    const base = executionBindings(context);
+    if (level !== undefined) base['item.level'] = level;
+    const bindings = resourceFormulaBindings(item, base);
     const expression = typeof raw === 'number' ? String(raw) : typeof raw === 'string' ? boundFormula(raw, bindings, context.expressions) : null;
     return expression === null ? null : formula(expression, {});
 }

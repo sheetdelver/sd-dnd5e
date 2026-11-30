@@ -1,4 +1,5 @@
 import {resourceScaling, formulaScaling, scalingBindings} from './scaling';
+import {resourceFormulaBindings} from '../shared/resources';
 import {activityUnavailable} from './availability';
 import {linkedSpell} from './linked-spell';
 import {resolveForward} from './forward';
@@ -99,7 +100,8 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     if (number(data.levels) !== null) bindings['item.levels'] = Number(data.levels);
     const ability = casting.activityAbilities.get(item);
     if (ability && bindings[`abilities.${ability}.mod`] !== undefined) bindings.mod = bindings[`abilities.${ability}.mod`];
-    const ownMax = formula(record(data.uses).max ?? '', { ...context.bindings, 'item.level': baseLevel, ...(number(data.levels) === null ? {} : {'item.levels': Number(data.levels)}) }); if (ownMax !== null) bindings['item.uses.max'] = ownMax;
+    const resourceBindings=resourceFormulaBindings(item,{...context.bindings,'item.level':baseLevel},casting.slots);
+    for(const [key,value]of Object.entries(resourceBindings))if(key.startsWith('item.uses.')||key.startsWith('spells.'))bindings[key]=value;
     const touch=(id:string|null)=>{if(!result.targets.includes(id))result.targets.push(id);};
     const resolveCost=(key:string,value:unknown,scaling:unknown,steps:number,costBindings=bindings)=>{
         const expression=scaledConsumptionFormula(value,scaling,steps,costBindings,context.expressions);
@@ -151,8 +153,8 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
         if (periods.some(period => !period)) { issue(`${label}: recovery timing is unresolved.`); return; }
         if (periods.length && periods.every(period => ['turn', 'turnStart', 'turnEnd'].includes(period))) { issue(`${label}: combat-only spending needs combat context.`); return; }
         if (!valid(max) || !valid(spent) || Math.max(0, max - spent) < cost) { issue(`${label}: insufficient or unresolved uses.`); return; }
-        const after = spent + cost;
-        if (path === 'system.uses' && pool.autoDestroy === true && after === max) {
+        const after = Math.max(0,spent + cost);
+        if (cost>0 && path === 'system.uses' && pool.autoDestroy === true && after === max) {
             spend(id, 'system.quantity', 1, `${itemName(target)} quantity`); deplete(target);
             if (!result.deletions!.some(row => row.itemId === id)) write(id, `${path}.spent`, 0, `${label} spent`);
         } else write(id, `${path}.spent`, after, `${label} spent`);
@@ -167,8 +169,7 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
         // explicit cost-scaling steps inherit the selected usage configuration.
         sourceBindings['item.level'] = linked.level ?? baseLevel;
         if (number(sourceData.levels) !== null) sourceBindings['item.levels'] = Number(sourceData.levels);
-        const sourceMax = formula(record(sourceData.uses).max ?? '', sourceBindings);
-        if (sourceMax !== null) sourceBindings['item.uses.max'] = sourceMax;
+        Object.assign(sourceBindings,resourceFormulaBindings(linked.item,sourceBindings,casting.slots));
         groups.push({item: linked.item, activityId: linked.activityId, consume: record(linked.activity.consumption), bindings: sourceBindings, prefix: 'linked-'});
         if (['legendary', 'mythic', 'crew'].includes(String(record(linked.activity.activation).type))) issue('The linked source has additional action costs not mapped for character spending.');
     }
@@ -180,7 +181,9 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
             const scaling = record(row.scaling), mode = text(scaling.mode);
             if (increase && mode && !['amount', 'level'].includes(mode)) { issue('This resource scaling mode is not mapped.'); continue; }
             const costKey=`${group.prefix}cost-${index}`,cost=resolveCost(costKey,row.value??'1',scaling.formula,mode==='amount'?increase:0,group.bindings);
-            if (!valid(cost)) { issue('Negative, fractional or unresolved costs require manual resolution.'); continue; }
+            if (cost===null||!Number.isSafeInteger(cost)||Math.abs(cost)>1e9) { issue('Fractional or unresolved costs require manual resolution.'); continue; }
+            if(cost<0&&result.rolls.some(roll=>roll.key===costKey)){issue('Rolled resource recovery requires manual resolution.');continue;}
+            if(cost<0&&!['activityUses','itemUses','attribute','spellSlots'].includes(type)){issue('Recovery for this resource type requires manual resolution.');continue;}
             if (!cost&&(!result.rolls.some(roll=>roll.key===costKey)||Object.hasOwn(resolvedCosts,costKey))) continue;
             if (type === 'activityUses') uses(group.item, `system.activities.${group.activityId}.uses`, cost, itemName(group.item));
             else if (type === 'itemUses' || type === 'material') {
@@ -191,7 +194,11 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
                 else { spend(found._id, 'system.quantity', cost, `${itemName(found)} quantity`); if (cost&&record(record(found.system).uses).autoDestroy === true) deplete(found); }
             } else if (type === 'attribute') {
                 // Only resource counters, never arbitrary Actor fields or derived stats.
-                if (!/^(?:resources\.[A-Za-z0-9_-]+\.value|attributes\.hp\.(?:value|temp)|currency\.(?:pp|gp|ep|sp|cp))$/.test(target)) issue('This attribute cost is not a mapped source resource.');
+                if(/^spells\.(?:pact|spell[1-9])\.value$/.test(target)){
+                    const pool=casting.slots.find(pool=>pool.key===target.split('.')[1]);
+                    if(!pool||pool.maximum===null||pool.current===null)issue('The configured spell-slot pool is unavailable.');
+                    else spend(null,`system.${target}`,cost,pool.label,0);
+                } else if (!/^(?:resources\.[A-Za-z0-9_-]+\.value|attributes\.hp\.(?:value|temp)|currency\.(?:pp|gp|ep|sp|cp))$/.test(target)) issue('This attribute cost is not a mapped source resource.');
                 else spend(null, `system.${target}`, cost, target);
             } else if (type === 'spellSlots') {
                 touch(null);
