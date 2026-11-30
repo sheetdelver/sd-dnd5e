@@ -18,3 +18,31 @@ assert.equal(rollFormula(findRoll(evaluateCharacter(actor, opts), 'session:death
 actor.system.attributes.hp.value = 0;
 assert.equal(JSON.stringify(actor), before);
 console.log('Session rules: death/concentration composition, eligibility, bounded counters and hit-die pools PASS');
+
+// Native6.1.2 rollConcentration → #rollD20Test merges one roll-data object:
+// concentrationBonus sees the selected save modifier and cached proficiency.
+const formulaActor = structuredClone(actor);
+formulaActor.system.attributes.hp.max = 80; // Complete HP input for final preparation.
+formulaActor.system.attributes.concentration.roll = {bonus:'@mod + @prof'};
+formulaActor.system.rolls.ability.save.bonus = '';
+formulaActor.system.abilities.con.save.roll.bonus = '';
+const formulaRoll = (input:any, key='session:concentration', settings=opts) => rollFormula(findRoll(evaluateCharacter(input, settings), key)!);
+assert.equal(formulaRoll(formulaActor), '1d20+16', 'CON3 + save5 + concentration(@mod3 + @prof5)');
+formulaActor.effects = [{system:{changes:[{key:'system.attributes.prof',type:'add',value:1,phase:'final'}]}}];
+assert.equal(formulaRoll(formulaActor), '1d20+16', 'Concentration retains the prepared save proficiency in @prof');
+formulaActor.system.attributes.concentration.roll.bonus = '@attributes.prof';
+assert.equal(formulaRoll(formulaActor), '1d20+14', 'Explicit actor reference sees current6 beside cached save5');
+formulaActor.system.attributes.concentration.ability = 'not-an-ability';
+assert.equal(formulaRoll(formulaActor), '1d20+14', 'Native defaults an invalid concentration ability to Constitution');
+formulaActor.system.attributes.concentration.ability = 'wis';
+formulaActor.system.abilities.wis = {value:14, proficient:0};
+formulaActor.system.attributes.concentration.roll.bonus = '@mod';
+assert.equal(formulaRoll(formulaActor), '1d20+9', 'Diamond Soul WIS2 + save5 + selected @mod2');
+formulaActor.system.attributes.concentration.ability = 'con';
+formulaActor.system.attributes.concentration.roll.bonus = '@prof';
+const diceOpts = {...opts, proficiencyMode:'dice' as const};
+assert.equal(formulaRoll(formulaActor, 'session:concentration', diceOpts as any)?.replace(/[()]/g,''), '1d20+3+1d10+1d10', 'Both concentration proficiency references use the cached die');
+formulaActor.system.attributes.death.roll.bonus = '@prof';
+formulaActor.system.rolls.ability.save.bonus = '@prof';
+assert.equal(formulaRoll(formulaActor, 'session:death', diceOpts as any)?.replace(/[()]/g,''), '1d20+0+1d12+1d12+1d12', 'Diamond Soul death save and bonuses use current proficiency dice');
+console.log('Session formula context: selected ability, fallback, cached/current proficiency and dice PASS');

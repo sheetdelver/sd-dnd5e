@@ -1,4 +1,4 @@
-import {proficiencyRollTerm} from './d20';
+import {rollFormulaContext} from './roll-context';
 import {rollBonus,combineBonusDice} from './bonus';
 import {rollRules} from '../effects/roll-rules';
 import type { RuleCell, RuleSection } from '../model';
@@ -67,19 +67,8 @@ export function baseCheck(context: RulesContext, kind: Kind, ability: string, so
     if (!prof) return { total: null, coefficient: null, reason: 'Training or an edition-dependent feature needs valid source/settings.' };
     if (prof.value !== 0 && proficiencyBase === null) return { total: null, coefficient: prof.value, reason: 'Class levels are needed for proficiency.' };
     const flat = (prof.roundUp ? Math.ceil : Math.floor)((proficiencyBase ?? 0) * prof.value);
-    // Native constructParts replaces @mod and (when trained) @prof for this
-    // roll. Explicit @attributes.prof and rule predicates keep actor context.
-    const formulaContext = phase === 'execution' ? {...context, bindings: {...context.bindings, mod: modifier}, expressions: {...context.expressions}} : context;
-    if (phase === 'execution') {
-        const referenceBase = prof.value > 0 ? proficiencyBase : executionProficiency(context);
-        if (referenceBase === null) { delete formulaContext.bindings.prof; delete formulaContext.expressions.prof; }
-        else if (context.options.proficiencyMode === 'dice') {
-            formulaContext.expressions.prof = proficiencyRollTerm(referenceBase, prof.value > 0 ? prof.value : 1, prof.roundUp);
-        } else {
-            delete formulaContext.expressions.prof;
-            formulaContext.bindings.prof = prof.value > 0 ? flat : referenceBase;
-        }
-    }
+    const formulaContext = phase === 'execution'
+        ? rollFormulaContext(context, {modifier, proficiencyBase, coefficient:prof.value, roundUp:prof.roundUp}) : context;
     const bonuses = [bonus(system, `rolls.ability.${kind === 'save' ? 'save' : 'check'}.bonus`, formulaContext)];
     if (kind === 'check' || kind === 'save') bonuses.push(bonus(abl, `${kind}.roll.bonus`, formulaContext));
     else bonuses.push(bonus(data, 'roll.bonus', formulaContext), bonus(abl, 'check.roll.bonus', formulaContext), bonus(system, `rolls.ability.${kind}.bonus`, formulaContext));

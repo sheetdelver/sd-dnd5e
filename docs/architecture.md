@@ -160,6 +160,10 @@ from the selected proficiency term, including expertise, half proficiency and di
 `@attributes.prof` retains actor context; predicates are evaluated before the roll
 formula substitutions. Prepared display totals retain their earlier references.
 Character normalization excludes the vehicle-only quality field from initiative.
+Concentration and death-save bonuses share that roll-data mapping: concentration
+uses the selected ability and prepared save proficiency, while Diamond Soul death
+saves use current proficiency. Invalid concentration ability IDs fall back to
+Constitution as in native6.1.2. Cleanup remains separate from rolling.
 Native6.1.2 Proficiency, BasicRoll.constructParts, D20Roll and D20Die are the reference. No SDK/floor change.
 Ordinary dice-valued scope and registered-rule bonuses now reach checks, attacks,
 saves, concentration/death and initiative rolls. Static/passive totals follow

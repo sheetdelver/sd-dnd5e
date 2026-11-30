@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Resolve health-save formula references
+
 - Correct proficiency bonus references
 - Exclude vehicle-only initiative data
 - Open linked-spell refresh dialog

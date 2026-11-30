@@ -4,6 +4,23 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — health-save formula context
+
+Concentration-specific bonuses now resolve the selected ability modifier and
+cached save proficiency, including proficiency dice; explicit actor references
+still see current values. Death-save and applied-rule bonuses share the current
+Diamond Soul proficiency term. Native6.1.2 rollConcentration/rollDeathSave,
+#rollD20Test and BasicRoll.constructParts/mergeConfigs are the source references.
+Invalid concentration ability IDs use Constitution. A failing @mod+@prof case
+returned no roll before this correction and now returns the independently expected
+bonus16. Four affected suites and explicit545-file typing pass; no live mutation.
+
+Cleanup was investigated, not implemented: native endConcentration deletes its
+effect and ActiveEffect5e.getDependents/_onDeleteOperation consult the runtime
+registry across actors. One character's stored graph cannot establish complete
+cleanup. Keep concentration cleanup deferred pending authoritative dependency
+coverage; do not delete only the visible root and report complete cleanup.
+
 ## November30 — proficiency references and character normalization
 
 Fresh check/save bonus formulas now follow native6.1.2 BasicRoll.constructParts:

@@ -1,3 +1,4 @@
+import { rollFormulaContext } from './roll-context';
 import { executionContext, executionProficiency } from './phase-values';
 import {rollBonus,combineBonusDice} from './bonus';
 import {rollRules} from '../effects/roll-rules';
@@ -12,20 +13,25 @@ import { resolveModes } from './modes';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 import { prepareCatalogD20 } from './d20';
 
-/** Native6.1.2 rollDeathSave/rollConcentration: roll only; counters are deliberate edits. */
+/** Native6.1.2 save composition; death outcomes use the journaled command. */
 export function sessionSections(context: RulesContext): RuleSection[] {
     const execution = executionContext(context);
     const system = record(execution.actor.system), attrs = record(system.attributes), flags = record(record((context.executionActor??context.actor).flags).dnd5e);
     const cells: RuleCell[] = [];
     for (const type of ['death', 'concentration'] as const) {
-        const data = record(attrs[type]), concentration = type === 'concentration', ability = concentration ? text(data.ability) ?? 'con' : '';
+        const data = record(attrs[type]), concentration = type === 'concentration';
+        const selectedAbility=text(data.ability);
+        const ability = concentration ? selectedAbility && ['str','dex','con','int','wis','cha'].includes(selectedAbility) ? selectedAbility : 'con' : '';
         const scopes = concentration ? [`abilities.${ability}.save.roll`, 'rolls.ability.save', 'attributes.concentration.roll'] : ['rolls.ability.save', 'attributes.death.roll'];
         const save = concentration ? baseCheck(context, 'save', ability, record(system.abilities)[ability],undefined,'concentration') : null;
         const base = concentration ? save!.total
             : flags.diamondSoul === true ? executionProficiency(context) : 0;
-        const ownBonus = rollBonus(pathValue(data,'roll.bonus'),execution);
-        const global = concentration ? {flat:0} : rollBonus(pathValue(system,'rolls.ability.save.bonus'),execution);
-        const rules=rollRules(context,'save',{ability:concentration?ability:null,proficient:concentration?(save!.coefficient??0)>=1:false,type});
+        const formulaContext=rollFormulaContext(execution,{modifier:concentration?execution.bindings[`abilities.${ability}.mod`]:undefined,
+            proficiencyBase:concentration?save?.proficiencyBase??null:executionProficiency(context),
+            coefficient:concentration?save?.coefficient??0:flags.diamondSoul===true?1:0});
+        const ownBonus = rollBonus(pathValue(data,'roll.bonus'),formulaContext);
+        const global = concentration ? {flat:0} : rollBonus(pathValue(system,'rolls.ability.save.bonus'),formulaContext);
+        const rules=rollRules(context,'save',{ability:concentration?ability:null,proficient:concentration?(save!.coefficient??0)>=1:false,type},undefined,false,undefined,'execution',formulaContext);
         const total = rules.reason || base === null || ownBonus.flat === null || global.flat === null ? null : base + ownBonus.flat! + global.flat! + (concentration ? 0 : rules.bonus) + (concentration ? 0 : context.conditions?.rollReduction ?? 0);
         const mode = resolveModes(execution, scopes, conditionCheckModes(context, 'save', ability),'roll',rules.mode);
         const hp = number(record(attrs.hp).value), success = number(record(attrs.death).success) ?? 0, failure = number(record(attrs.death).failure) ?? 0;
