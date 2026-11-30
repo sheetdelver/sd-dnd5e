@@ -82,3 +82,29 @@ console.log('All six native scale types, inheritance, units, formula fields, ide
     assert.equal([...unavailable.context.scales.values()].flat().find(s=>s.identifier==='cantrips-known')!.cell.state,'pending');
 }
 console.log('Final numeric scales: live aliases, progression display, cached HP, unknown values and source preservation PASS');
+
+// Native CR/Distance/Usage subclasses share numeric scale fields, with their
+// own schema bounds. Units and recovery period are not changed by value effects.
+{
+    const source=structuredClone(actor);
+    source.effects=[{system:{changes:[
+        {key:'system.scale.druid.wild-shape-cr.value',type:'multiply',value:2},
+        {key:'system.scale.druid.movement-bonus.value',type:'add',value:1.5},
+        {key:'system.scale.druid.daily-uses.value',type:'add',value:1.5},
+        {key:'system.scale.druid.daily-uses.value',type:'subtract',value:2,phase:'final'},
+    ]}}];
+    const original=JSON.stringify(source),p=prepareCharacterContext(source);
+    assert.deepEqual(p.projection.issues,[]);
+    assert.equal(p.context.bindings['scale.druid.wild-shape-cr'],1);
+    assert.equal(p.context.bindings['scale.druid.movement-bonus'],7.5);
+    assert.equal(p.context.bindings['scale.druid.daily-uses'],5,'Usage applies integer field cleaning');
+    assert.equal(executionBindings(p.context)['scale.druid.daily-uses'],3);
+    assert.equal(p.context.periods['scale.druid.daily-uses'],'lr');
+    assert.ok([...p.context.scales.values()].flat().find(s=>s.identifier==='movement-bonus')!.cell.detail?.includes('(m)'));
+    assert.equal(JSON.stringify(source),original);
+    source.effects[0].system.changes[0]={key:'system.scale.druid.wild-shape-cr.value',type:'subtract',value:9};
+    assert.equal(prepareCharacterContext(source).context.bindings['scale.druid.wild-shape-cr'],0,'CR remains nonnegative');
+    source.effects[0].system.changes[0]={key:'system.scale.druid.movement-bonus.value',type:'override',value:-2};
+    assert.equal(prepareCharacterContext(source).context.bindings['scale.druid.movement-bonus'],-2,'Native distance value has no added minimum');
+}
+console.log('Numeric CR, distance and usage scale effects retain native bounds, periods, units and phase separation PASS');

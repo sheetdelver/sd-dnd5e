@@ -19,7 +19,11 @@
     "Initial/final numeric critical flags",
     "Class-level and pre-collected binary status predicates",
     "Unattributed original owned-feature formulas",
-    "Weapon mastery training and alternative choice inspection"
+    "Weapon mastery training and alternative choice inspection",
+    "Reviewed deterministic resource recovery and remaining-use limits",
+    "Legacy enchantment damage/activity aliases",
+    "Initial/final numeric CR, distance and usage scales",
+    "Direct fixed-level linked Forward resource alternatives"
   ],
   "acceptanceLimits": [
     "No native/operator acceptance claimed",
@@ -27,8 +31,9 @@
     "Mastery target consequences remain manual",
     "Timed/hidden/circular status providers remain unresolved",
     "External origin formulas remain unresolved",
-    "Final scale and AC-array effects remain unsupported",
-    "Resource formula references, linked Cast forwarding and summon/transform remain open"
+    "Final AC-array and dice/string scale effects remain unsupported",
+    "Scaled/chained/pre-upcast Cast forwarding, summon/transform and complete rider lifecycle remain open",
+    "Isolated legacy features lack companion class data; their pending maxima are not evidence of defects"
   ],
   "verification": [
     "src/tests/rules-projection.test.ts",
@@ -36,6 +41,9 @@
     "src/tests/rules-defenses.test.ts",
     "src/tests/rules-weapon-modes.test.ts",
     "src/tests/rules-conditions.test.ts",
-    "src/tests/rules-predicates.test.ts"
+    "src/tests/rules-predicates.test.ts",
+    "src/tests/rules-consumption.test.ts",
+    "src/tests/rules-linked-spells.test.ts",
+    "src/tests/rules-item-fields.test.ts"
   ]
 }

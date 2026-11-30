@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Extend numeric scale effects
+
 - Choose alternate linked casting costs
 
 - Compose final numeric progression

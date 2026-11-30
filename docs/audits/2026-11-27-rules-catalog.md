@@ -4,6 +4,31 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## Current coverage reconciliation — November30
+
+The [refreshed capability ledger](evidence/2026-11-30-resumed-coverage.json)
+retains the59 active-capability denominator:38 implemented,19 partial,2 missing
+(80.5% midpoint;54 routine families85.2%). The concrete checkpoints below close
+paths within partial categories. They do not establish full native acceptance or
+justify an upper-90s claim.
+
+The remaining active work includes advanced predicate/formula and effect fields,
+scaled/chained linked casting, complete local rider application/removal, target
+save/application workflows, concentration and module-owned summon/transform
+calculations/workflows. Original-actor delivery, authoritative clock/combat/scene
+and previously deferred lifecycle creation/advancement remain separate. None of
+those external boundaries is a reason to stop independent module work.
+
+## November30 — numeric scale-family extension
+
+CR, distance and usage ScaleValue subclasses now share initial/final numeric
+composition. CR/usage clamp to zero, usage applies integer cleaning, and distance
+retains its native unconstrained numeric schema. Units and recovery periods stay
+unchanged. Native6.1.2 ScaleValueTypeCR/Distance/Usage definitions are the oracle;
+focused scale regressions and explicit module typing validate this small extension.
+The preceding checkpoint already passed the full suite. Dice/string effect changes
+remain outside this numeric mapping; resolving their base scales was already supported.
+
 ## November30 — fixed linked casting alternatives
 
 Native6.1.2 Wild Companion offers either a slot or Wild Shape use. Direct,

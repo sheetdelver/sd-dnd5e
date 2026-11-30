@@ -8,7 +8,9 @@ const ABILITIES: Record<string, string> = { str: 'Strength', dex: 'Dexterity', c
 export function numericTarget(key: string, context?:RulesContext): NumericTarget | null {
     if (key.split('.').some(part => ['__proto__', 'constructor', 'prototype'].includes(part))) return null;
     const scale=context&&numericScale(context,key);
-    if(scale)return {label:scale.cell.label,initial:scale.numeric??null,derivedInitial:true,min:-Infinity};
+    if(scale)return {label:scale.cell.label,initial:scale.numeric??null,derivedInitial:true,
+        min:['usage','cr'].includes(scale.type??'')?0:-Infinity,
+        ...(scale.type==='usage'?{integer:true,nullableArithmetic:true,nullableFinal:true}:{})};
     if(numericFlagTarget(key))return {label:key.slice(12),initial:key.endsWith('meleeCriticalDamageDice')?0:20,min:-Infinity};
     const scalar: Record<string, NumericTarget> = {
         'system.attributes.prof': {label:'Proficiency bonus',initial:null,min:-Infinity},

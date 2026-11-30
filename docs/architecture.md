@@ -10,7 +10,9 @@ The module consumption route accepts an optional cause activity ID. Scaled,
 chained and pre-upcast alternatives remain unavailable. No new SDK contract,
 second cache, native hook execution or target creation is implied.
 
-Numeric owned progression effects now compose in either preparation phase. Final
+Numeric owned progression effects (number, CR, distance and usage) now compose
+in either preparation phase. CR/usage retain their nonnegative bounds, usage
+retains integer cleaning, and distance units/recovery periods stay separate. Final
 changes update fresh formula aliases and displayed progression, while retaining
 initial bindings for earlier capacities and prepared statistics. Missing/ambiguous
 owners and unresolved deltas remain unavailable; source scale caches are ignored.

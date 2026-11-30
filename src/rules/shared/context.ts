@@ -46,7 +46,7 @@ export function numericScale(context:RulesContext,key:string):ScaleResult | null
     const owners=context.owned.filter(item=>record(item.system).identified!==false&&record(item.system).identifier===match[1]);
     if(owners.length!==1)return null;
     const scales=(context.scales.get(owners[0])??[]).filter(scale=>scale.identifier===match[2]);
-    return scales.length===1&&['number','numeric'].includes(scales[0].type??'')?scales[0]:null;
+    return scales.length===1&&['number','numeric','usage','cr','distance'].includes(scales[0].type??'')?scales[0]:null;
 }
 
 /** Carry initial scale effects into the rebuilt shared bindings and displayed progression once. */
