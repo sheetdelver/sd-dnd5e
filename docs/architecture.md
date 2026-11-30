@@ -10,7 +10,7 @@ explain retained code; they are not the current queue or current support claims.
 The accepted [presentation plan](adr/0005-character-sheet-presentation.md) follows
 the [live visual audit](audits/2026-11-30-sheet-ui.md). Its first checkpoint adds a
 full Overview, wider content pages and one structured inspector. Page-specific rows, bounded native text translation and biography/notes now use
-shared projections. Final operator acceptance is separate from implementation.
+shared projections. Local-host desktop/tablet/phone convergence is recorded in the visual audit; final operator acceptance is separate from implementation.
 
 `shared/action-context.ts` supplies inherited spell/activity context and uses the
 existing deterministic formula evaluator at the recorded item level. It does not

@@ -29,5 +29,5 @@ export function actionContextCells(item: Record<string,unknown>, activity?: Reco
         ['target','Target',targetText],
         ['duration','Duration',join([resolve(duration.value),duration.units])],
     ];
-    return values.filter(([, , value]) => !!value).map(([id,label,value]) => ({id,label,value: value.includes('@') ? null : value,state: value.includes('@') ? 'pending' : 'source',note:[value.includes('@') ? `Unresolved configured context: ${value}.` : 'Configured context at the item’s recorded level. Activity overrides are respected.',id === 'time' ? text(activation.condition) : undefined].filter(Boolean).join(' ')}));
+    return values.filter(([, , value]) => !!value).map(([id,label,value]) => ({id,label,value: value.includes('@') ? null : value,state: value.includes('@') ? 'pending' : 'source',note:[value.includes('@') ? `Unresolved configured context: ${value}.` : undefined,id === 'time' ? text(activation.condition) : undefined].filter(Boolean).join(' ')}));
 }

@@ -6,7 +6,8 @@
 
 ## November30 — contextual rows and narrative checkpoint
 
-ADR0005 checkpoints2–3 are implemented. Spell rows retain stable context columns;
+ADR0005 UI implementation and local-host convergence are complete; see the
+[current captures and acceptance limits](evidence/2026-11-30-convergence/README.md). Spell rows retain stable context columns;
 weapon rows expose named rolls; action grouping uses activation; enchantments
 identify their item scope without changing character-effect eligibility. Shared
 biography/characteristics/notes use authorized source descriptors and single-field

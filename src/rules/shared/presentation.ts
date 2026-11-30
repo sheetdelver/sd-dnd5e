@@ -73,5 +73,11 @@ export function attachListPresentation(groups: RuleGroup[]): void {
 export function listActionCells(section: RuleSection) {
     return (section.related ?? []).flatMap(action => action.cells
         .filter(cell => cell.roll || cell.formulaRoll || cell.id === 'dc')
-        .map(cell => ({action, cell, label: `${action.title.startsWith(section.title + ' · ') ? action.title.slice(section.title.length + 3) : action.title} · ${cell.label.replace(/ \((?:base|source|stored|configured)\)/g, '')}`})));
+        .map(cell => {
+            const name = action.title.startsWith(section.title + ' · ') ? action.title.slice(section.title.length + 3) : action.title;
+            const label = cell.id === 'attack' ? 'To hit' : cell.id.startsWith('damage-')
+                ? cell.label.includes('Temporary') ? 'Temp HP' : cell.label.includes('Healing') ? 'Healing' : 'Damage'
+                : cell.label.replace(/ \((?:base|source|stored|configured)\)/g, '');
+            return {action,cell,label:`${name[0].toUpperCase()+name.slice(1)} · ${label}`};
+        }));
 }

@@ -95,7 +95,7 @@ Latest November30 direction: implement the accepted
 [ADR-0005](docs/adr/0005-character-sheet-presentation.md), following the
 [live visual audit](docs/audits/2026-11-30-sheet-ui.md). Begin with the shared shell
 and inspector (checkpoint1 now implemented); review a desktop/phone example before
-broad styling polish. Keep the rules audit as the coverage ledger. Contextual rows and bounded content translation are implemented; final convergence evidence is being recorded; do not use UI improvements to
+broad styling polish. Keep the rules audit as the coverage ledger. Contextual rows and bounded content translation are implemented; local-host convergence evidence is recorded; operator acceptance remains separate; do not use UI improvements to
 raise rule-coverage percentages. Preserve all
 existing controls, source restrictions and operation descriptors during alignment.
 The checkpoint1 review rejected a separate Health & recovery block and a changing

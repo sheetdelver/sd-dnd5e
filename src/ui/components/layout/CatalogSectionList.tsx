@@ -32,7 +32,7 @@ export default function CatalogSectionList({ group, foundryUrl, renderCell, rend
                         <button type="button" className="dnd-list-name" aria-label={`View ${section.title}`} onClick={() => setSelected(section.id)}>
                             {section.img && <img src={resolveImage(section.img, foundryUrl)} alt=""/>}<span><strong>{section.title}</strong>{!!section.list?.context?.length && <small>{section.list.context.join(' · ')}</small>}{pending && <small>Details & limitations</small>}</span>
                         </button>
-                        <dl>{cells.map(cell => <div key={cell.id} title={[cell.label,cell.note].filter(Boolean).join(' · ')}><dt>{conciseLabel(cell.label)}</dt><dd>{renderCell(cell)}</dd></div>)}
+                        <dl>{cells.map(cell => <div key={cell.id} title={[cell.label,cell.note].filter(Boolean).join(' · ')}><dt>{conciseLabel(cell.label)}</dt><dd>{cell.state === 'missing' || cell.value === 'No configured limit' ? <span title="Not recorded or not applicable">—</span> : renderCell(cell)}</dd></div>)}
                             {(quickRolls.length > 0 || section.list?.kind === 'spell') && <div className="dnd-row-shortcuts"><dt>Rolls</dt><dd>
                                 {quickRolls.slice(0,2).map(({action,cell,label}) => <span key={`${action.id}:${cell.id}`} title={label}><small>{label}</small>{renderCell(cell)}</span>)}
                                 {!quickRolls.length && '—'}

@@ -9,9 +9,11 @@ assessment and its limitations are maintained in that report.
 
 The [November30 visual audit](2026-11-30-sheet-ui.md) is supporting evidence for
 the accepted presentation plan. [ADR-0005](../adr/0005-character-sheet-presentation.md)
-has its shared shell/inspector checkpoint implemented and awaiting desktop/phone
-review. Contextual rows, content translation and convergence remain open. UI work
-does not add rules-coverage credit.
+has its presentation implementation and local-host convergence checks complete.
+[Current captures](evidence/2026-11-30-convergence/README.md) record the environment
+and limits. Operator acceptance remains separate; UI work adds no rules-coverage
+credit. Full regression validation still encounters the older ability-roll assertion
+documented in the active audit.
 
 [Table readiness and recovery](2026-11-26-table-readiness.md) retains findings
 TR-01–12, initial fixes and native-boundary evidence. The new plan carries forward

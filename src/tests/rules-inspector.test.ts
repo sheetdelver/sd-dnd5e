@@ -37,7 +37,7 @@ console.log('Contextual health: positive/zero/unknown HP, temporary HP and separ
 const { listActionCells } = await import('../rules/shared/presentation');
 const { actionContextCells } = await import('../rules/shared/action-context');
 const shortcuts=listActionCells(first);
-assert.ok(shortcuts[0].label.startsWith('attack · '));
+assert.ok(shortcuts[0].label.startsWith('Attack · '));
 assert.strictEqual(shortcuts[0].cell,first.related![0].cells.find(cell=>cell.roll));
 const spell={type:'spell',system:{activation:{type:'bonus'},range:{value:60,units:'ft'},target:{affects:{count:'3',type:'creature'}},duration:{value:'@mod',units:'minute'}}};
 assert.equal(actionContextCells(spell,{range:{override:false,value:10,units:'ft'}}).find(cell=>cell.id==='range')?.value,'60 ft');

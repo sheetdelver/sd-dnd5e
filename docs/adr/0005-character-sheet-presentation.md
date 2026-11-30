@@ -1,6 +1,6 @@
 # ADR-0005: Character sheet presentation and coverage alignment
 
-**Status:** Accepted — checkpoints1–3 implemented; final convergence in progress
+**Status:** Implemented — UI convergence checked; operator acceptance and rules audit remain separate
 **Date:** 2026-11-30
 
 ## Context
@@ -169,3 +169,19 @@ unavailable. The same failure reproduces from untouched commit2da967b in an isol
 snapshot; current catalog rules support that combination. This UI scope does not
 change the underlying rule or silently weaken the older test. Reconcile that
 legacy assertion in the subsequent rules audit; full CI is not claimed passing.
+
+## Checkpoint4 — convergence and disposition
+
+The selected presentation implementation is complete. [Current local-host evidence](../audits/evidence/2026-11-30-convergence/README.md)
+compares martial/caster values and page hierarchy with the earlier native visual
+baseline. Krusky's eight pages and Zanna's desktop/tablet/phone spellbook retain
+shared controls, source restrictions and SDK navigation. The final polish shortens
+roll labels, uses dashes for empty list fields and removes repetitive context notes.
+Owner review is still invited; native gameplay writes were intentionally not part
+of this visual audit. The approval-review rejection of a live roll-control click
+is documented with the evidence; no bypass or actual roll occurred.
+
+The current rules ledger remains separate and unchanged by this UI pass. No release
+or push was authorized. Full CI remains blocked by the independently reproduced
+older regression expectation noted above; this is recorded for the next rules pass,
+not declared fixed or used to invalidate the narrower presentation checks.
