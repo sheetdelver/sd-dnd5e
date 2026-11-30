@@ -45,7 +45,7 @@ function costCells(item: Record<string, unknown>, activity: Record<string, unkno
         if (type === 'itemUses' || type === 'material') {
             const owned = target ? resolveItem(target, context) : item;
             if (!owned) return { ...base, note: 'Referenced resource is missing, ambiguous or concealed. No content lookup or same-name substitution is performed.' };
-            const count = type === 'itemUses' ? resourceSummary(record(owned.system).uses, context.bindings).value : number(record(owned.system).quantity);
+            const count = type === 'itemUses' ? resourceSummary(record(owned.system).uses,resourceFormulaBindings(owned,context.bindings,[],context.expressions),context.expressions).value : number(record(owned.system).quantity);
             return { ...base, state: 'base', value: `${quantity} ${type === 'itemUses' ? 'use(s)' : 'item(s)'}: ${itemName(owned)}`, detail: count === null ? 'Pool amount unresolved' : `Pool: ${count}` };
         }
         if (type === 'hitDice') return { ...base, state: 'source', value: `${quantity} hit dice (${target ?? 'no pool selected'})`, note: 'Review resource cost to check remaining hit dice.' };
@@ -82,7 +82,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             else if (!ability && !profile && !(isSpell || calculation === 'spellcasting')) bindings.mod = 0;
             if (isSpell && number(data.level) !== null) bindings['item.level'] = defaultLevel;
             const level = number(data.levels); if (level !== null) bindings['item.levels'] = level;
-            Object.assign(bindings,resourceFormulaBindings(item,bindings,casting.slots));
+            Object.assign(bindings,resourceFormulaBindings(item,bindings,casting.slots,context.expressions));
             const field = (id: string, label: string, value: RuleCell['value'], note = NOTE, state: RuleCell['state'] = 'base'): RuleCell => ({ id, label, value, state: value === null ? 'pending' : state, note });
             const cells: RuleCell[] = [field('type', 'Activity type', record(raw).type==='forward'?`Forward → ${type}`:type, 'Recorded activity definition.', 'source')];
             if (linked.linked) cells.push(field('linked-source', 'Cast from', linked.reason ? null : itemName(linked.item!), linked.reason ?? `Configured cast level ${defaultLevel}. Review resources to spend the granting item’s costs; no automatic caster slot.`));
@@ -90,7 +90,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             const activation = record(isSpell && record(activity.activation).override !== true ? data.activation : activity.activation);
             cells.push(...actionContextCells(item, activity, context, executionBindings(context,bindings)));
             cells.push(field('activation', 'Activation (source)', [activation.value, activation.type, activation.condition].filter(v => v !== undefined && v !== null && v !== '').join(' ') || 'Not configured', 'Stored activation; availability is not evaluated.', 'source'));
-            cells.push({ id: 'uses', label: 'Activity uses', ...resourceSummary(activity.uses, bindings), edit: resourceEdit(item, `system.activities.${key}.uses`, activity.uses, bindings, 'Activity uses remaining') },
+            cells.push({ id: 'uses', label: 'Activity uses', ...resourceSummary(activity.uses, bindings,context.expressions), edit: resourceEdit(item, `system.activities.${key}.uses`, activity.uses, bindings, 'Activity uses remaining',context.expressions) },
                 { id: 'recovery', label: 'Activity recovery', ...recoverySummary(activity.uses, bindings, context.periods) }, ...costCells(item, activity, context, executionBindings(context, bindings, profile?.ability ?? ability)));
             if (isSpell) cells.push(field('spellSlot', 'Spell-slot consumption enabled', record(activity.consumption).spellSlot !== false, 'Casting method and spell level determine whether a slot is required. Use Review resources to inspect and apply the changes.', 'source'));
             if (type === 'save' || type === 'check') {

@@ -26,7 +26,9 @@ export function activityScalingMaximum(context: RulesContext, item: Record<strin
     if (raw == null || raw === '') return Infinity;
     const base = executionBindings(context);
     if (level !== undefined) base['item.level'] = level;
-    const bindings = resourceFormulaBindings(item, base);
+    // Item capacities are prepared before final actor effects; the limit's own
+    // actor/scale references are fresh, while @item.uses remains cached.
+    const bindings = {...resourceFormulaBindings(item,context.bindings,[],context.expressions),...base};
     const expression = typeof raw === 'number' ? String(raw) : typeof raw === 'string' ? boundFormula(raw, bindings, executionExpressions(context)) : null;
     return expression === null ? null : formula(expression, {});
 }

@@ -1,6 +1,6 @@
 import {executionPeriods,executionExpressions} from '../shared/phase-values';
 import {resourceScaling, formulaScaling, scalingBindings} from './scaling';
-import {resourceFormulaBindings} from '../shared/resources';
+import {resourceFormulaBindings,resourceMaximum} from '../shared/resources';
 import {activityUnavailable} from './availability';
 import {linkedSpell,linkedResourceCauses} from './linked-spell';
 import {resolveForward} from './forward';
@@ -109,7 +109,7 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     if (number(data.levels) !== null) bindings['item.levels'] = Number(data.levels);
     const ability = casting.activityAbilities.get(item);
     if (ability && bindings[`abilities.${ability}.mod`] !== undefined) bindings.mod = bindings[`abilities.${ability}.mod`];
-    const resourceBindings=resourceFormulaBindings(item,{...context.bindings,'item.level':baseLevel},casting.slots);
+    const resourceBindings=resourceFormulaBindings(item,{...context.bindings,'item.level':baseLevel},casting.slots,context.expressions);
     for(const [key,value]of Object.entries(resourceBindings))if(key.startsWith('item.uses.')||key.startsWith('spells.'))bindings[key]=value;
     const touch=(id:string|null)=>{if(!result.targets.includes(id))result.targets.push(id);};
     const resolveCost=(key:string,value:unknown,scaling:unknown,steps:number,costBindings=bindings)=>{
@@ -151,11 +151,11 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     const uses = (target: Record<string, unknown>, path: string, cost: number, label: string) => {
         touch(String(target._id));
         if(!cost)return;
-        const id = String(target._id), pool = record(pathValue(target, path)), targetData = record(target.system), poolBindings = { ...context.bindings };
+        const id = String(target._id), pool = record(pathValue(target, path)), targetData = record(target.system), poolBindings = resourceFormulaBindings(target,context.bindings,casting.slots,context.expressions);
         for (const key of ['level', 'levels']) if (number(targetData[key]) !== null) poolBindings[`item.${key}`] = Number(targetData[key]);
         const targetAbility = casting.activityAbilities.get(target);
         if (targetAbility && poolBindings[`abilities.${targetAbility}.mod`] !== undefined) poolBindings.mod = poolBindings[`abilities.${targetAbility}.mod`];
-        const max = formula(pool.max, poolBindings), spent = current(id, `${path}.spent`, 0);
+        const max = resourceMaximum(pool, poolBindings,context.expressions), spent = current(id, `${path}.spent`, 0);
         if (result.deletions!.some(row => row.itemId === id)) { issue('Multiple costs attempt to consume the same depleted item.'); return; }
         const recovery = Array.isArray(pool.recovery) ? pool.recovery.map(record) : [];
         const periods = recovery.map(row => String(row.period ?? 'lr')).map(period => period.startsWith('@') ? executionPeriods(context)[period.slice(1)] : period);
@@ -180,7 +180,8 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
             if(number(sourceData.level)!==null)sourceBindings['item.level']=Number(sourceData.level);
         }else sourceBindings['item.level'] = linked.level ?? baseLevel;
         if (number(sourceData.levels) !== null) sourceBindings['item.levels'] = Number(sourceData.levels);
-        Object.assign(sourceBindings,resourceFormulaBindings(linked.item,sourceBindings,casting.slots));
+        const sourceResources=resourceFormulaBindings(linked.item,context.bindings,casting.slots,context.expressions);
+        for(const [key,value]of Object.entries(sourceResources))if(key.startsWith('item.uses.')||key.startsWith('spells.'))sourceBindings[key]=value;
         groups.push({item: linked.item, activityId: grantActivityId, consume: record(grantActivity.consumption), bindings: sourceBindings, prefix: 'linked-'});
         if (['legendary', 'mythic', 'crew'].includes(String(record(grantActivity.activation).type))) issue('The linked source has additional action costs not mapped for character spending.');
     }

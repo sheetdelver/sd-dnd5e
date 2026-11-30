@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { prepareCharacterContext } from '../rules/evaluate';
+import { evaluateCharacter, prepareCharacterContext } from '../rules/evaluate';
 import { planConsumption, consumptionDescriptor, scaledConsumptionValue } from '../rules/activities/consumption';
 import { ConsumptionCommands } from '../server/commands/consumption';
 import { consumptionRoutes } from '../server/routes/consumption';
@@ -289,4 +289,35 @@ console.log('Variable activity strength: native scaling value, remaining pool li
     assert.equal(findFormulaRoll(evaluateCharacter(actor),'activity:spell:cast:roll'),undefined);
     spell.system.activities.cast.consumption.targets = [{type:'itemUses',target:'power',value:'1'}];
     assert.equal(plan(actor,'').changes[0]?.after,1, 'A fixed cost does not need the unknown scaling value');
+}
+
+{
+ // A mapped string-scale limit must agree across display, edit, spending and rest.
+ const s=structuredClone(source);
+ s.items[0].system.advancement=[{type:'ScaleValue',configuration:{identifier:'resources',type:'string',scale:{1:{value:'2 + 2'}}}}];
+ s.items[2].system.uses.max='@scale.wizard.resources';
+ s.items[2].system.activities={recharge:{type:'utility',uses:{max:'@item.uses.max + 1',spent:2,recovery:[{period:'sr'}]},consumption:{targets:[{type:'activityUses',value:'1'}]}}};
+ const original=JSON.stringify(s),m=evaluateCharacter(s,{rulesVersion:'modern'});
+ const item=m.groups.find(g=>g.id==='features')!.sections.find(section=>section.itemId==='power')!;
+ const uses=item.cells.find(cell=>cell.id==='uses')!;
+ assert.equal(uses.value,'3 / 4');assert.equal(uses.edit?.max,4);
+ const activity=m.groups.flatMap(g=>g.sections).find(section=>section.activityId==='recharge')!;
+ assert.equal(activity.cells.find(cell=>cell.id==='uses')?.value,'3 / 5');
+ assert.equal(activity.cells.find(cell=>cell.id==='uses')?.edit?.max,5);
+ assert.deepEqual(plan(s).issues,[]);
+ const p=prepareCharacterContext(s,{rulesVersion:'modern'});
+ assert.deepEqual(planConsumption(p.context,p.sourceContext,'power','recharge','',p.actorIssues).issues,[]);
+ const {planRecovery}=await import('../rules/shared/recovery');
+ const recovery=planRecovery(s,{rulesVersion:'modern',restVariant:'normal'},'short',false);
+ assert.deepEqual(recovery.changes.filter(c=>c.itemId==='power').map(c=>[c.path,c.after]),[['system.uses.spent',0],['system.activities.recharge.uses.spent',0]]);
+ assert.equal(JSON.stringify(s),original);
+ s.effects=[{name:'Late scale',system:{changes:[{key:'system.scale.wizard.resources.value',type:'override',phase:'final',value:'9'}]}}];
+ const late=prepareCharacterContext(s,{rulesVersion:'modern'});
+ const {activityScalingMaximum}=await import('../rules/activities/scaling');
+ assert.equal(activityScalingMaximum(late.context,late.context.owned[2],'@item.uses.max'),4,'Late scales do not rebuild the prepared resource capacity');
+ assert.equal(activityScalingMaximum(late.context,late.context.owned[2],'@scale.wizard.resources'),9,'The limit formula itself sees the late scale');
+ delete s.effects;
+ s.items[0].system.advancement[0].configuration.scale[1].value='1d6';
+ assert.equal(evaluateCharacter(s,{rulesVersion:'modern'}).groups.find(g=>g.id==='features')!.sections.find(section=>section.itemId==='power')!.cells.find(cell=>cell.id==='uses')?.value,null,'A random maximum is not invented during preparation');
+ assert.ok(plan(s).issues.some(issue=>issue.includes('unresolved uses')));
 }

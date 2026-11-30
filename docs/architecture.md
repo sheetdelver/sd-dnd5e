@@ -2,6 +2,13 @@
 
 ## Current rules architecture
 
+Resource maxima share deterministic formula binding with other catalog outputs,
+including mapped string scales. Item/activity counters, edit limits, spending and
+rest recovery use the same prepared capacity. Fresh amount-limit formulas can
+see final scale changes while their item-use references retain earlier capacities.
+Random or unresolved maxima remain unavailable; source counters are not rewritten
+by preparation.
+
 Consumable attacks use Tavern Brawler proficiency and only ammunition offers
 base damage. Other consumables retain explicit activity damage; direct ammunition
 attacks do not inherit weapon-only ability damage bonuses. Selecting ammunition

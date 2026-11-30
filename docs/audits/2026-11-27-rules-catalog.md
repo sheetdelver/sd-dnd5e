@@ -19,6 +19,20 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — shared resource formula binding
+
+UsesField.prepareData resolves deterministic formulas against item/activity roll
+data. The module now shares that binding across counters, source-edit limits,
+spending, scaling limits and rest recovery. Mapped string scales and owning-item
+use references no longer produce contradictory results. Item capacities remain
+prepared before final actor effects; the amount-limit formula's own actor/scale
+references remain live. Random or missing capacity inputs are still unavailable.
+
+A display regression failed before the change. Focused consumption, recovery,
+controls, linked-spell and forwarding checks pass, along with475-file typing.
+Full checkpoint evidence is recorded in the machine ledger. Existing permission,
+replay and source-preservation checks remain intact. No SDK or UI contract changes.
+
 ## November30 — consumable attacks
 
 The native Torch exposed a blanket ammunition-base gate and an incorrect default

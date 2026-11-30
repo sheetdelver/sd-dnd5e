@@ -1,3 +1,4 @@
+import {resourceFormulaBindings,resourceMaximum} from './resources';
 import {executionPeriods,executionExpressions} from './phase-values';
 import {restExpiry} from './rest-expiry';
 import { executionBindings } from './phase-values';
@@ -84,8 +85,7 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
     for (const item of context.owned) {
         const data = record(item.system), id = text(item._id);
         if (!id || data.identified === false) continue;
-        const bindings = { ...context.bindings };
-        const max = formula(record(data.uses).max ?? '', bindings); if (max !== null) bindings['item.uses.max'] = max;
+        const bindings = resourceFormulaBindings(item,context.bindings,[],context.expressions);
         const pools = [{ name: itemName(item), path: 'system.uses', uses: record(data.uses) }, ...Object.entries(record(data.activities)).map(([key, value]) => ({ name: `${itemName(item)} · ${text(record(value).name) ?? key}`, path: `system.activities.${key}.uses`, uses: record(record(value).uses) }))];
         for (const pool of pools) {
             const rows = Array.isArray(pool.uses.recovery) ? pool.uses.recovery.map(record) : [];
@@ -94,7 +94,7 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
             const period = periods.find(p => rows.some(row => periodOf(row) === p));
             const row = rows.find(row => periodOf(row) === period);
             if (!period || !row || !/^[\w.-]+$/.test(pool.path)) continue;
-            const maximum = formula(pool.uses.max, bindings), spent = number(pool.uses.spent ?? 0);
+            const maximum = resourceMaximum(pool.uses, bindings,context.expressions), spent = number(pool.uses.spent ?? 0);
             if (unresolved || context.itemIssues?.[id]?.length || !valid(maximum) || !valid(spent)) { excluded(pool.name, 'use limits or effects need interpretation.'); continue; }
             const recoveryType = text(row.type) ?? 'recoverAll';
             const destroys=pool.path==='system.uses'&&pool.uses.autoDestroy===true&&rows.some(row=>row.type==='loseAll');

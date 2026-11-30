@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "81b03a2",
-  "implementationState": "Resumed checkpoints through native consumable attack proficiency and base damage.",
+  "moduleBase": "a24f091",
+  "implementationState": "Resumed checkpoints through shared prepared resource-limit formulas.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -931,9 +931,9 @@
     "module/server.ts": "b256a8132e7b6c965b0c6a1aeed96a8f50de81cecb1a02cdeae13342bec7db6c",
     "src/rules/README.md": "319eb830297d06e10aa4ee15ee129d6c45b760a86c23a7c4cf7165c08d33b8ae",
     "src/rules/activities/attack.ts": "d9ac9c4821f4ddf61e5e4e34dd1f6ed10c58f811a5ec7a6db9d6d314a3afc943",
-    "src/rules/activities/consumption.ts": "d9ec70451a965a369c3dc8ead946b4f039668d3807960daa7b4e05d556001753",
+    "src/rules/activities/consumption.ts": "a5defbd65e596371d48acc9f1fdedde44c7ec92c61597e63b60da336ec0221ee",
     "src/rules/activities/enchantment.ts": "367a6eb7ac0fd716f279a638ef56fc3c7c12e5fcd4f57388bd499403ca17b60c",
-    "src/rules/activities/evaluate.ts": "25b3b56e65efee2d1d79efd53423e1a47ae4fdb0f63afc9103a261b5c4e3474a",
+    "src/rules/activities/evaluate.ts": "c6abbec6ed31a09131c172f8a1bbc9cdd49633dee10c95c35f08623989318c28",
     "src/rules/activities/formulas.ts": "addc01cfc3d270d9f04468324ec6a73fd29d6c0a8514124ae7fa5ded0985f950",
     "src/rules/activities/forward.ts": "002f34277b4661f12859075bc6c98dcdf9c306da4f5c68614919b530943731fc",
     "src/rules/activities/linked-spell.ts": "fb52656cd6d7c6b5753aa5f9b6ecb33159c0c694a99bcd264ff8474867242cb1",
@@ -1004,15 +1004,21 @@
     "src/logic/preparation/deterministic-formula.ts": "919694e4f6ff784d4218302edbd443b0ac57d24f6e4da7e69206d7f6ac503419",
     "src/rules/shared/action-context.ts": "1ff56ea25178893457b70ab61c2dbe347081580f023872dbcf2213669e036f6d",
     "src/tests/rules-inspector.test.ts": "9ebb7ac57afe7f40624c455a56188b68c75b42522e31915732051c04582f9248",
-    "src/tests/rules-weapon-modes.test.ts": "34adcdee5e4e8b255fd063079aeb5343aef19c67a94e2ee37e6522498d717ade"
+    "src/tests/rules-weapon-modes.test.ts": "34adcdee5e4e8b255fd063079aeb5343aef19c67a94e2ee37e6522498d717ade",
+    "src/rules/activities/scaling.ts": "32a1a4cc9302415589a527276b63da81367568b3181df55b32307c598dd0973f",
+    "src/rules/shared/controls.ts": "204a6c417c6fa581e3f0c20897d20f002fe060ed4619fd34bf0d61b19dafa551",
+    "src/rules/shared/operations.ts": "85a9e73de62fe32350c293385f57efb99b4798026a9bc6c207422cbb1fc1c13d",
+    "src/rules/shared/recovery.ts": "111ff037e642f1b7ae940374369451df4e47d09c76be825ebd6b79a8e433d8cb",
+    "src/rules/shared/resources.ts": "af8488dda63c6d8d9d94ada7bee319f3596075a9efb2aba706a0f5f517be3777",
+    "src/tests/rules-consumption.test.ts": "a3557fde579c91c7af48782e830c4fdcf5c25fe2ea5418607ad9495cf5d8596b"
   },
   "verification": {
     "moduleSuites": 71,
     "toolingFiles": 9,
     "toolingChecks": 62,
     "typedFiles": 475,
-    "fullCheckpoint": "Fixed healing and action context after b092a56",
-    "followup": "Consumable attack followup: weapon/ammunition suites and475-file typing pass.",
+    "fullCheckpoint": "Shared resource formulas after a24f091",
+    "followup": "Full71module suites/9tooling files/62checks and475-file typing pass.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

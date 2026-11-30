@@ -1,7 +1,7 @@
 import type { RuleCell, RuleEdit, RuleGroup, RuleSection } from '../model';
 import type { RulesContext } from './context';
 import { number, pathValue, record, text } from './source';
-import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
+import {resourceMaximum,resourceFormulaBindings} from './resources';
 
 /** Deliberate source edits, not calculated-stat persistence or automatic consumption. */
 export function editValue(edit: RuleEdit, value: unknown): string | number | boolean | null {
@@ -11,8 +11,8 @@ export function editValue(edit: RuleEdit, value: unknown): string | number | boo
     if (!Number.isFinite(n) || !Number.isInteger(n) || n < (edit.min ?? 0) || n > (edit.max ?? Number.MAX_SAFE_INTEGER)) return null;
     return edit.reverseMax === undefined ? n : edit.reverseMax - n;
 }
-export function resourceEdit(item: Record<string, unknown>, path: string, uses: unknown, bindings: Record<string, number>, label: string): RuleEdit | undefined {
-    const data = record(uses), max = formula(data.max ?? '', bindings), spent = data.spent === undefined ? 0 : number(data.spent);
+export function resourceEdit(item: Record<string, unknown>, path: string, uses: unknown, bindings: Record<string, number>, label: string, expressions:Record<string,string>={}): RuleEdit | undefined {
+    const data = record(uses), max = resourceMaximum(data, bindings, expressions), spent = data.spent === undefined ? 0 : number(data.spent);
     if (!text(item._id) || data.max === undefined || data.max === '' || max === null || spent === null || !Number.isInteger(max) || !Number.isInteger(spent) || max < 0 || spent < 0) return;
     return { label, itemId: String(item._id), path: `${path}.spent`, kind: 'number', value: Math.max(0, max - spent), min: 0, max, reverseMax: max };
 }
@@ -36,7 +36,7 @@ export function attachSourceControls(context: RulesContext, groups: RuleGroup[])
 export function itemControls(item: Record<string, unknown>, section: RuleSection, context: RulesContext): void {
     const itemId = text(item._id); if (!itemId || record(item.system).identified === false) return;
     for (const cell of section.cells) {
-        if (cell.id === 'uses') cell.edit = resourceEdit(item, 'system.uses', record(item.system).uses, context.bindings, 'Uses remaining');
+        if (cell.id === 'uses') cell.edit = resourceEdit(item, 'system.uses', record(item.system).uses, resourceFormulaBindings(item,context.bindings,[],context.expressions), 'Uses remaining',context.expressions);
         const fields: Record<string, [string, RuleEdit['kind']]> = { equipped: ['system.equipped', 'boolean'], attuned: ['system.attuned', 'boolean'], quantity: ['system.quantity', 'number'], prepared: ['system.prepared', 'number'] };
         const field = fields[cell.id];
         if (field && (typeof cell.value === 'number' || typeof cell.value === 'boolean')) cell.edit = { label: cell.label, itemId, path: field[0], kind: field[1], value: cell.value, min: 0, ...(cell.id === 'prepared' ? { max: 2 } : {}) };

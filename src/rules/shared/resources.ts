@@ -1,16 +1,25 @@
+import {boundFormula} from '../activities/formulas';
 import type { RuleCell } from '../model';
 import { number, record, text } from './source';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 
+/** Shared deterministic maximum, including catalog string scales. Dice and
+ * missing references cannot become a guessed resource capacity. */
+export function resourceMaximum(source:unknown,bindings:Record<string,number>,expressions:Record<string,string>={}):number|null {
+    const raw=record(source).max??'';
+    const bound=typeof raw==='string'?boundFormula(raw,bindings,expressions):typeof raw==='number'?String(raw):null;
+    return bound===null?null:formula(bound,{});
+}
+
 /** Native item roll-data counters, derived from the owning item's source rather
  * than stale prepared uses.value/max fields. Slots come from shared casting. */
-export function resourceFormulaBindings(item:Record<string,unknown>,base:Record<string,number>,slots:{key:string;maximum:number|null;current:number|null}[]=[]):Record<string,number>{
+export function resourceFormulaBindings(item:Record<string,unknown>,base:Record<string,number>,slots:{key:string;maximum:number|null;current:number|null}[]=[],expressions:Record<string,string>={}):Record<string,number>{
     const bindings={...base},data=record(item.system),uses=record(data.uses);
     for(const key of ['level','levels','quantity'])if(!Object.hasOwn(bindings,`item.${key}`)){
         const value=number(data[key]);if(value!==null)bindings[`item.${key}`]=value;
     }
     for(const key of ['max','spent','value'])delete bindings[`item.uses.${key}`];
-    const spent=number(uses.spent??0),maximum=formula(uses.max??'',bindings);
+    const spent=number(uses.spent??0),maximum=resourceMaximum(uses,bindings,expressions);
     if(spent!==null&&Number.isSafeInteger(spent)&&spent>=0)bindings['item.uses.spent']=spent;
     if(maximum!==null&&Number.isSafeInteger(maximum)&&maximum>=0){
         bindings['item.uses.max']=maximum;
@@ -24,10 +33,10 @@ export function resourceFormulaBindings(item:Record<string,unknown>,base:Record<
 }
 
 type Summary = Pick<RuleCell, 'state' | 'value' | 'note'>;
-export function resourceSummary(source: unknown, bindings: Record<string, number>): Summary {
+export function resourceSummary(source: unknown, bindings: Record<string, number>, expressions:Record<string,string>={}): Summary {
     const uses = record(source);
     if (uses.max === undefined || uses.max === null || uses.max === '') return { state: 'source', value: 'No configured limit' };
-    const max = formula(uses.max, bindings), spent = uses.spent === undefined ? 0 : number(uses.spent);
+    const max = resourceMaximum(uses, bindings, expressions), spent = uses.spent === undefined ? 0 : number(uses.spent);
     if (max === null || spent === null || max < 0 || spent < 0 || !Number.isInteger(max) || !Number.isInteger(spent))
         return { state: 'pending', value: null, note: 'Resource maximum or spent counter needs a valid formula/source.' };
     return { state: 'base', value: `${Math.max(0, Math.min(max, max - spent))} / ${max}`, note: 'Remaining / base maximum; effects excluded.' };

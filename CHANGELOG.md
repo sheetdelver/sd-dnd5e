@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Unify resource limit formulas
+
 - Correct consumable attack rules
 
 - Correct healing and spell context
