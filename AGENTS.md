@@ -265,3 +265,11 @@ application. Timed effects, riders/dependent copies and unresolved origin/target
 substitution are separate gaps. Keep native pack inventory counts separate from
 functional coverage; loading a pack or recognizing a field does not prove a
 feature works. The latest audit records this checkpoint and its acceptance limits.
+
+## November30 resumed rules checkpoints
+Concentration/death-save formula references now use the shared selected roll
+context. Cleanup still requires dependency coverage beyond one character.
+Permanent enchantment application substitutes mapped origin/target references
+once, with target-specific previews and independent server rebuilding. Do not
+rebind stored origin literals after levelling or add arbitrary runtime properties
+to resolve unknown references. These updates preserve the accepted UI layout.

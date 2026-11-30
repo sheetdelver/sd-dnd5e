@@ -16,7 +16,7 @@ Support is still in development.
 - Contextual spell, action, feature and inventory rows with tabbed detail dialogs.
 - Editable biography, characteristics and shared character notes.
 - Import gear, edit inventory, and transfer stacks between characters you own.
-- Add item-granted spells, refresh their casting settings and apply supported permanent item/spell enchantments.
+- Add item-granted spells, refresh their casting settings and preview and apply supported permanent item/spell enchantments.
 - Supported effect bonuses, advantage, die limits and late ability/proficiency adjustments.
 - Explicit explanations for unfinished rule mappings.
 

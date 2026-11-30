@@ -2347,8 +2347,8 @@ builds a missing cache. The caller-bound server resolves the exact readable sour
 revalidates its identity and the actor, creates the native cached spell/enchantment
 shape through the SDK, and confirms the copy through the command journal. Loading
 spends no resources; the generic sheet action opens Spells after confirmation.
-Existing exact caches are reused. Stale-source replacement/refresh and optional
-upcasting remain unfinished; native scene, clock and hook execution stay separate.
+Existing exact caches are reused; same-source casting adjustments can be refreshed
+without replacing content. Source replacement and optional upcasting remain unfinished; native scene, clock and hook execution stay separate.
 
 ### Permanent enchantment application
 
@@ -2357,10 +2357,20 @@ for physical items, spells and features. The shared descriptor feeds one sheet
 modal; the server rebuilds that choice from owned documents before applying or
 removing an exact enchantment. Source profiles remain templates. Applied effects
 have their own identity, native activity/profile origin, enabled/transfer state
-and original changes. Already applied profiles cannot be duplicated; removal stays
+and application-time changes. Already applied profiles cannot be duplicated; removal stays
 available when the added magic would otherwise disqualify a new application.
 Resource spending remains the separate reviewed action, matching the distinction
 between native use and later enchantment application.
+
+`effects/application.ts` maps native6.1.2 `forApplication`: origin/target formula
+references are substituted once before persistence, without rolling dice. Mapped
+actor ability/proficiency/class/scale references use the shared current context;
+explicit actor paths remain distinct from proficiency dice. Qualified numeric item
+leaves (quantity, class levels, weight, price and base armor) use the respective
+origin or target item. The dialog shows target-specific resolved changes; the
+server independently rebuilds them and accepts IDs, never a client effect payload.
+Stored substitutions do not drift after later level or item changes. Unmapped
+activity/modifier/consumption/scaling references remain explicit exceptions.
 
 This workflow supports permanent owned profiles only. External profile UUIDs,
 riders/dependent documents, timed/concentration effects and unresolved origin/target

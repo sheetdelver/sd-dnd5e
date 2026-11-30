@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Resolve enchantment application formulas
+
 - Resolve health-save formula references
 
 - Correct proficiency bonus references

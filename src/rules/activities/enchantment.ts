@@ -1,3 +1,4 @@
+import {enchantmentApplicationChanges} from '../effects/application';
 import {activityUnavailable} from './availability';
 import type {RulesContext} from '../shared/context';
 import {itemName, number, record, text} from '../shared/source';
@@ -5,7 +6,7 @@ import {itemName, number, record, text} from '../shared/source';
 export interface EnchantmentChoice {
     itemId: string; activityId: string; label: string;
     profiles: {id: string; label: string; changes: string[]; unavailable?: string}[];
-    targets: {id: string; label: string; unavailable?: string; applied: {id: string; profileId: string; label: string; unavailable?: string}[]}[];
+    targets: {id: string; label: string; unavailable?: string; profiles: {id:string; label:string; changes:string[]; unavailable?:string}[]; applied: {id: string; profileId: string; label: string; unavailable?: string}[]}[];
     unavailable?: string;
 }
 const physical = new Set(['weapon', 'equipment', 'consumable', 'tool', 'loot', 'container']);
@@ -31,10 +32,6 @@ function permanentIssue(effect: Record<string, unknown>): string | undefined {
         return 'This enchantment expires; apply it in Foundry until duration tracking is supported.';
     if (nonempty(data.rider) || flags.dependentOn || nonempty(flags.dependents)) return 'This enchantment has dependent documents; manage it in Foundry.';
     if (!Array.isArray(data.changes)) return 'The native enchantment changes are unavailable.';
-    if (data.changes.some(raw => {
-        const change = record(raw);
-        return text(change.replacement) && typeof change.value === 'string' && change.value.includes('@');
-    })) return 'This profile needs origin or target formula substitution before application.';
 }
 
 /** Native EnchantActivity restrictions and BaseActivityData profile level gates.
@@ -70,7 +67,14 @@ export function enchantmentChoice(context: RulesContext, item: Record<string, un
                 : restrictions.type && target.type !== restrictions.type ? 'This item has the wrong type.'
                     : restrictions.type && categories.length && !categories.includes(String(record(system.type).value)) ? 'This item has the wrong category.'
                         : restrictions.type && required.length && !required.some(p => properties.includes(p)) ? 'This item lacks a required property.' : undefined;
-        return [{id, label: itemName(target), applied, ...(unavailable ? {unavailable} : {})}];
+        const applications=profiles.map(profile=>{
+            try {
+                if(profile.unavailable)return {...profile,changes:[]};
+                const changes=enchantmentApplicationChanges(context,item,target,record(effects(item).find(effect=>effect._id===profile.id)!.system).changes);
+                return {id:profile.id,label:profile.label,changes:changes.map(changeSummary)};
+            } catch(error) { return {id:profile.id,label:profile.label,changes:[],unavailable:(error as Error).message}; }
+        });
+        return [{id, label: itemName(target), applied, profiles:applications, ...(unavailable ? {unavailable} : {})}];
     });
     const duration = record(activity.duration), itemDuration = record(data.duration);
     const unavailable = activityUnavailable(context, item, activityId) ?? (context.itemIssues?.[itemId]?.length ? 'The granting item has unresolved effects.'
@@ -89,7 +93,7 @@ export function enchantmentPlan(context: RulesContext, itemId: string, activityI
         if (existing.length !== 1 || existing[0].unavailable) throw Error(existing[0]?.unavailable ?? 'One exact applied enchantment is required.');
         return {action, targetId, effectId: existing[0].id, label: `Remove ${existing[0].label} from ${target.label}`};
     }
-    const profile = choice.profiles.find(profile => profile.id === profileId);
+    const profile = target.profiles.find(profile => profile.id === profileId);
     if (choice.unavailable || target.unavailable || !profile || profile.unavailable) throw Error(choice.unavailable ?? target.unavailable ?? profile?.unavailable ?? 'Choose an available profile.');
     if (target.applied.length) throw Error('Remove the existing enchantment from this activity before applying another.');
     const source = effects(item).find(effect => effect._id === profileId)!;
@@ -97,6 +101,6 @@ export function enchantmentPlan(context: RulesContext, itemId: string, activityI
     delete payload._id; delete payload.id; delete payload.uuid; delete payload.origin;
     payload.disabled = false; payload.transfer = true;
     payload.flags = {...record(payload.flags), dnd5e: {...record(record(payload.flags).dnd5e), enchantmentProfile: profileId}};
-    payload.system = {...record(payload.system), origin: {activity: origin(context, itemId, activityId), profile: profileId}};
+    payload.system = {...record(payload.system), changes:enchantmentApplicationChanges(context,item,context.owned.find(target=>target._id===targetId)!,record(payload.system).changes), origin: {activity: origin(context, itemId, activityId), profile: profileId}};
     return {action, targetId, payload, label: `Apply ${profile.label} to ${target.label}`};
 }

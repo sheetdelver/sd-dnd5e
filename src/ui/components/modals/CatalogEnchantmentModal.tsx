@@ -9,7 +9,9 @@ export default function CatalogEnchantmentModal({choice, onClose}: {choice: Ench
     const [profileId, setProfileId] = useState(choice.profiles.find(profile => !profile.unavailable)?.id ?? '');
     const [targetId, setTargetId] = useState(choice.targets.find(target => target.applied.length || !target.unavailable)?.id ?? '');
     const target = choice.targets.find(target => target.id === targetId), profile = choice.profiles.find(profile => profile.id === profileId);
-    const blocked = choice.unavailable ?? target?.unavailable ?? profile?.unavailable;
+    const application = target?.profiles?.find(profile => profile.id === profileId);
+    const blocked = choice.unavailable ?? target?.unavailable ?? profile?.unavailable ?? application?.unavailable;
+    const changes = application?.changes ?? profile?.changes ?? [];
     const run = (action: 'apply' | 'remove', selectedProfile = profileId) => command.run(action, {itemId: choice.itemId, activityId: choice.activityId, targetId, profileId: selectedProfile});
     return <BaseModal open title="Item enchantment" onClose={onClose} maxWidth={580}><div className="dnd5e-recovery-review">
         <p><strong>{choice.label}</strong> · Apply or remove a permanent enchantment on an owned item or spell. Spend any required resources separately.</p>
@@ -19,7 +21,7 @@ export default function CatalogEnchantmentModal({choice, onClose}: {choice: Ench
                 <button type="button" disabled={command.busy || !command.connected || !!effect.unavailable} onClick={() => void run('remove', effect.profileId)}>Remove {effect.label}</button></div>)}
             {!target?.applied.length && <>
                 <label>Enchantment <select value={profileId} onChange={event => setProfileId(event.target.value)}><option value="">Choose enchantment</option>{choice.profiles.map(profile => <option key={profile.id} value={profile.id}>{profile.label}</option>)}</select></label>
-                {profile?.changes.length ? <ul>{profile.changes.map((change, index) => <li key={index}>{change}</li>)}</ul> : null}
+                {changes.length ? <ul>{changes.map((change, index) => <li key={index}>{change}</li>)}</ul> : null}
                 {blocked && <p role="alert">{blocked}</p>}
                 {!choice.profiles.length && <p>No enchantment profiles are available at this character’s level.</p>}
                 <button type="button" disabled={command.busy || !command.connected || !!blocked || !target || !profile} onClick={() => void run('apply')}>Apply enchantment</button>

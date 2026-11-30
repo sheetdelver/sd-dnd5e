@@ -146,9 +146,12 @@ source UUID and configured level. Their costs are combined in the shared
 consumption planner, including linked depletion; cached spells do not implicitly
 spend ordinary caster slots. Spell-detail JSON enchantments stay private to the
 item projection. `spell-cache.ts` builds missing caches from a server-resolved,
-caller-readable source; refresh/replacement and optional linked upcasting remain
-pending. `enchantment.ts` supplies profile/target choices and permanent application
-payloads. UI selects IDs only; command handlers revalidate and apply through the
+caller-readable source; same-source refresh updates casting adjustments while
+preserving content and resources. Source replacement and optional linked upcasting
+remain pending. `enchantment.ts` supplies profile/target choices and permanent application
+payloads. `effects/application.ts` substitutes qualified origin/target references
+once and feeds target-specific previews. Unknown runtime references remain
+unavailable. UI selects IDs only; command handlers revalidate and apply through the
 SDK journal. Timed, dependent/rider and external profiles remain explicit gaps.
 The item-effect projector also handles seeded attack ability sets and the mapped
 healing/damage/custom-weapon/preparation/range fields used by native class profiles.

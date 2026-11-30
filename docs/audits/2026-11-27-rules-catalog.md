@@ -4,6 +4,31 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — permanent enchantment formula application
+
+Mapped origin/target references now use one application-time substitution helper
+shared by previews and command planning. Native6.1.2 ActiveEffect5e.forApplication,
+Item/Activity getRollData and Foundry14 Roll.replaceFormulaData are the references.
+Actor ability/proficiency/class/scale values and qualified numeric item leaves
+resolve from the existing model. Dice remain symbolic; applied values remain fixed
+after later source changes. Item level/scaling, @mod, consumed resources and runtime
+activity data are deliberately not guessed. Unknown references explain the gap.
+
+The existing dialog now shows the selected target's resolved changes. Browser
+requests still contain IDs only; the authorized server rebuilds payloads under
+actor/world fingerprint and journal protections. Source templates are untouched;
+existing duplicate/remove/no-replay behavior remains. No new SDK contract.
+
+All61 current catalog suites and explicit546-file typing pass. Focused command
+coverage verifies separate origin/target values, literal dice, retained values,
+current proficiency, unknown references and no duplicate writes. Isolated browser
+checks at1440/390px verify changing targets, unresolved-profile blocking, ID-only
+requests and read-only controls; screenshots visually inspected. No live character
+mutation or new native-operator acceptance. The historical full runner remains
+unresolved as recorded below; this checkpoint does not claim full CI or raise the
+coverage percentage. Rider bundles, external profiles and timed/concentration
+application remain separate gaps.
+
 ## November30 — health-save formula context
 
 Concentration-specific bonuses now resolve the selected ability modifier and

@@ -12,12 +12,12 @@ const source: any = {_id:'infusion',type:'feat',name:'Infusion',system:{activiti
     effects:[{_id:'profile',name:'Enhanced Defense',type:'enchantment',transfer:false,system:{changes:[{key:'system.armor.magicalBonus',type:'add',value:'1'},{key:'system.properties',type:'add',value:'mgc'}]}}]};
 const armor: any = {_id:'armor',name:'Chain Mail',type:'equipment',system:{type:{value:'heavy'},properties:[],equipped:true,armor:{value:16,dex:0,magicalBonus:''}},effects:[]};
 const actor: any = {_id:'hero',type:'character',system:{abilities:{dex:{value:10}}},items:[{_id:'class',type:'class',system:{identifier:'artificer',levels:3}},source,armor]};
-const context = (value=actor) => prepareCharacterContext(value,{rulesVersion:'modern'}).context;
+const context = (value=actor) => prepareCharacterContext(value,{rulesVersion:'modern',proficiencyMode:'bonus'}).context;
 const before=JSON.stringify(actor),ctx=context(),choice=enchantmentChoice(ctx,ctx.owned[1],'enchant')!;
 assert.equal(choice.profiles[0].unavailable,undefined);assert.equal(choice.targets.find(target=>target.id==='armor')!.unavailable,undefined);
 assert.ok(choice.targets.some(target=>target.id==='armor'));assert.equal(choice.profiles[0].changes.length,2);
 const plan=enchantmentPlan(ctx,'infusion','enchant','armor','profile','apply');
-assert.equal(plan.payload!.transfer,true);assert.equal(plan.payload!._id,undefined);
+assert.equal(plan.label,'Apply Enhanced Defense to Chain Mail');assert.equal(plan.payload!.transfer,true);assert.equal(plan.payload!._id,undefined);
 assert.equal(record(record(plan.payload!.system).origin).activity,'Actor.hero.Item.infusion.Activity.enchant');
 const enchanted=structuredClone(actor);enchanted.items[2].effects.push({...plan.payload,_id:'applied'});
 const projected=context(enchanted);assert.equal(record(projected.owned[2].system).properties instanceof Array,true);
@@ -29,7 +29,7 @@ const restricted=structuredClone(actor);restricted.items[1].system.activities.en
 for (const modify of [
     (a:any)=>{a.items[1].system.activities.enchant.duration={units:'hour',value:'1'};},
     (a:any)=>{a.items[1].effects[0].system.rider={items:['Item.extra']};},
-    (a:any)=>{a.items[1].effects[0].system.changes[0].replacement='origin';a.items[1].effects[0].system.changes[0].value='@prof';},
+    (a:any)=>{a.items[1].effects[0].system.changes[0].replacement='origin';a.items[1].effects[0].system.changes[0].value='@activity.unmapped';},
     (a:any)=>{a.items[1].effects[0].system.isConcealed=true;},
 ]) {const a=structuredClone(actor);modify(a);assert.throws(()=>enchantmentPlan(context(a),'infusion','enchant','armor','profile','apply'));}
 assert.ok(evaluateCharacter(actor,{}).groups.flatMap(g=>g.sections).some(section=>section.enchantment?.itemId==='infusion'));
@@ -63,3 +63,47 @@ function fixture(){
     assert.equal(response.status,400);assert.equal(f.writes(),0);
 }
 console.log('Permanent enchantment application: profile levels, item restrictions, native payload, removal, owner-scoped SDK and no replay PASS');
+
+// Native forApplication substitutes each origin/target reference once; it does
+// not evaluate dice, replace later edits, or read arbitrary runtime properties.
+{
+    const a=structuredClone(actor), original=JSON.stringify(a);
+    a.items[1].system.quantity=7;
+    a.items[2].system.quantity=2;
+    a.items[1].effects[0].system.changes=[
+        {key:'system.armor.magicalBonus',type:'add',value:'@prof',replacement:'origin'},
+        {key:'name',type:'override',value:'Armor @item.quantity / @prof',replacement:'target'},
+        {key:'system.price.value',type:'add',value:'@item.quantity + 1d4',replacement:'origin'},
+    ];
+    const before=JSON.stringify(a), c=context(a), choices=enchantmentChoice(c,c.owned[1],'enchant')!;
+    const preview=choices.targets.find(t=>t.id==='armor')!.profiles[0];
+    assert.equal(preview.unavailable,undefined);
+    assert.ok(preview.changes.some(value=>value.includes('Armor 2 / 2')));
+    const p=enchantmentPlan(c,'infusion','enchant','armor','profile','apply');
+    const changes=record(p.payload!.system).changes as any[];
+    assert.equal(changes[0].value,'2');assert.equal(changes[0].replacement,'origin');
+    assert.equal(changes[1].value,'Armor 2 / 2');
+    assert.equal(changes[2].value,'7 + 1d4','No dice rolled during application');
+    assert.equal(JSON.stringify(a),before);
+    const applied=structuredClone(a);applied.items[2].effects=[{...p.payload,_id:'applied'}];
+    applied.items[0].system.levels=9;
+    assert.equal(record(record(context(applied).owned[2].system).armor).magicalBonus,'2','Stored origin bonus does not change after levelling');
+    assert.notEqual(before,original,'Fixture includes explicit source/target inputs');
+    a.effects=[{system:{changes:[{key:'system.attributes.prof',type:'add',value:1,phase:'final'}]}}];
+    assert.equal((record(enchantmentPlan(context(a),'infusion','enchant','armor','profile','apply').payload!.system).changes as any[])[0].value,'3','Application sees current actor proficiency');
+    const dice=prepareCharacterContext(a,{rulesVersion:'modern',proficiencyMode:'dice'}).context;
+    assert.equal((record(enchantmentPlan(dice,'infusion','enchant','armor','profile','apply').payload!.system).changes as any[])[0].value,'1d6','Native proficiency object is substituted symbolically');
+    for(const reference of ['@activity.value','@consumed.spellSlots','@item.uses.max','@item.level','@mod','@__proto__','@scale.missing.value']) {
+        a.items[1].effects[0].system.changes[0].value=reference;
+        assert.throws(()=>enchantmentPlan(context(a),'infusion','enchant','armor','profile','apply'),/unmapped/,reference);
+    }
+}
+{
+    const f=fixture(), commands=new EnchantmentCommands(new CommandJournal());
+    (f.actor().items![1].effects as any[])[0].system.changes[0]={key:'system.armor.magicalBonus',type:'add',value:'@prof',replacement:'origin'};
+    assert.equal((await commands.apply(f.req,'hero','origin-formula','infusion','enchant','armor','profile','apply')).phase,'confirmed');
+    const applied=(f.actor().items![2].effects as any[])[0];assert.equal(applied.system.changes[0].value,'2');
+    await commands.apply(f.req,'hero','origin-formula','infusion','enchant','armor','profile','apply');
+    assert.equal(f.writes(),1,'Formula application retains command no-replay behavior');
+}
+console.log('Enchantment substitutions: source/target isolation, current inputs, persisted values, literal dice, unknown boundaries and server receipt PASS');
