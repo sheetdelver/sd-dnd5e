@@ -4,6 +4,11 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Wider sheet working pages
+- Structured shared item inspectors
+- Restore dialog return focus
+- Reserve mobile navigation clearance
+
 - Unified compact sheet sections
 
 - Compact inventory and item dialogs

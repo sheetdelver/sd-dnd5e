@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useId } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useId } from 'react';
 
 /**
  * BaseModal — theme-aware wrapper around the native <dialog> element.
@@ -28,15 +28,21 @@ export default function BaseModal({ open, onClose, title, children, maxWidth = 4
     const titleId = labelledBy ?? (title ? generatedId : undefined);
     const ref = useRef<HTMLDialogElement | null>(null);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const dialog = ref.current;
         if (!dialog) return;
+        const returnFocus = open && document.activeElement instanceof HTMLElement ? document.activeElement : null;
         if (open && !dialog.open) {
             dialog.showModal();
         } else if (!open && dialog.open) {
             dialog.close();
         }
-        return () => { if (dialog.open) dialog.close(); };
+        return () => {
+            if (dialog.open) dialog.close();
+            // React may remove the dialog before native restoration completes.
+            // Keep nested inspection and keyboard navigation at their invoking control.
+            if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+        };
     }, [open]);
 
     // Native `cancel` event fires on Esc; mirror it into onClose.

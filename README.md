@@ -5,7 +5,7 @@ Support is still in development.
 
 ## Features
 
-- D&D Beyond-style desktop sheet and mobile navigation.
+- D&D Beyond-style Overview, wider task pages and mobile navigation.
 - Shared class/species progression, stats, equipment and spellcasting calculations.
 - Consistent sheet, dashboard and combat health summaries.
 - Skill/tool checks with ability, combined-training and travel-pace choices.
@@ -13,7 +13,7 @@ Support is still in development.
 - Damage/healing and maximum-HP adjustments, death saves, hit dice and spell-slot controls.
 - Hit-die healing, reviewed fixed/random activity costs and short/long rest recovery and local effect expiry.
 - Item descriptions, artwork, effects, container movement/capacity and condition inspection.
-- Compact, searchable spell, action, feature and inventory lists with shared detail dialogs.
+- Searchable spell, action, feature and inventory lists with tabbed detail dialogs.
 - Import gear, edit inventory, and transfer stacks between characters you own.
 - Add item-granted spells to the spell list and apply supported permanent item/spell enchantments.
 - Supported effect bonuses, advantage, die limits and late ability/proficiency adjustments.

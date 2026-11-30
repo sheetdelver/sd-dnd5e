@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { evaluateCharacter } from '../rules/evaluate';
+
+const effect = (id: string, name: string) => ({_id:id, name, disabled:false, transfer:false, system:{changes:[{key:'system.abilities.str.value', type:'add', value:'1', phase:'initial'}]}});
+const item = (id: string, identified = true) => ({_id:id, name:'Matching name', type:'weapon', system:{identified, quantity:1, description:{value:'Known description'}, activities:{attack:{type:'attack', attack:{type:{value:'melee',classification:'weapon'}}}}}, effects:[effect('effect', id+' effect')]});
+const actor = {_id:'character',name:'Inspector',type:'character',system:{abilities:{str:{value:16}},attributes:{hp:{value:5}}},items:[item('first'),item('second'),item('hidden',false)],effects:[effect('actor-effect','Character effect')]};
+const original=structuredClone(actor), model=evaluateCharacter(actor);
+const inventory=model.groups.find(group=>group.id==='inventory')!.sections;
+const first=inventory.find(section=>section.itemId==='first')!, second=inventory.find(section=>section.itemId==='second')!;
+assert.deepEqual(first.effects?.map(section=>section.title),['first effect'],'Exact identity, not matching item names, links effects');
+assert.deepEqual(second.effects?.map(section=>section.title),['second effect']);
+assert.equal(first.effects![0].cells.find(cell=>cell.id==='eligibility')?.value,'Excluded','Non-transferred effects remain excluded, not relabeled active');
+assert.ok(first.effects![0].cells.some(cell=>cell.id.startsWith('change-')),'Inspector retains effect changes');
+assert.ok(first.cells.some(cell=>cell.edit),'Existing edit descriptors survive');
+assert.ok(first.related?.some(section=>section.cells.some(cell=>cell.roll)),'Existing action descriptors survive');
+const hidden=inventory.find(section=>section.ruleId==='items/unidentified')!;
+assert.equal(hidden.itemId,undefined); assert.equal(hidden.effects,undefined); assert.equal(hidden.related,undefined); assert.equal(hidden.description,undefined);
+assert.ok(!JSON.stringify(model).includes('hidden effect'),'Hidden effect content must not leak into any inspector');
+assert.ok(!first.effects?.some(section=>section.title==='Character effect'),'Actor effects are not assigned to unrelated items');
+assert.deepEqual(actor,original);
+assert.doesNotThrow(()=>JSON.stringify(model),'Related effects cannot form cycles');
+console.log('Inspector projection: exact item effects, source eligibility, controls, hidden content and immutable source PASS');

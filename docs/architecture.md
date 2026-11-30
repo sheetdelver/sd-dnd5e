@@ -7,9 +7,11 @@
 The module remains experimental. The historical implementation notes below
 explain retained code; they are not the current queue or current support claims.
 
-The [visual alignment proposal](adr/0005-character-sheet-presentation.md) is under
-review. Its [audit](audits/2026-11-30-sheet-ui.md) identifies presentation and content
-gaps in the current implementation below; no proposed layout is implemented yet.
+The accepted [presentation plan](adr/0005-character-sheet-presentation.md) follows
+the [live visual audit](audits/2026-11-30-sheet-ui.md). Its first checkpoint adds a
+full Overview, wider content pages and one structured inspector. Page-specific
+columns, text enrichment and biography/notes are later checkpoints, not completed
+by this layout change. Desktop/phone operator review remains pending.
 
 Core-authorized source and declared world settings enter this pure pipeline:
 
@@ -45,12 +47,25 @@ spells” or “View spell”; the underlying loading/consumption behavior is un
 spell levels, class/species/features, activity types and effect status. It does
 not recalculate rules or alter operation descriptors. `CatalogSectionList`
 consumes those summaries across Actions, Spells, Features & Traits, Background,
-Extras and mobile health summaries. Spellcasting pools collapse into compact
+Effects and health summaries. Spellcasting pools collapse into compact
 rows; zero-capacity slots remain available in inspection. Background documents
 appear with character identity on Background. Notes remains an explicit placeholder.
 
+`CatalogView` mounts one content page at a time. Overview retains ability tiles,
+saves, skills/tools, senses, training and health controls. Working pages have a
+compact play summary and quick Checks & saves / Health & recovery inspectors;
+existing rest and SDK dashboard navigation remain accessible. Values and operation
+descriptors still come from the shared model. The mobile bar optionally registers
+with the existing SDK bottom-navigation contract (introduced in SDK2.3.0 / UI
+API2.2.0), reserving clearance for Core tools. No compatibility floor changes.
+
 `CatalogDetailModal` is shared by those lists, inventory and defense/condition
-inspection. Owned spells, features and inventory items carry references to their
+inspection. Applicable Description, Actions, Effects and Details sections separate
+prose from mechanics while retaining every cell and existing operation. Effects
+are linked by exact authorized owning-item IDs, not names. Base eligibility and
+item-enchantment status are not relabeled as active character effects. Hidden
+items do not gain effect or activity content. BaseModal restores focus without
+scrolling to the invoking control when nested or top-level dialogs close. Owned spells, features and inventory items carry references to their
 already-evaluated activity sections, so dialogs expose the same rolls and resource
 actions as Actions. Lists show up to two related quick rolls, with further actions
 in the dialog. Hidden item projections do not acquire related actions. Prepared

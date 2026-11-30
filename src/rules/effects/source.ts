@@ -21,7 +21,7 @@ export function sourceEffects(context: RulesContext, plan = planEffects(context)
                 value: `${change.operation}: ${value}`, detail: `${change.phase} phase${change.priority === null ? '' : ` · priority ${change.priority}`}` });
         }
         if (entry.changesIssue) cells.push({id:'application',label:'Change definitions',state:'pending',value:null,note:entry.changesIssue});
-        return { id: entry.id, title: entry.name, ruleId: 'effects/source', cells };
+        return { id: entry.id, title: entry.name, ruleId: 'effects/source', itemId: entry.item ? text(entry.item._id) ?? undefined : undefined, cells };
     });
 }
 

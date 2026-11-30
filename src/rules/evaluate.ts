@@ -38,7 +38,10 @@ function section(table: RuleTable, source: unknown, context: RulesContext, id = 
     const item = record(source), data = record(item.system);
     const result: RuleSection = { id, title, ruleId: table.id, img: text(item.img) ?? undefined,
         description: text(record(data.description).value) ?? undefined, related: activities ? [...activities] : undefined, cells: table.fields.map(field => evaluateField(source, field, context, activities)) };
-    if (context.owned.includes(item)) itemControls(item, result, context);
+    if (context.owned.includes(item)) {
+        result.itemId = text(item._id) ?? undefined;
+        itemControls(item, result, context);
+    }
     return result;
 }
 

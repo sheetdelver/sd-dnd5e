@@ -23,6 +23,9 @@ export interface RuleCell {
 }
 export interface RuleConsumption { weaponChoices?:{value:string;label:string}[]; defaultWeaponChoice?:string; itemId: string; activityId: string; label: string; slots: {value:string;label:string}[]; defaultSlot: string; requiresSlot: boolean }
 export interface RuleSection {
+    /** Exact authorized owning Item; never inferred from its display name. */
+    itemId?: string;
+    effects?: RuleSection[];
     list?: { group: string; order: number; cells: string[] };
     related?: RuleSection[];
     inventoryCategory?: string;

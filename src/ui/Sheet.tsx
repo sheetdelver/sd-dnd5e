@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useId } from 'react';
 import {PreparationDiagnostics,PreparationDiagnosticScope} from './components/shared/PreparationDiagnostics';
 import type { ActorSheetData, FoundryItem } from '@sheet-delver/sdk';
-import { useDocumentMutation, useSDKComponents } from '@sheet-delver/sdk/react';
+import { useDocumentMutation, useSDKComponents, useSDK } from '@sheet-delver/sdk/react';
 import type { RuleEdit } from '../rules/model';
 import type { ActorSheetProps } from '@sheet-delver/sdk/react';
 // The platform injects the declared `stylesheet` (info.json manifest) via a <link> to
@@ -38,6 +38,7 @@ type Props = ActorSheetProps<ActorSheetData & Record<string, any>>;
 
 export default function Sheet({ actor, onRoll, onUpdate, foundryUrl, isOwner }: Props) {
     const { PageHeader } = useSDKComponents();
+    const { registerBottomNavigation } = useSDK();
     const mutations = useDocumentMutation('Actor');
     const saveSource = async (edit: RuleEdit, value: string | number | boolean) => {
         if (!isOwner) throw new Error('Owner permission is required.');
@@ -95,7 +96,7 @@ export default function Sheet({ actor, onRoll, onUpdate, foundryUrl, isOwner }: 
             foundryUrl={foundryUrl}
         >
             <PageHeader context={actor.name} />
-            {catalogModel?.schema === 1 ? <CatalogView key={actor._id ?? actor.id} model={catalogModel} foundryUrl={foundryUrl} onRoll={onRoll} onEdit={saveSource} isOwner={isOwner} /> : <PreparationDiagnosticScope.Provider value={diagnosticsId}>
+            {catalogModel?.schema === 1 ? <CatalogView registerBottomNavigation={registerBottomNavigation} key={actor._id ?? actor.id} model={catalogModel} foundryUrl={foundryUrl} onRoll={onRoll} onEdit={saveSource} isOwner={isOwner} /> : <PreparationDiagnosticScope.Provider value={diagnosticsId}>
                 <PreparationDiagnostics actor={actor} id={diagnosticsId}/>
                 {isMobile ? <MobileView {...viewProps} /> : <StandardView {...viewProps} />}
             </PreparationDiagnosticScope.Provider>}

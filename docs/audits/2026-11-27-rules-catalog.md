@@ -4,6 +4,43 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — ADR0005 checkpoint1, ready for layout review
+
+User accepted the plan. The sheet now has a full Overview and wide working pages
+with a compact play summary. Checks/saves and health/recovery remain accessible
+from the summary; rest and dashboard entry points are retained. Effects has its
+own navigation destination. One inspector separates Description, Actions, Effects
+and Details across lists and summary inspection. Related effects use exact owning
+item IDs and preserve authorization, unidentified restrictions and source eligibility.
+No game calculation or write operation was replaced.
+
+The mobile bar uses the existing SDK footer registration; no Core change or floor
+increase. BaseModal now restores focus to the invoking control without scrolling,
+including nested dialogs. Actual-host inspection reproduced the previous body-focus
+loss before the fix and verified both nested-roll and item-row restoration afterward.
+
+Validation:
+- Explicit537-file module typecheck; inspector-projection, activities and physical
+  rules suites pass. The new projection test covers same-named distinct items,
+  non-transferred effects, hidden content, retained controls and immutable source.
+- Isolated full-sheet browser checks pass at1440/820/390px across Overview and
+  seven working pages: search/empty results, inspectors, nested spell-roll preview,
+  mocked feature-use save, return focus, read-only access and no horizontal overflow.
+- Actual local Core0.22.4 / Foundry14.371 / D&D6.1.2: Krusky Overview/inventory,
+  Javelin description/actions, Shield+1 effects, quick checks and health inspection;
+  tablet spells, Zanna wizard spells/Fire Bolt inspection and rest entry. All
+  gameplay dialogs were cancelled; no live rolls, spending, edits or recovery.
+- At390px the module bar occupies64px and the SDK moves Core tools above it;
+  the reservation returns to0px on dashboard navigation. Desktop/tablet/phone
+  captures inspected; [selected evidence](evidence/2026-11-30-layout/README.md).
+
+Operator desktop/phone review is pending. Contextual columns, ambiguous quick-roll
+labels, native description enrichment and biography/notes remain checkpoints2–3.
+The enchantment source inspector still calls direct-character eligibility Excluded
+while describing an item enchantment; it does not assert that item bonuses failed.
+Clearer status presentation remains in the contextual pass. No rule-coverage credit,
+release, version change, new dependency or runtime browser integration.
+
 ## November30 — visual alignment audit, awaiting review
 
 The [live visual audit](2026-11-30-sheet-ui.md) compares native Foundry pages and

@@ -11,14 +11,14 @@ type Props = {
     carrying?: RuleSection;
     foundryUrl?: string;
     renderCell: (cell: RuleCell) => React.ReactNode;
-    renderDetails: (section: RuleSection) => React.ReactNode;
+    renderActions: (section: RuleSection) => React.ReactNode;
     onManage?: () => void;
 };
 const CATEGORIES = ['Weapons', 'Equipment', 'Consumables', 'Tools', 'Containers', 'Loot', 'Other items'];
 const find = (section: RuleSection | undefined, id: string) => section?.cells.find(cell => cell.id === id);
 
 /** Presentation only: grouping metadata, calculated weights and edit descriptors come from the shared model. */
-export default function CatalogInventory({ items, currency, carrying, foundryUrl, renderCell, renderDetails, onManage }: Props) {
+export default function CatalogInventory({ items, currency, carrying, foundryUrl, renderCell, renderActions, onManage }: Props) {
     const [query, setQuery] = useState('');
     const [selected, setSelected] = useState<string>();
     const detail = [...items, ...(carrying ? [carrying] : [])].find(item => item.id === selected);
@@ -56,6 +56,6 @@ export default function CatalogInventory({ items, currency, carrying, foundryUrl
                 </table>
             </section>;
         })}
-        {detail && <CatalogDetailModal section={detail} foundryUrl={foundryUrl} onClose={() => setSelected(undefined)} renderSection={renderDetails}/>}
+        {detail && <CatalogDetailModal section={detail} foundryUrl={foundryUrl} onClose={() => setSelected(undefined)} renderCell={renderCell} renderActions={renderActions}/>}
     </div>;
 }

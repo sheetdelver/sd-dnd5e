@@ -8,9 +8,10 @@ advanced rule mapping and table acceptance remain pending. The current numerical
 assessment and its limitations are maintained in that report.
 
 The [November30 visual audit](2026-11-30-sheet-ui.md) is supporting evidence for
-the current presentation review. [ADR-0005](../adr/0005-character-sheet-presentation.md)
-proposes alignment after inspecting live native and Core-hosted sheets; it is
-not an implemented redesign or additional rules-coverage credit.
+the accepted presentation plan. [ADR-0005](../adr/0005-character-sheet-presentation.md)
+has its shared shell/inspector checkpoint implemented and awaiting desktop/phone
+review. Contextual rows, content translation and convergence remain open. UI work
+does not add rules-coverage credit.
 
 [Table readiness and recovery](2026-11-26-table-readiness.md) retains findings
 TR-01–12, initial fixes and native-boundary evidence. The new plan carries forward

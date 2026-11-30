@@ -8,12 +8,11 @@ type Props = {
     group: RuleGroup; foundryUrl?: string; searchable?: boolean; grouped?: boolean;
     renderCell: (cell: RuleCell) => React.ReactNode;
     renderActions: (section: RuleSection) => React.ReactNode;
-    renderDetails: (section: RuleSection) => React.ReactNode;
 };
 const conciseLabel = (label: string) => label.replace(/ \((?:base|source|stored|configured)\)/g, '').replace('Preparation state (0 unprepared, 1 prepared, 2 always)', 'Prepared');
 
 /** All sheet lists consume the same model summaries and open the same detail surface. */
-export default function CatalogSectionList({ group, foundryUrl, renderCell, renderActions, renderDetails, searchable = true, grouped = true }: Props) {
+export default function CatalogSectionList({ group, foundryUrl, renderCell, renderActions, searchable = true, grouped = true }: Props) {
     const [query, setQuery] = useState(''), [selected, setSelected] = useState<string>();
     const detail = group.sections.find(section => section.id === selected);
     const visible = group.sections.filter(section => `${section.title} ${section.list?.group ?? ''}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
@@ -39,6 +38,6 @@ export default function CatalogSectionList({ group, foundryUrl, renderCell, rend
                 </li>;
             })}</ul>
         </section>)}
-        {detail && <CatalogDetailModal section={detail} foundryUrl={foundryUrl} onClose={() => setSelected(undefined)} renderSection={renderDetails}/>}
+        {detail && <CatalogDetailModal section={detail} foundryUrl={foundryUrl} onClose={() => setSelected(undefined)} renderCell={renderCell} renderActions={renderActions}/>}
     </div>;
 }

@@ -13,7 +13,11 @@ const usable = (cell: RuleSection['cells'][number]) => cell.state !== 'missing' 
 
 /** Presentation metadata from evaluated cells, never a second source-data calculation path. */
 export function attachListPresentation(groups: RuleGroup[]): void {
+    const effects = groups.find(group => group.id === 'effects')?.sections.filter(section => section.ruleId === 'effects/source') ?? [];
     for (const group of groups) for (const section of group.sections) {
+        if (group.id !== 'effects' && section.itemId && section.ruleId !== 'items/unidentified') {
+            section.effects = effects.filter(effect => effect.itemId === section.itemId);
+        }
         if (section.ruleId === 'spells/shared') {
             const prepared = section.cells.find(cell => cell.id === 'prepared');
             if (prepared && typeof prepared.value === 'number') prepared.displayValue = ({0:'Unprepared',1:'Prepared',2:'Always prepared'} as Record<number,string>)[prepared.value];

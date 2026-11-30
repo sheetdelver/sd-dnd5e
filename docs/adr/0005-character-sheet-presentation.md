@@ -1,6 +1,6 @@
 # ADR-0005: Character sheet presentation and coverage alignment
 
-**Status:** Accepted — implementation authorized; shared shell and inspector first
+**Status:** Accepted — checkpoint1 implemented; desktop/phone review pending
 **Date:** 2026-11-30
 
 ## Context
@@ -102,3 +102,19 @@ Acceptance requires both the preservation ledger and the relevant rules outcomes
 Screenshots prove layout; automated tests prove their assertions; operator/native
 tests prove only the exercised workflows. None independently establishes full
 sheet parity or an upper-90% completion claim.
+
+## Checkpoint1 — November30
+
+The shared shell and structured inspector are implemented. Overview holds the
+full character summary; other pages use compact play controls and wider lists.
+Exact item identities link already-authorized effects to inspection. Existing
+rolls/edits/resources remain available through the same descriptors. Mobile
+navigation registers its height through the existing SDK contract; BaseModal
+restores nested and list focus without scrolling. No Core contract or version
+changes.
+
+The [active audit](../audits/2026-11-27-rules-catalog.md) records focused automated
+and actual-host checks. Review the desktop and phone layout before broad styling
+polish. Checkpoints2–4 remain open, including contextual columns, readable native
+markup, biography/notes and final native/coverage convergence. No new rules-parity
+credit or completed-ADR claim follows from this checkpoint.

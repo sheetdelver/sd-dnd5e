@@ -1,18 +1,63 @@
 'use client';
-import React from 'react';
-import { resolveImage } from '@sheet-delver/sdk';
-import type { RuleSection } from '../../../rules/model';
+import React, { useId, useState } from 'react';
+import { processHtmlContent, resolveImage } from '@sheet-delver/sdk';
+import type { RuleCell, RuleSection } from '../../../rules/model';
 import BaseModal from '../shared/BaseModal';
 
-/** One inspection surface for inventory, spells, actions, features and character summaries. */
-export default function CatalogDetailModal({ section, foundryUrl, onClose, renderSection }: {
-    section: RuleSection; foundryUrl?: string; onClose: () => void; renderSection: (section: RuleSection) => React.ReactNode;
+export type DetailRenderer = {
+    renderCell: (cell: RuleCell) => React.ReactNode;
+    renderActions: (section: RuleSection) => React.ReactNode;
+};
+const label = (cell: RuleCell) => cell.label.replace(/ \((?:base|source|stored|configured)\)/g, '').replace('Preparation state (0 unprepared, 1 prepared, 2 always)', 'Prepared');
+
+/** One inspector over evaluated sections. No document preparation or new commands. */
+export default function CatalogDetailModal({ section, foundryUrl, onClose, renderCell, renderActions }: DetailRenderer & {
+    section: RuleSection; foundryUrl?: string; onClose: () => void;
 }) {
-    return <BaseModal open title={section.title.replace(/ \(base\)/g, '')} onClose={onClose} maxWidth={620}>
-        {section.img && <img className="dnd-inventory-detail-image" src={resolveImage(section.img, foundryUrl)} alt=""/>}
-        {renderSection(section)}
-        {!!section.related?.length && <section className="dnd-detail-activities" aria-label="Item actions">
-            <h3>Actions</h3>{section.related.map(action => <div key={action.id}><h4>{action.title}</h4>{renderSection(action)}</div>)}
-        </section>}
+    const id = useId();
+    const hasOwnActions = section.ruleId.startsWith('activities/') || !!(section.enchantment || section.spellCache || section.consumption);
+    const actions = [...(hasOwnActions ? [section] : []), ...(section.related ?? [])];
+    const tabs = [
+        ...(section.description ? [['description', 'Description']] : []),
+        ...(actions.length ? [['actions', 'Actions']] : []),
+        ...(section.effects?.length ? [['effects', 'Effects']] : []),
+        ['details', 'Details'],
+    ];
+    const [selected, setSelected] = useState(tabs[0][0]);
+    const active = tabs.some(([key]) => key === selected) ? selected : tabs[0][0];
+    const summary = section.cells.filter(cell => section.list?.cells.includes(cell.id) || cell.summary).slice(0, 4);
+    const fields = (cells: RuleCell[]) => <dl className="dnd-inspector-fields">{cells.map(cell => <div key={cell.id} className={cell.state === 'pending' ? 'dnd-inspector-unavailable' : undefined}>
+        <dt>{label(cell)}{cell.detail && <small>{cell.detail}</small>}</dt><dd>{renderCell(cell)}</dd>
+        {cell.note && <small>{cell.note}</small>}
+    </div>)}</dl>;
+    const activity = (entry: RuleSection, index: number) => {
+        const primary = entry.cells.filter(cell => cell.summary || cell.roll || cell.formulaRoll || cell.edit || cell.hitDie);
+        const remaining = entry.cells.filter(cell => !primary.includes(cell));
+        return <details className="dnd-inspector-action" key={entry.id} open={actions.length === 1 || index === 0}>
+            <summary>{entry.title}</summary>
+            {fields(primary)}<div className="dnd-inspector-controls">{renderActions(entry)}</div>
+            {!!remaining.length && <details className="dnd-inspector-reference"><summary>Details and limitations</summary>{fields(remaining)}</details>}
+        </details>;
+    };
+    return <BaseModal open title={section.title.replace(/ \(base\)/g, '')} onClose={onClose} maxWidth={720}>
+        <div className="dnd-inspector">
+            <div className="dnd-inspector-summary">
+                {section.img && <img src={resolveImage(section.img, foundryUrl)} alt=""/>}
+                <div>{section.list?.group && <p className="dnd-inspector-kind">{section.list.group}</p>}
+                    {!!summary.length && <dl>{summary.map(cell => <div key={cell.id}><dt>{label(cell)}</dt><dd>{renderCell(cell)}</dd></div>)}</dl>}
+                </div>
+            </div>
+            <nav className="dnd-inspector-tabs" aria-label="Detail sections">
+                {tabs.map(([key, name]) => <button type="button" key={key} aria-pressed={active === key} aria-controls={id} onClick={() => setSelected(key)}>{name}{key === 'effects' ? ` (${section.effects!.length})` : ''}</button>)}
+            </nav>
+            <section id={id} className="dnd-inspector-panel" aria-label={tabs.find(([key]) => key === active)?.[1]}>
+                {active === 'description' && <div className="dnd-inspector-prose" dangerouslySetInnerHTML={{__html:processHtmlContent(section.description ?? '', foundryUrl ?? '')}}/>}
+                {active === 'actions' && actions.map(activity)}
+                {active === 'effects' && section.effects?.map(effect => <details className="dnd-inspector-action" key={effect.id} open>
+                    <summary>{effect.title}</summary>{fields(effect.cells)}
+                </details>)}
+                {active === 'details' && <>{fields(section.cells)}<details className="dnd-inspector-reference"><summary>Calculation reference</summary><code>{section.ruleId}</code></details></>}
+            </section>
+        </div>
     </BaseModal>;
 }

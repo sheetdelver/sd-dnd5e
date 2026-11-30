@@ -95,9 +95,10 @@ does not raise rule-coverage estimates or close native enchantment acceptance.
 Latest November30 direction: implement the accepted
 [ADR-0005](docs/adr/0005-character-sheet-presentation.md), following the
 [live visual audit](docs/audits/2026-11-30-sheet-ui.md). Begin with the shared shell
-and inspector; review a desktop/phone example before broad styling polish. Keep the
-rules audit as the coverage ledger. Do not treat the proposal as an implemented
-redesign or use UI improvements to raise rule-coverage percentages. Preserve all
+and inspector (checkpoint1 now implemented); review a desktop/phone example before
+broad styling polish. Keep the rules audit as the coverage ledger. Contextual rows,
+content translation and convergence remain open; do not use UI improvements to
+raise rule-coverage percentages. Preserve all
 existing controls, source restrictions and operation descriptors during alignment.
 
 This is an independent SheetDelver system-module repository. Keep its code,
