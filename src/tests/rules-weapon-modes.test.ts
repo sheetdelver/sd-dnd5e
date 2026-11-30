@@ -86,3 +86,22 @@ console.log('Weapon modes: offhand, thrown scopes, versatile fallback, critical 
     assert.equal(spend.changes.find(c=>c.path==='system.quantity')?.after,4);
     assert.equal(JSON.stringify(a),original);
 }
+
+{
+ // Native6.1.2 ConsumableData: only ammo offers base damage; attacks use
+ // Tavern Brawler training, never an implicit proficiency for every consumable.
+ const a=JSON.parse(before);a.system.rolls={};
+ a.items.push({_id:'torch',name:'Torch',type:'consumable',system:{type:{value:'trinket'},
+  damage:{base:{number:9,denomination:12}},activities:{attack:{type:'attack',attack:{ability:'str'},damage:{includeBase:true,parts:[{custom:{enabled:true,formula:'1'},types:['fire']}]}}}}});
+ const source=JSON.stringify(a),m=evaluateCharacter(a,options);
+ assert.equal(rollFormula(findRoll(m,'attack:torch:attack')!,{}),'1d20+3');
+ assert.equal(findFormulaRoll(m,'activity:torch:attack:damage-0')?.formula,'1','Non-ammo consumables ignore base damage and retain explicit parts');
+ assert.equal(findFormulaRoll(m,'activity:torch:attack:damage-1'),undefined);
+ assert.equal(JSON.stringify(a),source);
+ a.flags={dnd5e:{tavernBrawlerFeat:true}};
+ assert.equal(rollFormula(findRoll(evaluateCharacter(a,options),'attack:torch:attack')!,{}),'1d20+6');
+ a.items[a.items.length-1].system.type.value='ammo';
+ a.items[a.items.length-1].system.damage.base={number:1,denomination:4};
+ a.items[a.items.length-1].system.activities.attack.damage.parts=[];
+ assert.equal(findFormulaRoll(evaluateCharacter(a,options),'activity:torch:attack:damage-0')?.formula,'1d4','Direct ammo base damage does not add weapon ability damage');
+}

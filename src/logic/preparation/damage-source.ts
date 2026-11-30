@@ -45,9 +45,9 @@ export function prepareActivityDamageSource606(activity:unknown,item:unknown,gat
   const damage=a.damage===undefined?{}:record(a.damage);if(!damage)return {status:'unavailable',reason:'Activity damage source mapping malformed',parts};
   const includeBase=damage.includeBase===undefined?true:damage.includeBase;
   if(a.type==='attack'&&typeof includeBase!=='boolean')reason??='Activity include-base source outside qualified Boolean profile';
-  if(a.type==='attack'&&includeBase===true&&parent?.type==='consumable')reason??='Consumable ammunition base-damage offer requires qualification';
-  if(a.type==='attack'&&includeBase===true&&parent?.type==='weapon'){
-   const field=system?.damage===undefined?{}:record(system.damage),fact=prepareDamageSource606(field?.base,reason??(!field?'Weapon base damage source mapping malformed':undefined));
+  const offersBase=parent?.type==='weapon'||parent?.type==='consumable'&&record(system?.type)?.value==='ammo';
+  if(a.type==='attack'&&includeBase===true&&offersBase){
+   const field=system?.damage===undefined?{}:record(system.damage),fact=prepareDamageSource606(field?.base,reason??(!field?'Item base damage source mapping malformed':undefined));
    // Native Attack final omits an empty base formula rather than inventing a die.
    if(fact.status==='unavailable'||fact.value?.formula)parts.push({key:'item.damage.base',role:'base',fact});
   }

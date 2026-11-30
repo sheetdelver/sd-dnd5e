@@ -19,6 +19,16 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — consumable attacks
+
+The native Torch exposed a blanket ammunition-base gate and an incorrect default
+proficiency. Shared attack/damage rules now use ConsumableData's Tavern Brawler
+proficiency and ammo-only base offer. Explicit parts on other consumables remain
+rollable; direct ammo bases omit weapon-only ability damage. Native6.1.2
+ConsumableData getters and BaseAttackData._processDamagePart are the oracle.
+The attack regression failed first; weapon/ammunition suites and475-file typing
+pass. No UI, resource-spending or source changes; native acceptance remains open.
+
 ## November30 — fixed healing and action formula context
 
 Blank nullable DamageData denominations now preserve fixed healing, including

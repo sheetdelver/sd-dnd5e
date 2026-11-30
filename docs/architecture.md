@@ -2,6 +2,11 @@
 
 ## Current rules architecture
 
+Consumable attacks use Tavern Brawler proficiency and only ammunition offers
+base damage. Other consumables retain explicit activity damage; direct ammunition
+attacks do not inherit weapon-only ability damage bonuses. Selecting ammunition
+for a weapon remains the existing separate setup choice.
+
 Fixed healing accepts native blank nullable dice fields. Range, target, duration
 and activation formulas share cast/cantrip scaling and prepared spell-modifier
 bindings. The actor's configured casting ability supplies that cached modifier;

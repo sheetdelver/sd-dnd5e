@@ -40,7 +40,8 @@ export function attackProfile(context: RulesContext, item: Record<string, unknow
     const explicit = number(data.proficient), traits = record(record(system.traits).weaponProf).value;
     const trained = Array.isArray(traits) ? traits : [];
     const proficiency = item.type === 'weapon' ? explicit ?? Number(weaponType === 'natural' || weaponType === 'improv' && record(record(context.actor.flags).dnd5e).tavernBrawlerFeat === true
-        || trained.includes(PROFICIENCIES[weaponType]) || trained.includes(record(data.type).baseItem)) : 1;
+        || trained.includes(PROFICIENCIES[weaponType]) || trained.includes(record(data.type).baseItem))
+        : item.type==='consumable' ? Number(record(record(context.actor.flags).dnd5e).tavernBrawlerFeat===true) : 1;
     return { ability, bindings, magicalBonus, actionType, attackType, classification, proficiency, flat: attack.flat === true, selected };
 }
 
