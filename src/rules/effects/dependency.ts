@@ -3,6 +3,21 @@ import {record, text} from '../shared/source';
 import {itemPredicate} from './item-predicates';
 
 export type LocalEffectDependency = {status:'active'|'inactive'|'unavailable'; reason:string};
+
+/** Stored reverse edges matter even when the parent's dependents list is empty.
+ * This detects known children; it does not claim access to Foundry's registry. */
+export function hasStoredEffectDependents(context: RulesContext, item: Record<string,unknown>, effectId: string): boolean {
+    const uuid = `Actor.${context.actor._id}.Item.${item._id}.ActiveEffect.${effectId}`;
+    for (const owner of [context.actor, ...context.owned]) {
+        const documents = [owner, ...(Array.isArray(owner.effects) ? owner.effects : []),
+            ...Object.values(record(record(owner.system).activities))].map(record);
+        for (const document of documents) {
+            const dependency = text(record(record(document.flags).dnd5e).dependentOn);
+            if (dependency === uuid || owner === item && (dependency === effectId || dependency === `.ActiveEffect.${effectId}`)) return true;
+        }
+    }
+    return false;
+}
 /** Native6.1.2 ActiveEffect5e.dependentOrigin/isSuppressed. Resolve an existing
  * permanent enchantment on the same owned item; never manufacture rider copies. */
 export function localEffectDependency(context: RulesContext, item: Record<string, unknown> | null, dependent: unknown): LocalEffectDependency | undefined {

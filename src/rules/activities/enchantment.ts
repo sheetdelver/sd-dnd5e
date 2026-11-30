@@ -1,4 +1,5 @@
 import {enchantmentApplicationChanges} from '../effects/application';
+import {hasStoredEffectDependents} from '../effects/dependency';
 import {activityUnavailable} from './availability';
 import type {RulesContext} from '../shared/context';
 import {itemName, number, record, text} from '../shared/source';
@@ -60,7 +61,9 @@ export function enchantmentChoice(context: RulesContext, item: Record<string, un
         const system = record(target.system), properties = list(system.properties), categories = list(restrictions.categories), required = list(restrictions.properties);
         const applied = effects(target).filter(effect => effect.type === 'enchantment' && effect.transfer === true && record(record(effect.system).origin).activity === origin(context, itemId, activityId)).flatMap(effect => {
             const effectId = text(effect._id), profileId = text(record(record(effect.flags).dnd5e).enchantmentProfile);
-            return effectId && profileId ? [{id: effectId, profileId, label: record(effect.system).isConcealed ? 'Unavailable enchantment' : text(effect.name) ?? 'Enchantment', ...(permanentIssue(effect) ? {unavailable: permanentIssue(effect)} : {})}] : [];
+            const removalIssue = permanentIssue(effect) ?? (effectId && hasStoredEffectDependents(context, target, effectId)
+                ? 'This enchantment has dependent copies. Remove it in Foundry so its attached effects, activities and items are cleaned up together.' : undefined);
+            return effectId && profileId ? [{id: effectId, profileId, label: record(effect.system).isConcealed ? 'Unavailable enchantment' : text(effect.name) ?? 'Enchantment', ...(removalIssue ? {unavailable: removalIssue} : {})}] : [];
         });
         const unavailable = context.itemIssues?.[id]?.length ? 'This item has unresolved enchantment calculations.'
             : !restrictions.allowMagical && physical.has(String(target.type)) && properties.includes('mgc') ? 'This activity requires a nonmagical item.'

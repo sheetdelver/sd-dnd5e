@@ -2461,3 +2461,7 @@ existing copied effects through the regular single-pass projection. Inactive
 parents conceal their child effects. External, timed, chained or unresolved
 parents are not treated as active. This evaluator creates no documents; native
 rider-bundle application/removal and runtime registries remain separate workflows.
+Enchantment removal checks stored reverse links from effects, activities and
+items before deleting a parent; missing serialized outgoing links do not imply
+that a bundle has no children. Known dependent copies require removal in Foundry.
+This guard does not replace the native runtime registry or its lifecycle hooks.

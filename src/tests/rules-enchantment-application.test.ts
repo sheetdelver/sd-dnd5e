@@ -24,6 +24,16 @@ const projected=context(enchanted);assert.equal(record(projected.owned[2].system
 assert.equal(record(record(projected.owned[2].system).armor).magicalBonus,'1');
 assert.throws(()=>enchantmentPlan(projected,'infusion','enchant','armor','profile','apply'),/nonmagical|existing/);
 assert.equal(enchantmentPlan(projected,'infusion','enchant','armor','profile','remove').effectId,'applied','Removal remains possible after enchantment makes the item magical');
+// Native dependencies can point inward without a serialized parent dependents list.
+// Until bundle removal owns the full graph, never leave a copied activity/effect behind.
+for (const kind of ['effect','activity','item']) {
+    const a=structuredClone(enchanted);
+    const dependent={_id:'child',type:kind==='activity'?'utility':'base',name:'Copied child',flags:{dnd5e:{dependentOn:kind==='item'?'Actor.hero.Item.armor.ActiveEffect.applied':'applied'}},system:{}};
+    if(kind==='effect')a.items[2].effects.push(dependent);
+    else if(kind==='activity')a.items[2].system.activities={child:dependent};
+    else a.items.push({...dependent,type:'loot'});
+    assert.throws(()=>enchantmentPlan(context(a),'infusion','enchant','armor','profile','remove'),/dependent/,kind);
+}
 const low=structuredClone(actor);low.items[0].system.levels=1;assert.equal(enchantmentChoice(context(low),context(low).owned[1],'enchant')!.profiles.length,0);
 const restricted=structuredClone(actor);restricted.items[1].system.activities.enchant.restrictions.properties=['lgt'];assert.throws(()=>enchantmentPlan(context(restricted),'infusion','enchant','armor','profile','apply'),/property/);
 for (const modify of [
@@ -56,6 +66,14 @@ function fixture(){
     const f=fixture(),commands=new EnchantmentCommands(new CommandJournal());f.lose();
     assert.equal((await commands.apply(f.req,'hero','lost','infusion','enchant','armor','profile','apply')).phase,'uncertain');
     await commands.apply(f.req,'hero','lost','infusion','enchant','armor','profile','apply');assert.equal(f.writes(),1);
+}
+{
+    const f=fixture(),commands=new EnchantmentCommands(new CommandJournal());
+    await commands.apply(f.req,'hero','with-child','infusion','enchant','armor','profile','apply');
+    const target=f.actor().items!.find(item=>item._id==='armor')!;
+    (target.effects as any[]).push({_id:'child',type:'base',flags:{dnd5e:{dependentOn:'effect1'}},system:{changes:[]}});
+    await assert.rejects(commands.apply(f.req,'hero','remove-child','infusion','enchant','armor','profile','remove'),/dependent/);
+    assert.equal(f.writes(),1,'Server rechecks reverse dependencies before any deletion');
 }
 {
     const f=fixture();Object.assign(f.req,{method:'POST',json:async()=>({action:'apply',actorId:'hero',operationId:'injected',itemId:'infusion',activityId:'enchant',targetId:'armor',profileId:'profile',payload:{}})});

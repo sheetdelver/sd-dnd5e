@@ -4,6 +4,31 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — rider removal boundary
+
+Removal now checks stored reverse dependency links across owned effects,
+activities and items, even when the parent's `flags.dnd5e.dependents` is absent.
+The previous planner allowed deletion of that parent alone. A failing regression
+established the orphan case; shared descriptors and server planning now reject it
+with instructions to remove the bundle in Foundry. Plain permanent enchantments
+remain removable. The message does not reveal dependent names or hidden content.
+
+Native6.1.2 ActiveEffect5e.getDependents combines saved references with
+`dnd5e.registry.dependents`. `_onCreateOperation` runs collectRiders for the
+initiating native user; `_onDeleteOperation` lets the active native GM remove
+dependent documents through modifyBatch. Those lifecycle semantics are not a
+public SDK capability. Full bundle creation/removal cannot be claimed from
+single-document CRUD or a complete-looking local graph. The selected work stops
+at this boundary without reviving the parked browser/runtime experiment or making
+the deferred Core/SDK changes. A future bounded local-bundle workflow is still
+module-owned work, but needs an explicit lifecycle design and native acceptance;
+it is not implemented by this guard. Other class/species, predicate and
+summon/transform gaps also remain; this is not an all-coverage completion claim.
+Three affected suites and469-file typing pass, including a server zero-write
+check;679 relative Markdown links and diff whitespace checks pass. The immediately
+preceding cantrip checkpoint passed the full71module/9tooling suite. No native
+bundle acceptance or new Core/SDK contract is claimed.
+
 ## November30 — cantrip formula context
 
 Native6.1.2 SpellData.scalingIncrease, CharacterData.cantripLevel,
