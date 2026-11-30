@@ -314,6 +314,10 @@ export class DnD5eAdapter extends BaseSystemAdapter {
         key: string,
         _options?: RollDataOptions,
     ): RollData | null {
+        const lifecycle = actor.derived.lifecycle as { status?: string; profile?: string } | undefined;
+        // A retained catalog is presentation data, not permission to roll after
+        // the native rules context becomes unavailable. All entry points agree.
+        if (lifecycle?.status !== 'supported') return null;
         if (type === 'catalog-formula') {
             const roll = findFormulaRoll(actor.derived.catalogCharacter as CharacterRulesModel | undefined, key);
             const formula = roll && formulaRoll(roll, _options);
@@ -333,7 +337,6 @@ export class DnD5eAdapter extends BaseSystemAdapter {
             return formula?{formula,label:rollLabel(roll!,_options)}:null;
         }
         const s = actor.system as Partial<D5eSystem>;
-        const lifecycle = actor.derived.lifecycle as { status?: string; profile?: string } | undefined;
         const selectedLegacy = lifecycle?.status === 'supported' && lifecycle.profile === 'legacy-limited';
         if(type==='initiative'){
             if(key!=='initiative')return null;
@@ -394,6 +397,9 @@ export class DnD5eAdapter extends BaseSystemAdapter {
     }
 
     getInitiativeFormula(actor: PreparedActorData): string {
+        if ((actor.derived.lifecycle as { status?: string } | undefined)?.status !== 'supported') {
+            throw new SdkError('not_ready', 'World rules are unavailable; reconnect before rolling initiative.');
+        }
         const catalog = actor.derived.catalogCharacter as CharacterRulesModel | undefined;
         if (catalog) {
             const roll = findRoll(catalog, 'initiative:initiative');

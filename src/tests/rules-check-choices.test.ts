@@ -37,7 +37,7 @@ assert.equal(model.groups[0].sections.find(s => s.ruleId === 'character/skills')
 assert.equal(model.groups[0].sections.find(s => s.ruleId === 'character/passive')!.cells[0].value, 13);
 assert.equal(JSON.stringify(actor), before);
 
-const adapter = new DnD5eAdapter(), prepared: any = { system: {}, derived: { catalogCharacter: model } };
+const adapter = new DnD5eAdapter(), prepared: any = { system: {}, derived: { lifecycle: {status: 'supported'}, catalogCharacter: model } };
 assert.deepEqual(adapter.getRollData(prepared, 'catalog-check', 'skill:prc', { ability: 'str' }),
     { formula: '2d20kh1min10+13', label: 'Strength (Perception) Check' });
 const partial = structuredClone(actor); delete partial.system.abilities.wis; partial.flags.dnd5e.reliableTalent = false;

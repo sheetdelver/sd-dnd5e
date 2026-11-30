@@ -4,6 +4,20 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — rules resumption: adapter context
+
+The user resumed module-only rules work after the UI pass. Native6.1.2
+`D20Roll.configureModifiers` applies advantage before die limits, so the old
+ability-source expectation now covers both bounded advantage and disadvantage.
+The same suite exposed a real integration regression: catalog callbacks preceded
+lifecycle validation. All adapter roll entry points and initiative now require
+supported current world context before consuming a retained model. Source/base
+presentation remains available; no second calculation engine is used for rolls.
+
+Three affected suites pass (abilities-source, rules-rolls, rules-check-choices).
+Full regression verification follows at the next delivery checkpoint. This fixes
+an execution boundary, not an additional completed capability in the rubric.
+
 ## November30 — contextual rows and narrative checkpoint
 
 ADR0005 UI implementation and local-host convergence are complete; see the

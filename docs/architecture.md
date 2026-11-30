@@ -33,6 +33,10 @@ fallback or private-note claim. The SDK rich-text editor uses its `onSave` contr
 errors retain the draft and close only after a successful save. Plain characteristics
 use text entry. Read-only users receive no edit controls.
 
+Adapter roll callbacks and initiative require supported current world context
+before consuming catalog descriptors. Retained presentation data cannot authorize
+rolls after that context becomes unavailable.
+
 Core-authorized source and declared world settings enter this pure pipeline:
 
 1. `shared/normalize.ts` clones source and applies supported native schema aliases.

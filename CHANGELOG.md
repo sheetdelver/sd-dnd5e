@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Respect unavailable roll context
+
 - Contextual sheet rows
 - Readable native descriptions
 - Restore biography and notes

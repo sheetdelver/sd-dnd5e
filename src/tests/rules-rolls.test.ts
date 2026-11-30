@@ -15,7 +15,7 @@ const reliable = evaluateCharacter({ ...actor, flags: { dnd5e: { reliableTalent:
 assert.equal(rollFormula(findRoll(reliable, 'skill:ath')!, { advantage: 'normal' }), '1d20min10+7');
 assert.equal(rollFormula(findRoll(reliable, 'skill:ath')!), '2d20kl1min10+7', 'Reliable Talent applies after selecting the challenge die');
 const adapter = new DnD5eAdapter();
-const prepared = { system: {}, derived: { catalogCharacter: model } } as any;
+const prepared = { system: {}, derived: { lifecycle: {status: 'supported'}, catalogCharacter: model } } as any;
 assert.equal(adapter.getRollData(prepared, 'catalog-check', 'skill:ath')?.formula, '2d20kl1+7');
 prepared.derived.catalogCharacter = evaluateCharacter({ ...actor, system: { ...actor.system, abilities: { ...actor.system.abilities, str: { value: 12 } } } }, { proficiencyMode: 'bonus', initiativeScore: 'none', initiativeTiebreaker: false });
 assert.equal(adapter.getRollData(prepared, 'catalog-check', 'skill:ath')?.formula, '2d20kl1+4', 'Current prepared actor wins over client preview');

@@ -37,7 +37,11 @@ for (const type of ['check', 'save']) for (const scope of ['ability', 'global'])
     const prepared = prepare(actor);
     const rollType = type === 'check' ? 'ability' : 'save';
     assert.equal(adapter.getRollData(prepared, rollType, baseRow.ability)?.formula, `1d20${field}10+${type==='check'?5:10}`);
-    assert.equal(adapter.getRollData(prepared,rollType,baseRow.ability,{advantage:'adv'}),null);
+    // Native6.1.2 D20Roll.configureModifiers applies advantage, then die limits.
+    for (const [mode, keep] of [['adv', 'kh1'], ['dis', 'kl1']]) {
+        assert.equal(adapter.getRollData(prepared, rollType, baseRow.ability, {advantage: mode})?.formula,
+            `2d20${keep}${field}10+${type === 'check' ? 5 : 10}`);
+    }
     assert.equal(ability(prepared)[type === 'check' ? 'check' : 'saveRoll'].total, type === 'check' ? 5 : 10);
 }
 for (const { context } of unavailableContexts()) {
@@ -55,9 +59,10 @@ assert.equal(adapter.getRollData({ ...initial, derived: {} }, 'ability', baseRow
 assert.equal(adapter.getRollData({ ...initial, derived: {} }, 'save', baseRow.ability), null);
 for (const lifecycle of [undefined, { status: 'unavailable' }, { status: 'unsupported', profile: '2024' }]) {
     const retired = { ...initial, derived: { ...initial.derived, lifecycle } };
-    for (const [type, key] of [['ability', 'wis'], ['save', 'wis'], ['skill', 'prc']]) {
+    for (const [type, key] of [['ability', 'wis'], ['save', 'wis'], ['skill', 'prc'], ['catalog-check', 'ability:wis']]) {
         assert.equal(adapter.getRollData(retired, type, key), null, 'Retained prepared numbers cannot authorize an unknown/currently unavailable context');
     }
+    assert.throws(() => adapter.getInitiativeFormula(retired), /World rules are unavailable/);
 }
 for (const [level, expectedSave] of [[1,4],[5,5],[9,6],[13,7],[17,8],[20,8]]) {
     const input = abilitySource({ ...abilityCases[1], levels: [level] });
