@@ -28,3 +28,12 @@ const active=structuredClone(actor);active.items[1].effects=[{_id:'effect',type:
 const p=prepareCharacterContext(active,{});assert.equal(activityUnavailable(p.context,p.context.owned[1],'hit'),undefined,'Exact enabled permanent parent allows the copied rider');
 assert.ok(findRoll(evaluateCharacter(active,{proficiencyMode:'bonus'}),'attack:blade:hit'));
 console.log('Activity availability: rider templates, copied dependencies, visibility/level gates and forwarded roll/resource consistency PASS');
+
+// An explicitly malformed schema object must not become an empty/default object
+// and silently remove action gates or resource costs. Missing fields keep native
+// defaults; unrelated character rolls remain independent.
+for(const field of ['activation','duration','range','target','visibility','consumption']) {
+    for(const value of [null,false,[]])testBlocked(a=>{a.items[1].system.activities.hit[field]=value;},new RegExp(field));
+}
+for(const malformed of [{targets:[null]},{targets:{}},{spellSlot:'yes'},{targets:[{type:false}]},{targets:[{type:'itemUses',target:{}}]},{targets:[{type:'itemUses',value:{}}]}])testBlocked(a=>{a.items[1].system.activities.hit.consumption=malformed;},/consumption/);
+console.log('Malformed activity fields block only their activity and forwarded actions PASS');

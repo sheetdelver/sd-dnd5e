@@ -2392,3 +2392,11 @@ review checks the same gate before building any changes; forwarded chains cannot
 bypass the target's availability. An existing copied rider requires an exact,
 enabled, permanent local granting effect with a resolved matching condition.
 Creating full rider bundles remains a separate unfinished workflow.
+
+### Activity schema failure isolation
+
+Shared activity availability rejects explicitly malformed activation, duration,
+range, target, visibility and consumption objects before rolls or resource planning.
+Malformed cost collections/rows and slot flags cannot disappear into empty defaults.
+Missing fields retain supported native defaults. Forwarded activities reuse the
+same gate. Other character checks remain independent of that item's failed data.

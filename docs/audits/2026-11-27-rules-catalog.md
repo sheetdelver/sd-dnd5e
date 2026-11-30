@@ -4,6 +4,31 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — regression reconciliation, activity boundaries
+
+“Historical regression failures” means unresolved tests authored for the earlier
+preparation architecture, not accepted failures or tests to discard. Preserve their
+native fixtures and source assertions; assess current adapter behavior separately.
+The user pushed the prior checkpoints; local HEAD matched its remote-tracking
+branch at97df447 before this work (no fetch or remote write).
+
+| Suite | Disposition |
+| --- | --- |
+| activity-common | Pass. Item-local malformed/context data no longer disables Perception. Added assertions for the affected activity's explicit unavailable state. |
+| activity-targets | Pass. Missing template-unit context and unqualified shapes remain unavailable in the item projection; independent Perception stays usable. |
+| consumption-references | Pass. Exact identity/ownership assertions retained; malformed cost data blocks the activity, not unrelated skills. |
+| applied-rules | Pass. Dice bonuses and bounded advantage now assert supported formulas and unchanged passive totals; unknown predicates/invalid bounds still fail. |
+
+This review also found a real catalog defect: record() converted malformed activity
+objects to empty defaults, potentially hiding visibility gates or costs. Shared
+availability now rejects those inputs for the action and forwarders before rolling
+or spending. A new affected-action case failed before the fix and passes afterward.
+Native6.1.2 ConsumptionTargetData/schema and D20Roll/BasicRoll remain the references.
+All61 catalog suites and546-file typing pass. The full regression command is still
+not green: base-proficiency's192 native expectation cases now pass, but its later
+zero/negative/fractional and previously unsupported formula assertions need further
+review. No removed suites, frozen-fixture edits or global gate restoration.
+
 ## November30 — permanent enchantment formula application
 
 Mapped origin/target references now use one application-time substitution helper

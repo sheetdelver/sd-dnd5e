@@ -2,6 +2,14 @@ import type {RulesContext} from '../shared/context';
 import {number, record, text} from '../shared/source';
 import {itemPredicate} from '../effects/item-predicates';
 
+const isObject = (value: unknown) => value !== null && typeof value === 'object' && !Array.isArray(value);
+function malformedConsumptionTarget(value: unknown): boolean {
+    if (!isObject(value)) return true;
+    const target = record(value);
+    return ['type', 'target'].some(key => target[key] !== undefined && typeof target[key] !== 'string')
+        || target.value !== undefined && !['string', 'number'].includes(typeof target.value);
+}
+
 /** Native6.1.2 ActivityMixin.isHidden / dependentOrigin and BaseActivityData.isRider.
  * A copied rider is an ordinary owned activity tied to its exact parent effect;
  * the template remaining on the granting item cannot be used independently. */
@@ -10,6 +18,16 @@ export function activityUnavailable(context: RulesContext, item: Record<string, 
     seen.add(activityId);
     const data = record(item.system), activity = record(record(data.activities)[activityId]);
     if (!text(activity.type)) return 'The exact activity is missing.';
+    // Undefined fields can use native schema defaults. Explicitly malformed
+    // objects must not erase visibility gates or resource costs via record().
+    for(const field of ['activation','duration','range','target','visibility','consumption']) {
+        if(activity[field]!==undefined&&!isObject(activity[field]))return `The activity's ${field} data is malformed; repair it in Foundry.`;
+    }
+    const consumption = record(activity.consumption);
+    if (consumption.targets !== undefined && (!Array.isArray(consumption.targets) || consumption.targets.some(malformedConsumptionTarget))
+        || consumption.spellSlot !== undefined && typeof consumption.spellSlot !== 'boolean')
+        return 'The activity’s consumption data is malformed; repair it in Foundry.';
+
     const flags = record(record(item.flags).dnd5e), riders = record(flags.riders).activity;
     if (data.identified === false) return 'This activity belongs to an unidentified item.';
     if (Array.isArray(riders) && riders.includes(activityId)) return 'This is an attached-activity template; use its copy on the enchanted item.';
