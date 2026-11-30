@@ -4,6 +4,27 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — item-granted spell upcasting
+
+Linked spells now expose the granting Cast activity's allowed casting levels to
+both damage/critical rolls and the resource review. Native6.1.2
+ActivityMixin._prepareUsageConfig, ActivityUsageDialog._prepareScalingContext and
+CastActivity.getRollData define the default and limit: a maximum of3 starting at
+level2 offers2/3/4. Blank limits extend to spell level9. Deterministic mapped
+actor/item references are supported; unknown limits remain unavailable.
+
+The server validates the selected level again and retains it through random-cost
+resolution. Ordinary character slots are not charged. Fixed-level items reject
+injected choices; combined costs still check affordability before any updates.
+Rolling and spending remain separate existing controls. This is a bounded rule
+addition, not native use-hook or full linked-spell parity: cantrip resource scaling,
+source replacement and unsupported runtime formulas remain separate work.
+
+Affected linked-spell/consumption tests and467-file typing pass. Isolated phone/
+desktop dialog checks verify the level choice and ID/choice-only request. No live
+character writes or new native acceptance. Coverage rubric remains unchanged;
+this improves a partial category rather than counting it complete.
+
 ## November30 — test-suite modernization
 
 The user selected cleanup of obsolete tests from the prior architecture. The

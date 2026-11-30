@@ -7,12 +7,16 @@ import { useReviewedOperation } from '../shared/useReviewedOperation';
 
 export default function CatalogConsumptionModal({ value, onClose }: { value: RuleConsumption; onClose: () => void }) {
     const [slot, setSlot] = useState(value.defaultSlot),[weaponChoice,setWeaponChoice]=useState(value.defaultWeaponChoice??'');
+    const [castLevel, setCastLevel] = useState(value.defaultCastLevel ?? '');
     const { actorId, operationId, outcome, setOutcome, busy, error, setError, submitted, connected, request, clear } = useReviewedOperation<ConsumptionPlan>(
-        '/api/modules/dnd5e/consumption', 'dnd5e-consumption-v1', { itemId: value.itemId, activityId: value.activityId, slot,...(value.weaponChoices?{weaponChoice}:{}) });
+        '/api/modules/dnd5e/consumption', 'dnd5e-consumption-v1', { itemId: value.itemId, activityId: value.activityId, slot,...(value.weaponChoices?{weaponChoice}:{}),...(value.castLevels?{castLevel}:{}) });
     return <BaseModal open onClose={onClose} title="Spend resources" maxWidth={600}><div className="dnd5e-recovery-review">
         <h3>{outcome?.preview.label ?? value.label}</h3>
         <p>Spend this activity’s configured resources. Roll separately; target effects and concentration are handled separately.</p>
         {!operationId && <>
+            {value.castLevels && <label>Cast level <select aria-label="Cast level" value={castLevel} disabled={busy} onChange={e => {setCastLevel(e.target.value); setOutcome(undefined);}}>
+                {value.castLevels.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select></label>}
             {value.requiresSlot && <label>Spell slot <select aria-label="Spell slot" value={slot} disabled={busy} onChange={e => { setSlot(e.target.value); setOutcome(undefined); }}>
                 {!value.slots.length && <option value="">No suitable slot pool</option>}
                 {value.slots.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -24,6 +28,7 @@ export default function CatalogConsumptionModal({ value, onClose }: { value: Rul
         </>}
         {outcome && <>
             <h3>{outcome.phase === 'confirmed' ? 'Resources spent' : 'Resource changes'}</h3>
+            {outcome.preview.castLevel && <p>Cast at level {outcome.preview.castLevel} using the granting item.</p>}
             {outcome.preview.rolls?.length>0&&<><p>Roll these costs once, then check all resources before spending. If the total is unaffordable, nothing is spent.</p><ul>{outcome.preview.rolls.map(roll=><li key={roll.key}>{roll.label}: {roll.formula}{roll.total===undefined?'':` = ${roll.total}`}</li>)}</ul></>}
             <ul>{outcome.preview.changes.map((change, i) => <li key={i}>{change.label}: {String(change.before ?? 'not recorded')} → {change.after}{outcome.completed.includes(change.itemId ?? actorId) ? ' (applied)' : ''}</li>)}
                 {outcome.preview.deletions?.map(row => <li key={row.itemId}>{row.label}{outcome.completed.includes(row.itemId) ? ' (removed)' : ' — this item will be deleted from inventory'}</li>)}

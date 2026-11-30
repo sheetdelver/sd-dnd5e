@@ -33,9 +33,9 @@ const actor: any = {_id: 'hero', type: 'character', system: {abilities: {int: {v
     ]}}]}
 ]};
 const options = {proficiencyMode: 'bonus' as const, rulesVersion: 'modern' as const, criticalMultiplyNumeric: false, powerfulCritical: false};
-const plan = (source = actor, costs = {}) => {
+const plan = (source = actor, costs = {}, level = '') => {
     const p = prepareCharacterContext(source, options);
-    return planConsumption(p.context, p.sourceContext, 'cache', 'attack', '', p.actorIssues, '', costs);
+    return planConsumption(p.context, p.sourceContext, 'cache', 'attack', '', p.actorIssues, '', costs, level);
 };
 const before = JSON.stringify(actor), p = prepareCharacterContext(actor, options), cache = p.context.owned[2];
 assert.deepEqual(p.actorIssues, []);
@@ -53,6 +53,35 @@ assert.equal(formulaRoll(damage), '3d6'); assert.equal(formulaRoll(damage, {dama
 assert.equal(damage.choices, undefined, 'Use the granting activity level; do not offer unrelated caster levels');
 assert.equal(rollFormula(findRoll(model, 'attack:cache:attack')!), '1d20+7');
 assert.equal(JSON.stringify(actor), before, 'Calculations and review preserve all native source');
+
+// Native6.1.2 ActivityUsageDialog: maximum level = configured minimum + max - 1.
+// Independent expectations: base1, configured2, three choices => levels2/3/4;
+// 2d6 + one die per level above1 => 5d6 at4; linked charge1 scales to4, plus own1.
+{
+    const changed = structuredClone(actor);
+    changed.items[1].system.activities.cast.consumption.scaling = {allowed: true, max: '3'};
+    const original = JSON.stringify(changed), prepared = prepareCharacterContext(changed, options);
+    const linked = linkedSpell(prepared.context, prepared.context.owned[2]);
+    assert.deepEqual(linked.levels, [2, 3, 4]);
+    const profile = findFormulaRoll(evaluateCharacter(changed, options), 'activity:cache:attack:damage-0')!;
+    assert.deepEqual(profile.choices?.options.map(option=>option.value), ['2', '3', '4']);
+    assert.equal(formulaRoll(profile, {castLevel: '4'}), '5d6');
+    assert.equal(formulaRoll(profile, {castLevel: '4', damageMode: 'critical'}), '10d6');
+    assert.equal(formulaRoll(profile, {castLevel: '5'}), null);
+    assert.equal(plan(changed, {}, '4').changes[0].after, 5);
+    assert.equal(plan(changed, {}, '4').castLevel, '4');
+    assert.ok(plan(changed, {}, '4').changes.every(row=>row.itemId === 'wand'));
+    for (const level of ['1', '5', '10', '3.5', '04', '-1']) assert.deepEqual(plan(changed, {}, level).changes, []);
+    assert.equal(JSON.stringify(changed), original);
+    assert.deepEqual(plan(actor, {}, '3').changes, [], 'Fixed-level items reject forged upcasting');
+    changed.items[1].system.activities.cast.consumption.scaling.max = '';
+    assert.equal(plan(changed, {}, '9').issues.some(issue=>issue.includes('insufficient')), true, 'Unlimited level choices still check resources');
+    changed.items[1].system.activities.cast.consumption.scaling.max = '@item.level + 1';
+    assert.deepEqual(linkedSpell(prepareCharacterContext(changed, options).context, prepared.context.owned[2]).levels, [2,3,4]);
+    changed.items[1].system.activities.cast.consumption.scaling.max = '@unknown';
+    assert.ok(plan(changed).issues.some(issue=>issue.includes('scaling limit')));
+    assert.deepEqual(plan(changed).changes, []);
+}
 
 for (const mutate of [
     (a: any) => {a.items[1].system.uses.spent = 6;},
@@ -113,3 +142,19 @@ for (const mutate of [
     assert.equal(deletes, 2); assert.deepEqual(f.actor().items!.map(item => item._id), ['wizard']);
 }
 console.log('Cached Cast spells: exact source, native overrides, level, combined costs, depletion and journal PASS');
+
+{
+    const f = temporaryHpRuntime(); Object.assign(f.actor(), structuredClone(actor)); let writes = 0;
+    const items = f.actor().items as any[];
+    items[1].system.activities.cast.consumption.scaling = {allowed: true, max: '3'};
+    items[1].system.activities.cast.consumption.targets[0] = {type: 'itemUses', value: '1d2', scaling: {mode: 'amount'}};
+    f.req.runtime.rolls = {roll: async (formula: string) => ({formula, total: 4})} as any;
+    f.req.runtime.documents.items = {create: async () => {throw Error('No creation expected');}, delete: async () => {throw Error('No deletion expected');},
+        update: async (_parent, id, patch) => {writes++; const item = record(f.actor().items!.find(item => item._id === id)); for (const [path, value] of Object.entries(patch)) setProjectedValue(item, path, value); return structuredClone(item);}};
+    const c = new ConsumptionCommands(new CommandJournal()), review = await c.review(f.req, 'hero', 'cache', 'attack', '', '', '4');
+    assert.equal(review.phase, 'reviewed'); assert.equal(review.preview.rolls[0].formula, '4d2');
+    const executed = await c.execute(f.req, 'hero', review.operationId!);
+    assert.equal(executed.phase, 'confirmed'); assert.equal(executed.preview.castLevel, '4');
+    assert.equal(items[1].system.uses.spent, 5, 'Random cost rebuilding retains the selected upcast level');
+    await c.execute(f.req, 'hero', review.operationId!); assert.equal(writes, 1);
+}

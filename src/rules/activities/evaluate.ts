@@ -170,9 +170,10 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                 if (typeof value === 'string' && simpleRollFormula(value) && text(item._id)) {
                     cell.formulaRoll = { key: `activity:${item._id}:${key}:${cell.id}`, label: `${itemName(item)} · ${cell.label.replace(/ \(base\)/, '')}`, formula: value };
                     const spellLevel = number(data.level);
-                    if (isSpell && !linked.linked && spellLevel !== null && Number.isInteger(spellLevel) && spellLevel >= 1 && spellLevel <= 9) cell.formulaRoll.choices = {
-                        key: 'castLevel', label: 'Cast level (roll only)', initialValue: String(spellLevel),
-                        options: Array.from({ length: 10 - spellLevel }, (_, i) => ({ value: String(spellLevel + i), label: `Level ${spellLevel + i}`, formula: build(i, spellLevel + i) })),
+                    if (isSpell && (!linked.linked || linked.levels) && spellLevel !== null && Number.isInteger(spellLevel) && spellLevel >= 1 && spellLevel <= 9) cell.formulaRoll.choices = {
+                        key: 'castLevel', label: 'Cast level (roll only)', initialValue: String(defaultLevel),
+                        options: (linked.levels ?? Array.from({length: 10 - spellLevel}, (_, i) => spellLevel + i))
+                            .map(level => ({value: String(level), label: `Level ${level}`, formula: build(level - spellLevel, level)})),
                     };
                     else if (modes.length>1) cell.formulaRoll.choices={key:'attackMode',label:'Weapon setup',initialValue:modes[0].value,options:modes.map(mode=>({value:mode.value,label:mode.label,formula:build(scaling,0,mode.value)}))};
                 }

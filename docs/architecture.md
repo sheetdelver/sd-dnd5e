@@ -2409,3 +2409,13 @@ range, target, visibility and consumption objects before rolls or resource plann
 Malformed cost collections/rows and slot flags cannot disappear into empty defaults.
 Missing fields retain supported native defaults. Forwarded activities reuse the
 same gate. Other character checks remain independent of that item's failed data.
+
+### Linked spell casting choices
+
+The linked-spell resolver supplies the configured casting level and optional
+allowed level list from the granting Cast activity. Damage profiles and resource
+review consume the same list. The review endpoint accepts an optional `castLevel`
+choice, validates it against current source, and retains it in the journal through
+random-cost resolution. It does not select or spend ordinary character spell slots.
+Limits use mapped deterministic actor/item references; unresolved limits block the
+affected linked action. Cantrip resource scaling and cache replacement remain open.

@@ -3,6 +3,9 @@ import {activityUnavailable} from './availability';
 import {INVENTORY_TYPES} from '../shared/inventory';
 import type {RulesContext} from '../shared/context';
 import {number, record, text} from '../shared/source';
+import {executionBindings} from '../shared/phase-values';
+import {boundFormula} from './formulas';
+import {deterministicFormula606 as formula} from '../../logic/preparation/deterministic-formula';
 
 export interface LinkedSpell {
     linked: boolean;
@@ -10,6 +13,7 @@ export interface LinkedSpell {
     activity?: Record<string, unknown>;
     activityId?: string;
     level?: number;
+    levels?: number[];
     reason?: string;
 }
 
@@ -41,7 +45,24 @@ export function linkedSpell(context: RulesContext, spell: Record<string, unknown
     if (INVENTORY_TYPES.has(String(item.type)) && (!Array.isArray(data.properties) || !data.properties.includes('mgc'))) return missing('The linked source is not marked as a magical item.');
     const base = number(record(spell.system).level), requested = number(record(activity.spell).level);
     if (base === null || !Number.isInteger(base) || base < 0 || base > 9 || requested !== null && (!Number.isInteger(requested) || requested < 0 || requested > 9)) return missing('The linked spell’s casting level is invalid.');
-    // Native usage chooses the configured Cast level; no ordinary caster slot is
-    // charged. Optional higher-level choices are separate from this default.
-    return {linked: true, item, activity, activityId: match[2], level: Math.max(base, requested ?? base)};
+    const level = Math.max(base, requested ?? base);
+    const result: LinkedSpell = {linked: true, item, activity, activityId: match[2], level};
+    const scaling = record(record(activity.consumption).scaling);
+    // Native6.1.2 ActivityUsageDialog._prepareScalingContext: max is the
+    // number of selectable levels starting at the configured casting level.
+    // These choices use the granting item's resources, not actor slot pools.
+    if (base > 0 && scaling.allowed === true) {
+        const bindings = executionBindings(context);
+        bindings['item.level'] = level;
+        if (number(data.levels) !== null) bindings['item.levels'] = Number(data.levels);
+        const uses = formula(record(data.uses).max ?? '', bindings);
+        if (uses !== null) bindings['item.uses.max'] = uses;
+        const raw = scaling.max;
+        const expression = raw == null || raw === '' ? '9' : typeof raw === 'number' ? String(raw)
+            : typeof raw === 'string' ? boundFormula(raw, bindings, context.expressions) : null;
+        const count = expression === null ? null : formula(expression, {});
+        if (count === null || !Number.isSafeInteger(count) || count < 1) return missing('The granting item’s maximum casting level is unresolved. Check its Cast activity scaling limit.');
+        result.levels = Array.from({length: Math.min(10 - level, count)}, (_, index) => level + index);
+    }
+    return result;
 }

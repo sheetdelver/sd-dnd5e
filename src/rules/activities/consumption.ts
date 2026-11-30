@@ -13,7 +13,7 @@ import { itemName, number, pathValue, record, text } from '../shared/source';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 
 export interface ConsumptionRoll {key:string;formula:string;label:string;total?:number}
-export interface ConsumptionPlan extends DocumentChanges { rolls:ConsumptionRoll[]; targets:(string|null)[]; weaponChoice:string; label: string; issues: string[]; itemId: string; activityId: string; slot: string }
+export interface ConsumptionPlan extends DocumentChanges { castLevel?: string; rolls:ConsumptionRoll[]; targets:(string|null)[]; weaponChoice:string; label: string; issues: string[]; itemId: string; activityId: string; slot: string }
 const safeId = (id: unknown): id is string => typeof id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(id);
 const valid = (n: number | null): n is number => n !== null && Number.isSafeInteger(n) && n >= 0 && n <= 1e9;
 const METHODS = new Set(['', 'spell', 'pact', 'innate', 'atwill', 'ritual']);
@@ -53,13 +53,14 @@ export function consumptionDescriptor(context: RulesContext, item: Record<string
     if (!safeId(item._id) || !safeId(activityId) || data.identified === false || !linked.linked && !hasWeaponCost && !requiresSlot && !(Array.isArray(consume.targets) && consume.targets.length) && !(item.type === 'spell' && !METHODS.has(method))) return;
     const slots = requiresSlot ? (casting ?? evaluateCasting(context)).slots.filter(pool => pool.level >= level && pool.maximum !== null && pool.maximum > 0)
         .map(pool => ({ value: pool.key, label: `${pool.label} · ${pool.current ?? '?'} remaining` })) : [];
-    return { ...(hasWeaponCost?{weaponChoices:weaponChoices.map(({value,label})=>({value,label})),defaultWeaponChoice:weaponChoices[0]?.value}:{}),itemId: item._id, activityId, label: `${itemName(item)} · ${text(activity.name) ?? text(activity.type) ?? 'Activity'}`, requiresSlot, slots,
+    return { ...(linked.levels ? {castLevels: linked.levels.map(level => ({value: String(level), label: `Level ${level}`})), defaultCastLevel: String(linked.level)} : {}),
+        ...(hasWeaponCost?{weaponChoices:weaponChoices.map(({value,label})=>({value,label})),defaultWeaponChoice:weaponChoices[0]?.value}:{}),itemId: item._id, activityId, label: `${itemName(item)} · ${text(activity.name) ?? text(activity.type) ?? 'Activity'}`, requiresSlot, slots,
         defaultSlot: slots.find(pool => pool.value === (method === 'pact' ? 'pact' : `spell${level}`))?.value ?? slots[0]?.value ?? '' };
 }
 
 /** Native6.1.2 ConsumptionTargetData/mixin. Coordinates deterministic source costs only. */
-export function planConsumption(context: RulesContext, source: RulesContext, itemId: string, activityId: string, slot: string, actorIssues: string[] = [], weaponChoice = '',resolvedCosts:Record<string,number>={}): ConsumptionPlan {
-    const result: ConsumptionPlan = { label: 'Activity resources', itemId, activityId, slot, weaponChoice, rolls:[], targets:[], changes: [], deletions: [], issues: [] };
+export function planConsumption(context: RulesContext, source: RulesContext, itemId: string, activityId: string, slot: string, actorIssues: string[] = [], weaponChoice = '',resolvedCosts:Record<string,number>={}, requestedLevel = ''): ConsumptionPlan {
+    const result: ConsumptionPlan = { label: 'Activity resources', itemId, activityId, slot, weaponChoice, castLevel: requestedLevel, rolls:[], targets:[], changes: [], deletions: [], issues: [] };
     const issue = (reason: string) => result.issues.push(reason);
     const item = context.owned.find(item => item._id === itemId && record(item.system).identified !== false);
     const forwarded=resolveForward(item??{},record(record(item?.system).activities)[activityId]);
@@ -81,7 +82,10 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     const selected = descriptor?.requiresSlot ? casting.slots.find(pool => pool.key === slot && descriptor.slots.some(option => option.value === slot)) : null;
     if (descriptor?.requiresSlot && !selected) issue('Choose an available spell-slot pool at or above the spell level.');
     if (!descriptor?.requiresSlot && slot) issue('This activity does not consume a casting slot.');
-    const bindings = executionBindings(context), baseLevel = number(data.level) ?? 0, castLevel = selected?.level ?? linked.level ?? baseLevel, increase = castLevel - baseLevel;
+    const chosenLevel = requestedLevel ? linked.levels?.find(level => String(level) === requestedLevel) : undefined;
+    if (requestedLevel && chosenLevel === undefined) issue('Choose a casting level allowed by the granting item.');
+    const bindings = executionBindings(context), baseLevel = number(data.level) ?? 0, castLevel = selected?.level ?? chosenLevel ?? linked.level ?? baseLevel, increase = castLevel - baseLevel;
+    if (linked.levels) result.castLevel = String(castLevel);
     bindings['item.level'] = castLevel;
     if (number(data.levels) !== null) bindings['item.levels'] = Number(data.levels);
     const ability = casting.activityAbilities.get(item);
