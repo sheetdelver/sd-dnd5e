@@ -2,6 +2,13 @@
 
 ## Current rules architecture
 
+Legacy enchantment attack/save aliases route through the same current activity
+fields. Damage-part add/override expands into each attack/damage/save activity,
+and into healing bonus/custom formulas; later damage-type changes include the
+new parts in priority order. The old tuple encoding uses its first row, matching
+native6.1.2. Invalid payloads and unimplemented damage-part removal/arithmetic
+remain explicit. All work uses the private item projection, never source migration.
+
 Activity resource formulas derive owning-item remaining uses from source maximum
 and spent counters, and slot values from shared casting. Deterministic signed costs
 can restore item/activity uses or mapped actor/slot counters. Uses spent floors at

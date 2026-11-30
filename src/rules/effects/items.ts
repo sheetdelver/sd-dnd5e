@@ -1,3 +1,4 @@
+import {legacyItemChange,applyLegacyItemDamage,itemSetChange} from './item-legacy';
 import {needsOriginContext} from './replacement';
 import {collectRollRules,isRollRule,type CatalogRollRules} from './roll-rules';
 import type { RulesContext } from '../shared/context';
@@ -34,8 +35,8 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
         if (!filter.matches) continue;
         for(const change of entry.changes)contributions.push({entry,item,change,issue});
     }
-    for(const {entry,item,change,issue} of contributions.sort((a,b)=>effectPriority(a.change)-effectPriority(b.change))){
-        const data=record(entry.source.system);
+    for(const {entry,item,change:originalChange,issue} of contributions.sort((a,b)=>effectPriority(a.change)-effectPriority(b.change))){
+        const change=legacyItemChange(item,originalChange),data=record(entry.source.system);
             if (!['initial','final'].includes(change.phase) || needsOriginContext(change)) { issue(`${change.key}: enchantment phase/origin is not mapped.`); continue; }
             if(isRollRule(change)) {
                 const plan=rulePlans[String(item._id)]??={entries:[],issues:[]};
@@ -45,6 +46,8 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
             const predicate = itemPredicate(context,entry.item!,change.conditions);
             if (predicate.status !== 'ready') { issue(`${change.key}: predicate needs context.`); continue; }
             if (!predicate.matches) continue;
+            const legacyDamage=applyLegacyItemDamage(item,change,issue);
+            if(legacyDamage!==undefined){applied+=legacyDamage;continue;}
             const selector = /^activities\[([a-z]+)\]\.([a-zA-Z0-9_.]+)$/.exec(change.key);
             const keys = change.key === 'system.ability' && item.type !== 'spell'
                 ? Object.entries(record(record(item.system).activities)).filter(([, value]) => record(value).type === 'attack').map(([id]) => `system.activities.${id}.attack.abilities`)
@@ -52,16 +55,8 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
             for (const key of keys) {
                 const previous = pathValue(item, key); let value: unknown;
                 if (['system.properties', 'system.damage.base.types'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.attack\.abilities$/.test(key)) {
-                    const before = previous === undefined ? [] : previous, incoming = Array.isArray(change.value) ? change.value : [change.value];
-                    if (!Array.isArray(before) || before.some(v => typeof v !== 'string') || incoming.some(v => typeof v !== 'string')) { issue(`${key}: invalid set.`); continue; }
-                    const values = new Set(before as string[]);
-                    if (change.operation === 'override') value = incoming;
-                    else if (change.operation === 'add' || change.operation === 'subtract') {
-                        for (const delta of incoming as string[]) {
-                            if (change.operation === 'subtract' || delta.startsWith('-')) values.delete(delta.replace(/^-\s*/, '')); else values.add(delta);
-                        }
-                        value = [...values];
-                    } else { issue(`${key}: set operation is not mapped.`); continue; }
+                    value=itemSetChange(previous,change);
+                    if(value===null){issue(`${key}: invalid set or unsupported operation.`);continue;}
                 } else if (['name', 'img', 'system.rarity', 'system.description.value', 'system.method', 'system.ability', 'system.attunement', 'system.price.denomination', 'system.weight.units'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.(?:attack\.ability|save\.dc\.calculation|check\.dc\.calculation)$/.test(key)) {
                     if (typeof change.value !== 'string' || !['add', 'override'].includes(change.operation)) { issue(`${key}: text operation is not mapped.`); continue; }
                     const delta = change.operation==='override'?change.value.replace('{}',String(previous??'')):change.value;

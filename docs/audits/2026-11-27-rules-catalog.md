@@ -4,6 +4,21 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — legacy enchantment damage mappings
+
+Native6.1.2 EnchantmentData._applyLegacy still recognizes imported attack bonus/
+flat, save DC/scaling and damageBonus aliases. These now share current-field
+composition. Damage-parts add/override accepts native objects and legacy first-row
+tuples, adds independent locked parts to attack/damage/save activities and composes
+heal bonus/custom formulas. Damage-type changes cover base and additional parts
+in effect priority order. Stored sources remain unchanged. Invalid payloads and
+unsupported part removal/arithmetic keep explicit diagnostics.
+
+Focused item-field/application/roll checks pass, including roll output, source
+integrity, disable handling and malformed data. All71module/9tooling suites and470-file typing pass. This improves G7 without claiming complete
+item schema coverage, rider lifecycle or native acceptance. README/TESTING and
+public contracts remain accurate; no UI or version change.
+
 ## November30 — activity resource recovery
 
 Native6.1.2 Bardic Inspiration recovery and Magical Cunning use negative consumption

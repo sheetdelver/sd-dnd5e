@@ -72,3 +72,45 @@ console.log('Native enchanted attack ability sets: seed/default composition, leg
     assert.equal(JSON.stringify(actor),before);
 }
 console.log('Class enchantment field families: healing, item damage, preparation, range and weapon custom damage PASS');
+
+// Native6.1.2 EnchantmentData._applyLegacy: legacy aliases still appear on
+// imported items. Added damage is copied per activity; type changes follow priority.
+{
+    const actor:any={type:'character',system:{abilities:{str:{value:16},wis:{value:18}}},items:[
+        {_id:'class',type:'class',system:{identifier:'cleric',levels:5}},
+        {_id:'legacy',type:'weapon',name:'Legacy blade',system:{type:{value:'simpleM'},damage:{base:{number:1,denomination:8,types:['slashing']}},activities:{
+            attack:{type:'attack',attack:{type:{value:'melee',classification:'weapon'}},damage:{includeBase:true,parts:[]}},
+            save:{type:'save',save:{dc:{calculation:'str'}},damage:{parts:[{number:1,denomination:4,types:['cold']}]}},
+            heal:{type:'heal',healing:{number:1,denomination:8,bonus:'2'}},
+            custom:{type:'heal',healing:{custom:{enabled:true,formula:'1d6'}}},
+        }},effects:[{_id:'old',type:'enchantment',transfer:true,system:{changes:[
+            change('system.attack.bonus','9'),change('system.attack.flat',true),
+            change('system.save.dc','17'),change('system.save.scaling','flat'),
+            {...change('system.damage.parts',JSON.stringify([['1d6','fire'],['9d10','poison']]),'add'),priority:30},
+            {...change('system.damage.types','radiant'),priority:40},change('system.damageBonus','1','add'),
+        ]}}]},
+    ]};
+    const before=JSON.stringify(actor),prepared=prepareCharacterContext(actor,{}),item:any=prepared.context.owned[1];
+    assert.deepEqual(prepared.context.itemIssues??{},{});
+    assert.equal(item.system.activities.attack.damage.parts.length,1,'Legacy tuple alias uses only its first row');
+    assert.equal(item.system.activities.save.damage.parts.length,2);
+    assert.deepEqual(item.system.damage.base.types,['radiant']);
+    assert.deepEqual(item.system.activities.save.damage.parts.map((p:any)=>p.types),[['radiant'],['radiant']]);
+    assert.equal(item.system.activities.attack.damage.parts[0].locked,true);
+    assert.equal(item.system.activities.heal.healing.bonus,'2 + 1d6');
+    assert.equal(item.system.activities.custom.healing.custom.formula,'1d6 + 1d6');
+    const model=evaluateCharacter(actor,{proficiencyMode:'bonus'});
+    assert.equal(rollFormula(findRoll(model,'attack:legacy:attack')!),'1d20+9');
+    assert.ok(model.groups.flatMap(g=>g.sections).flatMap(s=>s.cells).some(c=>c.label.includes('DC')&&c.value===17));
+    assert.ok(model.groups.flatMap(g=>g.sections).flatMap(s=>s.cells).some(c=>c.formulaRoll?.key==='activity:legacy:attack:damage-1'&&c.formulaRoll.formula.includes('1d6')));
+    assert.equal(JSON.stringify(actor),before,'Projection never migrates the stored enchantment');
+    const changes=actor.items[1].effects[0].system.changes;
+    changes.find((c:any)=>c.key==='system.damage.parts').value={number:2,denomination:6,types:['fire']};
+    changes.find((c:any)=>c.key==='system.damage.parts').type='override';
+    assert.equal((prepareCharacterContext(actor,{}).context.owned[1].system as any).activities.save.damage.parts.length,1,'Array override replaces prior additional damage');
+    changes.find((c:any)=>c.key==='system.damage.parts').value='{broken';
+    assert.ok(prepareCharacterContext(actor,{}).context.itemIssues?.legacy?.some(issue=>issue.includes('malformed')));
+    actor.items[1].effects[0].disabled=true;
+    assert.equal((prepareCharacterContext(actor,{}).context.owned[1].system as any).activities.attack.damage.parts.length,0,'Disabled legacy enchantments do not contribute');
+}
+console.log('Legacy enchantment aliases: attack/save, damage append/override/types, healing and immutable source PASS');
