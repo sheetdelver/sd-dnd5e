@@ -1,3 +1,4 @@
+import {needsOriginContext} from './replacement';
 import type { RuleSection } from '../model';
 import type { RulesContext } from '../shared/context';
 import { number, pathValue } from '../shared/source';
@@ -64,7 +65,7 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
             const filter = initialPredicate(context, change.conditions);
             if (filter.status !== 'ready') return fail('This change requires a prepared predicate snapshot.');
             if (!filter.matches) continue;
-            if (change.replacement && change.replacement !== 'target') return fail('Origin replacement data is not mapped for this preview.');
+            if (needsOriginContext(change)) return fail('Origin replacement data is not mapped for this preview.');
             const operation = operationFor(change.operation);
             if (!operation) return fail('Custom or nonnumeric operation requires a separate rule.');
             const current = result.value;

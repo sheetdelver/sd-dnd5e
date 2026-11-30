@@ -1,6 +1,7 @@
+import {restExpiry} from './rest-expiry';
 import { executionBindings } from './phase-values';
 import {alterDiceExpression,diceExtreme} from './dice-expression';
-import type {DocumentDeletion} from './changes';
+import type {DocumentDeletion,DocumentEffectDeletion,DocumentActivityDeletion} from './changes';
 import type { CatalogOptions } from '../model';
 import { prepareCharacterContext } from '../evaluate';
 import { baseMaximumHP } from './health';
@@ -11,7 +12,7 @@ import {boundFormula, simpleRollFormula} from '../activities/formulas';
 
 export interface RecoveryChange { itemId: string | null; path: string; before: unknown; after: number; label: string }
 export interface RecoveryRoll { destroyOnDepletion?:boolean;itemId: string; path: string; before: unknown; spent: number; maximum: number; label: string; formula: string; total?: number}
-export interface RecoveryPlan { type: 'short' | 'long'; newDay: boolean; deletions?:DocumentDeletion[]; changes: RecoveryChange[]; exclusions: string[]; rolls?: RecoveryRoll[] }
+export interface RecoveryPlan { expiryOrder?: {kind:'delete-effect'|'delete-item'|'delete-activity';summary:string}[]; type: 'short' | 'long'; newDay: boolean; effectDeletions?:DocumentEffectDeletion[];activityDeletions?:DocumentActivityDeletion[]; deletions?:DocumentDeletion[]; changes: RecoveryChange[]; exclusions: string[]; rolls?: RecoveryRoll[] }
 const valid = (n: number | null): n is number => n !== null && Number.isSafeInteger(n) && n >= 0 && n <= 1e9;
 
 export function rolledRecoveryChange(roll: RecoveryRoll, total: number): RecoveryChange {
@@ -119,11 +120,14 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
             } else excluded(pool.name, 'unknown recovery type.');
         }
     }
-    const events = type === 'long' ? ['longRest', 'shortRest'] : ['shortRest'];
-    for (const document of [context.actor, ...context.owned]) for (const raw of Array.isArray(document.effects) ? document.effects : []) {
-        if (events.includes(String(record(record(raw).duration).expiry))) { excluded('Rest-expiring effects', 'remove the relevant effects in Foundry; automatic expiry is not mapped.'); break; }
-    }
+    const expiry=restExpiry(original,type);
+    for(const row of expiry.itemDeletions)if(!result.deletions!.some(item=>item.itemId===row.itemId))result.deletions!.push(row);
+    result.activityDeletions=expiry.activityDeletions.filter(row=>!result.deletions!.some(item=>item.itemId===row.itemId));
+    result.effectDeletions=expiry.deletions.filter(row=>!result.deletions!.some(item=>item.itemId===row.itemId));
+    result.expiryOrder=expiry.order;
+    result.exclusions.push(...expiry.exclusions);
     result.changes=result.changes.filter(change=>!result.deletions!.some(row=>row.itemId===change.itemId));
+    result.rolls=result.rolls?.filter(roll=>!result.deletions!.some(row=>row.itemId===roll.itemId));
     result.exclusions = [...new Set(result.exclusions)];
     return result;
 }

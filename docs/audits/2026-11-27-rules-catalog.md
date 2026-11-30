@@ -6,6 +6,32 @@
 
 ## Current checkpoint — November29
 
+The final module-owned pass adds combined skill/tool checks and travel pace;
+prepared AC inputs, speed/range fields and AC calculation collections; reviewed
+rest expiry with actor-owned effect/item/activity dependencies; qualified owning-item
+predicates; already-substituted origin values; and catalog routing for older
+ability/save/skill/tool/initiative callback names. Existing source data remains
+immutable and server operations use current owner-authorized data.
+
+Current disposition of the previously open mechanics:
+
+| Area | Result / boundary |
+| --- | --- |
+| Combined checks and travel | Implemented in shared profiles, selected through existing controls. |
+| Listed final field families | Implemented; prepared caches remain separate from fresh references. Other unregistered native/custom targets still report unavailable. |
+| Rest expiry | Implemented for stored dependency graphs within the owned character, including effects, activities and items. Cross-actor and runtime-only dependencies remain excluded. |
+| Origin/item predicates | Literal origin substitutions and qualified owning-item predicates implemented. Derived source-item/scaling and another actor/target need additional prepared context. |
+| Transformation merging | External preparation dependency: `ActorPreparationContext` supplies the current actor plus world identity/settings, not the original actor or its revision. Native `Actor5e.getOriginalStats` reads that actor's prepared saves/skills. No private/world cache added. |
+| Older callbacks | Common check callback names now resolve the current catalog; unavailable results cannot fall back to old math. Retained noncatalog layouts/helpers are separate historical code, not a remaining catalog feature. |
+| Time, combat and concentration | Previously deferred host-context work remains deferred. Rest events do not require a clock; concentration runtime dependents do. |
+
+This closes the selected ordinary module mechanics pass, **not full native parity**.
+No Core/SDK changes, native browser runtime, release or live document writes were
+performed. Fractional dice counts, arbitrary extended dice syntax/scripts and
+unregistered effect targets remain explicit limits of the bounded evaluator.
+Automatic targeting, creation/advancement and native use hooks are separate scope.
+The next selected pass is GUI recovery; operator acceptance remains outstanding.
+
 Retained HP, movement-bonus, encumbrance and spell-DC input formulas now resolve
 through one registry for fresh references. Late changes preserve earlier calculated
 HP, speed, capacity and DC. Unsupported dependencies remain unavailable.
@@ -54,9 +80,8 @@ does not establish every optional mechanic or workflow.
 World-time/combat duration inputs are absent from the current public
 `ModuleWorldSnapshot` contract (identity/settings only). Timed effects cannot be
 completed faithfully by substituting wall time. This is an external-context gap;
-no Core change or parked browser experiment is selected. Advanced predicate inputs,
-remaining later Actor field preparation, transformation merges and arbitrary module scripts remain
-outside the completed mapping. Affected item rolls/AC stay pending.
+no Core change or parked browser experiment is selected. Prepared cross-document predicates, transformation merges and arbitrary module scripts remain
+outside the completed mapping; see the disposition table above. Affected item rolls/AC stay pending.
 
 Still required for broader table readiness: operator review, advanced activity
 choices, automatic targeting,
@@ -1279,3 +1304,33 @@ or resource writes and no Core/SDK changes; native/operator acceptance remains d
 Combined skill/tool profiles use maximum training, tool expertise and native dual-training advantage, with primary check scopes preserved. Travel pace follows native6.1.2 Perception/Survival/Stealth mappings. Choices are shared by preview and server validation; unknown identities and options are rejected. Existing ability-choice regression now includes combined training and pace cancellation.
 
 Final AC bonus/min and movement speeds compose from prepared values. AC totals and maximum speed stay cached; fresh references and speed display see final expressions. Final senses use species fallback before effects. AC calculation sets compose without rebuilding AC. The retained-formula regression covers these interactions. No native runtime comparison is claimed.
+
+### November29 — rest expiry and dependency closeout
+
+The rest plan selects native short/long-rest events; item effects qualify only as
+applied enchantments (`type=enchantment`, `transfer=true`). It recursively reviews
+stored same-character dependencies and removes children before the root effect.
+Item deletion covers embedded descendants; granted activities use the SDK's item
+patch API. Ownership, source fingerprints, exact receipts, partial-operation stops
+and non-replay semantics are retained. Concentration, external dependents, cycles,
+concealed content and malformed identities are listed for separate handling.
+
+Native6.1.2 `ActiveEffect5e.forApplication` substitutes origin values when creating
+an effect. Already-substituted literals therefore no longer require a live origin;
+unresolved origin references are never rebound to the recipient. Transferred effect
+predicates bind qualified item leaves against their exact owner. Common legacy
+check callback names resolve catalog descriptors instead of invoking old calculations.
+
+Evidence: composed recovery tests cover expiry graphs, dependent activity/item
+removal, source conflicts, uncertain acknowledgements and duplicate execution.
+Predicate/check regressions cover exact ownership, substituted/unresolved origins
+and callback equivalence. Offline checks are not native/operator acceptance.
+
+Validation for this pass: all47 catalog suites pass, with the affected recovery
+suite rerun after preserving dependency order across mixed item/effect/activity
+removals. Explicit506-file module typing, isolated package/boundary/build checks,
+local documentation links and whitespace validation pass. No native actor writes,
+chat posts, service changes or fresh live/native comparisons were performed.
+README, architecture, rules guide, ADR0004 and agent guidance reflect the final
+scope; Core public API/SDK/authoring guides are unaffected. Visual acceptance is
+reserved for the next GUI pass.

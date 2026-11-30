@@ -5,7 +5,7 @@ import { armorFormulas, type ArmorFormula } from '../items/armor/calculations';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 import { finalCell, executionBindings } from './phase-values';
 
-const NOTE = 'Calculated from stored configuration, equipment and mapped effects/conditions. Transformation merges remain unresolved.';
+const NOTE = 'Calculated from stored configuration, equipment and mapped effects/conditions.';
 const armorType = (item: Record<string, unknown>) => text(record(record(item.system).type).value);
 function equipment(context: RulesContext) {
     const worn = context.owned.filter(item => item.type === 'equipment' && record(item.system).equipped === true);

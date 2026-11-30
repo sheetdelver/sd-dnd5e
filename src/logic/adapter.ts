@@ -324,6 +324,14 @@ export class DnD5eAdapter extends BaseSystemAdapter {
             const formula = roll && rollFormula(roll, _options);
             return formula ? { formula, label: rollLabel(roll, _options) } : null;
         }
+        const catalog = actor.derived.catalogCharacter as CharacterRulesModel | undefined;
+        // Host/older check callbacks share the catalog's authority when present.
+        // An unavailable catalog result must not fall back to a second evaluator.
+        if(catalog && ['ability','save','skill','tool','initiative'].includes(type)) {
+            const roll=findRoll(catalog,`${type}:${key}`);
+            const formula=roll&&rollFormula(roll,_options);
+            return formula?{formula,label:rollLabel(roll!,_options)}:null;
+        }
         const s = actor.system as Partial<D5eSystem>;
         const lifecycle = actor.derived.lifecycle as { status?: string; profile?: string } | undefined;
         const selectedLegacy = lifecycle?.status === 'supported' && lifecycle.profile === 'legacy-limited';

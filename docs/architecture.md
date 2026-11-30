@@ -49,6 +49,16 @@ Beyond service, parallel world store or direct Foundry transport is required.
 
 Combined checks select prepared ability/tool/skill and travel profiles from the same model used by server execution. Partner training does not add partner bonus scopes. Final AC input formulas and speed fields start from prepared values; changing them does not repeat earlier calculations.
 
+Rest expiry is planned from exact rest events and stored, actor-owned dependencies.
+The same reviewed operation can remove effects, dependent activities and granted
+items through public SDK document APIs. External/runtime-only dependents, including
+concentration, remain excluded. Children are removed before root effects, and
+unexpected writes stop the journal for inspection rather than guessing success.
+Qualified owning-item predicates use the existing item reader; origin substitutions
+already stored by native effect application require no additional source lookup.
+Other source actors/targets require an authorized prepared dependency contract;
+the module does not add a world cache or private host imports.
+
 ### Calculations and effects
 
 Shared domains map abilities, proficiency, HP/hit dice, saves, skills, tools,

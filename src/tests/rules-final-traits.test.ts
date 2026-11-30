@@ -72,7 +72,8 @@ assert.deepEqual(composed([change('languages.value','-common')])[0].value, ['com
 assert.deepEqual(composed([change('languages.value','elvish','multiply')])[0].value, ['common']);
 assert.deepEqual(composed([change('languages.value','elvish','add',{priority:20}),change('languages.value','dwarvish','override',{priority:10})])[0].value, ['dwarvish','elvish']);
 assert.ok(composed([change('languages.value','@missing')])[0].reason);
-assert.ok(composed([change('languages.value','elvish','add',{replacement:'origin'})])[0].reason);
+assert.deepEqual(composed([change('languages.value','elvish','add',{replacement:'origin'})])[0].value,['common','elvish']);
+assert.ok(composed([change('languages.value','@origin.language','add',{replacement:'origin'})])[0].reason);
 assert.ok(composed([change('languages.value','elvish','custom')])[0].reason);
 const invalid = structuredClone(actor); invalid.effects[1].system.changes = [change('dr.value','@missing')];
 const failed = prepareCharacterContext(invalid), failedModel = evaluateCharacter(invalid);

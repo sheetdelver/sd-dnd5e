@@ -1,3 +1,4 @@
+import {needsOriginContext} from './replacement';
 import { rollModeTarget } from './roll-targets';
 import {isRollRule} from './roll-rules';
 import { initializedModeState, applyEffectMode, type EffectModeState } from '../../logic/preparation/mode-effects';
@@ -69,7 +70,7 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
         const filter = initialPredicate(context, change.conditions);
         if (filter.status !== 'ready') { issue('Prepared predicate context needed.'); continue; }
         if (!filter.matches) continue;
-        if (change.replacement && change.replacement !== 'target') { issue('Origin replacement context needed.'); continue; }
+        if (needsOriginContext(change)) { issue('Origin replacement context needed.'); continue; }
         const previous = pathValue(projection.actor, change.key);
         if (formulaTarget(change.key) || damageFormula(change.key)) {
             const value = composeFormulaEffect606(previous, change.value, change.operation);

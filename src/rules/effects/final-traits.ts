@@ -1,3 +1,4 @@
+import {needsOriginContext} from './replacement';
 import type { RulesContext } from '../shared/context';
 import { pathValue } from '../shared/source';
 import type { EffectPlan } from './plan';
@@ -36,7 +37,7 @@ export function composeFinalTraits(context: RulesContext, plan: EffectPlan): Fin
         const predicate = initialPredicate(context, change.conditions);
         if (predicate.status !== 'ready') { fail('Prepared trait predicate context is unavailable.'); continue; }
         if (!predicate.matches) continue;
-        if (change.replacement && change.replacement !== 'target') { fail('Origin replacement context is unavailable.'); continue; }
+        if (needsOriginContext(change)) { fail('Origin replacement context is unavailable.'); continue; }
         if (result.value === null) { fail('Prepared trait is unavailable.'); continue; }
         const value = set && Array.isArray(result.value)
             ? applyTraitSet606(result.value, change.operation, Array.isArray(change.value) ? JSON.stringify(change.value) : change.value, () => true)?.value ?? null

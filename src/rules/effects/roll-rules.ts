@@ -1,3 +1,4 @@
+import {needsOriginContext} from './replacement';
 import { executionBindings } from '../shared/phase-values';
 import {rollBonus} from '../shared/bonus';
 import {configureRules606, ruleCondition606, type RuleRoll606, type RuleSnapshot606} from '../../logic/preparation/applied-rules';
@@ -19,7 +20,7 @@ export function collectRollRules(plan:EffectPlan,finalPlan:EffectPlan=plan):Cata
         if(entry.eligibility==='excluded')continue;
         for(const change of entry.changes.filter(isRollRule)) {
             const reason=entry.eligibility==='pending'?entry.reason:!['initial','final'].includes(change.phase)?'Unknown roll rule preparation phase.'
-                :change.replacement&&change.replacement!=='target'?'Origin replacement for roll rules is not mapped.':undefined;
+                :needsOriginContext(change)?'Origin replacement for roll rules is not mapped.':undefined;
             if(reason){(issues[change.key]??=[]).push(reason);continue;}
             rows.push({effectId:entry.id,itemId:entry.item?String(entry.item._id):null,key:change.key,type:change.operation,value:change.value,
                 phase:change.phase as 'initial'|'final',priority:change.priority??100,order:rows.length,ruleCondition:change.conditions,effectCondition:record(entry.source.system).conditions});

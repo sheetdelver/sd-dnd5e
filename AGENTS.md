@@ -42,7 +42,7 @@ movement-bonus, capacity and spell-DC formulas resolve through a shared registry
 for fresh references while earlier derived totals stay cached. See the active
 audit's current checkpoint for exact evidence and limitations.
 
-Skill/tool ability choices reuse those shared roll descriptors, including current
+Skill/tool ability, combined-training and travel-pace choices reuse those shared roll descriptors, including current
 mode/bonus/proficiency inputs; recorded abilities and passives stay unchanged.
 Owner controls use shared roll/source-edit descriptors and public SDK operations.
 Checks, default attacks and ordinary damage/healing rolls are available; rolling
@@ -54,7 +54,7 @@ do not revive the old incomplete Rest.tsx execution. Hit-die healing, kept-d20 d
 outcomes and owner-entered typed damage/healing use the same scoped journal.
 Concentration cleanup and combat-dependent health conditions remain manual. Rest
 reviews include bounded dice-based, gritty multi-day and destructive resource
-recovery; expiry/target effects remain manual. The user authorized continuing toward a practical80%
+recovery; stored same-character rest-expiry graphs are reviewed and removed through SDK operations; external/runtime target dependencies remain manual. The user authorized continuing toward a practical80%
 checkpoint, with local commits between landmarks. Percentage estimates must
 identify their scope and never imply measured native parity.
 
@@ -210,3 +210,13 @@ admission instructions. Use native >=6.0.6; record tested versions separately.
 Preserve schema, source, authorization and Foundry-generation checks. Core/SDK
 contract ranges and release versions are unchanged. Do not claim future-version
 parity merely because a version passes admission.
+
+## November29 module-mechanics closeout
+
+The final pass covers the listed prepared AC/movement/sense fields and AC sets,
+local rest-expiry graphs, qualified owning-item predicates, substituted origin
+values and common check callback aliases. The current audit distinguishes completed
+module work from original-actor/target/time/runtime dependencies. Do not reopen old
+remaining-work paragraphs as an implementation queue. GUI recovery is next;
+Core/SDK changes stay deferred. Preserve explicit unsupported states for unregistered
+effects, arbitrary scripts and extended formula syntax. No full-parity claim.

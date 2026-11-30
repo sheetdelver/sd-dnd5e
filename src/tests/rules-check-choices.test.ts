@@ -56,3 +56,6 @@ assert.equal(rollFormula(findRoll(model,'skill:ste')!,{pace:'normal'}),'2d20kl1+
 assert.equal(rollFormula(findRoll(model,'skill:ste')!,{pace:'slow'}),'1d20+3');
 assert.equal(rollFormula(tool,{skill:'prc',pace:'fast'}),'1d20min10+7','Primary tool ability and bonus scopes retained');
 console.log('Check choices: current ability profiles, training, predicates, limits, dice, adapter labels and source preservation PASS');
+
+assert.deepEqual(adapter.getRollData(prepared,'skill','prc',{ability:'str',tool:'thief'}),adapter.getRollData(prepared,'catalog-check','skill:prc',{ability:'str',tool:'thief'}));
+assert.equal(adapter.getRollData(prepared,'skill','missing'),null,'Catalog absence cannot fall back to legacy calculations');

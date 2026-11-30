@@ -1,3 +1,4 @@
+import {needsOriginContext} from './replacement';
 import { applyEffectMode, initializedModeState, resolvedEffectMode, type EffectModeState } from '../../logic/preparation/mode-effects';
 import { deterministicFormula606 } from '../../logic/preparation/deterministic-formula';
 import type { RulesContext } from '../shared/context';
@@ -39,7 +40,7 @@ export function composeFinalModes(context: RulesContext, plan: EffectPlan): Fina
         const predicate = initialPredicate(context, change.conditions);
         if (predicate.status !== 'ready') { fail('Prepared predicate context is unavailable.'); continue; }
         if (!predicate.matches) continue;
-        if (change.replacement && change.replacement !== 'target') { fail('Origin replacement context is unavailable.'); continue; }
+        if (needsOriginContext(change)) { fail('Origin replacement context is unavailable.'); continue; }
         const delta = deterministicFormula606(change.value, context.bindings);
         const value = delta === null ? null : applyEffectMode(result.state!, change.operation, delta);
         if (value === null) { fail('Roll mode contribution is unresolved.'); continue; }

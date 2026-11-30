@@ -32,6 +32,18 @@ export function documentChangesDriver(req: ModuleServerRequest, actorId: string,
             return null;
         },
         dispatch: async (step): Promise<CommandReceipt> => {
+            if(step.kind==='delete-activity') {
+                const row=preview.activityDeletions?.find(row=>row.uuid===step.summary);
+                if(!row)throw new SdkError('conflict','Activity removal was not reviewed');
+                const receipt=await req.runtime.documents.items.update({type:'Actor',id:actorId},row.itemId,{[`system.activities.-=${row.activityId}`]:null});
+                return {ids:[row.uuid],details:{deletionAcknowledged:receipt._id===row.itemId && !Object.hasOwn(record(record(receipt.system).activities),row.activityId)}};
+            }
+            if (step.kind === 'delete-effect') {
+                const row=preview.effectDeletions?.find(row=>row.uuid===step.summary);
+                if(!row)throw new SdkError('conflict','Effect expiry was not reviewed');
+                await req.runtime.documents.effects.delete({type:row.itemId?`Actor.${actorId}.Item`:'Actor',id:row.itemId??actorId},row.effectId);
+                return {ids:[row.uuid],details:{deletionAcknowledged:true}};
+            }
             if (step.kind === 'delete-item') {
                 if (!preview.deletions?.some(row => row.itemId === step.summary)) throw new SdkError('conflict', 'Item deletion was not reviewed');
                 await req.runtime.documents.items.delete({ type: 'Actor', id: actorId }, step.summary);
@@ -48,7 +60,19 @@ export function documentChangesDriver(req: ModuleServerRequest, actorId: string,
         },
         confirm: async (step, receipt) => {
             if (!expected) return false;
-            if (step.kind === 'delete-item') {
+            if(step.kind==='delete-activity') {
+                const row=preview.activityDeletions?.find(row=>row.uuid===step.summary);
+                if(!row || record(receipt.details).deletionAcknowledged!==true)return false;
+                const target=Array.isArray(expected.items)?expected.items.map(record).find(item=>item._id===row.itemId):null;
+                if(!target)return false;
+                delete record(record(target.system).activities)[row.activityId];
+            } else if (step.kind === 'delete-effect') {
+                const row=preview.effectDeletions?.find(row=>row.uuid===step.summary);
+                if(!row || record(receipt.details).deletionAcknowledged!==true)return false;
+                const target=row.itemId?(Array.isArray(expected.items)?expected.items.map(record).find(item=>item._id===row.itemId):null):expected;
+                if(!target || !Array.isArray(target.effects))return false;
+                target.effects=target.effects.filter(effect=>record(effect)._id!==row.effectId);
+            } else if (step.kind === 'delete-item') {
                 if (record(receipt.details).deletionAcknowledged !== true || !Array.isArray(expected.items)) return false;
                 expected.items = expected.items.filter(item => record(item)._id !== step.summary);
             } else {

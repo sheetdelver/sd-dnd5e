@@ -1,3 +1,4 @@
+import {prepareCharacterContext} from '../rules/evaluate';
 import assert from 'node:assert/strict';
 import {evaluateCharacter} from '../rules/evaluate';
 const actor:any={type:'character',system:{abilities:{str:{value:10},dex:{value:12}},traits:{languages:{value:['common']}},attributes:{prof:99}},items:[{_id:'f',type:'class',system:{identifier:'fighter',levels:5}}],effects:[
@@ -19,3 +20,20 @@ assert.equal(JSON.stringify(actor),before);
 actor.effects.push({_id:'unknown',system:{conditions:JSON.stringify({o:'OR',v:[{o:'AND',v:[]},{k:'target.distance',o:'lt',v:30}]}),changes:[{key:'system.abilities.dex.value',type:'add',value:4}]}});
 assert.ok(evaluateCharacter(actor).calculation?.issues.some(issue=>issue.includes('snapshot')),'Unknown target branch cannot be hidden by a true branch');
 console.log('Initial predicates: shared scalar/Set/class snapshot, phase ordering, local unknowns and immutable source PASS');
+
+// Transferred effect conditions use their exact owning item, not a same-name
+// content lookup. Origin values already substituted by forApplication are literal.
+{
+ const source:any={_id:'hero',type:'character',system:{abilities:{str:{value:10}}},items:[
+ {_id:'f',type:'class',system:{identifier:'fighter',levels:3}},
+ {_id:'ring',name:'Ring',type:'equipment',system:{equipped:true,identified:true,attunement:'',rarity:'rare'},effects:[
+ {transfer:true,system:{conditions:JSON.stringify({k:'sourceItem.rarity',v:'rare'}),changes:[
+ {key:'system.abilities.str.value',type:'add',value:'2',replacement:'origin',conditions:JSON.stringify({k:'item.equipped',v:true})}]}}]}]};
+ const ready=prepareCharacterContext(source);
+ assert.equal(ready.context.bindings['abilities.str.value'],12);
+ assert.deepEqual(ready.actorIssues,[]);
+ source.items[1].effects[0].system.changes[0].value='@origin.mod';
+ const unknown=prepareCharacterContext(source);
+ assert.ok(unknown.actorIssues.some(issue=>issue.includes('Origin replacement')));
+ assert.equal(unknown.context.bindings['abilities.str.value'],10);
+}

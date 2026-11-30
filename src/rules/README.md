@@ -67,7 +67,7 @@ Rolling is separate from consuming a resource. `activities/consumption.ts` plans
 configured fixed/random costs together, including ammunition/thrown quantities and
 native top-level term scaling; `shared/recovery.ts` plans short/long rest
 recovery, including bounded dice formulas, gritty multi-day recovery and configured
-depletion deletion. Dice are evaluated once through SDK rolls during execution. Both feed reviewed server operations through existing SDK documents and
+depletion deletion. Rest expiry also reviews stored actor-owned effect, item and activity dependencies; concentration/runtime and cross-actor dependencies remain excluded. Dice are evaluated once through SDK rolls during execution. Both feed reviewed server operations through existing SDK documents and
 the command journal. Presentation submits choices, never authoritative patches.
 Shared weapon setup choices compose mode and ammunition attack/damage variants.
 `shared/hit-die.ts` plans one-click class die healing through the same journal.
@@ -95,15 +95,14 @@ a private execution actor carries those formulas and current training. Cached
 ability/save proficiency stays prepared; skill/tool effectValue stays at its initial
 value while current globals determine fresh proficiency. Reliable Talent reads
 current training separately. Skill/tool ability choices are precomputed by the
-same shared builder; the modal selects a profile and the server resolves it again
+same shared builder, including combined skill/tool training and travel pace; the modal selects a profile and the server resolves it again
 from its current model. No formula or proficiency calculation lives in the UI. Final roll modes retain initial contribution counts;
 nullable d20 limits and current modes feed fresh descriptors without changing
 passives or fixed initiative. `effects/final-traits.ts` composes literal defense/training/language collections
 and custom text after preparation; damage and inspection share the results without
 repeating condition suppression. A retained-expression registry supports base/final HP, movement-bonus,
 encumbrance and spell-DC formulas for new references without recomputing their
-cached outputs. Other final fields (including AC bonus/min and prepared movement
-speeds), non-trait collections and derived item predicates remain pending. Ordinary dice-valued D20 bonuses are shared by the
+cached outputs. Prepared AC bonus/min, movement speeds and sense ranges now compose in the same final pass. AC calculation sets change without rebuilding AC. Derived item predicates still need prepared source context. Ordinary dice-valued D20 bonuses are shared by the
 roll builders; static totals exclude nondeterministic expressions like native
 `simplifyBonus`. Damage/healing registrations
 use `activities/damage-rules.ts`: ordinary dice formulas and conditions are
@@ -113,8 +112,7 @@ Unknown costs prevent partial spending. Automatic targeting, use hooks, advanced
 attack choices, later effect phases, advanced predicate inputs and timed context remain
 unfinished. Activity sections provide compact summary hints so roll controls remain visible
 without showing every diagnostic row. UI may format/select and open existing shared modals; it must
-not interpret Actor fields to fill these gaps. Older development action/card helpers remain retained where not yet consolidated;
-this is code integration, not production-data migration.
+not interpret Actor fields to fill these gaps. Common older check callback names resolve the catalog too. Noncatalog layout/card helpers remain isolated historical fallback code, not a second authority for catalog actions.
 
 See [architecture](../../docs/architecture.md), the
 [active audit](../../docs/audits/2026-11-27-rules-catalog.md) and

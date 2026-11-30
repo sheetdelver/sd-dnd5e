@@ -4,8 +4,11 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
-- Combined checks and pace.
-- Final movement and defenses.
+- Combined checks and pace
+- Final movement and defenses
+- Reviewed rest-effect expiry
+- Shared check callback routing
+- Resolve stored effect context
 
 - Preserve late formula boundaries
 

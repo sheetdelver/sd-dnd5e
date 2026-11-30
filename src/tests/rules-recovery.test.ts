@@ -42,11 +42,20 @@ function runtime() {
     let calls = 0, lose = false, rolls = 0, loseRoll = false, total = 4;
     f.req.runtime.rolls = {roll:async formula => {rolls++; if (loseRoll) throw Error('Lost roll acknowledgement'); return {formula,total};}};
     const write = async (target: Record<string, unknown>, patch: Record<string, unknown>) => {
-        calls++; for (const [path, value] of Object.entries(patch)) setProjectedValue(target, path, value);
+        calls++; for (const [path, value] of Object.entries(patch)) {
+            if(path.startsWith('system.activities.-='))delete record(record(target.system).activities)[path.slice('system.activities.-='.length)];
+            else setProjectedValue(target, path, value);
+        }
         if (lose) throw Error('Lost acknowledgement'); return structuredClone(target);
     };
     f.req.runtime.documents.patch = async (_type, _id, patch) => write(f.actor(), patch);
     f.req.runtime.documents.items = { update: async (_parent, id, patch) => write(record(f.actor().items!.find(item => item._id === id)), patch), create: async () => { throw Error('unexpected create'); }, delete: async (_parent,id) => {calls++;f.actor().items=f.actor().items!.filter(item=>item._id!==id);if(lose)throw Error('Lost deletion acknowledgement');} };
+    f.req.runtime.documents.effects={create:async()=>{throw Error('unexpected create');},update:async()=>{throw Error('unexpected update');},delete:async (parent,id)=>{
+        calls++;
+        const target=parent.type==='Actor'?record(f.actor()):record(f.actor().items!.find(item=>item._id===parent.id));
+        target.effects=(target.effects as any[]).filter(e=>e._id!==id);
+        if(lose)throw Error('Lost expiry acknowledgement');
+    }};
     return { ...f, calls: () => calls, rolls:() => rolls, total:(value:number) => {total = value;}, loseRoll:() => {loseRoll = true;}, lose: () => { lose = true; } };
 }
 {
@@ -111,4 +120,59 @@ console.log('Shared recovery: edition, pool order, calendar, rolled uses, owners
     assert.equal(done.phase,'confirmed');assert.equal(done.preview.deletions?.[0].itemId,'wand');
     assert.ok(!f.actor().items!.some(item=>item._id==='wand'));
     assert.equal(f.rolls(),1);
+}
+
+{
+ const f=runtime(), c=new RecoveryCommands(new CommandJournal());
+ f.actor().effects=[{_id:'root',name:'Rest blessing',duration:{expiry:'shortRest'},flags:{dnd5e:{dependents:[{uuid:'Actor.hero.Item.wand.ActiveEffect.child'}]}},system:{changes:[]}}] as any;
+ const wand=record(f.actor().items!.find(i=>i._id==='wand'));
+ wand.effects=[{_id:'child',name:'Granted effect',flags:{dnd5e:{dependentOn:'Actor.hero.ActiveEffect.root'}}},
+ {_id:'enchant',name:'Temporary enchantment',type:'enchantment',transfer:true,duration:{expiry:'shortRest'},system:{changes:[]}},
+ {_id:'template',name:'Keep template',transfer:false,duration:{expiry:'shortRest'}}];
+ const review=await c.review(f.req,'hero','short',false);
+ assert.deepEqual(review.preview.effectDeletions?.map(r=>r.effectId),['child','root','enchant']);
+ assert.equal((await c.execute(f.req,'hero',review.operationId!)).phase,'confirmed');
+ assert.deepEqual((wand.effects as any[]).map(e=>e._id),['template']);
+ assert.deepEqual(f.actor().effects,[]);
+ const count=f.calls();await c.execute(f.req,'hero',review.operationId!);assert.equal(f.calls(),count);
+}
+{
+ const f=runtime(),c=new RecoveryCommands(new CommandJournal());
+ f.actor().effects=[{_id:'root',name:'Rest blessing',duration:{expiry:'longRest'},system:{changes:[]}}] as any;
+ const review=await c.review(f.req,'hero','long',false);
+ assert.ok(review.preview.effectDeletions?.length);
+ // External dependents are kept with a precise exclusion, not partially expired.
+ (f.actor().effects![0] as any).flags={dnd5e:{dependents:[{uuid:'Actor.other.ActiveEffect.child'}]}};
+ const excluded=planRecovery(f.actor(),options,'long',false);
+ assert.equal(excluded.effectDeletions?.length,0);
+ assert.ok(excluded.exclusions.some(e=>e.includes('outside this character')));
+ assert.equal((await c.execute(f.req,'hero',review.operationId!)).phase,'rejected-zero-write');
+}
+console.log('Rest expiry: reviewed native events, actor/item graphs, template preservation, conflicts and replay PASS');
+
+{
+ const f=runtime(),c=new RecoveryCommands(new CommandJournal());
+ f.actor().effects=[{_id:'root',name:'Rest spell',duration:{expiry:'longRest'},system:{changes:[]}}] as any;
+ const wand=record(f.actor().items!.find(i=>i._id==='wand'));
+ record(wand.system).activities={keep:{name:'Keep'},granted:{name:'Granted action',flags:{dnd5e:{dependentOn:'Actor.hero.ActiveEffect.root'}}}};
+ f.actor().items!.push({_id:'summoned',name:'Summoned weapon',type:'weapon',flags:{dnd5e:{dependentOn:'Actor.hero.ActiveEffect.root'}},system:{}} as any);
+ f.actor().effects!.push({_id:'itemChild',name:'Item rider',flags:{dnd5e:{dependentOn:'Actor.hero.Item.summoned'}},system:{changes:[]}} as any);
+ const review=await c.review(f.req,'hero','long',false);
+ assert.deepEqual(review.preview.deletions?.map(row=>row.itemId),['summoned']);
+ const ordered=review.preview.expiryOrder!.map(step=>step.summary);
+ assert.ok(ordered.indexOf('Actor.hero.ActiveEffect.itemChild')<ordered.indexOf('summoned'),'Delete dependent effect before its parent item');
+ assert.ok(ordered.indexOf('summoned')<ordered.indexOf('Actor.hero.ActiveEffect.root'),'Delete item before its root effect');
+ assert.deepEqual(review.preview.activityDeletions?.map(row=>row.activityId),['granted']);
+ assert.equal((await c.execute(f.req,'hero',review.operationId!)).phase,'confirmed');
+ assert.deepEqual(Object.keys(record(record(wand.system).activities)),['keep']);
+ assert.ok(!f.actor().items!.some(i=>i._id==='summoned'));
+}
+
+{
+ const f=runtime(),c=new RecoveryCommands(new CommandJournal());
+ f.actor().items=[];f.actor().system={} as any;
+ f.actor().effects=[{_id:'root',name:'Rest spell',duration:{expiry:'shortRest'},system:{changes:[]}}] as any;
+ const review=await c.review(f.req,'hero','short',false);
+ f.lose();assert.equal((await c.execute(f.req,'hero',review.operationId!)).phase,'uncertain');
+ await c.execute(f.req,'hero',review.operationId!);assert.equal(f.calls(),1,'Lost effect deletion acknowledgement is never replayed');
 }

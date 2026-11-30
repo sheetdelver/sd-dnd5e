@@ -1,3 +1,4 @@
+import {needsOriginContext} from './replacement';
 import type { RulesContext } from '../shared/context';
 import { pathValue } from '../shared/source';
 import type { EffectPlan } from './plan';
@@ -9,7 +10,7 @@ import { DAMAGE_LABELS_606 } from '../../logic/native/6.0.6/defense-identities';
 
 /** These FormulaFields retain their expressions after derived preparation.
  * A final change changes future references, not the already-calculated output.
- * AC bonus/min and movement speed fields have other preparation and stay excluded. */
+ * Prepared AC bonus/min and movement speeds are registered separately below. */
 const RETAINED_FORMULA_DEFAULTS: Readonly<Record<string, string>> = {
     'attributes.hp.bonuses.level': '', 'attributes.hp.bonuses.overall': '',
     'attributes.movement.bonus': '', 'bonuses.spell.dc': '',
@@ -60,7 +61,7 @@ export function composeFinalFormulas(context: RulesContext, plan: EffectPlan): F
         const filter = initialPredicate(context, change.conditions);
         if (filter.status !== 'ready') { fail('This formula needs unavailable predicate context.'); continue; }
         if (!filter.matches) continue;
-        if (change.replacement && change.replacement !== 'target') { fail('Origin replacement data is unavailable.'); continue; }
+        if (needsOriginContext(change)) { fail('Origin replacement data is unavailable.'); continue; }
         const value = composeFormulaEffect606(result.value, change.value, change.operation);
         if (value === null) { fail('Formula operation or source is unsupported.'); continue; }
         result.value = value;

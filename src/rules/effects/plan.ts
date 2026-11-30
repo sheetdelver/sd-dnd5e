@@ -1,3 +1,4 @@
+import {bindItemPredicate} from './item-predicates';
 import type { RulesContext } from '../shared/context';
 import { itemName, number, record, text } from '../shared/source';
 import { initialPredicate } from './predicates';
@@ -91,6 +92,10 @@ export function planEffects(context: RulesContext): EffectPlan {
             const entry: EffectEntry = { id: `effect-${ownerIndex}-${text(effect._id) ?? index}`, name: text(effect.name) ?? 'Unnamed effect',
                 owner: group.owner, source: effect, item: group.item, ...normalizedChanges(effect), statuses,
                 eligibility: 'pending', reason: '' };
+            if(group.item) {
+                entry.source={...entry.source,system:{...record(entry.source.system),conditions:bindItemPredicate(context,group.item,data.conditions)}};
+                entry.changes=entry.changes.map(change=>({...change,conditions:bindItemPredicate(context,group.item!,change.conditions)}));
+            }
             Object.assign(entry, eligibility(entry, context));
             entries.push(entry);
         }

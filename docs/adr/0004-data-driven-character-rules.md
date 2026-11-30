@@ -232,3 +232,16 @@ fresh action references without recalculating earlier totals. Known dependencies
 resolve with current numeric inputs; unknown/cyclic references stay unavailable.
 This closes that bounded formula family, not all final fields or native parity.
 AC bonus/min, prepared movement-speed fields and other remaining mechanics stay open.
+
+## Module-mechanics pass — November29
+
+The selected ordinary module-owned pass is complete within the evaluator's recorded
+boundaries: combined skill/tool and pace profiles, final prepared AC/movement/sense
+fields and AC sets, local rest-expiry dependency graphs, owning-item predicates,
+resolved origin substitutions and common callback routing. The active audit's current
+disposition supersedes its earlier open lists. Original-actor merges, cross-document
+predicates, authoritative time/combat and runtime concentration dependents require
+additional authorized preparation context; they remain outside this pass. No SDK
+extension or native browser dependency was introduced. ADR status remains Accepted:
+GUI recovery and operator acceptance are still needed, and whole-system parity is
+not established by offline regressions.

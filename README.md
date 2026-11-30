@@ -8,10 +8,10 @@ Support is still in development.
 - D&D Beyond-style desktop sheet and mobile navigation.
 - Shared class/species progression, stats, equipment and spellcasting calculations.
 - Consistent sheet, dashboard and combat health summaries.
-- Skill/tool checks with selectable abilities.
+- Skill/tool checks with ability, combined-training and travel-pace choices.
 - Ability checks, saves, attacks and damage/healing rolls with weapon, ammunition and cast-level/critical choices.
 - Damage/healing and maximum-HP adjustments, death saves, hit dice and spell-slot controls.
-- Hit-die healing, reviewed fixed/random activity costs and short/long rest recovery.
+- Hit-die healing, reviewed fixed/random activity costs and short/long rest recovery and local effect expiry.
 - Item descriptions, artwork, effects, container movement/capacity and condition inspection.
 - Supported effect bonuses, advantage, die limits and late ability/proficiency adjustments.
 - Explicit explanations for unfinished rule mappings.
@@ -22,9 +22,8 @@ See the [releases](https://github.com/sheetdelver/sd-dnd5e/releases),
 [changelog](CHANGELOG.md), [module architecture](docs/architecture.md) and
 [working guidance](AGENTS.md).
 
-Rolling and resource spending are separate. Advanced activity choices, rest-related
-effect expiry and advanced effect handling remain unfinished; the module is not yet accepted as
-table-ready. See the [development plan](docs/audits/2026-11-27-rules-catalog.md).
+Rolling and resource spending are separate. Time/combat effects, cross-actor dependencies and advanced use hooks remain unfinished;
+the module is not yet accepted as table-ready. See the [development plan](docs/audits/2026-11-27-rules-catalog.md).
 Native admission does not imply complete rules parity.
 
 ## Font licenses

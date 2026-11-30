@@ -1,3 +1,4 @@
+import {needsOriginContext} from './replacement';
 import {collectRollRules,isRollRule,type CatalogRollRules} from './roll-rules';
 import type { RulesContext } from '../shared/context';
 import type { EffectPlan,EffectEntry,EffectChange } from './plan';
@@ -30,7 +31,7 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
     }
     for(const {entry,item,change,issue} of contributions.sort((a,b)=>effectPriority(a.change)-effectPriority(b.change))){
         const data=record(entry.source.system);
-            if (!['initial','final'].includes(change.phase) || change.replacement && change.replacement !== 'target') { issue(`${change.key}: enchantment phase/origin is not mapped.`); continue; }
+            if (!['initial','final'].includes(change.phase) || needsOriginContext(change)) { issue(`${change.key}: enchantment phase/origin is not mapped.`); continue; }
             if(isRollRule(change)) {
                 const plan=rulePlans[String(item._id)]??={entries:[],issues:[]};
                 plan.entries.push({...entry,source:{...entry.source,system:{...data,conditions:bindItemPredicate(context,entry.item!,data.conditions)}},eligibility:'eligible',changes:[{...change,phase:'initial',conditions:bindItemPredicate(context,entry.item!,change.conditions)}]});
