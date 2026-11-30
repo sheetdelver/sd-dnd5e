@@ -3,6 +3,8 @@ import {resolveScales} from '../rules/shared/progression';
 import {prepareCharacterContext} from '../rules/evaluate';
 import {fallbackIdentifier} from '../rules/shared/identifiers';
 import {boundFormula} from '../rules/activities/formulas';
+import {executionBindings} from '../rules/shared/phase-values';
+import {effectiveMaximumHP} from '../rules/shared/health';
 
 // Native6.1.2 ScaleValueType variants and property-wise valueForLevel inheritance.
 const scale=(name:string,type:string,scale:unknown)=>({type:'ScaleValue',name,configuration:{type,identifier:'',scale,distance:{units:'m'}}});
@@ -50,3 +52,33 @@ magician.effects[0].disabled=false;
 magician.effects[0].system.changes[0].value='@unavailable';
 assert.equal(prepareCharacterContext(magician).context.bindings['scale.druid.cantrips-known'],undefined,'Unresolved adjustment must not expose the unadjusted count as correct');
 console.log('All six native scale types, inheritance, units, formula fields, identifier fallback and duplicate rejection PASS');
+
+// Native numeric scale models remain live after final effects; earlier prepared
+// capacities keep their phase-entry result. Root and .value aliases agree.
+{
+    const source=structuredClone(magician);
+    source.system.attributes={hp:{max:null,bonuses:{overall:'@scale.druid.cantrips-known'}}};
+    source.system.abilities={con:{value:10}};
+    source.items[0].system.hd={denomination:'d8'};
+    source.items[0].system.advancement.push({type:'HitPoints',value:{1:2,2:2,3:2,4:2,5:2}});
+    source.items[0].system.levels=5;
+    source.effects[0].system.changes=[
+        {key:'system.scale.druid.cantrips-known.value',type:'add',value:1},
+        {key:'system.scale.druid.cantrips-known.value',type:'multiply',value:2,phase:'final'},
+    ];
+    const original=JSON.stringify(source),result=prepareCharacterContext(source);
+    assert.deepEqual(result.projection.issues,[]);
+    assert.equal(result.context.bindings['scale.druid.cantrips-known'],4,'Initial preparation retains initial grant');
+    const live=executionBindings(result.context);
+    assert.equal(live['scale.druid.cantrips-known'],8);
+    assert.equal(live['scale.druid.cantrips-known.value'],8);
+    assert.equal([...result.context.scales.values()].flat().find(s=>s.identifier==='cantrips-known')!.cell.value,8);
+    assert.equal(effectiveMaximumHP(result.context).value,14,'Final scale does not retroactively rebuild HP');
+    assert.equal(JSON.stringify(source),original);
+    source.effects[0].system.changes[1].value='@missing';
+    const unavailable=prepareCharacterContext(source);
+    assert.equal(executionBindings(unavailable.context)['scale.druid.cantrips-known'],undefined);
+    assert.equal(executionBindings(unavailable.context)['scale.druid.cantrips-known.value'],undefined);
+    assert.equal([...unavailable.context.scales.values()].flat().find(s=>s.identifier==='cantrips-known')!.cell.state,'pending');
+}
+console.log('Final numeric scales: live aliases, progression display, cached HP, unknown values and source preservation PASS');

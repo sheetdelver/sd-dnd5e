@@ -2,6 +2,11 @@
 
 ## Current rules architecture
 
+Numeric owned progression effects now compose in either preparation phase. Final
+changes update fresh formula aliases and displayed progression, while retaining
+initial bindings for earlier capacities and prepared statistics. Missing/ambiguous
+owners and unresolved deltas remain unavailable; source scale caches are ignored.
+
 Legacy enchantment attack/save aliases route through the same current activity
 fields. Damage-part add/override expands into each attack/damage/save activity,
 and into healing bonus/custom formulas; later damage-type changes include the

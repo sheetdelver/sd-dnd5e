@@ -30,6 +30,12 @@ export function executionBindings(context: RulesContext, base = context.bindings
         const key = path.slice(7);
         if (result.value === null) delete bindings[key];
         else bindings[key] = result.value;
+        // Numeric ScaleValue.toString resolves to .value in native roll data.
+        // Keep the root alias fresh without rebuilding cached preparation.
+        if (/^scale\.[\w-]+\.[\w-]+\.value$/.test(key)) {
+            const alias=key.slice(0,-6);
+            if(result.value===null)delete bindings[alias];else bindings[alias]=result.value;
+        }
         if (key === 'attributes.prof') {
             if (result.value === null) delete bindings.prof;
             else bindings.prof = result.value;

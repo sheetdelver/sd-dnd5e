@@ -4,6 +4,21 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — final numeric progression effects
+
+Final numeric ScaleValue changes now start from the resolved owned advancement
+plus initial grants. Both @scale.owner.name and its .value alias reach fresh roll
+formulas consistently. Progression inspection shows the final number, while prior
+HP/resource calculations retain their initial-phase bindings. Invalid deltas
+remove both live aliases instead of exposing an unadjusted value as correct.
+
+References: native6.1.2 ScaleValueType.toString/ScaleValueTypeNumber and Actor5e
+initial/derived/final preparation order. Focused regressions cover stacked phases,
+unknown input, source preservation and cached HP. The first HP test incorrectly
+used a stored maximum override; it was corrected to recorded HP advancements so
+it exercises the dependency. All71module/9tooling suites and470-file typing pass.
+No Core/SDK, UI layout or admission/version changes.
+
 ## November30 — legacy enchantment damage mappings
 
 Native6.1.2 EnchantmentData._applyLegacy still recognizes imported attack bonus/

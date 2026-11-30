@@ -5,7 +5,7 @@ import { damageDefenses } from '../shared/damage';
 import { composeFinalModes, type FinalModeResult } from './final-modes';
 import { rollModeTarget, rollBoundTarget } from './roll-targets';
 import { composeFinalFormulas, cachedFormulaTarget, preparedFormulaTarget, finalFormulaTarget, type FinalFormulaResult } from './final-formulas';
-import type { RulesContext } from '../shared/context';
+import {numericScale, type RulesContext} from '../shared/context';
 import { number, pathValue } from '../shared/source';
 import { baseMaximumHP, effectiveMaximumHP } from '../shared/health';
 import { armorClassCell, preparedMovement } from '../shared/defenses';
@@ -24,7 +24,8 @@ import { isRollRule } from './roll-rules';
  */
 export const finalTrainingTarget = (key: string) => /^system\.(?:abilities\.(?:str|dex|con|int|wis|cha)\.proficient|(?:skills|tools)\.[\w-]+\.value|rolls\.ability\.(?:check|save|skill|tool)\.proficiency)$/.test(key);
 
-export function finalNumericTarget(key: string): NumericTarget | null {
+export function finalNumericTarget(key: string, context?:RulesContext): NumericTarget | null {
+    if(context&&numericScale(context,key))return numericTarget(key,context);
     if(numericFlagTarget(key))return numericTarget(key);
     if (finalTrainingTarget(key) || rollBoundTarget(key)) return numericTarget(key);
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.value$/.test(key)) return numericTarget(key);
@@ -105,10 +106,10 @@ export function projectFinalNumbers(context: RulesContext): {
     const phaseContext = finalPhaseContext(context), plan = planEffects(phaseContext), issues = [...plan.issues];
     const numericPlan: EffectPlan = { ...plan, entries: plan.entries.map(entry => ({ ...entry,
         changes: entry.changes.map(change => ({ ...change, key: normalizedTarget(change.key) }))
-            .filter(change => change.phase === 'final' && finalNumericTarget(change.key)),
+            .filter(change => change.phase === 'final' && finalNumericTarget(change.key,phaseContext)),
     })) };
     const numeric = composeNumericEffects(phaseContext, numericPlan, {
-        phase: 'final', target: finalNumericTarget, bindings: phaseContext.bindings,
+        phase: 'final', target: key=>finalNumericTarget(key,phaseContext), bindings: phaseContext.bindings,
     });
     const flags = composeFinalFlags(phaseContext,plan);
     for(const result of flags)if(result.reason)issues.push(`${result.key}: ${result.reason}`);
@@ -123,7 +124,7 @@ export function projectFinalNumbers(context: RulesContext): {
     for (const result of formulas) if (result.reason) issues.push(`${result.key}: ${result.reason}`);
     for (const entry of plan.entries) if (entry.eligibility !== 'excluded') {
         if (entry.changesIssue) issues.push(entry.changesIssue);
-        for (const change of entry.changes) if (change.phase === 'final' && !isRollRule(change) && !finalNumericTarget(normalizedTarget(change.key)) && !finalFormulaTarget(normalizedTarget(change.key)) && !rollModeTarget(normalizedTarget(change.key)) && !finalTraitTarget(normalizedTarget(change.key)) && !finalFlagTarget(change.key))
+        for (const change of entry.changes) if (change.phase === 'final' && !isRollRule(change) && !finalNumericTarget(normalizedTarget(change.key),phaseContext) && !finalFormulaTarget(normalizedTarget(change.key)) && !rollModeTarget(normalizedTarget(change.key)) && !finalTraitTarget(normalizedTarget(change.key)) && !finalFlagTarget(change.key))
             issues.push(`${change.key}: final phase target is not composed yet.`);
     }
     // Freeze the completed fields together: changing max must not recalculate

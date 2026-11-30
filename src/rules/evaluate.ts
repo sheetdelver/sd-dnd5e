@@ -19,7 +19,7 @@ import activityTable from './activities';
 import resourceTable from './resources';
 import type { CharacterRulesModel, RuleSection, RuleTable, CatalogOptions } from './model';
 import { itemName, pending, record, text } from './shared/source';
-import { applyScaleEffects, buildRulesContext, type RulesContext } from './shared/context';
+import { applyScaleEffects, numericScale, buildRulesContext, type RulesContext } from './shared/context';
 import { evaluateField } from './shared/operations';
 import { checkSections, initiativeCell } from './shared/checks';
 import { armorClassCell, movementSection } from './shared/defenses';
@@ -210,6 +210,11 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     const final = effects.entries.some(entry => entry.changes.some(change => change.phase === 'final')) ? projectFinalNumbers(context) : undefined;
     context.rollRules = collectRollRules(effects, final?.plan ?? planEffects(context));
     if (final) {
+        for(const result of final.numeric){
+            const scale=numericScale(context,result.key);if(!scale)continue;
+            scale.cell={...scale.cell,value:result.value,state:result.reason?'pending':'calculated',
+                note:result.reason??'Owned advancement with initial and final effect adjustments.'};
+        }
         projection.applied += final.applied;
         projection.paths.push(...final.traits.filter(result => !result.reason && result.applied).map(result => result.key));
         projection.paths.push(...final.modes.filter(result => !result.reason && result.applied).map(result => result.key));
