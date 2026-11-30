@@ -59,13 +59,15 @@ The parked native preparation-runtime experiment remains parked.
 - **Workflow smoke:** `npm run test:smoke -- --core "$CORE"`, then
   `npm run test:workflow -- --core "$CORE" --browser-tools "$TOOLS" --chromium "$CHROMIUM" --core-css /path/to/core.css`.
   The latter mounts the actual Sheet with an SDK seam and intercepted network,
-  checks breakpoints/containment/hit tests/check submission/context recovery.
-- **Affected rules/contracts:** `npm run test:affected -- --core "$CORE" --test src/tests/health.test.ts`.
+  checks tabs, persistent stats, containment, check submission and owner restrictions.
+- **Affected rules/contracts:** `npm run test:affected -- --core "$CORE" --test src/tests/rules-health-effects.test.ts`.
   Repeat `--test` for specifically affected maintained suites. No implicit full
   fallback when a test path is missing. Select authorization/source/context/write
   recovery tests when those paths change; explicitly type-check module files.
 - **Deep qualification:** `npm run test:deep -- --core "$CORE"` retains all
-  maintained module/tooling regressions. Run the named affected native/public-host
+  maintained catalog/contract/tooling regressions. The [testing guide](../TESTING.md)
+  and [retirement audit](../audits/2026-11-30-test-modernization.md) supersede the old
+  intermediate-projection matrices. Run the named affected native/public-host
   oracle commands in the ledger for interpreter changes/updates; a full unrelated
   native matrix is not a prerequisite for every UI fix. `--list` reports runner
   selection without running tests. Deep module tests are not native acceptance.

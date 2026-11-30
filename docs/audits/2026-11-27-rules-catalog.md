@@ -4,6 +4,20 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — test-suite modernization
+
+The user selected cleanup of obsolete tests from the prior architecture. The
+[test audit](2026-11-30-test-modernization.md) records80 retired projection/matrix
+suites and their representative catalog replacements. Native fixtures and recent
+real-defect regressions remain. Current full offline validation passes71 module
+suites and62 tooling checks; the updated current-sheet browser smoke passes at
+390/820/1440px. No application or Core/SDK behavior changed.
+
+Earlier failure inventories below are dated history, superseded as the active test
+queue. Retired expectations are not counted as fixed mechanics or extra coverage.
+Feature gaps and the existing coverage denominator remain unchanged. Follow the
+[testing guide](../TESTING.md); do not resume the former field-by-field matrices.
+
 ## November30 — regression reconciliation, activity and bonus boundaries
 
 “Historical regression failures” means unresolved tests authored for the earlier

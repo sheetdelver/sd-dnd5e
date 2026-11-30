@@ -1,7 +1,8 @@
 # ADR-0001 verification and completion evidence
 
-> Historical verification ledger. The November26 [table-readiness plan](../audits/2026-11-26-table-readiness.md)
-> and [ADR0003](../adr/0003-table-ready-recovery.md) govern new work. Preserve these
+> Historical verification ledger. The [rules catalog plan](../audits/2026-11-27-rules-catalog.md)
+> and [current testing guide](../TESTING.md) govern new work. Obsolete matrix
+> executables were retired by the [November30 audit](../audits/2026-11-30-test-modernization.md). Preserve these
 > results and unresolved lifecycle requirements; do not run or extend every matrix
 > as a prerequisite for each field/UI change. Acceptance is a working player flow.
 

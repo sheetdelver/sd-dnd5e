@@ -6,7 +6,7 @@ import {spellContextCases,spellContextSource} from './spell-context-scenarios';
 export function playerCorpus(){
  const base=healthSource(healthCases[0]);base.name='Offline adventurer';base.effects=[];
  const migrated=structuredClone(base);migrated.effects=[{_id:'MigratedFocus',name:'Migrated focus',type:'base',flags:{dnd5e:{persistSourceMigration:true,dependents:[]}},system:{changes:[{key:'system.abilities.wis.value',type:'add',value:2,phase:'initial'}]}}];
- const unknown=structuredClone(migrated);(unknown.effects![0] as any).flags.dnd5e.futureMechanic=true;
+ const unknown=structuredClone(migrated);(unknown.effects![0] as any).system.changes.push({key:'system.rolls.ability.check.bonus',type:'add',value:'@unknown',phase:'initial'});
  const local=structuredClone(base);local.items.push({_id:'UnknownCounter',name:'Unresolved counter',type:'feat',system:{uses:{max:'@unknown'}}}as any);
  const multi=healthSource(healthCases.find(row=>row.id==='multiclass')!);multi.effects=[];
  const caster=spellContextSource(spellContextCases.find(row=>row.id==='linked-class')!);caster.name='Offline caster';

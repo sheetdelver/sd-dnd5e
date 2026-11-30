@@ -41,14 +41,12 @@ export function run(): void {
 
     assert.equal(prepared._id, 'hero');
     assert.equal(prepared.id, 'hero');
-    assert.equal(prepared.derived.level, null, 'Missing world context cannot qualify a source-looking level');
-    assert.equal((prepared.derived.hp as { value: number|null }).value, null, 'Unknown context cannot qualify prepared HP');
+    assert.notEqual((prepared.derived.lifecycle as any)?.status, 'supported', 'Missing world context stays unavailable');
+    assert.equal(new DnD5eAdapter().getRollData(prepared, 'skill', 'prc'), null);
     assert.equal((source.system.attributes as any).hp.value,17,'Source HP remains unchanged');
-    assert.deepEqual(prepared.categorizedItems?.weapons.map(item => item.name), ['Quarterstaff']);
-    assert.deepEqual(prepared.categorizedItems?.features.map(item => item.name), ['Wizard', 'Human']);
     assert.equal(source.items[0].name, 'Wizard');
 
-    console.log('R: dnd5e existing synthetic prepared-Actor behavior: PASS (not native parity)');
+    console.log('Adapter identity, unavailable context and source preservation PASS');
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) run();

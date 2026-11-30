@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Modernize catalog regression coverage
+
 - Correct proficiency roll boundaries
 - Preserve malformed bonus failures
 

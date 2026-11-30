@@ -12,8 +12,9 @@ the accepted presentation plan. [ADR-0005](../adr/0005-character-sheet-presentat
 has its presentation implementation and local-host convergence checks complete.
 [Current captures](evidence/2026-11-30-convergence/README.md) record the environment
 and limits. Operator acceptance remains separate; UI work adds no rules-coverage
-credit. Full regression validation still encounters the older ability-roll assertion
-documented in the active audit.
+credit. The [test modernization audit](2026-11-30-test-modernization.md) replaces the older
+projection/matrix queue; current offline validation is green, with native/operator
+acceptance still separate.
 
 [Table readiness and recovery](2026-11-26-table-readiness.md) retains findings
 TR-01–12, initial fixes and native-boundary evidence. The new plan carries forward

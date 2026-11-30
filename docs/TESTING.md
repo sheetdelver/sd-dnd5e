@@ -1,0 +1,52 @@
+# Testing the D&D module
+
+Tests follow the shared rules catalog and public module contracts. Use a configured
+Core checkout as a read-only toolchain; no Foundry connection is needed for the
+offline suite. Run commands from this repository. Add `-- --core /path/to/core`
+when it is not under Core's `data/local/modules/dnd5e` directory.
+
+| Command | Purpose |
+| --- | --- |
+| `npm test` | All current module tests and release/tooling tests; also used by CI. |
+| `npm run test:smoke` | Small current workflow, context, host-summary and command-boundary selection. |
+| `npm run test:affected -- --test src/tests/rules-checks.test.ts` | Named suites; repeat `--test` for related contracts. Missing paths fail. |
+| `npm run typecheck` | Explicit module, UI, server, test and migration typing. |
+| `npm run test:workflow -- --browser-tools /path/to/tools --chromium /path/to/chrome` | Actual current sheet with a mock SDK and intercepted network at phone/tablet/desktop widths. |
+| `npm run check:package` | Contract/package verification in an isolated temporary data directory. |
+
+`test:deep` aliases the full offline suite; it does not add an exhaustive matrix.
+`test:mounted` aliases the current browser workflow. `--list` on the offline runner
+prints selection without execution. Playwright is an optional development tool,
+never an application dependency. The browser seam does not prove host routing,
+SDK sanitization, server authorization or native Foundry behavior.
+
+## What to test
+
+- Shared catalog calculations: a representative valid result, the relevant
+  boundary and any proven interaction. Use independent expected values.
+- Public operations: ownership, exact identity, stale source/context, failure or
+  uncertain receipts, no replay and unchanged unrelated data where applicable.
+- UI: current component behavior and submitted descriptors. Test rules in the
+  shared layer; do not repeat every formula for each control or layout.
+- A reported defect: preserve one focused failing-before/passing-after case.
+
+The runner discovers every `src/tests/*.test.ts(x)` recursively. There is no
+historical-failure allowlist. New tests are included automatically. A green suite
+means those current contracts pass, not that every D&D rule is implemented.
+
+## Native references and historical evidence
+
+Independent versioned data in `tests/fixtures/native-6.0.6` and its source/provenance
+checks remain intact. `catalog-native-reference` compares24 representative frozen
+profiles with current catalog rolls/passives. Other rule tests document their
+native6.1.2 source reference or independent arithmetic expectations.
+
+Explicit `test:native-*` commands inspect the release they declare; they do not
+establish compatibility with a newer native version. Historical `test-mounted-*.mjs`
+drivers and their old UI fixture remain reference material, without npm aliases.
+Do not use them as current acceptance or extend their per-field matrices. Public-host
+probes require their own isolated host configuration; they are not ordinary CI.
+
+The [modernization audit](audits/2026-11-30-test-modernization.md) records each
+retired test and its representative replacement. Old results remain dated history.
+Outstanding feature coverage belongs to the [rules audit](audits/2026-11-27-rules-catalog.md).

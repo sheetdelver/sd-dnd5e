@@ -211,14 +211,25 @@ Use the module's shared roll frame for HUD integration while preserving the
 host-resolved formula/audience and permitted overrides. Keep self-hosted font
 provenance/licenses with [the font assets](assets/fonts/README.md).
 
+## Current test policy — November30
+
+Follow [docs/TESTING.md](docs/TESTING.md) and the
+[test modernization audit](docs/audits/2026-11-30-test-modernization.md).
+The user selected removal of obsolete intermediate-projection/old-layout matrices.
+Current tests cover catalog rules, public operations, source integrity and actual
+sheet workflows. Keep the independent versioned native fixtures; do not restore
+retired matrices or legacy mounted npm aliases to satisfy historical checklists.
+Test a shared rule once with meaningful boundaries; add a focused regression for
+an actual defect. Current green tests do not increase feature-coverage estimates.
+
 ## Verification commands
 
 Run from a configured Core/toolchain checkout with this repository available at
 `data/local/modules/dnd5e` (or adapt that path to the isolated CI data root):
 
 ```sh
-npx tsx data/local/modules/dnd5e/src/tests/prepared-actor.test.ts
-npx tsx data/local/modules/dnd5e/src/tests/presentation.test.ts
+node data/local/modules/dnd5e/scripts/test.mjs --smoke
+node data/local/modules/dnd5e/scripts/typecheck.mjs
 npm run module:check -- dnd5e
 ```
 

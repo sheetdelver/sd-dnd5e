@@ -520,7 +520,10 @@ workflows use the released Core `v0.19.3` toolchain. Release assets
 include the package archive, checksum, catalog manifest and release history.
 A module release tag identifies the matching manifest version.
 
-Repository workflow and verification commands live in [AGENTS.md](../AGENTS.md).
+Repository workflow lives in [AGENTS.md](../AGENTS.md); current test commands and
+coverage boundaries are in [TESTING.md](TESTING.md). The November30 test audit
+retires obsolete intermediate-projection matrices; dated ADR0001 sections below
+retain historical evidence, not an active test queue.
 The shared contracts are described in Core's
 [module authoring guide](https://github.com/sheetdelver/sheetdelver/blob/v0.19.3/docs/MODULE_AUTHORING.md)
 and [release process](https://github.com/sheetdelver/sheetdelver/blob/v0.19.3/docs/RELEASING.md).
@@ -632,7 +635,7 @@ revive prior intent. This is consumer intent state, not a world cache or a write
 receipt protocol. Core still validates the current prepared revision at execution.
 
 `npm run test:mounted -- --browser-tools /path/to/test-tools [--chromium /path/to/executable]`
-runs maintained isolated React/Chromium fixtures with fresh contexts and all
+runs the current Sheet workflow (the same entry as `test:workflow`) with fresh contexts and all
 requests intercepted. No fixture service is started. Playwright stays outside
 module/runtime dependencies; missing tools fail instead of skipping. Explicit
 typing includes `tests/browser`. These mounted module tests use a test SDK
