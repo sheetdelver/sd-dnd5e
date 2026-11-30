@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Organize compact health controls
+
 - Strengthen sheet tab navigation
 - Keep statistics across tabs
 - Show contextual death saves

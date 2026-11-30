@@ -4,6 +4,21 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — HP structure and equal-height panels
+
+Operator requested matched top-row heights and the Beyond-style HP organization.
+Removed the redundant score caption. Current, Max and Temp have labeled columns;
+Heal and Damage open the existing health dialog with the appropriate initial type.
+Max opens the existing details inspector. Hit dice move to the rest dialog before
+review, retaining their counters and spending operation without merging recovery
+transactions. Zero-HP death controls and unknown-value limitations remain intact.
+
+Explicit537-file typing passes. Isolated rendered checks at1440/820/390 verify
+matched desktop panel heights, no redundant caption/hit-dice row in HP, correct
+Heal/Damage defaults, rest-to-hit-dice nested navigation and no horizontal overflow.
+Screenshots inspected; compact proficiency/inspiration labels remain whole words.
+No live character edits, operation changes, Core contract changes or release.
+
 ## November30 — checkpoint1 health/header correction
 
 User review rejected the redundant Health & recovery block and the jarring switch

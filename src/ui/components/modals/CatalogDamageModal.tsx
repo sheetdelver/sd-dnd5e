@@ -3,8 +3,8 @@ import React,{useState} from 'react';
 import {HEALTH_TYPES,HEALTH_PROPERTIES,type DamageInput} from '../../../rules/shared/damage';
 import {useCharacterOperation} from '../shared/useCharacterOperation';
 import BaseModal from '../shared/BaseModal';
-export default function CatalogDamageModal({onClose}:{onClose:()=>void}){
-    const [rows,setRows]=useState<DamageInput[]>([{type:'untyped',amount:0,properties:[]}]),[multiplier,setMultiplier]=useState(1);
+export default function CatalogDamageModal({onClose,initialType='untyped'}:{onClose:()=>void;initialType?:'healing'|'untyped'}){
+    const [rows,setRows]=useState<DamageInput[]>([{type:initialType,amount:0,properties:[]}]),[multiplier,setMultiplier]=useState(1);
     const command=useCharacterOperation('/api/modules/dnd5e/health/apply','dnd5e-health-application-v1');
     const change=(index:number,patch:Partial<DamageInput>)=>setRows(current=>current.map((row,i)=>i===index?{...row,...patch}:row));
     return <BaseModal open onClose={onClose} title="Damage & healing" maxWidth={600}><div className="dnd5e-recovery-review">

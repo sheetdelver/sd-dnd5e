@@ -117,7 +117,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
     const chooseEnchantment = isOwner ? setEnchantment : undefined;
     const [spellCache, setSpellCache] = useState<SpellCacheChoice>();
     const chooseSpellCache = isOwner ? (choice: SpellCacheChoice) => {if (choice.cached) setSelected('spells'); else setSpellCache(choice);} : undefined;
-    const [damageOpen,setDamageOpen]=useState(false);
+    const [damageType,setDamageType]=useState<'healing' | 'untyped'>();
     const [restType, setRestType] = useState<'short' | 'long'>();
     const [activeFormula, setActiveFormula] = useState<RuleFormula>();
     const chooseFormula = isOwner && onRoll ? setActiveFormula : undefined;
@@ -141,7 +141,6 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
     const renderActions = (value: RuleSection) => <SectionActions section={value} {...actions}/>;
     const healthDisplay = sheetHealthPresentation(model.groups);
     const inspected = section(inspectedId ?? '');
-    const hitDiceControl = <button type="button" className="dnd-catalog-roll" onClick={() => setInspectedId('hit-dice')} aria-label="View hit dice">{model.combatStats?.hitDice ? `${model.combatStats.hitDice.value} / ${model.combatStats.hitDice.max}` : 'View'}</button>;
     const renderList = (entry: RuleGroup, searchable = true, grouped = true) => <CatalogSectionList key={entry.id} group={entry} foundryUrl={foundryUrl} searchable={searchable} grouped={grouped}
         renderCell={renderCell} renderActions={renderActions}/>;
     const renderSections = (id: string, title: string, sections: (RuleSection | undefined)[], searchable = false, grouped = false) =>
@@ -155,17 +154,21 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
             <strong aria-label={`${ABILITY_FULL_NAME[key]} ${basis} modifier`}><button type="button" className="dnd-catalog-roll" disabled={!chooseRoll || !rollAvailable(cell('abilities', `${key}-mod`))} aria-label={`Roll ${ABILITY_FULL_NAME[key]} Check`} title={cell('abilities', `${key}-mod`)?.roll?.check.unavailableReason} onClick={() => chooseRoll?.(cell('abilities', `${key}-mod`)!.roll!)}><Value cell={cell('abilities', `${key}-mod`)} signed/></button></strong>
             <span aria-label={`${ABILITY_FULL_NAME[key]} ${basis} score`}><Value cell={cell('abilities', key)}/></span>
         </div>)}
-        <small>{calculated ? 'Calculated ability scores' : 'Base ability scores'}</small>
     </section>;
     const summary = <div className="dnd-sheet-summary">
         {block('Proficiency', cell('checks', 'baseProficiency'), true)}
         {block('Speed', cell('defenses', 'baseSpeed'))}
         {block('Inspiration', cell('identity', 'inspiration'))}
-        <section className="block-card dnd-sheet-hp"><h2 className="block-heading">Hit points</h2>
-            <div><strong><CellValue cell={cell('health', 'hp')} onEdit={chooseEdit}/></strong><span> / </span><strong><Value cell={cell('health', 'max')}/></strong></div>
-            <small>Current / maximum</small>{isOwner&&<button type="button" className="dnd-catalog-roll" aria-label="Damage & healing" onClick={()=>setDamageOpen(true)}>Adjust HP</button>}<p>Temporary <CellValue cell={cell('health', 'temp')} onEdit={chooseEdit}/></p>
+        <section className="block-card dnd-sheet-hp dnd-hp-panel" aria-label="Hit points">
+            <div className="dnd-hp-main">
+                <div className="dnd-hp-adjust"><button type="button" disabled={!isOwner} onClick={() => setDamageType('healing')}>Heal</button><button type="button" disabled={!isOwner} onClick={() => setDamageType('untyped')}>Damage</button></div>
+                <div className="dnd-hp-values"><dl>
+                    <div><dt>Current</dt><dd><CellValue cell={cell('health', 'hp')} onEdit={chooseEdit}/></dd></div>
+                    <div><dt>Max</dt><dd><button type="button" className="dnd-hp-max" aria-label="View hit point details" onClick={() => setInspectedId('health')}><Value cell={cell('health', 'max')}/></button></dd></div>
+                    <div><dt>Temp</dt><dd><CellValue cell={cell('health', 'temp')} onEdit={chooseEdit}/></dd></div>
+                </dl><h2 className="block-heading">Hit points</h2></div>
+            </div>
             {healthDisplay.deathSaves && <div className="dnd-hp-death" aria-label="Death saves"><strong>Death saves</strong><dl>{healthDisplay.deathSaves.cells.map(value => <div key={value.id}><dt>{value.label}</dt><dd>{renderCell(value)}</dd></div>)}</dl></div>}
-            <p>Hit dice {hitDiceControl}</p><button type="button" className="dnd-catalog-roll" onClick={() => setInspectedId('health')}>Health details</button>
         </section>
     </div>;
     const inspectBlock = (id: string, title: string) => {
@@ -249,8 +252,8 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
         {spellCache && <CatalogSpellCacheModal choice={spellCache} onClose={() => setSpellCache(undefined)} onReady={() => {setSpellCache(undefined); setSelected('spells');}}/>}
         {consumption && <CatalogConsumptionModal value={consumption} onClose={() => setConsumption(undefined)}/>}
         {inventoryOpen&&<CatalogInventoryModal items={model.inventory??[]} onClose={()=>setInventoryOpen(false)}/>}
-        {damageOpen&&<CatalogDamageModal onClose={()=>setDamageOpen(false)}/>}
-        {restType && <CatalogRecoveryModal initialType={restType} onClose={() => setRestType(undefined)}/>}
+        {damageType && <CatalogDamageModal initialType={damageType} onClose={() => setDamageType(undefined)}/>}
+        {restType && <CatalogRecoveryModal onHitDice={() => setInspectedId('hit-dice')} initialType={restType} onClose={() => setRestType(undefined)}/>}
         {themeOpen && <ThemeModal current={theme} onSelect={setTheme} onClose={() => setThemeOpen(false)}/>}
     </div>;
 }

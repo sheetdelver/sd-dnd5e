@@ -4,12 +4,13 @@ import type { RecoveryPlan } from '../../../rules/shared/recovery';
 import BaseModal from '../shared/BaseModal';
 import { useReviewedOperation } from '../shared/useReviewedOperation';
 
-export default function CatalogRecoveryModal({ onClose, initialType }: { onClose: () => void; initialType: 'short' | 'long' }) {
+export default function CatalogRecoveryModal({ onClose, initialType, onHitDice }: { onClose: () => void; initialType: 'short' | 'long'; onHitDice?: () => void }) {
     const [type, setType] = useState<'short' | 'long'>(initialType), [newDay, setNewDay] = useState(initialType === 'long');
     const { actorId, operationId, outcome, setOutcome, busy, error, setError, submitted, connected, request, clear } = useReviewedOperation<RecoveryPlan>('/api/modules/dnd5e/recovery', 'dnd5e-rest-v1', {type, newDay});
     return <BaseModal open onClose={onClose} title="Rest" maxWidth={600}><div className="dnd5e-recovery-review">
         <p>Apply recovery after a completed rest. Hit-die healing and listed exclusions are handled separately.</p>
         {!operationId && <>
+            {onHitDice && <p><button type="button" disabled={busy} onClick={onHitDice}>Hit dice</button></p>}
             <label>Rest type <select value={type} onChange={e => { const value = e.target.value as 'short' | 'long'; setType(value); setNewDay(value === 'long'); setOutcome(undefined); }} disabled={busy}>
                 <option value="short">Short rest</option><option value="long">Long rest</option>
             </select></label>

@@ -102,8 +102,9 @@ raise rule-coverage percentages. Preserve all
 existing controls, source restrictions and operation descriptors during alignment.
 The checkpoint1 review rejected a separate Health & recovery block and a changing
 top row: keep the existing statistics mounted across tabs, with contextual death
-saves inside HP at0HP. Hit dice/rest/concentration remain accessible without
-reintroducing that block. The user accepts the module layout with stronger tab
+saves inside HP at0HP. Hit dice now open from rest before recovery review; concentration remains in
+Checks & saves. Keep equal-height top panels, no calculated-score caption, and
+Current/Max/Temp HP columns with Heal/Damage controls. The user accepts the module layout with stronger tab
 buttons; Beyond is a reference, not a replica claim or a request to restore its
 side-column composition.
 

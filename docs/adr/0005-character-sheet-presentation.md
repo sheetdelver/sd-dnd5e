@@ -23,7 +23,9 @@ Keep the same top statistics, including abilities and the existing HP panel,
 mounted across every tab. **Overview** adds saves, skills/tools, senses and
 training beneath that shared header; other tabs use the full content width.
 Checks and saves remain accessible through a quick inspection entry. Hit dice
-open from the HP panel, and rest keeps its existing controls. Death-save controls
+open from the rest dialog before recovery review. HP uses Current/Max/Temp
+columns with Heal/Damage controls; Max opens existing health details. Top-row
+panels share a height and omit the redundant calculated-score caption. Death-save controls
 appear within HP only when current HP is known to be0; unknown HP is not treated
 as dying. Roll eligibility and stable/dead outcomes remain owned by existing
 session/health rules. No separate Health & recovery block. At phone widths retain
@@ -136,3 +138,6 @@ The user supplied a current Beyond screenshot and accepted the module's own
 layout with refinements, not a replica claim. Navigation now uses separated,
 bordered buttons with a filled/inset selected state. Preserve this selected
 layout rather than restoring Beyond's side columns by inference.
+
+The later HP review moves hit dice out of the HP panel into rest; it supersedes
+the earlier checkpoint1 HP/hit-dice grouping while preserving the operations.
