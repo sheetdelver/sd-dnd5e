@@ -2,6 +2,13 @@
 
 ## Current rules architecture
 
+Ability maxima use the native nullable NumberField and prepared default20,
+separate from current scores. Initial and final changes feed shared formula
+bindings without clamping the score. Species hover is prepared once before
+initial Boolean effects; final hover and terrain-exemption Sets feed movement
+inspection without repeating species or speed preparation. Terrain exemptions
+are descriptive here; scene pathfinding remains outside the module.
+
 Permanent enchantment removal and rest expiry share one stored-dependency
 resolver. Exact same-character effects, activities and items are removed before
 the parent through the existing journaled SDK driver. The modal reports attached

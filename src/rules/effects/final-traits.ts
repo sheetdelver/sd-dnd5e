@@ -10,7 +10,8 @@ import { initializeCustomString606, applyCustomString606, customTraitPath606 } f
 
 export const finalTraitSetTarget = (key: string) => /^system\.traits\.(?:ci|di|dr|dv|languages|armorProf|weaponProf)\.value$/.test(key)
     || /^system\.traits\.weaponProf\.mastery\.(?:value|bonus)$/.test(key)
-    || /^system\.traits\.(?:di|dr|dv|dm)\.bypasses$/.test(key) || key === 'system.attributes.ac.calcs';
+    || /^system\.traits\.(?:di|dr|dv|dm)\.bypasses$/.test(key) || key === 'system.attributes.ac.calcs'
+    || key === 'system.attributes.movement.ignoredDifficultTerrain';
 export const finalTraitTarget = (key: string) => finalTraitSetTarget(key) || customTraitPath606(key);
 export interface FinalTraitResult {
     key: string; value: string[] | string | null; reason?: string; applied: number;

@@ -20,7 +20,7 @@ import effectTable from './effects';
 import activityTable from './activities';
 import resourceTable from './resources';
 import type { CharacterRulesModel, RuleSection, RuleTable, CatalogOptions } from './model';
-import { itemName, pending, record, text } from './shared/source';
+import { itemName, pending, record, text, pathValue } from './shared/source';
 import { applyScaleEffects, diceScale, numericScale, buildRulesContext, type RulesContext } from './shared/context';
 import { evaluateField } from './shared/operations';
 import { checkSections, initiativeCell } from './shared/checks';
@@ -206,6 +206,8 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     projection.applied += enchanted.applied; projection.issues.push(...enchanted.issues);
     const preparedProficiency = projection.numeric.find(result => result.key === 'system.attributes.prof');
     const context = buildRulesContext(projection.actor, options, preparedProficiency?.value);
+    context.preparedHover = pathValue(projection.actor,'system.attributes.movement.hover') === true ? true
+        : pathValue(projection.actor,'system.attributes.movement.hover') === false ? false : null;
     applyScaleEffects(context,projection.numeric.filter(result=>result.key.startsWith('system.scale.')));
     applyScaleText(context,projection.scaleText,'initial');
     context.rollRules = collectRollRules(effects, { entries: [], issues: [] });

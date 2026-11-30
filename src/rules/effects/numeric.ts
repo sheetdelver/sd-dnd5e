@@ -41,7 +41,7 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
         bindings.prof = context.proficiency;
         bindings['attributes.prof'] = context.proficiency;
     }
-    for (const ability of ['str', 'dex', 'con', 'int', 'wis', 'cha']) for (const field of ['value', 'proficient']) {
+    for (const ability of ['str', 'dex', 'con', 'int', 'wis', 'cha']) for (const field of ['value', 'max', 'proficient']) {
         const key = `system.abilities.${ability}.${field}`, target = numericTarget(key)!;
         const raw = pathValue(context.actor, key), value = raw === undefined ? target.initial : number(raw);
         if (value !== null && phase === 'initial') bindings[key.slice(7)] = value;

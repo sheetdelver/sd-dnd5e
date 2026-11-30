@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Map movement and ability limits
+
 - Remove local enchantment bundles
 
 - Expand enchanted damage fields

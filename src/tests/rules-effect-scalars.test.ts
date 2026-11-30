@@ -36,3 +36,31 @@ assert.ok(pending.projection.issues.some(issue=>issue.includes('nullable')));
 assert.ok(pending.projection.issues.some(issue=>issue.includes('Set entries')));
 assert.equal(pathValue(pending.context.actor,'system.attributes.hp.max'),null);
 console.log('Shared effect scalars: nullable overrides, initialization, movement/senses, Set JSON and damage defenses PASS');
+
+// Native6.1.2 ability maxima and MovementField. Species hover is prepared BEFORE
+// initial effects; a late false must not be overwritten by that species again.
+const movementActor:any={type:'character',system:{abilities:{str:{value:32,max:null}},attributes:{movement:{speeds:{walk:'30',fly:'40'},units:'ft',hover:false,ignoredDifficultTerrain:['ice']}}},
+    items:[{_id:'race',type:'race',system:{movement:{hover:true}}}],effects:[{system:{changes:[
+        change('abilities.str.max',30),change('attributes.movement.hover',false),
+        change('attributes.movement.ignoredDifficultTerrain','snow','add'),
+    ]}}]};
+const originalMovement=structuredClone(movementActor);
+const mappedMovement=prepareCharacterContext(movementActor);
+assert.deepEqual(mappedMovement.actorIssues,[]);
+assert.equal(mappedMovement.context.bindings['abilities.str.max'],30);
+assert.equal(mappedMovement.context.bindings['abilities.str.value'],32,'Maximum is metadata, not an automatic score clamp');
+const movementCells=(source:any)=>evaluateCharacter(source).groups.flatMap(g=>g.sections).find(s=>s.ruleId==='character/movement')!.cells;
+assert.equal(movementCells(movementActor).find(c=>c.id==='hover')?.value,false);
+assert.equal(movementCells(movementActor).find(c=>c.id==='ignoredDifficultTerrain')?.value,'ice, snow');
+movementActor.effects[0].system.changes=[
+    {...change('attributes.movement.hover',false),phase:'final'},
+    {...change('attributes.movement.ignoredDifficultTerrain','all'),phase:'final'},
+    {...change('abilities.str.max',2,'add'),phase:'final'},
+];
+const lateMovement=prepareCharacterContext(movementActor);
+assert.deepEqual(lateMovement.actorIssues,[]);
+assert.equal(lateMovement.context.finalNumbers?.['system.abilities.str.max'].value,22,'Final arithmetic starts at native default20');
+assert.equal(movementCells(movementActor).find(c=>c.id==='hover')?.value,false);
+assert.equal(movementCells(movementActor).find(c=>c.id==='ignoredDifficultTerrain')?.value,'all');
+assert.equal(mappedMovement.sourceContext.actor.system&&pathValue(mappedMovement.sourceContext.actor,'system.attributes.movement.hover'),false);
+assert.deepEqual(originalMovement.system,movementActor.system,'Neither phase mutates source fields');

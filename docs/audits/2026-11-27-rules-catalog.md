@@ -19,6 +19,21 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — ability limits and movement effects
+
+Native equipment/spell content exposed rejected ability maximum, hover and
+ignored-difficult-terrain targets. The shared scalar/Boolean/Set maps now cover
+these fields in both phases. Species hover runs before initial effects; a later
+false is retained. Ability maxima use native nullable arithmetic and default20
+without clamping current scores. Final arithmetic uses the prepared maximum.
+Movement inspection reports terrain exemptions; no scene navigation is added.
+
+Full71module/9tooling suites and474-file typing pass. The failing source-shaped
+regression now passes, including species ordering,
+final changes and source preservation. Oracle: D&D6.1.2 CommonTemplate schema/
+prepareAbilities, MovementField and Actor5e.applyActiveEffects. These are code and
+fixture checks, not operator/native acceptance; broad capability scores stay.
+
 ## November30 — stored enchantment bundle removal
 
 Permanent enchantment removal now reuses the rest-expiry dependency resolver and

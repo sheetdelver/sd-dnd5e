@@ -6,7 +6,9 @@ import {isRollRule} from './roll-rules';
 import { initializedModeState, applyEffectMode, type EffectModeState } from '../../logic/preparation/mode-effects';
 import { deterministicFormula606 } from '../../logic/preparation/deterministic-formula';
 import { normalizedTarget } from '../shared/normalize';
-import { applyBooleanFlag606, BOOLEAN_FLAG_KEYS_606 } from '../../logic/preparation/flag-effects';
+import { applyBooleanFlag606, applyBooleanValue606, BOOLEAN_FLAG_KEYS_606 } from '../../logic/preparation/flag-effects';
+import {initializeTraitSet606,applyTraitSet606} from '../../logic/preparation/trait-fields';
+import {preparedMovement} from '../shared/defenses';
 import { sourceRuleFlags606 } from '../../logic/preparation/rule-flags';
 import type { RulesContext } from '../shared/context';
 import { record, pathValue } from '../shared/source';
@@ -61,6 +63,8 @@ export function validProjectionParents(source: Record<string, unknown>, key: str
 /** Compose mapped initial source fields before rebuilding the shared derived context. */
 export function projectEffects(context: RulesContext, plan: EffectPlan): EffectProjection {
     const projection: EffectProjection = { scaleText:composeScaleText(context,plan,'initial'), numeric: [], modeStates: {}, actor: structuredClone(context.actor), applied: 0, paths: [], issues: [...plan.issues] };
+    if(validProjectionParents(projection.actor,'system.attributes.movement.hover'))
+        setProjectedValue(projection.actor,'system.attributes.movement.hover',preparedMovement(context).hover);
     const write = (key: string, value: unknown, count = 1) => {
         setProjectedValue(projection.actor, key, value); projection.applied += count; projection.paths.push(key);
     };
@@ -99,6 +103,15 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
             if (!validProjectionParents(context.actor, change.key)) { issue('Formula parent data is malformed.'); continue; }
             const value = composeFormulaEffect606(previous, change.value, change.operation);
             if (value === null) issue('Formula composition is unresolved.'); else write(change.key, value);
+        } else if(change.key==='system.attributes.movement.ignoredDifficultTerrain'){
+            if(!validProjectionParents(context.actor,change.key)){issue('Movement parent data is malformed.');continue;}
+            const initial=initializeTraitSet606(previous);
+            const value=initial&&applyTraitSet606(initial,change.operation,Array.isArray(change.value)?JSON.stringify(change.value):change.value,()=>true);
+            if(value)write(change.key,value.value);else issue('Terrain exemptions require literal Set operations.');
+        } else if(change.key==='system.attributes.movement.hover'){
+            if(!validProjectionParents(context.actor,change.key)||typeof previous!=='boolean'){issue('Prepared hover is unavailable.');continue;}
+            const value=applyBooleanValue606(previous,change.operation,change.value);
+            if('value' in value)write(change.key,value.value);else issue(value.reason);
         } else if (setTarget(change.key)) {
             const initial = previous ?? (change.key === 'system.attributes.ac.calcs' ? ['unarmored', 'armored'] : []);
             let raw = change.value;

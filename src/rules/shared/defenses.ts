@@ -1,6 +1,6 @@
 import type { RuleCell, RuleSection } from '../model';
 import type { RulesContext } from './context';
-import { number, record, text, pending } from './source';
+import { number, record, text, pending, pathValue } from './source';
 import { armorFormulas, type ArmorFormula } from '../items/armor/calculations';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 import { finalCell, executionBindings } from './phase-values';
@@ -115,7 +115,9 @@ export function preparedMovement(context: RulesContext) {
         }
         return [key,value];
     }));
-    return {values,units,hover:species.length > 1 ? null : source.hover === true || racial.hover === true};
+    const hover=context.preparedHover!==undefined?context.preparedHover
+        :species.length>1||source.hover!=null&&typeof source.hover!=='boolean'||racial.hover!=null&&typeof racial.hover!=='boolean'?null:source.hover===true||racial.hover===true;
+    return {values,units,hover};
 }
 export function movementSection(context: RulesContext): RuleSection {
     const prepared = preparedMovement(context), bindings = executionBindings(context);
@@ -125,6 +127,12 @@ export function movementSection(context: RulesContext): RuleSection {
         return {id:key,label:`${label} speed (base)`,state:value===null?'pending':'calculated',value:value===null?null:prepared.units?`${value} ${prepared.units}`:value,
             note:value===null?'Speed formula, species, armor or final effect needs interpretation.':'Prepared speed with final changes; earlier movement restrictions are not applied twice.'};
     });
-    cells.push({id:'hover',label:'Hover (base)',state:prepared.hover===null?'pending':'base',value:prepared.hover});
+    const lateHover=pathValue(context.executionActor,'system.attributes.movement.hover');
+    const hover=lateHover===undefined?prepared.hover:typeof lateHover==='boolean'?lateHover:null;
+    cells.push({id:'hover',label:'Hover (base)',state:hover===null?'pending':'calculated',value:hover});
+    const terrainPath='system.attributes.movement.ignoredDifficultTerrain';
+    const terrain=context.finalTraits?.[terrainPath]?.value ?? (context.finalTraits?.[terrainPath]?null:pathValue(context.actor,terrainPath)??[]);
+    const validTerrain=Array.isArray(terrain)&&terrain.every(value=>typeof value==='string');
+    cells.push({id:'ignoredDifficultTerrain',label:'Ignored difficult terrain',state:validTerrain?'calculated':'pending',value:validTerrain?terrain.join(', ')||'None':null});
     return { id: 'character-movement', title: 'Movement (base)', ruleId: 'character/movement', cells };
 }

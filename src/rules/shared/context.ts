@@ -6,6 +6,8 @@ import { number, record, text } from './source';
 import type { ConditionState } from './conditions';
 
 export interface RulesContext {
+    /** Species hover prepared once before initial effects. */
+    preparedHover?: boolean | null;
     /** Final scale formula aliases; prepared consumers retain expressions. */
     finalScaleExpressions?: Record<string,string|null>;
     finalScalePeriods?: Record<string,string|null>;
@@ -110,6 +112,7 @@ export function buildRulesContext(source: unknown, options: CatalogOptions = {},
     if (level !== null) { context.bindings.detailsLevel = level; context.bindings['details.level'] = level; }
     const abilities = record(record(actor.system).abilities);
     for (const key of ['str', 'dex', 'con', 'int', 'wis', 'cha']) {
+        context.bindings[`abilities.${key}.max`] = number(record(abilities[key]).max) ?? 20;
         const value = number(record(abilities[key]).value);
         if (value !== null) {
             context.bindings[`abilities.${key}.value`] = value;

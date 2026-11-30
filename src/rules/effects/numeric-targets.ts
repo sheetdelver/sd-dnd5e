@@ -34,7 +34,8 @@ export function numericTarget(key: string, context?:RulesContext): NumericTarget
     const globalTraining = /^system\.rolls\.ability\.(check|save|skill|tool)\.proficiency$/.exec(key);
     if (globalTraining) return {label:`${globalTraining[1]} proficiency`,initial:0,min:0,
         choices:globalTraining[1] === 'save' ? [0,1] : [0,.5,1,2]};
-    const ability = /^system\.abilities\.(str|dex|con|int|wis|cha)\.(value|proficient)$/.exec(key);
+    const ability = /^system\.abilities\.(str|dex|con|int|wis|cha)\.(value|max|proficient)$/.exec(key);
+    if (ability?.[2] === 'max') return {label:`${ABILITIES[ability[1]]} maximum`,initial:null,integer:true,min:0,nullableArithmetic:true};
     if (ability) return ability[2] === 'value'
         ? { label: `${ABILITIES[ability[1]]} score`, initial: 10, integer: true, min: 0 }
         : { label: `${ABILITIES[ability[1]]} save training`, initial: 0, integer: true, min: 0, max: 1 };

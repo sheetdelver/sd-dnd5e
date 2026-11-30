@@ -30,7 +30,7 @@ export function finalNumericTarget(key: string, context?:RulesContext): NumericT
     if(context&&(numericScale(context,key)||diceScale(context,key)))return numericTarget(key,context);
     if(numericFlagTarget(key))return numericTarget(key);
     if (finalTrainingTarget(key) || rollBoundTarget(key)) return numericTarget(key);
-    if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.value$/.test(key)) return numericTarget(key);
+    if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.(value|max)$/.test(key)) return numericTarget(key);
     if (/^system\.attributes\.(?:ac\.(?:flat|override|cover)|movement\.multiplier|attunement\.max|concentration\.limit|senses\.ranges\.(?:blindsight|darkvision|tremorsense|truesight))$/.test(key)) return numericTarget(key);
     if (key === 'system.attributes.prof') return numericTarget(key);
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.mod$/.test(key))
@@ -56,7 +56,7 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
     };
     put('system.attributes.prof', context.proficiency);
     for (const kind of ['check', 'save', 'skill', 'tool']) put(`system.rolls.ability.${kind}.proficiency`, number(pathValue(context.actor, `system.rolls.ability.${kind}.proficiency`) ?? 0));
-    for (const ability of ['str', 'dex', 'con', 'int', 'wis', 'cha']) for (const field of ['value', 'mod'])
+    for (const ability of ['str', 'dex', 'con', 'int', 'wis', 'cha']) for (const field of ['value', 'mod', 'max'])
         put(`system.abilities.${ability}.${field}`, context.bindings[`abilities.${ability}.${field}`] ?? null);
     const hp = 'system.attributes.hp.', maximum = baseMaximumHP(context), effective = effectiveMaximumHP(context);
     const current = number(pathValue(context.actor, hp + 'value'));
@@ -71,6 +71,7 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
     const senses:Record<string,number|null> = {}; sensesSection(context,senses);
     for(const [key,value] of Object.entries(senses)) put(`system.${key}`,value);
     const movement = preparedMovement(context);
+    setProjectedValue(actor,'system.attributes.movement.hover',movement.hover);
     for (const [key,value] of Object.entries(movement.values)) put(`system.attributes.movement.speeds.${key}`,value);
     put('system.attributes.movement.max',Object.values(movement.values).some(v=>v===null)?null:Math.max(0,...Object.values(movement.values) as number[]));
     const initiative = number(initiativeCell(context).value);
