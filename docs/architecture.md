@@ -2,6 +2,11 @@
 
 ## Current rules architecture
 
+Owned numeric ScaleValue effects start from resolved advancement values, never
+persisted `system.scale`. Initial changes update shared bindings and displayed
+progression once after projection. AC formula add/override grants retain armor
+and shield restrictions and feed the existing shared maximum-formula selection.
+
 Effect normalization applies native field aliases once, including the legacy
 initiative flag’s operation/value shim. Nullable sense ranges use Foundry NumberField
 arithmetic and comparison semantics before species fallback; source stays unchanged.

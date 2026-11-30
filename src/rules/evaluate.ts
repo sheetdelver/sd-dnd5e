@@ -18,7 +18,7 @@ import activityTable from './activities';
 import resourceTable from './resources';
 import type { CharacterRulesModel, RuleSection, RuleTable, CatalogOptions } from './model';
 import { itemName, pending, record, text } from './shared/source';
-import { buildRulesContext, type RulesContext } from './shared/context';
+import { applyScaleEffects, buildRulesContext, type RulesContext } from './shared/context';
 import { evaluateField } from './shared/operations';
 import { checkSections, initiativeCell } from './shared/checks';
 import { armorClassCell, movementSection } from './shared/defenses';
@@ -196,6 +196,7 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     projection.applied += enchanted.applied; projection.issues.push(...enchanted.issues);
     const preparedProficiency = projection.numeric.find(result => result.key === 'system.attributes.prof');
     const context = buildRulesContext(projection.actor, options, preparedProficiency?.value);
+    applyScaleEffects(context,projection.numeric.filter(result=>result.key.startsWith('system.scale.')));
     context.rollRules = collectRollRules(effects, { entries: [], issues: [] });
     context.itemRollRules = enchanted.rollRules;
     context.itemIssues = enchanted.unresolvedItems;

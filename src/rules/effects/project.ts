@@ -1,4 +1,5 @@
 import {needsOriginContext} from './replacement';
+import {composeArmorFormulas} from '../items/armor/calculations';
 import { rollModeTarget } from './roll-targets';
 import {isRollRule} from './roll-rules';
 import { initializedModeState, applyEffectMode, type EffectModeState } from '../../logic/preparation/mode-effects';
@@ -61,7 +62,7 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
     const write = (key: string, value: unknown, count = 1) => {
         setProjectedValue(projection.actor, key, value); projection.applied += count; projection.paths.push(key);
     };
-    const numericPlan = { ...plan, entries: plan.entries.map(entry => ({ ...entry, changes: entry.changes.filter(change => numericTarget(change.key)) })) };
+    const numericPlan = { ...plan, entries: plan.entries.map(entry => ({ ...entry, changes: entry.changes.filter(change => numericTarget(change.key,context)) })) };
     projection.numeric = composeNumericEffects(context, numericPlan);
     for (const result of projection.numeric) {
         if (result.reason) projection.issues.push(`${result.label}: ${result.reason}`);
@@ -76,7 +77,7 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
         if (isRollRule(change)) continue; // Registered separately; predicates need configured roll data.
         if (change.phase === 'final') continue; // Evaluated against the completed prepared snapshot.
         if (change.phase !== 'initial') { projection.issues.push(`${change.key}: ${change.phase} phase is not composed yet.`); continue; }
-        if (numericTarget(change.key)) continue;
+        if (numericTarget(change.key,context)) continue;
         const issue = (message: string) => projection.issues.push(`${change.key}: ${message}`);
         if (entry.eligibility === 'pending') { issue(entry.reason); continue; }
         const filter = initialPredicate(context, change.conditions);
@@ -84,7 +85,11 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
         if (!filter.matches) continue;
         if (needsOriginContext(change)) { issue('Origin replacement context needed.'); continue; }
         const previous = pathValue(projection.actor, change.key);
-        if (formulaTarget(change.key) || damageFormula(change.key)) {
+        if(change.key==='system.attributes.ac.formulas'){
+            if(!validProjectionParents(context.actor,change.key)){issue('AC formula parent data is malformed.');continue;}
+            const value=composeArmorFormulas(previous,change.value,change.operation,entry.name);
+            if(value===null)issue('AC formula grant requires valid add/override entries.');else write(change.key,value);
+        } else if (formulaTarget(change.key) || damageFormula(change.key)) {
             if (!validProjectionParents(context.actor, change.key)) { issue('Formula parent data is malformed.'); continue; }
             const value = composeFormulaEffect606(previous, change.value, change.operation);
             if (value === null) issue('Formula composition is unresolved.'); else write(change.key, value);

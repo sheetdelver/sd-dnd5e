@@ -27,7 +27,7 @@ export interface NumericEffectResult {
 export function composeNumericEffects(context: RulesContext, plan: EffectPlan, options: {
     phase?: 'initial' | 'final'; target?: (key: string) => NumericTarget | null; bindings?: Record<string, number>;
 } = {}): NumericEffectResult[] {
-    const phase = options.phase ?? 'initial', targetFor = options.target ?? numericTarget;
+    const phase = options.phase ?? 'initial', targetFor = options.target ?? ((key:string)=>numericTarget(key,context));
     const byKey = new Map<string, { entry: EffectEntry; change: EffectChange }[]>();
     for (const entry of plan.entries) if (entry.eligibility !== 'excluded') for (const change of entry.changes) {
         if (change.phase !== phase || !change.key) continue;
@@ -50,7 +50,7 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
         const target = targetFor(key), raw = pathValue(context.actor, key);
         // Character.prepareBaseData derives proficiency before initial effects; a
         // persisted cache must never become the starting value.
-        const before = phase === 'initial' && key === 'system.attributes.prof' ? context.proficiency
+        const before = target?.derivedInitial ? target.initial : phase === 'initial' && key === 'system.attributes.prof' ? context.proficiency
             : raw === undefined && target ? target.initial : number(raw);
         const result: NumericEffectResult = { key, label: target?.label ?? key, before, value: before, contributions: [] };
         const fail = (reason: string) => { result.value = null; result.reason = reason; return result; };

@@ -3,7 +3,7 @@ import {boundedRollFormula} from './dice-expression';
 import type { RuleCell } from '../model';
 import { number, pending, record, text } from './source';
 
-export interface ScaleResult { identifier: string | null; cell: RuleCell; numeric?: number; expression?: string; period?: string; fields?:Record<string,number|string> }
+export interface ScaleResult { identifier: string | null; type?: string; cell: RuleCell; numeric?: number; expression?: string; period?: string; fields?:Record<string,number|string> }
 export function advancements(item: unknown): Record<string, unknown>[] {
     const raw = record(record(item).system).advancement;
     return (Array.isArray(raw) ? raw : Object.values(record(raw))).map(record);
@@ -48,7 +48,7 @@ export function resolveScales(item: unknown, level: number | null, primary: bool
         const period = text(merged.period) ?? undefined;
         const expression=typeof value==='string'&&boundedRollFormula(value)?value:undefined;
         const detail=config.type==='distance'?`Distance (${text(record(config.distance).units)??'ft'})`:config.type==='cr'?'Challenge rating':undefined;
-        return { identifier, numeric, expression, period, fields, cell: { id, label, state: value === null ? 'missing' : 'base', value, detail,
+        return { identifier, type: String(config.type), numeric, expression, period, fields, cell: { id, label, state: value === null ? 'missing' : 'base', value, detail,
             note: value === null ? 'No value at this level.' : 'From owned advancement; effect adjustments are not included.' } };
     });
 }

@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Apply class progression grants
+- Evaluate granted AC formulas
+
 - Honor native initiative/sense grants
 
 - Support configurable cantrip costs

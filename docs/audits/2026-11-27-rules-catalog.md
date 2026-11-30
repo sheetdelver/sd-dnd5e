@@ -4,6 +4,28 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — class progression and AC grants
+
+Native Divine Order: Thaumaturge and Primal Order: Magician add to their owning
+class's numeric cantrip scale. The shared numeric-effect registry now resolves a
+unique owned numeric ScaleValue, composes the initial effects, then updates both
+formula bindings and progression cells. Persisted system.scale is not trusted;
+repeated preparation cannot double the grant. Other scale field/types and final
+scale effects retain explicit unsupported states.
+
+Draconic Resilience's object-valued AC formula now enters the shared AC candidate
+list, retaining armored/shielded restrictions. Native string/number add shorthand
+and explicit array override are supported; malformed definitions remain explicit.
+The ordinary AC calculation still chooses the best eligible formula and adds the
+shield once. Final-phase formula-array changes remain unimplemented.
+
+Native6.1.2 references: CreatureTemplate._prepareScaleValues, ScaleValueTypeNumber,
+ACFormulasField and Foundry14 ArrayField add/override handling. Focused scale,
+defense and projection regressions cover level changes, equipment eligibility,
+disabling, malformed input and source integrity. Full71module/9tooling suites and
+469-file typing passed. Repeating the613-item offline probe removes these concrete
+gaps without changing the coverage rubric or claiming native/operator acceptance.
+
 ## November30 — native feature initiative and senses
 
 An offline probe of 613 items from verified copies of the installed6.1.2

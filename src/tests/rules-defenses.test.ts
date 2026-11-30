@@ -39,4 +39,21 @@ assert.equal(getMove({ ...actor, system: { ...actor.system, attributes: { moveme
 const model = evaluateCharacter(actor);
 assert.equal(model.groups[0].sections.find(s => s.ruleId === 'character/defenses')?.cells.find(c => c.id === 'baseAC')?.value, 20);
 assert.equal(JSON.stringify(actor), original, 'Source and equipped items remain immutable');
+const draconic:any={type:'character',system:{abilities:{dex:{value:16},cha:{value:18}}},items:[],effects:[{name:'Draconic Resilience',system:{changes:[{
+    key:'system.attributes.ac.formulas',type:'add',value:{formula:'10 + @abilities.dex.mod + @abilities.cha.mod',armored:false},
+}]}}]};
+const grantedAC=(source:unknown)=>evaluateCharacter(source).groups[0].sections.find(s=>s.ruleId==='character/defenses')!.cells.find(c=>c.id==='baseAC')!.value;
+const draconicBefore=JSON.stringify(draconic);
+assert.equal(grantedAC(draconic),17,'Native object-valued formula grant reaches shared AC selection');
+assert.deepEqual(evaluateCharacter(draconic).calculation?.issues,[]);
+assert.equal(grantedAC({...draconic,items:[armor('heavy',18)]}),18,'Wearing armor makes the unarmored grant ineligible');
+assert.equal(grantedAC({...draconic,items:[armor('shield',2)]}),19,'Unrestricted shield use is retained');
+assert.equal(JSON.stringify(draconic),draconicBefore);
+draconic.effects[0].disabled=true;
+assert.equal(grantedAC(draconic),13);
+draconic.effects[0].disabled=false;
+draconic.effects[0].system.changes[0].value='15 + @abilities.dex.mod';
+assert.equal(grantedAC(draconic),18,'Native string additions become formula entries');
+draconic.effects[0].system.changes[0].value={formula:'19',armored:'yes'};
+assert.ok(evaluateCharacter(draconic).calculation?.issues.some(issue=>issue.includes('AC formula grant')));
 console.log('D&D base defenses: armor, formula selection, attunement, movement inheritance and units PASS');

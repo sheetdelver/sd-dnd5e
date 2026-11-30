@@ -37,6 +37,30 @@ export interface RulesContext {
 }
 const originId = (value: unknown): string | null => text(value)?.split('.')[0] ?? null;
 
+/** Resolve only a unique, owned numeric advancement; arbitrary persisted system.scale is not authority. */
+export function numericScale(context:RulesContext,key:string):ScaleResult | null {
+    const match=/^system\.scale\.([\w-]+)\.([\w-]+)\.value$/.exec(key);
+    if(!match)return null;
+    const owners=context.owned.filter(item=>record(item.system).identified!==false&&record(item.system).identifier===match[1]);
+    if(owners.length!==1)return null;
+    const scales=(context.scales.get(owners[0])??[]).filter(scale=>scale.identifier===match[2]);
+    return scales.length===1&&['number','numeric'].includes(scales[0].type??'')?scales[0]:null;
+}
+
+/** Carry initial scale effects into the rebuilt shared bindings and displayed progression once. */
+export function applyScaleEffects(context:RulesContext,changes:{key:string;value:number|null;reason?:string}[]):void {
+    for(const change of changes){
+        const scale=numericScale(context,change.key);if(!scale)continue;
+        const path=change.key.slice(7,-6);
+        delete context.bindings[path];delete context.bindings[`${path}.value`];
+        scale.numeric=change.reason||change.value===null?undefined:change.value;
+        scale.fields=scale.numeric===undefined?{}:{value:scale.numeric};
+        scale.cell={...scale.cell,state:scale.numeric===undefined?'pending':'calculated',value:scale.numeric??null,
+            note:change.reason??'Owned advancement with initial effect adjustments.'};
+        if(scale.numeric!==undefined){context.bindings[path]=scale.numeric;context.bindings[`${path}.value`]=scale.numeric;}
+    }
+}
+
 export function buildRulesContext(source: unknown, options: CatalogOptions = {}, preparedProficiency?: number | null): RulesContext {
     const actor = record(source), owned = (Array.isArray(actor.items) ? actor.items : []).map(record);
     const visible = owned.filter(item => record(item.system).identified !== false);

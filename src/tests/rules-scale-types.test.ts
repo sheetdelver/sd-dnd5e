@@ -31,4 +31,22 @@ assert.equal(fallbackIdentifier('Élan'),null,'Unqualified transliteration remai
 const duplicate=structuredClone(actor);duplicate.items[0].system.advancement.push(scale('Bonus','number',{1:{value:9}}));
 assert.equal(prepareCharacterContext(duplicate,{}).context.bindings['scale.druid.bonus'],undefined,'Ambiguous scales cannot silently win');
 assert.equal(resolveScales({system:{advancement:[scale('Future','number',{10:{value:2}})]}},5,true)[0].cell.state,'missing');
+const magician=structuredClone(actor);
+magician.system.scale={druid:{'cantrips-known':{value:999}}}; // Not a trusted prepared cache.
+magician.items[0].system.advancement.push(scale('Cantrips Known','number',{1:{value:2},4:{value:3}}));
+magician.effects=[{name:'Primal Order: Magician',system:{changes:[{key:'system.scale.druid.cantrips-known.value',type:'add',value:1}]}}];
+const magicianBefore=JSON.stringify(magician),prepared=prepareCharacterContext(magician);
+assert.deepEqual(prepared.projection.issues,[]);
+assert.equal(prepared.context.bindings['scale.druid.cantrips-known'],4);
+assert.equal(prepared.context.bindings['scale.druid.cantrips-known.value'],4);
+assert.equal([...prepared.context.scales.values()].flat().find(s=>s.identifier==='cantrips-known')!.cell.value,4);
+assert.equal(prepareCharacterContext(magician).context.bindings['scale.druid.cantrips-known'],4,'Rebuilding never reapplies a previous projection');
+assert.equal(JSON.stringify(magician),magicianBefore);
+magician.items[0].system.levels=3;
+assert.equal(prepareCharacterContext(magician).context.bindings['scale.druid.cantrips-known'],3);
+magician.effects[0].disabled=true;
+assert.equal(prepareCharacterContext(magician).context.bindings['scale.druid.cantrips-known'],2);
+magician.effects[0].disabled=false;
+magician.effects[0].system.changes[0].value='@unavailable';
+assert.equal(prepareCharacterContext(magician).context.bindings['scale.druid.cantrips-known'],undefined,'Unresolved adjustment must not expose the unadjusted count as correct');
 console.log('All six native scale types, inheritance, units, formula fields, identifier fallback and duplicate rejection PASS');

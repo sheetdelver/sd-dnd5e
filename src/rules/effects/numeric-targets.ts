@@ -1,11 +1,14 @@
 import { rollBoundTarget } from './roll-targets';
+import {numericScale,type RulesContext} from '../shared/context';
 /** Native6.1.2 Common/Creature NumberField constraints for the initial phase.
  * Extend this registry as additional schema families and phases are mapped. */
 import { SKILL_LABELS, TOOL_LABELS_606 } from '../../logic/preparation/check-identities';
-export interface NumericTarget { label: string; initial: number | null; nullableFinal?: boolean; nullableArithmetic?: boolean; integer?: boolean; min: number; max?: number; step?: number; choices?: readonly number[] }
+export interface NumericTarget { label: string; initial: number | null; derivedInitial?: boolean; nullableFinal?: boolean; nullableArithmetic?: boolean; integer?: boolean; min: number; max?: number; step?: number; choices?: readonly number[] }
 const ABILITIES: Record<string, string> = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
-export function numericTarget(key: string): NumericTarget | null {
+export function numericTarget(key: string, context?:RulesContext): NumericTarget | null {
     if (key.split('.').some(part => ['__proto__', 'constructor', 'prototype'].includes(part))) return null;
+    const scale=context&&numericScale(context,key);
+    if(scale)return {label:scale.cell.label,initial:scale.numeric??null,derivedInitial:true,min:-Infinity};
     const scalar: Record<string, NumericTarget> = {
         'system.attributes.prof': {label:'Proficiency bonus',initial:null,min:-Infinity},
         'system.attributes.hp.max': {label:'HP maximum override',initial:null,integer:true,min:0},
