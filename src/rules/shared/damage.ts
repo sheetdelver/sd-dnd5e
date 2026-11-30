@@ -1,3 +1,4 @@
+import type {EffectPlan} from '../effects/plan';
 import { executionBindings, executionContext } from './phase-values';
 import {DAMAGE_LABELS_606,BYPASS_LABELS_606,PHYSICAL_DAMAGE_606} from '../../logic/native/6.0.6/defense-identities';
 import {normalizeDamageSets606} from '../../logic/preparation/defense-sets';
@@ -9,7 +10,7 @@ import type {DocumentChanges} from './changes';
 export const HEALTH_TYPES:Readonly<Record<string,string>>={...DAMAGE_LABELS_606,healing:'Healing',temphp:'Temporary HP',maximum:'Maximum HP adjustment',untyped:'Untyped damage'};
 export const HEALTH_PROPERTIES:Readonly<Record<string,string>>={...BYPASS_LABELS_606,falling:'Falling'};
 export interface DamageInput {type:string;amount:number;properties:string[];restoreMaximum?:boolean}
-export interface DamagePlan extends DocumentChanges {issues:string[];notes:string[];maximumReduction:number;maximumAdjustment:number;amount:number;temporary:number;hp:number;temp:number;rows:{type:string;before:number;after:number;adjustments:string[]}[]}
+export interface DamagePlan extends DocumentChanges {concentration?:{dc:number;loss:number;required:boolean|null};issues:string[];notes:string[];maximumReduction:number;maximumAdjustment:number;amount:number;temporary:number;hp:number;temp:number;rows:{type:string;before:number;after:number;adjustments:string[]}[]}
 const valid=(n:number|null):n is number=>n!==null&&Number.isSafeInteger(n)&&n>=0&&n<=1e9;
 const strings=(raw:unknown)=>raw===undefined?[]:Array.isArray(raw)&&raw.every(v=>typeof v==='string')?[...new Set(raw)] as string[]:null;
 /** Native6.1.2 TraitsFields.prepareResistImmune, after mapped initial effects. */
@@ -46,7 +47,7 @@ export function damageDefenses(context:RulesContext){
 /** Native6.1.2 calculateDamage/applyDamage for ordinary damage, healing and temp HP.
  * Shared adjustment budgets are used once across all components of this event.
  */
-export function planDamage(context:RulesContext,source:RulesContext,inputs:DamageInput[],multiplier=1,actorIssues:string[]=[]):DamagePlan {
+export function planDamage(context:RulesContext,source:RulesContext,inputs:DamageInput[],multiplier=1,actorIssues:string[]=[],effects?:EffectPlan):DamagePlan {
     context = executionContext(context);
     const result:DamagePlan={changes:[],issues:[],notes:[],maximumReduction:0,maximumAdjustment:0,amount:0,temporary:0,hp:0,temp:0,rows:[]};
     const {traits,issues}=damageDefenses(context);result.issues.push(...issues,...actorIssues);
@@ -106,6 +107,22 @@ export function planDamage(context:RulesContext,source:RulesContext,inputs:Damag
     add('system.attributes.hp.value',result.hp,'Hit points');add('system.attributes.hp.temp',result.temp,'Temporary HP');
     if(result.maximumReduction)add('system.attributes.hp.tempmax',result.maximumAdjustment,'Maximum-HP adjustment');
     if(current===0&&result.hp>0){add('system.attributes.death.success',0,'Death successes');add('system.attributes.death.failure',0,'Death failures');}
-    if(result.amount>0)result.notes.push('Concentration, death failures from damage, massive damage and automatic conditions remain manual.');
+    // Native6.1.2 onUpdateHP challenges the net HP + temporary HP loss, not the
+    // entered amount. Maximum reductions at the new effective cap do not trigger.
+    const loss=current+temp-result.hp-result.temp;
+    if(Number.isSafeInteger(loss)&&loss>0&&(result.temp<temp||result.hp<maximum-result.maximumReduction)
+        &&context.options.disableConcentration!==true&&context.options.rulesVersion){
+        const limit=number(record(attrs.concentration).limit??1);
+        const candidates=effects?.entries.filter(entry=>!entry.item&&entry.statuses.includes('concentrating'));
+        const known=candidates?.some(entry=>entry.eligibility==='eligible');
+        const unknown=!effects||effects.issues.length>0||candidates?.some(entry=>entry.eligibility==='pending');
+        const required=limit===0?false:limit===null||context.options.disableConcentration===undefined?null:known?true:unknown?null:false;
+        if(required!==false){
+            const dc=Math.max(10,Math.min(Math.floor(loss/2),context.options.rulesVersion==='modern'?30:Infinity));
+            result.concentration={dc,loss,required};
+            result.notes.push(`${required?'Concentration save':'If concentrating, save'} DC ${dc} (${loss} HP and temporary HP lost). Use Checks & saves; ending concentration remains manual.`);
+        }
+    }
+    if(result.amount>0)result.notes.push('Death failures from damage, massive damage and automatic conditions remain manual.');
     return result;
 }

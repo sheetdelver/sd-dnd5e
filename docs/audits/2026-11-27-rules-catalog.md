@@ -2377,3 +2377,20 @@ chat posts, service changes or fresh live/native comparisons were performed.
 README, architecture, rules guide, ADR0004 and agent guidance reflect the final
 scope; Core public API/SDK/authoring guides are unaffected. Visual acceptance is
 reserved for the next GUI pass.
+
+
+### November30 — concentration reminders and ability choices
+
+Shared damage planning now derives concentration DC from actual HP plus temporary
+HP loss, following native6.1.2 `AttributesFields.onUpdateHP` and
+`Actor5e.getConcentrationDC` (modern maximum30, legacy uncapped). It honors the
+already-declared disableConcentration setting, zero limits and qualified Actor
+concentration effects. Reminder details survive journal status/replay; no extra
+write or effect removal occurs. Unknown applicability stays conditional.
+
+The existing roll selector now offers all six concentration abilities; each uses
+the same full save composition rather than replacing a modifier in a CON formula.
+Focused session/damage tests cover edition/cap/threshold behavior, overkill,
+temporary HP, maximum reductions, mode cancellation, settings and immutable input.
+F7/E7 remain partial: concentration cleanup and other damage consequences are open.
+No Core/SDK contract, runtime clock or native browser dependency was introduced.

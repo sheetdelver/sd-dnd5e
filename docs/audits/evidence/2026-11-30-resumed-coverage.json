@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "471dced",
-  "implementationState": "Resumed checkpoints through forwarded cantrip resources. H3 routing/resource composition is implemented; unfinished destination execution remains in its own capabilities.",
+  "moduleBase": "6bf18e9",
+  "implementationState": "Resumed checkpoints through concentration reminders/ability choices; lifecycle cleanup and target execution remain open.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -584,7 +584,7 @@
         "src/rules/shared/session.ts"
       ],
       "native": "module/documents/actor/actor.mjs: beginConcentrating, endConcentration, challengeConcentration",
-      "limit": "Check available; starting/stopping dependent effects and automatic damage challenges not complete."
+      "limit": "Shared concentration saves include alternate abilities and damage receipts include edition-aware DC from actual HP/temp loss. Automatic concentration creation/end and dependent cleanup remain incomplete."
     },
     {
       "id": "G1",
@@ -942,7 +942,7 @@
     "src/rules/effects/final.ts": "08685fb4f1dfb70cb0d570ddb75595750b0f700195e774963967f7276b0203c8",
     "src/rules/effects/items.ts": "3f5245e1eb1c94364f75b4fdbbc1a29ec8779ebc5484b185e65a7c5eb36e6bef",
     "src/rules/evaluate.ts": "f7879bd96a81d10115a18d8fac0b23827d9a0acb61fa7b947e785f8a1cfbbc72",
-    "src/rules/model.ts": "fcbe5345fae518005007cba3e9e18116a2f7319998804e7560fd6cf6e4d9777c",
+    "src/rules/model.ts": "f06826f3d022d29162a88d170fe332150a452c1d813def4d71829203faa863de",
     "src/rules/shared/context.ts": "549e2633bf46471763ce7cc9d8e7da72acf781e124b45b8af56d6734696fce31",
     "src/rules/shared/d20.ts": "70394b1e5f1096df9ae27a7ed665aebbece1d7638dea17f76eb7310bbe6505fa",
     "src/rules/shared/dice-expression.ts": "fd373439f50e699985fb763c4333389f1d92034504dea256f1ea0ee181302164",
@@ -951,7 +951,7 @@
     "src/rules/shared/normalize.ts": "b4f0e9d4af6823ef01e15917d438d85124d416f950d23bb411576ecaae5e8470",
     "src/rules/shared/progression.ts": "64bd05613914a0b197501f870206c68e82877c945a4c00410e5619ba513ecfb0",
     "src/rules/shared/rolls.ts": "8bb620b97e1c0ff81a3a2a629dcab33b1382b3f31396ac6811576a0e4023fdc6",
-    "src/rules/shared/session.ts": "d9f0eeabcdaf7364a0ae837e901c52c61c07141bcb5c0389c1524290a997f0df",
+    "src/rules/shared/session.ts": "700d1328788dd49926956496d342c480d03b14dc599388ec4aa2505180927e5f",
     "src/server/commands/document-changes.ts": "88c6395e01371175ea63a83d32e5b09133412d63391135004ce7ee3f1a69d796",
     "src/server/commands/enchantment.ts": "a4399cf053520ed88e2fce0c6cfd89c9ef64349dd9b5bcfe7d93c91f12899c5c",
     "src/server/commands/inventory-items.ts": "73235bb6b4577eab531334ecc2705d0150f719fbf3edcd245b6cf33d0e2e476c",
@@ -979,7 +979,12 @@
     "src/ui/components/modals/CatalogEnchantmentModal.tsx": "f0dc5c23b3eb5a90f43b9b7925993b803e7739a8189614304342bf2bc3012355",
     "src/ui/components/modals/CatalogInventoryModal.tsx": "f21d205026b2e9977c3ee708c0b13d668d76dd35b0749fdbe0d7b308ccaacaa9",
     "src/ui/components/modals/CatalogSpellCacheModal.tsx": "1970ac6f8c2780fcc32d9c733ad43d561f55cf74ebde8236cf8bd36760fc79ae",
-    "src/ui/components/shared/useCharacterOperation.ts": "566157d808b98c0a29dfdace1d948a650b6f5d87c27f4a551a93aee0cbbe4b6a"
+    "src/ui/components/shared/useCharacterOperation.ts": "566157d808b98c0a29dfdace1d948a650b6f5d87c27f4a551a93aee0cbbe4b6a",
+    "src/rules/shared/damage.ts": "7edee4b169212e410bc62d64bc4995acb4e2cd552de2d33b7f5e4b7dee6ad86d",
+    "src/rules/shared/options.ts": "803f412a2e015c095727af4c81ef8394e30d897c816260d581be9629c37eb2be",
+    "src/server/commands/damage.ts": "5c8b701a41ba09d7042f6584df8c2d7b88bbff85de45ce13176122aed86bc357",
+    "src/tests/rules-session.test.ts": "013f78b02a6429d6f6f79baf53c91e8b4890e9b09e6adb783caf0d2a6bbf7c90",
+    "src/tests/rules-damage.test.ts": "db3727fdd1ce7429f700e51466b198dbd7f45ee6d3db75fa3121c047d53bb8fb"
   },
   "verification": {
     "moduleSuites": 71,
@@ -987,7 +992,7 @@
     "toolingChecks": 62,
     "typedFiles": 473,
     "fullCheckpoint": "471dced, before its small pre-upcast follow-up",
-    "followup": "Forwarded cantrip amounts: affected linked/scaling suites,473-file typing and isolated390/1440 browser checks",
+    "followup": "Forwarded cantrip and concentration followups: affected suites and473-file typing; cantrip dialog isolated390/1440 browser checks.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

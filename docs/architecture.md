@@ -2,6 +2,14 @@
 
 ## Current rules architecture
 
+Damage receipts calculate concentration DC from net HP plus temporary HP loss,
+with the native modern cap30 and uncapped legacy behavior. Qualified active
+character concentration effects produce a reminder; unavailable applicability or
+settings produce conditional guidance, never automatic effect deletion. Disabled
+automation and zero concentration limits suppress reminders. The existing save
+dialog supports alternate concentration abilities through shared descriptors,
+rebuilding bonuses, proficiency and roll modes together. Cleanup remains manual.
+
 Forward → Cast paths reuse the Cast activity’s canonical spell copy. Eligible
 alternatives carry their own bounded levels or cantrip resource amounts. Server
 review rebuilds exact owned identities, checks every forwarding link and applies

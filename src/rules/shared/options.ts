@@ -6,6 +6,7 @@ import { record } from './source';
 export function catalogOptions(rules: RulesContext): CatalogOptions {
     const catalogRules = rules.settings['dnd5e.rulesVersion'];
     const exhaustion = rules.settings['dnd5e.disableExhaustion'];
+    const concentration = rules.settings['dnd5e.disableConcentration'];
     const proficiency = rules.settings['dnd5e.proficiencyModifier'];
     const weight = rules.settings['dnd5e.metricWeightUnits'];
     const coins = rules.settings['dnd5e.currencyWeight'];
@@ -29,6 +30,7 @@ export function catalogOptions(rules: RulesContext): CatalogOptions {
         initiativeTiebreaker: initiativeTie && initiativeTie.status !== 'unavailable' && typeof initiativeTie.value === 'boolean' ? initiativeTie.value : undefined,
         distanceUnit: metric && metric.status !== 'unavailable' && typeof metric.value === 'boolean' ? metric.value ? 'm' : 'ft' : undefined,
         proficiencyMode: proficiency && proficiency.status !== 'unavailable' && (proficiency.value === 'bonus' || proficiency.value === 'dice') ? proficiency.value : undefined,
+        disableConcentration: concentration && concentration.status !== 'unavailable' && typeof concentration.value === 'boolean' ? concentration.value : undefined,
         disableExhaustion: exhaustion && exhaustion.status !== 'unavailable' && typeof exhaustion.value === 'boolean' ? exhaustion.value : undefined,
 
         manualDailyRecovery: daily ? daily.dailyRecovery === 'manual' || !daily.dailyRecovery && daily.enabled === false : undefined,

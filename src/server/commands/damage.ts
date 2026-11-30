@@ -14,7 +14,7 @@ export class DamageCommands {
         const existing=await this.journal.inspect(req,actorId,operationId);if(existing)return this.view(existing);
         const rules=settings(req),actor=await ownedCharacter(req,actorId),p=prepareCharacterContext(actor,catalogOptions(rules));
         req.runtime.world!.assertRevision(rules.identity!.contextRevision);
-        const changes=planDamage(p.context,p.sourceContext,rows,multiplier,p.actorIssues);
+        const changes=planDamage(p.context,p.sourceContext,rows,multiplier,p.actorIssues,p.effects);
         if(changes.issues.length)throw new SdkError('not_ready',changes.issues.join(' '));
         const reviewed=await this.journal.review(req,actorId,operationId,{intent:{kind:'health-application',...changes} as unknown as Json,fingerprints:{source:characterFingerprint(actor)},steps:[{id:'hp',kind:'actor',summary:actorId}]});
         if(reviewed.phase!=='reviewed')return this.view(reviewed);
@@ -29,7 +29,7 @@ export class DamageCommands {
     private view(row:CommandRecord){
         if(record(row.plan.intent).kind!=='health-application')throw new SdkError('conflict','Not a health operation');
         const plan=row.plan.intent as unknown as DamagePlan;
-        return {actorId:row.scope.actor,operationId:row.scope.operation,phase:row.phase,message:row.phase==='confirmed'?`${plan.maximumReduction?`Maximum-HP adjustment ${plan.maximumAdjustment}; HP recalculates on the sheet`:`HP ${plan.hp}`}; temporary HP ${plan.temp}. ${plan.rows.map(r=>`${HEALTH_TYPES[r.type]} ${Math.abs(r.after)}${r.adjustments.length?' ('+r.adjustments.join(', ')+')':''}.`).join(' ')} ${plan.notes.join(' ')}`:row.reason??'Check health operation status.',rows:plan.rows};
+        return {actorId:row.scope.actor,operationId:row.scope.operation,phase:row.phase,message:row.phase==='confirmed'?`${plan.maximumReduction?`Maximum-HP adjustment ${plan.maximumAdjustment}; HP recalculates on the sheet`:`HP ${plan.hp}`}; temporary HP ${plan.temp}. ${plan.rows.map(r=>`${HEALTH_TYPES[r.type]} ${Math.abs(r.after)}${r.adjustments.length?' ('+r.adjustments.join(', ')+')':''}.`).join(' ')} ${plan.notes.join(' ')}`:row.reason??'Check health operation status.',rows:plan.rows,...(row.phase==='confirmed'&&plan.concentration?{concentration:plan.concentration}:{})};
     }
 }
 export const damageCommands=new DamageCommands();

@@ -69,3 +69,38 @@ console.log('Maximum HP: source adjustment, current-HP bounds, restoration, comb
 
 maxSource.system.traits={di:{value:['ALL']},dm:{amount:{ALL:'-99'}}};
 assert.equal(plan(maxSource,[row('maximum',5)]).maximumAdjustment,-7,'Maximum HP is a healing type for ALL defenses, even when reducing the maximum');
+
+// Native6.1.2 Actor5e.getConcentrationDC and AttributesFields.onUpdateHP:
+// net applied loss, including temporary HP, modern cap30, no legacy cap.
+{
+ const concentrating=structuredClone(source);concentrating.system.traits={};
+ concentrating.effects=[{_id:'focus',type:'base',statuses:['concentrating']}];
+ const calculate=(actor:any,rows:DamageInput[],options:any={rulesVersion:'modern',disableConcentration:false})=>{
+  const p=prepareCharacterContext(actor,options);return planDamage(p.context,p.sourceContext,rows,1,p.actorIssues,p.effects);
+ };
+ assert.deepEqual(calculate(concentrating,[row('untyped',2)]).concentration,{dc:10,loss:2,required:true});
+ assert.deepEqual(calculate(concentrating,[row('untyped',100)]).concentration,{dc:10,loss:18,required:true},'Overkill uses actual lost HP');
+ concentrating.system.attributes.hp={value:200,max:200,temp:0};
+ assert.deepEqual(calculate(concentrating,[row('untyped',81)]).concentration,{dc:30,loss:81,required:true});
+ assert.equal(calculate(concentrating,[row('untyped',81)],{rulesVersion:'legacy',disableConcentration:false}).concentration?.dc,40);
+ assert.equal(calculate(concentrating,[row('untyped',21)]).concentration?.dc,10,'Floor before minimum');
+ assert.equal(calculate(concentrating,[row('untyped',10)],{rulesVersion:'modern',disableConcentration:true}).concentration,undefined);
+ assert.equal(calculate(concentrating,[row('healing',10)]).concentration,undefined);
+ assert.equal(calculate(concentrating,[row('untyped',5),row('temphp',5)]).concentration,undefined,'No challenge for zero net loss');
+ assert.equal(calculate(concentrating,[row('maximum',5)]).concentration,undefined,'At the new effective maximum');
+ concentrating.system.attributes.concentration={limit:0};
+ assert.equal(calculate(concentrating,[row('untyped',10)]).concentration,undefined);
+ concentrating.system.attributes.concentration={limit:1};concentrating.effects[0].disabled=true;
+ assert.equal(calculate(concentrating,[row('untyped',10)]).concentration,undefined,'Disabled focus does not require a save');
+ concentrating.effects=[];
+ assert.equal(calculate(concentrating,[row('untyped',10)]).concentration,undefined,'No concentration effect');
+}
+{
+ const f=runtime(),commands=new DamageCommands(new CommandJournal());
+ f.actor().effects=[{_id:'focus',type:'base',statuses:['concentrating']} as any];
+ const receipt=await commands.apply(f.req,'hero','concentration',[row('untyped',2)],1);
+ assert.equal(receipt.concentration?.dc,10);assert.match(receipt.message,/Concentration save DC 10/);
+ assert.deepEqual((await commands.status(f.req,'hero','concentration')).concentration,receipt.concentration);
+ assert.equal(f.writes(),1,'Reminder does not write or remove effects');
+}
+console.log('Concentration reminders: actual loss, editions, settings, active source and journal receipts PASS');

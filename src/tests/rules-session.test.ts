@@ -46,3 +46,18 @@ formulaActor.system.attributes.death.roll.bonus = '@prof';
 formulaActor.system.rolls.ability.save.bonus = '@prof';
 assert.equal(formulaRoll(formulaActor, 'session:death', diceOpts as any)?.replace(/[()]/g,''), '1d20+0+1d12+1d12+1d12', 'Diamond Soul death save and bonuses use current proficiency dice');
 console.log('Session formula context: selected ability, fallback, cached/current proficiency and dice PASS');
+
+// A selected concentration ability must rebuild the complete save context,
+// not replace only the ability modifier on a Constitution-derived formula.
+{
+ const alternate=structuredClone(actor);
+ alternate.system.abilities.wis={value:14,proficient:0,save:{roll:{bonus:'4',mode:-1}}};
+ alternate.system.attributes.concentration.roll={bonus:'@mod',mode:1};
+ const unchanged=JSON.stringify(alternate),descriptor=findRoll(evaluateCharacter(alternate,opts),'session:concentration')!;
+ assert.equal(descriptor.choices?.initialValue,'con');
+ assert.equal(rollFormula(descriptor,{ability:'wis'}),'1d20+15','WIS2 + Diamond Soul5 + WISsave4 + global2 + selected @mod2; advantage cancels disadvantage');
+ assert.equal(rollFormula(descriptor,{ability:'con'}),'2d20kh1+14','CON3 + save5 + CONsave1 + global2 + selected @mod3');
+ assert.equal(rollFormula(descriptor,{ability:'not-an-ability'}),null);
+ assert.equal(JSON.stringify(alternate),unchanged);
+}
+console.log('Concentration ability choices: shared bonuses, modes and source preservation PASS');
