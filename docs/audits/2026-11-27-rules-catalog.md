@@ -30,9 +30,8 @@ inspected. No live Actor edits or new service connections for this correction.
 User also accepted retaining this module layout and requested more prominent
 tabs after supplying a current Beyond reference. Tabs now use44px bordered
 buttons with a filled/inset active state and8px spacing; focused rendered styling
-inspection passes. The follow-up Checks & saves control sits in the ability-panel
-footer beside the score caption, with desktop/phone layout and dialog opening
-verified. Beyond replica claims are removed from the current feature
+inspection passes. The user rejected the ability-footer placement for Checks & saves; it now sits
+immediately left of Short rest and Long rest in the header. Beyond replica claims are removed from the current feature
 summary. Prior checkpoint screenshots remain dated historical evidence, superseded in
 header layout by this review; operator acceptance of the correction is pending.
 

@@ -55,7 +55,7 @@ appear with character identity on Background. Notes remains an explicit placehol
 Overview adds saves, skills/tools, senses and training. The shared presentation
 helper exposes death-save cells inside HP only at known0currentHP, without
 changing their existing roll eligibility. Hit dice and health inspection open
-from the HP panel; concentration is available through Checks & saves in the ability panel footer;
+from the HP panel; concentration is available through Checks & saves immediately left of the header rest buttons;
 existing rest and SDK dashboard navigation remain accessible. Values and operation
 descriptors still come from the shared model. The mobile bar optionally registers
 with the existing SDK bottom-navigation contract (introduced in SDK2.3.0 / UI

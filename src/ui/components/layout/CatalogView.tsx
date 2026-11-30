@@ -155,7 +155,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
             <strong aria-label={`${ABILITY_FULL_NAME[key]} ${basis} modifier`}><button type="button" className="dnd-catalog-roll" disabled={!chooseRoll || !rollAvailable(cell('abilities', `${key}-mod`))} aria-label={`Roll ${ABILITY_FULL_NAME[key]} Check`} title={cell('abilities', `${key}-mod`)?.roll?.check.unavailableReason} onClick={() => chooseRoll?.(cell('abilities', `${key}-mod`)!.roll!)}><Value cell={cell('abilities', `${key}-mod`)} signed/></button></strong>
             <span aria-label={`${ABILITY_FULL_NAME[key]} ${basis} score`}><Value cell={cell('abilities', key)}/></span>
         </div>)}
-        <div className="dnd-ability-footer"><small>{calculated ? 'Calculated ability scores' : 'Base ability scores'}</small><button type="button" className="dnd-catalog-roll" onClick={() => setChecksOpen(true)}>Checks & saves</button></div>
+        <small>{calculated ? 'Calculated ability scores' : 'Base ability scores'}</small>
     </section>;
     const summary = <div className="dnd-sheet-summary">
         {block('Proficiency', cell('checks', 'baseProficiency'), true)}
@@ -218,7 +218,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
                 <p>{[...group('species').sections, ...group('classes').sections].map(entry => entry.title).join(' · ')}
                     {' · '}<span title={cell('identity', 'level')?.label}>Level <Value cell={cell('identity', 'level')}/></span></p>
             </div>
-            <div className="dnd-sheet-rest"><button type="button" disabled={!isOwner} onClick={() => setRestType('short')}>Short rest</button><button type="button" disabled={!isOwner} onClick={() => setRestType('long')}>Long rest</button></div>
+            <div className="dnd-sheet-rest dnd-sheet-header-actions"><button type="button" onClick={() => setChecksOpen(true)}>Checks & saves</button><button type="button" disabled={!isOwner} onClick={() => setRestType('short')}>Short rest</button><button type="button" disabled={!isOwner} onClick={() => setRestType('long')}>Long rest</button></div>
         </div></header>
         <div className="dnd-play-shell">
             <div className="dnd-sheet-top" aria-label="Character statistics">

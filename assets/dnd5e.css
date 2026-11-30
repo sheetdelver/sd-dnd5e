@@ -831,11 +831,10 @@
 
 /* The same statistics stay mounted when changing pages. Death saves belong to HP. */
 .sdk-module--dnd5e .dnd-sheet-top > .dnd-sheet-defense-row { margin-bottom: 12px; }
-.sdk-module--dnd5e .dnd-ability-footer { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; border-top: 1px solid var(--theme-border); padding: 6px 0; }
-.sdk-module--dnd5e .dnd-ability-footer small { color: var(--text-secondary); font-size: 10px; }
-.sdk-module--dnd5e .dnd-ability-footer button { min-height: 32px; padding: 5px 10px; font-size: 11px; }
 .sdk-module--dnd5e .dnd-hp-death { margin-top: 10px; border-top: 1px solid var(--theme-border); padding-top: 8px; }
 .sdk-module--dnd5e .dnd-hp-death > strong { font-size: 11px; }
 .sdk-module--dnd5e .dnd-hp-death dl { margin: 6px 0; }
 .sdk-module--dnd5e .dnd-hp-death dl > div { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 10px; margin-top: 4px; }
 .sdk-module--dnd5e .dnd-hp-death dd { margin: 0; }
+
+.sdk-module--dnd5e .dnd-sheet-header-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
