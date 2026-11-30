@@ -8,7 +8,7 @@ import { initializeTraitSet606, applyTraitSet606 } from '../../logic/preparation
 import { initializeCustomString606, applyCustomString606, customTraitPath606 } from '../../logic/preparation/trait-strings';
 
 export const finalTraitSetTarget = (key: string) => /^system\.traits\.(?:ci|di|dr|dv|languages|armorProf|weaponProf)\.value$/.test(key)
-    || /^system\.traits\.(?:di|dr|dv|dm)\.bypasses$/.test(key);
+    || /^system\.traits\.(?:di|dr|dv|dm)\.bypasses$/.test(key) || key === 'system.attributes.ac.calcs';
 export const finalTraitTarget = (key: string) => finalTraitSetTarget(key) || customTraitPath606(key);
 export interface FinalTraitResult {
     key: string; value: string[] | string | null; reason?: string; applied: number;

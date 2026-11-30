@@ -47,6 +47,8 @@ sections show linked grants, recorded choices and resource summaries; missing or
 ambiguous class links remain explicit. Stored grants are not granted again. No native browser,
 Beyond service, parallel world store or direct Foundry transport is required.
 
+Combined checks select prepared ability/tool/skill and travel profiles from the same model used by server execution. Partner training does not add partner bonus scopes. Final AC input formulas and speed fields start from prepared values; changing them does not repeat earlier calculations.
+
 ### Calculations and effects
 
 Shared domains map abilities, proficiency, HP/hit dice, saves, skills, tools,

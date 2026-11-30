@@ -1,12 +1,13 @@
 import { composeFinalTraits, finalTraitTarget, type FinalTraitResult } from './final-traits';
+import { sensesSection } from '../shared/traits';
 import { damageDefenses } from '../shared/damage';
 import { composeFinalModes, type FinalModeResult } from './final-modes';
 import { rollModeTarget, rollBoundTarget } from './roll-targets';
-import { composeFinalFormulas, cachedFormulaTarget, finalFormulaTarget, type FinalFormulaResult } from './final-formulas';
+import { composeFinalFormulas, cachedFormulaTarget, preparedFormulaTarget, finalFormulaTarget, type FinalFormulaResult } from './final-formulas';
 import type { RulesContext } from '../shared/context';
 import { number, pathValue } from '../shared/source';
 import { baseMaximumHP, effectiveMaximumHP } from '../shared/health';
-import { armorClassCell } from '../shared/defenses';
+import { armorClassCell, preparedMovement } from '../shared/defenses';
 import { checkSections, initiativeCell, initiativeMode } from '../shared/checks';
 import { cachedCheckPath } from '../shared/phase-values';
 import { numericTarget, type NumericTarget } from './numeric-targets';
@@ -25,6 +26,7 @@ export const finalTrainingTarget = (key: string) => /^system\.(?:abilities\.(?:s
 export function finalNumericTarget(key: string): NumericTarget | null {
     if (finalTrainingTarget(key) || rollBoundTarget(key)) return numericTarget(key);
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.value$/.test(key)) return numericTarget(key);
+    if (/^system\.attributes\.(?:ac\.(?:flat|override|cover)|movement\.multiplier|attunement\.max|concentration\.limit|senses\.ranges\.(?:blindsight|darkvision|tremorsense|truesight))$/.test(key)) return numericTarget(key);
     if (key === 'system.attributes.prof') return numericTarget(key);
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.mod$/.test(key))
         return { label: key.slice(7), initial: null, min: -Infinity };
@@ -33,7 +35,7 @@ export function finalNumericTarget(key: string): NumericTarget | null {
         return { label: key.endsWith('.value') ? 'Current HP' : 'Temporary HP', initial: null, integer: true, min: 0 };
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.(check|save)\.value$/.test(key))
         return { label: key.slice(7), initial: null, integer: true, min: -Infinity };
-    if (/^system\.(?:attributes\.(?:hp\.(?:effectiveMax|damage|pct)|ac\.value|init\.(?:total|score))|(?:skills|tools)\.[\w-]+\.total|skills\.[\w-]+\.passive)$/.test(key))
+    if (/^system\.(?:attributes\.(?:hp\.(?:effectiveMax|damage|pct)|ac\.(?:value|base|armor|shield|dex|clamped\.(?:str|dex|con|int|wis|cha))|movement\.max|init\.(?:total|score))|(?:skills|tools)\.[\w-]+\.total|skills\.[\w-]+\.passive)$/.test(key))
         return { label: key.slice(7), initial: null, min: -Infinity };
     return null;
 }
@@ -57,7 +59,14 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
     put(hp + 'damage', prepared === null || effective.value === null ? null : effective.value - prepared);
     put(hp + 'pct', prepared === null || effective.value === null ? null : Math.max(0, Math.min(100, effective.value ? prepared / effective.value * 100 : 0)));
     for (const key of ['temp', 'tempmax', 'dt']) put(hp + key, number(pathValue(context.actor, hp + key) ?? 0));
-    put('system.attributes.ac.value', number(armorClassCell(context).value));
+    const armorSnapshot:Record<string,number|null> = {};
+    put('system.attributes.ac.value', number(armorClassCell(context,armorSnapshot).value));
+    for (const [key,value] of Object.entries(armorSnapshot)) put(`system.${key}`,value);
+    const senses:Record<string,number|null> = {}; sensesSection(context,senses);
+    for(const [key,value] of Object.entries(senses)) put(`system.${key}`,value);
+    const movement = preparedMovement(context);
+    for (const [key,value] of Object.entries(movement.values)) put(`system.attributes.movement.speeds.${key}`,value);
+    put('system.attributes.movement.max',Object.values(movement.values).some(v=>v===null)?null:Math.max(0,...Object.values(movement.values) as number[]));
     const initiative = number(initiativeCell(context).value);
     const mode = initiativeMode(context, String(pathValue(context.actor, 'system.attributes.init.ability') || 'dex'), true);
     put('system.attributes.init.total', initiative);
@@ -76,6 +85,9 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
         for (const field of key === 'dm' ? ['bypasses'] as const : ['value', 'bypasses'] as const)
             setProjectedValue(actor, `system.traits.${key}.${field}`, defenses.issues.length ? { unavailableTrait: defenses.issues.join(' ') } : trait[field]);
     }
+    const acCalcs=pathValue(actor,'system.attributes.ac.calcs') ?? ['unarmored','armored'];
+    const legacyCalc=pathValue(actor,'system.attributes.ac.calc');
+    setProjectedValue(actor,'system.attributes.ac.calcs',Array.isArray(acCalcs)?[...new Set([...acCalcs,...(typeof legacyCalc==='string' && ['unarmored','armored','natural','mage','draconic','unarmoredMonk','unarmoredBarb'].includes(legacyCalc)?[legacyCalc]:[])])]:acCalcs);
     const ci = pathValue(actor, 'system.traits.ci.value');
     if (ci === undefined || Array.isArray(ci)) setProjectedValue(actor, 'system.traits.ci.value',
         [...new Set([...(Array.isArray(ci) ? ci : []), ...(context.conditions?.statuses.has('petrified') ? ['poisoned', 'diseased'] : [])])]);
@@ -101,7 +113,7 @@ export function projectFinalNumbers(context: RulesContext): {
     const modes = composeFinalModes(phaseContext, plan);
     for (const result of modes) if (result.reason) issues.push(`${result.key}: ${result.reason}`);
     const formulas = composeFinalFormulas(phaseContext, plan);
-    context.finalCachedFormulas = { ...context.finalCachedFormulas, ...Object.fromEntries(formulas.filter(result => cachedFormulaTarget(result.key))
+    context.finalCachedFormulas = { ...context.finalCachedFormulas, ...Object.fromEntries(Object.entries(phaseContext.phaseNumbers!).filter(([key])=>preparedFormulaTarget(`system.${key}`)).map(([key,value])=>[key,value===null?null:String(value)])), ...Object.fromEntries(formulas.filter(result => cachedFormulaTarget(result.key))
         .map(result => [result.key.slice(7), result.value])) };
     for (const result of formulas) if (result.reason) issues.push(`${result.key}: ${result.reason}`);
     for (const entry of plan.entries) if (entry.eligibility !== 'excluded') {

@@ -22,15 +22,18 @@ const coefficient = (value: unknown) => value === undefined ? 0 : typeof value =
 const bonus = (source: unknown, path: string, context: RulesContext) => rollBonus(pathValue(source,path),context);
 
 /** Native proficiency ordering, shared by abilities, skills and tools. No named-content grants. */
-function proficiency(context: RulesContext, kind: Kind, ability: string, source: unknown): { value: number; roundUp: boolean } | null {
+export function proficiency(context: RulesContext, kind: Kind, ability: string, source: unknown, combinedSkill = false, combinedTool = false): { value: number; roundUp: boolean } | null {
     const system = record(context.actor.system), flags = record(record(context.actor.flags).dnd5e);
     const own = coefficient(source), global = coefficient(pathValue(system, `rolls.ability.${kind === 'save' ? 'save' : 'check'}.proficiency`));
     const specific = kind === 'skill' || kind === 'tool' ? coefficient(pathValue(system, `rolls.ability.${kind}.proficiency`)) : 0;
-    if (own === null || global === null || specific === null) return null;
+    if (source === null || own === null || global === null || specific === null) return null;
     if (kind === 'save') return { value: Math.max(flags.diamondSoul === true ? 1 : own, global), roundUp: false };
-    const toolBase = Math.max(own, specific);
-    if (kind === 'tool' && toolBase === 1 && flags.toolExpertise === true) return { value: 2, roundUp: false };
-    let value = Math.max(toolBase, global);
+    const toolGlobal = combinedTool ? coefficient(pathValue(system, 'rolls.ability.tool.proficiency')) : 0;
+    const skillGlobal = combinedSkill ? coefficient(pathValue(system, 'rolls.ability.skill.proficiency')) : 0;
+    if (toolGlobal === null || skillGlobal === null) return null;
+    const toolBase = Math.max(own, combinedTool && kind === 'skill' ? 0 : specific, toolGlobal);
+    if ((kind === 'tool' || combinedTool) && toolBase === 1 && flags.toolExpertise === true) return { value: 2, roundUp: false };
+    let value = Math.max(toolBase, global, skillGlobal, specific);
     const physical = ['str', 'dex', 'con'].includes(ability);
     if (value < 1) {
         if (flags.remarkableAthlete === true && physical) {
@@ -38,14 +41,14 @@ function proficiency(context: RulesContext, kind: Kind, ability: string, source:
             if (context.options.rulesVersion === 'legacy') return { value: .5, roundUp: true };
         }
         if (flags.jackOfAllTrades === true) {
-            if (kind !== 'skill' && !context.options.rulesVersion) return null;
-            if (kind === 'skill' || context.options.rulesVersion === 'legacy') value = .5;
+            if (kind !== 'skill' && !combinedSkill && !context.options.rulesVersion) return null;
+            if (kind === 'skill' || combinedSkill || context.options.rulesVersion === 'legacy') value = .5;
         }
     }
     return { value, roundUp: false };
 }
 
-export function baseCheck(context: RulesContext, kind: Kind, ability: string, source: unknown, key?: string, rollType?: string,phase:'prepared'|'execution'='execution'): CheckResult {
+export function baseCheck(context: RulesContext, kind: Kind, ability: string, source: unknown, key?: string, rollType?: string,phase:'prepared'|'execution'='execution', selection: {partner?: string; pace?: string} = {}): CheckResult {
     const preparedContext = context, preparedSystem = record(context.actor.system);
     if (phase === 'execution') context = executionContext(context);
     const system = record(context.actor.system), data = key && (kind === 'skill' || kind === 'tool') ? record(record(system[kind === 'skill' ? 'skills' : 'tools'])[key]) : record(source), abl = record(record(system.abilities)[ability]);
@@ -55,15 +58,18 @@ export function baseCheck(context: RulesContext, kind: Kind, ability: string, so
     // Native skill/tool effectValue retains initial training; final .value is
     // presentation/Reliable Talent metadata, not a replacement for effectValue.
     const preparedData = key && (kind === 'skill' || kind === 'tool') ? record(record(preparedSystem[kind === 'skill' ? 'skills' : 'tools'])[key]) : record(source);
+    const partnerKind = kind === 'skill' ? 'tool' : 'skill';
+    const partnerData = selection.partner ? record(record(preparedSystem[partnerKind === 'skill' ? 'skills' : 'tools'])[selection.partner]) : null;
+    const ownTraining = coefficient(preparedData.value), partnerTraining = partnerData ? coefficient(partnerData.value) : 0;
     const prof = proficiency(kind === 'check' || kind === 'save' ? preparedContext : context, kind, ability,
-        kind === 'check' ? 0 : kind === 'save' ? record(record(preparedSystem.abilities)[ability]).proficient : preparedData.value);
+        kind === 'check' ? 0 : kind === 'save' ? record(record(preparedSystem.abilities)[ability]).proficient : partnerData ? ownTraining === null || partnerTraining === null ? null : Math.max(ownTraining, partnerTraining) : preparedData.value, !!partnerData && partnerKind === 'skill', !!partnerData && partnerKind === 'tool');
     if (!prof) return { total: null, coefficient: null, reason: 'Training or an edition-dependent feature needs valid source/settings.' };
     if (prof.value !== 0 && proficiencyBase === null) return { total: null, coefficient: prof.value, reason: 'Class levels are needed for proficiency.' };
     const bonuses = [bonus(system, `rolls.ability.${kind === 'save' ? 'save' : 'check'}.bonus`, context)];
     if (kind === 'check' || kind === 'save') bonuses.push(bonus(abl, `${kind}.roll.bonus`, context));
     else bonuses.push(bonus(data, 'roll.bonus', context), bonus(abl, 'check.roll.bonus', context), bonus(system, `rolls.ability.${kind}.bonus`, context));
     if (bonuses.some(value => value.flat === null)) return { total: null, coefficient: prof.value, reason: 'A bonus has an unresolved formula or unsupported dice expression.' };
-    const rules = rollRules(context,kind === 'save' ? 'save' : 'check',{ability,proficient:prof.value>=1,type:rollType ?? (kind === 'skill' || kind === 'tool' ? kind : 'ability'),...(kind === 'skill' || kind === 'tool' ? {[kind]:key} : {})},context.bindings,false,undefined,phase);
+    const rules = rollRules(context,kind === 'save' ? 'save' : 'check',{ability,proficient:prof.value>=1,type:rollType ?? (kind === 'skill' || kind === 'tool' ? kind : 'ability'),...(kind === 'skill' || kind === 'tool' ? {[kind]:key,...(selection.partner?{[partnerKind]:selection.partner}:{})} : {})},context.bindings,false,undefined,phase);
     if(rules.reason)return {total:null,coefficient:prof.value,reason:rules.reason};
     const flat = (prof.roundUp ? Math.ceil : Math.floor)((proficiencyBase ?? 0) * prof.value);
     const paths = kind === 'check' || kind === 'save'
@@ -71,6 +77,17 @@ export function baseCheck(context: RulesContext, kind: Kind, ability: string, so
         : [`abilities.${ability}.check.roll`, 'rolls.ability.check', `rolls.ability.${kind}`, `${kind === 'skill' ? 'skills' : 'tools'}.${key}.roll`];
     const passivePaths = kind === 'skill' || kind === 'tool' ? [paths[0],paths[3],paths[1],paths[2]] : paths;
     const extra = conditionCheckModes(context, kind, ability);
+    if (partnerData) {
+        const first = proficiency(preparedContext,kind,text(preparedData.ability) ?? (kind === 'skill' ? SKILL_ABILITIES[key ?? ''] : 'int'),preparedData.value);
+        const second = proficiency(preparedContext,partnerKind,text(partnerData.ability) ?? (partnerKind === 'skill' ? SKILL_ABILITIES[selection.partner!] : 'int'),partnerData.value);
+        if (!first || !second) return {total:null,coefficient:null,reason:'Combined training is unavailable.'};
+        if ((preparedContext.proficiency ?? 0) > 0 && first.value > 0 && second.value > 0) extra.push(1);
+    }
+    const skill = kind === 'skill' ? key : selection.partner;
+    if (selection.pace && selection.pace !== 'none') {
+        if (['prc','sur'].includes(skill ?? '')) extra.push(selection.pace === 'slow' ? 1 : selection.pace === 'fast' ? -1 : 0);
+        if (skill === 'ste' && ['normal','fast'].includes(selection.pace)) extra.push(-1);
+    }
     if (kind === 'skill' && key === 'ath' && context.options.rulesVersion === 'modern' && record(record(context.actor.flags).dnd5e).remarkableAthlete === true) extra.push(1);
     const cover = kind === 'save' && ability === 'dex' ? Math.max(number(pathValue(system, 'attributes.ac.cover')) ?? 0, context.conditions?.cover ?? 0) : 0;
     return { total: modifier + flat + rules.bonus + bonuses.reduce<number>((sum, value) => sum + value.flat!, 0) + (context.conditions?.rollReduction ?? 0) + cover,

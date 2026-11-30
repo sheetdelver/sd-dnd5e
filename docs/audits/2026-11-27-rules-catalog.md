@@ -1273,3 +1273,9 @@ The prior late-trait checkpoint passed46 catalog suites and503-file typing.
 This checkpoint passes47 catalog suites and504-file typing. Isolated package and
 public-boundary checks are recorded with the current handoff. No live Actor, chat
 or resource writes and no Core/SDK changes; native/operator acceptance remains distinct.
+
+### November29 — combined checks and remaining prepared fields
+
+Combined skill/tool profiles use maximum training, tool expertise and native dual-training advantage, with primary check scopes preserved. Travel pace follows native6.1.2 Perception/Survival/Stealth mappings. Choices are shared by preview and server validation; unknown identities and options are rejected. Existing ability-choice regression now includes combined training and pace cancellation.
+
+Final AC bonus/min and movement speeds compose from prepared values. AC totals and maximum speed stay cached; fresh references and speed display see final expressions. Final senses use species fallback before effects. AC calculation sets compose without rebuilding AC. The retained-formula regression covers these interactions. No native runtime comparison is claimed.

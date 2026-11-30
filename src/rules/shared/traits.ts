@@ -79,7 +79,7 @@ export function traitSections(context: RulesContext): RuleSection[] {
 }
 
 const SENSES: Record<string, string> = { darkvision: 'Darkvision', blindsight: 'Blindsight', tremorsense: 'Tremorsense', truesight: 'Truesight' };
-export function sensesSection(context: RulesContext): RuleSection {
+export function sensesSection(context: RulesContext, snapshot?:Record<string,number|null>): RuleSection {
     const source = record(record(record(context.actor.system).attributes).senses), ranges = record(source.ranges);
     const species = context.owned.filter(item => item.type === 'race' && record(item.system).identified !== false);
     const racial = species.length === 1 ? record(record(species[0].system).senses) : {}, racialRanges = record(racial.ranges);
@@ -87,10 +87,13 @@ export function sensesSection(context: RulesContext): RuleSection {
     const cells = Object.entries(SENSES).map(([key, label]): RuleCell => {
         // Native prepareRace fills null ranges; an explicit zero overrides the species.
         const fallback = ranges[key] === null || ranges[key] === undefined;
-        const raw = fallback ? racialRanges[key] ?? 0 : ranges[key], value = number(raw);
+        const raw = fallback ? racialRanges[key] ?? 0 : ranges[key];
+        const final = context.finalNumbers?.[`system.attributes.senses.ranges.${key}`];
+        const value = final ? final.value : number(raw);
+        if(snapshot) snapshot[`attributes.senses.ranges.${key}`]=fallback&&species.length>1?null:value;
         const valid = value !== null && Number.isInteger(value) && value >= 0 && !(fallback && species.length > 1);
         return { id: key, label, state: valid ? 'base' : 'pending', value: valid ? units ? `${value} ${units}` : value : null,
-            note: valid ? `Actor range with species fallback. Effects and conditions excluded.${units ? '' : ' Distance units are not recorded.'}`
+            note: valid ? `Actor range with species fallback. Final mapped range effects included.${units ? '' : ' Distance units are not recorded.'}`
                 : 'A sense range or the selected species needs valid source data.' };
     });
     cells.push({ id: 'special', label: 'Special senses', state: species.length > 1 ? 'pending' : 'source',

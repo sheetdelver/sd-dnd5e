@@ -17,7 +17,8 @@ const RETAINED_FORMULA_DEFAULTS: Readonly<Record<string, string>> = {
         [`attributes.encumbrance.bonuses.${key}`, ''], [`attributes.encumbrance.multipliers.${key}`, '1'],
     ])),
 };
-export const cachedFormulaTarget = (key: string) => key.startsWith('system.') && Object.hasOwn(RETAINED_FORMULA_DEFAULTS, key.slice(7));
+export const preparedFormulaTarget = (key:string) => /^system\.attributes\.(?:ac\.(?:bonus|min)|movement\.speeds\.(?:walk|fly|swim|climb|burrow))$/.test(key);
+export const cachedFormulaTarget = (key: string) => preparedFormulaTarget(key) || key.startsWith('system.') && Object.hasOwn(RETAINED_FORMULA_DEFAULTS, key.slice(7));
 export function retainedFormulas(actor: Record<string, unknown>): Record<string, string | null> {
     return Object.fromEntries(Object.entries(RETAINED_FORMULA_DEFAULTS).map(([key, initial]) => {
         const value = pathValue(actor, `system.${key}`);

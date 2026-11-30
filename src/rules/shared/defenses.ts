@@ -3,7 +3,7 @@ import type { RulesContext } from './context';
 import { number, record, text, pending } from './source';
 import { armorFormulas, type ArmorFormula } from '../items/armor/calculations';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
-import { finalCell } from './phase-values';
+import { finalCell, executionBindings } from './phase-values';
 
 const NOTE = 'Calculated from stored configuration, equipment and mapped effects/conditions. Transformation merges remain unresolved.';
 const armorType = (item: Record<string, unknown>) => text(record(record(item.system).type).value);
@@ -26,17 +26,21 @@ function armorValue(item: Record<string, unknown> | undefined, context: RulesCon
     return bonus === null ? null : base + bonus;
 }
 
-export function armorClassCell(context: RulesContext): RuleCell {
+export function armorClassCell(context: RulesContext, snapshot?: Record<string, number | null>): RuleCell {
     if (context.finalNumbers?.['system.attributes.ac.value']) return finalCell(context, 'system.attributes.ac.value', {
         id: 'baseAC', label: 'Armor class', value: null, state: 'calculated', note: NOTE,
     });
     const ac = record(record(record(context.actor.system).attributes).ac);
-    const base = pending('baseAC', 'Armor class (base)', 'An armor value or selected AC formula needs interpretation.');
-    const override = number(ac.override);
-    if (override !== null) return { ...base, state: 'base', value: override, note: `Stored AC override. ${NOTE}` };
-    if (ac.calc === 'flat') { const value = number(ac.flat); return value === null ? base : { ...base, state: 'calculated', value }; }
+    const override = ac.calc === 'flat' ? number(ac.flat) ?? 0 : number(ac.override);
+    const base: RuleCell = override === null ? pending('baseAC', 'Armor class (base)', 'An armor value or selected AC formula needs interpretation.')
+        : {id:'baseAC',label:'Armor class',value:override,state:'base',note:NOTE};
+    const put = (key:string,value:number|null) => { if(snapshot) snapshot[`attributes.ac.${key}`]=value; };
+    for (const key of ['armor','shield','base','bonus','min','dex',...['str','dex','con','int','wis','cha'].map(k=>`clamped.${k}`)]) put(key,null);
+    put('override',override); put('flat',number(ac.flat)??0);
+    put('cover',Math.max(number(ac.cover)??0,context.conditions?.cover??0));
     const { armor, shield, multiple } = equipment(context);
     const armorAC = armor ? armorValue(armor, context) : 10, shieldAC = armorValue(shield, context);
+    put('armor',armorAC);put('shield',shieldAC);
     if (armorAC === null || shieldAC === null) return base;
     const flat = number(ac.flat) ?? 0;
     const bindings: Record<string, number> = { ...context.bindings, 'attributes.ac.armor': armorAC, 'attributes.ac.shield': shieldAC, 'attributes.ac.flat': flat };
@@ -47,6 +51,7 @@ export function armorClassCell(context: RulesContext): RuleCell {
         if (modifier !== undefined) bindings[`attributes.ac.clamped.${key}`] = armor && armorType(armor) === 'heavy' ? 0 : Math.min(modifier, number(cap) ?? Infinity);
     }
     if (bindings['attributes.ac.clamped.dex'] !== undefined) bindings['attributes.ac.dex'] = bindings['attributes.ac.clamped.dex'];
+    for (const [key,value] of Object.entries(bindings)) if(key.startsWith('attributes.ac.')) put(key.slice(14),value);
     let selected = ac.calcs ?? ['unarmored', 'armored'];
     if (text(ac.calc) && Object.hasOwn(armorFormulas, String(ac.calc)) && Array.isArray(selected)) selected = [...new Set([...selected, ac.calc])];
     if (!Array.isArray(selected) || selected.some(key => typeof key !== 'string' || !Object.hasOwn(armorFormulas, key))) return base;
@@ -61,16 +66,18 @@ export function armorClassCell(context: RulesContext): RuleCell {
     const values = candidates.filter(candidate => candidate.formula && (candidate.armored === undefined || candidate.armored === !!armor)
         && (candidate.shielded === undefined || candidate.shielded === !!shield)).map(candidate => formula(candidate.formula, bindings));
     const bonus = formula(ac.bonus ?? '', bindings), minimum = formula(ac.min ?? '', bindings);
+    put('bonus',bonus);put('min',minimum);
     if (values.some(value => value === null) || bonus === null || minimum === null) return base;
+    const acBase = values.length ? Math.max(...values as number[]) : flat; put('base',acBase);
     const cover = Math.max(number(ac.cover) ?? 0, context.conditions?.cover ?? 0);
-    return { ...base, state: 'base', value: Math.max(minimum, (values.length ? Math.max(...values as number[]) : flat) + shieldAC + bonus + cover),
+    return { ...base, state: 'base', value: override ?? Math.max(minimum, acBase + shieldAC + bonus + cover),
         note: `${NOTE}${multiple ? ' Multiple armor/shields are equipped; the first of each in source order is used, as in Foundry.' : ''}` };
 }
 
 const MOVEMENT: Record<string, string> = { walk: 'Walking', burrow: 'Burrowing', climb: 'Climbing', fly: 'Flying', swim: 'Swimming' };
 // Native 6.1.2 uses simplified distance conversions, not physical SI conversion.
 const FEET_PER_UNIT: Record<string, number> = { ft: 1, mi: 5280, m: 10 / 3, km: 10000 / 3 };
-export function movementSection(context: RulesContext): RuleSection {
+export function preparedMovement(context: RulesContext) {
     const system = record(context.actor.system), source = record(record(system.attributes).movement), speeds = record(source.speeds);
     const species = context.owned.filter(item => item.type === 'race' && record(item.system).identified !== false);
     const racial = species.length === 1 ? record(record(species[0].system).movement) : {};
@@ -84,7 +91,7 @@ export function movementSection(context: RulesContext): RuleSection {
     const condition = context.conditions, conditionReduction = condition?.speedReduction ?? 0;
     const reduced = conditionReduction === 0 ? 0 : units && Object.hasOwn(FEET_PER_UNIT, units) ? conditionReduction / FEET_PER_UNIT[units] : null;
     const multiplier = (source.multiplier === undefined ? 1 : number(source.multiplier));
-    const cells = Object.entries(MOVEMENT).map(([key, label]): RuleCell => {
+    const values = Object.fromEntries(Object.entries(MOVEMENT).map(([key]) => {
         const own = speeds[key], fallback = !own;
         const raw = fallback ? racialSpeeds[key] ?? '' : own;
         const speed = formula(raw, context.bindings);
@@ -99,10 +106,18 @@ export function movementSection(context: RulesContext): RuleSection {
             else if (condition.statuses.has('encumbered')) value = Math.max(0, value - penalties[0]);
             if (condition.statuses.has('exceedingCarryingCapacity')) value = Math.min(value, penalties[2]);
         }
-        return { id: key, label: `${label} speed (base)`, state: value === null ? 'pending' : 'base', value: value === null ? null : units ? `${value} ${units}` : value,
-            note: value === null ? 'Speed formula, species selection, armor strength or distance units need interpretation.'
-                : `Stored speed with species fallback, speed bonus and armor strength reduction. Mapped effects, conditions and recorded encumbrance included.${units ? '' : ' Distance units are not recorded.'}` };
+        return [key,value];
+    }));
+    return {values,units,hover:species.length > 1 ? null : source.hover === true || racial.hover === true};
+}
+export function movementSection(context: RulesContext): RuleSection {
+    const prepared = preparedMovement(context), bindings = executionBindings(context);
+    const cells: RuleCell[] = Object.entries(MOVEMENT).map(([key,label])=> {
+        const path = `attributes.movement.speeds.${key}`;
+        const value = Object.hasOwn(context.finalCachedFormulas??{},path) ? bindings[path] ?? null : prepared.values[key];
+        return {id:key,label:`${label} speed (base)`,state:value===null?'pending':'calculated',value:value===null?null:prepared.units?`${value} ${prepared.units}`:value,
+            note:value===null?'Speed formula, species, armor or final effect needs interpretation.':'Prepared speed with final changes; earlier movement restrictions are not applied twice.'};
     });
-    cells.push({ id: 'hover', label: 'Hover (base)', state: species.length > 1 ? 'pending' : 'base', value: species.length > 1 ? null : source.hover === true || racial.hover === true });
+    cells.push({id:'hover',label:'Hover (base)',state:prepared.hover===null?'pending':'base',value:prepared.hover});
     return { id: 'character-movement', title: 'Movement (base)', ruleId: 'character/movement', cells };
 }

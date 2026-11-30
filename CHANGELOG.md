@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Combined checks and pace.
+- Final movement and defenses.
+
 - Preserve late formula boundaries
 
 - Compose late trait effects

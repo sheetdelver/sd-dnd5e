@@ -64,3 +64,18 @@ assert.equal(executionBindings(prepareCharacterContext(unknown,options).context)
 assert.equal(section(evaluateCharacter(unknown,options),'character/health').cells.find(c=>c.id==='baseMax')?.value,
     section(baseline,'character/health').cells.find(c=>c.id==='baseMax')?.value,'An unknown later expression does not invalidate cached HP');
 console.log('Final retained formulas: cached outputs, current references, defaults, dependencies and cycles PASS');
+
+const late = structuredClone(actor);
+late.effects[1].system.changes = [change('attributes.ac.bonus','3'),change('attributes.ac.min','20','override'),
+ change('attributes.movement.speeds.walk','10'),change('attributes.movement.multiplier',3),
+ change('attributes.ac.calcs','mage','add'),change('attributes.senses.ranges.darkvision',90,'override')];
+const result = prepareCharacterContext(late,options), lateModel=evaluateCharacter(late,options), refs=executionBindings(result.context);
+assert.deepEqual(result.actorIssues,[]);
+assert.equal(refs['attributes.ac.bonus'],3);
+assert.equal(refs['attributes.ac.min'],20);
+assert.equal(refs['attributes.ac.value'],12,'Late AC bonus and calculation list do not rebuild AC');
+assert.equal(refs['attributes.movement.speeds.walk'],45,'Speed starts from prepared35');
+assert.equal(refs['attributes.movement.max'],35,'Max speed remains a prepared cache');
+assert.equal(section(lateModel,'character/movement').cells[0].value,'45 ft');
+assert.equal(section(lateModel,'character/senses').cells[0].value,'90 ft');
+assert.ok(result.context.finalTraits?.['system.attributes.ac.calcs'].value?.includes('mage'));
