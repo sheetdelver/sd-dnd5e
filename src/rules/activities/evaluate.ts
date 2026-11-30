@@ -4,7 +4,7 @@ import { actionContextCells } from '../shared/action-context';
 import {activityUnavailable} from './availability';
 import {enchantmentChoice} from './enchantment';
 import {spellCacheChoice} from './spell-cache';
-import {linkedSpell} from './linked-spell';
+import {linkedResourceCauses,linkedSpell} from './linked-spell';
 import {activityScaling, formulaScaling, scalingBindings} from './scaling';
 import {resolveForward} from './forward';
 import { executionBindings, executionContext } from '../shared/phase-values';
@@ -63,6 +63,8 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             const unavailable = activityUnavailable(context, item, key);
             const forwarded=resolveForward(item,raw);
             const activity = forwarded.activity, type = text(activity.type) ?? 'unknown', isSpell = item.type === 'spell';
+            const alternateLevels=linkedResourceCauses(context,item,activity,linked).flatMap(cause=>cause.castLevels?.map(option=>Number(option.value))??(cause.defaultCastLevel?[Number(cause.defaultCastLevel)]:[]));
+            const rollLevels=alternateLevels.length?[...new Set([...(linked.levels??[defaultLevel]),...alternateLevels])].sort((a,b)=>a-b):linked.levels;
             const strength = activityScaling(context, item, activity);
             const castingAbility = isSpell ? casting.activityAbilities.get(item) ?? null : casting.defaultAbility;
             const save = record(type === 'check' ? activity.check : activity.save), dc = record(save.dc);
@@ -177,9 +179,9 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                 if (typeof value === 'string' && simpleRollFormula(value) && text(item._id)) {
                     cell.formulaRoll = { key: `activity:${item._id}:${key}:${cell.id}`, label: `${itemName(item)} · ${cell.label.replace(/ \(base\)/, '')}`, formula: value };
                     const spellLevel = number(data.level);
-                    if (isSpell && (!linked.linked || linked.levels) && spellLevel !== null && Number.isInteger(spellLevel) && spellLevel >= 1 && spellLevel <= 9) cell.formulaRoll.choices = {
+                    if (isSpell && (!linked.linked || rollLevels) && spellLevel !== null && Number.isInteger(spellLevel) && spellLevel >= 1 && spellLevel <= 9) cell.formulaRoll.choices = {
                         key: 'castLevel', label: 'Cast level (roll only)', initialValue: String(defaultLevel),
-                        options: (linked.levels ?? Array.from({length: 10 - spellLevel}, (_, i) => spellLevel + i))
+                        options: (rollLevels ?? Array.from({length: 10 - spellLevel}, (_, i) => spellLevel + i))
                             .map(level => ({value: String(level), label: `Level ${level}`, formula: build(level - spellLevel, level)})),
                     };
                     else if (strength && !scalingIssue && modes.length > 1) cell.formulaRoll.contexts = {

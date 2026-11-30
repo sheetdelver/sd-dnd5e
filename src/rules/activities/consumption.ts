@@ -1,4 +1,4 @@
-import {executionExpressions} from '../shared/phase-values';
+import {executionPeriods,executionExpressions} from '../shared/phase-values';
 import {resourceScaling, formulaScaling, scalingBindings} from './scaling';
 import {resourceFormulaBindings} from '../shared/resources';
 import {activityUnavailable} from './availability';
@@ -81,7 +81,7 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     if (linked.reason) issue(linked.reason);
     const selectedCause=cause?descriptor?.causes?.find(option=>option.value===cause):undefined;
     if(cause&&!selectedCause)issue('Choose an available linked casting method.');
-    if(selectedCause&&(requestedLevel||requestedScaling))issue('This casting method uses the spell’s fixed level.');
+    if(selectedCause&&requestedScaling)issue('Choose a level supported by this casting method; resource amounts are not available.');
     const grantActivity=selectedCause?record(record(record(linked.item?.system).activities)[cause]):linked.activity;
     const grantActivityId=selectedCause?cause:linked.activityId;
 
@@ -98,12 +98,13 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     const scaleValue = requestedScaling ? strength?.values.find(value => String(value) === requestedScaling) : strength?.initialValue ?? strength?.values[0];
     if (requestedScaling && scaleValue === undefined) issue('Choose an allowed resource scaling amount.');
     if (scaleValue !== undefined) result.scaling = String(scaleValue);
-    const chosenLevel = requestedLevel ? linked.levels?.find(level => String(level) === requestedLevel) : undefined;
+    const allowedLevels=selectedCause?selectedCause.castLevels?.map(option=>Number(option.value))??[Number(selectedCause.defaultCastLevel)]:linked.levels;
+    const chosenLevel = requestedLevel ? allowedLevels?.find(level => String(level) === requestedLevel) : undefined;
     if (requestedLevel && chosenLevel === undefined) issue('Choose a casting level allowed by the granting item.');
-    const bindings = executionBindings(context), baseLevel = number(data.level) ?? 0, castLevel = selected?.level ?? chosenLevel ?? linked.level ?? baseLevel, increase = scaleValue !== undefined ? scaleValue - 1 : castLevel - baseLevel;
+    const bindings = executionBindings(context), baseLevel = number(data.level) ?? 0, castLevel = selected?.level ?? chosenLevel ?? (selectedCause?Number(selectedCause.defaultCastLevel):linked.level) ?? baseLevel, increase = scaleValue !== undefined ? scaleValue - 1 : castLevel - baseLevel;
     const formulaIncrease = formulaScaling(context, item, increase);
     if (formulaIncrease !== null) Object.assign(bindings, scalingBindings(formulaIncrease));
-    if (linked.levels && !selectedCause) result.castLevel = String(castLevel);
+    if (allowedLevels) result.castLevel = String(castLevel);
     bindings['item.level'] = item.type==='spell' && baseLevel===0 ? increase : castLevel;
     if (number(data.levels) !== null) bindings['item.levels'] = Number(data.levels);
     const ability = casting.activityAbilities.get(item);
@@ -157,7 +158,7 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
         const max = formula(pool.max, poolBindings), spent = current(id, `${path}.spent`, 0);
         if (result.deletions!.some(row => row.itemId === id)) { issue('Multiple costs attempt to consume the same depleted item.'); return; }
         const recovery = Array.isArray(pool.recovery) ? pool.recovery.map(record) : [];
-        const periods = recovery.map(row => String(row.period ?? 'lr')).map(period => period.startsWith('@') ? context.periods[period.slice(1)] : period);
+        const periods = recovery.map(row => String(row.period ?? 'lr')).map(period => period.startsWith('@') ? executionPeriods(context)[period.slice(1)] : period);
         if (periods.some(period => !period)) { issue(`${label}: recovery timing is unresolved.`); return; }
         if (periods.length && periods.every(period => ['turn', 'turnStart', 'turnEnd'].includes(period))) { issue(`${label}: combat-only spending needs combat context.`); return; }
         if (!valid(max) || !valid(spent) || Math.max(0, max - spent) < cost) { issue(`${label}: insufficient or unresolved uses.`); return; }

@@ -19,6 +19,24 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — chained and scaled linked casting
+
+Forward → Forward → Cast now reuses the canonical cache and charges only the
+outer forwarding method. Per-method scaling controls available cast levels,
+resource review and fresh damage rolls. A Forward alternative can use base level
+when the normal Cast is configured to upcast. Intermediate visibility, missing
+IDs, cycles and invalid levels remain rejected; the normal Cast range is not
+widened by an alternative. Variable cantrip amount causes remain manual.
+
+Oracle: native6.1.2 ForwardActivity.use, CastActivity.use,
+ActivityMixin._prepareUsageConfig and ActivityUsageDialog._prepareScalingContext.
+Focused shared model/plan/journal regressions and isolated390/1440 modal checks
+verify selection, request parameters and no duplicate costs/caches. The full
+71module/9tooling suite passed before the final pre-upcast extension; affected
+linked/forward suites and473-file typing cover that extension. No live world
+was changed. Native acceptance remains outstanding. H3 stays partial because
+unsupported leaf execution and cantrip amount forwarding are not complete.
+
 ## November30 — final AC formula arrays
 
 Final add/override formula arrays now compose against the prepared list, including

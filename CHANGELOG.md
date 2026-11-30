@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Expand alternate casting choices
+
 - Preserve final AC formulas
 
 - Compose progression metadata effects

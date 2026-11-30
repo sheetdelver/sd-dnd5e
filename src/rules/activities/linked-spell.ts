@@ -1,3 +1,5 @@
+import {resolveForward} from './forward';
+import type {RuleConsumption} from '../model';
 import {spellCastingRefresh} from './spell-cache';
 import {activityUnavailable} from './availability';
 import {INVENTORY_TYPES} from '../shared/inventory';
@@ -16,17 +18,25 @@ export interface LinkedSpell {
 }
 
 /** Native ForwardActivity cause replaces the spell and Cast resource paths.
- * Direct fixed-level forwards are qualified here; chained/scaled causes keep
- * their separate workflow boundary. No second cached spell is created. */
-export function linkedResourceCauses(context:RulesContext,spell:Record<string,unknown>,activity:Record<string,unknown>,linked=linkedSpell(context,spell)) {
-    if(!linked.item||!linked.activityId||linked.reason||record(activity.consumption).spellSlot===false
-        ||linked.level!==number(record(spell.system).level))return [];
-    return Object.entries(record(record(linked.item.system).activities)).flatMap(([id,raw])=>{
+ * Same-item chains retain the outer cause. Leveled spells use the selected
+ * forwarding method’s bounded levels. No second cached spell is created. */
+export function linkedResourceCauses(context:RulesContext,spell:Record<string,unknown>,activity:Record<string,unknown>,linked=linkedSpell(context,spell)):NonNullable<RuleConsumption['causes']> {
+    if(!linked.item||!linked.activityId||linked.reason||record(activity.consumption).spellSlot===false)return [];
+    return Object.entries(record(record(linked.item.system).activities)).flatMap<NonNullable<RuleConsumption['causes']>[number]>(([id,raw])=>{
         const candidate=record(raw);
-        if(candidate.type!=='forward'||record(candidate.activity).id!==linked.activityId
-            ||record(record(candidate.consumption).scaling).allowed===true
+        if(candidate.type!=='forward'||resolveForward(linked.item!,candidate).targetId!==linked.activityId
             ||activityUnavailable(context,linked.item!,id))return [];
-        return [{value:id,label:text(candidate.name)??'Alternate casting',fixed:true as const}];
+        const scaling=record(record(candidate.consumption).scaling),base=number(record(spell.system).level)!;
+        if(scaling.allowed===true){
+            // Cantrip amount choices remain separate from leveled upcasting.
+            if(base===0)return [];
+            const maximum=activityScalingMaximum(context,linked.item!,scaling.max);
+            if(maximum===null||maximum<1)return [];
+            const levels=Array.from({length:Math.min(10-base,Math.floor(maximum))},(_,index)=>base+index);
+            return [{value:id,label:text(candidate.name)??'Alternate casting',fixed:false,
+                defaultCastLevel:String(base),castLevels:levels.map(level=>({value:String(level),label:`Level ${level}`}))}];
+        }
+        return [{value:id,label:text(candidate.name)??'Alternate casting',fixed:true,defaultCastLevel:String(base)}];
     });
 }
 

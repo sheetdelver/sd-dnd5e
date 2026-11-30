@@ -2549,3 +2549,13 @@ AC calculation and final effects share the same prepared formula list, including
 selected native formulas and initial grants. Late add/override changes are kept
 in the execution projection and effect details. They do not rerun AC selection
 or change its cached value. Malformed final entries remain explicit exceptions.
+
+### Alternate linked casting levels
+
+Same-item Forward chains resolve to the canonical Cast cache, retaining the outer
+method's costs and enforcing every intermediate availability gate. Each method
+has its own validated level range. An explicit Forward method starts at the
+spell's base level even if the canonical Cast specifies a higher level. Roll
+choices include the qualified level ranges; resource review validates the chosen
+method independently. Only its costs are applied, and journal rebuilds retain
+the selected method/level. Variable cantrip amounts through Forward remain manual.

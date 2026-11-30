@@ -200,7 +200,7 @@ console.log('Cached Cast spells: exact source, native overrides, level, combined
     const result=planConsumption(p.context,p.sourceContext,'cache','attack','',p.actorIssues,'',{},'','','alternate');
     assert.deepEqual(result.issues,[]);
     assert.deepEqual(result.changes.map(c=>[c.itemId,c.path,c.after]),[['wild','system.uses.spent',1]],'Only alternate cause cost is paid; neither spell charge nor Cast slot');
-    assert.equal(result.cause,'alternate');assert.equal(result.castLevel,'');
+    assert.equal(result.cause,'alternate');assert.equal(result.castLevel,'1');
     const alternate=evaluateCharacter(a,options).groups.flatMap(g=>g.sections).find(s=>s.itemId==='wand'&&s.activityId==='alternate')!;
     assert.equal(alternate.spellCache?.activityId,'cast','Forward action opens the canonical Cast cache');
     assert.equal(alternate.spellCache?.cached,true);
@@ -222,6 +222,59 @@ console.log('Cached Cast spells: exact source, native overrides, level, combined
     assert.equal(consumptionDescriptor(hidden.context,hidden.context.owned[2],cached.system.activities.attack,'attack')!.causes,undefined);
     grant.system.activities.alternate.visibility={};grant.system.activities.alternate.consumption.scaling.allowed=true;
     const scaled=prepareCharacterContext(a,options);
-    assert.equal(consumptionDescriptor(scaled.context,scaled.context.owned[2],cached.system.activities.attack,'attack')!.causes,undefined,'Scaled alternate causes remain explicit, not guessed');
+    assert.deepEqual(consumptionDescriptor(scaled.context,scaled.context.owned[2],cached.system.activities.attack,'attack')!.causes?.[1].castLevels?.map(c=>c.value),['1','2','3','4','5','6','7','8','9'],'Unbounded source scaling is limited by native spell levels');
 }
 console.log('Linked fixed Forward causes: canonical cache, alternate-only costs, level gates, invalid choices and journal replay PASS');
+
+
+// A chain charges only its outer forwarding cause. Its own scaling range may
+// differ from the canonical Cast and must be revalidated on the server.
+{
+    const a=structuredClone(actor),grant=a.items[1],cached=a.items[2];
+    grant.system.activities.cast.spell.level=1;
+    grant.system.activities.cast.consumption.scaling={allowed:true,max:'2'};
+    grant.system.activities.inner={type:'forward',name:'Inner',activity:{id:'cast'},consumption:{targets:[{type:'itemUses',value:'5'}]}};
+    grant.system.activities.outer={type:'forward',name:'Charged casting',activity:{id:'inner'},consumption:{scaling:{allowed:true,max:'3'},targets:[{type:'itemUses',value:'1',scaling:{mode:'amount'}}]}};
+    const original=JSON.stringify(a),p=prepareCharacterContext(a,options);
+    const choices=consumptionDescriptor(p.context,p.context.owned[2],cached.system.activities.attack,'attack')!.causes!;
+    assert.deepEqual(choices.map(c=>c.value),['','inner','outer']);
+    assert.deepEqual(choices[2].castLevels?.map(c=>c.value),['1','2','3']);
+    const cost=planConsumption(p.context,p.sourceContext,'cache','attack','',p.actorIssues,'',{},'3','','outer');
+    assert.deepEqual(cost.issues,[]);
+    assert.deepEqual(cost.changes.map(c=>[c.itemId,c.path,c.after]),[['wand','system.uses.spent',3]],'Outer scaled cost replaces both intermediate and canonical costs');
+    assert.equal(cost.castLevel,'3');
+    assert.ok(planConsumption(p.context,p.sourceContext,'cache','attack','',p.actorIssues,'',{},'4','','outer').issues.length);
+    assert.ok(planConsumption(p.context,p.sourceContext,'cache','attack','',p.actorIssues,'',{},'3').issues.length,'Alternate range does not widen the standard resource choice');
+    const model=evaluateCharacter(a,options),damage=findFormulaRoll(model,'activity:cache:attack:damage-0')!;
+    assert.ok(damage.choices?.options.some(option=>option.value==='3'),'Fresh roll can select alternate-supported level');
+    assert.equal(formulaRoll(damage,{castLevel:'3'}),'4d6');
+    assert.equal(JSON.stringify(a),original);
+    grant.system.activities.inner.visibility={level:{min:20}};
+    const hidden=prepareCharacterContext(a,options);
+    assert.equal(consumptionDescriptor(hidden.context,hidden.context.owned[2],cached.system.activities.attack,'attack')!.causes,undefined,'Intermediate eligibility is enforced');
+    delete grant.system.activities.inner.visibility;
+    grant.system.activities.inner.activity.id='outer';
+    const cyclic=prepareCharacterContext(a,options);
+    assert.equal(consumptionDescriptor(cyclic.context,cyclic.context.owned[2],cached.system.activities.attack,'attack')!.causes,undefined);
+}
+console.log('Chained/scaled Cast causes: outer costs, per-method levels, fresh roll choices, intermediate gates and cycles PASS');
+
+
+// An explicit Forward cause supplies the spell's base-level casting method,
+// even when the canonical Cast was configured to upcast it automatically.
+{
+    const a=structuredClone(actor),grant=a.items[1];
+    grant.system.activities.alternate={type:'forward',name:'Base-level cast',activity:{id:'cast'},consumption:{targets:[{type:'itemUses',value:'1',scaling:{mode:'amount'}}]}};
+    const p=prepareCharacterContext(a,options);
+    const cost=planConsumption(p.context,p.sourceContext,'cache','attack','',p.actorIssues,'',{},'','','alternate');
+    assert.deepEqual(cost.issues,[]);assert.equal(cost.castLevel,'1');
+    assert.equal(cost.changes.find(c=>c.itemId==='wand')?.after,1,'Canonical level2 does not increase the alternate cost');
+    const replay=planConsumption(p.context,p.sourceContext,'cache','attack','',p.actorIssues,'',{},cost.castLevel,'',cost.cause);
+    assert.deepEqual(replay.issues,[]);assert.deepEqual(replay.changes,cost.changes);
+    const damage=findFormulaRoll(evaluateCharacter(a,options),'activity:cache:attack:damage-0')!;
+    assert.deepEqual(damage.choices?.options.map(c=>c.value),['1','2']);
+    assert.equal(damage.choices?.initialValue,'2');
+    assert.equal(formulaRoll(damage,{castLevel:'1'}),'2d6');
+    assert.equal(formulaRoll(damage,{castLevel:'2'}),'3d6');
+}
+console.log('Pre-upcast Cast alternatives: base-level cause, matching costs/formulas and replay selection PASS');
