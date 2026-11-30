@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {boundedRollFormula,diceExtreme,alterDiceExpression} from '../rules/shared/dice-expression';
-import {criticalDamageFormula,scaledDamageFormula} from '../rules/activities/formulas';
+import {boundFormula,criticalDamageFormula,scaledDamageFormula} from '../rules/activities/formulas';
 import {resolveScales} from '../rules/shared/progression';
 const options={criticalMultiplyNumeric:false,powerfulCritical:false};
 for(const value of ['4d6kh3','2d20kl1','4d6dl1','1d8r1=1','2d6min2','2d6max5','floor(1d6 / 2)+max(1,2)','2d6r<3'])assert.equal(boundedRollFormula(value),true,value);
@@ -56,3 +56,19 @@ assert.equal(criticalDamageFormula('{1d6,1d8}kh1+2',options),'({1d6,1d8}kh1+{1d6
 assert.equal(criticalDamageFormula('{1d6,1d8}kh1',{...options,powerfulCritical:true}),'({1d6,1d8}kh1+8)');
 assert.equal(alterDiceExpression('{1d6,1d8}kh1+2',2),'{1d6,1d8}kh1+4','Native alter leaves child pool rolls unchanged');
 console.log('Roll pools: bounded selection/counts, original child totals, criticals and top-level scaling PASS');
+
+const calculated=(level:number)=>boundFormula('(floor((@details.level+1)/6))d6',{'details.level':level});
+assert.equal(calculated(1),'0');
+assert.equal(calculated(5),'1d6');
+assert.equal(calculated(17),'3d6');
+assert.equal(criticalDamageFormula(calculated(17)!,options),'6d6');
+assert.equal(boundFormula('(@count)d(@faces)+2',{count:2,faces:8}),'2d8+2');
+assert.equal(boundFormula('d(@faces)',{faces:8}),'d8');
+assert.equal(boundFormula('(floor(@count/2))d6kh1',{count:5}),'2d6kh1');
+assert.equal(boundFormula('(1d4)d6',{}),null,'Random counts are not rolled during binding');
+assert.equal(boundFormula('(@count)d6',{count:1.5}),null,'Fractional count scaling is not silently rounded');
+assert.equal(boundFormula('(@count)d6',{count:-1}),null);
+assert.equal(boundFormula('(@count)d6',{count:101}),null);
+assert.equal(boundFormula('1d(@faces)',{faces:0}),null);
+assert.equal(boundFormula('(@count)d6cs>=5',{count:0}),null,'Zero-count modifier behavior needs separate qualification');
+assert.equal(boundFormula('floor(1d6/2)+(@count)d8',{count:2}),'floor(1d6/2)+2d8','Random surrounding expressions remain rolls');

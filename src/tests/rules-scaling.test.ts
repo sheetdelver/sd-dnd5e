@@ -41,3 +41,13 @@ console.log('Shared criticals: configured dice/numeric/maximized variants and ca
 assert.equal(formulaRoll(findFormulaRoll(evaluateCharacter(spellAttack, criticalOptions), 'activity:bolt:attack:damage-0')!, {castLevel:'3',damageMode:'critical'}), '8d6+(3)');
 
 assert.equal(criticalDamageFormula('(1d6-1d6)',criticalOptions),'((1d6-1d6)+(1d6-1d6))','Equal min/max samples do not make independent dice deterministic');
+
+// Deterministic count formulas must reach the same actual damage descriptor,
+// including criticals, rather than only being accepted by a standalone parser.
+const countActor:any=structuredClone(spellAttack);
+countActor.items.at(-1).system.activities.attack.damage={parts:[{custom:{enabled:true,formula:'(floor((@details.level+1)/6))d6'},types:['radiant']}]};
+const countBefore=structuredClone(countActor);
+const countRoll=findFormulaRoll(evaluateCharacter(countActor,criticalOptions),'activity:bolt:attack:damage-0')!;
+assert.equal(formulaRoll(countRoll),'1d6');
+assert.equal(formulaRoll(countRoll,{damageMode:'critical'}),'2d6');
+assert.deepEqual(countActor,countBefore);

@@ -7,6 +7,47 @@ const MODIFIER = /^(?:(?:cs|cf|df|sf)(?:(?:<=|>=|=|<|>)?\d+)?|ms(?:<=|>=|=|<|>)?
 const POOL_MODIFIERS=/^(?:(?:k[hl]?|d[hl]?)\d*|(?:cs|cf)(?:<=|>=|=|<|>)?\d+)*/i;
 const compare=(face:number,operator:string,target:number)=>operator==='<'?face<target:operator==='<='?face<=target:operator==='>'?face>target:operator==='>='?face>=target:face===target;
 
+/** Flatten deterministic parenthetical counts/faces after reference binding.
+ * Native DiceTerm accepts Roll operands; the SDK needs literal positive dice.
+ * Never evaluate random operands here or change surrounding roll groups. */
+export function resolveDiceOperands(input:string):string|null {
+    if(input.length>4096)return null;
+    let source=input;
+    for(let pass=0;pass<128;pass++){
+        let changed=false;
+        for(let i=0;i<source.length;i++){
+            if(source[i].toLowerCase()!=='d')continue;
+            let before=i-1,after=i+1;
+            while(/\s/.test(source[before]??'')&&before>=0)before--;
+            while(/\s/.test(source[after]??'')&&after<source.length)after++;
+            if(source[before]===')'){
+                let start=before,depth=1;
+                while(start>0&&depth){start--;if(source[start]===')')depth++;else if(source[start]==='(')depth--;}
+                if(depth)return null;
+                const fn=/[a-zA-Z]+$/.exec(source.slice(0,start));
+                if(fn)start-=fn[0].length;
+                const value=arithmetic(source.slice(start,before+1),{});
+                if(value===null||!Number.isSafeInteger(value)||value<0||value>100)return null;
+                source=source.slice(0,start)+value+'d'+source.slice(after);changed=true;break;
+            }
+            if(source[after]==='('&&(before<0||/[0-9+*/,{(-]/.test(source[before]))){
+                let end=after+1,depth=1;
+                while(end<source.length&&depth){if(source[end]==='(')depth++;else if(source[end]===')')depth--;end++;}
+                if(depth)return null;
+                const value=arithmetic(source.slice(after,end),{});
+                if(value===null||!Number.isSafeInteger(value)||value<1||value>1e6)return null;
+                source=source.slice(0,i+1)+value+source.slice(end);changed=true;break;
+            }
+        }
+        if(!changed){
+            // With no modifiers, zero dice contribute zero. Do not erase count,
+            // margin or other modifier semantics on an empty pool.
+            return source.replace(/(^|[^\w.])0d\d+(?![\w.])/gi,(_,prefix)=>prefix+'0');
+        }
+    }
+    return null;
+}
+
 /** Reduce innermost pools after dice have been replaced with known numbers.
  * Pool selection uses the original child total, even after a count modifier. */
 function foldPools(source:string):string|null {

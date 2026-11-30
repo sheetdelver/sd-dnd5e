@@ -19,6 +19,20 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — calculated dice operands
+
+The shared binder now resolves deterministic parenthetical count/face formulas,
+including the level-count pattern in native True Strike content, into literal
+SDK dice. Zero plain dice become zero; random/fractional/negative/oversized counts
+and zero-count modifier semantics stay explicit gaps. Damage descriptors,
+criticals and recovery reuse the binder; no randomness occurs during preparation.
+True Strike rider creation and inline damage-type flavors remain separate gaps.
+
+A count regression failed first. Dice/scaling/recovery suites and474-file typing
+pass, including an actual damage/critical descriptor and immutable source.
+Native6.1.2 DamageRoll.#applyCriticalTerm flattens deterministic count rolls;
+Foundry14 DiceTerm evaluates count/face rolls before rolling. C8 remains partial.
+
 ## November30 — ability limits and movement effects
 
 Native equipment/spell content exposed rejected ability maximum, hover and

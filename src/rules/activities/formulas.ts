@@ -1,4 +1,4 @@
-import {diceAtoms,diceExtreme,boundedRollFormula,alterDiceExpression} from '../shared/dice-expression';
+import {diceAtoms,diceExtreme,boundedRollFormula,alterDiceExpression,resolveDiceOperands} from '../shared/dice-expression';
 import type { CharacterRulesModel, RuleFormula } from '../model';
 import type { CatalogOptions } from '../model';
 import type { DamageSource606 } from '../../logic/preparation/damage-source';
@@ -8,12 +8,14 @@ import { deterministicFormula606 as constant } from '../../logic/preparation/det
 export function boundFormula(source: string, bindings: Record<string, number>, expressions: Record<string, string> = {}, preserveTerms = false): string | null {
     if (source.length > 4096) return null;
     let complete = true;
-    const value = source.replace(/@([a-zA-Z][\w.-]*)/g, (_, key) => {
+    const replaced = source.replace(/@([a-zA-Z][\w.-]*)/g, (_, key) => {
         if (Object.hasOwn(expressions, key)) return `(${expressions[key]})`;
         if (!Object.hasOwn(bindings, key)) { complete = false; return `@${key}`; }
         return `(${bindings[key]})`;
     });
     if (!complete) return null;
+    const value=resolveDiceOperands(replaced);
+    if(value===null||/(?:^|[^\w.])0d\d+/i.test(value))return null;
     if (preserveTerms) return value;
     const total = constant(value, bindings);
     return total === null ? value : String(total);

@@ -2,6 +2,12 @@
 
 ## Current rules architecture
 
+The shared formula binder resolves deterministic parenthetical dice counts and
+faces after known references. It emits literal SDK dice, preserving surrounding
+random expressions and critical/scaling behavior. Plain zero dice become zero;
+random, fractional, negative or oversized operands and zero-count modifiers remain
+unavailable. This is formula support, not automatic spell rider creation.
+
 Ability maxima use the native nullable NumberField and prepared default20,
 separate from current scores. Initial and final changes feed shared formula
 bindings without clamping the score. Species hover is prepared once before
