@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Choose alternate linked casting costs
+
 - Compose final numeric progression
 
 - Interpret legacy enchantment fields

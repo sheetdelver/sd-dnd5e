@@ -240,7 +240,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             }
             for (const cell of cells) cell.summary = ['time', 'range', 'target', 'attack', 'dc', 'targets', 'roll'].includes(cell.id) || cell.id.startsWith('damage-') || !!cell.edit;
             if (unavailable) cells.unshift({id: 'availability', label: 'Activity unavailable', state: 'pending', value: null, note: unavailable, summary: true});
-            return { itemId: text(item._id) ?? undefined, activityId: key, description: text(record(data.description).value) ?? undefined, enchantment: enchantmentChoice(context, item, key), spellCache: spellCacheChoice(context, item, key), consumption: consumptionDescriptor(context, item, activity, key, casting), presentation: 'compact', img: text(item.img) ?? undefined, id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${record(raw).type==='forward'?'forward':type}`, cells };
+            return { itemId: text(item._id) ?? undefined, activityId: key, description: text(record(data.description).value) ?? undefined, enchantment: enchantmentChoice(context, item, key), spellCache: spellCacheChoice(context, item, forwarded.targetId && record(record(data.activities)[forwarded.targetId]).type==='cast'?forwarded.targetId:key), consumption: consumptionDescriptor(context, item, activity, key, casting), presentation: 'compact', img: text(item.img) ?? undefined, id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${record(raw).type==='forward'?'forward':type}`, cells };
         });
         byItem.set(item, entries);
         return entries;

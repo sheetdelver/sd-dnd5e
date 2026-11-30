@@ -16,7 +16,7 @@ export function resolveForward(item:Record<string,unknown>,raw:unknown):ForwardR
         seen.add(id);target=record(activities[id]);
     }
     if(!target.type)return {activity:source,reason:'The forwarded activity type is unavailable.'};
-    if(target.type==='cast')return {activity:source,reason:'Forwarding to a linked spell needs the Cast activity workflow.'};
+    if(target.type==='cast')return {activity:source,targetId:id??undefined,reason:'Open the linked spell and choose this casting method in its resource review.'};
     const consume=record(source.consumption),ignoreLinked=item.type==='spell'&&record(target.consumption).spellSlot===false;
     const activity={...target,_id:source._id,name:text(source.name)??target.name,
         consumption:{...consume,...(ignoreLinked?{targets:[]}:{}),spellSlot:false},uses:source.uses,

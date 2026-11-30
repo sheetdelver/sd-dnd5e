@@ -1,7 +1,7 @@
 import {resourceScaling, formulaScaling, scalingBindings} from './scaling';
 import {resourceFormulaBindings} from '../shared/resources';
 import {activityUnavailable} from './availability';
-import {linkedSpell} from './linked-spell';
+import {linkedSpell,linkedResourceCauses} from './linked-spell';
 import {resolveForward} from './forward';
 import { executionBindings } from '../shared/phase-values';
 import {boundFormula,simpleRollFormula} from './formulas';
@@ -15,7 +15,7 @@ import { itemName, number, pathValue, record, text } from '../shared/source';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 
 export interface ConsumptionRoll {key:string;formula:string;label:string;total?:number}
-export interface ConsumptionPlan extends DocumentChanges { castLevel?: string; scaling?: string; rolls:ConsumptionRoll[]; targets:(string|null)[]; weaponChoice:string; label: string; issues: string[]; itemId: string; activityId: string; slot: string }
+export interface ConsumptionPlan extends DocumentChanges { cause?:string; castLevel?: string; scaling?: string; rolls:ConsumptionRoll[]; targets:(string|null)[]; weaponChoice:string; label: string; issues: string[]; itemId: string; activityId: string; slot: string }
 const safeId = (id: unknown): id is string => typeof id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(id);
 const valid = (n: number | null): n is number => n !== null && Number.isSafeInteger(n) && n >= 0 && n <= 1e9;
 const METHODS = new Set(['', 'spell', 'pact', 'innate', 'atwill', 'ritual']);
@@ -56,14 +56,15 @@ export function consumptionDescriptor(context: RulesContext, item: Record<string
     const slots = requiresSlot ? (casting ?? evaluateCasting(context)).slots.filter(pool => pool.level >= level && pool.maximum !== null && pool.maximum > 0)
         .map(pool => ({ value: pool.key, label: `${pool.label} · ${pool.current ?? '?'} remaining` })) : [];
     const scaling = resourceScaling(context, item, activity, linked);
-    return { ...(scaling && !scaling.unavailable ? {scaling: {values: scaling.values, initialValue:scaling.initialValue, note: scaling.note}} : {}), ...(linked.levels ? {castLevels: linked.levels.map(level => ({value: String(level), label: `Level ${level}`})), defaultCastLevel: String(linked.level)} : {}),
+    const causes=linkedResourceCauses(context,item,activity,linked);
+    return { ...(causes.length?{causes:[{value:'',label:text(linked.activity?.name)??'Standard casting',fixed:false},...causes]}:{}), ...(scaling && !scaling.unavailable ? {scaling: {values: scaling.values, initialValue:scaling.initialValue, note: scaling.note}} : {}), ...(linked.levels ? {castLevels: linked.levels.map(level => ({value: String(level), label: `Level ${level}`})), defaultCastLevel: String(linked.level)} : {}),
         ...(hasWeaponCost?{weaponChoices:weaponChoices.map(({value,label})=>({value,label})),defaultWeaponChoice:weaponChoices[0]?.value}:{}),itemId: item._id, activityId, label: `${itemName(item)} · ${text(activity.name) ?? text(activity.type) ?? 'Activity'}`, requiresSlot, slots,
         defaultSlot: slots.find(pool => pool.value === (method === 'pact' ? 'pact' : `spell${level}`))?.value ?? slots[0]?.value ?? '' };
 }
 
 /** Native6.1.2 ConsumptionTargetData/mixin. Coordinates deterministic source costs only. */
-export function planConsumption(context: RulesContext, source: RulesContext, itemId: string, activityId: string, slot: string, actorIssues: string[] = [], weaponChoice = '',resolvedCosts:Record<string,number>={}, requestedLevel = '', requestedScaling = ''): ConsumptionPlan {
-    const result: ConsumptionPlan = { label: 'Activity resources', itemId, activityId, slot, weaponChoice, castLevel: requestedLevel, scaling: requestedScaling, rolls:[], targets:[], changes: [], deletions: [], issues: [] };
+export function planConsumption(context: RulesContext, source: RulesContext, itemId: string, activityId: string, slot: string, actorIssues: string[] = [], weaponChoice = '',resolvedCosts:Record<string,number>={}, requestedLevel = '', requestedScaling = '',cause = ''): ConsumptionPlan {
+    const result: ConsumptionPlan = { label: 'Activity resources', cause, itemId, activityId, slot, weaponChoice, castLevel: requestedLevel, scaling: requestedScaling, rolls:[], targets:[], changes: [], deletions: [], issues: [] };
     const issue = (reason: string) => result.issues.push(reason);
     const item = context.owned.find(item => item._id === itemId && record(item.system).identified !== false);
     const forwarded=resolveForward(item??{},record(record(item?.system).activities)[activityId]);
@@ -77,6 +78,12 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     if (context.itemIssues?.[itemId]?.length || actorIssues.length) issue('Effects affecting this activity or its resource limits need interpretation.');
     const flags = record(record(item.flags).dnd5e), linked = linkedSpell(context, item);
     if (linked.reason) issue(linked.reason);
+    const selectedCause=cause?descriptor?.causes?.find(option=>option.value===cause):undefined;
+    if(cause&&!selectedCause)issue('Choose an available linked casting method.');
+    if(selectedCause&&(requestedLevel||requestedScaling))issue('This casting method uses the spell’s fixed level.');
+    const grantActivity=selectedCause?record(record(record(linked.item?.system).activities)[cause]):linked.activity;
+    const grantActivityId=selectedCause?cause:linked.activityId;
+
     if (['cast', 'forward'].includes(String(activity.type))) issue('Open the cached spell to review linked activity consumption.');
     if (flags.spellLevel || flags.scaling) issue('Preset activity scaling must be resolved in Foundry.');
     if (['legendary', 'mythic', 'crew'].includes(String(record(activity.activation).type))) issue('This activation has additional action costs not mapped for character spending.');
@@ -85,7 +92,7 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     const selected = descriptor?.requiresSlot ? casting.slots.find(pool => pool.key === slot && descriptor.slots.some(option => option.value === slot)) : null;
     if (descriptor?.requiresSlot && !selected) issue('Choose an available spell-slot pool at or above the spell level.');
     if (!descriptor?.requiresSlot && slot) issue('This activity does not consume a casting slot.');
-    const strength = resourceScaling(context, item, activity, linked);
+    const strength = selectedCause?undefined:resourceScaling(context, item, activity, linked);
     if (strength?.unavailable) issue(strength.unavailable);
     const scaleValue = requestedScaling ? strength?.values.find(value => String(value) === requestedScaling) : strength?.initialValue ?? strength?.values[0];
     if (requestedScaling && scaleValue === undefined) issue('Choose an allowed resource scaling amount.');
@@ -95,7 +102,7 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     const bindings = executionBindings(context), baseLevel = number(data.level) ?? 0, castLevel = selected?.level ?? chosenLevel ?? linked.level ?? baseLevel, increase = scaleValue !== undefined ? scaleValue - 1 : castLevel - baseLevel;
     const formulaIncrease = formulaScaling(context, item, increase);
     if (formulaIncrease !== null) Object.assign(bindings, scalingBindings(formulaIncrease));
-    if (linked.levels) result.castLevel = String(castLevel);
+    if (linked.levels && !selectedCause) result.castLevel = String(castLevel);
     bindings['item.level'] = item.type==='spell' && baseLevel===0 ? increase : castLevel;
     if (number(data.levels) !== null) bindings['item.levels'] = Number(data.levels);
     const ability = casting.activityAbilities.get(item);
@@ -159,19 +166,21 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
             if (!result.deletions!.some(row => row.itemId === id)) write(id, `${path}.spent`, 0, `${label} spent`);
         } else write(id, `${path}.spent`, after, `${label} spent`);
     };
-    const groups = [{item, activityId, consume, bindings, prefix: ''}];
-    if (linked.item && linked.activity && linked.activityId && consume.spellSlot !== false) {
+    const groups = selectedCause?[]:[{item, activityId, consume, bindings, prefix: ''}];
+    if (linked.item && grantActivity && grantActivityId && consume.spellSlot !== false) {
         const sourceIncrease=number(record(record(linked.item.flags).dnd5e).scaling??0);
         if(sourceIncrease===null||!Number.isSafeInteger(sourceIncrease)||sourceIncrease<0||sourceIncrease>100)issue('The granting item’s preset scaling is unresolved.');
         const sourceBindings: Record<string, number> = {...executionBindings(context), ...scalingBindings(sourceIncrease??0)}, sourceData = record(linked.item.system);
         // Native getLinkedActivity returns the original granting activity.
         // Its formulas keep its own scaling and configured Cast level; only
         // explicit cost-scaling steps inherit the selected usage configuration.
-        sourceBindings['item.level'] = linked.level ?? baseLevel;
+        if(selectedCause){
+            if(number(sourceData.level)!==null)sourceBindings['item.level']=Number(sourceData.level);
+        }else sourceBindings['item.level'] = linked.level ?? baseLevel;
         if (number(sourceData.levels) !== null) sourceBindings['item.levels'] = Number(sourceData.levels);
         Object.assign(sourceBindings,resourceFormulaBindings(linked.item,sourceBindings,casting.slots));
-        groups.push({item: linked.item, activityId: linked.activityId, consume: record(linked.activity.consumption), bindings: sourceBindings, prefix: 'linked-'});
-        if (['legendary', 'mythic', 'crew'].includes(String(record(linked.activity.activation).type))) issue('The linked source has additional action costs not mapped for character spending.');
+        groups.push({item: linked.item, activityId: grantActivityId, consume: record(grantActivity.consumption), bindings: sourceBindings, prefix: 'linked-'});
+        if (['legendary', 'mythic', 'crew'].includes(String(record(grantActivity.activation).type))) issue('The linked source has additional action costs not mapped for character spending.');
     }
     for (const group of groups) {
         const targets = group.consume.targets ?? [];

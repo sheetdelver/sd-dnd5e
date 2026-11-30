@@ -8,17 +8,22 @@ import { useReviewedOperation } from '../shared/useReviewedOperation';
 export default function CatalogConsumptionModal({ value, onClose }: { value: RuleConsumption; onClose: () => void }) {
     const [slot, setSlot] = useState(value.defaultSlot),[weaponChoice,setWeaponChoice]=useState(value.defaultWeaponChoice??'');
     const [scaling, setScaling] = useState(String(value.scaling?.initialValue ?? value.scaling?.values[0] ?? ''));
+    const [cause,setCause]=useState('');
+    const fixedCause=value.causes?.find(option=>option.value===cause)?.fixed===true;
     const [castLevel, setCastLevel] = useState(value.defaultCastLevel ?? '');
     const { actorId, operationId, outcome, setOutcome, busy, error, setError, submitted, connected, request, clear } = useReviewedOperation<ConsumptionPlan>(
-        '/api/modules/dnd5e/consumption', 'dnd5e-consumption-v1', { itemId: value.itemId, activityId: value.activityId, slot,...(value.weaponChoices?{weaponChoice}:{}),...(value.castLevels?{castLevel}:{}),...(value.scaling?{scaling}:{}) });
+        '/api/modules/dnd5e/consumption', 'dnd5e-consumption-v1', { itemId: value.itemId, activityId: value.activityId, slot,...(value.weaponChoices?{weaponChoice}:{}),...(value.castLevels?{castLevel}:{}),...(value.scaling?{scaling}:{}),...(value.causes?{cause}:{}) });
     return <BaseModal open onClose={onClose} title="Review resources" maxWidth={600}><div className="dnd5e-recovery-review">
         <h3>{outcome?.preview.label ?? value.label}</h3>
         <p>Review this activity’s resource costs and recovery. Roll separately; target effects and concentration are handled separately.</p>
         {!operationId && <>
-            {value.scaling && <label>Amount <select aria-label="Amount" value={scaling} disabled={busy} onChange={e => {setScaling(e.target.value); setOutcome(undefined);}}>
+            {value.causes && <label>Casting method <select aria-label="Casting method" value={cause} disabled={busy} onChange={e=>{setCause(e.target.value);setCastLevel(e.target.value?'':value.defaultCastLevel??'');setScaling(e.target.value?'':String(value.scaling?.initialValue??value.scaling?.values[0]??''));setOutcome(undefined);}}>
+                {value.causes.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
+            </select></label>}
+            {value.scaling && !fixedCause && <label>Amount <select aria-label="Amount" value={scaling} disabled={busy} onChange={e => {setScaling(e.target.value); setOutcome(undefined);}}>
                 {value.scaling.values.map(amount => <option key={amount} value={String(amount)}>{amount}</option>)}
             </select>{value.scaling.note && <span>{value.scaling.note}</span>}</label>}
-            {value.castLevels && <label>Cast level <select aria-label="Cast level" value={castLevel} disabled={busy} onChange={e => {setCastLevel(e.target.value); setOutcome(undefined);}}>
+            {value.castLevels && !fixedCause && <label>Cast level <select aria-label="Cast level" value={castLevel} disabled={busy} onChange={e => {setCastLevel(e.target.value); setOutcome(undefined);}}>
                 {value.castLevels.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select></label>}
             {value.requiresSlot && <label>Spell slot <select aria-label="Spell slot" value={slot} disabled={busy} onChange={e => { setSlot(e.target.value); setOutcome(undefined); }}>

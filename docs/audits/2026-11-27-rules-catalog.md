@@ -4,6 +4,24 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — fixed linked casting alternatives
+
+Native6.1.2 Wild Companion offers either a slot or Wild Shape use. Direct,
+fixed-level Forward → Cast alternatives now open the canonical spell cache and
+appear as casting methods in resource review. The chosen cause replaces both
+spell and ordinary Cast costs. Invalid IDs, unavailable activity levels and
+incompatible upcast/amount selections reject; no duplicate cache is created.
+Scaled, chained and pre-upcast alternatives remain explicit boundaries.
+
+References: ForwardActivity.use, CastActivity.use, ActivityMixin._prepareUsageConfig/
+_prepareUsageUpdates/getLinkedActivity. Focused tests cover default/alternate
+resources, canonical cache identity, source integrity, server review and replay.
+Isolated390/1440 dialog checks verified selection, hidden inapplicable level input,
+restored default selection, exact request IDs and no browser errors. The phone
+capture was inspected. This is synthetic SDK/browser evidence, not live Wild
+Companion or summoning acceptance. All71module/9tooling suites and470-file typing
+pass. H3 remains partial.
+
 ## November30 — final numeric progression effects
 
 Final numeric ScaleValue changes now start from the resolved owned advancement

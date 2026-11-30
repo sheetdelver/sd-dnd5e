@@ -185,3 +185,43 @@ console.log('Cached Cast spells: exact source, native overrides, level, combined
     assert.equal(items[1].system.uses.spent, 5, 'Random cost rebuilding retains the selected upcast level');
     await c.execute(f.req, 'hero', review.operationId!); assert.equal(writes, 1);
 }
+
+// Native6.1.2 ForwardActivity.use -> CastActivity.use keeps one cache, while
+// ActivityMixin uses the forwarding cause instead of spell/Cast resource costs.
+{
+    const a=structuredClone(actor),grant=a.items[1],cached=a.items[2];
+    grant.system.activities.cast.spell.level=1;
+    grant.system.activities.cast.consumption={scaling:{allowed:true,max:'3'},targets:[{type:'spellSlots',target:'1',value:'1',scaling:{mode:'level'}}]};
+    grant.system.activities.alternate={_id:'alternate',type:'forward',name:'Cast with Wild Shape',activity:{id:'cast'},consumption:{scaling:{allowed:false},targets:[{type:'itemUses',target:'feat:wild-shape',value:'1'}]}};
+    a.items.push({_id:'wild',type:'feat',name:'Wild Shape',system:{identifier:'wild-shape',uses:{max:'2',spent:0}}});
+    const original=JSON.stringify(a),p=prepareCharacterContext(a,options);
+    const descriptor=consumptionDescriptor(p.context,p.context.owned[2],cached.system.activities.attack,'attack')!;
+    assert.deepEqual(descriptor.causes?.map(c=>c.value),['','alternate']);
+    const result=planConsumption(p.context,p.sourceContext,'cache','attack','',p.actorIssues,'',{},'','','alternate');
+    assert.deepEqual(result.issues,[]);
+    assert.deepEqual(result.changes.map(c=>[c.itemId,c.path,c.after]),[['wild','system.uses.spent',1]],'Only alternate cause cost is paid; neither spell charge nor Cast slot');
+    assert.equal(result.cause,'alternate');assert.equal(result.castLevel,'');
+    const alternate=evaluateCharacter(a,options).groups.flatMap(g=>g.sections).find(s=>s.itemId==='wand'&&s.activityId==='alternate')!;
+    assert.equal(alternate.spellCache?.activityId,'cast','Forward action opens the canonical Cast cache');
+    assert.equal(alternate.spellCache?.cached,true);
+    assert.equal(JSON.stringify(a),original);
+    for(const cause of ['missing','cast','alternate.Activity.other'])assert.ok(planConsumption(p.context,p.sourceContext,'cache','attack','',p.actorIssues,'',{},'','',cause).issues.length);
+    assert.ok(planConsumption(p.context,p.sourceContext,'cache','attack','',p.actorIssues,'',{},'2','','alternate').issues.length,'Fixed alternate cannot take ordinary upcast choices');
+    const f=temporaryHpRuntime();Object.assign(f.actor(),structuredClone(a));let writes=0;
+    f.req.runtime.documents.items={create:async()=>{throw Error('Unexpected cache create');},delete:async()=>{throw Error('Unexpected delete');},update:async(_parent,id,patch)=>{
+        writes++;const item=record(f.actor().items!.find(i=>i._id===id));for(const [path,value]of Object.entries(patch))setProjectedValue(item,path,value);return structuredClone(item);
+    }};
+    const commands=new ConsumptionCommands(new CommandJournal());
+    const review=await commands.review(f.req,'hero','cache','attack','','','','','alternate');
+    assert.equal(review.phase,'reviewed');assert.equal((await commands.execute(f.req,'hero',review.operationId!)).phase,'confirmed');
+    await commands.execute(f.req,'hero',review.operationId!);assert.equal(writes,1);
+    assert.equal(record(record(f.actor().items!.at(-1)!.system).uses).spent,1);
+    assert.equal(record(record(f.actor().system.spells).spell1).value,4);
+    grant.system.activities.alternate.visibility={level:{min:20}};
+    const hidden=prepareCharacterContext(a,options);
+    assert.equal(consumptionDescriptor(hidden.context,hidden.context.owned[2],cached.system.activities.attack,'attack')!.causes,undefined);
+    grant.system.activities.alternate.visibility={};grant.system.activities.alternate.consumption.scaling.allowed=true;
+    const scaled=prepareCharacterContext(a,options);
+    assert.equal(consumptionDescriptor(scaled.context,scaled.context.owned[2],cached.system.activities.attack,'attack')!.causes,undefined,'Scaled alternate causes remain explicit, not guessed');
+}
+console.log('Linked fixed Forward causes: canonical cache, alternate-only costs, level gates, invalid choices and journal replay PASS');

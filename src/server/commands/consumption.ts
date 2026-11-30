@@ -21,11 +21,11 @@ function consumption(plan: Readonly<CommandPlan>): ConsumptionPlan {
 }
 export class ConsumptionCommands {
     constructor(private journal: CommandJournal = commandJournal) {}
-    async review(req: ModuleServerRequest, actorId: string, itemId: string, activityId: string, slot: string,weaponChoice = '',castLevel = '', scaling = '') {
+    async review(req: ModuleServerRequest, actorId: string, itemId: string, activityId: string, slot: string,weaponChoice = '',castLevel = '', scaling = '',cause = '') {
         const rules = settings(req), actor = await ownedCharacter(req, actorId);
         req.runtime.world!.assertRevision(rules.identity!.contextRevision);
         const prepared = prepareCharacterContext(actor, catalogOptions(rules));
-        const preview = planConsumption(prepared.context, prepared.sourceContext, itemId, activityId, slot, prepared.actorIssues,weaponChoice,{},castLevel,scaling);
+        const preview = planConsumption(prepared.context, prepared.sourceContext, itemId, activityId, slot, prepared.actorIssues,weaponChoice,{},castLevel,scaling,cause);
         if (preview.issues.length || !preview.changes.length && !preview.deletions?.length && !preview.rolls.length) return { operationId: null, actorId, phase: preview.issues.length ? 'unavailable' : 'no-cost', preview, completed: [] as string[] };
         const targets=preview.targets;
         const plan: CommandPlan = { intent: { kind: 'consumption', ...preview } as unknown as Json, fingerprints: { source: characterFingerprint(actor) }, steps: [
@@ -51,7 +51,7 @@ export class ConsumptionCommands {
                 }
                 if(step.kind==='resolve-cost'){
                     const actor=await ownedCharacter(req,actorId),p=prepareCharacterContext(actor,catalogOptions(settings(req)));
-                    resolved=planConsumption(p.context,p.sourceContext,preview.itemId,preview.activityId,preview.slot,p.actorIssues,preview.weaponChoice,totals,preview.castLevel,preview.scaling);
+                    resolved=planConsumption(p.context,p.sourceContext,preview.itemId,preview.activityId,preview.slot,p.actorIssues,preview.weaponChoice,totals,preview.castLevel,preview.scaling,preview.cause);
                     if(resolved.rolls.some(roll=>roll.total===undefined)||resolved.targets.some(id=>!preview.targets.includes(id)))throw new SdkError('conflict','Resource targets changed after review');
                     changes.changes=resolved.changes;changes.deletions=resolved.deletions??[];
                     return {ids:[`Actor.${actorId}`],details:{preview:resolved as unknown as Json}};

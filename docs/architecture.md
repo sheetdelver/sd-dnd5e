@@ -2,6 +2,14 @@
 
 ## Current rules architecture
 
+A direct fixed-level Forward → Cast path reuses the Cast activity’s canonical
+spell copy. Its eligible alternative appears in the spell’s resource descriptor;
+server review rebuilds eligibility from exact owned identities and substitutes
+only the chosen forwarding costs, suppressing spell and ordinary Cast costs.
+The module consumption route accepts an optional cause activity ID. Scaled,
+chained and pre-upcast alternatives remain unavailable. No new SDK contract,
+second cache, native hook execution or target creation is implied.
+
 Numeric owned progression effects now compose in either preparation phase. Final
 changes update fresh formula aliases and displayed progression, while retaining
 initial bindings for earlier capacities and prepared statistics. Missing/ambiguous
