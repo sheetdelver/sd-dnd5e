@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Refresh item-granted spell settings
+
 - Respect unavailable roll context
 
 - Contextual sheet rows

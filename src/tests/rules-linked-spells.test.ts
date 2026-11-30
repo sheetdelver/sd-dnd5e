@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {evaluateCharacter, prepareCharacterContext} from '../rules/evaluate';
+import {CAST_ENCHANTMENT_ID} from '../rules/activities/spell-cache';
 import {linkedSpell} from '../rules/activities/linked-spell';
 import {planConsumption, consumptionDescriptor} from '../rules/activities/consumption';
 import {findFormulaRoll, formulaRoll} from '../rules/activities/formulas';
@@ -15,18 +16,20 @@ import {setProjectedValue} from '../rules/effects/project';
 const actor: any = {_id: 'hero', type: 'character', system: {abilities: {int: {value: 16}}, attributes: {spellcasting: 'int'}, spells: {spell1: {value: 4}}}, items: [
     {_id: 'wizard', type: 'class', system: {identifier: 'wizard', levels: 3, spellcasting: {progression: 'full', ability: 'int'}}},
     {_id: 'wand', name: 'Wand', type: 'equipment', system: {identifier: 'wand', properties: ['mgc'], quantity: 1, uses: {max: '7', spent: 0}, activities: {
-        cast: {_id: 'cast', type: 'cast', spell: {uuid: 'Compendium.test.spells.Item.bolt', level: 2}, consumption: {targets: [{type: 'itemUses', value: '1', scaling: {mode: 'amount'}}]}}
+        cast: {_id: 'cast', type: 'cast', spell: {uuid: 'Compendium.test.spells.Item.bolt', level: 2, properties: ['material'], challenge: {override: true, attack: '7'}}, activation: {override: true, type: 'bonus', value: 1, condition: ''}, range: {override: true, value: '30', units: 'ft', special: ''}, consumption: {targets: [{type: 'itemUses', value: '1', scaling: {mode: 'amount'}}]}}
     }}},
     {_id: 'cache', name: 'Bolt', type: 'spell', _stats: {compendiumSource: 'Compendium.test.spells.Item.bolt'}, flags: {dnd5e: {cachedFor: '.Item.wand.Activity.cast'}}, system: {
         level: 1, method: 'spell', ability: 'int', sourceItem: 'equipment:wand', properties: ['vocal', 'somatic', 'material'], activities: {
             attack: {type: 'attack', attack: {type: {classification: 'spell', value: 'ranged'}}, consumption: {spellSlot: true, targets: [{type: 'itemUses', target: 'wand', value: '1'}]}, damage: {parts: [{number: 2, denomination: 6, scaling: {mode: 'whole', number: 1}}]}}
         }
-    }, effects: [{_id: 'spellchanges', type: 'enchantment', transfer: true, system: {changes: [
+    }, effects: [{_id: CAST_ENCHANTMENT_ID, type: 'enchantment', transfer: true, system: {changes: [
+        {key: 'system.method', type: 'override', value: 'spell'},
         {key: 'system.activation', type: 'override', value: '{"type":"bonus","value":1,"condition":""}'},
         {key: 'system.range', type: 'override', value: '{"value":"30","units":"ft","special":""}'},
         {key: 'system.properties', type: 'add', value: '-material'},
+        {key: 'activities[attack].attack.bonus', type: 'override', value: '7'},
         {key: 'activities[attack].attack.flat', type: 'override', value: true},
-        {key: 'activities[attack].attack.bonus', type: 'override', value: '7'}
+        {key: 'activities[summon].flat.attack', type: 'override', value: '7'}
     ]}}]}
 ]};
 const options = {proficiencyMode: 'bonus' as const, rulesVersion: 'modern' as const, criticalMultiplyNumeric: false, powerfulCritical: false};

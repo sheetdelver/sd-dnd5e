@@ -4,6 +4,31 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — refresh linked casting adjustments
+
+Item-granted spells now detect outdated native casting adjustments and offer
+Refresh spell. One shared mapping supplies creation, comparison and refresh.
+The command updates only the existing casting enchantment; the spell ID, player
+notes, uses, other effects and granting-item charges remain unchanged. Stale linked
+rolls/spending are unavailable until refresh. Same-source refresh needs no
+compendium access. Duplicate caches, a changed source UUID or a missing native
+adjustment remain explicit Foundry repair cases; source-content replacement,
+optional upcasting and rider bundles remain outside this checkpoint.
+
+Native reference: installed D&D6.1.2 `CastActivity.getSpellChanges`,
+`getCachedSpellData` and `ActivitiesTemplate.onUpdateActivities` in dnd5e.mjs.
+Two focused suites cover creation, preservation, removed overrides, no-op/repeat,
+ownership, stale source/actor, uncertain receipts and linked cost/depletion rules.
+Explicit543-file typing passes. An isolated real-component dialog check passes
+at1440/390px for refresh/view requests and read-only controls; screenshots inspected.
+No live character mutation, source content import, Core/SDK change or release.
+
+The full regression command passes62 tooling tests and abilities-source, then
+stops at activity-common's old expectation that unrelated malformed item fields
+must disable a character skill. A bounded offline audit is inventorying further
+failures; no full-CI pass is claimed and historical numeric mismatches are not
+assumed obsolete without inspecting native semantics. Coverage rubric unchanged.
+
 ## November30 — rules resumption: adapter context
 
 The user resumed module-only rules work after the UI pass. Native6.1.2

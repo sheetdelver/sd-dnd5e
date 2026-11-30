@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createSpellCache, CAST_ENCHANTMENT_ID, spellCacheChoice} from '../rules/activities/spell-cache';
 import {prepareCharacterContext, evaluateCharacter} from '../rules/evaluate';
+import {findRoll, rollFormula} from '../rules/shared/rolls';
 import {record} from '../rules/shared/source';
 import {SpellCacheCommands} from '../server/commands/spell-cache';
 import {CommandJournal} from '../server/commands/journal';
@@ -28,7 +29,7 @@ assert.ok(model.groups.flatMap(g=>g.sections).some(s=>s.spellCache?.activityId==
 
 function fixture(){
     const f=temporaryHpRuntime();Object.assign(f.actor(),structuredClone({...actor,items:actor.items.slice(0,2)}));
-    let writes=0,reads=0,loss=false,deny=false,changeSource=false;
+    let writes=0,updates=0,reads=0,loss=false,deny=false,changeSource=false;
     const get=f.req.runtime.documents.get;
     f.req.runtime.access={canReadPack:()=>false,packs:()=>[]};
     f.req.runtime.documents.get=async(type,id,options)=>{
@@ -39,7 +40,14 @@ function fixture(){
         assert.equal(parent.id,'hero');writes++;const item={...structuredClone(payload),_id:`new${writes}`};f.actor().items!.push(item as any);
         if(loss)throw Error('Acknowledgement lost');return item as any;
     },update:async()=>{throw Error('Unexpected update');},delete:async()=>{throw Error('Unexpected deletion');}};
-    return {...f,writes:()=>writes,reads:()=>reads,lose:()=>{loss=true;},deny:()=>{deny=true;},change:()=>{changeSource=true;}};
+    f.req.runtime.documents.effects={create:async()=>{throw Error('Unexpected effect creation');},delete:async()=>{throw Error('Unexpected effect deletion');},
+        update:async(parent,id,patch)=>{
+            assert.equal(parent.type,'Actor.hero.Item');assert.equal(id,CAST_ENCHANTMENT_ID);assert.deepEqual(Object.keys(patch),['system.changes']);
+            updates++;const item=f.actor().items!.find(item=>item._id===parent.id)!;
+            const effect=(item.effects as any[]).find(effect=>effect._id===id);effect.system.changes=structuredClone(patch['system.changes']);
+            if(loss)throw Error('Refresh acknowledgement lost');return structuredClone(effect);
+        }};
+    return {...f,writes:()=>writes,updates:()=>updates,reads:()=>reads,lose:()=>{loss=true;},deny:()=>{deny=true;},change:()=>{changeSource=true;}};
 }
 {
     const f=fixture(),c=new SpellCacheCommands(new CommandJournal());
@@ -68,3 +76,59 @@ function fixture(){
     assert.equal(response.status,400);assert.equal(f.writes(),0,'Browser cannot provide or override source payload');
 }
 console.log('Linked spell loading: native cache format, effects, source authorization, exact ownership, stale source and no replay PASS');
+
+// Refresh native casting adjustments in place, without recopying the source spell.
+{
+    const f=fixture(),c=new SpellCacheCommands(new CommandJournal());
+    await c.load(f.req,'hero','add-refresh','wand','cast');
+    const cache=f.actor().items!.at(-1) as any, wand=f.actor().items![1] as any;
+    cache.name='My annotated spell';cache.system.description.value='Player notes';cache.system.uses={max:'3',spent:2};
+    cache.effects[0].disabled=true;
+    const untouched=structuredClone(cache),charges=structuredClone(wand.system.uses);
+    wand.system.activities.cast.spell.challenge.attack='11';
+    wand.system.activities.cast.spell.ability='int';
+    delete wand.system.activities.cast.duration.override;
+    const stale=evaluateCharacter(f.actor(),{rulesVersion:'modern',proficiencyMode:'bonus'});
+    const choice=stale.groups.flatMap(g=>g.sections).find(s=>s.spellCache)?.spellCache!;
+    assert.equal(choice.needsRefresh,true);assert.equal(choice.cached,true);
+    assert.equal(findRoll(stale,`attack:${cache._id}:attack`),undefined,'Stale adjustments cannot supply an old attack roll');
+    await assert.rejects(c.load(f.req,'hero','wrong-action','wand','cast'),/Refresh spell/);
+    const reads=f.reads();f.deny();
+    assert.equal((await c.load(f.req,'hero','refresh','wand','cast','refresh')).phase,'confirmed');
+    assert.equal(f.reads(),reads,'Same-source refresh uses authorized owned data, not another compendium fetch');
+    assert.equal(f.updates(),1);assert.equal(f.writes(),1);assert.deepEqual(wand.system.uses,charges);
+    const refreshed=structuredClone(cache);
+    refreshed.effects.find((effect:any)=>effect._id===CAST_ENCHANTMENT_ID).system.changes=untouched.effects.find((effect:any)=>effect._id===CAST_ENCHANTMENT_ID).system.changes;
+    assert.deepEqual(refreshed,untouched,'All spell fields and other effects are retained');
+    const model=evaluateCharacter(f.actor(),{rulesVersion:'modern',proficiencyMode:'bonus'});
+    assert.equal(rollFormula(findRoll(model,`attack:${cache._id}:attack` )!),'1d20+11');
+    assert.equal(model.groups.flatMap(g=>g.sections).find(s=>s.spellCache)?.spellCache?.needsRefresh,false);
+    await c.load(f.req,'hero','refresh','wand','cast','refresh');
+    await c.load(f.req,'hero','already-current','wand','cast','refresh');
+    assert.equal(f.updates(),1,'Repeat and already-current refresh do not write again');
+}
+{
+    const f=fixture(),c=new SpellCacheCommands(new CommandJournal());
+    await c.load(f.req,'hero','add-loss','wand','cast');
+    (f.actor().items![1] as any).system.activities.cast.spell.challenge.attack='12';f.lose();
+    assert.equal((await c.load(f.req,'hero','refresh-loss','wand','cast','refresh')).phase,'uncertain');
+    await c.load(f.req,'hero','refresh-loss','wand','cast','refresh');assert.equal(f.updates(),1,'Uncertain refresh is not replayed');
+}
+for(const invalid of ['source','duplicate','missing-effect','not-owner']){
+    const f=fixture(),c=new SpellCacheCommands(new CommandJournal());await c.load(f.req,'hero','add-'+invalid,'wand','cast');
+    if(invalid==='source')(f.actor().items![1] as any).system.activities.cast.spell.uuid='Item.other';
+    if(invalid==='duplicate')f.actor().items!.push({...structuredClone(f.actor().items!.at(-1)!),_id:'duplicate'});
+    if(invalid==='missing-effect')(f.actor().items!.at(-1) as any).effects=[];
+    if(invalid==='not-owner')f.owner(false);
+    await assert.rejects(c.load(f.req,'hero','refresh-'+invalid,'wand','cast','refresh'));assert.equal(f.updates(),0);
+}
+console.log('Linked spell refresh: stale gating, retained content/resources, same identity and no replay PASS');
+
+{
+    const f=fixture(),c=new SpellCacheCommands(new CommandJournal());await c.load(f.req,'hero','add-race','wand','cast');
+    (f.actor().items![1] as any).system.activities.cast.spell.challenge.attack='12';
+    const save=f.req.runtime.dataStore.set;
+    f.req.runtime.dataStore.set=async(key,value)=>{await save(key,value);if(record(value).phase==='reviewed')(f.actor().items![1] as any).system.activities.cast.spell.challenge.attack='13';};
+    assert.equal((await c.load(f.req,'hero','refresh-race','wand','cast','refresh')).phase,'rejected-zero-write');
+    assert.equal(f.updates(),0,'A changed granting item invalidates the plan before dispatch');
+}

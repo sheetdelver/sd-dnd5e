@@ -1,3 +1,4 @@
+import {spellCastingRefresh} from './spell-cache';
 import {activityUnavailable} from './availability';
 import {INVENTORY_TYPES} from '../shared/inventory';
 import type {RulesContext} from '../shared/context';
@@ -32,6 +33,9 @@ export function linkedSpell(context: RulesContext, spell: Record<string, unknown
     const cachedUuid = text(record(spell._stats).compendiumSource) ?? text(record(record(spell.flags).dnd5e).sourceId);
     const caches = context.owned.filter(other => record(record(other.flags).dnd5e).cachedFor === flag && other.type === 'spell');
     if (!sourceUuid || sourceUuid !== cachedUuid || caches.length !== 1) return missing('The cached spell no longer uniquely matches its Cast activity. Refresh the linked spell in Foundry.');
+    try {
+        if (spellCastingRefresh(activity, spell).needed) return missing('Item casting settings changed. Refresh spell from the granting item’s Actions.');
+    } catch (cause) { return missing((cause as Error).message); }
     if (context.itemIssues?.[String(item._id)]?.length) return missing('The linked source item has unresolved effects.');
     if (data.attunement === 'required' && data.attuned !== true || context.conditions?.statuses.has('antimagic')) return missing('The linked source’s magic is unavailable: check attunement and antimagic.');
     if (INVENTORY_TYPES.has(String(item.type)) && (!Array.isArray(data.properties) || !data.properties.includes('mgc'))) return missing('The linked source is not marked as a magical item.');

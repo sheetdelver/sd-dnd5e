@@ -33,6 +33,16 @@ fallback or private-note claim. The SDK rich-text editor uses its `onSave` contr
 errors retain the draft and close only after a successful save. Plain characteristics
 use text entry. Read-only users receive no edit controls.
 
+Item-granted spells use the same `spellCastingChanges` mapping for creation and
+refresh. A changed Cast configuration exposes Refresh spell and suppresses stale
+linked rolls/spending until its adjustment is refreshed. The owner-only command
+updates the exact existing native casting enchantment through SDK effects.update;
+it preserves the spell's ID, source content, resource state and other effects.
+It revalidates the actor/world and uses the command journal for uncertain receipts.
+Same-source refresh needs no compendium read. Changing the source UUID, duplicate
+caches or a missing casting enchantment still require resolution in Foundry; this
+is not source-content synchronization, optional upcasting or rider creation.
+
 Adapter roll callbacks and initiative require supported current world context
 before consuming catalog descriptors. Retained presentation data cannot authorize
 rolls after that context becomes unavailable.

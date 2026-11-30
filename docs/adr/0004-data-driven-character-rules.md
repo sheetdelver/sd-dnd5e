@@ -24,14 +24,16 @@ On November30 the user selected a usability pass before further coverage work.
 The user clarified that this applies across the sheet, not just inventory.
 Shared compact groups and detail dialogs cover actions, spells, features,
 background and effects as well. Model metadata supplies grouping and summaries;
-owned-item dialogs reuse the evaluated activities. Notes remains unimplemented.
+owned-item dialogs reuse the evaluated activities. Biography and shared character
+notes now use explicit source descriptors and SDK leaf updates.
 Shared metadata and calculated weights feed the presentation. This does
 not close unresolved rules or native enchantment acceptance.
 
 The subsequent November30 [visual audit](../audits/2026-11-30-sheet-ui.md) and
-[ADR-0005 proposal](0005-character-sheet-presentation.md) evaluate the layout and
+[ADR-0005](0005-character-sheet-presentation.md) evaluate the layout and
 inspection workflows against live Foundry and published Beyond references.
-That proposal is pending review and preserves this shared-calculation boundary.
+That UI implementation is complete with recorded local visual checks and preserves
+this shared-calculation boundary; operator review and remaining rules are separate.
 
 The user selected this approach after native-client evaluation and review of
 DDB Importer. Browser independence is a requirement. A native browser, Beyond
