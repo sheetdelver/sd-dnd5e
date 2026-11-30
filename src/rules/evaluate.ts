@@ -1,3 +1,4 @@
+import {rebuildDiceScale,type ScaleResult} from './shared/progression';
 import { attachReadableDescriptions } from './shared/description';
 import { characterNarrative } from './shared/narrative';
 import {weaponMasteryCells} from './items/weapons';
@@ -19,7 +20,7 @@ import activityTable from './activities';
 import resourceTable from './resources';
 import type { CharacterRulesModel, RuleSection, RuleTable, CatalogOptions } from './model';
 import { itemName, pending, record, text } from './shared/source';
-import { applyScaleEffects, numericScale, buildRulesContext, type RulesContext } from './shared/context';
+import { applyScaleEffects, diceScale, numericScale, buildRulesContext, type RulesContext } from './shared/context';
 import { evaluateField } from './shared/operations';
 import { checkSections, initiativeCell } from './shared/checks';
 import { armorClassCell, movementSection } from './shared/defenses';
@@ -210,6 +211,22 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     const final = effects.entries.some(entry => entry.changes.some(change => change.phase === 'final')) ? projectFinalNumbers(context) : undefined;
     context.rollRules = collectRollRules(effects, final?.plan ?? planEffects(context));
     if (final) {
+        const dice=new Map<ScaleResult,{path:string;changes:typeof final.numeric}>();
+        for(const result of final.numeric){
+            const scale=diceScale(context,result.key);if(!scale)continue;
+            const row=dice.get(scale)??{path:result.key.slice(7,result.key.lastIndexOf('.')),changes:[]};
+            row.changes.push(result);dice.set(scale,row);
+        }
+        context.finalScaleExpressions={};
+        for(const [scale,row]of dice){
+            const fresh=structuredClone(scale);rebuildDiceScale(fresh,row.changes);
+            scale.cell=fresh.cell;
+            for(const field of ['','die','denom']){
+                const key=field?`${row.path}.${field}`:row.path;
+                const value=field?fresh.fields?.[field]:fresh.expression;
+                context.finalScaleExpressions[key]=typeof value==='string'?value:null;
+            }
+        }
         for(const result of final.numeric){
             const scale=numericScale(context,result.key);if(!scale)continue;
             scale.cell={...scale.cell,value:result.value,state:result.reason?'pending':'calculated',

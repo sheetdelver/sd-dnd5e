@@ -54,3 +54,21 @@ export function resolveScales(item: unknown, level: number | null, primary: bool
 }
 export const classScales = (item: unknown, level: number | null, primary: boolean | null): RuleCell[] =>
     resolveScales(item, level, primary).map(result => result.cell);
+
+/** Rebuild native dice aliases together after number/faces effects. Unsafe dice
+ * remain unavailable rather than exposing a stale formula as an adjusted roll. */
+export function rebuildDiceScale(scale:ScaleResult,changes:{key:string;value:number|null;reason?:string}[]):void{
+    let count=typeof scale.fields?.number==='number'?scale.fields.number:null;
+    let faces=typeof scale.fields?.faces==='number'?scale.fields.faces:null;
+    let reason=changes.find(change=>change.reason)?.reason;
+    for(const change of changes){
+        if(change.key.endsWith('.number'))count=change.value;
+        else if(change.key.endsWith('.faces'))faces=change.value;
+    }
+    const mods=typeof scale.fields?.mods==='string'?scale.fields.mods:'';
+    const expression=faces!==null&&faces>0&&Number.isInteger(faces)&&(count===null||Number.isInteger(count)&&count>=0)?`${count??''}d${faces}${mods}`:null;
+    if(!expression||!boundedRollFormula(expression))reason??='Adjusted scale dice are unavailable or outside the bounded roll engine.';
+    scale.expression=reason?undefined:expression!;
+    scale.fields=reason?{}:{...(count===null?{}:{number:count}),faces:faces!,die:`d${faces}${mods}`,mods,denom:`d${faces}`};
+    scale.cell={...scale.cell,value:scale.expression??null,state:reason?'pending':'calculated',note:reason??'Owned dice advancement with effect adjustments.'};
+}

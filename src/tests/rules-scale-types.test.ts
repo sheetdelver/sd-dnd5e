@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {resolveScales} from '../rules/shared/progression';
-import {prepareCharacterContext} from '../rules/evaluate';
+import {evaluateCharacter,prepareCharacterContext} from '../rules/evaluate';
 import {fallbackIdentifier} from '../rules/shared/identifiers';
 import {boundFormula} from '../rules/activities/formulas';
-import {executionBindings} from '../rules/shared/phase-values';
+import {executionContext,executionBindings} from '../rules/shared/phase-values';
 import {effectiveMaximumHP} from '../rules/shared/health';
 
 // Native6.1.2 ScaleValueType variants and property-wise valueForLevel inheritance.
@@ -108,3 +108,36 @@ console.log('Final numeric scales: live aliases, progression display, cached HP,
     assert.equal(prepareCharacterContext(source).context.bindings['scale.druid.movement-bonus'],-2,'Native distance value has no added minimum');
 }
 console.log('Numeric CR, distance and usage scale effects retain native bounds, periods, units and phase separation PASS');
+
+// Native Dice ScaleValue count/faces fields are NumberFields. Rebuild every
+// derived dice alias; fresh action formulas must not reuse the prepared die.
+{
+    const source=structuredClone(actor);
+    source.items.push({_id:'healing',type:'feat',name:'Healing',system:{activities:{heal:{type:'utility',roll:{formula:'@scale.druid.healing-die'}}}}});
+    source.effects=[{system:{changes:[
+        {key:'system.scale.druid.healing-die.number',type:'add',value:1},
+        {key:'system.scale.druid.healing-die.number',type:'add',value:2,phase:'final'},
+        {key:'system.scale.druid.healing-die.faces',type:'add',value:2,phase:'final'},
+    ]}}];
+    const original=JSON.stringify(source),p=prepareCharacterContext(source);
+    assert.deepEqual(p.projection.issues,[]);
+    assert.equal(p.context.expressions['scale.druid.healing-die'],'3d8kh1');
+    assert.equal(p.context.bindings['scale.druid.healing-die.number'],3);
+    const fresh=executionContext(p.context);
+    assert.equal(fresh.expressions['scale.druid.healing-die'],'5d10kh1');
+    assert.equal(fresh.expressions['scale.druid.healing-die.die'],'d10kh1');
+    assert.equal(fresh.expressions['scale.druid.healing-die.denom'],'d10');
+    assert.equal(fresh.bindings['scale.druid.healing-die.number'],5);
+    assert.equal([...p.context.scales.values()].flat().find(s=>s.identifier==='healing-die')!.cell.value,'5d10kh1');
+    const model=evaluateCharacter(source);
+    assert.equal(model.groups.flatMap(g=>g.sections).flatMap(s=>s.cells).find(c=>c.formulaRoll?.key.includes('healing'))?.formulaRoll?.formula,'(5d10kh1)');
+    assert.equal(JSON.stringify(source),original);
+    source.effects[0].system.changes[2].value='@missing';
+    const unknown=executionContext(prepareCharacterContext(source).context);
+    assert.equal(boundFormula('@scale.druid.healing-die',unknown.bindings,unknown.expressions),null);
+    assert.equal(unknown.expressions['scale.druid.healing-die.die'],undefined);
+    source.effects[0].system.changes[2]={key:'system.scale.druid.healing-die.faces',type:'override',value:0,phase:'final'};
+    const zero=prepareCharacterContext(source);
+    assert.equal([...zero.context.scales.values()].flat().find(s=>s.identifier==='healing-die')!.cell.state,'pending');
+}
+console.log('Dice scale effects: ordered count/faces, fresh action aliases, cached preparation, invalid dice and immutable source PASS');

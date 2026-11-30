@@ -2531,3 +2531,11 @@ resolving an external Actor. Unknown creature references stay unresolved. This
 shows the current activity configuration, not a selected upcast or a projected
 creature. Selection, placement, transformation merging and application remain
 separate unfinished workflows.
+
+### Dice progression effects
+
+Owned dice advancements accept numeric effects on count and faces in both phases.
+The shared evaluator rebuilds the root, die and denomination aliases together.
+Final aliases feed activity rolls, costs and recovery formulas while earlier
+prepared values keep their original bindings. Unknown or unsupported dice remain
+unavailable. String-value and modifier-set effects are separate remaining mappings.

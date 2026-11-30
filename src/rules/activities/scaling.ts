@@ -1,3 +1,4 @@
+import {executionExpressions} from '../shared/phase-values';
 import type {RulesContext} from '../shared/context';
 import {executionBindings} from '../shared/phase-values';
 import {number, record} from '../shared/source';
@@ -26,7 +27,7 @@ export function activityScalingMaximum(context: RulesContext, item: Record<strin
     const base = executionBindings(context);
     if (level !== undefined) base['item.level'] = level;
     const bindings = resourceFormulaBindings(item, base);
-    const expression = typeof raw === 'number' ? String(raw) : typeof raw === 'string' ? boundFormula(raw, bindings, context.expressions) : null;
+    const expression = typeof raw === 'number' ? String(raw) : typeof raw === 'string' ? boundFormula(raw, bindings, executionExpressions(context)) : null;
     return expression === null ? null : formula(expression, {});
 }
 

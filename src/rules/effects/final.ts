@@ -5,7 +5,7 @@ import { damageDefenses } from '../shared/damage';
 import { composeFinalModes, type FinalModeResult } from './final-modes';
 import { rollModeTarget, rollBoundTarget } from './roll-targets';
 import { composeFinalFormulas, cachedFormulaTarget, preparedFormulaTarget, finalFormulaTarget, type FinalFormulaResult } from './final-formulas';
-import {numericScale, type RulesContext} from '../shared/context';
+import {diceScale,numericScale, type RulesContext} from '../shared/context';
 import { number, pathValue } from '../shared/source';
 import { baseMaximumHP, effectiveMaximumHP } from '../shared/health';
 import { armorClassCell, preparedMovement } from '../shared/defenses';
@@ -25,7 +25,7 @@ import { isRollRule } from './roll-rules';
 export const finalTrainingTarget = (key: string) => /^system\.(?:abilities\.(?:str|dex|con|int|wis|cha)\.proficient|(?:skills|tools)\.[\w-]+\.value|rolls\.ability\.(?:check|save|skill|tool)\.proficiency)$/.test(key);
 
 export function finalNumericTarget(key: string, context?:RulesContext): NumericTarget | null {
-    if(context&&numericScale(context,key))return numericTarget(key,context);
+    if(context&&(numericScale(context,key)||diceScale(context,key)))return numericTarget(key,context);
     if(numericFlagTarget(key))return numericTarget(key);
     if (finalTrainingTarget(key) || rollBoundTarget(key)) return numericTarget(key);
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.value$/.test(key)) return numericTarget(key);

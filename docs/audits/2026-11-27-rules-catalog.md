@@ -19,6 +19,17 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — dice progression effects
+
+Native6.1.2 ScaleValueTypeDice count/faces NumberFields now compose in initial and
+final phases. Root, die and denomination expressions update together; fresh
+activity/recovery/resource consumers use final expressions, while cached
+preparation retains its initial projection. Unknown or unsafe dice cannot fall
+back to the old formula. Literal modifier sets and string-value effects remain
+separate work. The shared scale regression verifies a real utility roll, phase
+separation, invalid values and source preservation. Full71module/9tooling suites
+and471-file typing pass. No native acceptance claimed.
+
 ## November30 — creature profile inspection
 
 Summon/transform profiles now expose eligible forms, counts, CR bounds, creature

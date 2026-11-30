@@ -1,5 +1,5 @@
 import { rollBoundTarget } from './roll-targets';
-import {numericScale,type RulesContext} from '../shared/context';
+import {diceScale,numericScale,type RulesContext} from '../shared/context';
 /** Native6.1.2 Common/Creature NumberField constraints for the initial phase.
  * Extend this registry as additional schema families and phases are mapped. */
 import { SKILL_LABELS, TOOL_LABELS_606 } from '../../logic/preparation/check-identities';
@@ -7,6 +7,9 @@ export interface NumericTarget { label: string; initial: number | null; derivedI
 const ABILITIES: Record<string, string> = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
 export function numericTarget(key: string, context?:RulesContext): NumericTarget | null {
     if (key.split('.').some(part => ['__proto__', 'constructor', 'prototype'].includes(part))) return null;
+    const dice=context&&diceScale(context,key);
+    if(dice)return {label:dice.cell.label,initial:typeof dice.fields?.[key.split('.').at(-1)!]==='number'?dice.fields[key.split('.').at(-1)!] as number:null,
+        derivedInitial:true,integer:true,min:-Infinity,nullableArithmetic:key.endsWith('.number'),nullableFinal:key.endsWith('.number')};
     const scale=context&&numericScale(context,key);
     if(scale)return {label:scale.cell.label,initial:scale.numeric??null,derivedInitial:true,
         min:['usage','cr'].includes(scale.type??'')?0:-Infinity,

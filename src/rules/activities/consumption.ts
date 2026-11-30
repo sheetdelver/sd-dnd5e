@@ -1,3 +1,4 @@
+import {executionExpressions} from '../shared/phase-values';
 import {resourceScaling, formulaScaling, scalingBindings} from './scaling';
 import {resourceFormulaBindings} from '../shared/resources';
 import {activityUnavailable} from './availability';
@@ -111,7 +112,7 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     for(const [key,value]of Object.entries(resourceBindings))if(key.startsWith('item.uses.')||key.startsWith('spells.'))bindings[key]=value;
     const touch=(id:string|null)=>{if(!result.targets.includes(id))result.targets.push(id);};
     const resolveCost=(key:string,value:unknown,scaling:unknown,steps:number,costBindings=bindings)=>{
-        const expression=scaledConsumptionFormula(value,scaling,steps,costBindings,context.expressions);
+        const expression=scaledConsumptionFormula(value,scaling,steps,costBindings,executionExpressions(context));
         if(expression===null)return null;
         const deterministic=formula(expression,{});if(deterministic!==null)return deterministic;
         const total=resolvedCosts[key];

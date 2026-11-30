@@ -1,3 +1,4 @@
+import {executionExpressions} from '../shared/phase-values';
 import {creatureProfileCells} from './creature-profiles';
 import { actionContextCells } from '../shared/action-context';
 import {activityUnavailable} from './availability';
@@ -168,7 +169,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                         }
                     }
                     const currentBindings = { ...executionBindings(context, bindings, selectedProfile?.ability ?? ability), ...selectedProfile?.bindings, ...(increase === null ? {} : scalingBindings(increase)) };
-                    return rawFormula === undefined ? null : boundFormula(rawFormula, { ...currentBindings, ...(isSpell ? { 'item.level': castLevel } : {}) }, context.expressions);
+                    return rawFormula === undefined ? null : boundFormula(rawFormula, { ...currentBindings, ...(isSpell ? { 'item.level': castLevel } : {}) }, executionExpressions(context));
                 };
                 const value = build(scaling);
                 const cell = field(part.role==='ammunition'?'damage-ammunition':`damage-${damage?.parts.findIndex(original=>original.key===part.key)??index}`,  part.role === 'healing' ? (part.fact.value?.types.includes('temphp') ? 'Temporary HP formula (base)' : 'Healing formula (base)') : part.role==='ammunition'?'Ammunition damage (roll separately)':'Damage formula (base)', value,
@@ -203,7 +204,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                         if(part.role==='ammunition'&&(!ammo.value?.formula||replace))return '0';
                         const firstIndex=baseIndex!==-1||hasAmmunition&&ammo.value?.formula&&!replace?0:hasAmmunition?1:0;
                         const criticalBonus=index===firstIndex?text(record(record(activity.damage).critical).bonus):null;
-                        const bonusDamage = criticalBonus ? boundFormula(criticalBonus, { ...bindings, ...(increase === null ? {} : scalingBindings(increase)), ...(isSpell ? { 'item.level': castLevel } : {}) }, context.expressions) : '';
+                        const bonusDamage = criticalBonus ? boundFormula(criticalBonus, { ...bindings, ...(increase === null ? {} : scalingBindings(increase)), ...(isSpell ? { 'item.level': castLevel } : {}) }, executionExpressions(context)) : '';
                         return value && bonusDamage !== null ? criticalDamageFormula(value, context.options, bonusDice, bonusDamage) : null;
                     };
                     cell.formulaRoll.critical = critical(cell.formulaRoll.formula);
@@ -221,7 +222,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                 if (roll) {
                     const build = (amount: number) => {
                         const increase = formulaScaling(context, item, strength ? amount - 1 : defaultLevel - (number(data.level) ?? 0));
-                        return boundFormula(roll, {...executionBindings(context, bindings), ...(increase === null ? {} : scalingBindings(increase))}, context.expressions);
+                        return boundFormula(roll, {...executionBindings(context, bindings), ...(increase === null ? {} : scalingBindings(increase))}, executionExpressions(context));
                     };
                     const cell = field('roll', 'Utility formula (base)', build(1));
                     if (strength && !scalingIssue && typeof cell.value === 'string' && simpleRollFormula(cell.value)) cell.formulaRoll = {

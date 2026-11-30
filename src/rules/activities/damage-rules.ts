@@ -1,3 +1,4 @@
+import {executionExpressions} from '../shared/phase-values';
 import {rulesForItem} from '../effects/roll-rules';
 import {ruleCondition606, type RuleRoll606} from '../../logic/preparation/applied-rules';
 import type {RulesContext} from '../shared/context';
@@ -25,7 +26,7 @@ export function damageRuleBonuses(context:RulesContext,category:'damage'|'healin
         consumed.add(ruleIndex);
         if(row.value==null||row.value==='')continue;
         if(typeof row.value!=='string'&&typeof row.value!=='number')return unavailable('A damage/healing rule has an unsupported formula.');
-        const raw=String(row.value),resolved=boundFormula(raw,part.bindings,context.expressions);
+        const raw=String(row.value),resolved=boundFormula(raw,part.bindings,executionExpressions(context));
         if(resolved===null||!simpleRollFormula(resolved))return unavailable('A damage/healing rule formula needs interpretation.');
         results[index].formula += `${results[index].formula?' + ':''}(${raw})`;
     }

@@ -1,3 +1,4 @@
+import {executionExpressions} from '../shared/phase-values';
 import type {RuleCell} from '../model';
 import type {RulesContext} from '../shared/context';
 import {number,record,text} from '../shared/source';
@@ -25,7 +26,7 @@ export function creatureProfileCells(context:RulesContext,item:Record<string,unk
     if(!Array.isArray(profiles)){add('profiles','Available profiles',null,'The activity profiles are unavailable.');return cells;}
     const expression=(raw:unknown,defaultValue:string|null=null)=>{
         const source=raw==null||raw===''?defaultValue:typeof raw==='number'?String(raw):text(raw);
-        return source===null?null:boundFormula(source,bindings,context.expressions);
+        return source===null?null:boundFormula(source,bindings,executionExpressions(context));
     };
     const names=(raw:unknown):string|null=>raw===undefined?'':Array.isArray(raw)&&raw.every(v=>typeof v==='string')?raw.map(label).join(', '):null;
     let shown=0,unknown=false;

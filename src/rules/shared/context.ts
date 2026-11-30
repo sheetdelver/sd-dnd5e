@@ -1,11 +1,13 @@
 import type {CatalogRollRules} from '../effects/roll-rules';
 import type { EffectModeState } from '../../logic/preparation/mode-effects';
 import type { CatalogOptions } from '../model';
-import { advancements, resolveScales, type ScaleResult } from './progression';
+import { advancements, resolveScales, rebuildDiceScale, type ScaleResult } from './progression';
 import { number, record, text } from './source';
 import type { ConditionState } from './conditions';
 
 export interface RulesContext {
+    /** Final scale formula aliases; prepared consumers retain expressions. */
+    finalScaleExpressions?: Record<string,string|null>;
     /** Complete pre-collected binary statuses for effect predicates; undefined means unknown. */
     predicateStatuses?: Set<string>;
     /** Late deterministic expressions whose earlier derived consumers stay cached. */
@@ -40,17 +42,42 @@ export interface RulesContext {
 const originId = (value: unknown): string | null => text(value)?.split('.')[0] ?? null;
 
 /** Resolve only a unique, owned numeric advancement; arbitrary persisted system.scale is not authority. */
-export function numericScale(context:RulesContext,key:string):ScaleResult | null {
-    const match=/^system\.scale\.([\w-]+)\.([\w-]+)\.value$/.exec(key);
+export function ownedScale(context:RulesContext,key:string):ScaleResult | null {
+    const match=/^system\.scale\.([\w-]+)\.([\w-]+)\.(?:value|number|faces|modifiers)$/.exec(key);
     if(!match)return null;
     const owners=context.owned.filter(item=>record(item.system).identified!==false&&record(item.system).identifier===match[1]);
     if(owners.length!==1)return null;
     const scales=(context.scales.get(owners[0])??[]).filter(scale=>scale.identifier===match[2]);
-    return scales.length===1&&['number','numeric','usage','cr','distance'].includes(scales[0].type??'')?scales[0]:null;
+    return scales.length===1?scales[0]:null;
+}
+export function numericScale(context:RulesContext,key:string):ScaleResult|null{
+    const scale=ownedScale(context,key);
+    return scale&&key.endsWith('.value')&&['number','numeric','usage','cr','distance'].includes(scale.type??'')?scale:null;
+}
+export function diceScale(context:RulesContext,key:string):ScaleResult|null{
+    const scale=ownedScale(context,key);
+    return scale?.type==='dice'&&/\.(number|faces)$/.test(key)?scale:null;
 }
 
 /** Carry initial scale effects into the rebuilt shared bindings and displayed progression once. */
 export function applyScaleEffects(context:RulesContext,changes:{key:string;value:number|null;reason?:string}[]):void {
+    const dice=new Map<ScaleResult,{path:string;changes:typeof changes}>();
+    for(const change of changes){
+        const scale=diceScale(context,change.key);if(!scale)continue;
+        const row=dice.get(scale)??{path:change.key.slice(7,change.key.lastIndexOf('.')),changes:[]};
+        row.changes.push(change);dice.set(scale,row);
+    }
+    for(const [scale,row]of dice){
+        rebuildDiceScale(scale,row.changes);
+        for(const key of [row.path,...['number','faces','die','mods','denom'].map(field=>`${row.path}.${field}`)]){
+            delete context.bindings[key];delete context.expressions[key];
+        }
+        if(scale.expression)context.expressions[row.path]=scale.expression;
+        for(const [field,value]of Object.entries(scale.fields??{})){
+            if(typeof value==='number')context.bindings[`${row.path}.${field}`]=value;
+            else if(['die','denom'].includes(field))context.expressions[`${row.path}.${field}`]=value;
+        }
+    }
     for(const change of changes){
         const scale=numericScale(context,change.key);if(!scale)continue;
         const path=change.key.slice(7,-6);

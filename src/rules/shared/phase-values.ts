@@ -72,6 +72,14 @@ export function executionProficiency(context: RulesContext): number | null {
 
 /** Select final formula fields for fresh actions while retaining cached proficiency.
  * Prepared consumers continue using the original context and actor. */
+export function executionExpressions(context:RulesContext):Record<string,string>{
+    const expressions={...context.expressions};
+    for(const [key,value]of Object.entries(context.finalScaleExpressions??{})){
+        if(value===null)delete expressions[key];else expressions[key]=value;
+    }
+    return expressions;
+}
+
 export function executionContext(context: RulesContext): RulesContext {
-    return { ...context, actor: context.executionActor ?? context.actor, modeStates: context.executionModeStates ?? context.modeStates, bindings: executionBindings(context) };
+    return { ...context, actor: context.executionActor ?? context.actor, modeStates: context.executionModeStates ?? context.modeStates, bindings: executionBindings(context), expressions:executionExpressions(context) };
 }
