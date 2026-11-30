@@ -6,7 +6,6 @@ import type { CharacterRulesModel, RuleCell, RuleGroup, RuleSection, RuleRoll, R
 import { useSheetSetting } from '../shared/useSheetSetting';
 import { ABILITY_KEYS, ABILITY_FULL_NAME } from '../shared/abilityNames';
 import ProficiencyIndicator from '../shared/ProficiencyIndicator';
-import BaseModal from '../shared/BaseModal';
 import CatalogEditModal from '../modals/CatalogEditModal';
 import RollModal from '../modals/RollModal';
 import { formulaRoll } from '../../../rules/activities/formulas';
@@ -23,11 +22,14 @@ import type {SpellCacheChoice} from '../../../rules/activities/spell-cache';
 import CatalogSpellCacheModal from '../modals/CatalogSpellCacheModal';
 import CatalogInventoryModal from '../modals/CatalogInventoryModal';
 import CatalogInventory from './CatalogInventory';
+import CatalogSectionList from './CatalogSectionList';
+import CatalogDetailModal from './CatalogDetailModal';
 
 /** Formatting only. Rules and availability come from the shared model. */
 function Value({ cell, signed = false }: { cell?: RuleCell; signed?: boolean }) {
     if (!cell || cell.state === 'pending') return <span className="dnd-rules-stub">Unavailable</span>;
     if (cell.state === 'missing') return <span className="dnd-rules-muted">Not recorded</span>;
+    if (cell.displayValue !== undefined) return <>{cell.displayValue}</>;
     if (typeof cell.value === 'boolean') return <>{cell.value ? 'Yes' : 'No'}</>;
     return <>{(signed || cell.format === 'signed') && typeof cell.value === 'number' && cell.value >= 0 ? '+' : ''}{cell.value}</>;
 }
@@ -40,6 +42,15 @@ function CellValue({ cell, signed, onRoll, onEdit, onFormula }: CellActions & { 
     if (onEdit && cell?.hitDie) return <>{cell.edit?<button type="button" className="dnd-catalog-roll" aria-label={`Edit ${cell.edit.label}`} onClick={() => onEdit(cell.edit!)}><Value cell={cell} signed={signed}/></button>:<Value cell={cell} signed={signed}/>} <HitDieControl value={cell.hitDie}/></>;
     if (onEdit && cell?.edit) return <button type="button" className="dnd-catalog-roll" aria-label={`Edit ${cell.edit.label}`} onClick={() => onEdit(cell.edit!)}><Value cell={cell} signed={signed}/></button>;
     return <Value cell={cell} signed={signed}/>;
+}
+
+function SectionActions({ section, onEnchant, onSpellCache, onConsume }: CellActions & { section: RuleSection }) {
+    return <>
+                {section.enchantment && onEnchant && <button type="button" className="dnd-catalog-roll" onClick={() => onEnchant(section.enchantment!)}>Item enchantment</button>}
+                {section.spellCache && onSpellCache && <button type="button" className="dnd-catalog-roll" disabled={!!section.spellCache.unavailable} title={section.spellCache.unavailable} onClick={() => onSpellCache(section.spellCache!)}>{section.spellCache.cached ? 'View spell' : 'Add to spells'}</button>}
+                {section.spellCache?.unavailable && <p className="dnd-rules-muted">{section.spellCache.unavailable}</p>}
+                {section.consumption && !section.spellCache && onConsume && <button type="button" className="dnd-catalog-roll" onClick={() => onConsume(section.consumption!)}>Spend resources</button>}
+    </>;
 }
 
 export function CatalogGroup({ group, onRoll, onEdit, onFormula, onConsume, onEnchant, onSpellCache, foundryUrl, descriptionOpen = false }: CellActions & { group: RuleGroup; foundryUrl?: string; descriptionOpen?: boolean }) {
@@ -57,10 +68,7 @@ export function CatalogGroup({ group, onRoll, onEdit, onFormula, onConsume, onEn
                 <h2 className="block-heading">{section.img && <img className="dnd-catalog-icon" src={resolveImage(section.img, foundryUrl)} alt=""/>}{section.title}</h2>
                 {section.description && <details open={descriptionOpen} className="dnd-catalog-description"><summary>Description</summary><div dangerouslySetInnerHTML={{ __html: processHtmlContent(section.description, foundryUrl ?? '') }}/></details>}
                 {rows(primary, true)}
-                {section.enchantment && onEnchant && <button type="button" className="dnd-catalog-roll" onClick={() => onEnchant(section.enchantment!)}>Item enchantment</button>}
-                {section.spellCache && onSpellCache && <button type="button" className="dnd-catalog-roll" disabled={!!section.spellCache.unavailable} title={section.spellCache.unavailable} onClick={() => onSpellCache(section.spellCache!)}>{section.spellCache.cached ? 'View spell' : 'Add to spells'}</button>}
-                {section.spellCache?.unavailable && <p className="dnd-rules-muted">{section.spellCache.unavailable}</p>}
-                {section.consumption && !section.spellCache && onConsume && <button type="button" className="dnd-catalog-roll" onClick={() => onConsume(section.consumption!)}>Spend resources</button>}
+                <SectionActions section={section} onEnchant={onEnchant} onSpellCache={onSpellCache} onConsume={onConsume}/>
                 <details className="dnd-rules-reference"><summary>Details and limitations</summary>
                     {rows(secondary)}<code>{section.ruleId}</code>
                 </details>
@@ -122,13 +130,14 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
     const cell = (sectionId: string, id: string) => section(sectionId)?.cells.find(entry => entry.id === id);
     const select = (id: string) => { setSelected(id); setMenuOpen(false); };
     const desktopTab = selected === 'abilities' || selected === 'skills' ? 'actions' : selected;
-    const renderSections = (id: string, title: string, sections: (RuleSection | undefined)[]) =>
-        <CatalogGroup onEnchant={chooseEnchantment} onSpellCache={chooseSpellCache} onConsume={chooseConsumption} onFormula={chooseFormula} onEdit={chooseEdit} foundryUrl={foundryUrl} onRoll={chooseRoll} group={{ id, title, sections: sections.filter((entry): entry is RuleSection => !!entry) }} />;
+    const actions: CellActions = {onEnchant:chooseEnchantment, onSpellCache:chooseSpellCache, onConsume:chooseConsumption, onFormula:chooseFormula, onEdit:chooseEdit, onRoll:chooseRoll};
+    const renderDetails = (entry: RuleSection) => <CatalogGroup descriptionOpen group={{id:'detail',title:entry.title,sections:[entry]}} foundryUrl={foundryUrl} {...actions}/>;
+    const renderList = (entry: RuleGroup, searchable = true, grouped = true) => <CatalogSectionList key={entry.id} group={entry} foundryUrl={foundryUrl} searchable={searchable} grouped={grouped}
+        renderCell={value => <CellValue cell={value} {...actions}/>} renderActions={value => <SectionActions section={value} {...actions}/>} renderDetails={renderDetails}/>;
+    const renderSections = (id: string, title: string, sections: (RuleSection | undefined)[], searchable = false, grouped = false) =>
+        renderList({id,title,sections:sections.filter((entry): entry is RuleSection => !!entry)},searchable,grouped);
     const block = (title: string, source: RuleCell | undefined, signed = false) => <section className="block-card dnd-sheet-stat" title={source?.note}>
         <strong><CellValue cell={source} signed={signed} onRoll={chooseRoll} onEdit={chooseEdit}/></strong><h2 className="block-heading">{title}</h2>
-    </section>;
-    const placeholder = (title: string, source?: RuleCell) => <section className="block-card dnd-sheet-placeholder">
-        <h2 className="block-heading">{title}</h2><Value cell={source}/>{source?.note && <p>{source.note}</p>}
     </section>;
     const abilities = <section aria-label="Ability scores" className="dnd-sheet-abilities">
         {ABILITY_KEYS.map(key => <div className="block-card dnd-sheet-ability" key={key}>
@@ -175,18 +184,18 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
         switch (tab) {
             case 'abilities': return <>{abilities}{summary}{defenses}{side}{renderSections('health', 'Health', [section('health'), section('session'), section('hit-dice')])}</>;
             case 'skills': return skills;
-            case 'actions': return <>{renderSections('session', 'Health saves', [section('session'), section('hit-dice')])}<p className="dnd-sheet-footnote">Default activity calculations · attack rolls do not spend resources. Cast-level choices change roll formulas only. Use Spend resources to review configured costs. Target-dependent effects remain manual.</p><CatalogGroup onEnchant={chooseEnchantment} onSpellCache={chooseSpellCache} onConsume={chooseConsumption} onFormula={chooseFormula} onEdit={chooseEdit} foundryUrl={foundryUrl} onRoll={chooseRoll} group={group('activities')}/></>;
-            case 'spells': return <><div className="dnd-sheet-stack">{overview.sections.filter(entry => entry.ruleId.startsWith('character/casting-')).map(entry =>
-                <CheckRows onEdit={chooseEdit} key={entry.id} section={entry} title={entry.title}/>)}</div><CatalogGroup onEnchant={chooseEnchantment} onSpellCache={chooseSpellCache} onConsume={chooseConsumption} onFormula={chooseFormula} onEdit={chooseEdit} foundryUrl={foundryUrl} onRoll={chooseRoll} group={group('spells')}/></>;
+            case 'actions': return <>{renderSections('session', 'Health & recovery', [section('session'), section('hit-dice')])}
+                <p className="dnd-sheet-footnote">Rolls and resource spending are separate. Open an action for its description and limitations.</p>{renderList({...group('activities'),title:'Actions'})}</>;
+            case 'spells': return <>{renderSections('spellcasting', 'Spellcasting', overview.sections.filter(entry => ['character/casting-slots','character/casting-class'].includes(entry.ruleId)))}{renderList(group('spells'))}</>;
             case 'inventory': return <CatalogInventory items={group('inventory').sections} currency={section('currency')} carrying={section('carrying')} foundryUrl={foundryUrl}
                 onManage={isOwner ? () => setInventoryOpen(true) : undefined}
                 renderCell={entry => <CellValue cell={entry} onEdit={chooseEdit} onRoll={chooseRoll} onFormula={chooseFormula}/>}
-                renderDetails={entry => <CatalogGroup descriptionOpen group={{id:'item-detail', title:entry.title, sections:[entry]}} foundryUrl={foundryUrl}
-                    onEdit={chooseEdit} onRoll={chooseRoll} onFormula={chooseFormula} onConsume={chooseConsumption} onEnchant={chooseEnchantment} onSpellCache={chooseSpellCache}/>}/>;
-            case 'features': return renderSections('features', 'Features & traits', [...group('classes').sections, ...group('species').sections, ...group('features').sections]);
-            case 'background': return renderSections('identity', 'Character', [section('identity')]);
-            case 'notes': return placeholder('Notes');
-            default: return <><CatalogGroup onEnchant={chooseEnchantment} onSpellCache={chooseSpellCache} onConsume={chooseConsumption} onFormula={chooseFormula} onEdit={chooseEdit} foundryUrl={foundryUrl} onRoll={chooseRoll} group={group('effects')}/><details className="dnd-sheet-mapping"><summary>All source values and mapping status</summary><CatalogGroup onEnchant={chooseEnchantment} onSpellCache={chooseSpellCache} onConsume={chooseConsumption} onFormula={chooseFormula} onEdit={chooseEdit} foundryUrl={foundryUrl} onRoll={chooseRoll} group={overview}/></details></>;
+                renderDetails={renderDetails}/>;
+            case 'features': return renderSections('features', 'Features & traits', [...group('classes').sections, ...group('species').sections, ...group('features').sections.filter(entry => !entry.ruleId.startsWith('backgrounds/'))],true,true);
+            case 'background': return renderSections('background', 'Background', [section('identity'), ...group('features').sections.filter(entry => entry.ruleId.startsWith('backgrounds/'))]);
+            case 'notes': return <section className="dnd-list-empty"><h2>Notes</h2><p>Character notes are not available in this sheet yet.</p></section>;
+            default: return <>{renderList(group('effects'))}<details className="dnd-sheet-mapping"><summary>All source values and mapping status</summary>{renderList({...overview,title:'Character reference'},true,false)}</details></>;
+
         }
     };
     return <div className="dnd-rules-sheet dnd-character-sheet" data-theme={theme}>
@@ -224,9 +233,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
                 <button type="button" onClick={() => select('actions')}>Actions</button>
             </nav>
         </div>
-        {inspected && <BaseModal open title={inspected.title.replace(/ \(base\)/g, '')} maxWidth={600} onClose={() => setInspected(undefined)}>
-            <CatalogGroup group={{ id: 'inspection', title: inspected.title, sections: [{ ...inspected, presentation: 'compact', cells: inspected.cells.map(cell => ({ ...cell, summary: true })) }] }} foundryUrl={foundryUrl}/>
-        </BaseModal>}
+        {inspected && <CatalogDetailModal section={{ ...inspected, presentation: 'compact', cells: inspected.cells.map(cell => ({ ...cell, summary: true })) }} foundryUrl={foundryUrl} onClose={() => setInspected(undefined)} renderSection={renderDetails}/>}
         {activeFormula && onRoll && <RollModal rollType="catalog-formula" rollKey={activeFormula.key} label={activeFormula.label} subtitle="Roll only · resources remain unchanged" configFields={[...(activeFormula.choices ? [{ ...activeFormula.choices, options: activeFormula.choices.options.map(({value,label,formula}) => ({value,label,disabled:!formula})) }] : []), ...(Object.hasOwn(activeFormula, 'critical') ? [{ key: 'damageMode', label: 'Damage', initialValue: 'normal', options: [{ value: 'normal', label: 'Normal' }, { value: 'critical', label: activeFormula.critical ? 'Critical hit' : 'Critical (not mapped)', disabled: !activeFormula.critical }] }] : [])]} resolveCheck={() => ({ fixed: true })} resolveFormula={options => formulaRoll(activeFormula, options)} onConfirm={options => onRoll('catalog-formula', activeFormula.key, options)} onClose={() => setActiveFormula(undefined)}/>}
         {activeEdit && onEdit && <CatalogEditModal edit={activeEdit} onSave={onEdit} onClose={() => setActiveEdit(undefined)}/>}
         {activeRoll && onRoll && <RollModal rollType="catalog-check" rollKey={activeRoll.key} label={activeRoll.label} subtitle={model.name} preparedDefaultMode={activeRoll.check.sourceMode} resolveFormula={options => rollFormula(activeRoll, options)} configFields={[...(activeRoll.choices ? [{...activeRoll.choices,options:activeRoll.choices.options.map(({value,label})=>({value,label}))}] : []),...(activeRoll.contexts?.fields??[])]} resolveCheck={options => selectedRollCheck(activeRoll,options)} onConfirm={options => onRoll('catalog-check', activeRoll.key, options)} onClose={() => setActiveRoll(undefined)}/>}

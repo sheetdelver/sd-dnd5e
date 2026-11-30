@@ -46,6 +46,14 @@ assert.equal(sections.filter(s => s.title === 'Utility · utility')[1].cells.fin
 assert.equal(sections.filter(s => s.title === 'Utility · utility')[1].cells.find(c => c.id === 'cost-0')?.state, 'pending');
 assert.ok(!JSON.stringify(sections).includes('Hidden power'));
 assert.equal(JSON.stringify(actor), before);
+const spellRow = model.groups.find(group => group.id === 'spells')!.sections.find(section => section.title === 'Burst')!;
+assert.equal(spellRow.list?.group, 'Level 1');
+assert.equal(spellRow.related?.[0], sections.find(section => section.title === 'Burst · save'), 'Spell dialog reuses the same evaluated activity and operation descriptors');
+assert.equal(spellRow.related?.[0].cells.find(cell => cell.id === 'damage-0')?.formulaRoll?.key, 'activity:spell:save:damage-0');
+const featureRow = model.groups.find(group => group.id === 'features')!.sections.find(section => section.title === 'Second Wind')!;
+assert.equal(featureRow.related?.[0], sections.find(section => section.title === 'Second Wind · Recover'));
+assert.equal(featureRow.related?.[0].list?.group, 'Healing');
+assert.ok(!model.groups.find(group => group.id === 'inventory')!.sections.find(section => section.ruleId === 'items/unidentified')?.related, 'Hidden item actions stay hidden in detail dialogs');
 
 const ambiguous = structuredClone(actor);
 ambiguous.items.push({ ...ambiguous.items[2], _id: 'duplicate' });

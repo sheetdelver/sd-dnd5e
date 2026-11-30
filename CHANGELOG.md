@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Unified compact sheet sections
+
 - Compact inventory and item dialogs
 - Clearer granted-spell controls
 

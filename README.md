@@ -13,7 +13,7 @@ Support is still in development.
 - Damage/healing and maximum-HP adjustments, death saves, hit dice and spell-slot controls.
 - Hit-die healing, reviewed fixed/random activity costs and short/long rest recovery and local effect expiry.
 - Item descriptions, artwork, effects, container movement/capacity and condition inspection.
-- Search grouped inventory rows and open item details in a modal.
+- Compact, searchable spell, action, feature and inventory lists with shared detail dialogs.
 - Import gear, edit inventory, and transfer stacks between characters you own.
 - Add item-granted spells to the spell list and apply supported permanent item/spell enchantments.
 - Supported effect bonuses, advantage, die limits and late ability/proficiency adjustments.

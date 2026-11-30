@@ -7,6 +7,7 @@ export interface RuleEdit { label: string; path: string; itemId?: string; kind: 
 export interface RuleCell {
     hitDie?: {classId:string;label:string;unavailable?:string};
     summary?: boolean;
+    displayValue?: string;
     edit?: RuleEdit;
     formulaRoll?: RuleFormula;
     roll?: RuleRoll;
@@ -22,6 +23,8 @@ export interface RuleCell {
 }
 export interface RuleConsumption { weaponChoices?:{value:string;label:string}[]; defaultWeaponChoice?:string; itemId: string; activityId: string; label: string; slots: {value:string;label:string}[]; defaultSlot: string; requiresSlot: boolean }
 export interface RuleSection {
+    list?: { group: string; order: number; cells: string[] };
+    related?: RuleSection[];
     inventoryCategory?: string;
     containerLabel?: string;
     enchantment?: import('./activities/enchantment').EnchantmentChoice;

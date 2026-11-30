@@ -4,6 +4,25 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — sheet-wide usability follow-up
+
+User rejected inventory-only application of the pattern. Shared compact lists
+and the same detail modal now cover Actions, Spells, Features & Traits,
+Background, Extras/effects and mobile health summaries. Spells group by level;
+features group by class/species/feature; Background includes its owned document.
+Descriptions and limitations move into inspection; counters, quick rolls and
+resource actions keep their existing descriptors. Related item activities are
+available from spell/feature/inventory dialogs. Notes is explicitly unimplemented,
+not silently presented as a functioning note editor.
+
+Validation:536-file typecheck and two affected rules suites pass. An isolated
+full-sheet fixture exercised all seven desktop tabs at1280/820/360px, with
+search, empty results, shared dialogs, nested spell-roll and feature-use editing,
+Escape and read-only controls. No inline full cards, browser errors or horizontal
+overflow were observed. Screenshots inspected for actions, spells, features,
+effects and mobile detail dialogs. No native/production writes, Core/SDK change,
+version change or additional rules-coverage credit. Operator review remains pending.
+
 ## November30 — inventory usability checkpoint
 
 User selected UI work after confirming item-granted spell loading. Enchantment

@@ -23,8 +23,8 @@ The sheet mounts the SDK `PageHeader` without a heading, keeping character ident
 in the sheet and dashboard navigation in Core-owned chrome. Its placement covers
 the catalog and retained legacy layouts. Compact saving throws and skill rows use
 model-provided training/ability metadata. Defense and condition summaries open the
-existing themed dialog for full inspection. Other cards retain their values in
-expandable details; editable values and action controls remain visible. Shared
+existing themed dialog for full inspection. Content tabs use compact grouped rows; full values, descriptions and limitations
+open in the shared detail dialog. Editable counters and quick rolls remain visible. Shared
 `BaseModal` supplies title labeling and theme-scoped control styles for edit,
 recovery, health and inventory dialogs. These are presentation choices, not a
 second calculation path.
@@ -36,6 +36,21 @@ names open the themed detail modal with descriptions and existing controls;
 mobile rows retain labeled values without horizontal scrolling. Unidentified
 items retain their restricted projection. Granted-spell controls read “Add to
 spells” or “View spell”; the underlying loading/consumption behavior is unchanged.
+
+`shared/presentation.ts` adds grouping and summary-cell metadata after evaluation:
+spell levels, class/species/features, activity types and effect status. It does
+not recalculate rules or alter operation descriptors. `CatalogSectionList`
+consumes those summaries across Actions, Spells, Features & Traits, Background,
+Extras and mobile health summaries. Spellcasting pools collapse into compact
+rows; zero-capacity slots remain available in inspection. Background documents
+appear with character identity on Background. Notes remains an explicit placeholder.
+
+`CatalogDetailModal` is shared by those lists, inventory and defense/condition
+inspection. Owned spells, features and inventory items carry references to their
+already-evaluated activity sections, so dialogs expose the same rolls and resource
+actions as Actions. Lists show up to two related quick rolls, with further actions
+in the dialog. Hidden item projections do not acquire related actions. Prepared
+spell labels are formatted without changing the stored numeric edit values.
 
 Action sections mark summary cells in the model. The generic renderer keeps rolls,
 DCs and counters visible while collapsing diagnostic details; it does not select

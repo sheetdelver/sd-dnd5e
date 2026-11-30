@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { resolveImage } from '@sheet-delver/sdk';
 import type { RuleCell, RuleSection } from '../../../rules/model';
-import BaseModal from '../shared/BaseModal';
+import CatalogDetailModal from './CatalogDetailModal';
 
 type Props = {
     items: RuleSection[];
@@ -56,9 +56,6 @@ export default function CatalogInventory({ items, currency, carrying, foundryUrl
                 </table>
             </section>;
         })}
-        {detail && <BaseModal open title={detail.title} onClose={() => setSelected(undefined)} maxWidth={620}>
-            {detail.img && <img className="dnd-inventory-detail-image" src={resolveImage(detail.img, foundryUrl)} alt=""/>}
-            {renderDetails(detail)}
-        </BaseModal>}
+        {detail && <CatalogDetailModal section={detail} foundryUrl={foundryUrl} onClose={() => setSelected(undefined)} renderSection={renderDetails}/>}
     </div>;
 }

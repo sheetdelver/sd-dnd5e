@@ -1,3 +1,4 @@
+import { attachListPresentation } from './shared/presentation';
 import {inventoryChoices} from './shared/inventory';
 import {collectRollRules} from './effects/roll-rules';
 import { evaluatePhysical } from './shared/physical';
@@ -36,7 +37,7 @@ import { finalCell } from './shared/phase-values';
 function section(table: RuleTable, source: unknown, context: RulesContext, id = table.id, title = table.label, activities?: readonly RuleSection[]): RuleSection {
     const item = record(source), data = record(item.system);
     const result: RuleSection = { id, title, ruleId: table.id, img: text(item.img) ?? undefined,
-        description: text(record(data.description).value) ?? undefined, cells: table.fields.map(field => evaluateField(source, field, context, activities)) };
+        description: text(record(data.description).value) ?? undefined, related: activities ? [...activities] : undefined, cells: table.fields.map(field => evaluateField(source, field, context, activities)) };
     if (context.owned.includes(item)) itemControls(item, result, context);
     return result;
 }
@@ -125,7 +126,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             const table = species.find(entry => entry.identifiers.includes(identifier ?? '')) ?? genericSpecies;
             groups[2].sections.push(section(table, item, context, id, title));
         } else if (item.type === 'spell') {
-            const spell = section(spellTable, item, context, id, title);
+            const spell = section(spellTable, item, context, id, title, activities.byItem.get(item));
             spell.cells.push(...(casting.spells.get(item) ?? []));
             groups[4].sections.push(spell);
         } else if (item.type === 'background' || item.type === 'feat') {
@@ -136,7 +137,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             const armorType = text(record(data.type).value);
             const key = item.type === 'equipment' && ['light', 'medium', 'heavy', 'shield'].includes(armorType ?? '') ? 'armor' : item.type;
             const table = itemTables.find(entry => entry.identifiers.includes(String(key)));
-            const result: RuleSection = table ? section(table, item, context, id, title) : {
+            const result: RuleSection = table ? section(table, item, context, id, title, activities.byItem.get(item)) : {
                 id, title, ruleId: 'items/custom', cells: [pending('rules', 'Item rules', 'This item type is not mapped yet.')],
             };
             result.inventoryCategory = ({ weapon: 'Weapons', equipment: 'Equipment', consumable: 'Consumables', tool: 'Tools', container: 'Containers', loot: 'Loot' } as Record<string, string>)[String(item.type)] ?? 'Other items';
@@ -166,6 +167,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             }
         }
     }
+    attachListPresentation(groups);
     const hpValue = health?.cells.find(cell => cell.id === 'hp')?.value, hpMaximum = health?.cells.find(cell => cell.id === 'max')?.value;
     const pools = hitDicePools(context);
     const combatStats = {
