@@ -1,4 +1,4 @@
-import {activityScaling, scalingBindings} from './scaling';
+import {activityScaling, formulaScaling, scalingBindings} from './scaling';
 import {activityUnavailable} from './availability';
 import {linkedSpell} from './linked-spell';
 import {resolveForward} from './forward';
@@ -92,7 +92,8 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     const chosenLevel = requestedLevel ? linked.levels?.find(level => String(level) === requestedLevel) : undefined;
     if (requestedLevel && chosenLevel === undefined) issue('Choose a casting level allowed by the granting item.');
     const bindings = executionBindings(context), baseLevel = number(data.level) ?? 0, castLevel = selected?.level ?? chosenLevel ?? linked.level ?? baseLevel, increase = scaleValue !== undefined ? scaleValue - 1 : castLevel - baseLevel;
-    Object.assign(bindings, scalingBindings(increase));
+    const formulaIncrease = formulaScaling(context, item, increase);
+    if (formulaIncrease !== null) Object.assign(bindings, scalingBindings(formulaIncrease));
     if (linked.levels) result.castLevel = String(castLevel);
     bindings['item.level'] = castLevel;
     if (number(data.levels) !== null) bindings['item.levels'] = Number(data.levels);

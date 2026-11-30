@@ -214,3 +214,34 @@ console.log('Random costs: one roll, aggregate affordability, no partial bill, s
     await c.execute(f.req,'hero',review.operationId!);assert.equal(writes,1);
 }
 console.log('Variable activity strength: native scaling value, remaining pool limits, healing/damage/critical/utility choices and resource journal PASS');
+
+// Native6.1.2 SpellData.scalingIncrease supplies character-level formula data;
+// ConsumptionTargetData.resolveCost scales numeric terms only by use config.
+// A level11 cantrip therefore has @scaling=3, but a fixed charge still costs1.
+{
+    const {evaluateCharacter} = await import('../rules/evaluate');
+    const {findFormulaRoll, formulaRoll} = await import('../rules/activities/formulas');
+    const actor = structuredClone(source);
+    actor.items[0].system.levels = 8; // Wizard8 + Warlock3, not just the granting class.
+    actor.items[2].system.uses = {max:'20',spent:0};
+    const spell = actor.items[4]; spell.system.level = 0;
+    spell.system.activities.cast = {type:'utility', roll:{formula:'@scaling + @scaling.increase + @item.level'},
+        consumption:{spellSlot:true,targets:[
+            {type:'itemUses',target:'power',value:'@scaling'},
+            {type:'itemUses',target:'power',value:'1',scaling:{mode:'amount'}},
+        ]}};
+    const original = JSON.stringify(actor);
+    const result = plan(actor,'');
+    assert.deepEqual(result.issues,[]);
+    assert.equal(result.changes.find(change=>change.itemId==='power')?.after,4);
+    assert.equal(result.changes.some(change=>change.path.startsWith('system.spells.')),false);
+    const utility=findFormulaRoll(evaluateCharacter(actor),'activity:spell:cast:roll')!;
+    assert.equal(formulaRoll(utility),'5');
+    assert.equal(JSON.stringify(actor),original);
+    actor.items[0].system.levels = 'unknown';
+    assert.ok(plan(actor,'').issues.length, 'Unknown character level cannot invent cantrip formula scaling');
+    assert.deepEqual(plan(actor,'').changes,[]);
+    assert.equal(findFormulaRoll(evaluateCharacter(actor),'activity:spell:cast:roll'),undefined);
+    spell.system.activities.cast.consumption.targets = [{type:'itemUses',target:'power',value:'1'}];
+    assert.equal(plan(actor,'').changes[0]?.after,1, 'A fixed cost does not need the unknown scaling value');
+}

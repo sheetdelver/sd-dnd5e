@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Correct cantrip resource formulas
+
 - Evaluate stored local riders
 
 - Replace changed linked spells

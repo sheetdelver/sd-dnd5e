@@ -162,7 +162,8 @@ existing attached copies follow their parent effect and declared visibility gate
 Forwarded activities check the same rules. Unknown duration dependencies stay
 explicit rather than being inferred from stale prepared flags.
 
-Current activity scaling uses `activities/scaling.ts`: one-based amount choices,
+Current activity scaling uses `activities/scaling.ts`: cantrip formula context
+uses total character level independently of fixed resource costs; one-based amount choices,
 zero-based increases, deterministic limits and shared formula/resource selection.
 `activities/linked-spell.ts` supplies item-granted cast-level choices. Stored local
 rider eligibility lives in `effects/dependency.ts`; unknown runtime dependencies

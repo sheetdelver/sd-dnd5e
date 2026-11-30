@@ -39,9 +39,10 @@ linked rolls/spending until its adjustment is refreshed. The owner-only command
 updates the exact existing native casting enchantment through SDK effects.update;
 it preserves the spell's ID, source content, resource state and other effects.
 It revalidates the actor/world and uses the command journal for uncertain receipts.
-Same-source refresh needs no compendium read. Changing the source UUID, duplicate
-caches or a missing casting enchantment still require resolution in Foundry; this
-is not source-content synchronization, optional upcasting or rider creation.
+Same-source refresh needs no compendium read. A changed source UUID uses the
+explicit replacement workflow described below; duplicate caches or a missing
+casting enchantment still require resolution in Foundry. Casting-level choices
+are described below. Refresh is not source-content synchronization or rider creation.
 
 Adapter roll callbacks and initiative require supported current world context
 before consuming catalog descriptors. Retained presentation data cannot authorize
@@ -2418,8 +2419,16 @@ review consume the same list. The review endpoint accepts an optional `castLevel
 choice, validates it against current source, and retains it in the journal through
 random-cost resolution. It does not select or spend ordinary character spell slots.
 Limits use mapped deterministic actor/item references; unresolved limits block the
-affected linked action. Cantrip resource scaling remains open. Changed-source cache replacement uses the
+affected linked action. Changed-source cache replacement uses the
 explicit repair flow below.
+
+Cantrip formula references use total character level through `formulaScaling`,
+shared by damage, utility, displayed costs and spending. Native automatic cantrip
+scaling does not increase a fixed resource cost: formula data and selected cost
+increase are distinct. Unknown character levels leave scaling references
+unresolved, while fixed costs can still be reviewed. Cantrips remain level0 and
+do not spend a casting slot. Optional user-selected cantrip strength and NPC
+cantrip levels are not covered by this character workflow.
 
 ### Activity strength
 

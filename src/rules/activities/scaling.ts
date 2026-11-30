@@ -9,6 +9,16 @@ export function scalingBindings(increase: number) {
     return {scaling: increase + 1, 'scaling.value': increase + 1, 'scaling.increase': increase};
 }
 
+/** Native6.1.2 SpellData.scalingIncrease / CharacterData.cantripLevel.
+ * Cantrip roll data scales with total character level, independently of the
+ * selected resource-cost increase. NPC and unknown character levels stay unknown.
+ */
+export function formulaScaling(context: RulesContext, item: Record<string, unknown>, increase: number): number | null {
+    if (item.type !== 'spell' || number(record(item.system).level) !== 0) return increase;
+    return context.actor.type === 'character' && context.level !== null
+        ? Math.floor((context.level + 1) / 6) : null;
+}
+
 /** Deterministic activity-limit context. Unknown/runtime references stay unresolved. */
 export function activityScalingMaximum(context: RulesContext, item: Record<string, unknown>, raw: unknown, level?: number): number | null {
     if (raw == null || raw === '') return Infinity;

@@ -4,6 +4,23 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — cantrip formula context
+
+Native6.1.2 SpellData.scalingIncrease, CharacterData.cantripLevel,
+Item5e.getRollData and ConsumptionTargetData.resolveCost distinguish automatic
+formula scaling from the selected cost increase. At total character level11,
+`@scaling` is3 and `@scaling.increase` is2, but a fixed1-charge cost remains1.
+The shared evaluator now supplies that context to utility rolls, cost display
+and spending as well as damage. Spell level remains0; no casting slot is spent.
+Unknown level-dependent references remain unavailable without blocking fixed costs.
+
+A focused regression failed with2 charges instead of4 for a3-point formula cost
+plus1 fixed charge, then passed after correction. It also verifies multiclass
+level, utility formula, source preservation and unresolved levels. All71module
+suites/9tooling files and469-file typing pass. No live native acceptance claimed.
+Optional cantrip strength choices and NPC scaling remain separate gaps; this
+does not promote the overall partial category or change its coverage percentage.
+
 ## November30 — existing local rider effects
 
 A stored copied base effect can now follow an exact permanent enchantment on the

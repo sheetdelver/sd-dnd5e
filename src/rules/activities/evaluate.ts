@@ -3,7 +3,7 @@ import {activityUnavailable} from './availability';
 import {enchantmentChoice} from './enchantment';
 import {spellCacheChoice} from './spell-cache';
 import {linkedSpell} from './linked-spell';
-import {activityScaling, scalingBindings} from './scaling';
+import {activityScaling, formulaScaling, scalingBindings} from './scaling';
 import {resolveForward} from './forward';
 import { executionBindings, executionContext } from '../shared/phase-values';
 import {damageRuleBonuses, type DamageRuleBonus} from './damage-rules';
@@ -71,6 +71,8 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             const profile = type === 'attack' ? attackProfile(context, item, activity, castingAbility) : null;
             const preparedProfile = type === 'attack' ? attackProfile(context, item, activity, castingAbility, '', undefined, 'prepared') : null;
             const bindings: Record<string, number> = { ...context.bindings, ...preparedProfile?.bindings };
+            const defaultScaling = formulaScaling(context, item, defaultLevel - (number(data.level) ?? 0));
+            if (defaultScaling !== null) Object.assign(bindings, scalingBindings(defaultScaling));
             if (!profile && ability && bindings[`abilities.${ability}.mod`] !== undefined) bindings.mod = bindings[`abilities.${ability}.mod`];
             else if (!ability && !profile && !(isSpell || calculation === 'spellcasting')) bindings.mod = 0;
             if (isSpell && number(data.level) !== null) bindings['item.level'] = defaultLevel;
@@ -136,7 +138,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                 ruleVariants.set(variant,all);return all;
             };
             for (const [index, part] of damageParts.entries()) {
-                const scaling = isSpell && data.level === 0 ? context.level === null ? null : Math.floor((context.level + 1) / 6) : defaultLevel - (number(data.level) ?? 0);
+                const scaling = defaultScaling;
                 const build = (increase: number | null, castLevel = defaultLevel, mode = modes[0]?.value ?? '', isCritical=false) => {
                     const choice=modes.find(choice=>choice.value===mode),attackMode=choice?.mode??mode;
                     const selectedProfile = profile ? attackProfile(context,item,activity,castingAbility,attackMode,choice?.ammunition) : null;
@@ -207,7 +209,10 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             if (type === 'utility') {
                 const roll = text(record(activity.roll).formula);
                 if (roll) {
-                    const build = (amount: number) => boundFormula(roll, {...executionBindings(context, bindings), ...scalingBindings(amount - 1)}, context.expressions);
+                    const build = (amount: number) => {
+                        const increase = formulaScaling(context, item, strength ? amount - 1 : defaultLevel - (number(data.level) ?? 0));
+                        return boundFormula(roll, {...executionBindings(context, bindings), ...(increase === null ? {} : scalingBindings(increase))}, context.expressions);
+                    };
                     const cell = field('roll', 'Utility formula (base)', build(1));
                     if (strength && !scalingIssue && typeof cell.value === 'string' && simpleRollFormula(cell.value)) cell.formulaRoll = {
                         key: `activity:${item._id}:${key}:roll`, label: `${itemName(item)} · Utility formula`, formula: cell.value,
