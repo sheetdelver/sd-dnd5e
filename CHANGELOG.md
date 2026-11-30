@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Preserve final AC formulas
+
 - Compose progression metadata effects
 
 - Apply progression dice effects

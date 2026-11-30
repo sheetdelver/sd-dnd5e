@@ -1,5 +1,5 @@
 /** Native 6.1.2 CONFIG.armorClasses. Selection comes from source, never class names. */
-export interface ArmorFormula { formula: string; armored?: boolean; shielded?: boolean }
+export interface ArmorFormula { id?:string; type?:string; label?:string; formula: string; armored?: boolean; shielded?: boolean }
 /** Native ACFormulasField add/override. Retain eligibility on the formula itself;
  * AC preparation, not the feature's name, decides whether equipment permits it. */
 export function composeArmorFormulas(previous:unknown,value:unknown,operation:string,label:string):unknown[]|null {

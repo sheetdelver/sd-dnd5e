@@ -92,6 +92,12 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             note: result.reason ?? `${result.contributions.map(change => `${change.effect}: ${change.before} → ${change.after}`).join('; ')}. Final changes do not recalculate earlier totals.`,
         })),
     });
+    if(final?.armor)groups.find(group=>group.id==='effects')!.sections.push({
+        id:'effect-final-armor',title:'Final AC formulas',ruleId:'effects/final-armor',
+        cells:final.armor.value?.map((value,index)=>({id:`formula-${index}`,label:value.label??value.id??'AC formula',value:value.formula,state:'calculated',
+            detail:[value.armored===undefined?'':value.armored?'Requires armor':'Without armor',value.shielded===undefined?'':value.shielded?'Requires shield':'Without shield'].filter(Boolean).join(' · '),
+            note:'Final formula list; the already-calculated AC stays unchanged.'}))??[{id:'unresolved',label:'AC formulas',value:null,state:'pending',note:final.armor.reason}],
+    });
     if (final?.formulas.length) groups.find(group => group.id === 'effects')!.sections.push({
         id: 'effect-final-formulas', title: 'Final formula contributions', ruleId: 'effects/final-formulas',
         cells: final.formulas.map(result => ({ id: result.key, label: result.key.slice(7), value: result.value,

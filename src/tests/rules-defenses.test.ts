@@ -1,3 +1,5 @@
+import {prepareCharacterContext} from '../rules/evaluate';
+import {executionContext} from '../rules/shared/phase-values';
 import assert from 'node:assert/strict';
 import { evaluateCharacter } from '../rules/evaluate';
 import { buildRulesContext } from '../rules/shared/context';
@@ -57,3 +59,31 @@ assert.equal(grantedAC(draconic),18,'Native string additions become formula entr
 draconic.effects[0].system.changes[0].value={formula:'19',armored:'yes'};
 assert.ok(evaluateCharacter(draconic).calculation?.issues.some(issue=>issue.includes('AC formula grant')));
 console.log('D&D base defenses: armor, formula selection, attunement, movement inheritance and units PASS');
+
+
+// Native AC preparation inserts selected base formulas before the final phase.
+// Late list edits are inspectable, but cannot retroactively change cached AC.
+{
+    const source:any={...unarmored,effects:[{name:'Initial formula',system:{changes:[
+        {key:'system.attributes.ac.formulas',type:'add',value:{formula:'19',armored:false}},
+    ]}},{name:'Late formula',system:{changes:[
+        {key:'system.attributes.ac.formulas',type:'add',value:'25',phase:'final'},
+    ]}}]};
+    const original=JSON.stringify(source),p=prepareCharacterContext(source);
+    assert.deepEqual(p.projection.issues,[]);
+    assert.equal(armorClassCell(p.context).value,19);
+    assert.equal(p.final?.armor?.value?.at(-1)?.formula,'25');
+    assert.deepEqual(p.final?.armor?.value?.slice(0,2).map(f=>f.id),['unarmored','unarmoredMonk']);
+    assert.equal((executionContext(p.context).actor.system as any).attributes.ac.formulas.at(-1).label,'Late formula');
+    assert.ok(evaluateCharacter(source).groups.find(g=>g.id==='effects')?.sections.some(s=>s.ruleId==='effects/final-armor'));
+    assert.equal(JSON.stringify(source),original);
+    source.effects[1].system.changes[0]={key:'system.attributes.ac.formulas',type:'override',value:[{formula:'30',shielded:false}],phase:'final'};
+    const replaced=prepareCharacterContext(source);
+    assert.equal(replaced.final?.armor?.value?.length,1);
+    assert.equal(armorClassCell(replaced.context).value,19);
+    source.effects[1].system.changes[0].value=[{formula:'30',shielded:'maybe'}];
+    const malformed=prepareCharacterContext(source);
+    assert.ok(malformed.projection.issues.some(issue=>issue.includes('AC formula change')));
+    assert.equal(armorClassCell(malformed.context).value,19,'Malformed late metadata does not erase a known earlier total');
+}
+console.log('Final AC formula arrays: prepared defaults, initial/final order, inspection, cached AC and source preservation PASS');

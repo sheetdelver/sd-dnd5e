@@ -26,6 +26,23 @@ function armorValue(item: Record<string, unknown> | undefined, context: RulesCon
     return bonus === null ? null : base + bonus;
 }
 
+/** Native prepared formula list, shared by AC selection and final effects. */
+export function armorFormulaCandidates(context:RulesContext):ArmorFormula[]|null{
+    const ac=record(record(record(context.actor.system).attributes).ac);
+    let selected = ac.calcs ?? ['unarmored', 'armored'];
+    if (text(ac.calc) && Object.hasOwn(armorFormulas, String(ac.calc)) && Array.isArray(selected)) selected = [...new Set([...selected, ac.calc])];
+    if (!Array.isArray(selected) || selected.some(key => typeof key !== 'string' || !Object.hasOwn(armorFormulas, key))) return null;
+    if (ac.formulas !== undefined && !Array.isArray(ac.formulas)) return null;
+    const candidates: ArmorFormula[] = Object.entries(armorFormulas).filter(([key])=>selected.includes(key)).map(([key,value])=>({...value,id:key,type:'base'}));
+    for (const source of Array.isArray(ac.formulas) ? ac.formulas : []) {
+        const custom = record(source);
+        if (typeof custom.formula !== 'string' || ['armored', 'shielded'].some(key => custom[key] != null && typeof custom[key] !== 'boolean')) return null;
+        candidates.push({ ...(typeof custom.label==='string'?{label:custom.label}:{}), formula: custom.formula, armored: typeof custom.armored === 'boolean' ? custom.armored : undefined, shielded: typeof custom.shielded === 'boolean' ? custom.shielded : undefined });
+    }
+    if (ac.calc === 'custom' && text(ac.formula)) candidates.push({ formula: String(ac.formula),label:'Custom' });
+    return candidates;
+}
+
 export function armorClassCell(context: RulesContext, snapshot?: Record<string, number | null>): RuleCell {
     if (context.finalNumbers?.['system.attributes.ac.value']) return finalCell(context, 'system.attributes.ac.value', {
         id: 'baseAC', label: 'Armor class', value: null, state: 'calculated', note: NOTE,
@@ -52,17 +69,7 @@ export function armorClassCell(context: RulesContext, snapshot?: Record<string, 
     }
     if (bindings['attributes.ac.clamped.dex'] !== undefined) bindings['attributes.ac.dex'] = bindings['attributes.ac.clamped.dex'];
     for (const [key,value] of Object.entries(bindings)) if(key.startsWith('attributes.ac.')) put(key.slice(14),value);
-    let selected = ac.calcs ?? ['unarmored', 'armored'];
-    if (text(ac.calc) && Object.hasOwn(armorFormulas, String(ac.calc)) && Array.isArray(selected)) selected = [...new Set([...selected, ac.calc])];
-    if (!Array.isArray(selected) || selected.some(key => typeof key !== 'string' || !Object.hasOwn(armorFormulas, key))) return base;
-    if (ac.formulas !== undefined && !Array.isArray(ac.formulas)) return base;
-    const candidates: ArmorFormula[] = selected.map(key => armorFormulas[key]);
-    if (ac.calc === 'custom' && text(ac.formula)) candidates.push({ formula: String(ac.formula) });
-    for (const source of Array.isArray(ac.formulas) ? ac.formulas : []) {
-        const custom = record(source);
-        if (typeof custom.formula !== 'string' || ['armored', 'shielded'].some(key => custom[key] != null && typeof custom[key] !== 'boolean')) return base;
-        candidates.push({ formula: custom.formula, armored: typeof custom.armored === 'boolean' ? custom.armored : undefined, shielded: typeof custom.shielded === 'boolean' ? custom.shielded : undefined });
-    }
+    const candidates=armorFormulaCandidates(context);if(!candidates)return base;
     const values = candidates.filter(candidate => candidate.formula && (candidate.armored === undefined || candidate.armored === !!armor)
         && (candidate.shielded === undefined || candidate.shielded === !!shield)).map(candidate => formula(candidate.formula, bindings));
     const bonus = formula(ac.bonus ?? '', bindings), minimum = formula(ac.min ?? '', bindings);

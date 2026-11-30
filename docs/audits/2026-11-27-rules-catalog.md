@@ -19,6 +19,19 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — final AC formula arrays
+
+Final add/override formula arrays now compose against the prepared list, including
+selected base calculations and initial grants. The shared effect inspector shows
+the resulting list; AC remains the previously calculated total. Invalid entries
+stay pending without erasing a valid cached AC. Native6.1.2 ACFormulasField and
+AttributesFields.prepareArmorClass establish this preparation order.
+
+Focused defense/final-formula/final-input suites and473-file typing cover shared
+phase behavior, default formulas, initial/final stacking and source preservation.
+An optional result narrowing error was caught by typing and corrected before
+commit. No new UI layout, SDK contract or native acceptance is claimed.
+
 ## November30 — progression metadata effects
 
 String values, dice modifier sets and usage recovery periods now use shared

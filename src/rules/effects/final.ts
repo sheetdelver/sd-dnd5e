@@ -1,3 +1,4 @@
+import {composeFinalArmor,finalArmorTarget,type FinalArmorResult} from './final-armor';
 import {composeScaleText,scaleTextTarget,applyScaleText} from './scale-text';
 import {composeFinalFlags,finalFlagTarget,type FinalFlagResult} from './final-flags';
 import { composeFinalTraits, finalTraitTarget, type FinalTraitResult } from './final-traits';
@@ -9,7 +10,7 @@ import { composeFinalFormulas, cachedFormulaTarget, preparedFormulaTarget, final
 import {diceScale,numericScale, type RulesContext} from '../shared/context';
 import { number, pathValue } from '../shared/source';
 import { baseMaximumHP, effectiveMaximumHP } from '../shared/health';
-import { armorClassCell, preparedMovement } from '../shared/defenses';
+import { armorFormulaCandidates, armorClassCell, preparedMovement } from '../shared/defenses';
 import { checkSections, initiativeCell, initiativeMode } from '../shared/checks';
 import { cachedCheckPath } from '../shared/phase-values';
 import { numericTarget, numericFlagTarget, type NumericTarget } from './numeric-targets';
@@ -90,6 +91,7 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
         for (const field of key === 'dm' ? ['bypasses'] as const : ['value', 'bypasses'] as const)
             setProjectedValue(actor, `system.traits.${key}.${field}`, defenses.issues.length ? { unavailableTrait: defenses.issues.join(' ') } : trait[field]);
     }
+    setProjectedValue(actor,'system.attributes.ac.formulas',armorFormulaCandidates(context));
     const acCalcs=pathValue(actor,'system.attributes.ac.calcs') ?? ['unarmored','armored'];
     const legacyCalc=pathValue(actor,'system.attributes.ac.calc');
     setProjectedValue(actor,'system.attributes.ac.calcs',Array.isArray(acCalcs)?[...new Set([...acCalcs,...(typeof legacyCalc==='string' && ['unarmored','armored','natural','mage','draconic','unarmoredMonk','unarmoredBarb'].includes(legacyCalc)?[legacyCalc]:[])])]:acCalcs);
@@ -102,7 +104,7 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
 }
 
 export function projectFinalNumbers(context: RulesContext): {
-    phaseContext: RulesContext; plan: EffectPlan; numeric: NumericEffectResult[]; formulas: FinalFormulaResult[]; modes: FinalModeResult[]; traits: FinalTraitResult[]; flags: FinalFlagResult[]; issues: string[]; applied: number;
+    phaseContext: RulesContext; plan: EffectPlan; armor?:FinalArmorResult; numeric: NumericEffectResult[]; formulas: FinalFormulaResult[]; modes: FinalModeResult[]; traits: FinalTraitResult[]; flags: FinalFlagResult[]; issues: string[]; applied: number;
 } {
     const phaseContext = finalPhaseContext(context), plan = planEffects(phaseContext), issues = [...plan.issues];
     const numericPlan: EffectPlan = { ...plan, entries: plan.entries.map(entry => ({ ...entry,
@@ -112,6 +114,8 @@ export function projectFinalNumbers(context: RulesContext): {
     const numeric = composeNumericEffects(phaseContext, numericPlan, {
         phase: 'final', target: key=>finalNumericTarget(key,phaseContext), bindings: phaseContext.bindings,
     });
+    const armor=composeFinalArmor(phaseContext,plan);
+    if(armor?.reason)issues.push(`system.attributes.ac.formulas: ${armor.reason}`);
     const scaleText=composeScaleText(phaseContext,plan,'final');
     for(const result of scaleText)if(result.reason)issues.push(`${result.key}: ${result.reason}`);
     const flags = composeFinalFlags(phaseContext,plan);
@@ -127,12 +131,12 @@ export function projectFinalNumbers(context: RulesContext): {
     for (const result of formulas) if (result.reason) issues.push(`${result.key}: ${result.reason}`);
     for (const entry of plan.entries) if (entry.eligibility !== 'excluded') {
         if (entry.changesIssue) issues.push(entry.changesIssue);
-        for (const change of entry.changes) if (change.phase === 'final' && !isRollRule(change) && !finalNumericTarget(normalizedTarget(change.key),phaseContext) && !finalFormulaTarget(normalizedTarget(change.key)) && !rollModeTarget(normalizedTarget(change.key)) && !finalTraitTarget(normalizedTarget(change.key)) && !finalFlagTarget(change.key)&&!scaleTextTarget(phaseContext,change.key))
+        for (const change of entry.changes) if (change.phase === 'final' && !isRollRule(change) && !finalNumericTarget(normalizedTarget(change.key),phaseContext) && !finalFormulaTarget(normalizedTarget(change.key)) && !rollModeTarget(normalizedTarget(change.key)) && !finalTraitTarget(normalizedTarget(change.key)) && !finalFlagTarget(change.key)&&!scaleTextTarget(phaseContext,change.key)&&!finalArmorTarget(change.key))
             issues.push(`${change.key}: final phase target is not composed yet.`);
     }
     // Freeze the completed fields together: changing max must not recalculate
     // effectiveMax/damage; changing a check total must not recalculate passives.
-    if (!numeric.length && !formulas.length && !modes.length && !flags.length && !scaleText.length) return { phaseContext, plan, numeric, formulas, modes, traits, flags, issues: [...new Set(issues)], applied: scaleText.filter(result=>!result.reason).reduce((sum,result)=>sum+result.applied,0) + flags.filter(result=>!result.reason).reduce((sum,result)=>sum+result.applied,0) + traits.filter(result => !result.reason).reduce((sum, result) => sum + result.applied, 0) };
+    if (!numeric.length && !formulas.length && !modes.length && !flags.length && !scaleText.length && !armor) return { phaseContext, plan, armor, numeric, formulas, modes, traits, flags, issues: [...new Set(issues)], applied: scaleText.filter(result=>!result.reason).reduce((sum,result)=>sum+result.applied,0) + flags.filter(result=>!result.reason).reduce((sum,result)=>sum+result.applied,0) + traits.filter(result => !result.reason).reduce((sum, result) => sum + result.applied, 0) };
     context.finalNumbers = Object.fromEntries(Object.entries(phaseContext.phaseNumbers!).map(([key, value]) =>
         [`system.${key}`, { value, ...(value === null ? { reason: 'Prepared field is unavailable.' } : {}) }]));
     for (const result of numeric) {
@@ -144,8 +148,9 @@ export function projectFinalNumbers(context: RulesContext): {
     // separate from sourceContext, used to compare and write authorized edits.
     for (const [key, result] of Object.entries(context.finalNumbers)) if (key.startsWith('system.attributes.hp.'))
         setProjectedValue(context.actor, key, result.value);
-    if (flags.length || formulas.length || modes.length || numeric.some(result => finalTrainingTarget(result.key) || rollBoundTarget(result.key) || numericFlagTarget(result.key))) {
+    if (armor || flags.length || formulas.length || modes.length || numeric.some(result => finalTrainingTarget(result.key) || rollBoundTarget(result.key) || numericFlagTarget(result.key))) {
         context.executionActor = { ...context.actor, system: structuredClone(context.actor.system), flags: structuredClone(context.actor.flags ?? {}) };
+        if(armor)setProjectedValue(context.executionActor,'system.attributes.ac.formulas',armor.value);
         for(const result of flags)setProjectedValue(context.executionActor,result.key,result.reason?{unavailableFlag:result.reason}:result.value);
         for (const [key, result] of Object.entries(context.finalNumbers)) if ((finalTrainingTarget(key) || rollBoundTarget(key) || numericFlagTarget(key)) && validProjectionParents(context.executionActor, key))
             setProjectedValue(context.executionActor, key, result.reason && (rollBoundTarget(key) || numericFlagTarget(key)) ? { unavailableNumeric: result.reason } : result.value);
@@ -158,6 +163,6 @@ export function projectFinalNumbers(context: RulesContext): {
         for (const result of formulas) if (!cachedFormulaTarget(result.key)) setProjectedValue(context.executionActor, result.key,
             result.value === null ? { unavailableFormula: result.reason ?? 'Prepared formula is unavailable.' } : result.value);
     }
-    return { phaseContext, plan, numeric, formulas, modes, traits, flags, issues: [...new Set(issues)],
-        applied: scaleText.filter(result=>!result.reason).reduce((sum,result)=>sum+result.applied,0) + flags.filter(result=>!result.reason).reduce((sum,result)=>sum+result.applied,0) + traits.filter(result => !result.reason).reduce((sum, result) => sum + result.applied, 0) + modes.filter(result => !result.reason).reduce((sum, result) => sum + result.applied, 0) + formulas.filter(result => !result.reason).reduce((sum, result) => sum + result.contributions.length, 0) + numeric.filter(result => !result.reason).reduce((sum, result) => sum + result.contributions.length, 0) };
+    return { phaseContext, plan, armor, numeric, formulas, modes, traits, flags, issues: [...new Set(issues)],
+        applied: (armor?.reason?0:armor?.applied??0) + scaleText.filter(result=>!result.reason).reduce((sum,result)=>sum+result.applied,0) + flags.filter(result=>!result.reason).reduce((sum,result)=>sum+result.applied,0) + traits.filter(result => !result.reason).reduce((sum, result) => sum + result.applied, 0) + modes.filter(result => !result.reason).reduce((sum, result) => sum + result.applied, 0) + formulas.filter(result => !result.reason).reduce((sum, result) => sum + result.contributions.length, 0) + numeric.filter(result => !result.reason).reduce((sum, result) => sum + result.contributions.length, 0) };
 }

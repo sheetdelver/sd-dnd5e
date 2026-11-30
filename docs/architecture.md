@@ -2542,3 +2542,10 @@ unavailable. Literal StringField values, dice modifier sets and usage recovery p
 compose in both phases. Narrative values remain displayable without becoming
 executable formulas; unsupported syntax is not evaluated. Final recovery periods
 feed rest execution without rebuilding earlier resource capacities.
+
+### Final armor formulas
+
+AC calculation and final effects share the same prepared formula list, including
+selected native formulas and initial grants. Late add/override changes are kept
+in the execution projection and effect details. They do not rerun AC selection
+or change its cached value. Malformed final entries remain explicit exceptions.
