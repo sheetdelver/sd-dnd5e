@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Combine weapon and amount choices
+
 - Preserve attached enchantment copies
 
 - Correct cantrip resource formulas

@@ -106,7 +106,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             const damage = prepareActivityDamageSource606(activity, item);
             if (damage?.status === 'unavailable') cells.push(field('damage-status', 'Damage mapping', null, damage.reason));
             const modes = type === 'attack' ? weaponRollChoices(context,item) : [];
-            const scalingIssue = strength?.unavailable ?? (strength && modes.length > 1 ? 'Combined weapon setup and activity scaling require manual damage resolution.' : undefined);
+            const scalingIssue = strength?.unavailable ?? (strength && modes.length * strength.values.length > 512 ? 'This activity exceeds the combined weapon and amount choice limit; resolve its damage in Foundry.' : undefined);
             const damageParts:Array<{key:string;role:string;fact:DamageSourceFact606}>=[...(damage?.parts??[])];
             const baseIndex=damageParts.findIndex(part=>part.role==='base');
             const hasAmmunition=modes.some(mode=>mode.ammunition);
@@ -180,6 +180,11 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                         options: (linked.levels ?? Array.from({length: 10 - spellLevel}, (_, i) => spellLevel + i))
                             .map(level => ({value: String(level), label: `Level ${level}`, formula: build(level - spellLevel, level)})),
                     };
+                    else if (strength && !scalingIssue && modes.length > 1) cell.formulaRoll.contexts = {
+                        fields:[{key:'attackMode',label:'Weapon setup',initialValue:modes[0].value,options:modes.map(({value,label})=>({value,label}))},
+                            {key:'scaling',label:'Amount (roll only)',initialValue:'1',options:strength.values.map(amount=>({value:String(amount),label:String(amount)}))}],
+                        profiles:Object.fromEntries(modes.flatMap(mode=>strength.values.map(amount=>[JSON.stringify([mode.value,String(amount)]),{formula:build(amount-1,defaultLevel,mode.value)}]))),
+                    };
                     else if (strength && !scalingIssue) cell.formulaRoll.choices = {
                         key: 'scaling', label: 'Amount (roll only)', initialValue: '1', options: strength.values.map(amount => ({value: String(amount), label: String(amount), formula: build(amount - 1)})),
                     };
@@ -202,6 +207,10 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                     };
                     cell.formulaRoll.critical = critical(cell.formulaRoll.formula);
                     for (const option of cell.formulaRoll.choices?.options ?? []) option.critical = critical(option.formula, isSpell ? Number(option.value) : defaultLevel, cell.formulaRoll.choices?.key==='attackMode' ? option.value : modes[0]?.value ?? '', cell.formulaRoll.choices?.key === 'scaling' ? Number(option.value) : undefined);
+                    for(const [key,variant] of Object.entries(cell.formulaRoll.contexts?.profiles??{})){
+                        const [mode,amount]=JSON.parse(key) as string[];
+                        variant.critical=critical(variant.formula,defaultLevel,mode,Number(amount));
+                    }
                     cell.note = 'Mapped damage and cast-level/critical choices. Rolling does not spend resources; target effects remain manual.';
                 }
                 cells.push(cell);

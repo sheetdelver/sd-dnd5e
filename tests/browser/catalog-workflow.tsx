@@ -9,12 +9,12 @@ import { DnD5eAdapter } from '../../src/logic/adapter';
 const root = createRoot(document.getElementById('root')!);
 const adapter = new DnD5eAdapter();
 const fixture = {
-    calls: [] as Array<{type: string; key: string; formula: string | null}>,
+    calls: [] as Array<{type: string; key: string; formula: string | null; options:unknown}>,
     render(actor: PreparedActorData, isOwner = true) {
         flushSync(() => root.render(<MockSDKProvider context={sdk}>
             <Sheet actor={actor} isOwner={isOwner} onUpdate={async () => { throw Error('Unexpected source write'); }}
                 onRoll={async (type, key, options) => {
-                    fixture.calls.push({type, key, formula: adapter.getRollData(actor, type, key, options)?.formula ?? null});
+                    fixture.calls.push({type, key, formula: adapter.getRollData(actor, type, key, options)?.formula ?? null, options});
                 }}/>
         </MockSDKProvider>));
     },

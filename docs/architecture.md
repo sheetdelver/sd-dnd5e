@@ -2438,8 +2438,11 @@ increase steps. The server validates the amount against the current formula limi
 and saves it through random-cost resolution. Generic item-use/max/spent references
 support variable healing pools without class-specific presentation code. The
 bounded engine exposes up to101 amounts and labels larger uses manual; unknown
-limits, unsupported activity types and combined alternate weapon/scaling damage
-remain explicit exceptions. Target healing/effects still require separate actions.
+limits and unsupported activity types remain explicit exceptions. Weapon setup
+and activity amount can now be selected together through bounded formula contexts.
+The shared model supplies normal/critical formulas for each combination; UI passes
+only choice keys, and server roll resolution validates them again. Combinations
+above512 remain manual. Target healing/effects still require separate actions.
 
 ### Changed-source linked spells
 

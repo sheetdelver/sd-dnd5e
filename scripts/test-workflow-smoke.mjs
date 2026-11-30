@@ -15,7 +15,16 @@ import {writeFileSync} from 'node:fs';
 import {DnD5eAdapter} from ${JSON.stringify(join(moduleRoot,'src/logic/adapter.ts'))};
 import {playerCorpus} from ${JSON.stringify(join(moduleRoot,'src/tests/fixtures/player-corpus.ts'))};
 const adapter=new DnD5eAdapter();
-writeFileSync(${JSON.stringify(join(out,'states.json'))},JSON.stringify(playerCorpus().filter(row=>['martial','caster','unknown-mechanics'].includes(row.id)).map(row=>({...row,actor:adapter.prepareActorData(row.source,row.context)}))));`);
+const rows=playerCorpus().filter(row=>['martial','caster','unknown-mechanics'].includes(row.id));
+Object.assign(rows[0].source.system.abilities,{str:{value:16},dex:{value:12}});
+rows[0].source.items.push({_id:'scalingAxe',name:'Practice axe',type:'weapon',system:{
+ type:{value:'simpleM'},properties:['lgt','thr'],
+ damage:{base:{number:1,denomination:6,scaling:{mode:'whole',number:1}}},uses:{max:'10',spent:0},
+ activities:{attack:{type:'attack',damage:{includeBase:true},consumption:{
+  scaling:{allowed:true,max:'3'},targets:[{type:'itemUses',value:'1',scaling:{mode:'amount'}}]
+ }}}
+}} as any);
+writeFileSync(${JSON.stringify(join(out,'states.json'))},JSON.stringify(rows.map(row=>({...row,actor:adapter.prepareActorData(row.source,row.context)}))));`);
 const prepared=spawnSync(process.execPath,[join(core,'node_modules/tsx/dist/cli.mjs'),'--tsconfig',join(core,'tsconfig.json'),join(out,'prepare.ts')],{cwd:core,encoding:'utf8'});
 assert.equal(prepared.status,0,prepared.stderr||prepared.stdout);
 const rows=JSON.parse(readFileSync(join(out,'states.json'),'utf8'));
@@ -56,6 +65,21 @@ try {
     await page.getByRole('dialog').waitFor({state:'hidden'});
    }
    evidence.push({id:row.id,width,tabs:8,persistentStatistics:true,rollAvailable:row.id!=='unknown-mechanics'});
+   if(row.id==='martial'){
+    await select('Actions');
+    await page.getByRole('button',{name:'Roll Practice axe · Damage formula',exact:true}).click();
+    const dialog=page.getByRole('dialog');
+    await dialog.getByLabel('Weapon setup',{exact:true}).selectOption('thrown-offhand');
+    await dialog.getByLabel('Amount (roll only)',{exact:true}).selectOption('2');
+    await page.screenshot({path:join(out,`${width}-combined-roll.png`),fullPage:true,animations:'disabled'});
+    const count=await page.evaluate(()=>window.catalogFixture.calls.length);
+    await dialog.getByRole('button',{name:'Normal',exact:true}).click();
+    await page.waitForFunction(n=>window.catalogFixture.calls.length===n+1,count);
+    const call=await page.evaluate(()=>window.catalogFixture.calls.at(-1));
+    assert.equal(call.type,'catalog-formula');assert.equal(call.options.attackMode,'thrown-offhand');assert.equal(call.options.scaling,'2');
+    assert.ok(call.formula?.startsWith('2d6'));assert.equal(Object.hasOwn(call.options,'formula'),false);
+    await dialog.waitFor({state:'hidden'});
+   }
   }
   await page.evaluate(actor=>window.catalogFixture.render(actor,false),rows[0].actor);
   assert.equal(await page.getByRole('button',{name:'Roll Wisdom Check',exact:true}).isDisabled(),true,'Non-owner cannot roll');

@@ -26,3 +26,29 @@ assert.equal(formulaRoll(weak,{attackMode:'offhand'}),'1d6+(-1)+(3)','Offhand re
 actor.flags={dnd5e:{enhancedDualWielding:true}};
 assert.ok(findRoll(evaluateCharacter(actor,options),'attack:sword:attack')!.choices!.options.some(o=>o.value==='offhand'));
 console.log('Weapon modes: offhand, thrown scopes, versatile fallback, critical composition and source preservation PASS');
+
+// One action can have both a native weapon mode and an independently selected
+// resource strength. Offhand/throwing rules still apply to each damage variant.
+{
+    const a=JSON.parse(before);
+    a.items[1].system.damage.base.scaling={mode:'whole',number:1};
+    a.items[1].system.activities.attack.consumption={scaling:{allowed:true,max:'3'},targets:[{type:'itemUses',value:'1',scaling:{mode:'amount'}}]};
+    a.items[1].system.uses={max:'10',spent:0};
+    a.items[1].system.quantity=5;
+    const original=JSON.stringify(a);
+    const roll=findFormulaRoll(evaluateCharacter(a,options),'activity:axe:attack:damage-0')!;
+    assert.ok(roll,'Combined amount and weapon setup must remain rollable');
+    assert.equal(formulaRoll(roll,{attackMode:'oneHanded',scaling:'3'}),'3d6+(3)+(3)');
+    assert.equal(formulaRoll(roll,{attackMode:'thrown-offhand',scaling:'2'}),'2d6+(4)');
+    assert.equal(formulaRoll(roll,{attackMode:'thrown-offhand',scaling:'2',damageMode:'critical'}),'4d6+4');
+    assert.equal(formulaRoll(roll),'1d6+(3)+(3)');
+    for(const input of [{attackMode:'twoHanded',scaling:'2'},{attackMode:'thrown',scaling:'4'},{attackMode:'thrown',scaling:'2',injected:true}])assert.equal(formulaRoll(roll,input),null);
+    const {prepareCharacterContext}=await import('../rules/evaluate');
+    const {planConsumption}=await import('../rules/activities/consumption');
+    const q=prepareCharacterContext(a,options);
+    const spend=planConsumption(q.context,q.sourceContext,'axe','attack','',q.actorIssues,'thrown',{},'','2');
+    assert.deepEqual(spend.issues,[]);
+    assert.equal(spend.changes.find(c=>c.path==='system.uses.spent')?.after,2);
+    assert.equal(spend.changes.find(c=>c.path==='system.quantity')?.after,4);
+    assert.equal(JSON.stringify(a),original);
+}

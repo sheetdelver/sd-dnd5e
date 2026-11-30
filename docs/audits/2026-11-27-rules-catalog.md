@@ -4,6 +4,23 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — combined weapon setup and activity amount
+
+Native6.1.2 weapon modes, DamageField scaling and critical processing now compose
+in the shared formula model. A variable-strength attack retains one-handed,
+offhand, thrown and exact ammunition choices together with its selected amount.
+The existing roll dialog renders both selectors; no formulas are calculated in
+the component. The server validates the combination against fresh descriptors.
+Resource review already combines the selected amount and weapon/ammunition cost.
+The profile bound is512 combinations, with explicit manual handling above it.
+
+Regression coverage establishes thrown/offhand bonuses, scaled dice, criticals,
+invalid choices, combined resource costs and source preservation. All71module
+suites/9tooling files and469-file typing pass. The current-sheet browser workflow
+checks both selectors and ID/choice-only submission at390/820/1440. This closes
+the previously recorded combined-choice gap; it does not establish live native
+acceptance or change the overall partial-category rubric.
+
 ## November30 — rider removal boundary
 
 Removal now checks stored reverse dependency links across owned effects,
@@ -18,7 +35,7 @@ Native6.1.2 ActiveEffect5e.getDependents combines saved references with
 initiating native user; `_onDeleteOperation` lets the active native GM remove
 dependent documents through modifyBatch. Those lifecycle semantics are not a
 public SDK capability. Full bundle creation/removal cannot be claimed from
-single-document CRUD or a complete-looking local graph. The selected work stops
+single-document CRUD or a complete-looking local graph. This specific workflow stops
 at this boundary without reviving the parked browser/runtime experiment or making
 the deferred Core/SDK changes. A future bounded local-bundle workflow is still
 module-owned work, but needs an explicit lifecycle design and native acceptance;

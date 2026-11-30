@@ -22,10 +22,15 @@ export function boundFormula(source: string, bindings: Record<string, number>, e
 /** Bounded native dice terms and ordinary arithmetic functions. */
 export const simpleRollFormula = boundedRollFormula;
 export function formulaRoll(roll: RuleFormula, options: Record<string, unknown> = {}): string | null {
-    if (Object.keys(options).some(key => !['rollMode', 'speaker', 'advantage', 'situationalBonus', ...(roll.choices ? [roll.choices.key] : []), ...(Object.hasOwn(roll, 'critical') ? ['damageMode'] : [])].includes(key))) return null;
+    if (Object.keys(options).some(key => !['rollMode', 'speaker', 'advantage', 'situationalBonus', ...(roll.choices ? [roll.choices.key] : []), ...(roll.contexts?.fields.map(field=>field.key)??[]), ...(Object.hasOwn(roll, 'critical') ? ['damageMode'] : [])].includes(key))) return null;
     if (options.advantage !== undefined && options.advantage !== 'normal' || options.situationalBonus !== undefined) return null;
     if (options.damageMode !== undefined && !['normal', 'critical'].includes(String(options.damageMode))) return null;
-    const variant = roll.choices ? roll.choices.options.find(option => option.value === String(options[roll.choices!.key] ?? roll.choices!.initialValue)) : roll;
+    let variant: {formula:string|null;critical?:string|null}|undefined = roll.choices ? roll.choices.options.find(option => option.value === String(options[roll.choices!.key] ?? roll.choices!.initialValue)) : roll;
+    if(roll.contexts){
+        const values=roll.contexts.fields.map(field=>String(options[field.key]??field.initialValue));
+        if(roll.contexts.fields.some((field,index)=>!field.options.some(option=>option.value===values[index])))return null;
+        variant=roll.contexts.profiles[JSON.stringify(values)];
+    }
     const selected = options.damageMode === 'critical' ? variant?.critical : variant?.formula;
     return selected && simpleRollFormula(selected) ? selected : null;
 }
