@@ -60,6 +60,30 @@ export function inventoryCopy(source:unknown,quantity:number,uuid?:string):Recor
     if(uuid)copy._stats={compendiumSource:uuid};
     return copy;
 }
+export interface InventoryTransferEntry {id:string;parent:string|null;remaining:number;copy:Record<string,unknown>}
+/** Parent-first copies, with source identities retained only for remapping.
+ * All contents are qualified before any write. Two journal steps per entry. */
+export function planInventoryTransfer(actor:unknown,itemId:string,quantity:number):{label:string;entries:InventoryTransferEntry[]} {
+    const items=owned(actor),choices=inventoryChoices(actor),choice=choices.find(row=>row.id===itemId);
+    if(!choice||!count(quantity)||quantity>choice.quantity)throw Error('Choose an owned item and an available whole quantity.');
+    const entries:InventoryTransferEntry[]=[],visited=new Set<string>();
+    const visit=(id:string,amount:number,parent:string|null,depth=0)=>{
+        if(depth>5)throw Error('Container contents exceed the native five-level nesting limit.');
+        if(visited.has(id)||entries.length>=32)throw Error('Transfer at most 32 items together in a valid container hierarchy.');
+        visited.add(id);
+        const source=items.find(item=>item._id===id),row=choices.find(row=>row.id===id);
+        if(!source||!row||!count(row.quantity))throw Error('Every contained item must be identified and available before transfer.');
+        if(source.type==='container'&&row.quantity!==1)throw Error('Containers must have quantity 1 before transfer.');
+        const copy=inventoryCopy(source,amount,text(record(source._stats).compendiumSource)??undefined);
+        entries.push({id,parent,remaining:row.quantity-amount,copy});
+        for(const child of items.filter(item=>record(item.system).container===id)){
+            if(source.type!=='container')throw Error('Only a container can hold transferred contents.');
+            visit(String(child._id),Number(record(child.system).quantity??1),id,depth+1);
+        }
+    };
+    visit(itemId,quantity,null);
+    return {label:choice.label,entries};
+}
 export function planInventoryEdit(actor:unknown,itemId:string,details:InventoryDetails):DocumentChanges<string|number>{
     const issue=inventoryDetailIssue(details);if(issue)throw Error(issue);
     if(!inventoryChoices(actor).some(item=>item.id===itemId))throw Error('Choose an available owned inventory item.');

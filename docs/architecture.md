@@ -2,6 +2,14 @@
 
 ## Current rules architecture
 
+Inventory transfers include up to32identified items in a container hierarchy.
+Nesting follows the native five-level limit. The shared planner validates all contents before dispatch; the journal creates
+parent-first copies with acknowledged new IDs, then removes source children
+before their containers. Both characters require current ownership at each step.
+An uncertain copy prevents source removal; interrupted removal retains confirmed
+copies and requires inspection. This is not a cross-actor atomic transaction.
+Dependency-bound/advancement items and unowned-recipient trade remain unavailable.
+
 Executable formulas use the existing SDK numeric-die limits, separate from the
 broader deterministic preparation evaluator. Unsupported arithmetic, oversized
 terms and excessive nesting remain unavailable before dispatch. Fractional native

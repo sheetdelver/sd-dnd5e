@@ -19,6 +19,23 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — filled-container transfers
+
+The same owned-character transfer action now includes identified nested contents,
+with a32-item transaction bound. Shared preflight qualifies every child; copies
+retain hierarchy using new recipient IDs. All copies must be acknowledged before
+source removal, which proceeds child-first. Existing journal ownership, revision
+and replay guards remain. Uncertain/partial outcomes do not retry automatically.
+
+The nested-container regression failed on the former empty-container restriction
+before implementation. It now verifies parent remapping, quantities, unequipped
+copies, child-first removal and replay. Lost-child-receipt checks preserve every
+source item; hidden, invalid, advancement-bound and oversized trees produce zero
+writes. Native6.1.2 Item5e.createWithContents and ContainerData._onDelete establish
+containment identity and explicit content removal semantics. Fixture acceptance
+is separate from a live transfer; no world data changed. D7 remains partial for
+unowned-recipient requests, bilateral trading and dependency-bound copies.
+
 ## November30 — bounded roll pools
 
 Shared formulas now admit ordinary pools with ordered keep/drop and explicit

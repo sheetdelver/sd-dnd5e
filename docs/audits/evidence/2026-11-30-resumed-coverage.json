@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "052ea0f",
-  "implementationState": "Resumed checkpoints through bounded ordinary roll pools, modifiers and preparation expressions.",
+  "moduleBase": "dbb2fe6",
+  "implementationState": "Resumed checkpoints through filled-container transfers and bounded ordinary roll pools.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -308,7 +308,7 @@
         "src/rules/shared/dice-expression.ts"
       ],
       "native": "module/documents/actor/actor.mjs: getRollData; module/documents/activity/mixin.mjs",
-      "limit": "SDK-bounded arithmetic, keep/drop, one-pass rerolls, min/max, explicit success/failure counts, parity, deductions and margins. Recursive explosions, pools, arbitrary scripts and unqualified references remain gaps. Ordinary roll pools now support selection/count modifiers and whole-pool criticals; nested pools remain rejected by current SDK execution."
+      "limit": "SDK-bounded arithmetic, keep/drop, one-pass rerolls, min/max, explicit success/failure counts, parity, deductions and margins. Recursive explosions, arbitrary scripts and unqualified references remain gaps. Ordinary roll pools now support selection/count modifiers and whole-pool criticals; nested pools remain rejected by current SDK execution."
     },
     {
       "id": "D1",
@@ -398,7 +398,7 @@
         "src/tests/rules-inventory-transfer.test.ts"
       ],
       "native": "module/documents/item.mjs",
-      "limit": "Partial/whole stacks between two caller-owned characters; acknowledged copy precedes source reduction. Nonempty containers, unowned-recipient requests and bilateral trading remain outside this workflow. Dependency-bound copies require native handling."
+      "limit": "Partial/whole stacks and identified container hierarchies up to32items between two caller-owned characters. All copies confirmed before child-first source removal. Unowned-recipient requests, bilateral trading and dependency-bound copies remain outside this workflow."
     },
     {
       "id": "E1",
@@ -947,7 +947,7 @@
     "src/rules/shared/d20.ts": "b6d02001db32857ccb4ff06206d1bbc26c9cc9241aa50efb9f4c5b6a300c3225",
     "src/rules/shared/dice-expression.ts": "e13bf80eb92b7a57f1e344e7223dd7949f98fd2eae5c0cbaa4485933ae6feb64",
     "src/rules/shared/identifiers.ts": "249033aaa4d959be24ac87546fe182640194dfd5f3c1b25d263e20fd2caf99f4",
-    "src/rules/shared/inventory.ts": "619d680a5b32545f5f5007b37412c4ffaa4aba5184b4af2c74aee60f306f976b",
+    "src/rules/shared/inventory.ts": "c46cc8b6f34a600ad752243db54db9cd911b10ea3d9b8920d6fbc6392180ade4",
     "src/rules/shared/normalize.ts": "b4f0e9d4af6823ef01e15917d438d85124d416f950d23bb411576ecaae5e8470",
     "src/rules/shared/progression.ts": "64bd05613914a0b197501f870206c68e82877c945a4c00410e5619ba513ecfb0",
     "src/rules/shared/rolls.ts": "8bb620b97e1c0ff81a3a2a629dcab33b1382b3f31396ac6811576a0e4023fdc6",
@@ -955,7 +955,7 @@
     "src/server/commands/document-changes.ts": "88c6395e01371175ea63a83d32e5b09133412d63391135004ce7ee3f1a69d796",
     "src/server/commands/enchantment.ts": "a4399cf053520ed88e2fce0c6cfd89c9ef64349dd9b5bcfe7d93c91f12899c5c",
     "src/server/commands/inventory-items.ts": "73235bb6b4577eab531334ecc2705d0150f719fbf3edcd245b6cf33d0e2e476c",
-    "src/server/commands/inventory-transfer.ts": "b2707ba883ce2230b3f835b509172b29ad85aa1a8ad233814e1ee34fb83c4f7a",
+    "src/server/commands/inventory-transfer.ts": "ba665bc492b9973f3a46c4607cf7ec5f86f0c3070020352e0e309e22d6d75beb",
     "src/server/commands/spell-cache.ts": "1bf474bd2b70072a87d55b684305ed07116c0b5db8495bf601416630d833fb6d",
     "src/server/content/catalog.ts": "7c71ebea6890be98b496936f8f231710fb2fcf637755992bb1bd1d2f8f8d4d29",
     "src/server/routes/content.ts": "891fe577e744bbc76dc800130ae4196b0ed3475e3ee6d254474c1239e25735f4",
@@ -969,7 +969,7 @@
     "src/tests/rules-final-flags.test.ts": "b1a04cb4c4d00bf41965a76b5e424f70cf0179873541bd8e52376f3bd90833b1",
     "src/tests/rules-forward.test.ts": "9299ba12a6b2be039b87d5e754b1f86e6baaa1993e8e3e08672e4902383381ff",
     "src/tests/rules-inventory-items.test.ts": "58ec89291855075880e5b15d200ec65b99ada4e15cb54b6fbd7af5bc74349440",
-    "src/tests/rules-inventory-transfer.test.ts": "ec10e11038346841cb5794c710cd0c13a741e0702c9ce36d7b42ddec4b991a8a",
+    "src/tests/rules-inventory-transfer.test.ts": "a73ede2c512a6494709851d659daef3981e72f553c5ff417575eb3232bd33378",
     "src/tests/rules-item-fields.test.ts": "e2c18cfa373020f3d999dbe5392004776fab06aeeff760c2f4dc0e7dbf8715c8",
     "src/tests/rules-linked-spells.test.ts": "9c99179c0d59b54555df1372b9e2f3b32ee22712fa5f33a22b6e4c67c727c260",
     "src/tests/rules-scale-types.test.ts": "dbbe01f361ae14f96c335ead82af23599f46e7149d7c884259f04f347f8e801a",
@@ -977,7 +977,7 @@
     "src/tests/rules-spell-cache.test.ts": "063ec3bc7840f16693f0df5a26c8569b27996a0ed9277cfaa7871353202e5943",
     "src/ui/components/layout/CatalogView.tsx": "2788a9938c438d9239c272618fdbb48c585e3261788b4dd6dde7a164473de192",
     "src/ui/components/modals/CatalogEnchantmentModal.tsx": "f0dc5c23b3eb5a90f43b9b7925993b803e7739a8189614304342bf2bc3012355",
-    "src/ui/components/modals/CatalogInventoryModal.tsx": "f21d205026b2e9977c3ee708c0b13d668d76dd35b0749fdbe0d7b308ccaacaa9",
+    "src/ui/components/modals/CatalogInventoryModal.tsx": "7a47dccfdbf8cb14924e9431bda4884ff729261190073c3499f74b48a44f7429",
     "src/ui/components/modals/CatalogSpellCacheModal.tsx": "1970ac6f8c2780fcc32d9c733ad43d561f55cf74ebde8236cf8bd36760fc79ae",
     "src/ui/components/shared/useCharacterOperation.ts": "566157d808b98c0a29dfdace1d948a650b6f5d87c27f4a551a93aee0cbbe4b6a",
     "src/rules/shared/damage.ts": "7edee4b169212e410bc62d64bc4995acb4e2cd552de2d33b7f5e4b7dee6ad86d",
@@ -992,7 +992,7 @@
     "toolingChecks": 62,
     "typedFiles": 473,
     "fullCheckpoint": "Dice modifier checkpoint after198fa19",
-    "followup": "Pool extension: dice/scaling/recovery suites and473-file typing pass; offline Core21formulas/42extremes/7rejections and8additional admission cases match.",
+    "followup": "Pool dice/scaling/recovery and container-transfer/inventory suites pass;473-file typing passes. Offline Core21formulas/42extremes/7rejections and8additional pool admission cases match.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

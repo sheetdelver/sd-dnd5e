@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Transfer filled containers
+
 - Support ordinary roll pools
 
 - Expand executable dice modifiers

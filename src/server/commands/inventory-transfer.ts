@@ -1,6 +1,6 @@
 import {SdkError} from '@sheet-delver/sdk';
 import type {ModuleServerRequest} from '@sheet-delver/sdk/server';
-import {inventoryChoices,inventoryCopy} from '../../rules/shared/inventory';
+import {planInventoryTransfer} from '../../rules/shared/inventory';
 import {record,text} from '../../rules/shared/source';
 import {ownedCharacter,characterFingerprint} from './document-changes';
 import {CommandJournal,commandJournal,type CommandRecord,type CommandReceipt} from './journal';
@@ -13,44 +13,56 @@ export class InventoryTransferCommands {
         const prior=await this.journal.inspect(req,actorId,operationId);if(prior)return this.view(req,prior);
         if(actorId===recipientId)throw new SdkError('validation','Choose a different character.');
         const actor=await ownedCharacter(req,actorId),recipient=await ownedCharacter(req,recipientId);
-        const choice=inventoryChoices(actor).find(row=>row.id===itemId),source=Array.isArray(actor.items)?actor.items.map(record).find(item=>item._id===itemId):null;
-        if(!source||!choice||!Number.isSafeInteger(quantity)||quantity<1||quantity>choice.quantity)throw new SdkError('validation','Choose an owned item and an available whole quantity.');
-        if(items(actor).some(item=>record(item.system).container===itemId))throw new SdkError('validation','Move the container contents out before transferring it.');
-        let copy:Record<string,unknown>;try{copy=inventoryCopy(source,quantity,text(record(source._stats).compendiumSource)??undefined);}catch(cause){throw new SdkError('validation',(cause as Error).message);}
-        const reviewed=await this.journal.review(req,actorId,operationId,{intent:{kind:'inventory-transfer',recipientId,label:choice.label,quantity,recipientName:text(recipient.name)??'Character'},fingerprints:{source:characterFingerprint(actor),recipient:characterFingerprint(recipient)},steps:[{id:'copy',kind:'create-item',summary:recipientId},{id:'source',kind:'reduce-item',summary:itemId}]});
+        let transfer:ReturnType<typeof planInventoryTransfer>;
+        try{transfer=planInventoryTransfer(actor,itemId,quantity);}catch(cause){throw new SdkError('validation',(cause as Error).message);}
+        const entries=transfer.entries;
+        const steps=[...entries.map((entry,index)=>({id:`copy-${index}`,kind:'create-item',summary:entry.id})),
+            ...entries.map((entry,index)=>({id:`source-${index}`,kind:'reduce-item',summary:entry.id})).reverse()];
+        const reviewed=await this.journal.review(req,actorId,operationId,{intent:{kind:'inventory-transfer',recipientId,label:transfer.label,quantity,contained:entries.length-1,recipientName:text(recipient.name)??'Character'},fingerprints:{source:characterFingerprint(actor),recipient:characterFingerprint(recipient)},steps});
         if(reviewed.phase!=='reviewed')return this.view(req,reviewed);
-        let expectedSource=characterFingerprint(actor),expectedRecipient=characterFingerprint(recipient);
+        const expectedSource=structuredClone(actor),expectedRecipient=structuredClone(recipient),copiedIds=new Map<string,string>();
+        const payload=(id:string)=>{
+            const entry=entries.find(entry=>entry.id===id)!;
+            const copy=structuredClone(entry.copy),parent=entry.parent?copiedIds.get(entry.parent):null;
+            if(entry.parent&&!parent)throw new SdkError('not_ready','Container copy must be confirmed before its contents.');
+            record(copy.system).container=parent;
+            return copy;
+        };
+        const matches=(row:Record<string,unknown>,copy:Record<string,unknown>)=>row.name===copy.name&&row.type===copy.type
+            &&record(row.system).quantity===record(copy.system).quantity&&record(row.system).container===record(copy.system).container;
         return this.view(req,await this.journal.executeReviewed(req,actorId,operationId,()=>({
-            revalidate:async()=>characterFingerprint(await ownedCharacter(req,actorId))!==expectedSource||characterFingerprint(await ownedCharacter(req,recipientId))!==expectedRecipient?'A character changed; review the transfer again.':null,
+            revalidate:async()=>characterFingerprint(await ownedCharacter(req,actorId))!==characterFingerprint(expectedSource)||characterFingerprint(await ownedCharacter(req,recipientId))!==characterFingerprint(expectedRecipient)?'A character changed; review the transfer again.':null,
             dispatch:async(step):Promise<CommandReceipt>=>{
-                if(step.id==='copy'){
-                    const row=await req.runtime.documents.items.create({type:'Actor',id:recipientId},copy),id=text(row._id);
-                    if(!id||items(recipient).some(item=>item._id===id))throw new SdkError('not_ready','New inventory copy acknowledgement unavailable');
-                    return {ids:[`Actor.${recipientId}.Item.${id}`],details:{itemId:id,matches:row.name===copy.name&&row.type===copy.type&&record(row.system).quantity===quantity}};
+                const entry=entries.find(entry=>entry.id===step.summary)!;
+                if(step.kind==='create-item'){
+                    const copy=payload(entry.id),row=await req.runtime.documents.items.create({type:'Actor',id:recipientId},copy),id=text(row._id);
+                    if(!id||items(expectedRecipient).some(item=>item._id===id))throw new SdkError('not_ready','New inventory copy acknowledgement unavailable');
+                    return {ids:[`Actor.${recipientId}.Item.${id}`],details:{itemId:id,matches:matches(row,copy)}};
                 }
-                if(quantity===choice.quantity){await req.runtime.documents.items.delete({type:'Actor',id:actorId},itemId);return {ids:[`Actor.${actorId}.Item.${itemId}`],details:{removed:true}};}
-                const row=await req.runtime.documents.items.update({type:'Actor',id:actorId},itemId,{'system.quantity':choice.quantity-quantity});
-                return {ids:[`Actor.${actorId}.Item.${itemId}`],details:{matches:row._id===itemId&&record(row.system).quantity===choice.quantity-quantity}};
+                if(entry.remaining===0){await req.runtime.documents.items.delete({type:'Actor',id:actorId},entry.id);return {ids:[`Actor.${actorId}.Item.${entry.id}`],details:{removed:true}};}
+                const row=await req.runtime.documents.items.update({type:'Actor',id:actorId},entry.id,{'system.quantity':entry.remaining});
+                return {ids:[`Actor.${actorId}.Item.${entry.id}`],details:{matches:row._id===entry.id&&record(row.system).quantity===entry.remaining}};
             },
             confirm:async(step,receipt)=>{
-                if(step.id==='copy'){
+                const entry=entries.find(entry=>entry.id===step.summary)!;
+                if(step.kind==='create-item'){
                     if(record(receipt.details).matches!==true)return false;
-                    const current=await ownedCharacter(req,recipientId),id=record(receipt.details).itemId;
+                    const current=await ownedCharacter(req,recipientId),id=text(record(receipt.details).itemId);
                     const row=items(current).find(item=>item._id===id);
-                    if(!row||row.name!==copy.name||row.type!==copy.type||record(row.system).quantity!==quantity)return false;
+                    if(!id||!row||!matches(row,payload(entry.id)))return false;
                     const other=structuredClone(current);other.items=items(other).filter(item=>item._id!==id);
-                    if(characterFingerprint(other)!==expectedRecipient)return false;
-                    expectedRecipient=characterFingerprint(current);return true;
+                    if(characterFingerprint(other)!==characterFingerprint(expectedRecipient))return false;
+                    expectedRecipient.items=structuredClone(current.items);copiedIds.set(entry.id,id);return true;
                 }
-                const current=await ownedCharacter(req,actorId),expected=structuredClone(actor);
-                if(quantity===choice.quantity){if(record(receipt.details).removed!==true)return false;expected.items=items(expected).filter(item=>item._id!==itemId);}
-                else{if(record(receipt.details).matches!==true)return false;record(items(expected).find(item=>item._id===itemId)?.system).quantity=choice.quantity-quantity;}
+                const current=await ownedCharacter(req,actorId),expected=structuredClone(expectedSource);
+                if(entry.remaining===0){if(record(receipt.details).removed!==true)return false;expected.items=items(expected).filter(item=>item._id!==entry.id);}
+                else{if(record(receipt.details).matches!==true)return false;record(items(expected).find(item=>item._id===entry.id)?.system).quantity=entry.remaining;}
                 if(characterFingerprint(current)!==characterFingerprint(expected))return false;
-                expectedSource=characterFingerprint(current);return true;
+                expectedSource.items=structuredClone(current.items);return true;
             },
         })));
     }
     async status(req:ModuleServerRequest,actorId:string,operationId:string){const row=await this.journal.inspect(req,actorId,operationId);if(!row)throw new SdkError('not_found','Transfer not found');return this.view(req,row);}
-    private async view(req:ModuleServerRequest,row:CommandRecord){const intent=record(row.plan.intent);if(intent.kind!=='inventory-transfer')throw new SdkError('conflict','Not a transfer');await ownedCharacter(req,String(intent.recipientId));return {actorId:row.scope.actor,actorIds:[row.scope.actor,intent.recipientId],operationId:row.scope.operation,phase:row.phase,message:row.phase==='confirmed'?`${intent.quantity} × ${intent.label} transferred to ${intent.recipientName}.`:row.reason??'Check both inventories before another transfer.'};}
+    private async view(req:ModuleServerRequest,row:CommandRecord){const intent=record(row.plan.intent);if(intent.kind!=='inventory-transfer')throw new SdkError('conflict','Not a transfer');await ownedCharacter(req,String(intent.recipientId));return {actorId:row.scope.actor,actorIds:[row.scope.actor,intent.recipientId],operationId:row.scope.operation,phase:row.phase,message:row.phase==='confirmed'?`${intent.quantity} × ${intent.label}${Number(intent.contained)>0?` with ${intent.contained} contained items`:""} transferred to ${intent.recipientName}.`:row.reason??'Check both inventories before another transfer.'};}
 }
 export const inventoryTransferCommands=new InventoryTransferCommands();
