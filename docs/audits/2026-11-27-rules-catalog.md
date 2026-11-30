@@ -21,6 +21,19 @@ missing rule into a completed rule just by excluding its automation. Existing
 creation/advancement deferrals remain separately identified workflows, not clock
 or scene integration. No Core/SDK or native-runtime work is selected.
 
+### Follow-up — attached activity availability
+
+The installed Pact of the Blade and Martial Arts documents mark their attack
+activities as rider templates. Those templates could previously offer rolls and
+resource use on the granting feature. A shared availability rule now disables
+them there, honors level/attunement/magic restrictions, and checks the exact parent
+effect for an already attached activity. Forwarding and direct resource requests
+cannot bypass the same gate. Missing, disabled, conditional or duration-dependent
+parents explain their unavailable state. This is a correctness fix; creating the
+full activity/effect/item rider bundle remains partial and earns no extra rubric
+credit. Five affected suites and532-file typing pass; no new native acceptance.
+See the [delta evidence](evidence/2026-11-29-activity-availability.json).
+
 ### Current checkpoint — linked spells and permanent enchantments
 
 Missing linked-spell caches now load from exact caller-readable sources through

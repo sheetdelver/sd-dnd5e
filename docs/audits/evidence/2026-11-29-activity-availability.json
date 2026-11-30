@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-29",
+  "baselineCommit": "fa7f8a7",
+  "nativeVersion": "6.1.2",
+  "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
+  "nativeReferences": [
+    "module/data/activity/base-activity.mjs: isRider, relevantLevel",
+    "module/documents/activity/mixin.mjs: isHidden, dependentOrigin",
+    "classes24 Pact of the Blade / Martial Arts flags.dnd5e.riders.activity"
+  ],
+  "fix": "One shared gate for template/dependent activity use, level/attunement/magic visibility and forwarded targets. Rolls/spending are unavailable together; already copied permanent riders remain usable when their exact parent is active.",
+  "limit": "No new rider creation, timed dependency lifecycle or native acceptance. No additional rubric credit.",
+  "checks": {
+    "affectedSuites": [
+      "rules-activity-availability",
+      "rules-forward",
+      "rules-linked-spells",
+      "rules-consumption",
+      "rules-enchantment-application"
+    ],
+    "result": "PASS",
+    "typecheckedFiles": 532,
+    "typecheck": "PASS",
+    "browser": "No new component or layout; prior checkpoint dialog checks retained."
+  },
+  "implementationFiles": {
+    "src/rules/README.md": "00f09a4680cfe13bce0bd5a43a1cd16d1500c81f253ec4572f5d40bdbdf2f299",
+    "src/rules/activities/availability.ts": "17508de770c12979a99022376a605471e712e0142279bcf2bcb3678bf516773c",
+    "src/rules/activities/consumption.ts": "ceae2fda8f3de0086437395f8c35ed5c1ea9bdd00951526931b86bb4576b7ea7",
+    "src/rules/activities/enchantment.ts": "35ee6eed8cb423950364dab3013dbae9c814c64af4eaa79002b28607f9468881",
+    "src/rules/activities/evaluate.ts": "be57169eecfa00e1a1a6e0c77945d193f91df5902003bf1d003f7632ee8efc0f",
+    "src/rules/activities/linked-spell.ts": "00db06140385c49a5d3f35ed923f4be776adbafcac1095c527b31943b66d7f31",
+    "src/tests/rules-activity-availability.test.ts": "27e18548136e0d9391075f60e7389bc8540679febb3716390e8913f8ae7ccce8"
+  }
+}

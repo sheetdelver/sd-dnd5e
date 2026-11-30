@@ -152,3 +152,9 @@ payloads. UI selects IDs only; command handlers revalidate and apply through the
 SDK journal. Timed, dependent/rider and external profiles remain explicit gaps.
 The item-effect projector also handles seeded attack ability sets and the mapped
 healing/damage/custom-weapon/preparation/range fields used by native class profiles.
+
+`activities/availability.ts` owns availability for rolls, spending, linked sources
+and enchantment application. Source rider templates are not usable actions;
+existing attached copies follow their parent effect and declared visibility gates.
+Forwarded activities check the same rules. Unknown duration dependencies stay
+explicit rather than being inferred from stale prepared flags.

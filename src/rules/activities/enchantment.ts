@@ -1,3 +1,4 @@
+import {activityUnavailable} from './availability';
 import type {RulesContext} from '../shared/context';
 import {itemName, number, record, text} from '../shared/source';
 
@@ -72,10 +73,10 @@ export function enchantmentChoice(context: RulesContext, item: Record<string, un
         return [{id, label: itemName(target), applied, ...(unavailable ? {unavailable} : {})}];
     });
     const duration = record(activity.duration), itemDuration = record(data.duration);
-    const unavailable = context.itemIssues?.[itemId]?.length ? 'The granting item has unresolved effects.'
+    const unavailable = activityUnavailable(context, item, activityId) ?? (context.itemIssues?.[itemId]?.length ? 'The granting item has unresolved effects.'
         : record(record(item.flags).dnd5e).cachedFor ? 'Linked spell enchantment application needs its configured casting context.'
             : duration.concentration || (!duration.override && itemDuration.concentration) || list(data.properties).includes('concentration') ? 'Concentration-linked enchantments must be applied in Foundry.'
-                : [duration, ...(item.type === 'spell' && !duration.override ? [itemDuration] : [])].some(d => text(d.units) && !['inst', 'perm'].includes(String(d.units))) ? 'This activity has a duration; apply it in Foundry until duration tracking is supported.' : undefined;
+                : [duration, ...(item.type === 'spell' && !duration.override ? [itemDuration] : [])].some(d => text(d.units) && !['inst', 'perm'].includes(String(d.units))) ? 'This activity has a duration; apply it in Foundry until duration tracking is supported.' : undefined);
     return {itemId, activityId, label: text(activity.name) ?? itemName(item), profiles, targets, ...(unavailable ? {unavailable} : {})};
 }
 

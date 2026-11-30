@@ -1,3 +1,4 @@
+import {activityUnavailable} from './availability';
 import {INVENTORY_TYPES} from '../shared/inventory';
 import type {RulesContext} from '../shared/context';
 import {number, record, text} from '../shared/source';
@@ -25,6 +26,8 @@ export function linkedSpell(context: RulesContext, spell: Record<string, unknown
     if (items.length !== 1 || record(items[0].system).identified === false) return missing('The linked spell’s source item is missing, ambiguous or concealed.');
     const item = items[0], data = record(item.system), activity = record(record(data.activities)[match[2]]);
     if (item.type === 'spell' || activity.type !== 'cast') return missing('The linked source is not a Cast activity.');
+    const unavailable = activityUnavailable(context, item, match[2]);
+    if (unavailable) return missing(unavailable);
     const sourceUuid = text(record(activity.spell).uuid);
     const cachedUuid = text(record(spell._stats).compendiumSource) ?? text(record(record(spell.flags).dnd5e).sourceId);
     const caches = context.owned.filter(other => record(record(other.flags).dnd5e).cachedFor === flag && other.type === 'spell');

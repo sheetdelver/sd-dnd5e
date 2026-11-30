@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Respect attached-activity availability
+
 - Load linked item spells
 - Apply permanent enchantment profiles
 - Expand class enchantment mappings

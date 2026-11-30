@@ -1,3 +1,4 @@
+import {activityUnavailable} from './availability';
 import {linkedSpell} from './linked-spell';
 import {resolveForward} from './forward';
 import { executionBindings } from '../shared/phase-values';
@@ -42,6 +43,7 @@ export function scaledConsumptionValue(value:unknown,scalingFormula:unknown,step
 }
 
 export function consumptionDescriptor(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, activityId: string, casting?: CastingResult): RuleConsumption | undefined {
+    if (activityUnavailable(context, item, activityId)) return;
     const resolved=resolveForward(item,activity);if(resolved.reason)return;activity=resolved.activity;
     const data = record(item.system), consume = record(activity.consumption), level = number(data.level) ?? 0;
     const method = spellMethod(data), linked = linkedSpell(context, item);
@@ -64,6 +66,8 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     const activity = forwarded.activity;
     if(forwarded.reason){issue(forwarded.reason);return result;}
     if (!safeId(itemId) || !safeId(activityId) || !item || !Object.keys(activity).length) { issue('The exact owned activity is unavailable.'); return result; }
+    const unavailable = activityUnavailable(context, item, activityId);
+    if (unavailable) {issue(unavailable); return result;}
     const casting = evaluateCasting(context), descriptor = consumptionDescriptor(context, item, activity, activityId, casting), data = record(item.system), consume = record(activity.consumption);
     result.label = descriptor?.label ?? itemName(item);
     if (context.itemIssues?.[itemId]?.length || actorIssues.length) issue('Effects affecting this activity or its resource limits need interpretation.');

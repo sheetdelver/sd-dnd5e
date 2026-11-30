@@ -1,3 +1,4 @@
+import {activityUnavailable} from './availability';
 import {enchantmentChoice} from './enchantment';
 import {spellCacheChoice} from './spell-cache';
 import {linkedSpell} from './linked-spell';
@@ -54,6 +55,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
     const sections = context.owned.filter(item => record(item.system).identified !== false).flatMap((item, itemIndex) => {
         const data = record(item.system), linked = linkedSpell(context, item), defaultLevel = linked.level ?? number(data.level) ?? 0;
         const entries = Object.entries(record(data.activities)).map(([key, raw]): RuleSection => {
+            const unavailable = activityUnavailable(context, item, key);
             const forwarded=resolveForward(item,raw);
             const activity = forwarded.activity, type = text(activity.type) ?? 'unknown', isSpell = item.type === 'spell';
             const castingAbility = isSpell ? casting.activityAbilities.get(item) ?? null : casting.defaultAbility;
@@ -200,11 +202,12 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                 if (!cell.formulaRoll && typeof cell.value === 'string' && simpleRollFormula(cell.value) && text(item._id)) cell.formulaRoll = { key: `activity:${item._id}:${key}:${cell.id}`, label: `${itemName(item)} · ${cell.label.replace(/ \(base\)/, '')}`, formula: cell.value };
             }
             cells.push(field('application', 'Automatic use effects', null, 'Rolls and reviewed costs are available separately. Target effects and advanced scaling remain manual.'));
-            const itemIssues = [...(context.itemIssues?.[String(item._id)] ?? []), ...(linked.reason ? [linked.reason] : [])];
+            const itemIssues = [...(unavailable ? [unavailable] : []), ...(context.itemIssues?.[String(item._id)] ?? []), ...(linked.reason ? [linked.reason] : [])];
             if (itemIssues?.length) for (const cell of cells.filter(cell => cell.roll || cell.formulaRoll)) {
                 delete cell.roll; delete cell.formulaRoll; cell.state = 'pending'; cell.value = null; cell.note = `This item's rules need interpretation: ${itemIssues.join(' ')}`;
             }
             for (const cell of cells) cell.summary = ['activation', 'attack', 'dc', 'targets', 'roll'].includes(cell.id) || cell.id.startsWith('damage-') || !!cell.edit;
+            if (unavailable) cells.unshift({id: 'availability', label: 'Activity unavailable', state: 'pending', value: null, note: unavailable, summary: true});
             return { enchantment: enchantmentChoice(context, item, key), spellCache: spellCacheChoice(context, item, key), consumption: consumptionDescriptor(context, item, activity, key, casting), presentation: 'compact', img: text(item.img) ?? undefined, id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${record(raw).type==='forward'?'forward':type}`, cells };
         });
         byItem.set(item, entries);

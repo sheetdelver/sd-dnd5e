@@ -2284,3 +2284,14 @@ choices; derived sets in stored data are ignored. Additional item formula, damag
 preparation and training mappings cover field families used by native class
 profiles. Mapping their fields is not proof that every attached rider or optional
 feature workflow is complete.
+
+
+### Activity availability
+
+`activities/availability.ts` shares the native rider-template, copied dependency,
+attunement/magic and character/class/spell-level gates. Presentation keeps an
+explanation but offers no executable roll for an unavailable activity. Resource
+review checks the same gate before building any changes; forwarded chains cannot
+bypass the target's availability. An existing copied rider requires an exact,
+enabled, permanent local granting effect with a resolved matching condition.
+Creating full rider bundles remains a separate unfinished workflow.
