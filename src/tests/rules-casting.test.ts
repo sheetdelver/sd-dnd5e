@@ -48,3 +48,20 @@ assert.equal(slot(sections(unresolved), 'spell1').value, '2 / 4', 'Unresolved pr
 assert.equal(evaluateCharacter(actor, { rulesVersion: 'modern' }).groups[0].sections.filter(s => s.ruleId === 'character/casting-class').length, 2);
 assert.equal(JSON.stringify(actor), before);
 console.log('D&D casting tables: independent pools, multiclass editions, subclass replacement, limits and immutable inputs PASS');
+
+// Class preparation can stringify a mapped StringScale just like native
+// SpellcastingField.prepareData. Narrative/dice/unknown values stay unresolved.
+{
+ const scaled:any=structuredClone(actor);
+ scaled.items[0].system.spellcasting.preparation.formula='@scale.wizard.prepared + @abilities.int.mod';
+ scaled.items[0].system.advancement=[{type:'ScaleValue',configuration:{identifier:'prepared',type:'string',scale:{1:{value:'2 + 1'}}}}];
+ assert.equal(value(sections(scaled)[1],'preparation'),7);
+ scaled.items[0].system.advancement[0].configuration.scale[1].value='a number chosen by the GM';
+ assert.equal(value(sections(scaled)[1],'preparation'),null);
+ scaled.items[0].system.advancement[0].configuration.scale[1].value='1d6';
+ assert.equal(value(sections(scaled)[1],'preparation'),null,'Random preparation limits are not invented');
+ scaled.items[0].system.spellcasting.preparation.formula='@item.missing';
+ assert.equal(value(sections(scaled)[1],'preparation'),null);
+ assert.ok(!sections(actor).some(section=>section.id==='casting-effective'),'Remove obsolete unconditional mapping stub; real unresolved fields remain visible');
+}
+console.log('Preparation formulas: mapped scale expressions and explicit unresolved inputs PASS');

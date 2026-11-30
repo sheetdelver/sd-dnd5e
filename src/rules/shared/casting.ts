@@ -1,6 +1,7 @@
+import {boundFormula} from '../activities/formulas';
 import type { RuleCell, RuleSection } from '../model';
 import type { RulesContext } from './context';
-import { record, text, number, itemName, pathValue, pending } from './source';
+import { record, text, number, itemName, pathValue } from './source';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 import { CASTING_PROGRESSIONS, PACT_SLOTS, SPELL_SLOTS } from '../classes/casting-progression';
 
@@ -8,7 +9,7 @@ interface Caster {
     item: Record<string, unknown>; selected: Record<string, unknown>;
     casting: Record<string, unknown>; level: number | null; progression: string; reason?: string;
 }
-const NOTE = 'Base class calculation; effects, conditions, applied rules and native hook overrides are not included.';
+const NOTE = 'Shared class preparation includes mapped initial effects and conditions. Activity-specific overrides are shown on the activity.';
 const integer = (value: unknown) => { const n = number(value); return n !== null && Number.isInteger(n) && n >= 0 ? n : null; };
 
 function casters(context: RulesContext): Caster[] {
@@ -79,7 +80,9 @@ function casterSection(caster: Caster, index: number, context: RulesContext, pre
         ...(signed ? { format: 'signed' as const } : {}), note: caster.reason ?? (value === null ? 'A required ability, level or formula reference is unresolved.' : NOTE),
     });
     const values = castingValues(context, ability, bindings);
-    const prep = formula(record(casting.preparation).formula ?? '', bindings);
+    const rawPreparation=record(casting.preparation).formula??'';
+    const expression=typeof rawPreparation==='string'?boundFormula(rawPreparation,bindings,context.expressions):typeof rawPreparation==='number'?String(rawPreparation):null;
+    const prep=expression===null?null:formula(expression,{});
     return { id: `casting-class-${index}`, title: `${itemName(item)} spellcasting`, ruleId: 'character/casting-class', cells: [
         { id: 'progression', label: 'Progression', state: caster.reason ? 'pending' : 'source', value: caster.reason ? null : progression, note: caster.reason },
         { id: 'ability', label: 'Casting ability', state: caster.reason ? 'pending' : 'source', value: caster.reason ? null : ability?.toUpperCase() ?? 'None configured' },
@@ -111,9 +114,7 @@ export function evaluateCasting(context: RulesContext): CastingResult {
         return casterSection(caster, index, context, count === undefined ? 0 : count);
     });
     return { slots: rows.map(row => ({key:row.id,label:row.label,level:row.id === 'pact' ? pact?.tier ?? 1 : Number(row.id.slice(5)),maximum:row.edit?.max ?? null,current:typeof row.edit?.value === 'number' ? row.edit.value : null})), spells: mapped.cells, activityAbilities: mapped.activityAbilities, defaultAbility: mapped.defaultAbility,
-        sections: [pool, ...classes, { id: 'casting-effective', title: 'Spellcasting mapping', ruleId: 'character/casting-effective', cells: [
-        pending('effective', 'Effective spellcasting', 'Effects, applied rules, activity overrides and casting actions remain to be mapped.'),
-    ] }] };
+        sections: [pool, ...classes] };
 }
 
 export const castingSections = (context: RulesContext): RuleSection[] => evaluateCasting(context).sections;
@@ -173,7 +174,7 @@ function spellContexts(context: RulesContext, all: Caster[]) {
         }
         const numeric = (id: string, label: string, value: number | null, signed = false): RuleCell => ({ id, label,
             value: unresolved ? null : value, state: unresolved || value === null ? 'pending' : 'base', ...(signed ? { format: 'signed' as const } : {}),
-            note: unresolved || (value === null ? 'Casting ability or bonus formula is unresolved.' : 'Base ability context; activity-specific overrides, effects and conditions are excluded.') });
+            note: unresolved || (value === null ? 'Casting ability or bonus formula is unresolved.' : 'Shared casting context includes mapped initial effects and conditions; activity overrides are shown on the activity.') });
         cells.set(spell, [
             { id: 'grantOrigin', label: 'Granted by', value: origin.reason ? null : origin.source ? itemName(origin.source) : 'Independent spell', state: origin.reason ? 'pending' : 'source', note: origin.reason },
             { id: 'castingClass', label: 'Casting class', value: origin.reason ? null : origin.caster ? itemName(origin.caster.item) : 'No class link', state: origin.reason ? 'pending' : 'source' },

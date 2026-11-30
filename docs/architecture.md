@@ -2,6 +2,11 @@
 
 ## Current rules architecture
 
+Class preparation formulas resolve mapped numeric and deterministic string-scale
+expressions through the shared binder. Narrative, random or missing inputs remain
+unavailable. The obsolete unconditional “casting remains to be mapped” placeholder
+is removed; unresolved fields retain their specific explanations.
+
 Damage receipts calculate concentration DC from net HP plus temporary HP loss,
 with the native modern cap30 and uncapped legacy behavior. Qualified active
 character concentration effects produce a reminder; unavailable applicability or

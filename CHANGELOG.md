@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Resolve preparation scale expressions
+
 - Guide concentration saves
 
 - Scale forwarded cantrip resources

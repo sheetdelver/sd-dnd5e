@@ -2394,3 +2394,14 @@ Focused session/damage tests cover edition/cap/threshold behavior, overkill,
 temporary HP, maximum reductions, mode cancellation, settings and immutable input.
 F7/E7 remain partial: concentration cleanup and other damage consequences are open.
 No Core/SDK contract, runtime clock or native browser dependency was introduced.
+
+
+### November30 — preparation scale expressions
+
+Class preparation limits now bind qualified string-scale expressions as well as
+numeric scales, using the same shared formula binder as activity/resource rules.
+Unknown references and random/narrative values remain unresolved. Ordinary slots,
+class/subclass ownership and earlier cached casting fields are unchanged. Removed
+the unconditional obsolete casting placeholder; field-specific gaps remain.
+Affected casting, spell-ownership and final-cached-formula suites pass. B7 stays
+partial pending wider prepared-reference and Cast-origin qualification.
