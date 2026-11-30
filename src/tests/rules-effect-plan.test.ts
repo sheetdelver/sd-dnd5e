@@ -49,3 +49,26 @@ assert.ok(!output.includes('ignored-legacy'));
 assert.ok(model.groups[0].sections.find(s => s.ruleId === 'character/conditions')?.cells.some(c => c.label === 'Poisoned' && c.value === 'Excluded'));
 assert.equal(JSON.stringify(actor), before);
 console.log('D&D effect plan: modern/legacy changes, source eligibility, templates, conditions and concealment PASS');
+
+// Native6.1.2 dependentOrigin/isConcealed/isSuppressed, existing copied base effect.
+{
+    const source:any={_id:'hero',type:'character',system:{abilities:{str:{value:10}}},items:[{_id:'ring',name:'Ring',type:'equipment',system:{equipped:true,identified:true,type:{value:'trinket'}},effects:[
+        {_id:'parent',type:'enchantment',name:'Parent enchantment',transfer:true,disabled:false,system:{changes:[],magical:false}},
+        {_id:'copy',type:'base',name:'Copied boon',transfer:true,flags:{dnd5e:{dependentOn:'parent'}},system:{changes:[{key:'system.abilities.str.value',type:'add',value:'2'}]}},
+    ]}]};
+    const original=JSON.stringify(source), model=evaluateCharacter(source);
+    const strength=(value:any)=>value.groups.flatMap((group:any)=>group.sections).find((section:any)=>section.ruleId==='character/abilities')?.cells.find((cell:any)=>cell.id==='str')?.value;
+    assert.equal(strength(model),12,'The copied bonus contributes once');
+    assert.ok(planEffects(buildRulesContext(source)).entries.some(entry=>entry.name==='Copied boon'&&entry.eligibility==='eligible'));
+    assert.equal(JSON.stringify(source),original);
+    source.items[0].effects[0].disabled=true;
+    assert.equal(strength(evaluateCharacter(source)),10);
+    assert.ok(!JSON.stringify(evaluateCharacter(source)).includes('Copied boon'),'Inactive parent conceals its dependent effect');
+    source.items[0].effects[0].disabled=false;source.items[0].effects[0].system.conditions='{"o":"OR","v":[]}';
+    assert.equal(strength(evaluateCharacter(source)),10);
+    delete source.items[0].effects[0].system.conditions;source.items[0].effects[0].duration={seconds:60};
+    assert.ok(planEffects(buildRulesContext(source)).issues.length);assert.ok(!JSON.stringify(evaluateCharacter(source)).includes('Copied boon'));
+    delete source.items[0].effects[0].duration;source.items[0].effects[1].flags.dnd5e.dependentOn='Actor.other.ActiveEffect.parent';
+    assert.ok(planEffects(buildRulesContext(source)).issues.length,'External graphs remain explicit');
+}
+console.log('Stored rider effects: permanent local parent, one contribution, suppression/concealment and unresolved dependencies PASS');

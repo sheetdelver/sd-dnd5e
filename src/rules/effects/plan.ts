@@ -1,4 +1,5 @@
 import {bindItemPredicate} from './item-predicates';
+import {localEffectDependency} from './dependency';
 import type { RulesContext } from '../shared/context';
 import { itemName, number, record, text } from '../shared/source';
 import { initialPredicate } from './predicates';
@@ -84,7 +85,9 @@ export function planEffects(context: RulesContext): EffectPlan {
             const effect = record(raw), data = record(effect.system);
             const origin = text(effect.origin)?.split('.'), position = origin?.indexOf('Item') ?? -1;
             const systemOrigin = text(record(data.origin).item)?.split('.');
-            if (group.item && (hiddenIds.has(group.item._id) || record(record(group.item.flags).dnd5e).dependentOn) || data.isConcealed || record(record(effect.flags).dnd5e).dependentOn
+            const dependency = localEffectDependency(context, group.item, record(record(effect.flags).dnd5e).dependentOn);
+            if (dependency?.status === 'inactive') continue; // Native conceals children of inactive parents.
+            if (group.item && (hiddenIds.has(group.item._id) || record(record(group.item.flags).dnd5e).dependentOn) || data.isConcealed || dependency?.status === 'unavailable'
                 || position >= 0 && hiddenIds.has(origin?.[position + 1]) || systemOrigin?.some((part, i) => part === 'Item' && hiddenIds.has(systemOrigin[i + 1]))) {
                 issues.push('Some effects require additional visibility or dependency context.'); continue;
             }

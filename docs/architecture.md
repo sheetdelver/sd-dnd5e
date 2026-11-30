@@ -2443,3 +2443,12 @@ concurrent source/world/actor changes stop further writes. Dependencies recorded
 on or pointing into the old spell prevent replacement. Partial/uncertain outcomes
 retain operation identity and direct the user to inspect both copies in Foundry.
 This does not implement native runtime-dependent target cleanup.
+
+### Stored local rider dependencies
+
+`effects/dependency.ts` resolves copied effect/activity parents by exact ID on the
+same owned item. Visible permanent enchantments with known conditions can grant
+existing copied effects through the regular single-pass projection. Inactive
+parents conceal their child effects. External, timed, chained or unresolved
+parents are not treated as active. This evaluator creates no documents; native
+rider-bundle application/removal and runtime registries remain separate workflows.

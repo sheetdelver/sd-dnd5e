@@ -1,6 +1,6 @@
 import type {RulesContext} from '../shared/context';
 import {number, record, text} from '../shared/source';
-import {itemPredicate} from '../effects/item-predicates';
+import {localEffectDependency} from '../effects/dependency';
 
 const isObject = (value: unknown) => value !== null && typeof value === 'object' && !Array.isArray(value);
 function malformedConsumptionTarget(value: unknown): boolean {
@@ -31,18 +31,8 @@ export function activityUnavailable(context: RulesContext, item: Record<string, 
     const flags = record(record(item.flags).dnd5e), riders = record(flags.riders).activity;
     if (data.identified === false) return 'This activity belongs to an unidentified item.';
     if (Array.isArray(riders) && riders.includes(activityId)) return 'This is an attached-activity template; use its copy on the enchanted item.';
-    const dependency = text(record(record(activity.flags).dnd5e).dependentOn);
-    if (dependency) {
-        const effects = Array.isArray(item.effects) ? item.effects.map(record).filter(effect => effect._id === dependency) : [];
-        if (effects.length !== 1) return 'The effect granting this activity is missing or ambiguous.';
-        const effect = effects[0], system = record(effect.system), duration = record(effect.duration);
-        if (effect.disabled || effect.transfer === false || system.isConcealed) return 'The effect granting this activity is inactive.';
-        if (['value', 'seconds', 'rounds', 'turns'].some(key => duration[key] != null) || record(record(effect.flags).dnd5e).isTemporary)
-            return 'The granting effect needs duration context.';
-        if (system.magical !== false && effect.type === 'enchantment' && context.conditions?.statuses.has('antimagic')) return 'The granting enchantment is suppressed by antimagic.';
-        const condition = itemPredicate(context, item, system.conditions);
-        if (condition.status !== 'ready' || !condition.matches) return 'The granting effect’s conditions are inactive or unresolved.';
-    }
+    const dependency = localEffectDependency(context, item, record(record(activity.flags).dnd5e).dependentOn);
+    if (dependency && dependency.status !== 'active') return dependency.reason;
     const visibility = record(activity.visibility);
     if (visibility.requireAttunement && data.attuned !== true) return 'This activity requires attunement.';
     if (visibility.requireIdentification && data.identified === false) return 'This activity requires identification.';

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Evaluate stored local riders
+
 - Replace changed linked spells
 
 - Scale variable-strength activity resources

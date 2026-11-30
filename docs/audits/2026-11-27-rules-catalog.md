@@ -4,6 +4,23 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — existing local rider effects
+
+A stored copied base effect can now follow an exact permanent enchantment on the
+same owned item, rather than being rejected solely for `dependentOn`. Its bonus
+passes through the ordinary effect pipeline once. The same resolver now gates
+copied activities. Disabled/template/false-condition parents suppress and conceal
+their child effects; missing, ambiguous, concealed, timed, chained or external
+parents remain unresolved. Initial antimagic applicability is not guessed.
+
+Native6.1.2 ActiveEffect5e.dependentOrigin/isConcealed/isSuppressed and
+EnchantmentData.collectRiders supply the identity/suppression reference. This is
+read-only evaluation of existing documents. It does not create rider activities,
+effects or item bundles, run native lifecycle hooks or resolve runtime registries.
+Focused effect/availability checks prove one contribution, suppression, source
+preservation and no concealed detail leakage. Broader rider application remains
+open, so the category and overall percentage are unchanged.
+
 ## November30 — linked source replacement
 
 A changed source UUID on an owned Cast activity now offers explicit **Replace

@@ -1,0 +1,33 @@
+import type {RulesContext} from '../shared/context';
+import {record, text} from '../shared/source';
+import {itemPredicate} from './item-predicates';
+
+export type LocalEffectDependency = {status:'active'|'inactive'|'unavailable'; reason:string};
+/** Native6.1.2 ActiveEffect5e.dependentOrigin/isSuppressed. Resolve an existing
+ * permanent enchantment on the same owned item; never manufacture rider copies. */
+export function localEffectDependency(context: RulesContext, item: Record<string, unknown> | null, dependent: unknown): LocalEffectDependency | undefined {
+    if (dependent == null || dependent === '') return;
+    const unavailable = (reason: string): LocalEffectDependency => ({status:'unavailable', reason});
+    const inactive = (reason: string): LocalEffectDependency => ({status:'inactive', reason});
+    if (!item || typeof dependent !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(dependent)) return unavailable('The granting effect is outside the supported same-item dependency context.');
+    const matches = (Array.isArray(item.effects) ? item.effects : []).map(record).filter(effect=>effect._id === dependent);
+    if (matches.length !== 1) return unavailable('The granting effect is missing or ambiguous.');
+    const effect=matches[0], data=record(effect.system), flags=record(record(effect.flags).dnd5e), duration=record(effect.duration);
+    if (data.isConcealed || record(item.system).identified === false) return unavailable('The granting effect requires additional visibility context.');
+    if (effect.type !== 'enchantment' || flags.dependentOn) return unavailable('The granting effect needs additional dependency rules.');
+    if (effect.disabled === true || effect.transfer === false) return inactive('The granting enchantment is inactive.');
+    if (effect.disabled !== undefined && typeof effect.disabled !== 'boolean' || effect.transfer !== undefined && typeof effect.transfer !== 'boolean') return unavailable('The granting enchantment state is malformed.');
+    if (['value','seconds','rounds','turns'].some(key=>duration[key] != null) || text(duration.expiry) || flags.isTemporary) return unavailable('The granting enchantment needs duration or expiry context.');
+    const activities=Object.values(record(record(item.system).activities)).map(record);
+    if (activities.some(activity=>Array.isArray(activity.effects)&&activity.effects.some(ref=>record(ref)._id===dependent))) return inactive('The granting enchantment is still an activity template.');
+    if (data.magical !== false) {
+        if (context.conditions?.statuses.has('antimagic')) return inactive('The granting enchantment is suppressed by antimagic.');
+        // Initial preparation precedes condition resolution. Stored antimagic
+        // is not proof of either active or expired suppression.
+        if (!context.conditions && [context.actor,...context.owned].some(document=>(Array.isArray(document.effects)?document.effects:[]).some(raw=>Array.isArray(record(raw).statuses)&&(record(raw).statuses as unknown[]).includes('antimagic')))) return unavailable('The granting enchantment needs antimagic applicability context.');
+    }
+    const predicate=itemPredicate(context,item,data.conditions);
+    if (predicate.status !== 'ready') return unavailable('The granting enchantment’s condition is unresolved.');
+    if (!predicate.matches) return inactive('The granting enchantment’s condition is false.');
+    return {status:'active',reason:'Exact active permanent enchantment on this item.'};
+}

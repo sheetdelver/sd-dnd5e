@@ -11,12 +11,12 @@ Support is still in development.
 - Skill/tool checks with ability, combined-training and travel-pace choices.
 - Ability checks, saves, attacks and damage/healing rolls with weapon, ammunition and cast-level/critical choices.
 - Damage/healing and maximum-HP adjustments, death saves, hit dice and spell-slot controls.
-- Hit-die healing, reviewed fixed/random activity costs and short/long rest recovery and local effect expiry.
+- Hit-die healing, reviewed fixed/random and variable activity costs and short/long rest recovery and local effect expiry.
 - Item descriptions, artwork, effects, container movement/capacity and condition inspection.
 - Contextual spell, action, feature and inventory rows with tabbed detail dialogs.
 - Editable biography, characteristics and shared character notes.
 - Import gear, edit inventory, and transfer stacks between characters you own.
-- Add item-granted spells, refresh their casting settings and preview and apply supported permanent item/spell enchantments.
+- Add, refresh, upcast and replace item-granted spells; apply supported permanent item/spell enchantments.
 - Supported effect bonuses, advantage, die limits and late ability/proficiency adjustments.
 - Explicit explanations for unfinished rule mappings.
 
