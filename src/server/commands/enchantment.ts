@@ -5,7 +5,7 @@ import {prepareCharacterContext} from '../../rules/evaluate';
 import {catalogOptions} from '../../rules/shared/options';
 import {enchantmentPlan} from '../../rules/activities/enchantment';
 import {record, text} from '../../rules/shared/source';
-import {ownedCharacter, characterFingerprint} from './document-changes';
+import {ownedCharacter, characterFingerprint,documentChangesDriver} from './document-changes';
 import {CommandJournal, commandJournal, type CommandRecord, type CommandReceipt} from './journal';
 
 export class EnchantmentCommands {
@@ -20,8 +20,16 @@ export class EnchantmentCommands {
         catch (cause) {throw new SdkError('validation', (cause as Error).message);}
         const parent = {type: `Actor.${actorId}.Item`, id: targetId};
         const reviewed = await this.journal.review(req, actorId, operationId, {intent: {kind: 'enchantment', message: `${change.label}. Resources are unchanged.`},
-            fingerprints: {source: characterFingerprint(actor)}, steps: [{id: action, kind: `${action}-enchantment`, summary: change.label}]});
+            fingerprints: {source: characterFingerprint(actor)}, steps: change.removals
+                ? change.removals.order.map((row,index)=>({id:`remove-${index}`,kind:row.kind,summary:row.summary}))
+                : [{id: action, kind: `${action}-enchantment`, summary: change.label}]});
         if (reviewed.phase !== 'reviewed') return this.view(reviewed);
+        if(change.removals){
+            const removal=change.removals;
+            return this.view(await this.journal.executeReviewed(req,actorId,operationId,plan=>documentChangesDriver(req,actorId,plan,
+                {changes:[],deletions:removal.itemDeletions,effectDeletions:removal.deletions,activityDeletions:removal.activityDeletions},
+                ()=>req.runtime.world!.assertRevision(rules.identity!.contextRevision))));
+        }
         const matches = (row: unknown) => {
             const effect = record(row), data = record(effect.system), expected = record(change.payload?.system);
             return effect.type === 'enchantment' && effect.disabled === false && effect.transfer === true && effect.name === change.payload?.name
@@ -37,10 +45,6 @@ export class EnchantmentCommands {
                 return characterFingerprint(await ownedCharacter(req, actorId)) === plan.fingerprints.source ? null : 'Character changed; select the enchantment again.';
             },
             dispatch: async (): Promise<CommandReceipt> => {
-                if (change.action === 'remove') {
-                    await req.runtime.documents.effects.delete(parent, change.effectId!);
-                    return {ids: [`Actor.${actorId}.Item.${targetId}.ActiveEffect.${change.effectId}`]};
-                }
                 const result = await req.runtime.documents.effects.create(parent, change.payload!), id = text(result._id);
                 if (!id) throw new SdkError('not_ready', 'Enchantment acknowledgement unavailable');
                 return {ids: [`Actor.${actorId}.Item.${targetId}.ActiveEffect.${id}`], details: {effectId: id, matches: matches(result)}};
@@ -48,7 +52,6 @@ export class EnchantmentCommands {
             confirm: async (_step, receipt) => {
                 const current = await ownedCharacter(req, actorId), target = (Array.isArray(current.items) ? current.items : []).map(record).find(item => item._id === targetId);
                 if (!target || !Array.isArray(target.effects)) return false;
-                if (change.action === 'remove') return !target.effects.some(raw => record(raw)._id === change.effectId);
                 return record(receipt.details).matches === true && target.effects.some(raw => record(raw)._id === record(receipt.details).effectId && matches(raw));
             },
         })));

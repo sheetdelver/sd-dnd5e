@@ -1,5 +1,5 @@
 import {enchantmentApplicationChanges} from '../effects/application';
-import {hasStoredEffectDependents} from '../effects/dependency';
+import {ownedEffectRemoval} from '../shared/rest-expiry';
 import {activityUnavailable} from './availability';
 import type {RulesContext} from '../shared/context';
 import {itemName, number, record, text} from '../shared/source';
@@ -7,7 +7,7 @@ import {itemName, number, record, text} from '../shared/source';
 export interface EnchantmentChoice {
     itemId: string; activityId: string; label: string;
     profiles: {id: string; label: string; changes: string[]; unavailable?: string}[];
-    targets: {id: string; label: string; unavailable?: string; profiles: {id:string; label:string; changes:string[]; unavailable?:string}[]; applied: {id: string; profileId: string; label: string; unavailable?: string}[]}[];
+    targets: {id: string; label: string; unavailable?: string; profiles: {id:string; label:string; changes:string[]; unavailable?:string}[]; applied: {id: string; profileId: string; label: string; unavailable?: string; removalSummary?:string}[]}[];
     unavailable?: string;
 }
 const physical = new Set(['weapon', 'equipment', 'consumable', 'tool', 'loot', 'container']);
@@ -26,12 +26,12 @@ function changeSummary(raw: unknown): string {
     return `${label}: ${operation === 'override' ? 'set to' : operation} ${value}`;
 }
 
-function permanentIssue(effect: Record<string, unknown>): string | undefined {
+function permanentIssue(effect: Record<string, unknown>,removal=false): string | undefined {
     const data = record(effect.system), flags = record(record(effect.flags).dnd5e), duration = record(effect.duration);
     if (effect.type !== 'enchantment' || data.isConcealed) return 'A visible native enchantment profile is required.';
     if (['value', 'seconds', 'rounds', 'turns'].some(key => duration[key] != null) || text(duration.expiry) || flags.isTemporary)
         return 'This enchantment expires; apply it in Foundry until duration tracking is supported.';
-    if (nonempty(data.rider) || flags.dependentOn || nonempty(flags.dependents)) return 'This enchantment has dependent documents; manage it in Foundry.';
+    if (flags.dependentOn || !removal&&(nonempty(data.rider) || nonempty(flags.dependents))) return 'This enchantment has dependent documents; manage it in Foundry.';
     if (!Array.isArray(data.changes)) return 'The native enchantment changes are unavailable.';
 }
 
@@ -61,9 +61,12 @@ export function enchantmentChoice(context: RulesContext, item: Record<string, un
         const system = record(target.system), properties = list(system.properties), categories = list(restrictions.categories), required = list(restrictions.properties);
         const applied = effects(target).filter(effect => effect.type === 'enchantment' && effect.transfer === true && record(record(effect.system).origin).activity === origin(context, itemId, activityId)).flatMap(effect => {
             const effectId = text(effect._id), profileId = text(record(record(effect.flags).dnd5e).enchantmentProfile);
-            const removalIssue = permanentIssue(effect) ?? (effectId && hasStoredEffectDependents(context, target, effectId)
-                ? 'This enchantment has dependent copies. Remove it in Foundry so its attached effects, activities and items are cleaned up together.' : undefined);
-            return effectId && profileId ? [{id: effectId, profileId, label: record(effect.system).isConcealed ? 'Unavailable enchantment' : text(effect.name) ?? 'Enchantment', ...(removalIssue ? {unavailable: removalIssue} : {})}] : [];
+            const removal=effectId?ownedEffectRemoval(context.actor,`Actor.${context.actor._id}.Item.${id}.ActiveEffect.${effectId}`):undefined;
+            const removalIssue = permanentIssue(effect,true) ?? removal?.exclusions[0]
+                ?? (removal&&removal.order.length>64?'The removal exceeds the supported transaction size.':undefined);
+            return effectId && profileId ? [{id: effectId, profileId, label: record(effect.system).isConcealed ? 'Unavailable enchantment' : text(effect.name) ?? 'Enchantment',
+                ...(removalIssue ? {unavailable: removalIssue} : removal&&removal.order.length>1
+                    ? {removalSummary:`Removing it also removes ${removal.order.length-1} attached effects, activities or items.`}: {})}] : [];
         });
         const unavailable = context.itemIssues?.[id]?.length ? 'This item has unresolved enchantment calculations.'
             : !restrictions.allowMagical && physical.has(String(target.type)) && properties.includes('mgc') ? 'This activity requires a nonmagical item.'
@@ -94,7 +97,10 @@ export function enchantmentPlan(context: RulesContext, itemId: string, activityI
     const existing = target.applied.filter(effect => effect.profileId === profileId);
     if (action === 'remove') {
         if (existing.length !== 1 || existing[0].unavailable) throw Error(existing[0]?.unavailable ?? 'One exact applied enchantment is required.');
-        return {action, targetId, effectId: existing[0].id, label: `Remove ${existing[0].label} from ${target.label}`};
+        const removals=ownedEffectRemoval(context.actor,`Actor.${context.actor._id}.Item.${targetId}.ActiveEffect.${existing[0].id}`);
+        if(removals.exclusions.length||removals.order.length>64)throw Error(removals.exclusions[0]??'The removal exceeds the supported transaction size.');
+        return {action, targetId, effectId: existing[0].id, removals,
+            label: `Remove ${existing[0].label} from ${target.label}${removals.order.length>1?` and ${removals.order.length-1} attached documents`:''}`};
     }
     const profile = target.profiles.find(profile => profile.id === profileId);
     if (choice.unavailable || target.unavailable || !profile || profile.unavailable) throw Error(choice.unavailable ?? target.unavailable ?? profile?.unavailable ?? 'Choose an available profile.');

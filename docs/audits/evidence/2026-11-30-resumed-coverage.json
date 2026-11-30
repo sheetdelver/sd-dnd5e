@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "48f2d7c",
-  "implementationState": "Resumed checkpoints through damage-field enchantments, filled-container transfers and ordinary roll pools.",
+  "moduleBase": "a63ae32",
+  "implementationState": "Resumed checkpoints through stored same-character enchantment bundle removal.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -742,7 +742,7 @@
         "src/tests/rules-enchantment-application.test.ts"
       ],
       "native": "module/documents/activity/enchant.mjs",
-      "limit": "Apply/remove permanent owned profiles on native-enchantable items, features and spells; profile level gates, type/category/property/magic restrictions, native origin and duplicate protection. External profiles, riders/dependents, timed/concentration use and origin/target substitutions remain incomplete. Resource use remains separately reviewed."
+      "limit": "Permanent owned profile application plus stored same-character effect/activity/item bundle removal. External profiles, rider creation, timed/concentration use and unqualified origin/target references remain incomplete. Resources remain separately reviewed."
     },
     {
       "id": "H3",
@@ -932,7 +932,7 @@
     "src/rules/README.md": "319eb830297d06e10aa4ee15ee129d6c45b760a86c23a7c4cf7165c08d33b8ae",
     "src/rules/activities/attack.ts": "3d8482e816d1ec11ef9f9e98b26c559227c17e6dda323385649fb3150e5b75fb",
     "src/rules/activities/consumption.ts": "d9ec70451a965a369c3dc8ead946b4f039668d3807960daa7b4e05d556001753",
-    "src/rules/activities/enchantment.ts": "f546fb12cbd638976cbbd48f93b5b0cbe05c5e15cffa940a19d8c7cab8b32b90",
+    "src/rules/activities/enchantment.ts": "367a6eb7ac0fd716f279a638ef56fc3c7c12e5fcd4f57388bd499403ca17b60c",
     "src/rules/activities/evaluate.ts": "9bf99fba5d75f7fa7bcf0aaf11d44ba4021d8275f323f8197efe0cdb9e35ec59",
     "src/rules/activities/formulas.ts": "1b5e5bcf7e860a55518364945049312df32bcbf8387f40c211d6f444c1b21906",
     "src/rules/activities/forward.ts": "002f34277b4661f12859075bc6c98dcdf9c306da4f5c68614919b530943731fc",
@@ -954,7 +954,7 @@
     "src/rules/shared/rolls.ts": "8bb620b97e1c0ff81a3a2a629dcab33b1382b3f31396ac6811576a0e4023fdc6",
     "src/rules/shared/session.ts": "700d1328788dd49926956496d342c480d03b14dc599388ec4aa2505180927e5f",
     "src/server/commands/document-changes.ts": "88c6395e01371175ea63a83d32e5b09133412d63391135004ce7ee3f1a69d796",
-    "src/server/commands/enchantment.ts": "a4399cf053520ed88e2fce0c6cfd89c9ef64349dd9b5bcfe7d93c91f12899c5c",
+    "src/server/commands/enchantment.ts": "e8bdb578b52e18019d9c1691df9663c96faba1564773187d2f63acaf08807014",
     "src/server/commands/inventory-items.ts": "73235bb6b4577eab531334ecc2705d0150f719fbf3edcd245b6cf33d0e2e476c",
     "src/server/commands/inventory-transfer.ts": "ba665bc492b9973f3a46c4607cf7ec5f86f0c3070020352e0e309e22d6d75beb",
     "src/server/commands/spell-cache.ts": "1bf474bd2b70072a87d55b684305ed07116c0b5db8495bf601416630d833fb6d",
@@ -966,7 +966,7 @@
     "src/tests/rules-catalog.test.ts": "3eda6c428d8d922c1d4c3e9cb9c9ddef3ceab149084eded8075800ce58f930dd",
     "src/tests/rules-d20.test.ts": "35dec9d74e935e3dfe47a96fb44dd16a9c55de7a5e81cb92c4b981915edb6b3c",
     "src/tests/rules-dice-expressions.test.ts": "b4dcd76a38741d6c3793c446dbfdde9df9d214a5118deb54a6e39a78a01e71d8",
-    "src/tests/rules-enchantment-application.test.ts": "4637586cb9a62b7ded32975bd0130d2f80498a433aead3b93ad31f41db1c4f8e",
+    "src/tests/rules-enchantment-application.test.ts": "d4869c29b287e0efeef03bd25b1542ebdfd68dd9db9c39b91fa207390cc6a0f2",
     "src/tests/rules-final-flags.test.ts": "b1a04cb4c4d00bf41965a76b5e424f70cf0179873541bd8e52376f3bd90833b1",
     "src/tests/rules-forward.test.ts": "9299ba12a6b2be039b87d5e754b1f86e6baaa1993e8e3e08672e4902383381ff",
     "src/tests/rules-inventory-items.test.ts": "58ec89291855075880e5b15d200ec65b99ada4e15cb54b6fbd7af5bc74349440",
@@ -977,7 +977,7 @@
     "src/tests/rules-scaling.test.ts": "b420ded134cb8d90e846f4ccb65fb895b88394985c9c8dcd13ae7370d8ba4909",
     "src/tests/rules-spell-cache.test.ts": "063ec3bc7840f16693f0df5a26c8569b27996a0ed9277cfaa7871353202e5943",
     "src/ui/components/layout/CatalogView.tsx": "2788a9938c438d9239c272618fdbb48c585e3261788b4dd6dde7a164473de192",
-    "src/ui/components/modals/CatalogEnchantmentModal.tsx": "f0dc5c23b3eb5a90f43b9b7925993b803e7739a8189614304342bf2bc3012355",
+    "src/ui/components/modals/CatalogEnchantmentModal.tsx": "17c8d9e2b0a6a5d7b4dc58a86d1f925e6652e76748ab3bc0b5e7ccb7111c256f",
     "src/ui/components/modals/CatalogInventoryModal.tsx": "7a47dccfdbf8cb14924e9431bda4884ff729261190073c3499f74b48a44f7429",
     "src/ui/components/modals/CatalogSpellCacheModal.tsx": "1970ac6f8c2780fcc32d9c733ad43d561f55cf74ebde8236cf8bd36760fc79ae",
     "src/ui/components/shared/useCharacterOperation.ts": "566157d808b98c0a29dfdace1d948a650b6f5d87c27f4a551a93aee0cbbe4b6a",
@@ -987,7 +987,8 @@
     "src/tests/rules-session.test.ts": "013f78b02a6429d6f6f79baf53c91e8b4890e9b09e6adb783caf0d2a6bbf7c90",
     "src/tests/rules-damage.test.ts": "db3727fdd1ce7429f700e51466b198dbd7f45ee6d3db75fa3121c047d53bb8fb",
     "src/rules/effects/item-damage.ts": "7c2860b9b242a8b1f4746443006d6d9ce7cac24f20b54d2fb30e0653c5058c99",
-    "src/rules/effects/item-legacy.ts": "3148a9495e5666c20fc09ed77af74d64b1b387313bdd12e91fcc4214389804eb"
+    "src/rules/effects/item-legacy.ts": "3148a9495e5666c20fc09ed77af74d64b1b387313bdd12e91fcc4214389804eb",
+    "src/rules/shared/rest-expiry.ts": "e77cf4a8a007bdc74185547637db3c906c8a61b48acde12c68b1b3010f8bf94e"
   },
   "verification": {
     "moduleSuites": 71,
@@ -995,7 +996,7 @@
     "toolingChecks": 62,
     "typedFiles": 474,
     "fullCheckpoint": "Enchanted damage-field checkpoint after48f2d7c",
-    "followup": "Full71module/9tooling suites and474-file typing pass. Focused source-preservation, native cleaning, exact indexed-part and inventory interruption regressions pass.",
+    "followup": "Enchantment/recovery suites and474-file typing pass after local bundle removal; full71module/9tooling run passed at the preceding enchanted-field checkpoint.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

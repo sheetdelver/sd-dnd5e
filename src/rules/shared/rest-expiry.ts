@@ -5,6 +5,23 @@ type Node = {kind:'effect'|'item'|'activity';source:Record<string,unknown>;itemI
 /** Native6.1.2 rest selection and persisted dependency graph. External documents
  * and runtime-only dependencies require Foundry; no world traversal or writes. */
 export function restExpiry(actor:Record<string,unknown>,type:'short'|'long') {
+    const events=type==='long'?['longRest','shortRest']:['shortRest'];
+    return effectRemoval(actor,root=>{
+        const flags=record(record(root.source.flags).dnd5e);
+        return events.includes(String(record(root.source.duration).expiry))&&!flags.dependentOn
+            &&(!root.itemId||root.source.type==='enchantment'&&root.source.transfer===true);
+    },'Rest-expiring effect');
+}
+
+/** Explicit same-character effect removal uses the same dependency closure as
+ * rest expiry. Runtime concentration and external references remain excluded. */
+export function ownedEffectRemoval(actor:Record<string,unknown>,uuid:string){
+    const result=effectRemoval(actor,root=>root.uuid===uuid,'Effect removal');
+    if(!result.order.some(row=>row.summary===uuid))result.exclusions.push('The exact effect and its stored dependencies could not be resolved.');
+    return result;
+}
+
+function effectRemoval(actor:Record<string,unknown>,select:(node:Node)=>boolean,label:string) {
     const actorId=text(actor._id), prefix=actorId?`Actor.${actorId}`:'';
     const items=(Array.isArray(actor.items)?actor.items:[]).map(record), nodes:Node[]=[];
     for(const document of [actor,...items]) {
@@ -16,12 +33,8 @@ export function restExpiry(actor:Record<string,unknown>,type:'short'|'long') {
         if(itemId)for(const [id,value] of Object.entries(record(record(document.system).activities)))
             nodes.push({kind:'activity',source:record(value),itemId,id,uuid:`${parent}.Activity.${id}`});
     }
-    const events=type==='long'?['longRest','shortRest']:['shortRest'];
     const selected=new Map<string,Node>(),exclusions:string[]=[];
-    for(const root of nodes.filter(row=>row.kind==='effect')) {
-        const flags=record(record(root.source.flags).dnd5e);
-        if(!events.includes(String(record(root.source.duration).expiry)) || flags.dependentOn)continue;
-        if(root.itemId && !(root.source.type==='enchantment' && root.source.transfer===true))continue;
+    for(const root of nodes.filter(row=>row.kind==='effect'&&select(row))) {
         const group=new Map<string,Node>(),visiting=new Set<string>();let reason='';
         const visit=(row:Node)=> {
             if(visiting.size>64 || group.size>256){reason='dependency graph exceeds review limits';return;}
@@ -46,11 +59,14 @@ export function restExpiry(actor:Record<string,unknown>,type:'short'|'long') {
                 // Deleting an item also deletes its embedded content; inspect its
                 // outward dependencies before allowing that parent deletion.
                 if(row.kind==='item'&&candidate.kind!=='item'&&candidate.itemId===row.id)visit(candidate);
+                if(row.kind==='item'&&candidate.kind==='item'&&record(candidate.source.system).container===row.id){
+                    reason='a dependent container still has contents; empty it before removal';
+                }
             }
             visiting.delete(row.uuid);group.set(row.uuid,row);
         };
         visit(root);
-        if(reason){exclusions.push(`Rest-expiring effect: ${reason}; expire in Foundry.`);continue;}
+        if(reason){exclusions.push(`${label}: ${reason}; resolve in Foundry.`);continue;}
         for(const [uuid,row] of group)selected.set(uuid,row);
     }
     const removedItems=new Set([...selected.values()].filter(row=>row.kind==='item').map(row=>row.id));

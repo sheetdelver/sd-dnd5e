@@ -13,11 +13,28 @@ paths within partial categories. They do not establish full native acceptance or
 justify an upper-90s claim.
 
 The remaining active work includes advanced predicate/formula and effect fields,
-scaled/chained linked casting, complete local rider application/removal, target
+complete rider application, external dependency removal, target
 save/application workflows, concentration and module-owned summon/transform
 calculations/workflows. Original-actor delivery, authoritative clock/combat/scene
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
+
+## November30 — stored enchantment bundle removal
+
+Permanent enchantment removal now reuses the rest-expiry dependency resolver and
+journaled document-change driver. It follows exact stored forward and reverse
+links to same-character effects, activities and items, removes children before
+the parent, and preserves unrelated content. The modal reports additional removals.
+Creation of rider bundles remains separate; this checkpoint does not relax its gate.
+
+The old dependent-removal rejection was reproduced before implementation. Focused
+application/recovery suites and474-file typing pass. Mixed effect/activity/item
+cleanup, lost child deletion receipt, replay, external/hidden dependencies and
+nonempty dependent containers are covered with isolated SDK fixtures. Native6.1.2
+EnchantmentData.collectRiders, ActiveEffect5e.getDependents/_onDeleteOperation and
+stored dependentOn identity forms were inspected read-only. Runtime/external
+registries and concentration cleanup remain outside the qualified snapshot.
+H2/G7 remain partial; no native/operator acceptance or score promotion.
 
 ## November30 — enchanted damage-field families
 

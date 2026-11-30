@@ -2,6 +2,14 @@
 
 ## Current rules architecture
 
+Permanent enchantment removal and rest expiry share one stored-dependency
+resolver. Exact same-character effects, activities and items are removed before
+the parent through the existing journaled SDK driver. The modal reports attached
+removals. External, concealed, cyclic, concentration-linked or oversized graphs
+remain unavailable; dependent containers must be emptied first. Unknown receipts
+stop the operation without replay. This does not create rider bundles or resolve
+the native runtime registry outside the authorized character snapshot.
+
 One DamageData field mapper handles weapon/consumable bases, healing and exact
 existing activity damage parts. It composes numeric, formula, Boolean and Set
 fields, including modifiers and scaling, without replacing arrays or creating
