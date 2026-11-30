@@ -4,6 +4,29 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — variable-strength activity rules
+
+Ordinary non-spell activities now share amount choices across healing, damage,
+critical/utility formulas and reviewed resource costs. Native6.1.2 Scaling uses
+one-based `@scaling`/`@scaling.value` and zero-based `@scaling.increase`.
+ActivityUsageDialog supplies the maximum; mapped deterministic limits include
+class scales and owning-item uses/spent counters. Unknown limits and exhausted
+pools stay unavailable. The evaluator's existing100-increase bound is retained
+(amounts1–101); larger amounts are explicitly manual. Combined alternate weapon
+setups plus scaling still require manual damage resolution.
+
+The retained native6.1.2 Krusky source has a Lay on Hands formula of `@scaling`
+and a remaining-pool limit. Offline reevaluation now offers25 amounts, produces
+healing7 and plans exactly7 pool points for amount7. This is a source-shape check,
+not live native execution. Synthetic independent cases also cover spent3/25,
+invalid amounts, depletion, unresolved limits, dice/critical and utility scaling,
+source preservation and journal no-replay. No class-specific UI calculation added.
+
+All71module suites/9tooling files,468-file typing and isolated390/1440 resource
+modal request checks pass. No live gameplay mutation or Core/SDK changes.
+The current partial-category coverage score is unchanged. Remaining source-cache
+replacement, rider bundles and native acceptance are separate checkpoints.
+
 ## November30 — item-granted spell upcasting
 
 Linked spells now expose the granting Cast activity's allowed casting levels to

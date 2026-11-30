@@ -3,6 +3,7 @@ import {activityUnavailable} from './availability';
 import {enchantmentChoice} from './enchantment';
 import {spellCacheChoice} from './spell-cache';
 import {linkedSpell} from './linked-spell';
+import {activityScaling, scalingBindings} from './scaling';
 import {resolveForward} from './forward';
 import { executionBindings, executionContext } from '../shared/phase-values';
 import {damageRuleBonuses, type DamageRuleBonus} from './damage-rules';
@@ -59,6 +60,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             const unavailable = activityUnavailable(context, item, key);
             const forwarded=resolveForward(item,raw);
             const activity = forwarded.activity, type = text(activity.type) ?? 'unknown', isSpell = item.type === 'spell';
+            const strength = activityScaling(context, item, activity);
             const castingAbility = isSpell ? casting.activityAbilities.get(item) ?? null : casting.defaultAbility;
             const save = record(type === 'check' ? activity.check : activity.save), dc = record(save.dc);
             let calculation = dc.calculation===''?'':text(dc.calculation) ?? (type === 'save' ? 'initial' : '');
@@ -102,18 +104,19 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             const damage = prepareActivityDamageSource606(activity, item);
             if (damage?.status === 'unavailable') cells.push(field('damage-status', 'Damage mapping', null, damage.reason));
             const modes = type === 'attack' ? weaponRollChoices(context,item) : [];
+            const scalingIssue = strength?.unavailable ?? (strength && modes.length > 1 ? 'Combined weapon setup and activity scaling require manual damage resolution.' : undefined);
             const damageParts:Array<{key:string;role:string;fact:DamageSourceFact606}>=[...(damage?.parts??[])];
             const baseIndex=damageParts.findIndex(part=>part.role==='base');
             const hasAmmunition=modes.some(mode=>mode.ammunition);
             if(hasAmmunition)damageParts.splice(baseIndex+1,0,{key:'ammunition',role:'ammunition',fact:prepareDamageSource606(undefined)});
             const ruleVariants=new Map<string,DamageRuleBonus[]>();
-            const bonusesFor=(castLevel:number,mode:string,isCritical:boolean) => {
-                const variant=JSON.stringify([castLevel,mode,isCritical]);
+            const bonusesFor=(castLevel:number,mode:string,isCritical:boolean,increase = isSpell && data.level === 0 ? Math.floor(((context.level ?? 0) + 1) / 6) : castLevel - (number(data.level) ?? 0)) => {
+                const variant=JSON.stringify([castLevel,mode,isCritical,increase]);
                 const cached=ruleVariants.get(variant); if(cached)return cached;
                 const choice=modes.find(choice=>choice.value===mode),attackMode=choice?.mode??mode;
                 const selected=profile?attackProfile(context,item,activity,castingAbility,attackMode,choice?.ammunition):null;
                 const ammo=ammunitionDamage(context,choice?.ammunition),replace=record(record(choice?.ammunition?.system).damage).replace===true&&baseIndex!==-1;
-                const ruleBindings={...executionBindings(context, bindings, selected?.ability ?? ability),...selected?.bindings,...(isSpell?{'item.level':castLevel}:{})};
+                const ruleBindings={...executionBindings(context, bindings, selected?.ability ?? ability),...selected?.bindings,...scalingBindings(increase),...(isSpell?{'item.level':castLevel}:{})};
                 const parts=damageParts.map((part,index)=>{
                     const base=replace&&ammo.value?.formula?ammo.value:part.fact.value;
                     const source=part.role==='base'?weaponDamageSource(item,base,attackMode):part.role==='ammunition'?ammo.value:part.fact.value;
@@ -143,7 +146,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                     const base=replace&&ammo.value?.formula?ammo.value:part.fact.value;
                     const source = part.role === 'base' ? weaponDamageSource(item,base,attackMode) : part.role==='ammunition'?ammo.value:part.fact.value;
                     let rawFormula = scaledDamageFormula(source, increase);
-                    const ruleBonus=bonusesFor(castLevel,mode,isCritical)[index];
+                    const ruleBonus=bonusesFor(castLevel,mode,isCritical,increase ?? undefined)[index];
                     if(ruleBonus.formula===null)return null;
                     if(rawFormula!==undefined&&ruleBonus.formula)rawFormula=rawFormula?`${rawFormula} + ${ruleBonus.formula}`:ruleBonus.formula;
                     if (rawFormula && part.role === 'base' && item.type === 'weapon' && profile) {
@@ -161,7 +164,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                             rawFormula += `+(${value})`;
                         }
                     }
-                    const currentBindings = { ...executionBindings(context, bindings, selectedProfile?.ability ?? ability), ...selectedProfile?.bindings };
+                    const currentBindings = { ...executionBindings(context, bindings, selectedProfile?.ability ?? ability), ...selectedProfile?.bindings, ...(increase === null ? {} : scalingBindings(increase)) };
                     return rawFormula === undefined ? null : boundFormula(rawFormula, { ...currentBindings, ...(isSpell ? { 'item.level': castLevel } : {}) }, context.expressions);
                 };
                 const value = build(scaling);
@@ -175,12 +178,16 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                         options: (linked.levels ?? Array.from({length: 10 - spellLevel}, (_, i) => spellLevel + i))
                             .map(level => ({value: String(level), label: `Level ${level}`, formula: build(level - spellLevel, level)})),
                     };
+                    else if (strength && !scalingIssue) cell.formulaRoll.choices = {
+                        key: 'scaling', label: 'Amount (roll only)', initialValue: '1', options: strength.values.map(amount => ({value: String(amount), label: String(amount), formula: build(amount - 1)})),
+                    };
                     else if (modes.length>1) cell.formulaRoll.choices={key:'attackMode',label:'Weapon setup',initialValue:modes[0].value,options:modes.map(mode=>({value:mode.value,label:mode.label,formula:build(scaling,0,mode.value)}))};
                 }
                 if (cell.formulaRoll && type === 'attack') {
                     const flags = record(record(context.actor.flags).dnd5e);
-                    const critical = (_value: string | null, castLevel = defaultLevel, mode = modes[0]?.value ?? '') => {
-                        const value=build(isSpell && (number(data.level)??0)>0 ? castLevel-Number(data.level) : scaling,castLevel,mode,true);
+                    const critical = (_value: string | null, castLevel = defaultLevel, mode = modes[0]?.value ?? '', amount?: number) => {
+                        const increase = amount !== undefined ? amount - 1 : isSpell && (number(data.level)??0)>0 ? castLevel-Number(data.level) : scaling;
+                        const value=build(increase,castLevel,mode,true);
                         const choice=modes.find(choice=>choice.value===mode);
                         const selectedProfile=profile ? attackProfile(context,item,activity,castingAbility,choice?.mode??mode,choice?.ammunition) : null;
                         const bonusDice = part.role === 'base' && selectedProfile?.actionType === 'mwak' ? number(flags.meleeCriticalDamageDice ?? 0) : 0;
@@ -188,24 +195,32 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                         if(part.role==='ammunition'&&(!ammo.value?.formula||replace))return '0';
                         const firstIndex=baseIndex!==-1||hasAmmunition&&ammo.value?.formula&&!replace?0:hasAmmunition?1:0;
                         const criticalBonus=index===firstIndex?text(record(record(activity.damage).critical).bonus):null;
-                        const bonusDamage = criticalBonus ? boundFormula(criticalBonus, { ...bindings, ...(isSpell ? { 'item.level': castLevel } : {}) }, context.expressions) : '';
+                        const bonusDamage = criticalBonus ? boundFormula(criticalBonus, { ...bindings, ...(increase === null ? {} : scalingBindings(increase)), ...(isSpell ? { 'item.level': castLevel } : {}) }, context.expressions) : '';
                         return value && bonusDamage !== null ? criticalDamageFormula(value, context.options, bonusDice, bonusDamage) : null;
                     };
                     cell.formulaRoll.critical = critical(cell.formulaRoll.formula);
-                    for (const option of cell.formulaRoll.choices?.options ?? []) option.critical = critical(option.formula, isSpell ? Number(option.value) : 0, cell.formulaRoll.choices?.key==='attackMode' ? option.value : '');
+                    for (const option of cell.formulaRoll.choices?.options ?? []) option.critical = critical(option.formula, isSpell ? Number(option.value) : defaultLevel, cell.formulaRoll.choices?.key==='attackMode' ? option.value : modes[0]?.value ?? '', cell.formulaRoll.choices?.key === 'scaling' ? Number(option.value) : undefined);
                     cell.note = 'Mapped damage and cast-level/critical choices. Rolling does not spend resources; target effects remain manual.';
                 }
                 cells.push(cell);
             }
             if (type === 'utility') {
                 const roll = text(record(activity.roll).formula);
-                if (roll) cells.push(field('roll', 'Utility formula (base)', boundFormula(roll, bindings, context.expressions)));
+                if (roll) {
+                    const build = (amount: number) => boundFormula(roll, {...executionBindings(context, bindings), ...scalingBindings(amount - 1)}, context.expressions);
+                    const cell = field('roll', 'Utility formula (base)', build(1));
+                    if (strength && !scalingIssue && typeof cell.value === 'string' && simpleRollFormula(cell.value)) cell.formulaRoll = {
+                        key: `activity:${item._id}:${key}:roll`, label: `${itemName(item)} · Utility formula`, formula: cell.value,
+                        choices: {key: 'scaling', label: 'Amount (roll only)', initialValue: '1', options: strength.values.map(amount => ({value: String(amount), label: String(amount), formula: build(amount)}))},
+                    };
+                    cells.push(cell);
+                }
             }
             for (const cell of cells.filter(cell => cell.id.startsWith('damage-') || cell.id === 'roll')) {
                 if (!cell.formulaRoll && typeof cell.value === 'string' && simpleRollFormula(cell.value) && text(item._id)) cell.formulaRoll = { key: `activity:${item._id}:${key}:${cell.id}`, label: `${itemName(item)} · ${cell.label.replace(/ \(base\)/, '')}`, formula: cell.value };
             }
             cells.push(field('application', 'Automatic use effects', null, 'Rolls and reviewed costs are available separately. Target effects and advanced scaling remain manual.'));
-            const itemIssues = [...(unavailable ? [unavailable] : []), ...(context.itemIssues?.[String(item._id)] ?? []), ...(linked.reason ? [linked.reason] : [])];
+            const itemIssues = [...(unavailable ? [unavailable] : []), ...(context.itemIssues?.[String(item._id)] ?? []), ...(linked.reason ? [linked.reason] : []), ...(scalingIssue ? [scalingIssue] : [])];
             if (itemIssues?.length) for (const cell of cells.filter(cell => cell.roll || cell.formulaRoll)) {
                 delete cell.roll; delete cell.formulaRoll; cell.state = 'pending'; cell.value = null; cell.note = `This item's rules need interpretation: ${itemIssues.join(' ')}`;
             }

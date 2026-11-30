@@ -3,9 +3,7 @@ import {activityUnavailable} from './availability';
 import {INVENTORY_TYPES} from '../shared/inventory';
 import type {RulesContext} from '../shared/context';
 import {number, record, text} from '../shared/source';
-import {executionBindings} from '../shared/phase-values';
-import {boundFormula} from './formulas';
-import {deterministicFormula606 as formula} from '../../logic/preparation/deterministic-formula';
+import {activityScalingMaximum} from './scaling';
 
 export interface LinkedSpell {
     linked: boolean;
@@ -52,17 +50,9 @@ export function linkedSpell(context: RulesContext, spell: Record<string, unknown
     // number of selectable levels starting at the configured casting level.
     // These choices use the granting item's resources, not actor slot pools.
     if (base > 0 && scaling.allowed === true) {
-        const bindings = executionBindings(context);
-        bindings['item.level'] = level;
-        if (number(data.levels) !== null) bindings['item.levels'] = Number(data.levels);
-        const uses = formula(record(data.uses).max ?? '', bindings);
-        if (uses !== null) bindings['item.uses.max'] = uses;
-        const raw = scaling.max;
-        const expression = raw == null || raw === '' ? '9' : typeof raw === 'number' ? String(raw)
-            : typeof raw === 'string' ? boundFormula(raw, bindings, context.expressions) : null;
-        const count = expression === null ? null : formula(expression, {});
-        if (count === null || !Number.isSafeInteger(count) || count < 1) return missing('The granting item’s maximum casting level is unresolved. Check its Cast activity scaling limit.');
-        result.levels = Array.from({length: Math.min(10 - level, count)}, (_, index) => level + index);
+        const count = activityScalingMaximum(context, item, scaling.max, level);
+        if (count === null || count < 1) return missing('The granting item’s maximum casting level is unresolved. Check its Cast activity scaling limit.');
+        result.levels = Array.from({length: Math.min(10 - level, Math.floor(count))}, (_, index) => level + index);
     }
     return result;
 }

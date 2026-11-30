@@ -162,3 +162,55 @@ for(const total of [2,4,-1]){
     assert.equal((await c.execute(f.req,'hero',review.operationId!)).phase,'partial');assert.equal(f.calls(),0);
 }
 console.log('Random costs: one roll, aggregate affordability, no partial bill, stale-source and unknown-roll fences PASS');
+
+// Native6.1.2 Scaling / ActivityUsageDialog, using the local Lay on Hands shape:
+// class5 =>25 points; spent3 =>22 selectable points, not22 extra points.
+{
+    const {evaluateCharacter} = await import('../rules/evaluate');
+    const {findFormulaRoll, formulaRoll} = await import('../rules/activities/formulas');
+    const actor: any = {_id:'hero',type:'character',system:{},items:[
+        {_id:'paladin',type:'class',system:{identifier:'paladin',levels:5}},
+        {_id:'pool',name:'Healing pool',type:'feat',system:{uses:{max:'5 * @classes.paladin.levels',spent:3},activities:{
+            heal:{type:'heal',consumption:{scaling:{allowed:true,max:'5 * @classes.paladin.levels - @item.uses.spent'},targets:[{type:'itemUses',value:'1',scaling:{mode:'amount'}}]},
+                healing:{custom:{enabled:true,formula:'@scaling'},types:['healing']}},
+        }}},
+    ]};
+    const options = {criticalMultiplyNumeric:false, powerfulCritical:false};
+    const prep = () => prepareCharacterContext(actor,options);
+    const spend = (amount:string) => {const p=prep();return planConsumption(p.context,p.sourceContext,'pool','heal','',p.actorIssues,'',{},'',amount);};
+    const original = JSON.stringify(actor), p = prep();
+    const activity=record(record(record(p.context.owned[1].system).activities).heal);
+    assert.equal(consumptionDescriptor(p.context,p.context.owned[1],activity,'heal')?.scaling?.values.at(-1),22);
+    const healing=findFormulaRoll(evaluateCharacter(actor,options),'activity:pool:heal:damage-0')!;
+    assert.equal(formulaRoll(healing), '1'); assert.equal(formulaRoll(healing,{scaling:'7'}),'7');
+    assert.equal(formulaRoll(healing,{scaling:'23'}),null);
+    assert.equal(spend('7').changes[0].after,10); assert.equal(spend('22').changes[0].after,25);
+    for(const amount of ['0','23','1.5','-1','01']){assert.ok(spend(amount).issues.length);assert.deepEqual(spend(amount).changes,[]);}
+    assert.equal(JSON.stringify(actor),original);
+    actor.items[1].system.uses.spent=25;
+    assert.ok(spend('1').issues.length);assert.deepEqual(spend('1').changes,[]);
+    actor.items[1].system.uses.spent=3;
+    actor.items[1].system.activities.heal.consumption.scaling.max='@missing';
+    assert.ok(spend('').issues.length);assert.equal(findFormulaRoll(evaluateCharacter(actor,options),'activity:pool:heal:damage-0'),undefined);
+    actor.items[1].system.activities.heal.consumption.scaling.max='22';
+    actor.items[1].system.activities.heal.type='attack';
+    actor.items[1].system.activities.heal.attack={type:{classification:'weapon',value:'melee'},ability:'str'};
+    actor.system.abilities={str:{value:10}};
+    actor.items[1].system.activities.heal.damage={parts:[{number:1,denomination:6,scaling:{mode:'whole',number:1}}]};
+    const attack=findFormulaRoll(evaluateCharacter(actor,options),'activity:pool:heal:damage-0')!;
+    assert.equal(formulaRoll(attack,{scaling:'3'}),'3d6');
+    assert.equal(formulaRoll(attack,{scaling:'3',damageMode:'critical'}),'6d6');
+    actor.items[1].system.activities.heal.type='utility';actor.items[1].system.activities.heal.roll={formula:'@scaling + @scaling.increase'};
+    const utility=findFormulaRoll(evaluateCharacter(actor,options),'activity:pool:heal:roll')!;
+    assert.equal(formulaRoll(utility,{scaling:'3'}),'5');
+    const f=temporaryHpRuntime();Object.assign(f.actor(),structuredClone(actor));let writes=0;
+    f.req.runtime.documents.items={create:async()=>{throw Error('Unexpected create');},delete:async()=>{throw Error('Unexpected delete');},update:async(_parent,id,patch)=>{
+        writes++;const item=record(f.actor().items!.find(item=>item._id===id));for(const [path,value]of Object.entries(patch))setProjectedValue(item,path,value);return structuredClone(item);
+    }};
+    const c=new ConsumptionCommands(new CommandJournal()), review=await c.review(f.req,'hero','pool','heal','','','', '7');
+    assert.equal(review.phase,'reviewed');assert.equal(review.preview.scaling,'7');
+    assert.equal((await c.execute(f.req,'hero',review.operationId!)).phase,'confirmed');
+    assert.equal(record(record(f.actor().items![1].system).uses).spent,10);
+    await c.execute(f.req,'hero',review.operationId!);assert.equal(writes,1);
+}
+console.log('Variable activity strength: native scaling value, remaining pool limits, healing/damage/critical/utility choices and resource journal PASS');

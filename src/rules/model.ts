@@ -21,7 +21,7 @@ export interface RuleCell {
     detail?: string;
     rollMode?: -1 | 0 | 1 | null;
 }
-export interface RuleConsumption { castLevels?:{value:string;label:string}[]; defaultCastLevel?:string; weaponChoices?:{value:string;label:string}[]; defaultWeaponChoice?:string; itemId: string; activityId: string; label: string; slots: {value:string;label:string}[]; defaultSlot: string; requiresSlot: boolean }
+export interface RuleConsumption { scaling?:{values:number[];note?:string}; castLevels?:{value:string;label:string}[]; defaultCastLevel?:string; weaponChoices?:{value:string;label:string}[]; defaultWeaponChoice?:string; itemId: string; activityId: string; label: string; slots: {value:string;label:string}[]; defaultSlot: string; requiresSlot: boolean }
 export interface RuleSection {
     /** Exact authorized owning Item; never inferred from its display name. */
     itemId?: string;

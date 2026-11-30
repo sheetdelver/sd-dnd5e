@@ -2419,3 +2419,14 @@ choice, validates it against current source, and retains it in the journal throu
 random-cost resolution. It does not select or spend ordinary character spell slots.
 Limits use mapped deterministic actor/item references; unresolved limits block the
 affected linked action. Cantrip resource scaling and cache replacement remain open.
+
+### Activity strength
+
+Ordinary non-spell scaling comes from the shared activity-scaling descriptor.
+Formula choices and resource reviews use native one-based amounts and zero-based
+increase steps. The server validates the amount against the current formula limit
+and saves it through random-cost resolution. Generic item-use/max/spent references
+support variable healing pools without class-specific presentation code. The
+bounded engine exposes up to101 amounts and labels larger uses manual; unknown
+limits, unsupported activity types and combined alternate weapon/scaling damage
+remain explicit exceptions. Target healing/effects still require separate actions.
