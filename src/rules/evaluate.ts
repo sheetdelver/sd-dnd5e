@@ -136,9 +136,14 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             const armorType = text(record(data.type).value);
             const key = item.type === 'equipment' && ['light', 'medium', 'heavy', 'shield'].includes(armorType ?? '') ? 'armor' : item.type;
             const table = itemTables.find(entry => entry.identifiers.includes(String(key)));
-            const result = table ? section(table, item, context, id, title) : {
+            const result: RuleSection = table ? section(table, item, context, id, title) : {
                 id, title, ruleId: 'items/custom', cells: [pending('rules', 'Item rules', 'This item type is not mapped yet.')],
             };
+            result.inventoryCategory = ({ weapon: 'Weapons', equipment: 'Equipment', consumable: 'Consumables', tool: 'Tools', container: 'Containers', loot: 'Loot' } as Record<string, string>)[String(item.type)] ?? 'Other items';
+            const parent = owned.find(entry => entry._id === data.container && entry.type === 'container');
+            if (parent) result.containerLabel = itemName(parent);
+            const weight = physical.itemWeights.get(String(item._id));
+            if (weight) result.cells.push(weight);
             result.cells.push(...(physical.containers.get(String(item._id)) ?? []));
             groups[3].sections.push(result);
         }

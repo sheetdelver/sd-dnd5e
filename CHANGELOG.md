@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Compact inventory and item dialogs
+- Clearer granted-spell controls
+
 - Respect attached-activity availability
 
 - Load linked item spells

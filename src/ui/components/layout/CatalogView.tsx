@@ -22,6 +22,7 @@ import CatalogEnchantmentModal from '../modals/CatalogEnchantmentModal';
 import type {SpellCacheChoice} from '../../../rules/activities/spell-cache';
 import CatalogSpellCacheModal from '../modals/CatalogSpellCacheModal';
 import CatalogInventoryModal from '../modals/CatalogInventoryModal';
+import CatalogInventory from './CatalogInventory';
 
 /** Formatting only. Rules and availability come from the shared model. */
 function Value({ cell, signed = false }: { cell?: RuleCell; signed?: boolean }) {
@@ -41,7 +42,7 @@ function CellValue({ cell, signed, onRoll, onEdit, onFormula }: CellActions & { 
     return <Value cell={cell} signed={signed}/>;
 }
 
-export function CatalogGroup({ group, onRoll, onEdit, onFormula, onConsume, onEnchant, onSpellCache, foundryUrl }: CellActions & { group: RuleGroup; foundryUrl?: string }) {
+export function CatalogGroup({ group, onRoll, onEdit, onFormula, onConsume, onEnchant, onSpellCache, foundryUrl, descriptionOpen = false }: CellActions & { group: RuleGroup; foundryUrl?: string; descriptionOpen?: boolean }) {
     const rows = (cells: RuleCell[], compact = false) => <dl>{cells.map(cell => <div key={cell.id} className={`dnd-rules-cell dnd-rules-${cell.state}`} title={compact ? cell.note : undefined}>
         <dt>{cell.label}{cell.detail && <span className="dnd-check-detail">{cell.detail}</span>}</dt><dd><CellValue cell={cell} onRoll={onRoll} onEdit={onEdit} onFormula={onFormula}/></dd>
         {cell.note && (!compact || cell.state === 'pending') && <small>{cell.note}</small>}
@@ -54,10 +55,10 @@ export function CatalogGroup({ group, onRoll, onEdit, onFormula, onConsume, onEn
             const secondary = section.cells.filter(cell => !primary.includes(cell));
             return <section key={section.id} className="dnd-rules-card block-card" data-rule={section.ruleId}>
                 <h2 className="block-heading">{section.img && <img className="dnd-catalog-icon" src={resolveImage(section.img, foundryUrl)} alt=""/>}{section.title}</h2>
-                {section.description && <details className="dnd-catalog-description"><summary>Description</summary><div dangerouslySetInnerHTML={{ __html: processHtmlContent(section.description, foundryUrl ?? '') }}/></details>}
+                {section.description && <details open={descriptionOpen} className="dnd-catalog-description"><summary>Description</summary><div dangerouslySetInnerHTML={{ __html: processHtmlContent(section.description, foundryUrl ?? '') }}/></details>}
                 {rows(primary, true)}
                 {section.enchantment && onEnchant && <button type="button" className="dnd-catalog-roll" onClick={() => onEnchant(section.enchantment!)}>Item enchantment</button>}
-                {section.spellCache && onSpellCache && <button type="button" className="dnd-catalog-roll" disabled={!!section.spellCache.unavailable} title={section.spellCache.unavailable} onClick={() => onSpellCache(section.spellCache!)}>{section.spellCache.cached ? 'Open linked spell' : 'Load linked spell'}</button>}
+                {section.spellCache && onSpellCache && <button type="button" className="dnd-catalog-roll" disabled={!!section.spellCache.unavailable} title={section.spellCache.unavailable} onClick={() => onSpellCache(section.spellCache!)}>{section.spellCache.cached ? 'View spell' : 'Add to spells'}</button>}
                 {section.spellCache?.unavailable && <p className="dnd-rules-muted">{section.spellCache.unavailable}</p>}
                 {section.consumption && !section.spellCache && onConsume && <button type="button" className="dnd-catalog-roll" onClick={() => onConsume(section.consumption!)}>Spend resources</button>}
                 <details className="dnd-rules-reference"><summary>Details and limitations</summary>
@@ -177,7 +178,11 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
             case 'actions': return <>{renderSections('session', 'Health saves', [section('session'), section('hit-dice')])}<p className="dnd-sheet-footnote">Default activity calculations · attack rolls do not spend resources. Cast-level choices change roll formulas only. Use Spend resources to review configured costs. Target-dependent effects remain manual.</p><CatalogGroup onEnchant={chooseEnchantment} onSpellCache={chooseSpellCache} onConsume={chooseConsumption} onFormula={chooseFormula} onEdit={chooseEdit} foundryUrl={foundryUrl} onRoll={chooseRoll} group={group('activities')}/></>;
             case 'spells': return <><div className="dnd-sheet-stack">{overview.sections.filter(entry => entry.ruleId.startsWith('character/casting-')).map(entry =>
                 <CheckRows onEdit={chooseEdit} key={entry.id} section={entry} title={entry.title}/>)}</div><CatalogGroup onEnchant={chooseEnchantment} onSpellCache={chooseSpellCache} onConsume={chooseConsumption} onFormula={chooseFormula} onEdit={chooseEdit} foundryUrl={foundryUrl} onRoll={chooseRoll} group={group('spells')}/></>;
-            case 'inventory': return <>{isOwner&&<button type="button" className="dnd-sheet-action" onClick={()=>setInventoryOpen(true)}>Manage inventory</button>}{renderSections('currency', 'Currency', [section('currency'), section('carrying')])}<CatalogGroup onEnchant={chooseEnchantment} onSpellCache={chooseSpellCache} onConsume={chooseConsumption} onFormula={chooseFormula} onEdit={chooseEdit} foundryUrl={foundryUrl} onRoll={chooseRoll} group={group('inventory')}/></>;
+            case 'inventory': return <CatalogInventory items={group('inventory').sections} currency={section('currency')} carrying={section('carrying')} foundryUrl={foundryUrl}
+                onManage={isOwner ? () => setInventoryOpen(true) : undefined}
+                renderCell={entry => <CellValue cell={entry} onEdit={chooseEdit} onRoll={chooseRoll} onFormula={chooseFormula}/>}
+                renderDetails={entry => <CatalogGroup descriptionOpen group={{id:'item-detail', title:entry.title, sections:[entry]}} foundryUrl={foundryUrl}
+                    onEdit={chooseEdit} onRoll={chooseRoll} onFormula={chooseFormula} onConsume={chooseConsumption} onEnchant={chooseEnchantment} onSpellCache={chooseSpellCache}/>}/>;
             case 'features': return renderSections('features', 'Features & traits', [...group('classes').sections, ...group('species').sections, ...group('features').sections]);
             case 'background': return renderSections('identity', 'Character', [section('identity')]);
             case 'notes': return placeholder('Notes');

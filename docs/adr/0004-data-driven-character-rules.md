@@ -20,6 +20,11 @@ The subsequent remaining-coverage request selects shared recovery mapping and
 reviewed rest application after the calculation checkpoints. The former rest
 implementation stays disconnected; unmapped recovery remains an explicit exception.
 
+On November30 the user selected a usability pass before further coverage work.
+Inventory uses compact searchable groups and opens item details in a modal;
+shared model metadata and calculated weights feed the presentation. This does
+not close unresolved rules or native enchantment acceptance.
+
 The user selected this approach after native-client evaluation and review of
 DDB Importer. Browser independence is a requirement. A native browser, Beyond
 account, companion, proxy or imported prepared snapshot is not a runtime dependency.

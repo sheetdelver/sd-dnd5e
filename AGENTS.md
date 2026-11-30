@@ -82,6 +82,12 @@ The user deferred simplifying resource prompts until after coverage work. Contin
 module-owned landmarks with local commits; do not stop after each checkpoint for
 visual approval.
 
+On November30 the user selected inventory usability before further coverage work:
+compact searchable type groups, currency/carrying summaries and item details in a
+modal. Keep the existing D&D themes and shared model/action descriptors. Linked
+spell loading was user-verified; enchantment application was not. This UI pass
+does not raise rule-coverage estimates or close native enchantment acceptance.
+
 ## Scope and repository ownership
 
 This is an independent SheetDelver system-module repository. Keep its code,

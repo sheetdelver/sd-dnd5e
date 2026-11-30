@@ -15,7 +15,7 @@ const positive = (value: unknown, initial: number) => { const n = value === unde
 interface Weight { total: number; contents: number; count: number; units: string; parent: string | null; quantity: number }
 
 /** Native6.1.2 PhysicalItem/Container and prepareEncumbrance, owned documents only. */
-export function evaluatePhysical(context: RulesContext): {sections: RuleSection[]; containers: Map<string, RuleCell[]>} {
+export function evaluatePhysical(context: RulesContext): {sections: RuleSection[]; containers: Map<string, RuleCell[]>; itemWeights: Map<string, RuleCell>} {
     const units = context.options.metricWeight === undefined ? null : context.options.metricWeight ? 'kg' : 'lb';
     const system = record(context.actor.system), items = context.owned.filter(item => TYPES.has(String(item.type)));
     const byId = new Map(items.map(item => [String(item._id), item]));
@@ -78,7 +78,15 @@ export function evaluatePhysical(context: RulesContext): {sections: RuleSection[
             ? cache.get(String(item._id)) ?? null : null;
         containers.set(String(item._id), containerCells(item, contents, units));
     }
-    return {sections:[{ id: 'character-carrying', title: 'Carrying capacity', ruleId: 'character/carrying', cells }], containers};
+    const itemWeights = new Map<string, RuleCell>();
+    for (const item of items) {
+        const held = cache.get(String(item._id));
+        itemWeights.set(String(item._id), { id: 'weight', label: 'Stack weight',
+            value: held ? `${tenth(held.total)} ${held.units}` : null,
+            state: held ? 'calculated' : 'pending',
+            note: item.type === 'container' ? 'Includes contents unless weightless.' : 'Weight of the full stack.' });
+    }
+    return {itemWeights, sections:[{ id: 'character-carrying', title: 'Carrying capacity', ruleId: 'character/carrying', cells }], containers};
 }
 
 export const physicalSections = (context: RulesContext): RuleSection[] => evaluatePhysical(context).sections;

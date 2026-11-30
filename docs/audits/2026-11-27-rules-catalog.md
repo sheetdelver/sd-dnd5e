@@ -4,6 +4,23 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — inventory usability checkpoint
+
+User selected UI work after confirming item-granted spell loading. Enchantment
+application remains unverified: no suitable native test item was found. Inventory
+now uses searchable category rows, compact currency and carrying summaries, and
+item-name detail dialogs. Quantity/uses edits and detail controls reuse existing
+operations; stack weights reuse the physical calculator. Scroll spell placement
+and the remaining spell/enchantment UX are still follow-ups, not claimed complete.
+
+Validation: affected physical-rules suite and explicit533-file typing pass.
+An isolated full-sheet browser fixture exercised24 items at1280/820/360px,
+category/search/empty states, artwork, item dialogs, nested quantity edit/save,
+Escape and read-only controls; no horizontal overflow or browser errors. Rendered
+screenshots were inspected locally. No native mutation or production probe was
+performed, and the updated layout awaits user review. The coverage rubric below
+is unchanged by this presentation checkpoint.
+
 ## Current scope — November29, user clarification
 
 The user confirmed **module-only rules and character-sheet workflows**. The

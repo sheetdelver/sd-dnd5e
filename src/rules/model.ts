@@ -22,6 +22,8 @@ export interface RuleCell {
 }
 export interface RuleConsumption { weaponChoices?:{value:string;label:string}[]; defaultWeaponChoice?:string; itemId: string; activityId: string; label: string; slots: {value:string;label:string}[]; defaultSlot: string; requiresSlot: boolean }
 export interface RuleSection {
+    inventoryCategory?: string;
+    containerLabel?: string;
     enchantment?: import('./activities/enchantment').EnchantmentChoice;
     spellCache?: import('./activities/spell-cache').SpellCacheChoice;
     consumption?: RuleConsumption;

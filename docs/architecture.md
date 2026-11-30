@@ -29,6 +29,14 @@ expandable details; editable values and action controls remain visible. Shared
 recovery, health and inventory dialogs. These are presentation choices, not a
 second calculation path.
 
+Inventory uses a dedicated compact renderer: category/container labels and stack
+weights come from the shared evaluator, while currency, capacity and editable
+counters reuse existing cells. Search and grouping are presentation only. Item
+names open the themed detail modal with descriptions and existing controls;
+mobile rows retain labeled values without horizontal scrolling. Unidentified
+items retain their restricted projection. Granted-spell controls read “Add to
+spells” or “View spell”; the underlying loading/consumption behavior is unchanged.
+
 Action sections mark summary cells in the model. The generic renderer keeps rolls,
 DCs and counters visible while collapsing diagnostic details; it does not select
 raw rule fields to decide which values to show. Feature summaries reuse those
