@@ -114,3 +114,50 @@ console.log('Class enchantment field families: healing, item damage, preparation
     assert.equal((prepareCharacterContext(actor,{}).context.owned[1].system as any).activities.attack.damage.parts.length,0,'Disabled legacy enchantments do not contribute');
 }
 console.log('Legacy enchantment aliases: attack/save, damage append/override/types, healing and immutable source PASS');
+
+// DamageData enchantments target exact existing damage parts, with shared
+// field semantics; they must not turn the parts array into an object.
+{
+ const actor:any={type:'character',system:{abilities:{str:{value:16}}},items:[
+  {_id:'c',type:'class',system:{identifier:'fighter',levels:5}},
+  {_id:'blade',name:'Blade',type:'weapon',system:{type:{value:'simpleM'},damage:{base:{number:1,denomination:8,types:['slashing']}},activities:{
+   hit:{type:'attack',attack:{type:{classification:'weapon',value:'melee'}},damage:{parts:[{number:1,denomination:6,types:['fire']}]}},
+   mend:{type:'heal',healing:{number:1,denomination:4,bonus:'2'}}}},effects:[{_id:'gift',type:'enchantment',transfer:true,system:{changes:[
+    change('activities[attack].damage.parts.0.number',1.6,'add'),
+    change('activities[attack].damage.parts.0.bonus','3','add'),
+    change('activities[attack].damage.parts.0.modifiers','min2','add'),
+    change('activities[attack].damage.parts.0.types','cold','add'),
+    change('activities[attack].damage.parts.0.types','fire','subtract'),
+    change('activities[attack].damage.parts.0.scaling.mode','whole'),
+    change('activities[attack].damage.parts.0.scaling.number',2),
+    change('activities[heal].healing.denomination',8),
+    change('system.damage.base.modifiers','min2','add'),
+   ]}}]}
+ ]};
+ const before=JSON.stringify(actor),p=prepareCharacterContext(actor,{}),item:any=p.context.owned[1];
+ assert.equal(item.system.activities.hit.damage.parts[0].number,3,'Native NumberField rounds the resulting count');
+ assert.ok(Array.isArray(item.system.activities.hit.damage.parts));
+ assert.deepEqual(item.system.activities.hit.damage.parts[0].types,['cold']);
+ assert.equal(item.system.activities.hit.damage.parts[0].scaling.number,2);
+ assert.equal(item.system.activities.mend.healing.denomination,8);
+ assert.deepEqual(item.system.damage.base.modifiers,['min2']);
+ assert.deepEqual(p.context.itemIssues?.blade??[],[]);
+ const damage=evaluateCharacter(actor,{}).groups.flatMap(g=>g.sections).flatMap(s=>s.cells).find(c=>c.formulaRoll?.key==='activity:blade:hit:damage-1');
+ assert.equal(diceExtreme(damage?.formulaRoll?.formula??'',true),21,'Enchanted 3d6min2 +3 reaches the shared roll');
+ assert.equal(JSON.stringify(actor),before);
+ actor.items[1].effects[0].system.changes.push(change('activities[attack].damage.parts.9.number',1));
+ assert.ok(prepareCharacterContext(actor,{}).context.itemIssues?.blade?.some(issue=>issue.includes('existing damage part')));
+}
+console.log('Enchanted damage fields: indexed parts, native cleaning, modifiers/types, healing and source preservation PASS');
+{
+ const actor:any={type:'character',system:{},items:[{_id:'empty',type:'weapon',system:{},effects:[{_id:'e',type:'enchantment',transfer:true,system:{changes:[
+  change('system.damage.base.number',2,'add'),change('system.damage.base.denomination',6),
+  change('system.damage.base.types',['fire'],'override'),change('system.damage.base.types',['fire','cold'],'upgrade'),
+  change('system.damage.base.types',['poison'],'downgrade'),change('system.damage.base.types',['cold'],'downgrade'),
+ ].map((entry,index)=>({...entry,priority:20+index}))}}]}]};
+ const p:any=prepareCharacterContext(actor,{}).context.owned[0].system;
+ assert.equal(p.damage.base.number,2,'Schema-default nullable count permits arithmetic');
+ assert.equal(p.damage.base.denomination,6);assert.deepEqual(p.damage.base.types,['cold']);
+ actor.items[0].effects[0].system.changes=[change('system.damage.base.number',-2,'upgrade')];
+ assert.equal((prepareCharacterContext(actor,{}).context.owned[0].system as any).damage.base.number,null,'Negative upgrade retains a nullable native count');
+}

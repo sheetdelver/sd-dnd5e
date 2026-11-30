@@ -19,6 +19,22 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — enchanted damage-field families
+
+A shared schema mapper now handles DamageData leaves on weapon/consumable bases,
+healing and indexed existing activity parts: dice, bonus/custom/scaling formulas,
+types, modifiers and custom enablement. Array identity is retained; missing indices
+are rejected rather than created. Native numeric rounding, nonnegative bounds,
+nullable defaults and ordered Set upgrade/downgrade semantics are covered.
+
+The indexed-part regression failed before implementation and now reaches the
+shared damage roll with the expected altered dice/type/bonus. Focused field,
+scaling and enchantment-application suites pass; the full71module/9tooling suites
+and474-file typing also pass. Oracle: native6.1.2 DamageData.defineSchema and
+Foundry14 NumberField/SetField active-effect operations, inspected read-only.
+No live/native enchantment acceptance is claimed. G7 remains partial for full
+rider lifecycle and other unregistered schema families; the coverage score stays.
+
 ## November30 — filled-container transfers
 
 The same owned-character transfer action now includes identified nested contents,

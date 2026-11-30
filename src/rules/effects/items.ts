@@ -1,4 +1,5 @@
 import {legacyItemChange,applyLegacyItemDamage,itemSetChange} from './item-legacy';
+import {applyItemDamageField} from './item-damage';
 import {needsOriginContext} from './replacement';
 import {collectRollRules,isRollRule,type CatalogRollRules} from './roll-rules';
 import type { RulesContext } from '../shared/context';
@@ -53,24 +54,26 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
                 ? Object.entries(record(record(item.system).activities)).filter(([, value]) => record(value).type === 'attack').map(([id]) => `system.activities.${id}.attack.abilities`)
                 : selector ? Object.entries(record(record(item.system).activities)).filter(([, value]) => record(value).type === selector[1]).map(([id]) => `system.activities.${id}.${selector[2]}`) : [change.key];
             for (const key of keys) {
+                const damageField=applyItemDamageField(item,key,change,context,issue);
+                if(damageField!==undefined){if(damageField)applied++;continue;}
                 const previous = pathValue(item, key); let value: unknown;
-                if (['system.properties', 'system.damage.base.types'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.attack\.abilities$/.test(key)) {
+                if (key === 'system.properties' || /^system\.activities\.[a-zA-Z0-9_-]+\.attack\.abilities$/.test(key)) {
                     value=itemSetChange(previous,change);
                     if(value===null){issue(`${key}: invalid set or unsupported operation.`);continue;}
                 } else if (['name', 'img', 'system.rarity', 'system.description.value', 'system.method', 'system.ability', 'system.attunement', 'system.price.denomination', 'system.weight.units'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.(?:attack\.ability|save\.dc\.calculation|check\.dc\.calculation)$/.test(key)) {
                     if (typeof change.value !== 'string' || !['add', 'override'].includes(change.operation)) { issue(`${key}: text operation is not mapped.`); continue; }
                     const delta = change.operation==='override'?change.value.replace('{}',String(previous??'')):change.value;
                     value = change.operation === 'add' ? String(previous ?? '') + delta : delta;
-                } else if (['system.armor.magicalBonus', 'system.magicalBonus', 'system.uses.max', 'system.damage.bonus', 'system.range.value'].includes(key) || /^system\.damage\.(?:base|versatile)\.(?:bonus|custom\.formula)$/.test(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.(?:attack\.bonus|healing\.(?:bonus|custom\.formula)|damage\.critical\.bonus|(?:save|check)\.dc\.formula|flat\.(?:attack|save))$/.test(key)) {
+                } else if (['system.armor.magicalBonus', 'system.magicalBonus', 'system.uses.max', 'system.damage.bonus', 'system.range.value'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.(?:attack\.bonus|damage\.critical\.bonus|(?:save|check)\.dc\.formula|flat\.(?:attack|save))$/.test(key)) {
                     value = composeFormulaEffect606(previous, change.value, change.operation);
                     if (value === null) { issue(`${key}: formula operation needs context.`); continue; }
-                } else if (['system.price.value', 'system.armor.value', 'system.weight.value', 'system.proficient', 'system.prepared', 'system.strength'].includes(key) || /^system\.damage\.(?:base|versatile)\.(?:number|denomination)$/.test(key)) {
+                } else if (['system.price.value', 'system.armor.value', 'system.weight.value', 'system.proficient', 'system.prepared', 'system.strength'].includes(key)) {
                     const before = formula(previous ?? 0, context.bindings), delta = formula(change.value, context.bindings);
                     if (before === null || delta === null) { issue(`${key}: numeric input needs context.`); continue; }
                     const operations: Record<string, () => number> = { add: () => before + delta, subtract: () => before - delta, multiply: () => before * delta, override: () => delta, upgrade: () => Math.max(before, delta), downgrade: () => Math.min(before, delta) };
                     if (!Object.hasOwn(operations, change.operation)) { issue(`${key}: numeric operation is not mapped.`); continue; }
                     value = Math.max(0, operations[change.operation]());
-                } else if (/^system\.activities\.[a-zA-Z0-9_-]+\.attack\.flat$/.test(key) || /^system\.damage\.(?:base|versatile)\.custom\.enabled$/.test(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.healing\.custom\.enabled$/.test(key)) {
+                } else if (/^system\.activities\.[a-zA-Z0-9_-]+\.attack\.flat$/.test(key)) {
                     if(change.value!==null&&!['boolean','string','number'].includes(typeof change.value)){issue(`${key}: invalid Boolean delta.`);continue;}
                     const before=Boolean(previous),delta=change.value==='false'?false:Boolean(change.value);
                     const operations:Record<string,()=>boolean>={add:()=>before||delta,subtract:()=>before!==delta,multiply:()=>before&&delta,override:()=>delta,upgrade:()=>before||delta,downgrade:()=>before&&delta};

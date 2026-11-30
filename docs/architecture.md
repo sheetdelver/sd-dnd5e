@@ -2,6 +2,13 @@
 
 ## Current rules architecture
 
+One DamageData field mapper handles weapon/consumable bases, healing and exact
+existing activity damage parts. It composes numeric, formula, Boolean and Set
+fields, including modifiers and scaling, without replacing arrays or creating
+missing indices. Native numeric cleaning and nullable defaults are retained;
+unknown fields/operations and unresolved deltas remain explicit. Item Set
+upgrade/downgrade use subset relationships and multiply preserves the set.
+
 Inventory transfers include up to32identified items in a container hierarchy.
 Nesting follows the native five-level limit. The shared planner validates all contents before dispatch; the journal creates
 parent-first copies with acknowledged new IDs, then removes source children

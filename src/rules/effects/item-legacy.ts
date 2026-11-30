@@ -24,6 +24,9 @@ export function itemSetChange(before:unknown,change:EffectChange):string[]|null 
     const current=before===undefined?[]:before,incoming=Array.isArray(change.value)?change.value:[change.value];
     if(!Array.isArray(current)||current.some(v=>typeof v!=='string')||incoming.some(v=>typeof v!=='string'))return null;
     if(change.operation==='override')return [...new Set(incoming as string[])];
+    if(change.operation==='upgrade')return [...new Set((current as string[]).every(v=>incoming.includes(v))?incoming as string[]:current as string[])];
+    if(change.operation==='downgrade')return [...new Set((incoming as string[]).every(v=>current.includes(v))?incoming as string[]:current as string[])];
+    if(change.operation==='multiply')return [...new Set(current as string[])];
     if(!['add','subtract'].includes(change.operation))return null;
     const values=new Set(current as string[]);
     for(const delta of incoming as string[]){
