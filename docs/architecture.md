@@ -2,6 +2,14 @@
 
 ## Current rules architecture
 
+Effect predicates use unique owned class levels and a complete pre-collected binary
+status snapshot. Hidden, timed or circular status providers prevent absence claims.
+Original transferred item effects with no application origin may use their owner's
+formulas; created/external-origin copies keep their substitution boundary. Numeric
+critical flags reach fresh attacks/damage in both phases. Attack labels show the
+critical range; selecting critical damage and mastery target consequences remain
+manual. Weapon inspectors show mastery choices only for recorded base-weapon training.
+
 Owned numeric ScaleValue effects start from resolved advancement values, never
 persisted `system.scale`. Initial changes update shared bindings and displayed
 progression once after projection. AC formula add/override grants retain armor

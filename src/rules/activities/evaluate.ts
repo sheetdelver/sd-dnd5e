@@ -191,7 +191,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                     else if (modes.length>1) cell.formulaRoll.choices={key:'attackMode',label:'Weapon setup',initialValue:modes[0].value,options:modes.map(mode=>({value:mode.value,label:mode.label,formula:build(scaling,0,mode.value)}))};
                 }
                 if (cell.formulaRoll && type === 'attack') {
-                    const flags = record(record(context.actor.flags).dnd5e);
+                    const flags = record(record(executionContext(context).actor.flags).dnd5e);
                     const critical = (_value: string | null, castLevel = defaultLevel, mode = modes[0]?.value ?? '', amount?: number) => {
                         const increase = amount !== undefined ? amount - 1 : isSpell && (number(data.level)??0)>0 ? castLevel-Number(data.level) : scaling;
                         const value=build(increase,castLevel,mode,true);

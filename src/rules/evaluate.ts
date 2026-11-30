@@ -1,5 +1,6 @@
 import { attachReadableDescriptions } from './shared/description';
 import { characterNarrative } from './shared/narrative';
+import {weaponMasteryCells} from './items/weapons';
 import { actionContextCells } from './shared/action-context';
 import { attachListPresentation } from './shared/presentation';
 import {inventoryChoices} from './shared/inventory';
@@ -151,6 +152,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             if (parent) result.containerLabel = itemName(parent);
             const weight = physical.itemWeights.get(String(item._id));
             if (weight) result.cells.push(weight);
+            result.cells.push(...weaponMasteryCells(context,item));
             result.cells.push(...(physical.containers.get(String(item._id)) ?? []));
             groups[3].sections.push(result);
         }

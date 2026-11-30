@@ -1,4 +1,5 @@
 import {damageDefenses,HEALTH_TYPES} from './damage';
+import {setProjectedValue} from '../effects/project';
 import type { RuleCell, RuleSection } from '../model';
 import type { RulesContext } from './context';
 import { record, text, number } from './source';
@@ -37,8 +38,7 @@ function trait(id: string, label: string, source: unknown, known: Readonly<Recor
 export function traitSections(context: RulesContext): RuleSection[] {
     const traits = structuredClone(record(record(context.actor.system).traits));
     for (const [path, result] of Object.entries(context.finalTraits ?? {})) {
-        const [, , key, field] = path.split('.');
-        traits[key] = { ...record(traits[key]), [field]: result.value };
+        if(path.startsWith('system.traits.'))setProjectedValue(traits,path.slice('system.traits.'.length),result.value);
     }
     if (context.conditions?.statuses.has('petrified') && !context.finalTraits?.['system.traits.ci.value']) {
         const ci = record(traits.ci), values = strings(ci.value);

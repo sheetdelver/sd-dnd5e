@@ -51,4 +51,28 @@ native.effects[0].disabled=true;
 const disabled=evaluateCharacter(native,options);
 assert.equal(rollFormula(findRoll(disabled,'initiative:initiative')!),'1d20+1');
 assert.equal(sense(disabled,'darkvision'),'60 ft');
+const land:any=structuredClone(actor);
+land.items[0].system.identifier='druid';land.items[0].system.levels=9;
+land.effects=[{name:'Arid Land',system:{conditions:JSON.stringify({k:'classes.druid.levels',o:'gte',v:10}),changes:[change('system.traits.dr.value','fire')]}}];
+assert.deepEqual(evaluateCharacter(land).calculation?.issues,[]);
+const resist=(a:unknown)=>evaluateCharacter(a).groups[0].sections.find(s=>s.ruleId==='character/traits')!.cells.find(c=>c.id==='dr')!.value;
+assert.doesNotMatch(String(resist(land)),/Fire/);
+land.items[0].system.levels=10;
+assert.match(String(resist(land)),/Fire/,'Class-level gate uses the exact owned class, not total multiclass level');
+land.items.push({...structuredClone(land.items[0]),_id:'duplicate'});
+assert.ok(evaluateCharacter(land).calculation?.issues.some(issue=>issue.includes('Effect condition')),'Ambiguous class identity remains unavailable');
+const aura:any=structuredClone(actor);aura.effects=[];
+aura.system.abilities.cha.value=16;
+aura.items.push({_id:'aura',type:'feat',name:'Aura of Protection',effects:[{type:'base',transfer:true,system:{origin:{actor:null,item:null,effect:null},changes:[{
+    key:'system.bonuses.abilities.save',type:'add',value:'max(1, @abilities.cha.mod)',replacement:'origin',
+}]}}]});
+const save=(a:unknown)=>evaluateCharacter(a).groups[0].sections.find(s=>s.ruleId==='character/saves')!.cells.find(c=>c.id==='con')!.value;
+const auraSource=JSON.stringify(aura);
+assert.equal(save(aura),8,'Original owned feature uses its owner: CON2 + proficiency3 + CHA3');
+assert.deepEqual(evaluateCharacter(aura).calculation?.issues,[]);
+assert.equal(JSON.stringify(aura),auraSource);
+aura.system.abilities.cha.value=18;
+assert.equal(save(aura),9,'Unapplied self template retains live owner formula');
+aura.items[1].effects[0].system.origin.actor='Actor.someoneElse';
+assert.ok(evaluateCharacter(aura).calculation?.issues.some(issue=>issue.includes('Origin replacement')),'External actor origin cannot be rebound to the recipient');
 console.log('D&D shared projection: effect changes propagate through HP, checks, AC, casting, flags and traits PASS');

@@ -27,6 +27,7 @@ export const formulaTarget = (key: string) => checkBonusPath606(key)
     || /^system\.abilities\.(?:str|dex|con|int|wis|cha)\.attack\.roll\.bonus$/.test(key)
     || /^system\.bonuses\.(?:(?:mwak|rwak|msak|rsak)\.(?:attack|damage)|spell\.dc)$/.test(key);
 const setTarget = (key: string) => /^system\.traits\.(?:ci|di|dr|dv|languages|armorProf|weaponProf)\.value$/.test(key)
+    || /^system\.traits\.weaponProf\.mastery\.(?:value|bonus)$/.test(key)
     || /^system\.traits\.(?:di|dr|dv|dm)\.bypasses$/.test(key) || key === 'system.attributes.ac.calcs';
 const damageFormula = (key:string) => key.startsWith('system.traits.dm.amount.') &&
     [...Object.keys(DAMAGE_LABELS_606),'healing','temphp','maximum','untyped','ALL','falling'].includes(key.slice('system.traits.dm.amount.'.length));

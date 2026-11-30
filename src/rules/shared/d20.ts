@@ -4,7 +4,7 @@ import { d20SourceRange, numericD20Roll } from '../../logic/preparation/d20-conf
 import type { RulesContext } from './context';
 import { record } from './source';
 
-export interface CatalogD20 extends PreparedNumericD20 { label?: string; bonusFormula?:string; catalogDice?: { lucky: boolean; accuracy: boolean } }
+export interface CatalogD20 extends PreparedNumericD20 { label?: string; criticalThreshold?:number; bonusFormula?:string; catalogDice?: { lucky: boolean; accuracy: boolean } }
 export const proficiencyRollTerm = (base: number, coefficient: number, roundUp: boolean) => base===0||coefficient===0?'0':coefficient === .5
     ? `${roundUp ? 'ceil' : 'floor'}(1d${base * 2} / 2)` : `${coefficient}d${base * 2}`;
 // Foundry14's grammar accepts fractional counts; DiceTerm rolls while n < count.

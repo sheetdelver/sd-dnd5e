@@ -9,6 +9,7 @@ export function numericTarget(key: string, context?:RulesContext): NumericTarget
     if (key.split('.').some(part => ['__proto__', 'constructor', 'prototype'].includes(part))) return null;
     const scale=context&&numericScale(context,key);
     if(scale)return {label:scale.cell.label,initial:scale.numeric??null,derivedInitial:true,min:-Infinity};
+    if(numericFlagTarget(key))return {label:key.slice(12),initial:key.endsWith('meleeCriticalDamageDice')?0:20,min:-Infinity};
     const scalar: Record<string, NumericTarget> = {
         'system.attributes.prof': {label:'Proficiency bonus',initial:null,min:-Infinity},
         'system.attributes.hp.max': {label:'HP maximum override',initial:null,integer:true,min:0},
@@ -40,6 +41,9 @@ export function numericTarget(key: string, context?:RulesContext): NumericTarget
     }
     return null;
 }
+
+/** Native CONFIG.characterFlags Number entries, initialized by _prepareFlagChange. */
+export const numericFlagTarget=(key:string)=>/^flags\.dnd5e\.(?:weaponCriticalThreshold|spellCriticalThreshold|meleeCriticalDamageDice)$/.test(key);
 
 /** Same scalar cleaning rules for every mapped NumberField; no writes to source. */
 export function cleanNumeric(value: number, target: NumericTarget): number | null {

@@ -1,4 +1,5 @@
-import {initialFieldFilter606} from '../../logic/preparation/constant-filters';
+import {ruleFilter606} from '../../logic/preparation/constant-filters';
+import {CONDITION_STATUS_LABELS_606} from '../../logic/native/6.0.6/condition-identities';
 import {initialFilterData606} from '../../logic/preparation/initial-filter-data';
 import type {RulesContext} from '../shared/context';
 
@@ -8,7 +9,17 @@ import type {RulesContext} from '../shared/context';
  */
 export function initialPredicate(context: RulesContext, definition: unknown) {
     const initial = initialFilterData606(context.actor);
-    return initialFieldFilter606(definition, key => {
+    return ruleFilter606(definition, key => {
+        if(key.startsWith('statuses.')){
+            const status=key.slice(9);
+            if(!context.predicateStatuses||['exhaustion','concentrating'].includes(status)||!Object.hasOwn(CONDITION_STATUS_LABELS_606,status))return null;
+            // Native getRollData omits inactive statuses rather than assigning zero.
+            return context.predicateStatuses.has(status)?{key,value:1,origin:'source'}:{key,kind:'scalar',value:undefined,origin:'configured-roll'};
+        }
+        if(/^classes\.[\w-]+\.levels$/.test(key)) {
+            const value=context.bindings[key];
+            return value===undefined?null:{key,value,origin:'source'};
+        }
         if (context.phaseNumbers && Object.hasOwn(context.phaseNumbers, key)) {
             const value = context.phaseNumbers[key];
             return value === null ? null : { key, value, origin: 'source' };

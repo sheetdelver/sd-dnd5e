@@ -6,6 +6,8 @@ import { number, record, text } from './source';
 import type { ConditionState } from './conditions';
 
 export interface RulesContext {
+    /** Complete pre-collected binary statuses for effect predicates; undefined means unknown. */
+    predicateStatuses?: Set<string>;
     /** Late deterministic expressions whose earlier derived consumers stay cached. */
     finalCachedFormulas?: Record<string, string | null>;
     /** Final trait fields, separate from cached condition/preparation inputs. */

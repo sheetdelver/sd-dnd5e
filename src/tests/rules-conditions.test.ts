@@ -39,4 +39,21 @@ const restrained = evaluateCharacter({ ...actor, effects: [condition('restrained
 assert.equal(get(restrained, 'movement', 'walk').value, '0 ft');
 assert.equal(get(restrained, 'saves', 'dex').rollMode, -1, 'No movement prevents Dodge advantage');
 assert.equal(JSON.stringify(actor), before);
+const danger:any={...structuredClone(actor),effects:[{name:'Danger Sense',type:'base',system:{
+    conditions:JSON.stringify({o:'NOT',v:{k:'statuses.incapacitated',v:1}}),
+    changes:[{key:'system.abilities.dex.save.roll.mode',type:'add',value:1}],
+}}]};
+const options={rulesVersion:'modern' as const,proficiencyMode:'bonus' as const};
+assert.equal(get(evaluateCharacter(danger,options),'saves','dex').rollMode,1);
+assert.deepEqual(evaluateCharacter(danger,options).calculation?.issues,[]);
+danger.effects.push(condition('incapacitated'));
+assert.equal(get(evaluateCharacter(danger,options),'saves','dex').rollMode,0,'Known incapacitation suppresses Danger Sense before save preparation');
+danger.effects[1].disabled=true;
+assert.equal(get(evaluateCharacter(danger,options),'saves','dex').rollMode,1);
+danger.effects[1].disabled=false;
+danger.effects[1].duration={seconds:60};
+assert.ok(evaluateCharacter(danger,options).calculation?.issues.some(issue=>issue.includes('Effect condition')),'An unresolved timed status cannot be treated as absent');
+delete danger.effects[1].duration;
+danger.effects[1].system.conditions=JSON.stringify({k:'statuses.poisoned',v:1});
+assert.ok(evaluateCharacter(danger,options).calculation?.issues.some(issue=>issue.includes('Effect condition')),'Circular/status-dependent providers stay explicit');
 console.log('D&D conditions: edition-aware exhaustion, settings, checks, cover, movement and mode cancellation PASS');

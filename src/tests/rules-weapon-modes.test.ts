@@ -20,6 +20,40 @@ const sword=findFormulaRoll(model,'activity:sword:attack:damage-0')!;
 assert.equal(formulaRoll(sword,{attackMode:'twoHanded'}),'1d10+(3)+(3)','Versatile default steps up the die');
 assert.equal(formulaRoll(sword,{attackMode:'twoHanded',damageMode:'critical'}),'2d10+3+3');
 assert.equal(JSON.stringify(actor),before);
+{
+ const a=JSON.parse(before);
+ a.system.traits.weaponProf.mastery={value:['handaxe']};
+ a.items[1].system.type.baseItem='handaxe';a.items[1].system.mastery='vex';
+ a.effects=[{name:'Tactical Master',system:{changes:[{key:'system.traits.weaponProf.mastery.bonus',type:'add',value:['push','sap','slow']}]}}];
+ const m=evaluateCharacter(a,options);
+ const mastery=(m:ReturnType<typeof evaluateCharacter>)=>m.groups.find(g=>g.id==='inventory')!.sections.find(s=>s.itemId==='axe')!.cells.find(c=>c.id==='mastery')!;
+ assert.deepEqual(m.calculation?.issues,[]);
+ assert.equal(mastery(m).value,'Vex, Push, Sap, Slow');
+ a.effects[0].system.changes[0].phase='final';
+ assert.equal(mastery(evaluateCharacter(a,options)).value,'Vex, Push, Sap, Slow');
+ a.system.traits.weaponProf.mastery.value=[];
+ assert.equal(mastery(evaluateCharacter(a,options)).value,'Vex','Bonus masteries require training in this specific base weapon');
+ assert.match(mastery(evaluateCharacter(a,options)).label,/not trained/);
+}
+{
+ const a=JSON.parse(before);
+ a.effects=[{name:'Improved Critical',system:{changes:[{key:'flags.dnd5e.weaponCriticalThreshold',type:'downgrade',value:19}]}},
+ {name:'Savage Attacks',system:{changes:[{key:'flags.dnd5e.meleeCriticalDamageDice',type:'add',value:1}]}}];
+ const source=JSON.stringify(a),m=evaluateCharacter(a,options);
+ assert.deepEqual(m.calculation?.issues,[]);
+ assert.equal(findRoll(m,'attack:axe:attack')!.check.criticalThreshold,19);
+ assert.match(findRoll(m,'attack:axe:attack')!.label,/critical 19–20/);
+ const d=findFormulaRoll(m,'activity:axe:attack:damage-0')!;
+ assert.equal(formulaRoll(d,{attackMode:'oneHanded',damageMode:'critical'}),'3d6+3+3');
+ assert.equal(formulaRoll(d,{attackMode:'thrown',damageMode:'critical'}),'2d6+3+4','Melee critical bonus does not apply to thrown ranged attacks');
+ assert.equal(JSON.stringify(a),source);
+ a.effects.push({name:'Superior Critical',system:{changes:[{key:'flags.dnd5e.weaponCriticalThreshold',type:'downgrade',value:18,phase:'final'},{key:'flags.dnd5e.meleeCriticalDamageDice',type:'add',value:1,phase:'final'}]}});
+ const later=evaluateCharacter(a,options);
+ assert.equal(findRoll(later,'attack:axe:attack')!.check.criticalThreshold,18);
+ assert.equal(formulaRoll(findFormulaRoll(later,'activity:axe:attack:damage-0')!,{attackMode:'oneHanded',damageMode:'critical'}),'4d6+3+3');
+ a.effects.forEach((e:any)=>e.disabled=true);
+ assert.equal(findRoll(evaluateCharacter(a,options),'attack:axe:attack')!.check.criticalThreshold,20);
+}
 actor.system.abilities.str.value=8;
 const weak=findFormulaRoll(evaluateCharacter(actor,options),'activity:axe:attack:damage-0')!;
 assert.equal(formulaRoll(weak,{attackMode:'offhand'}),'1d6+(-1)+(3)','Offhand retains negative ability modifier');

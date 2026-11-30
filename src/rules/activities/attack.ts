@@ -49,6 +49,10 @@ export function attackCell(context: RulesContext, item: Record<string, unknown>,
     context = executionContext(context);
     const modes = weaponRollChoices(context,item),choice=modes.find(m=>m.value===modeChoice)||modes[0],modeValue=choice?.mode??'';
     const profile = attackProfile(context, item, activity, spellAbility,modeValue,choice?.ammunition), attack = record(activity.attack), system = record(context.actor.system);
+    // Native threshold belongs to the item type (not the attack classification).
+    const flags=record(record(context.actor.flags).dnd5e);
+    const thresholds=[record(attack.critical).threshold,item.type==='weapon'?flags.weaponCriticalThreshold:item.type==='spell'?flags.spellCriticalThreshold:undefined].filter(v=>v!=null).map(number);
+    const criticalThreshold=thresholds.some(v=>v===null||!Number.isInteger(v)||v<1||v>20)?null:Math.min(20,...thresholds as number[]);
     const paths = [`abilities.${profile.ability}.attack.roll`, 'rolls.attack', `rolls.attack.${profile.actionType}`];
     const bonuses = [rollBonus(attack.bonus,{...context,bindings:profile.bindings}), ...(profile.flat ? [] : paths.map(path => rollBonus(pathValue(system,`${path}.bonus`),{...context,bindings:profile.bindings})))];
     const modifier = profile.flat ? 0 : profile.bindings.mod;
@@ -60,12 +64,13 @@ export function attackCell(context: RulesContext, item: Record<string, unknown>,
     const disadvantage = statuses.has('poisoned') || statuses.has('heavilyEncumbered') && ['str', 'dex', 'con'].includes(profile.ability ?? '')
         || context.options.rulesVersion === 'legacy' && (context.conditions?.exhaustion ?? 0) >= 3;
     const mode = resolveModes(context, paths, [disadvantage ? -1 : 0],'roll',rules.mode);
-    const reason = rules.reason ?? (choice?.ammunition&&context.itemIssues?.[String(choice.ammunition._id)]?.length ? 'Selected ammunition effects need interpretation.' : total === null ? 'An attack ability, training or bonus needs interpretation.' : mode === null ? 'Attack mode needs interpretation.'
+    const reason = rules.reason ?? (criticalThreshold===null?'Critical threshold needs interpretation.':choice?.ammunition&&context.itemIssues?.[String(choice.ammunition._id)]?.length ? 'Selected ammunition effects need interpretation.' : total === null ? 'An attack ability, training or bonus needs interpretation.' : mode === null ? 'Attack mode needs interpretation.'
         : undefined);
     const cell:RuleCell = { id: 'attack', label: 'Attack bonus', format: 'signed', value: total, state: total === null ? 'pending' : 'calculated', rollMode: mode,
-        detail: `${profile.ability?.toUpperCase() ?? 'No ability'} · ${profile.actionType.toUpperCase()}`,
+        detail: `${profile.ability?.toUpperCase() ?? 'No ability'} · ${profile.actionType.toUpperCase()}${criticalThreshold!==null&&criticalThreshold<20?` · Critical ${criticalThreshold}–20`:''}`,
         note: reason ?? 'Default attack mode; select situational advantage/disadvantage in the dialog. Rolling does not spend resources or ammunition.',
-        roll: { key: `attack:${String(item._id)}:${key}`, label: `${String(item.name ?? 'Item')} Attack`, check: {
+        roll: { key: `attack:${String(item._id)}:${key}`, label: `${String(item.name ?? 'Item')} Attack${criticalThreshold!==null&&criticalThreshold<20?` (critical ${criticalThreshold}–20)`:''}`, check: {
+            ...(criticalThreshold===null?{}:{criticalThreshold}),
             ...prepareCatalogD20(context,{ability: profile.ability ?? '',total,diceBonus:combineBonusDice([...bonuses.map(value=>value.dice),rules.diceBonus]),mode:mode ?? 0,coefficient:profile.flat ? 0 : profile.proficiency, attack:true,scopes:[...paths.map(path => ({path,value:pathValue(system,path)})),ruleScopes606(rules)]}),
             ...(reason ? { formula: null, unavailableReason: reason } : {}),
         } } };

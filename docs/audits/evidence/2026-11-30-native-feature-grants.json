@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-30",
+  "nativeVersion": "6.1.2",
+  "method": "Offline shape probe using hashed copies of installed packs, synthetic level20 ownership, hydrated embedded effects. Source databases never opened or modified. This does not exercise native execution or complete character builds.",
+  "items": 613,
+  "byPack": {
+    "classes24": 280,
+    "classfeatures": 235,
+    "races": 35,
+    "origins24": 63
+  },
+  "exceptions": 0,
+  "remainingProjectionIssueMessages": [],
+  "implementedFamilies": [
+    "Legacy initiative effect shim",
+    "Nullable sense grants and aliases",
+    "Owned numeric advancement adjustments",
+    "Eligible custom AC formula grants",
+    "Initial/final numeric critical flags",
+    "Class-level and pre-collected binary status predicates",
+    "Unattributed original owned-feature formulas",
+    "Weapon mastery training and alternative choice inspection"
+  ],
+  "acceptanceLimits": [
+    "No native/operator acceptance claimed",
+    "Manual critical damage selection; threshold labels are not shared-chat outcome classification",
+    "Mastery target consequences remain manual",
+    "Timed/hidden/circular status providers remain unresolved",
+    "External origin formulas remain unresolved",
+    "Final scale and AC-array effects remain unsupported",
+    "Resource formula references, linked Cast forwarding and summon/transform remain open"
+  ],
+  "verification": [
+    "src/tests/rules-projection.test.ts",
+    "src/tests/rules-scale-types.test.ts",
+    "src/tests/rules-defenses.test.ts",
+    "src/tests/rules-weapon-modes.test.ts",
+    "src/tests/rules-conditions.test.ts",
+    "src/tests/rules-predicates.test.ts"
+  ]
+}

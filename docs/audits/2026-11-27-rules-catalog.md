@@ -4,6 +4,33 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — conditional and critical feature grants
+
+The [native feature probe](evidence/2026-11-30-native-feature-grants.json) now has no
+unhandled actor-effect messages across its613 synthetic item contexts. This is not
+613 accepted features: missing companion resources, pending activity workflows,
+target consequences and native acceptance remain separate.
+
+- Danger Sense reads a pre-collected binary status snapshot. Timed, concealed or
+  circular status sources remain unknown. Land resistance gates read the unique
+  owned Druid level rather than total character level.
+- Improved/Superior Critical and Savage Attacks use native numeric flag defaults
+  and ordered initial/final operations. Critical ranges appear in attack labels;
+  melee-only bonus dice stay out of thrown damage. Shared chat's automatic critical
+  classification is not extended; critical damage remains an explicit choice.
+- Aura of Protection's original transferred feature, with no application origin,
+  uses its owner's current formula. Applied/external-origin effects and explicit
+  unresolved origin references still cannot borrow recipient values.
+- Tactical Master adds mastery choices only to trained base weapons. The shared
+  item inspector shows them; target-side mastery consequences remain manual.
+
+References:6.1.2 Actor5e.applyActiveEffects/getRollData, ActiveEffect5e._prepareFlagChange/
+forApplication, AttackActivity.criticalThreshold, WeaponData.masteryOptions,
+SpellData.criticalThreshold and native feature effects. Focused regression checks
+cover phase order, disabling, melee/ranged separation, missing contexts and source
+integrity. A full-suite run found an explicit-origin diagnostic regression; the
+boundary was retained; all71module/9tooling suites and469-file typing pass. No Core/SDK change or new native acceptance; category scores unchanged.
+
 ## November30 — class progression and AC grants
 
 Native Divine Order: Thaumaturge and Primal Order: Magician add to their owning

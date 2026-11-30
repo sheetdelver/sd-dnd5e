@@ -4,6 +4,10 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Honor conditional feature grants
+- Apply critical feature bonuses
+- Show weapon mastery choices
+
 - Apply class progression grants
 - Evaluate granted AC formulas
 

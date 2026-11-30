@@ -18,6 +18,7 @@ Support is still in development.
 - Import gear, edit inventory, and transfer stacks between characters you own.
 - Add, refresh, upcast and replace item-granted spells; apply supported permanent item/spell enchantments.
 - Supported effect bonuses, advantage, die limits and late ability/proficiency adjustments.
+- Critical feature bonuses and weapon mastery choices in item details.
 - Explicit explanations for unfinished rule mappings.
 
 Requires **SheetDelver Core 0.19.3 or later** (native world context and caller-safe content contracts).

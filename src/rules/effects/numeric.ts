@@ -3,7 +3,7 @@ import type { RuleSection } from '../model';
 import type { RulesContext } from '../shared/context';
 import { number, pathValue } from '../shared/source';
 import type { EffectPlan, EffectEntry, EffectChange } from './plan';
-import { numericTarget, cleanNumeric, type NumericTarget } from './numeric-targets';
+import { numericTarget, numericFlagTarget, cleanNumeric, type NumericTarget } from './numeric-targets';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 import { initialPredicate } from './predicates';
 
@@ -51,7 +51,7 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
         // Character.prepareBaseData derives proficiency before initial effects; a
         // persisted cache must never become the starting value.
         const before = target?.derivedInitial ? target.initial : phase === 'initial' && key === 'system.attributes.prof' ? context.proficiency
-            : raw === undefined && target ? target.initial : number(raw);
+            : (raw === undefined || raw === null && numericFlagTarget(key)) && target ? target.initial : number(raw);
         const result: NumericEffectResult = { key, label: target?.label ?? key, before, value: before, contributions: [] };
         const fail = (reason: string) => { result.value = null; result.reason = reason; return result; };
         if (!target) return fail(`This target schema is not mapped for ${phase} numeric composition.`);

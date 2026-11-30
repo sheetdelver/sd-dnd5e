@@ -11,7 +11,7 @@ import { baseMaximumHP, effectiveMaximumHP } from '../shared/health';
 import { armorClassCell, preparedMovement } from '../shared/defenses';
 import { checkSections, initiativeCell, initiativeMode } from '../shared/checks';
 import { cachedCheckPath } from '../shared/phase-values';
-import { numericTarget, type NumericTarget } from './numeric-targets';
+import { numericTarget, numericFlagTarget, type NumericTarget } from './numeric-targets';
 import { composeNumericEffects, type NumericEffectResult } from './numeric';
 import { planEffects, type EffectPlan } from './plan';
 import { setProjectedValue, validProjectionParents } from './project';
@@ -25,6 +25,7 @@ import { isRollRule } from './roll-rules';
 export const finalTrainingTarget = (key: string) => /^system\.(?:abilities\.(?:str|dex|con|int|wis|cha)\.proficient|(?:skills|tools)\.[\w-]+\.value|rolls\.ability\.(?:check|save|skill|tool)\.proficiency)$/.test(key);
 
 export function finalNumericTarget(key: string): NumericTarget | null {
+    if(numericFlagTarget(key))return numericTarget(key);
     if (finalTrainingTarget(key) || rollBoundTarget(key)) return numericTarget(key);
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.value$/.test(key)) return numericTarget(key);
     if (/^system\.attributes\.(?:ac\.(?:flat|override|cover)|movement\.multiplier|attunement\.max|concentration\.limit|senses\.ranges\.(?:blindsight|darkvision|tremorsense|truesight))$/.test(key)) return numericTarget(key);
@@ -138,11 +139,11 @@ export function projectFinalNumbers(context: RulesContext): {
     // separate from sourceContext, used to compare and write authorized edits.
     for (const [key, result] of Object.entries(context.finalNumbers)) if (key.startsWith('system.attributes.hp.'))
         setProjectedValue(context.actor, key, result.value);
-    if (flags.length || formulas.length || modes.length || numeric.some(result => finalTrainingTarget(result.key) || rollBoundTarget(result.key))) {
+    if (flags.length || formulas.length || modes.length || numeric.some(result => finalTrainingTarget(result.key) || rollBoundTarget(result.key) || numericFlagTarget(result.key))) {
         context.executionActor = { ...context.actor, system: structuredClone(context.actor.system), flags: structuredClone(context.actor.flags ?? {}) };
         for(const result of flags)setProjectedValue(context.executionActor,result.key,result.reason?{unavailableFlag:result.reason}:result.value);
-        for (const [key, result] of Object.entries(context.finalNumbers)) if ((finalTrainingTarget(key) || rollBoundTarget(key)) && validProjectionParents(context.executionActor, key))
-            setProjectedValue(context.executionActor, key, result.reason && rollBoundTarget(key) ? { unavailableBound: result.reason } : result.value);
+        for (const [key, result] of Object.entries(context.finalNumbers)) if ((finalTrainingTarget(key) || rollBoundTarget(key) || numericFlagTarget(key)) && validProjectionParents(context.executionActor, key))
+            setProjectedValue(context.executionActor, key, result.reason && (rollBoundTarget(key) || numericFlagTarget(key)) ? { unavailableNumeric: result.reason } : result.value);
         context.executionModeStates = structuredClone(context.modeStates ?? {});
         for (const result of modes) {
             if (result.state) context.executionModeStates[result.key] = result.state;

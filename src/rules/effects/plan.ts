@@ -78,6 +78,7 @@ function eligibility(entry: EffectEntry, context: RulesContext): Pick<EffectEntr
 }
 
 export function planEffects(context: RulesContext): EffectPlan {
+    delete context.predicateStatuses;
     const entries: EffectEntry[] = [], issues: string[] = [];
     const hiddenIds = new Set(context.owned.filter(item => record(item.system).identified === false).map(item => item._id));
     const groups = [{ source: context.actor, item: null as Record<string, unknown> | null, owner: 'Character' },
@@ -101,16 +102,35 @@ export function planEffects(context: RulesContext): EffectPlan {
             if(group.item) {
                 entry.source={...entry.source,system:{...record(entry.source.system),conditions:bindItemPredicate(context,group.item,data.conditions)}};
                 entry.changes=entry.changes.map(change=>({...change,conditions:bindItemPredicate(context,group.item!,change.conditions)}));
+                // A transferred template with no application origin is evaluated on its
+                // owner. Native forApplication substitution applies to created copies,
+                // not a feature's original self effect (for example Aura of Protection).
+                if((effect.type===undefined||effect.type==='base')&&effect.transfer!==false&&!effect.origin
+                    &&!Object.values(record(data.origin)).some(Boolean)&&!record(record(effect.flags).dnd5e).dependentOn)
+                    entry.changes=entry.changes.map(change=>change.replacement==='origin'&&!JSON.stringify(change.value)?.includes('@origin.')?{...change,replacement:''}:change);
             }
             Object.assign(entry, eligibility(entry, context));
             entries.push(entry);
         }
     }
-    const antimagic = entries.filter(entry => entry.statuses.includes('antimagic') && entry.eligibility !== 'excluded');
-    for (const entry of entries) if (record(entry.source.system).magical === true && entry.eligibility === 'eligible' && antimagic.length) {
-        const known = antimagic.some(candidate => candidate.eligibility === 'eligible' && record(candidate.source.system).magical !== true);
-        entry.eligibility = known ? 'excluded' : 'pending';
-        entry.reason = known ? 'Suppressed by base-source antimagic.' : 'Antimagic applicability needs further evaluation.';
+    const suppressMagic=()=>{
+        const antimagic = entries.filter(entry => entry.statuses.includes('antimagic') && entry.eligibility !== 'excluded');
+        for (const entry of entries) if (record(entry.source.system).magical === true && entry.eligibility === 'eligible' && antimagic.length) {
+            const known = antimagic.some(candidate => candidate.eligibility === 'eligible' && record(candidate.source.system).magical !== true);
+            entry.eligibility = known ? 'excluded' : 'pending';
+            entry.reason = known ? 'Suppressed by base-source antimagic.' : 'Antimagic applicability needs further evaluation.';
+        }
+    };
+    suppressMagic();
+    // Native Actor5e pre-collects statuses before evaluating ordinary initial changes.
+    // Do not resolve circular/hidden/timed status providers by assuming absence.
+    const immunity=record(record(record(context.actor.system).traits).ci).value;
+    if(!issues.length&&(immunity===undefined||Array.isArray(immunity)&&immunity.every(v=>typeof v==='string'))
+        &&!entries.some(entry=>entry.eligibility==='pending'&&(entry.statuses.length||entry.source.type==='condition'||!Array.isArray(entry.source.statuses)&&entry.source.statuses!==undefined))){
+        context.predicateStatuses=new Set(entries.filter(entry=>entry.eligibility==='eligible').flatMap(entry=>entry.statuses)
+            .filter(status=>!Array.isArray(immunity)||!immunity.includes(status)&&!immunity.includes('ALL')));
+        for(const entry of entries)if(entry.eligibility==='pending'&&entry.reason==='Effect condition requires a prepared rule snapshot.')Object.assign(entry,eligibility(entry,context));
+        suppressMagic();
     }
     return { entries, issues: [...new Set(issues)] };
 }
