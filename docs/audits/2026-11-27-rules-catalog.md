@@ -4,6 +4,30 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — contextual rows and narrative checkpoint
+
+ADR0005 checkpoints2–3 are implemented. Spell rows retain stable context columns;
+weapon rows expose named rolls; action grouping uses activation; enchantments
+identify their item scope without changing character-effect eligibility. Shared
+biography/characteristics/notes use authorized source descriptors and single-field
+SDK updates. No browser-global notes fallback. Bounded description translation
+uses evaluated previews and readable Foundry fallbacks, with sanitized rendering.
+
+All60 catalog suites pass after updating the intentional action-group assertion.
+543-file typing and the isolated desktop/tablet/phone all-page checks pass, including
+actual SDK editor callbacks, mocked error/retry, source leaf identity and read-only
+rendering. Full regression tooling62/62 passes, then the older abilities-source
+assertion fails at line40. Untouched2da967b reproduces it. The overall regression
+command is therefore not green; do not report it as CI acceptance.
+
+This presentation/narrative work does not change the59-capability rules rubric:
+38 implemented,19 partial,2 missing (80.5% with half credit). The54 routine families
+remain85.2%. The next rules pass should reconcile old regression assumptions, then
+address rider/dependency bundles, class/species feature acceptance, remaining
+predicates/effect targets, linked-cache refresh, concentration and summon/transform
+projections. The older lists below are dated snapshots, not a fresh implementation
+queue. Time/combat/scene and creation/advancement deferrals remain unchanged.
+
 ## November30 — HP structure and equal-height panels
 
 Operator requested matched top-row heights and the Beyond-style HP organization.

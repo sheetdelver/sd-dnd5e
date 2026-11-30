@@ -52,7 +52,7 @@ assert.equal(spellRow.related?.[0], sections.find(section => section.title === '
 assert.equal(spellRow.related?.[0].cells.find(cell => cell.id === 'damage-0')?.formulaRoll?.key, 'activity:spell:save:damage-0');
 const featureRow = model.groups.find(group => group.id === 'features')!.sections.find(section => section.title === 'Second Wind')!;
 assert.equal(featureRow.related?.[0], sections.find(section => section.title === 'Second Wind · Recover'));
-assert.equal(featureRow.related?.[0].list?.group, 'Healing');
+assert.equal(featureRow.related?.[0].list?.group, 'Bonus action');
 assert.ok(!model.groups.find(group => group.id === 'inventory')!.sections.find(section => section.ruleId === 'items/unidentified')?.related, 'Hidden item actions stay hidden in detail dialogs');
 
 const ambiguous = structuredClone(actor);

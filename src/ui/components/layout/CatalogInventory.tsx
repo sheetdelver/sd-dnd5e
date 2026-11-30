@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { resolveImage } from '@sheet-delver/sdk';
 import type { RuleCell, RuleSection } from '../../../rules/model';
+import { listActionCells } from '../../../rules/shared/presentation';
 import CatalogDetailModal from './CatalogDetailModal';
 
 type Props = {
@@ -42,13 +43,13 @@ export default function CatalogInventory({ items, currency, carrying, foundryUrl
             if (!entries.length) return null;
             return <section className="dnd-inventory-group" key={category} aria-label={category}>
                 <h2>{category} <span>{entries.length}</span></h2>
-                <table><thead><tr><th scope="col">Item</th><th scope="col">Value each</th><th scope="col">Weight</th><th scope="col">Qty</th><th scope="col">Uses</th></tr></thead>
+                <table><thead><tr><th scope="col">Item</th><th scope="col">{category === 'Weapons' ? 'Attack / Damage' : 'Value each'}</th><th scope="col">Weight</th><th scope="col">Qty</th><th scope="col">Uses</th></tr></thead>
                     <tbody>{entries.map(item => <tr key={item.id}>
                         <td className="dnd-inventory-name"><button type="button" onClick={() => setSelected(item.id)} aria-label={`View ${item.title}`}>
                             {item.img && <img src={resolveImage(item.img, foundryUrl)} alt=""/>}<span><strong>{item.title}</strong>
                                 <small>{[item.containerLabel ? `In ${item.containerLabel}` : '', find(item, 'equipped')?.value === true ? 'Equipped' : '', find(item, 'attuned')?.value === true ? 'Attuned' : '', find(item, 'identified')?.value === 'Unidentified' ? 'Unidentified' : ''].filter(Boolean).join(' · ')}</small></span>
                         </button></td>
-                        <td data-label="Value each">{optional(find(item, 'value'))}{find(item, 'value')?.value != null && find(item, 'denomination')?.value != null && <> {value(find(item, 'denomination'))}</>}</td>
+                        <td data-label={category === 'Weapons' ? 'Attack / Damage' : 'Value each'}>{category === 'Weapons' ? <div className="dnd-inventory-rolls">{listActionCells(item).slice(0,2).map(({action,cell,label}) => <label key={`${action.id}:${cell.id}`}><small>{label}</small>{value(cell)}</label>)}{!listActionCells(item).length && '—'}{listActionCells(item).length > 2 && <button type="button" className="dnd-catalog-roll" onClick={() => setSelected(item.id)}>More actions</button>}</div> : <>{optional(find(item, 'value'))}{find(item, 'value')?.value != null && find(item, 'denomination')?.value != null && <> {value(find(item, 'denomination'))}</>}</>}</td>
                         <td data-label="Weight">{optional(find(item, 'weight'))}</td>
                         <td data-label="Qty">{optional(find(item, 'quantity'))}</td>
                         <td data-label="Uses">{optional(find(item, 'uses'))}</td>

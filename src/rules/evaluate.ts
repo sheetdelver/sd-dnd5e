@@ -1,3 +1,6 @@
+import { attachReadableDescriptions } from './shared/description';
+import { characterNarrative } from './shared/narrative';
+import { actionContextCells } from './shared/action-context';
 import { attachListPresentation } from './shared/presentation';
 import {inventoryChoices} from './shared/inventory';
 import {collectRollRules} from './effects/roll-rules';
@@ -130,7 +133,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             groups[2].sections.push(section(table, item, context, id, title));
         } else if (item.type === 'spell') {
             const spell = section(spellTable, item, context, id, title, activities.byItem.get(item));
-            spell.cells.push(...(casting.spells.get(item) ?? []));
+            spell.cells.push(...(casting.spells.get(item) ?? []), ...actionContextCells(item, undefined, context));
             groups[4].sections.push(spell);
         } else if (item.type === 'background' || item.type === 'feat') {
             const result = section(item.type === 'background' ? backgroundTable : featureTable, item, context, id, title, activities.byItem.get(item));
@@ -171,13 +174,14 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
         }
     }
     attachListPresentation(groups);
+    attachReadableDescriptions(groups);
     const hpValue = health?.cells.find(cell => cell.id === 'hp')?.value, hpMaximum = health?.cells.find(cell => cell.id === 'max')?.value;
     const pools = hitDicePools(context);
     const combatStats = {
         hp: typeof hpValue === 'number' && typeof hpMaximum === 'number' ? { value: hpValue, max: hpMaximum } : null,
         hitDice: pools ? [...pools.values()].reduce((total, pool) => ({ value: total.value + pool.remaining, max: total.max + pool.max }), { value: 0, max: 0 }) : null,
     };
-    return { schema: 1, combatStats, inventory:inventoryChoices(sourceContext.actor), name: text(actor.name) ?? 'Unnamed character', img: text(actor.img) ?? '', groups,
+    return { schema: 1, narrative: characterNarrative(sourceContext.actor), combatStats, inventory:inventoryChoices(sourceContext.actor), name: text(actor.name) ?? 'Unnamed character', img: text(actor.img) ?? '', groups,
         calculation: { appliedEffects: projection.applied, appliedConditions: (context.conditions?.statuses.size ?? 0), issues: [...new Set(projection.issues)] } };
 }
 

@@ -21,6 +21,7 @@ import CatalogEnchantmentModal from '../modals/CatalogEnchantmentModal';
 import type {SpellCacheChoice} from '../../../rules/activities/spell-cache';
 import CatalogSpellCacheModal from '../modals/CatalogSpellCacheModal';
 import CatalogInventoryModal from '../modals/CatalogInventoryModal';
+import CatalogNarrative from './CatalogNarrative';
 import CatalogInventory from './CatalogInventory';
 import CatalogSectionList from './CatalogSectionList';
 import CatalogDetailModal from './CatalogDetailModal';
@@ -208,8 +209,8 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
                 renderCell={entry => <CellValue cell={entry} onEdit={chooseEdit} onRoll={chooseRoll} onFormula={chooseFormula}/>}
                 renderActions={renderActions}/>;
             case 'features': return renderSections('features', 'Features & traits', [...group('classes').sections, ...group('species').sections, ...group('features').sections.filter(entry => !entry.ruleId.startsWith('backgrounds/'))],true,true);
-            case 'background': return renderSections('background', 'Background', [section('identity'), ...group('features').sections.filter(entry => entry.ruleId.startsWith('backgrounds/'))]);
-            case 'notes': return <section className="dnd-list-empty"><h2>Notes</h2><p>Character notes are not available in this sheet yet.</p></section>;
+            case 'background': return <>{renderSections('background', 'Background', group('features').sections.filter(entry => entry.ruleId.startsWith('backgrounds/')))}<CatalogNarrative entries={(model.narrative ?? []).filter(entry => entry.group !== 'notes')} foundryUrl={foundryUrl} onEdit={isOwner ? onEdit : undefined}/></>;
+            case 'notes': return <><p className="dnd-sheet-footnote">These notes are saved with the character and shared with readers of its details.</p><CatalogNarrative entries={(model.narrative ?? []).filter(entry => entry.group === 'notes')} foundryUrl={foundryUrl} onEdit={isOwner ? onEdit : undefined}/></>;
             default: return <>{renderSections('conditions', 'Conditions', [section('conditions')])}{renderList(group('effects'))}<details className="dnd-sheet-mapping"><summary>All source values and mapping status</summary>{renderList({...overview,title:'Character reference'},true,false)}</details></>;
 
         }

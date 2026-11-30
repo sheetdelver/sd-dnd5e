@@ -1,7 +1,8 @@
 'use client';
 import React, { useId, useState } from 'react';
-import { processHtmlContent, resolveImage } from '@sheet-delver/sdk';
+import { resolveImage } from '@sheet-delver/sdk';
 import type { RuleCell, RuleSection } from '../../../rules/model';
+import CatalogProse from './CatalogProse';
 import BaseModal from '../shared/BaseModal';
 
 export type DetailRenderer = {
@@ -51,7 +52,7 @@ export default function CatalogDetailModal({ section, foundryUrl, onClose, rende
                 {tabs.map(([key, name]) => <button type="button" key={key} aria-pressed={active === key} aria-controls={id} onClick={() => setSelected(key)}>{name}{key === 'effects' ? ` (${section.effects!.length})` : ''}</button>)}
             </nav>
             <section id={id} className="dnd-inspector-panel" aria-label={tabs.find(([key]) => key === active)?.[1]}>
-                {active === 'description' && <div className="dnd-inspector-prose" dangerouslySetInnerHTML={{__html:processHtmlContent(section.description ?? '', foundryUrl ?? '')}}/>}
+                {active === 'description' && <><CatalogProse html={section.description ?? ''} foundryUrl={foundryUrl}/>{section.descriptionNotice && <p className="dnd-sheet-footnote">{section.descriptionNotice}</p>}</>}
                 {active === 'actions' && actions.map(activity)}
                 {active === 'effects' && section.effects?.map(effect => <details className="dnd-inspector-action" key={effect.id} open>
                     <summary>{effect.title}</summary>{fields(effect.cells)}

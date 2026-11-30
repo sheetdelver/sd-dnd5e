@@ -4,6 +4,10 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Contextual sheet rows
+- Readable native descriptions
+- Restore biography and notes
+
 - Organize compact health controls
 
 - Strengthen sheet tab navigation

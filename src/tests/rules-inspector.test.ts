@@ -32,3 +32,19 @@ for (const hp of [0, null, undefined]) {
     assert.equal(health.concentration?.cells[0]?.id,'concentration','Concentration remains available separately');
 }
 console.log('Contextual health: positive/zero/unknown HP, temporary HP and separate concentration PASS');
+
+// Contextual rows share named actions rather than losing variant identity.
+const { listActionCells } = await import('../rules/shared/presentation');
+const { actionContextCells } = await import('../rules/shared/action-context');
+const shortcuts=listActionCells(first);
+assert.ok(shortcuts[0].label.startsWith('attack · '));
+assert.strictEqual(shortcuts[0].cell,first.related![0].cells.find(cell=>cell.roll));
+const spell={type:'spell',system:{activation:{type:'bonus'},range:{value:60,units:'ft'},target:{affects:{count:'3',type:'creature'}},duration:{value:'@mod',units:'minute'}}};
+assert.equal(actionContextCells(spell,{range:{override:false,value:10,units:'ft'}}).find(cell=>cell.id==='range')?.value,'60 ft');
+assert.equal(actionContextCells(spell,{range:{override:true,value:10,units:'ft'}}).find(cell=>cell.id==='range')?.value,'10 ft');
+assert.equal(actionContextCells(spell).find(cell=>cell.id==='duration')?.state,'pending','Unresolved formulas are not advertised as computed');
+const enchanted=structuredClone(actor); Object.assign(enchanted.items[0].effects[0],{type:'enchantment'});
+const shown=evaluateCharacter(enchanted).groups.find(group=>group.id==='effects')!.sections.find(section=>section.itemId==='first')!;
+assert.ok(shown.list?.cells.includes('scope'));assert.ok(!shown.list?.cells.includes('eligibility'));
+assert.ok(shown.cells.some(cell=>cell.id==='eligibility'),'Full character eligibility remains inspectable');
+console.log('Contextual rows: named descriptors, inherited/overridden context, and enchantment scope PASS');

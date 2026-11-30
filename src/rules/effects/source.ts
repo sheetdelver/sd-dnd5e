@@ -12,9 +12,10 @@ export function sourceEffects(context: RulesContext, plan = planEffects(context)
             { id: 'owner', label: 'Source', state: 'source', value: entry.owner },
             { id: 'state', label: 'Stored state', state: 'source', value: entry.source.disabled === true ? 'Disabled' : 'Enabled' },
             { id: 'type', label: 'Effect type', state: 'source', value: text(entry.source.type) ?? 'base' },
-            { id: 'eligibility', label: 'Base eligibility', state: entry.eligibility === 'pending' ? 'pending' : 'base',
+            { id: 'eligibility', label: 'Character effect eligibility', state: entry.eligibility === 'pending' ? 'pending' : 'base',
                 value: entry.eligibility === 'eligible' ? 'Eligible' : entry.eligibility === 'excluded' ? 'Excluded' : null, note: entry.reason },
         ];
+        if (entry.source.type === 'enchantment') cells.push({id:'scope',label:'Applies to',state:'source',value:'Item enchantment',note:'Changes the owning item. Character effect eligibility does not describe whether this enchantment was applied; inspect the item’s calculated values and any limitations.'});
         for (const change of entry.changes) {
             const value = change.value === undefined ? 'Unrecorded value' : JSON.stringify(change.value);
             cells.push({ id: `change-${change.index}`, label: change.key || 'Unknown target', state: 'source',

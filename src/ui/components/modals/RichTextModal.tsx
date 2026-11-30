@@ -13,11 +13,17 @@ import BaseModal from '../shared/BaseModal';
  * and an onApply callback that does the actual `onUpdate` write.
  */
 
+const EDITOR_THEME = {
+    container:'dnd-richtext', editor:'dnd-richtext-prose', editButton:'dnd-sheet-action',
+    toolbar:{container:'dnd-richtext-toolbar',button:'dnd-richtext-button',buttonActive:'dnd-richtext-button is-active',separator:'dnd-richtext-separator',actionButton:'dnd-richtext-button',saveButton:'dnd-richtext-button is-save'},
+};
+
 export interface RichTextModalProps {
     title?: string;
     subtitle?: string;
     initialContent?: string;
     placeholder?: string;
+    plainText?: boolean;
     onApply: (content: string) => void | Promise<void>;
     onClose: () => void;
 }
@@ -27,22 +33,24 @@ export default function RichTextModal({
     subtitle,
     initialContent = '',
     placeholder,
+    plainText = false,
     onApply,
     onClose,
 }: RichTextModalProps) {
     const { RichTextEditor } = useSDKComponents();
     const [content, setContent] = useState<string>(initialContent);
 
-    const handleSave = async () => {
-        await onApply(content);
-        onClose();
+    const [busy, setBusy] = useState(false), [error, setError] = useState('');
+    const handleSave = async (next = content) => {
+        if (busy) return;
+        setBusy(true); setError(''); setContent(next);
+        try { await onApply(next); onClose(); }
+        catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not save. Your changes are still here.'); }
+        finally { setBusy(false); }
     };
 
     return (
-        <BaseModal open onClose={onClose} maxWidth={640}>
-            <button type="button" aria-label="Close" onClick={onClose} style={closeButtonStyle}>×</button>
-
-            <h2 style={titleStyle}>{title}</h2>
+        <BaseModal open title={title} onClose={() => { if (!busy) onClose(); }} maxWidth={640}>
             {subtitle && <div style={subtitleStyle}>{subtitle}</div>}
 
             <div style={{
@@ -52,13 +60,14 @@ export default function RichTextModal({
                 border: '1px solid var(--theme-border)',
                 borderRadius: 'var(--block-radius)',
                 overflow: 'hidden',
+                pointerEvents: busy ? 'none' : undefined,
             }}>
-                {RichTextEditor ? (
+                {RichTextEditor && !plainText ? (
                     <RichTextEditor
+                        theme={EDITOR_THEME}
                         content={content}
-                        onChange={setContent}
-                        placeholder={placeholder}
-                        minHeight={240}
+                        onSave={(next: string) => { void handleSave(next); }}
+                        editButtonText="Edit text"
                     />
                 ) : (
                     <textarea
@@ -70,43 +79,14 @@ export default function RichTextModal({
                 )}
             </div>
 
+            {error && <p role="alert">{error}</p>}
             <div style={{ display: 'flex', gap: 'var(--space-sm)', justifyContent: 'flex-end' }}>
-                <button type="button" onClick={onClose} style={cancelButtonStyle}>Cancel</button>
-                <button type="button" onClick={handleSave} style={confirmButtonStyle}>Save</button>
+                <button type="button" disabled={busy} onClick={onClose} style={cancelButtonStyle}>Cancel</button>
+                {(!RichTextEditor || plainText) && <button type="button" disabled={busy} onClick={() => void handleSave()} style={confirmButtonStyle}>{busy ? 'Saving…' : 'Save'}</button>}
             </div>
         </BaseModal>
     );
 }
-
-const closeButtonStyle: React.CSSProperties = {
-    position: 'absolute',
-    top: '8px',
-    right: '8px',
-    width: '28px',
-    height: '28px',
-    background: 'transparent',
-    border: 'none',
-    color: 'var(--text-secondary)',
-    fontSize: '20px',
-    lineHeight: 1,
-    cursor: 'pointer',
-    padding: 0,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: '4px',
-};
-
-const titleStyle: React.CSSProperties = {
-    fontFamily: 'var(--font-heading)',
-    fontSize: '20px',
-    fontWeight: 700,
-    color: 'var(--text-primary)',
-    textAlign: 'center',
-    margin: '4px 0 4px',
-    paddingRight: '24px',
-    paddingLeft: '24px',
-};
 
 const subtitleStyle: React.CSSProperties = {
     fontSize: '13px',

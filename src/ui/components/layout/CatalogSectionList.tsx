@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { resolveImage } from '@sheet-delver/sdk';
 import type { RuleCell, RuleGroup, RuleSection } from '../../../rules/model';
+import { listActionCells } from '../../../rules/shared/presentation';
 import CatalogDetailModal from './CatalogDetailModal';
 
 type Props = {
@@ -9,13 +10,13 @@ type Props = {
     renderCell: (cell: RuleCell) => React.ReactNode;
     renderActions: (section: RuleSection) => React.ReactNode;
 };
-const conciseLabel = (label: string) => label.replace(/ \((?:base|source|stored|configured)\)/g, '').replace('Preparation state (0 unprepared, 1 prepared, 2 always)', 'Prepared');
+const conciseLabel = (label: string) => label.replace(/ \((?:base|source|stored|configured)\)/g, '').replace('Preparation state (0 unprepared, 1 prepared, 2 always)', 'Preparation');
 
 /** All sheet lists consume the same model summaries and open the same detail surface. */
 export default function CatalogSectionList({ group, foundryUrl, renderCell, renderActions, searchable = true, grouped = true }: Props) {
     const [query, setQuery] = useState(''), [selected, setSelected] = useState<string>();
     const detail = group.sections.find(section => section.id === selected);
-    const visible = group.sections.filter(section => `${section.title} ${section.list?.group ?? ''}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+    const visible = group.sections.filter(section => `${section.title} ${section.list?.group ?? ''} ${section.list?.context?.join(' ') ?? ''}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
     const groups = [...new Set(visible.map(section => grouped ? section.list?.group ?? group.title : group.title))];
     groups.sort((a,b) => (visible.find(section => section.list?.group === a)?.list?.order ?? 0) - (visible.find(section => section.list?.group === b)?.list?.order ?? 0));
     return <div className="dnd-section-list" aria-label={group.title}>
@@ -23,16 +24,21 @@ export default function CatalogSectionList({ group, foundryUrl, renderCell, rend
         {!visible.length && <p className="dnd-list-empty" role="status">{group.sections.length ? 'No matches.' : `No ${group.title.toLocaleLowerCase()} recorded.`}</p>}
         {groups.map(label => <section className="dnd-list-group" key={label} aria-label={label}>
             <h2>{label}</h2><ul>{visible.filter(section => (grouped ? section.list?.group ?? group.title : group.title) === label).map(section => {
-                const cells = section.list ? section.cells.filter(cell => section.list!.cells.includes(cell.id)) : section.cells.filter(cell => cell.summary || cell.edit || cell.roll || cell.formulaRoll).slice(0, 4);
-                const quickRolls = (section.related ?? []).flatMap(action => action.cells.filter(cell => cell.roll || cell.formulaRoll).map(cell => ({action,cell})));
-                const pending = section.cells.some(cell => cell.state === 'pending');
+                const cells = section.list ? section.list.cells.flatMap(id => section.cells.filter(cell => cell.id === id)) : section.cells.filter(cell => cell.summary || cell.edit || cell.roll || cell.formulaRoll).slice(0, 4);
+                const quickRolls = listActionCells(section);
+                const pending = section.cells.some(cell => cell.state === 'pending' && (section.list?.cells.includes(cell.id) || cell.id === 'availability'));
                 return <li key={section.id}>
-                    <div className="dnd-list-row">
+                    <div className={`dnd-list-row ${section.list?.kind === 'spell' ? 'dnd-spell-row' : ''}`}>
                         <button type="button" className="dnd-list-name" aria-label={`View ${section.title}`} onClick={() => setSelected(section.id)}>
-                            {section.img && <img src={resolveImage(section.img, foundryUrl)} alt=""/>}<span><strong>{section.title}</strong>{pending && <small>Details & limitations</small>}</span>
+                            {section.img && <img src={resolveImage(section.img, foundryUrl)} alt=""/>}<span><strong>{section.title}</strong>{!!section.list?.context?.length && <small>{section.list.context.join(' · ')}</small>}{pending && <small>Details & limitations</small>}</span>
                         </button>
-                        <dl>{cells.map(cell => <div key={cell.id} title={[cell.label,cell.note].filter(Boolean).join(' · ')}><dt>{conciseLabel(cell.label)}</dt><dd>{renderCell(cell)}</dd></div>)}{quickRolls.slice(0,2).map(({action,cell}) => <div key={`${action.id}:${cell.id}`} title={action.title}><dt>{conciseLabel(cell.label)}</dt><dd>{renderCell(cell)}</dd></div>)}
-                            {quickRolls.length > 2 && <div><dt>Actions</dt><dd><button type="button" className="dnd-catalog-roll" onClick={() => setSelected(section.id)}>More actions</button></dd></div>}</dl>
+                        <dl>{cells.map(cell => <div key={cell.id} title={[cell.label,cell.note].filter(Boolean).join(' · ')}><dt>{conciseLabel(cell.label)}</dt><dd>{renderCell(cell)}</dd></div>)}
+                            {(quickRolls.length > 0 || section.list?.kind === 'spell') && <div className="dnd-row-shortcuts"><dt>Rolls</dt><dd>
+                                {quickRolls.slice(0,2).map(({action,cell,label}) => <span key={`${action.id}:${cell.id}`} title={label}><small>{label}</small>{renderCell(cell)}</span>)}
+                                {!quickRolls.length && '—'}
+                                {quickRolls.length > 2 && <button type="button" className="dnd-catalog-roll" onClick={() => setSelected(section.id)}>More actions</button>}
+                            </dd></div>}
+                        </dl>
                     </div>
                     <div className="dnd-list-actions">{renderActions(section)}</div>
                 </li>;

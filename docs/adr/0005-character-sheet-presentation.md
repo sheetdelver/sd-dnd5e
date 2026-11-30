@@ -1,6 +1,6 @@
 # ADR-0005: Character sheet presentation and coverage alignment
 
-**Status:** Accepted — checkpoint1 implemented; desktop/phone review pending
+**Status:** Accepted — checkpoints1–3 implemented; final convergence in progress
 **Date:** 2026-11-30
 
 ## Context
@@ -84,7 +84,7 @@ into character creation/advancement, VTT automation or the parked native runtime
 | Theme, dashboard navigation, chat/dice/notifications, mobile navigation | Existing theme and SDK chrome; module must not recreate Core services or obscure their controls. |
 | Read-only/unidentified content and actor/session changes | Same authorized projection; UI reorganization cannot reveal hidden details or retain another actor's selected item. |
 
-Notes are currently missing. Companion Extras, full enchantment acceptance,
+Shared character notes are now implemented; private GM notes are outside this surface. Companion Extras, full enchantment acceptance,
 advanced riders/predicates/concentration and the other open rules-audit items are
 not made complete by renaming tabs. Existing source data must not be deleted when
 a projection or workflow is unsupported.
@@ -141,3 +141,31 @@ layout rather than restoring Beyond's side columns by inference.
 
 The later HP review moves hit dice out of the HP panel into rest; it supersedes
 the earlier checkpoint1 HP/hit-dice grouping while preserving the operations.
+
+## Checkpoints2–3 — contextual rows and readable content
+
+The shared projection now supplies contextual spell columns, named action variants,
+activation groups, category-specific weapon shortcuts and explicit item-enchantment
+scope. Slots, preparation, uses, recovery and all alternative actions remain in the
+same model and inspector. Recorded context formulas use the existing evaluator;
+unresolved references remain explicit rather than guessed.
+
+Native inline attack/damage previews use evaluated descriptors. Unsupported inline
+options and external document references retain a readable Foundry fallback;
+this is not a full native text-enrichment engine. Description links never execute.
+Native biography, characteristics and existing shared note flags are editable
+through public SDK Actor leaf patches. Read-only views hide editors; SDK sanitization
+and unrevealed-secret display filtering apply. Failed saves retain the draft.
+
+Focused content/inspector assertions,543-file typing and the60 catalog suites pass.
+The isolated browser fixture covers all eight pages at1440/820/390px, real SDK
+editor callbacks, mocked save failure/retry, per-field patch identity, read-only
+content, unsafe markup and horizontal overflow. Actual-host convergence is recorded
+separately. No gameplay writes, Core/SDK changes or release metadata changes.
+
+Full regression entry point currently stops at the pre-existing
+`abilities-source.test.ts:40` expectation that advantage plus a die bound is
+unavailable. The same failure reproduces from untouched commit2da967b in an isolated
+snapshot; current catalog rules support that combination. This UI scope does not
+change the underlying rule or silently weaken the older test. Reconcile that
+legacy assertion in the subsequent rules audit; full CI is not claimed passing.

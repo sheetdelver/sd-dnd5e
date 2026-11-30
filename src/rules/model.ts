@@ -25,8 +25,9 @@ export interface RuleConsumption { weaponChoices?:{value:string;label:string}[];
 export interface RuleSection {
     /** Exact authorized owning Item; never inferred from its display name. */
     itemId?: string;
+    activityId?: string;
     effects?: RuleSection[];
-    list?: { group: string; order: number; cells: string[] };
+    list?: { group: string; order: number; cells: string[]; kind?: 'spell'; context?: string[] };
     related?: RuleSection[];
     inventoryCategory?: string;
     containerLabel?: string;
@@ -36,13 +37,16 @@ export interface RuleSection {
     presentation?: 'compact';
     img?: string;
     description?: string;
+    descriptionNotice?: string;
     id: string;
     title: string;
     ruleId: string;
     cells: RuleCell[];
 }
 export interface RuleGroup { id: string; title: string; sections: RuleSection[] }
+export interface RuleNarrative { id: string; title: string; path: string; group: 'background' | 'characteristics' | 'notes'; value: string; richText: boolean }
 export interface CharacterRulesModel {
+    narrative?: RuleNarrative[];
     combatStats?: { hp: { value: number; max: number } | null; hitDice: { value: number; max: number } | null };
     inventory?: import('./shared/inventory').InventoryChoice[];
     schema: 1;

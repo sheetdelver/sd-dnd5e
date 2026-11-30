@@ -85,8 +85,7 @@ visual approval.
 On November30 the user selected sheet-wide usability before further coverage work:
 compact searchable groups and shared detail dialogs across inventory, spells,
 actions, features, background and effects. Apply presentation changes consistently
-across the sheet rather than stopping after one tab. Notes remains an explicit
-unimplemented surface; presentation work does not imply new note persistence. Keep the existing D&D themes and shared model/action descriptors. Linked
+across the sheet rather than stopping after one tab. Biography, characteristics and notes now use shared narrative descriptors and explicit Actor leaf updates. Notes remain shared character flags, not private GM notes or browser-wide settings. Keep the existing D&D themes and shared model/action descriptors. Linked
 spell loading was user-verified; enchantment application was not. This UI pass
 does not raise rule-coverage estimates or close native enchantment acceptance.
 
@@ -96,8 +95,7 @@ Latest November30 direction: implement the accepted
 [ADR-0005](docs/adr/0005-character-sheet-presentation.md), following the
 [live visual audit](docs/audits/2026-11-30-sheet-ui.md). Begin with the shared shell
 and inspector (checkpoint1 now implemented); review a desktop/phone example before
-broad styling polish. Keep the rules audit as the coverage ledger. Contextual rows,
-content translation and convergence remain open; do not use UI improvements to
+broad styling polish. Keep the rules audit as the coverage ledger. Contextual rows and bounded content translation are implemented; final convergence evidence is being recorded; do not use UI improvements to
 raise rule-coverage percentages. Preserve all
 existing controls, source restrictions and operation descriptors during alignment.
 The checkpoint1 review rejected a separate Health & recovery block and a changing

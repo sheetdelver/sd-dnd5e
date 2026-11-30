@@ -1,0 +1,25 @@
+'use client';
+import React, { useState } from 'react';
+import CatalogProse from './CatalogProse';
+import type { RuleEdit, RuleNarrative } from '../../../rules/model';
+import RichTextModal from '../modals/RichTextModal';
+
+export default function CatalogNarrative({ entries, foundryUrl, onEdit }: {
+    entries: RuleNarrative[]; foundryUrl?: string;
+    onEdit?: (edit: RuleEdit, value: string | number | boolean) => Promise<void>;
+}) {
+    const [editing, setEditing] = useState<RuleNarrative>();
+    return <div className="dnd-narrative">
+        {entries.map(entry => <section className={`block-card ${entry.richText ? 'dnd-narrative-prose' : 'dnd-narrative-fact'}`} key={entry.id}>
+            <header><h2 className="block-heading">{entry.title}</h2>{onEdit && <button type="button" className="dnd-sheet-action" aria-label={`Edit ${entry.title.toLowerCase()}`} onClick={() => setEditing(entry)}>Edit</button>}</header>
+            {entry.value ? entry.richText ? <CatalogProse html={entry.value} foundryUrl={foundryUrl}/> : <p>{entry.value}</p> : <p className="dnd-narrative-empty">Nothing recorded.</p>}
+        </section>)}
+        {editing && <RichTextModal key={editing.id} title={`Edit ${editing.title.toLowerCase()}`} initialContent={editing.value}
+            subtitle="Saved with this character; visible to people who can read these character details."
+            onClose={() => setEditing(undefined)} onApply={async value => {
+                if (value.length > 100_000) throw new Error('Please keep this entry below 100,000 characters.');
+                if (!onEdit) throw new Error('Owner permission is required.');
+                await onEdit({label:editing.title,path:editing.path,kind:'text',value:editing.value},value);
+            }} plainText={!editing.richText}/>}
+    </div>;
+}

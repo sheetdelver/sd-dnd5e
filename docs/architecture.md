@@ -9,9 +9,29 @@ explain retained code; they are not the current queue or current support claims.
 
 The accepted [presentation plan](adr/0005-character-sheet-presentation.md) follows
 the [live visual audit](audits/2026-11-30-sheet-ui.md). Its first checkpoint adds a
-full Overview, wider content pages and one structured inspector. Page-specific
-columns, text enrichment and biography/notes are later checkpoints, not completed
-by this layout change. Desktop/phone operator review remains pending.
+full Overview, wider content pages and one structured inspector. Page-specific rows, bounded native text translation and biography/notes now use
+shared projections. Final operator acceptance is separate from implementation.
+
+`shared/action-context.ts` supplies inherited spell/activity context and uses the
+existing deterministic formula evaluator at the recorded item level. It does not
+replace cast-level choices or claim unavailable references are zero. Spell rows
+keep preparation, time, range, target, uses and named shortcuts in stable columns.
+Inventory weapon shortcuts retain their action identity; every alternate mode
+remains accessible in the common inspector. Effect source eligibility remains
+separate from item enchantment scope.
+
+`shared/description.ts` translates supported inline previews from evaluated action
+cells. Explicit inline configurations never silently select a default action.
+Unresolved UUID/Embed/reference content points back to Foundry; no macro execution,
+external document fetching or source HTML mutation occurs. `CatalogProse` applies
+SDK sanitization and hides unrevealed secret sections from non-owner rendering.
+
+`shared/narrative.ts` maps native biography/characteristic fields and the existing
+`flags._sheet_delver.notes.<section>` fields. Each edit uses an explicit Actor leaf
+patch through the public SDK and existing owner checks. No localStorage note
+fallback or private-note claim. The SDK rich-text editor uses its `onSave` contract;
+errors retain the draft and close only after a successful save. Plain characteristics
+use text entry. Read-only users receive no edit controls.
 
 Core-authorized source and declared world settings enter this pure pipeline:
 

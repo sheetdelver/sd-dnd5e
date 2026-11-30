@@ -1,3 +1,4 @@
+import { actionContextCells } from '../shared/action-context';
 import {activityUnavailable} from './availability';
 import {enchantmentChoice} from './enchantment';
 import {spellCacheChoice} from './spell-cache';
@@ -79,6 +80,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             if (linked.linked) cells.push(field('linked-source', 'Cast from', linked.reason ? null : itemName(linked.item!), linked.reason ?? `Configured cast level ${defaultLevel}. Review resources to spend the granting item’s costs; no automatic caster slot.`));
             if(forwarded.reason)cells.push(field('forward-target','Forwarded action',null,forwarded.reason));
             const activation = record(isSpell && record(activity.activation).override !== true ? data.activation : activity.activation);
+            cells.push(...actionContextCells(item, activity, context));
             cells.push(field('activation', 'Activation (source)', [activation.value, activation.type, activation.condition].filter(v => v !== undefined && v !== null && v !== '').join(' ') || 'Not configured', 'Stored activation; availability is not evaluated.', 'source'));
             cells.push({ id: 'uses', label: 'Activity uses', ...resourceSummary(activity.uses, bindings), edit: resourceEdit(item, `system.activities.${key}.uses`, activity.uses, bindings, 'Activity uses remaining') },
                 { id: 'recovery', label: 'Activity recovery', ...recoverySummary(activity.uses, bindings, context.periods) }, ...costCells(item, activity, context, executionBindings(context, bindings, profile?.ability ?? ability)));
@@ -206,9 +208,9 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             if (itemIssues?.length) for (const cell of cells.filter(cell => cell.roll || cell.formulaRoll)) {
                 delete cell.roll; delete cell.formulaRoll; cell.state = 'pending'; cell.value = null; cell.note = `This item's rules need interpretation: ${itemIssues.join(' ')}`;
             }
-            for (const cell of cells) cell.summary = ['activation', 'attack', 'dc', 'targets', 'roll'].includes(cell.id) || cell.id.startsWith('damage-') || !!cell.edit;
+            for (const cell of cells) cell.summary = ['time', 'range', 'target', 'attack', 'dc', 'targets', 'roll'].includes(cell.id) || cell.id.startsWith('damage-') || !!cell.edit;
             if (unavailable) cells.unshift({id: 'availability', label: 'Activity unavailable', state: 'pending', value: null, note: unavailable, summary: true});
-            return { enchantment: enchantmentChoice(context, item, key), spellCache: spellCacheChoice(context, item, key), consumption: consumptionDescriptor(context, item, activity, key, casting), presentation: 'compact', img: text(item.img) ?? undefined, id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${record(raw).type==='forward'?'forward':type}`, cells };
+            return { itemId: text(item._id) ?? undefined, activityId: key, description: text(record(data.description).value) ?? undefined, enchantment: enchantmentChoice(context, item, key), spellCache: spellCacheChoice(context, item, key), consumption: consumptionDescriptor(context, item, activity, key, casting), presentation: 'compact', img: text(item.img) ?? undefined, id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${record(raw).type==='forward'?'forward':type}`, cells };
         });
         byItem.set(item, entries);
         return entries;
