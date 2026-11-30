@@ -20,7 +20,9 @@ function buildCheckRoll(context: RulesContext, cell: RuleCell, type: string, abi
         ? [`abilities.${ability}.${type === 'save' ? 'save' : 'check'}.roll`, `rolls.ability.${type === 'save' ? 'save' : 'check'}`]
         : [`abilities.${ability}.check.roll`, 'rolls.ability.check', `rolls.ability.${type}`, `${type === 'skill' ? 'skills' : 'tools'}.${cell.id}.roll`];
     const fresh=initiative?null:baseCheck(context,type==='save'?'save':type==='ability'?'check':type as 'skill'|'tool',ability,type==='skill'||type==='tool'?record(system[type==='skill'?'skills':'tools'])[cell.id]:record(system.abilities)[ability],cell.id,undefined,'execution',selection);
-    const rules = rollRules(context,type === 'save' ? 'save' : 'check',{ability,proficient:(fresh?.coefficient??cell.checkContext?.training??0)>=1,type:type==='save'?'ability':type,...(type==='skill'||type==='tool'?{[type]:cell.id,...(selection.partner?{[type==='skill'?'tool':'skill']:selection.partner}:{})}:{})});
+    // baseCheck already evaluated bonus formulas in the selected roll context.
+    // Here only predicate-driven modes/bounds need a second projection.
+    const rules = rollRules(context,type === 'save' ? 'save' : 'check',{ability,proficient:(fresh?.coefficient??cell.checkContext?.training??0)>=1,type:type==='save'?'ability':type,...(type==='skill'||type==='tool'?{[type]:cell.id,...(selection.partner?{[type==='skill'?'tool':'skill']:selection.partner}:{})}:{})},undefined,!initiative);
     const scopes = [...paths.map(path => ({ path, value: pathValue(executionSystem, path) })),ruleScopes606(rules)];
     // Native Reliable Talent sets a minimum for trained skill/tool checks.
     const trainingField = context.finalNumbers?.[`system.${type === 'skill' ? 'skills' : 'tools'}.${cell.id}.value`];
@@ -42,7 +44,7 @@ function buildCheckRoll(context: RulesContext, cell: RuleCell, type: string, abi
     const sourceMode = fixed ? 0 : initiative?execution?.rollMode??0:fresh?.mode??0;
     const trailingBonus = initiative && !fixed && context.options.initiativeTiebreaker ? (executionBindings(context)[`abilities.${ability}.value`] ?? 0) / 100 : 0;
     return { key: `${type}:${initiative ? 'initiative' : cell.id}`, label: `${cell.label}${type === 'save' ? ' Saving Throw' : initiative ? '' : ' Check'}`,
-        check: { ...(type === 'skill' || type === 'tool' ? { label: cell.label } : {}), ...prepareCatalogD20(context,{ ability, total,diceBonus:initiative?execution?.checkContext?.diceBonus:fresh?.diceBonus, mode:sourceMode, fixed, trailingBonus, scopes, proficiencyBase:fresh?.proficiencyBase, coefficient:fresh?.coefficient ?? cell.checkContext?.training, roundUp:fresh?.roundUp ?? cell.checkContext?.roundUp, flatProficiency:fresh?.flatProficiency ?? cell.checkContext?.flatProficiency }),
+        check: { ...(type === 'skill' || type === 'tool' ? { label: cell.label } : {}), ...prepareCatalogD20(context,{ ability, total,diceBonus:initiative?execution?.checkContext?.diceBonus:fresh?.diceBonus, mode:sourceMode, fixed, trailingBonus, scopes, proficiencyBase:fresh?.proficiencyBase, coefficient:fresh?.rollCoefficient ?? fresh?.coefficient ?? cell.checkContext?.training, roundUp:fresh?.roundUp ?? cell.checkContext?.roundUp, flatProficiency:fresh?.flatProficiency ?? cell.checkContext?.flatProficiency }),
             ...(reason ? { formula: null, unavailableReason: reason } : {}) } };
 }
 

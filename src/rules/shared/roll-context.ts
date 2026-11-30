@@ -15,7 +15,7 @@ export function rollFormulaContext(context:RulesContext, input:{modifier?:number
         result.expressions.prof=proficiencyRollTerm(base,trained?input.coefficient:1,input.roundUp===true);
     } else {
         delete result.expressions.prof;
-        result.bindings.prof=trained?(input.roundUp?Math.ceil:Math.floor)(base*input.coefficient):base;
+        result.bindings.prof=trained?(input.roundUp?Math.ceil:Math.floor)(base*input.coefficient):Math.floor(base);
     }
     return result;
 }

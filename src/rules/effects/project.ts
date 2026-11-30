@@ -43,6 +43,18 @@ export function setProjectedValue(actor: Record<string, unknown>, key: string, v
     target[parts.at(-1)!] = value;
 }
 
+/** A leaf effect may fill missing schema defaults, but cannot repair a malformed
+ * parent object and silently discard its unknown contents. */
+export function validProjectionParents(source: Record<string, unknown>, key: string): boolean {
+    let value: unknown = source;
+    for (const part of key.split('.').slice(0, -1)) {
+        if (value === undefined) return true;
+        if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+        value = record(value)[part];
+    }
+    return value === undefined || value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
 /** Compose mapped initial source fields before rebuilding the shared derived context. */
 export function projectEffects(context: RulesContext, plan: EffectPlan): EffectProjection {
     const projection: EffectProjection = { numeric: [], modeStates: {}, actor: structuredClone(context.actor), applied: 0, paths: [], issues: [...plan.issues] };
@@ -73,6 +85,7 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
         if (needsOriginContext(change)) { issue('Origin replacement context needed.'); continue; }
         const previous = pathValue(projection.actor, change.key);
         if (formulaTarget(change.key) || damageFormula(change.key)) {
+            if (!validProjectionParents(context.actor, change.key)) { issue('Formula parent data is malformed.'); continue; }
             const value = composeFormulaEffect606(previous, change.value, change.operation);
             if (value === null) issue('Formula composition is unresolved.'); else write(change.key, value);
         } else if (setTarget(change.key)) {

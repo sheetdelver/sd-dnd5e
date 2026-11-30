@@ -14,7 +14,7 @@ import { cachedCheckPath } from '../shared/phase-values';
 import { numericTarget, type NumericTarget } from './numeric-targets';
 import { composeNumericEffects, type NumericEffectResult } from './numeric';
 import { planEffects, type EffectPlan } from './plan';
-import { setProjectedValue } from './project';
+import { setProjectedValue, validProjectionParents } from './project';
 import { normalizedTarget } from '../shared/normalize';
 import { isRollRule } from './roll-rules';
 
@@ -46,6 +46,7 @@ export function finalNumericTarget(key: string): NumericTarget | null {
 export function finalPhaseContext(context: RulesContext): RulesContext {
     const actor = structuredClone(context.actor), phaseNumbers: Record<string, number | null> = Object.create(null);
     const put = (key: string, value: number | null) => {
+        if (!validProjectionParents(actor, key)) { phaseNumbers[key.slice(7)] = null; return; }
         phaseNumbers[key.slice(7)] = value;
         setProjectedValue(actor, key, value);
     };
@@ -140,7 +141,7 @@ export function projectFinalNumbers(context: RulesContext): {
     if (flags.length || formulas.length || modes.length || numeric.some(result => finalTrainingTarget(result.key) || rollBoundTarget(result.key))) {
         context.executionActor = { ...context.actor, system: structuredClone(context.actor.system), flags: structuredClone(context.actor.flags ?? {}) };
         for(const result of flags)setProjectedValue(context.executionActor,result.key,result.reason?{unavailableFlag:result.reason}:result.value);
-        for (const [key, result] of Object.entries(context.finalNumbers)) if (finalTrainingTarget(key) || rollBoundTarget(key))
+        for (const [key, result] of Object.entries(context.finalNumbers)) if ((finalTrainingTarget(key) || rollBoundTarget(key)) && validProjectionParents(context.executionActor, key))
             setProjectedValue(context.executionActor, key, result.reason && rollBoundTarget(key) ? { unavailableBound: result.reason } : result.value);
         context.executionModeStates = structuredClone(context.modeStates ?? {});
         for (const result of modes) {

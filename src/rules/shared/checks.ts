@@ -17,7 +17,7 @@ const SKILL_ABILITIES: Record<string, string> = {
 };
 const ABILITIES: Record<string, string> = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
 type Kind = 'check' | 'save' | 'skill' | 'tool';
-interface CheckResult { diceBonus?:string; total: number | null; coefficient: number | null; roundUp?: boolean; flatProficiency?: number; proficiencyBase?: number | null; mode?: -1 | 0 | 1 | null; passiveMode?: -1 | 0 | 1 | null; reason?: string }
+interface CheckResult { rollCoefficient?:number; diceBonus?:string; total: number | null; coefficient: number | null; roundUp?: boolean; flatProficiency?: number; proficiencyBase?: number | null; mode?: -1 | 0 | 1 | null; passiveMode?: -1 | 0 | 1 | null; reason?: string }
 const BASE_NOTE = 'Flat display bonus from recorded training and mapped contributions. Rolls use the same shared configuration; unresolved rules remain explicit.';
 const coefficient = (value: unknown) => value === undefined ? 0 : typeof value === 'number' && [0, .5, 1, 1.5, 2].includes(value) ? value : null;
 const bonus = (source: unknown, path: string, context: RulesContext) => rollBonus(pathValue(source,path),context);
@@ -66,9 +66,12 @@ export function baseCheck(context: RulesContext, kind: Kind, ability: string, so
         kind === 'check' ? 0 : kind === 'save' ? record(record(preparedSystem.abilities)[ability]).proficient : partnerData ? ownTraining === null || partnerTraining === null ? null : Math.max(ownTraining, partnerTraining) : preparedData.value, !!partnerData && partnerKind === 'skill', !!partnerData && partnerKind === 'tool');
     if (!prof) return { total: null, coefficient: null, reason: 'Training or an edition-dependent feature needs valid source/settings.' };
     if (prof.value !== 0 && proficiencyBase === null) return { total: null, coefficient: prof.value, reason: 'Class levels are needed for proficiency.' };
-    const flat = (prof.roundUp ? Math.ceil : Math.floor)((proficiencyBase ?? 0) * prof.value);
+    // Native Proficiency.hasProficiency omits nonpositive bases from fresh
+    // rolls; training predicates and prepared flat totals remain separate.
+    const rollCoefficient = phase === 'execution' && (proficiencyBase ?? 0) <= 0 ? 0 : prof.value;
+    const flat = (prof.roundUp ? Math.ceil : Math.floor)((proficiencyBase ?? 0) * rollCoefficient);
     const formulaContext = phase === 'execution'
-        ? rollFormulaContext(context, {modifier, proficiencyBase, coefficient:prof.value, roundUp:prof.roundUp}) : context;
+        ? rollFormulaContext(context, {modifier, proficiencyBase, coefficient:rollCoefficient, roundUp:prof.roundUp}) : context;
     const bonuses = [bonus(system, `rolls.ability.${kind === 'save' ? 'save' : 'check'}.bonus`, formulaContext)];
     if (kind === 'check' || kind === 'save') bonuses.push(bonus(abl, `${kind}.roll.bonus`, formulaContext));
     else bonuses.push(bonus(data, 'roll.bonus', formulaContext), bonus(abl, 'check.roll.bonus', formulaContext), bonus(system, `rolls.ability.${kind}.bonus`, formulaContext));
@@ -94,7 +97,7 @@ export function baseCheck(context: RulesContext, kind: Kind, ability: string, so
     if (kind === 'skill' && key === 'ath' && context.options.rulesVersion === 'modern' && record(record(context.actor.flags).dnd5e).remarkableAthlete === true) extra.push(1);
     const cover = kind === 'save' && ability === 'dex' ? Math.max(number(pathValue(system, 'attributes.ac.cover')) ?? 0, context.conditions?.cover ?? 0) : 0;
     return { total: modifier + flat + rules.bonus + bonuses.reduce<number>((sum, value) => sum + value.flat!, 0) + (context.conditions?.rollReduction ?? 0) + cover,
-        diceBonus:combineBonusDice([...bonuses.map(value=>value.dice),rules.diceBonus]), coefficient: prof.value, roundUp: prof.roundUp, flatProficiency: flat, proficiencyBase, mode: resolveModes(context, paths, extra, 'roll',rules.mode), passiveMode: resolveModes(context, passivePaths, extra, 'passive',rules.mode) };
+        diceBonus:combineBonusDice([...bonuses.map(value=>value.dice),rules.diceBonus]), coefficient: prof.value, rollCoefficient, roundUp: prof.roundUp, flatProficiency: flat, proficiencyBase, mode: resolveModes(context, paths, extra, 'roll',rules.mode), passiveMode: resolveModes(context, passivePaths, extra, 'passive',rules.mode) };
 }
 
 function row(id: string, label: string, ability: string, result: CheckResult): RuleCell {

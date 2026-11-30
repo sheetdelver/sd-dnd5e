@@ -28,7 +28,7 @@ export function sessionSections(context: RulesContext): RuleSection[] {
             : flags.diamondSoul === true ? executionProficiency(context) : 0;
         const formulaContext=rollFormulaContext(execution,{modifier:concentration?execution.bindings[`abilities.${ability}.mod`]:undefined,
             proficiencyBase:concentration?save?.proficiencyBase??null:executionProficiency(context),
-            coefficient:concentration?save?.coefficient??0:flags.diamondSoul===true?1:0});
+            coefficient:concentration?save?.rollCoefficient??save?.coefficient??0:flags.diamondSoul===true?1:0});
         const ownBonus = rollBonus(pathValue(data,'roll.bonus'),formulaContext);
         const global = concentration ? {flat:0} : rollBonus(pathValue(system,'rolls.ability.save.bonus'),formulaContext);
         const rules=rollRules(context,'save',{ability:concentration?ability:null,proficient:concentration?(save!.coefficient??0)>=1:false,type},undefined,false,undefined,'execution',formulaContext);
@@ -40,7 +40,7 @@ export function sessionSections(context: RulesContext): RuleSection[] {
         const label = concentration ? 'Concentration save' : 'Death saving throw';
         cells.push({ id: type, label, value: total, format: 'signed', state: total === null ? 'pending' : 'calculated', summary: true,
             note: concentration ? 'Compare against the required DC. This roll does not remove concentration effects.' : 'DC 10. Rolling applies success/failure counters and recovery. Automatic downed conditions remain manual.',
-            roll: { ...(concentration?{}:{operation:'death-save' as const}),key: `session:${type}`, label, check: { ...prepareCatalogD20(context,{ability,total,proficiencyBase:concentration ? save?.proficiencyBase : executionProficiency(context),flatProficiency:concentration ? save?.flatProficiency : undefined,diceBonus:combineBonusDice([ownBonus.dice,global.dice,concentration?save?.diceBonus:rules.diceBonus]),mode:mode ?? 0,scopes:[...scopes.map(path=>({path,value:pathValue(system,path)})),ruleScopes606(rules)],coefficient:concentration ? save!.coefficient : flags.diamondSoul === true ? 1 : 0}),
+            roll: { ...(concentration?{}:{operation:'death-save' as const}),key: `session:${type}`, label, check: { ...prepareCatalogD20(context,{ability,total,proficiencyBase:concentration ? save?.proficiencyBase : executionProficiency(context),flatProficiency:concentration ? save?.flatProficiency : undefined,diceBonus:combineBonusDice([ownBonus.dice,global.dice,concentration?save?.diceBonus:rules.diceBonus]),mode:mode ?? 0,scopes:[...scopes.map(path=>({path,value:pathValue(system,path)})),ruleScopes606(rules)],coefficient:concentration ? save!.rollCoefficient ?? save!.coefficient : flags.diamondSoul === true ? 1 : 0}),
                 ...(reason ? { formula: null, unavailableReason: reason } : {}) } } });
     }
     for (const [key, label] of [['success', 'Death successes'], ['failure', 'Death failures']]) {

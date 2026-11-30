@@ -4,7 +4,7 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
-## November30 — regression reconciliation, activity boundaries
+## November30 — regression reconciliation, activity and bonus boundaries
 
 “Historical regression failures” means unresolved tests authored for the earlier
 preparation architecture, not accepted failures or tests to discard. Preserve their
@@ -18,16 +18,32 @@ branch at97df447 before this work (no fetch or remote write).
 | activity-targets | Pass. Missing template-unit context and unqualified shapes remain unavailable in the item projection; independent Perception stays usable. |
 | consumption-references | Pass. Exact identity/ownership assertions retained; malformed cost data blocks the activity, not unrelated skills. |
 | applied-rules | Pass. Dice bonuses and bounded advantage now assert supported formulas and unchanged passive totals; unknown predicates/invalid bounds still fail. |
+| base-proficiency | Pass. All192 frozen native cases retained. Current roll boundaries, supported expressions/dice and independence from the older preparation cache are asserted separately. |
+| bonus-effects | Pass. Native effect fixtures retained. Bounded advantage and dice-bearing formulas assert supported behavior; malformed parents remain unavailable through initial/final preparation. |
 
 This review also found a real catalog defect: record() converted malformed activity
 objects to empty defaults, potentially hiding visibility gates or costs. Shared
 availability now rejects those inputs for the action and forwarders before rolling
 or spending. A new affected-action case failed before the fix and passes afterward.
 Native6.1.2 ConsumptionTargetData/schema and D20Roll/BasicRoll remain the references.
-All61 catalog suites and546-file typing pass. The full regression command is still
-not green: base-proficiency's192 native expectation cases now pass, but its later
-zero/negative/fractional and previously unsupported formula assertions need further
-review. No removed suites, frozen-fixture edits or global gate restoration.
+The proficiency review found additional calculation defects: fresh rolls included
+nonpositive proficiency terms, an untrained `@prof` retained an unrounded fractional
+base, and the roll builder re-evaluated registered bonuses without the selected
+`@mod` context. Shared checks now follow native6.1.2 Proficiency.hasProficiency,
+Proficiency.toString, _buildSkillToolConfig and #rollD20Test. Training predicates
+and prepared/passive values remain distinct from the actual roll term.
+
+Bonus-effect regressions also exposed malformed parent records being replaced by
+empty defaults when applying a leaf formula or building the final proficiency
+snapshot. Initial/final composition now preserves that failure instead of silently
+making the input valid. Focused cases failed before these corrections and pass
+afterward. No source documents, frozen fixtures or native installations changed.
+
+All61 catalog suites, the six listed regression suites and546-file typing pass.
+The full regression command remains unverified and is not claimed green. Other
+failures in the earlier inventory still require classification; these six resolved
+suites do not imply the remaining failures are obsolete. No removed suites or
+global gate restoration. Coverage estimates remain unchanged.
 
 ## November30 — permanent enchantment formula application
 
@@ -98,8 +114,8 @@ below are a pre-correction inventory, not28 confirmed defects or resolved failur
 The proficiency/initiative findings above received targeted native-source review
 and fixes. Other failures still need bounded classification against6.1.2; neither
 blanket expectation changes nor exhaustive old matrices are justified. The full
-runner currently stops at activity-common after62 tooling tests and abilities-source
-pass. Advanced dependencies, concentration cleanup, class/species acceptance and
+runner previously stopped at activity-common after62 tooling tests and abilities-source
+passed; the reconciliation above resolves that failure without claiming a new full run. Advanced dependencies, concentration cleanup, class/species acceptance and
 summon/transform remain open; no coverage-percentage increase is claimed.
 
 ## November30 — refresh linked casting adjustments

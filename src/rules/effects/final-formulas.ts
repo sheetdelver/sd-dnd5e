@@ -1,4 +1,5 @@
 import {needsOriginContext} from './replacement';
+import { validProjectionParents } from './project';
 import type { RulesContext } from '../shared/context';
 import { pathValue } from '../shared/source';
 import type { EffectPlan } from './plan';
@@ -62,6 +63,7 @@ export function composeFinalFormulas(context: RulesContext, plan: EffectPlan): F
         if (filter.status !== 'ready') { fail('This formula needs unavailable predicate context.'); continue; }
         if (!filter.matches) continue;
         if (needsOriginContext(change)) { fail('Origin replacement data is unavailable.'); continue; }
+        if (!validProjectionParents(context.actor, change.key)) { fail('Formula parent data is malformed.'); continue; }
         const value = composeFormulaEffect606(result.value, change.value, change.operation);
         if (value === null) { fail('Formula operation or source is unsupported.'); continue; }
         result.value = value;

@@ -159,6 +159,12 @@ Check/save bonus formulas resolve `@mod` from the selected modifier and `@prof`
 from the selected proficiency term, including expertise, half proficiency and dice.
 `@attributes.prof` retains actor context; predicates are evaluated before the roll
 formula substitutions. Prepared display totals retain their earlier references.
+Fresh rolls omit the proficiency term when its base is nonpositive, matching
+native `Proficiency.hasProficiency`; training predicates and prepared flat totals
+remain separate. Untrained `@prof` uses the actor's rounded flat term. Registered
+check bonuses are evaluated once with the selected modifier/proficiency context.
+Formula effects and final proficiency snapshots preserve malformed parent objects
+as unavailable inputs instead of replacing them with empty defaults.
 Character normalization excludes the vehicle-only quality field from initiative.
 Concentration and death-save bonuses share that roll-data mapping: concentration
 uses the selected ability and prepared save proficiency, while Diamond Soul death

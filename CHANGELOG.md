@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Correct proficiency roll boundaries
+- Preserve malformed bonus failures
+
 - Isolate malformed activity data
 
 - Resolve enchantment application formulas

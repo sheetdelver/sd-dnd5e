@@ -32,4 +32,28 @@ const diceFormula=rollFormula(findRoll(dice,'skill:prc')!)!;
 assert.equal(diceFormula.replace(/[()]/g,''),'1d20+2+2d6+2d6','Expertise term is also retained as dice in the extra bonus');
 assert.equal(evaluateCharacter(source,options).groups[0].sections.find(s=>s.ruleId==='character/skills')!.cells.find(c=>c.id==='prc')!.value,11,'Prepared display retains the base proficiency reference');
 assert.deepEqual(source,before);
+
+// Native Proficiency.hasProficiency requires a positive base. The prepared
+// flat value can be negative, but the fresh roll omits that proficiency term.
+for(const phase of ['initial','final']) {
+    const zero=structuredClone(source);zero.effects=[{system:{changes:[{key:'system.attributes.prof',type:'override',value:-1,phase}]}}];
+    assert.equal(roll(zero,'skill:prc'),'1d20+1','WIS2, no negative trained term, actor @prof -1');
+    zero.effects[0].system.changes[0].value=0;
+    assert.equal(roll(zero,'skill:prc'),'1d20+2');
+    zero.effects[0].system.changes[0].value=1.5;
+    assert.equal(roll(zero,'ability:wis'),'1d20+3','Actor Proficiency.toString floors its flat term');
+    zero.system.rolls.ability.check.bonus='';zero.effects[0].system.changes[0].value=-1;
+    assert.equal(rollFormula(findRoll(evaluateCharacter(zero,{...options,proficiencyMode:'dice'}),'skill:prc')!), '1d20+2','No invalid negative proficiency die when the native roll omits the term');
+}
+const selectedModifier=structuredClone(source);selectedModifier.system.rolls.ability.check.bonus='';
+selectedModifier.effects=[{system:{changes:[{key:'check',type:'dnd5e.bonus',value:'@mod',phase:'initial'}]}}];
+assert.equal(roll(selectedModifier,'skill:prc'),'1d20+10','Selected rule bonus is not re-evaluated with an incomplete context in the adapter roll builder');
+
+for (const phase of ['initial', 'final']) {
+    const malformedParent=structuredClone(source);malformedParent.system.rolls.ability.check='bad';
+    malformedParent.effects=[{system:{changes:[{key:'system.rolls.ability.check.bonus',type:'add',value:'3',phase}]}}];
+    assert.equal(roll(malformedParent,'skill:prc'),null,'A leaf formula effect must not repair a malformed schema parent');
+    assert.ok(evaluateCharacter(malformedParent,options).calculation!.issues.some(issue=>issue.includes('parent data is malformed')));
+    assert.equal(malformedParent.system.rolls.ability.check,'bad','Source remains unchanged');
+}
 console.log('Roll proficiency references: training, expertise, half training, final effects, dice and immutable source PASS');
