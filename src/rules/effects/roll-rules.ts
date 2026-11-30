@@ -31,7 +31,7 @@ export function collectRollRules(plan:EffectPlan,finalPlan:EffectPlan=plan):Cata
 }
 
 /** Shared numeric bonuses/mode counts/bounds. Unknown predicates affect their category only. */
-export function rollRules(context:RulesContext,category:'check'|'save'|'attack',roll:RuleRoll606,bindings:Record<string,number>|undefined=undefined, skipBonus=false,item?:Record<string,unknown>,phase:'prepared'|'execution'='execution') {
+export function rollRules(context:RulesContext,category:'check'|'save'|'attack',roll:RuleRoll606,bindings:Record<string,number>|undefined=undefined, skipBonus=false,item?:Record<string,unknown>,phase:'prepared'|'execution'='execution', bonusContext?: Pick<RulesContext,'bindings'|'expressions'>) {
     bindings ??= phase === 'execution' ? executionBindings(context) : context.bindings;
     const rules=rulesForItem(context,item);
     const snapshot=rules?.snapshot??{prepared:[],execution:[]};
@@ -46,7 +46,7 @@ export function rollRules(context:RulesContext,category:'check'|'save'|'attack',
             if(typeof row.value!=='number'&&typeof row.value!=='string'){result.reason??='Applied rule bonus needs a formula.';continue;}
             values.push(String(row.value));
         }
-        const bonus=rollBonus(values.join(' + '),{bindings,expressions:context.expressions});
+        const bonus=rollBonus(values.join(' + '),bonusContext ?? {bindings,expressions:context.expressions});
         if(bonus.flat===null)result.reason??='Applied rule expression/reference requires qualification';
         else {result.bonus=bonus.flat;result.diceBonus=bonus.dice;}
     }

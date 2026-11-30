@@ -91,7 +91,10 @@ does not raise rule-coverage estimates or close native enchantment acceptance.
 
 ## Scope and repository ownership
 
-Latest November30 direction: implement the accepted
+Latest November30 direction: resume module-owned rules after the accepted
+UI checkpoint; preserve its layout and controls. The current rules audit records
+proficiency references, context gating and linked casting refresh. The preceding
+UI direction was to implement the accepted
 [ADR-0005](docs/adr/0005-character-sheet-presentation.md), following the
 [live visual audit](docs/audits/2026-11-30-sheet-ui.md). Begin with the shared shell
 and inspector (checkpoint1 now implemented); review a desktop/phone example before

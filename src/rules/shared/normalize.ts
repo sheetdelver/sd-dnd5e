@@ -39,6 +39,7 @@ function movement(raw: unknown) {
 /** Private clone only. Older persisted shapes remain valid inputs after a system upgrade. */
 export function normalizeCharacterSource(source: unknown): Record<string, unknown> {
     const actor = structuredClone(record(source)), system = record(actor.system), attributes = record(system.attributes), ac = record(attributes.ac);
+    if (actor.type === 'character') delete attributes.quality; // Vehicle-only schema field; never a character initiative bonus.
     delete attributes.encumbrance; // Native non-persisted model; derive from source/effects.
     for (const key of ['bonus','min','cover']) delete ac[key];
     for (const key of ['check','save','skill','tool']) delete record(record(record(system.rolls).ability)[key]).proficiency;

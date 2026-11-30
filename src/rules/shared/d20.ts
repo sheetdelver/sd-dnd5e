@@ -5,7 +5,7 @@ import type { RulesContext } from './context';
 import { record } from './source';
 
 export interface CatalogD20 extends PreparedNumericD20 { label?: string; bonusFormula?:string; catalogDice?: { lucky: boolean; accuracy: boolean } }
-const proficiencyTerm = (base: number, coefficient: number, roundUp: boolean) => base===0||coefficient===0?'0':coefficient === .5
+export const proficiencyRollTerm = (base: number, coefficient: number, roundUp: boolean) => base===0||coefficient===0?'0':coefficient === .5
     ? `${roundUp ? 'ceil' : 'floor'}(1d${base * 2} / 2)` : `${coefficient}d${base * 2}`;
 // Foundry14's grammar accepts fractional counts; DiceTerm rolls while n < count.
 // Keep the exact native term for the SDK and use ceil only to bound work here.
@@ -25,7 +25,7 @@ export function prepareCatalogD20(context: RulesContext, input: {
     const coefficient = input.coefficient ?? 0, base = (input.proficiencyBase === undefined ? context.proficiency : input.proficiencyBase) ?? 0, roundUp = input.roundUp === true;
     const flat = input.flatProficiency ?? (roundUp ? Math.ceil : Math.floor)(base * coefficient);
     const dice = !input.fixed && context.options.proficiencyMode === 'dice' && coefficient !== 0;
-    const term = dice ? proficiencyTerm(base, coefficient, roundUp) : undefined;
+    const term = dice ? proficiencyRollTerm(base, coefficient, roundUp) : undefined;
     const check: CatalogD20 = { ability: input.ability, total: input.total === null ? null : input.total - (dice ? flat : 0),
         bonusFormula:input.diceBonus, sourceMode: input.mode, fixed: input.fixed, trailingBonus: input.trailingBonus,
         ...(Object.keys(range).length ? {range} : {}), ...(term ? {proficiencyTerm:term} : {}),

@@ -117,7 +117,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
     const [enchantment, setEnchantment] = useState<EnchantmentChoice>();
     const chooseEnchantment = isOwner ? setEnchantment : undefined;
     const [spellCache, setSpellCache] = useState<SpellCacheChoice>();
-    const chooseSpellCache = isOwner ? (choice: SpellCacheChoice) => {if (choice.cached) setSelected('spells'); else setSpellCache(choice);} : undefined;
+    const chooseSpellCache = isOwner ? (choice: SpellCacheChoice) => {if (choice.cached && !choice.needsRefresh) setSelected('spells'); else setSpellCache(choice);} : undefined;
     const [damageType,setDamageType]=useState<'healing' | 'untyped'>();
     const [restType, setRestType] = useState<'short' | 'long'>();
     const [activeFormula, setActiveFormula] = useState<RuleFormula>();

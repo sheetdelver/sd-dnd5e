@@ -4,6 +4,37 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — proficiency references and character normalization
+
+Fresh check/save bonus formulas now follow native6.1.2 BasicRoll.constructParts:
+`@prof` uses the selected training term (expertise, half proficiency or dice),
+while `@attributes.prof` keeps actor context. `@mod` uses the selected ability
+modifier. Applied-rule predicates retain their original context. Prepared display
+values and cached save proficiency remain distinct from fresh skill/tool rolls.
+A focused case failed before the fix (expertise result11 instead of14) and passes
+afterward. Character normalization also excludes vehicle-only quality data that
+incorrectly inflated initiative. Neither correction mutates source documents.
+
+Full-sheet isolated browser verification exposed and corrected the Refresh spell
+button routing past its dialog. Actions → item inspector → refresh → Spells now
+works; existing current caches still open directly. Desktop/phone dialog checks
+include exact command identity and read-only behavior. No live gameplay writes.
+
+All61 current catalog suites and explicit544-file typing pass. Five directly
+affected suites pass, including independent proficiency arithmetic expectations.
+This is not a full regression/CI pass. The historical inventory completed36 of149
+suites (8passed,28failed) before oversized matrices were stopped. The failures
+below are a pre-correction inventory, not28 confirmed defects or resolved failures:
+
+`applied-rules.test.ts`, `base-proficiency.test.ts`, `bonus-effects.test.ts`, `combined-checks.test.ts`, `condition-custom-strings.test.ts`, `condition-family.test.ts`, `conditions.test.ts`, `activity-targets.test.ts`, `consumption-references.test.ts`, `activity-common.test.ts`, `constant-filters.test.ts`, `defenses-initiative.test.ts`, `effect-admission.test.ts`, `effect-metadata.test.ts`, `effect-modes.test.ts`, `effect-phases.test.ts`, `effect-time.test.ts`, `equippable-final.test.ts`, `equipment.test.ts`, `exhaustion.test.ts`, `encumbrance.test.ts`, `filter-dispositions.test.ts`, `equippable-uses.test.ts`, `final-ci-conditions.test.ts`, `final-custom-strings.test.ts`, `final-defense-sets.test.ts`, `final-modes.test.ts`, `feat-custom-strings.test.ts`.
+
+The proficiency/initiative findings above received targeted native-source review
+and fixes. Other failures still need bounded classification against6.1.2; neither
+blanket expectation changes nor exhaustive old matrices are justified. The full
+runner currently stops at activity-common after62 tooling tests and abilities-source
+pass. Advanced dependencies, concentration cleanup, class/species acceptance and
+summon/transform remain open; no coverage-percentage increase is claimed.
+
 ## November30 — refresh linked casting adjustments
 
 Item-granted spells now detect outdated native casting adjustments and offer
@@ -25,8 +56,7 @@ No live character mutation, source content import, Core/SDK change or release.
 
 The full regression command passes62 tooling tests and abilities-source, then
 stops at activity-common's old expectation that unrelated malformed item fields
-must disable a character skill. A bounded offline audit is inventorying further
-failures; no full-CI pass is claimed and historical numeric mismatches are not
+must disable a character skill. The bounded offline inventory is recorded above; no full-CI pass is claimed and historical numeric mismatches are not
 assumed obsolete without inspecting native semantics. Coverage rubric unchanged.
 
 ## November30 — rules resumption: adapter context

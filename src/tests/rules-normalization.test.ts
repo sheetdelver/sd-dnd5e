@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {findRoll, rollFormula} from '../rules/shared/rolls';
 import { evaluateCharacter } from '../rules/evaluate';
 const actor: any = { type: 'character', system: { abilities: { str: { value: 16 }, dex: { value: 14 }, wis: { value: 14 } }, attributes: { ac: { calc: 'default', flat: null }, movement: { units: null } }, bonuses: { abilities: { check: '1' } } },
     items: [{ _id: 'f', type: 'class', system: { identifier: 'fighter', levels: 5 } }, { _id: 'r', type: 'race', system: { movement: { walk: '30', units: null } } },
@@ -27,3 +28,10 @@ const timed = structuredClone(actor); timed.items[2].effects[0].duration = { sec
 const timedModel = evaluateCharacter(timed, { rulesVersion: 'modern' });
 assert.equal(timedModel.groups[0].sections.find(s => s.ruleId === 'character/defenses')!.cells.find(c => c.id === 'baseAC')!.value, null, 'Timed shield cannot advertise complete AC without clock context');
 assert.equal(timedModel.groups[0].sections.find(s => s.ruleId === 'character/defenses')!.cells.find(c => c.id === 'baseInitiative')!.value, 6, 'Unrelated calculations remain available');
+
+const strayVehicle = structuredClone(actor); strayVehicle.system.attributes.quality={value:99};
+const vehicleBefore=JSON.stringify(strayVehicle);
+const cleanModel=evaluateCharacter(strayVehicle,{rulesVersion:'modern',proficiencyMode:'bonus',initiativeScore:'none',initiativeTiebreaker:false});
+assert.equal(cleanModel.groups[0].sections.find(s=>s.ruleId==='character/defenses')!.cells.find(c=>c.id==='baseInitiative')!.value,6);
+assert.equal(rollFormula(findRoll(cleanModel,'initiative:initiative')!),'1d20+6','Vehicle-only quality cannot inflate character initiative');
+assert.equal(JSON.stringify(strayVehicle),vehicleBefore,'Normalization does not change source documents');

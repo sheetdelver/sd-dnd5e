@@ -1,3 +1,4 @@
+import {proficiencyRollTerm} from './d20';
 import {rollBonus,combineBonusDice} from './bonus';
 import {rollRules} from '../effects/roll-rules';
 import type { RuleCell, RuleSection } from '../model';
@@ -65,13 +66,26 @@ export function baseCheck(context: RulesContext, kind: Kind, ability: string, so
         kind === 'check' ? 0 : kind === 'save' ? record(record(preparedSystem.abilities)[ability]).proficient : partnerData ? ownTraining === null || partnerTraining === null ? null : Math.max(ownTraining, partnerTraining) : preparedData.value, !!partnerData && partnerKind === 'skill', !!partnerData && partnerKind === 'tool');
     if (!prof) return { total: null, coefficient: null, reason: 'Training or an edition-dependent feature needs valid source/settings.' };
     if (prof.value !== 0 && proficiencyBase === null) return { total: null, coefficient: prof.value, reason: 'Class levels are needed for proficiency.' };
-    const bonuses = [bonus(system, `rolls.ability.${kind === 'save' ? 'save' : 'check'}.bonus`, context)];
-    if (kind === 'check' || kind === 'save') bonuses.push(bonus(abl, `${kind}.roll.bonus`, context));
-    else bonuses.push(bonus(data, 'roll.bonus', context), bonus(abl, 'check.roll.bonus', context), bonus(system, `rolls.ability.${kind}.bonus`, context));
-    if (bonuses.some(value => value.flat === null)) return { total: null, coefficient: prof.value, reason: 'A bonus has an unresolved formula or unsupported dice expression.' };
-    const rules = rollRules(context,kind === 'save' ? 'save' : 'check',{ability,proficient:prof.value>=1,type:rollType ?? (kind === 'skill' || kind === 'tool' ? kind : 'ability'),...(kind === 'skill' || kind === 'tool' ? {[kind]:key,...(selection.partner?{[partnerKind]:selection.partner}:{})} : {})},context.bindings,false,undefined,phase);
-    if(rules.reason)return {total:null,coefficient:prof.value,reason:rules.reason};
     const flat = (prof.roundUp ? Math.ceil : Math.floor)((proficiencyBase ?? 0) * prof.value);
+    // Native constructParts replaces @mod and (when trained) @prof for this
+    // roll. Explicit @attributes.prof and rule predicates keep actor context.
+    const formulaContext = phase === 'execution' ? {...context, bindings: {...context.bindings, mod: modifier}, expressions: {...context.expressions}} : context;
+    if (phase === 'execution') {
+        const referenceBase = prof.value > 0 ? proficiencyBase : executionProficiency(context);
+        if (referenceBase === null) { delete formulaContext.bindings.prof; delete formulaContext.expressions.prof; }
+        else if (context.options.proficiencyMode === 'dice') {
+            formulaContext.expressions.prof = proficiencyRollTerm(referenceBase, prof.value > 0 ? prof.value : 1, prof.roundUp);
+        } else {
+            delete formulaContext.expressions.prof;
+            formulaContext.bindings.prof = prof.value > 0 ? flat : referenceBase;
+        }
+    }
+    const bonuses = [bonus(system, `rolls.ability.${kind === 'save' ? 'save' : 'check'}.bonus`, formulaContext)];
+    if (kind === 'check' || kind === 'save') bonuses.push(bonus(abl, `${kind}.roll.bonus`, formulaContext));
+    else bonuses.push(bonus(data, 'roll.bonus', formulaContext), bonus(abl, 'check.roll.bonus', formulaContext), bonus(system, `rolls.ability.${kind}.bonus`, formulaContext));
+    if (bonuses.some(value => value.flat === null)) return { total: null, coefficient: prof.value, reason: 'A bonus has an unresolved formula or unsupported dice expression.' };
+    const rules = rollRules(context,kind === 'save' ? 'save' : 'check',{ability,proficient:prof.value>=1,type:rollType ?? (kind === 'skill' || kind === 'tool' ? kind : 'ability'),...(kind === 'skill' || kind === 'tool' ? {[kind]:key,...(selection.partner?{[partnerKind]:selection.partner}:{})} : {})},context.bindings,false,undefined,phase,formulaContext);
+    if(rules.reason)return {total:null,coefficient:prof.value,reason:rules.reason};
     const paths = kind === 'check' || kind === 'save'
         ? [`abilities.${ability}.${kind}.roll`, `rolls.ability.${kind}`]
         : [`abilities.${ability}.check.roll`, 'rolls.ability.check', `rolls.ability.${kind}`, `${kind === 'skill' ? 'skills' : 'tools'}.${key}.roll`];

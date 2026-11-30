@@ -4,6 +4,10 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Correct proficiency bonus references
+- Exclude vehicle-only initiative data
+- Open linked-spell refresh dialog
+
 - Refresh item-granted spell settings
 
 - Respect unavailable roll context

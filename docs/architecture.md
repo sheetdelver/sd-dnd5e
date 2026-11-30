@@ -155,7 +155,12 @@ Halfling Lucky, Reliable Talent with advantage/disadvantage, and eligible Elven
 Accuracy attacks through existing SDK dice notation. Display/passive totals stay
 flat; roll formulas carry the dice. Bounded fractional proficiency counts preserve
 the native term; general fractional custom-damage dice remain unqualified.
-Native6.1.2 Proficiency, D20Roll and D20Die are the reference. No SDK/floor change.
+Check/save bonus formulas resolve `@mod` from the selected modifier and `@prof`
+from the selected proficiency term, including expertise, half proficiency and dice.
+`@attributes.prof` retains actor context; predicates are evaluated before the roll
+formula substitutions. Prepared display totals retain their earlier references.
+Character normalization excludes the vehicle-only quality field from initiative.
+Native6.1.2 Proficiency, BasicRoll.constructParts, D20Roll and D20Die are the reference. No SDK/floor change.
 Ordinary dice-valued scope and registered-rule bonuses now reach checks, attacks,
 saves, concentration/death and initiative rolls. Static/passive totals follow
 native `simplifyBonus`: a nondeterministic expression contributes zero to that
