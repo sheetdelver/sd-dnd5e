@@ -155,7 +155,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
             <strong aria-label={`${ABILITY_FULL_NAME[key]} ${basis} modifier`}><button type="button" className="dnd-catalog-roll" disabled={!chooseRoll || !rollAvailable(cell('abilities', `${key}-mod`))} aria-label={`Roll ${ABILITY_FULL_NAME[key]} Check`} title={cell('abilities', `${key}-mod`)?.roll?.check.unavailableReason} onClick={() => chooseRoll?.(cell('abilities', `${key}-mod`)!.roll!)}><Value cell={cell('abilities', `${key}-mod`)} signed/></button></strong>
             <span aria-label={`${ABILITY_FULL_NAME[key]} ${basis} score`}><Value cell={cell('abilities', key)}/></span>
         </div>)}
-        <small>{calculated ? 'Calculated ability scores' : 'Base ability scores'}</small>
+        <div className="dnd-ability-footer"><small>{calculated ? 'Calculated ability scores' : 'Base ability scores'}</small><button type="button" className="dnd-catalog-roll" onClick={() => setChecksOpen(true)}>Checks & saves</button></div>
     </section>;
     const summary = <div className="dnd-sheet-summary">
         {block('Proficiency', cell('checks', 'baseProficiency'), true)}
@@ -224,7 +224,6 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
             <div className="dnd-sheet-top" aria-label="Character statistics">
                 <div className="dnd-overview-tiles">{abilities}{summary}</div>
                 {defenses}
-                <button type="button" className="dnd-catalog-roll dnd-checks-shortcut" onClick={() => setChecksOpen(true)}>Checks & saves</button>
             </div>
             <nav className="dnd-sheet-tabs dnd-play-tabs" aria-label="Character sections">{TABS.map(([id, title]) => <button type="button" key={id} aria-pressed={selected === id} onClick={() => select(id)}>{title}</button>)}</nav>
             <main className="dnd-play-content" aria-label={TABS.find(([id]) => id === selected)?.[1]}>{content(selected)}</main>
