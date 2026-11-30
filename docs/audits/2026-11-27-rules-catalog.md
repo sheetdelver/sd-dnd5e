@@ -19,6 +19,25 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — size, senses and activity descriptions
+
+Shared string mappings cover standard ActorSizeField ordinal operations and
+movement/sense descriptions. Species sense text precedes effects exactly once;
+final size display does not recalculate prepared carrying capacity. Item text
+mapping now preserves activity descriptions/chat notes and unidentified fields;
+only ordinary activity descriptions enter the existing sanitized detail view.
+Conditional attack instructions remain prose.
+
+The initial size/capacity regression failed before implementation. Focused
+physical, scalar, final-trait, item-field, sense and weapon suites pass;475-file
+typing passes. The full run found a sense-list spacing regression, fixed and
+rechecked against the existing expectation; the next full checkpoint follows.
+Native6.1.2 ActorSizeField, prepareRace and installed enchantment keys were read.
+The [equipment/spell probe](evidence/2026-11-30-native-equipment-spells.json)
+processed976 isolated items without evaluation exceptions, not976 accepted items.
+It identified blank nullable damage dice as the next concrete defect; absent
+container context and activity templates are separate expected exclusions.
+
 ## November30 — calculated dice operands
 
 The shared binder now resolves deterministic parenthetical count/face formulas,

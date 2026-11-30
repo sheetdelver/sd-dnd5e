@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { evaluateCharacter } from '../rules/evaluate';
+import {prepareCharacterContext} from '../rules/evaluate';
 const physical = (actor: unknown, options = {}) => evaluateCharacter(actor, { metricWeight: false, currencyWeight: true, encumbrance: 'variant', ...options }).groups[0].sections.find(s => s.ruleId === 'character/carrying')!.cells;
 const actor: any = { type: 'character', system: { abilities: { str: { value: 16 } }, traits: { size: 'med' }, currency: { gp: 100 }, attributes: { encumbrance: { value: 999, multipliers: { overall: '999' } } } },
     flags: { dnd5e: { powerfulBuild: true } }, items: [
@@ -18,6 +19,14 @@ actor.items[0].system.container = 'bag';
 assert.equal(get(physical(actor), 'weight'), null, 'Recursive containers stay unresolved');
 delete actor.items[0].system.container;
 assert.equal(JSON.stringify(actor), before);
+
+const sized:any={type:'character',system:{abilities:{str:{value:16}},traits:{size:'med'}},items:[],effects:[{system:{changes:[{key:'system.traits.size',type:'add',value:'1'}]}}]};
+assert.equal(get(physical(sized),'capacity'),'480 lb','Initial size steps change prepared carrying capacity');
+assert.deepEqual(prepareCharacterContext(sized).actorIssues,[]);
+sized.effects[0].system.changes[0].phase='final';
+assert.equal(get(physical(sized),'capacity'),'240 lb','Late size does not repeat capacity preparation');
+assert.equal(get(physical(sized),'size'),'Large');
+assert.equal(sized.system.traits.size,'med');
 const container = (source: unknown, id = 'bag') => evaluateCharacter(source, {metricWeight:false, currencyWeight:true}).groups.find(group => group.id === 'inventory')!.sections.find(section => section.id.startsWith(`${id}-`))!.cells;
 actor.items[0].system.capacity = {weight:{value:8, units:'kg'}};
 assert.equal(get(container(actor), 'container-capacity'), '5.2 / 8 kg', 'Contents converted into capacity units, not container weight units');

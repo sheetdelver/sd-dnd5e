@@ -60,7 +60,7 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
                 if (key === 'system.properties' || /^system\.activities\.[a-zA-Z0-9_-]+\.attack\.abilities$/.test(key)) {
                     value=itemSetChange(previous,change);
                     if(value===null){issue(`${key}: invalid set or unsupported operation.`);continue;}
-                } else if (['name', 'img', 'system.rarity', 'system.description.value', 'system.method', 'system.ability', 'system.attunement', 'system.price.denomination', 'system.weight.units'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.(?:attack\.ability|save\.dc\.calculation|check\.dc\.calculation)$/.test(key)) {
+                } else if (['name', 'img', 'system.rarity', 'system.description.value', 'system.unidentified.name', 'system.unidentified.description', 'system.method', 'system.ability', 'system.attunement', 'system.price.denomination', 'system.weight.units'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.(?:description\.(?:chatFlavor|value)|attack\.ability|save\.dc\.calculation|check\.dc\.calculation)$/.test(key)) {
                     if (typeof change.value !== 'string' || !['add', 'override'].includes(change.operation)) { issue(`${key}: text operation is not mapped.`); continue; }
                     const delta = change.operation==='override'?change.value.replace('{}',String(previous??'')):change.value;
                     value = change.operation === 'add' ? String(previous ?? '') + delta : delta;

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Map size and descriptive effects
+
 - Resolve calculated dice counts
 
 - Map movement and ability limits

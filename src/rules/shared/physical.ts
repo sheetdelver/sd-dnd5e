@@ -4,6 +4,7 @@ import { number, record, text, itemName } from './source';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 import { convertWeight606 } from '../../logic/preparation/physical';
 import {containerCells} from '../items/containers/capacity';
+import {actorSize,SIZE_LABELS} from '../effects/actor-strings';
 
 const TYPES = new Set(['weapon', 'equipment', 'consumable', 'tool', 'loot', 'container']);
 const UNITS = new Set(['lb', 'kg', 'tn', 'Mg']);
@@ -60,7 +61,7 @@ export function evaluatePhysical(context: RulesContext): {sections: RuleSection[
         else if (!row.parent && units && total !== null) total += convertWeight606(row.total, row.units, units);
     }
     const attrs = record(system.attributes), config = record(attrs.encumbrance), bonuses = record(config.bonuses), multipliers = record(config.multipliers);
-    const size = text(record(system.traits).size) ?? 'med', index = SIZES.indexOf(size), powerful = record(record(context.actor.flags).dnd5e).powerfulBuild === true;
+    const size = actorSize(record(system.traits).size), index = size===null?-1:SIZES.indexOf(size), powerful = record(record(context.actor.flags).dnd5e).powerfulBuild === true;
     const strength = context.bindings['abilities.str.value'], sizeMod = index < 0 ? null : CAPACITY[Math.min(index + Number(powerful), SIZES.length - 1)];
     const thresholds = ['encumbered', 'heavilyEncumbered', 'maximum'].map((key, i) => {
         const bonus = formula(bonuses[key] ?? '', context.bindings), allBonus = formula(bonuses.overall ?? '', context.bindings);
@@ -71,6 +72,9 @@ export function evaluatePhysical(context: RulesContext): {sections: RuleSection[
     const row = (id: string, label: string, value: number | null, note?: string): RuleCell => ({ id, label, value: value === null ? null : `${tenth(value)} ${units ?? ''}`.trim(), state: value === null ? 'pending' : 'calculated', note });
     const cells = [row('weight', 'Carried weight', issues.size ? null : total, [...issues].join(' ') || 'Nested contents and enabled currency weight included once.'),
         ...thresholds.map((value, i) => row(['encumbered', 'heavy', 'capacity'][i], ['Encumbered threshold', 'Heavily encumbered threshold', 'Carrying capacity'][i], value))];
+    const finalSize=context.finalTraits?.['system.traits.size'];
+    const shownSize=finalSize?actorSize(finalSize.value):size;
+    cells.push({id:'size',label:'Size',state:shownSize===null?'pending':'calculated',value:shownSize===null?null:SIZE_LABELS[shownSize],note:'Final size changes do not repeat earlier carrying-capacity preparation.'});
     cells.push({ id: 'mode', label: 'Encumbrance rule', state: context.options.encumbrance ? 'source' : 'pending', value: context.options.encumbrance ?? null, note: 'Thresholds are calculated here. Recorded encumbrance conditions control movement; this view does not create conditions.' });
     const containers = new Map<string, RuleCell[]>();
     for (const item of items.filter(item => item.type === 'container')) {

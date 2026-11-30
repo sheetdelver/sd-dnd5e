@@ -45,5 +45,14 @@
     "src/tests/rules-consumption.test.ts",
     "src/tests/rules-linked-spells.test.ts",
     "src/tests/rules-item-fields.test.ts"
-  ]
+  ],
+  "currentQualification": {
+    "asOf": "2026-11-30 after8e74789",
+    "supersedesHistoricalLimits": [
+      "Final AC-array and dice/string scale effects are now supported in bounded shared maps.",
+      "Scaled/chained/pre-upcast forwarding is now supported; this older probe did not qualify it."
+    ],
+    "reference": "2026-11-30-resumed-coverage.json",
+    "remaining": "Summon/transform execution, complete rider lifecycle, external origins and runtime status context remain open/deferred as classified in the current ledger."
+  }
 }

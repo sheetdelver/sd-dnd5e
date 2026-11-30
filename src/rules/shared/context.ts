@@ -8,6 +8,7 @@ import type { ConditionState } from './conditions';
 export interface RulesContext {
     /** Species hover prepared once before initial effects. */
     preparedHover?: boolean | null;
+    preparedSpecialSenses?: string | null;
     /** Final scale formula aliases; prepared consumers retain expressions. */
     finalScaleExpressions?: Record<string,string|null>;
     finalScalePeriods?: Record<string,string|null>;

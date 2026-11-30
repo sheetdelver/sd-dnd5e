@@ -79,6 +79,14 @@ export function traitSections(context: RulesContext): RuleSection[] {
 }
 
 const SENSES: Record<string, string> = { darkvision: 'Darkvision', blindsight: 'Blindsight', tremorsense: 'Tremorsense', truesight: 'Truesight' };
+export function preparedSpecialSenses(context:RulesContext):string|null {
+    if(context.preparedSpecialSenses!==undefined)return context.preparedSpecialSenses;
+    const source=record(record(record(context.actor.system).attributes).senses);
+    const species=context.owned.filter(item=>item.type==='race'&&record(item.system).identified!==false);
+    const racial=species.length===1?record(record(species[0].system).senses):{};
+    if(species.length>1||[source.special,racial.special].some(value=>value!=null&&typeof value!=='string'))return null;
+    return [text(source.special),text(racial.special)].filter(Boolean).join(';');
+}
 export function sensesSection(context: RulesContext, snapshot?:Record<string,number|null>): RuleSection {
     const source = record(record(record(context.actor.system).attributes).senses), ranges = record(source.ranges);
     const species = context.owned.filter(item => item.type === 'race' && record(item.system).identified !== false);
@@ -96,7 +104,9 @@ export function sensesSection(context: RulesContext, snapshot?:Record<string,num
             note: valid ? `Actor range with species fallback. Final mapped range effects included.${units ? '' : ' Distance units are not recorded.'}`
                 : 'A sense range or the selected species needs valid source data.' };
     });
-    cells.push({ id: 'special', label: 'Special senses', state: species.length > 1 ? 'pending' : 'source',
-        value: species.length > 1 ? null : [text(source.special), text(racial.special)].filter(Boolean).join('; ') || 'None recorded' });
+    const special=context.finalTraits?.['system.attributes.senses.special'];
+    const value=special?special.value:preparedSpecialSenses(context);
+    cells.push({ id: 'special', label: 'Special senses', state:typeof value==='string'?'calculated':'pending',
+        value:typeof value==='string'?value.split(';').map(part=>part.trim()).filter(Boolean).join('; ')||'None recorded':null });
     return { id: 'character-senses', title: 'Senses (base)', ruleId: 'character/senses', cells };
 }

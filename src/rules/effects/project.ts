@@ -9,6 +9,8 @@ import { normalizedTarget } from '../shared/normalize';
 import { applyBooleanFlag606, applyBooleanValue606, BOOLEAN_FLAG_KEYS_606 } from '../../logic/preparation/flag-effects';
 import {initializeTraitSet606,applyTraitSet606} from '../../logic/preparation/trait-fields';
 import {preparedMovement} from '../shared/defenses';
+import {preparedSpecialSenses} from '../shared/traits';
+import {actorStringTarget,initialActorString,applyActorString} from './actor-strings';
 import { sourceRuleFlags606 } from '../../logic/preparation/rule-flags';
 import type { RulesContext } from '../shared/context';
 import { record, pathValue } from '../shared/source';
@@ -65,6 +67,8 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
     const projection: EffectProjection = { scaleText:composeScaleText(context,plan,'initial'), numeric: [], modeStates: {}, actor: structuredClone(context.actor), applied: 0, paths: [], issues: [...plan.issues] };
     if(validProjectionParents(projection.actor,'system.attributes.movement.hover'))
         setProjectedValue(projection.actor,'system.attributes.movement.hover',preparedMovement(context).hover);
+    if(validProjectionParents(projection.actor,'system.attributes.senses.special'))
+        setProjectedValue(projection.actor,'system.attributes.senses.special',preparedSpecialSenses(context));
     const write = (key: string, value: unknown, count = 1) => {
         setProjectedValue(projection.actor, key, value); projection.applied += count; projection.paths.push(key);
     };
@@ -130,6 +134,11 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
             else issue('Unsupported set operation.');
             const result = pathValue(projection.actor, change.key);
             if (Array.isArray(result)) setProjectedValue(projection.actor,change.key,[...new Set(result.map(value=>String(value).trim()))]);
+        } else if(actorStringTarget(change.key)){
+            if(!validProjectionParents(context.actor,change.key)){issue('String field parent data is malformed.');continue;}
+            const initial=initialActorString(change.key,previous);
+            const value=initial===null?null:applyActorString(change.key,initial,change.operation,change.value);
+            if(value===null)issue('String field operation is unavailable.');else write(change.key,value);
         } else if (customTraitPath606(change.key)) {
             const initial = initializeCustomString606(previous);
             const value = initial === null ? null : applyCustomString606(initial,change.operation,change.value);

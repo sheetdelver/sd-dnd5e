@@ -2,6 +2,13 @@
 
 ## Current rules architecture
 
+Standard size effects use native ordinal add/subtract/upgrade/downgrade rules.
+Initial size feeds carrying capacity; late size is displayed without rebuilding
+that capacity. Special senses are combined with species once before effects;
+movement/sense text then shares ordered literal string operations. Enchanted
+activity notes and descriptions flow into the existing sanitized detail view.
+Conditional prose is not interpreted as automatic damage or target effects.
+
 The shared formula binder resolves deterministic parenthetical dice counts and
 faces after known references. It emits literal SDK dice, preserving surrounding
 random expressions and critical/scaling behavior. Plain zero dice become zero;

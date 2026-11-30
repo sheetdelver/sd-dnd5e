@@ -134,5 +134,8 @@ export function movementSection(context: RulesContext): RuleSection {
     const terrain=context.finalTraits?.[terrainPath]?.value ?? (context.finalTraits?.[terrainPath]?null:pathValue(context.actor,terrainPath)??[]);
     const validTerrain=Array.isArray(terrain)&&terrain.every(value=>typeof value==='string');
     cells.push({id:'ignoredDifficultTerrain',label:'Ignored difficult terrain',state:validTerrain?'calculated':'pending',value:validTerrain?terrain.join(', ')||'None':null});
+    const specialPath='system.attributes.movement.special',special=context.finalTraits?.[specialPath];
+    const description=special?special.value:pathValue(context.actor,specialPath)??'';
+    if(description!=='' )cells.push({id:'special',label:'Special movement',state:typeof description==='string'?'calculated':'pending',value:typeof description==='string'?description:null});
     return { id: 'character-movement', title: 'Movement (base)', ruleId: 'character/movement', cells };
 }

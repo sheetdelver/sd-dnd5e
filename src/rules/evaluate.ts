@@ -208,6 +208,8 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     const context = buildRulesContext(projection.actor, options, preparedProficiency?.value);
     context.preparedHover = pathValue(projection.actor,'system.attributes.movement.hover') === true ? true
         : pathValue(projection.actor,'system.attributes.movement.hover') === false ? false : null;
+    const specialSenses=pathValue(projection.actor,'system.attributes.senses.special');
+    context.preparedSpecialSenses=typeof specialSenses==='string'?specialSenses:null;
     applyScaleEffects(context,projection.numeric.filter(result=>result.key.startsWith('system.scale.')));
     applyScaleText(context,projection.scaleText,'initial');
     context.rollRules = collectRollRules(effects, { entries: [], issues: [] });

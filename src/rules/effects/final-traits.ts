@@ -1,4 +1,5 @@
 import {needsOriginContext} from './replacement';
+import {actorStringTarget,initialActorString,applyActorString} from './actor-strings';
 import type { RulesContext } from '../shared/context';
 import { pathValue } from '../shared/source';
 import type { EffectPlan } from './plan';
@@ -12,7 +13,7 @@ export const finalTraitSetTarget = (key: string) => /^system\.traits\.(?:ci|di|d
     || /^system\.traits\.weaponProf\.mastery\.(?:value|bonus)$/.test(key)
     || /^system\.traits\.(?:di|dr|dv|dm)\.bypasses$/.test(key) || key === 'system.attributes.ac.calcs'
     || key === 'system.attributes.movement.ignoredDifficultTerrain';
-export const finalTraitTarget = (key: string) => finalTraitSetTarget(key) || customTraitPath606(key);
+export const finalTraitTarget = (key: string) => finalTraitSetTarget(key) || customTraitPath606(key) || actorStringTarget(key);
 export interface FinalTraitResult {
     key: string; value: string[] | string | null; reason?: string; applied: number;
 }
@@ -28,7 +29,7 @@ export function composeFinalTraits(context: RulesContext, plan: EffectPlan): Fin
     for (const { entry, change } of changes) {
         const set = finalTraitSetTarget(change.key);
         const result = results.get(change.key) ?? { key: change.key, applied: 0,
-            value: set ? initializeTraitSet606(pathValue(context.actor, change.key)) : initializeCustomString606(pathValue(context.actor, change.key)) };
+            value: set ? initializeTraitSet606(pathValue(context.actor, change.key)) : actorStringTarget(change.key)?initialActorString(change.key,pathValue(context.actor,change.key)):initializeCustomString606(pathValue(context.actor, change.key)) };
         results.set(change.key, result);
         const fail = (reason: string) => { result.value = null; result.reason = reason; };
         if (result.reason) continue;
@@ -43,7 +44,7 @@ export function composeFinalTraits(context: RulesContext, plan: EffectPlan): Fin
         if (result.value === null) { fail('Prepared trait is unavailable.'); continue; }
         const value = set && Array.isArray(result.value)
             ? applyTraitSet606(result.value, change.operation, Array.isArray(change.value) ? JSON.stringify(change.value) : change.value, () => true)?.value ?? null
-            : typeof result.value === 'string' ? applyCustomString606(result.value, change.operation, change.value) : null;
+            : typeof result.value === 'string' ? actorStringTarget(change.key)?applyActorString(change.key,result.value,change.operation,change.value):applyCustomString606(result.value, change.operation, change.value) : null;
         if (value === null) { fail('Trait operation requires supported literal values.'); continue; }
         result.value = value; result.applied++;
     }

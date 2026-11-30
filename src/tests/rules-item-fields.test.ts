@@ -49,6 +49,20 @@ console.log('Item enchantments: attunement, prices, weight, uses, flat attacks, 
 }
 console.log('Native enchanted attack ability sets: seed/default composition, legacy alias and stale-source exclusion PASS');
 
+{
+    const item=structuredClone(weapon);
+    item.system.description={value:'Weapon description'};
+    item.system.activities.hit.description={value:'Attack instructions',chatFlavor:'Original note.'};
+    item.effects[0].system.changes=[change('activities[attack].description.chatFlavor','{} On Hit: Use <em>Poison Save</em> activity.'),change('system.unidentified.name','Ordinary Blade')];
+    const source:any={type:'character',system:{abilities:{str:{value:16}}},items:[item]};
+    const before=structuredClone(source),prepared=prepareCharacterContext(source),model=evaluateCharacter(source);
+    assert.deepEqual(prepared.context.itemIssues,{});
+    const action=model.groups.flatMap(g=>g.sections).find(s=>s.itemId==='w'&&s.activityId==='hit')!;
+    assert.match(action.description!,/Weapon description.*Attack instructions.*Original note\. On Hit: Use <em>Poison Save<\/em>/);
+    assert.ok(!action.description!.includes('Ordinary Blade'),'Unidentified fields are not added to public activity descriptions');
+    assert.deepEqual(source,before);
+}
+
 // Named field families actually used by the installed6.1.2 class catalog:
 // Disciple of Life, Agonizing Blast, Signature Spells and Martial Arts.
 {

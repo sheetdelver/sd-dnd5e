@@ -64,3 +64,10 @@ assert.equal(movementCells(movementActor).find(c=>c.id==='hover')?.value,false);
 assert.equal(movementCells(movementActor).find(c=>c.id==='ignoredDifficultTerrain')?.value,'all');
 assert.equal(mappedMovement.sourceContext.actor.system&&pathValue(mappedMovement.sourceContext.actor,'system.attributes.movement.hover'),false);
 assert.deepEqual(originalMovement.system,movementActor.system,'Neither phase mutates source fields');
+
+const special:any={type:'character',system:{attributes:{senses:{special:'Actor sense'}}},items:[{_id:'race',type:'race',system:{senses:{special:'Species sense'}}}],effects:[{system:{changes:[change('attributes.senses.special','See invisible creatures')]}}]};
+const specialCell=(source:any)=>evaluateCharacter(source).groups.flatMap(g=>g.sections).find(s=>s.ruleId==='character/senses')!.cells.find(c=>c.id==='special')!;
+assert.equal(specialCell(special).value,'See invisible creatures','Override follows species preparation, without appending species twice');
+special.effects[0].system.changes=[{...change('attributes.senses.special','; Final sense','add'),phase:'final'}];
+assert.equal(specialCell(special).value,'Actor sense; Species sense; Final sense');
+assert.deepEqual(prepareCharacterContext(special).actorIssues,[]);
