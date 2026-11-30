@@ -7,8 +7,8 @@
 ## Current coverage reconciliation — November30
 
 The [refreshed capability ledger](evidence/2026-11-30-resumed-coverage.json)
-retains the59 active-capability denominator:38 implemented,19 partial,2 missing
-(80.5% midpoint;54 routine families85.2%). The concrete checkpoints below close
+retains the59 active-capability denominator:39 implemented,18 partial,2 missing
+(81.4% midpoint;54 routine families85.2%). The concrete checkpoints below close
 paths within partial categories. They do not establish full native acceptance or
 justify an upper-90s claim.
 
@@ -18,6 +18,23 @@ save/application workflows, concentration and module-owned summon/transform
 calculations/workflows. Original-actor delivery, authoritative clock/combat/scene
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
+
+## November30 — forwarded cantrip resources and H3 reconciliation
+
+Cantrip forwarding methods now expose bounded resource amounts in the existing
+review dialog. Selected amounts affect the outer cause's costs while character
+level continues to govern cantrip formula scaling. Method/amount/level identity
+is retained through journal rebuilds. Linked/scaling regressions,473-file typing
+and isolated390/1440 modal checks pass. The phone capture was inspected; these
+are synthetic checks, not native/operator acceptance.
+
+H3 is now implemented within the rubric's bounded capability definition: exact
+same-item forwarding, chain/cycle/visibility handling, replacement resources and
+Cast method routing, including leveled and cantrip choices. Unfinished destination
+execution is still counted in its own rows (such as E6/H1/H5/H7); routing does not
+complete those workflows. This closes one actual routing category, yielding
+39implemented/18partial/2missing out of59 (81.4%). Routine54 stays85.2% because
+H3 is outside that subset. No target or native-parity claim.
 
 ## November30 — chained and scaled linked casting
 

@@ -12,19 +12,20 @@ export default function CatalogConsumptionModal({ value, onClose }: { value: Rul
     const selectedCause=cause?value.causes?.find(option=>option.value===cause):undefined;
     const fixedCause=selectedCause?.fixed===true;
     const castLevels=selectedCause?selectedCause.castLevels:value.castLevels;
+    const amountOptions=selectedCause?selectedCause.scaling:value.scaling;
     const [castLevel, setCastLevel] = useState(value.defaultCastLevel ?? '');
     const { actorId, operationId, outcome, setOutcome, busy, error, setError, submitted, connected, request, clear } = useReviewedOperation<ConsumptionPlan>(
-        '/api/modules/dnd5e/consumption', 'dnd5e-consumption-v1', { itemId: value.itemId, activityId: value.activityId, slot,...(value.weaponChoices?{weaponChoice}:{}),...(castLevels||value.castLevels?{castLevel}:{}),...(value.scaling?{scaling}:{}),...(value.causes?{cause}:{}) });
+        '/api/modules/dnd5e/consumption', 'dnd5e-consumption-v1', { itemId: value.itemId, activityId: value.activityId, slot,...(value.weaponChoices?{weaponChoice}:{}),...(castLevels||value.castLevels?{castLevel}:{}),...(amountOptions||value.scaling?{scaling}:{}),...(value.causes?{cause}:{}) });
     return <BaseModal open onClose={onClose} title="Review resources" maxWidth={600}><div className="dnd5e-recovery-review">
         <h3>{outcome?.preview.label ?? value.label}</h3>
         <p>Review this activity’s resource costs and recovery. Roll separately; target effects and concentration are handled separately.</p>
         {!operationId && <>
-            {value.causes && <label>Casting method <select aria-label="Casting method" value={cause} disabled={busy} onChange={e=>{const selected=e.target.value?value.causes?.find(option=>option.value===e.target.value):undefined;setCause(e.target.value);setCastLevel(selected?selected.defaultCastLevel??'':value.defaultCastLevel??'');setScaling(e.target.value?'':String(value.scaling?.initialValue??value.scaling?.values[0]??''));setOutcome(undefined);}}>
+            {value.causes && <label>Casting method <select aria-label="Casting method" value={cause} disabled={busy} onChange={e=>{const selected=e.target.value?value.causes?.find(option=>option.value===e.target.value):undefined;setCause(e.target.value);setCastLevel(selected?selected.defaultCastLevel??'':value.defaultCastLevel??'');setScaling(String((selected?selected.scaling:value.scaling)?.initialValue??(selected?selected.scaling:value.scaling)?.values[0]??''));setOutcome(undefined);}}>
                 {value.causes.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
             </select></label>}
-            {value.scaling && !selectedCause && <label>Amount <select aria-label="Amount" value={scaling} disabled={busy} onChange={e => {setScaling(e.target.value); setOutcome(undefined);}}>
-                {value.scaling.values.map(amount => <option key={amount} value={String(amount)}>{amount}</option>)}
-            </select>{value.scaling.note && <span>{value.scaling.note}</span>}</label>}
+            {amountOptions && !fixedCause && <label>Amount <select aria-label="Amount" value={scaling} disabled={busy} onChange={e => {setScaling(e.target.value); setOutcome(undefined);}}>
+                {amountOptions.values.map(amount => <option key={amount} value={String(amount)}>{amount}</option>)}
+            </select>{amountOptions.note && <span>{amountOptions.note}</span>}</label>}
             {castLevels && !fixedCause && <label>Cast level <select aria-label="Cast level" value={castLevel} disabled={busy} onChange={e => {setCastLevel(e.target.value); setOutcome(undefined);}}>
                 {castLevels.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select></label>}
@@ -40,7 +41,7 @@ export default function CatalogConsumptionModal({ value, onClose }: { value: Rul
         {outcome && <>
             <h3>{outcome.phase === 'confirmed' ? 'Resources updated' : 'Resource changes'}</h3>
             {outcome.preview.scaling && <p>Activity amount: {outcome.preview.scaling}</p>}
-            {outcome.preview.castLevel && <p>Cast at level {outcome.preview.castLevel} using the granting item.</p>}
+            {outcome.preview.castLevel && Number(outcome.preview.castLevel)>0 && <p>Cast at level {outcome.preview.castLevel} using the granting item.</p>}
             {outcome.preview.rolls?.length>0&&<><p>Roll these costs once, then check all resources before spending. If the total is unaffordable, nothing is spent.</p><ul>{outcome.preview.rolls.map(roll=><li key={roll.key}>{roll.label}: {roll.formula}{roll.total===undefined?'':` = ${roll.total}`}</li>)}</ul></>}
             <ul>{outcome.preview.changes.map((change, i) => <li key={i}>{change.label}: {String(change.before ?? 'not recorded')} → {change.after}{outcome.completed.includes(change.itemId ?? actorId) ? ' (applied)' : ''}</li>)}
                 {outcome.preview.deletions?.map(row => <li key={row.itemId}>{row.label}{outcome.completed.includes(row.itemId) ? ' (removed)' : ' — this item will be deleted from inventory'}</li>)}

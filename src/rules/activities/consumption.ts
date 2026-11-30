@@ -81,7 +81,7 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     if (linked.reason) issue(linked.reason);
     const selectedCause=cause?descriptor?.causes?.find(option=>option.value===cause):undefined;
     if(cause&&!selectedCause)issue('Choose an available linked casting method.');
-    if(selectedCause&&requestedScaling)issue('Choose a level supported by this casting method; resource amounts are not available.');
+    if(selectedCause&&requestedScaling&&!selectedCause.scaling)issue('Choose a level supported by this casting method; resource amounts are not available.');
     const grantActivity=selectedCause?record(record(record(linked.item?.system).activities)[cause]):linked.activity;
     const grantActivityId=selectedCause?cause:linked.activityId;
 
@@ -93,7 +93,7 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     const selected = descriptor?.requiresSlot ? casting.slots.find(pool => pool.key === slot && descriptor.slots.some(option => option.value === slot)) : null;
     if (descriptor?.requiresSlot && !selected) issue('Choose an available spell-slot pool at or above the spell level.');
     if (!descriptor?.requiresSlot && slot) issue('This activity does not consume a casting slot.');
-    const strength = selectedCause?undefined:resourceScaling(context, item, activity, linked);
+    const strength: ReturnType<typeof resourceScaling> = selectedCause?selectedCause.scaling:resourceScaling(context, item, activity, linked);
     if (strength?.unavailable) issue(strength.unavailable);
     const scaleValue = requestedScaling ? strength?.values.find(value => String(value) === requestedScaling) : strength?.initialValue ?? strength?.values[0];
     if (requestedScaling && scaleValue === undefined) issue('Choose an allowed resource scaling amount.');

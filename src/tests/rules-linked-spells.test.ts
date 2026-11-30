@@ -278,3 +278,25 @@ console.log('Chained/scaled Cast causes: outer costs, per-method levels, fresh r
     assert.equal(formulaRoll(damage,{castLevel:'2'}),'3d6');
 }
 console.log('Pre-upcast Cast alternatives: base-level cause, matching costs/formulas and replay selection PASS');
+
+
+// Cantrip Forward amounts alter resource spending, independently of the
+// character-level cantrip formula and the original source's roll data.
+{
+    const a=structuredClone(actor),grant=a.items[1],cached=a.items[2];
+    cached.system.level=0;grant.system.activities.cast.spell.level=0;
+    grant.system.activities.alternate={type:'forward',name:'Variable cantrip',activity:{id:'cast'},consumption:{scaling:{allowed:true,max:'3'},targets:[{type:'itemUses',value:'1',scaling:{mode:'amount'}}]}};
+    const original=JSON.stringify(a),p=prepareCharacterContext(a,options);
+    const choices=consumptionDescriptor(p.context,p.context.owned[2],cached.system.activities.attack,'attack')!.causes!;
+    assert.deepEqual(choices[1].scaling?.values,[1,2,3]);
+    assert.equal(choices[1].castLevels,undefined);
+    const cost=planConsumption(p.context,p.sourceContext,'cache','attack','',p.actorIssues,'',{},'','3','alternate');
+    assert.deepEqual(cost.issues,[]);
+    assert.equal(cost.scaling,'3');assert.equal(cost.castLevel,'0');
+    assert.deepEqual(cost.changes.map(c=>[c.itemId,c.after]),[['wand',3]]);
+    const replay=planConsumption(p.context,p.sourceContext,'cache','attack','',p.actorIssues,'',{},cost.castLevel,cost.scaling,cost.cause);
+    assert.deepEqual(replay.changes,cost.changes);assert.deepEqual(replay.issues,[]);
+    assert.ok(planConsumption(p.context,p.sourceContext,'cache','attack','',p.actorIssues,'',{},'','4','alternate').issues.length);
+    assert.equal(JSON.stringify(a),original);
+}
+console.log('Cantrip Forward amounts: method-specific bounds, scaled costs, replay and separate level-zero spell context PASS');

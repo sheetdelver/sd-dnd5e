@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Scale forwarded cantrip resources
+
 - Expand alternate casting choices
 
 - Preserve final AC formulas

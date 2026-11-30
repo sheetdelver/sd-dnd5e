@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "1798057",
-  "implementationState": "Resumed module-only checkpoints through chained/scaled/pre-upcast linked casting; advanced execution gaps remain explicit.",
+  "moduleBase": "471dced",
+  "implementationState": "Resumed checkpoints through forwarded cantrip resources. H3 routing/resource composition is implemented; unfinished destination execution remains in its own capabilities.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -747,14 +747,14 @@
       "id": "H3",
       "group": "Other native activity types",
       "capability": "Forward activity execution",
-      "status": "partial",
-      "credit": 0.5,
+      "status": "implemented",
+      "credit": 1,
       "module": [
         "src/rules/activities/forward.ts",
         "src/tests/rules-forward.test.ts"
       ],
       "native": "module/documents/activity/forward.mjs",
-      "limit": "Same-item leaf forwarding and chained/scaled/pre-upcast Forward-to-Cast alternatives share source gating and per-method costs/levels. Variable cantrip amount causes and unsupported leaf workflows remain open."
+      "limit": "Bounded same-item leaf/chain routing, replacement costs and fixed/scaled/pre-upcast/cantrip Forward-to-Cast methods are implemented. Destination activity execution remains separately counted; no native hook parity claim."
     },
     {
       "id": "H4",
@@ -905,10 +905,10 @@
     },
     "summary": {
       "capabilities": 59,
-      "implemented": 38,
-      "partial": 19,
+      "implemented": 39,
+      "partial": 18,
       "missing": 2,
-      "midpoint": 80.5
+      "midpoint": 81.4
     },
     "routineRuleFamilies": {
       "capabilities": 54,
@@ -923,26 +923,26 @@
       "Partial credit is a planning convention, not measured native parity or confidence.",
       "Mixed rule/automation rows retain partial status for unresolved rule/workflow portions.",
       "Feature inventory counts and test totals do not earn completion credit.",
-      "November30 updates close concrete paths within partial categories; no category score was raised from fixture or pack counts."
+      "H3 raised after completing bounded forwarding routing/cost/choice paths; unfinished destination workflows remain in their own rows. Test totals and source inventory earned no credit."
     ]
   },
   "implementationFiles": {
     "module/server.ts": "b256a8132e7b6c965b0c6a1aeed96a8f50de81cecb1a02cdeae13342bec7db6c",
     "src/rules/README.md": "319eb830297d06e10aa4ee15ee129d6c45b760a86c23a7c4cf7165c08d33b8ae",
     "src/rules/activities/attack.ts": "3d8482e816d1ec11ef9f9e98b26c559227c17e6dda323385649fb3150e5b75fb",
-    "src/rules/activities/consumption.ts": "0c6ae1078fa180b967e14bcff33550d168e57a1340376e0837b4231f92c382fa",
+    "src/rules/activities/consumption.ts": "d9ec70451a965a369c3dc8ead946b4f039668d3807960daa7b4e05d556001753",
     "src/rules/activities/enchantment.ts": "f546fb12cbd638976cbbd48f93b5b0cbe05c5e15cffa940a19d8c7cab8b32b90",
     "src/rules/activities/evaluate.ts": "9bf99fba5d75f7fa7bcf0aaf11d44ba4021d8275f323f8197efe0cdb9e35ec59",
     "src/rules/activities/formulas.ts": "1b5e5bcf7e860a55518364945049312df32bcbf8387f40c211d6f444c1b21906",
     "src/rules/activities/forward.ts": "002f34277b4661f12859075bc6c98dcdf9c306da4f5c68614919b530943731fc",
-    "src/rules/activities/linked-spell.ts": "d484335a98f6a0eb019f980df593a3922ea0ed13d5fa4041ca514e2856ba886a",
+    "src/rules/activities/linked-spell.ts": "fb52656cd6d7c6b5753aa5f9b6ecb33159c0c694a99bcd264ff8474867242cb1",
     "src/rules/activities/spell-cache.ts": "6850d6e52b92c895aa828e19df626fe1b7a9cad9dd8b9e2d6d36b529a6f8ad37",
     "src/rules/activities/weapon-modes.ts": "35c443b91226d16f29c51cef4ce0c35c8b2bcdbf58bce8c96b8e8fdc88fb299f",
     "src/rules/effects/final-flags.ts": "1ccdf6803fa7862afd9a9801f8cebffcefa7cfb854841889587c0b2bd29f2720",
     "src/rules/effects/final.ts": "08685fb4f1dfb70cb0d570ddb75595750b0f700195e774963967f7276b0203c8",
     "src/rules/effects/items.ts": "3f5245e1eb1c94364f75b4fdbbc1a29ec8779ebc5484b185e65a7c5eb36e6bef",
     "src/rules/evaluate.ts": "f7879bd96a81d10115a18d8fac0b23827d9a0acb61fa7b947e785f8a1cfbbc72",
-    "src/rules/model.ts": "8e71a2b071d06f4aae3d58fb9e37015cb8d84e58fc43386b8dc3003dc30578b4",
+    "src/rules/model.ts": "fcbe5345fae518005007cba3e9e18116a2f7319998804e7560fd6cf6e4d9777c",
     "src/rules/shared/context.ts": "549e2633bf46471763ce7cc9d8e7da72acf781e124b45b8af56d6734696fce31",
     "src/rules/shared/d20.ts": "70394b1e5f1096df9ae27a7ed665aebbece1d7638dea17f76eb7310bbe6505fa",
     "src/rules/shared/dice-expression.ts": "fd373439f50e699985fb763c4333389f1d92034504dea256f1ea0ee181302164",
@@ -971,7 +971,7 @@
     "src/tests/rules-inventory-items.test.ts": "58ec89291855075880e5b15d200ec65b99ada4e15cb54b6fbd7af5bc74349440",
     "src/tests/rules-inventory-transfer.test.ts": "ec10e11038346841cb5794c710cd0c13a741e0702c9ce36d7b42ddec4b991a8a",
     "src/tests/rules-item-fields.test.ts": "e2c18cfa373020f3d999dbe5392004776fab06aeeff760c2f4dc0e7dbf8715c8",
-    "src/tests/rules-linked-spells.test.ts": "a64bee22ede9cd06ea18f0e8119965e79e93f6596d5a9a6913f295b3f22130e7",
+    "src/tests/rules-linked-spells.test.ts": "9c99179c0d59b54555df1372b9e2f3b32ee22712fa5f33a22b6e4c67c727c260",
     "src/tests/rules-scale-types.test.ts": "dbbe01f361ae14f96c335ead82af23599f46e7149d7c884259f04f347f8e801a",
     "src/tests/rules-scaling.test.ts": "b420ded134cb8d90e846f4ccb65fb895b88394985c9c8dcd13ae7370d8ba4909",
     "src/tests/rules-spell-cache.test.ts": "063ec3bc7840f16693f0df5a26c8569b27996a0ed9277cfaa7871353202e5943",
@@ -986,8 +986,8 @@
     "toolingFiles": 9,
     "toolingChecks": 62,
     "typedFiles": 473,
-    "fullCheckpoint": "Linked casting extension, before final pre-upcast follow-up; owning commit identifies combined checkpoint",
-    "followup": "Final pre-upcast follow-up: linked/forward suites,473-file typing and isolated390/1440 browser checks",
+    "fullCheckpoint": "471dced, before its small pre-upcast follow-up",
+    "followup": "Forwarded cantrip amounts: affected linked/scaling suites,473-file typing and isolated390/1440 browser checks",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

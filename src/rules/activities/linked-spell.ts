@@ -5,7 +5,7 @@ import {activityUnavailable} from './availability';
 import {INVENTORY_TYPES} from '../shared/inventory';
 import type {RulesContext} from '../shared/context';
 import {number, record, text} from '../shared/source';
-import {activityScalingMaximum} from './scaling';
+import {resourceScaling,activityScalingMaximum} from './scaling';
 
 export interface LinkedSpell {
     linked: boolean;
@@ -28,8 +28,12 @@ export function linkedResourceCauses(context:RulesContext,spell:Record<string,un
             ||activityUnavailable(context,linked.item!,id))return [];
         const scaling=record(record(candidate.consumption).scaling),base=number(record(spell.system).level)!;
         if(scaling.allowed===true){
-            // Cantrip amount choices remain separate from leveled upcasting.
-            if(base===0)return [];
+            if(base===0){
+                const amount=resourceScaling(context,spell,activity,{item:linked.item!,activity:candidate,level:0});
+                if(!amount?.values.length||amount.unavailable)return [];
+                return [{value:id,label:text(candidate.name)??'Alternate casting',fixed:false,defaultCastLevel:'0',
+                    scaling:{values:amount.values,initialValue:amount.initialValue,note:amount.note}}];
+            }
             const maximum=activityScalingMaximum(context,linked.item!,scaling.max);
             if(maximum===null||maximum<1)return [];
             const levels=Array.from({length:Math.min(10-base,Math.floor(maximum))},(_,index)=>base+index);

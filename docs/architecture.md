@@ -2,13 +2,12 @@
 
 ## Current rules architecture
 
-A direct fixed-level Forward → Cast path reuses the Cast activity’s canonical
-spell copy. Its eligible alternative appears in the spell’s resource descriptor;
-server review rebuilds eligibility from exact owned identities and substitutes
-only the chosen forwarding costs, suppressing spell and ordinary Cast costs.
-The module consumption route accepts an optional cause activity ID. Scaled,
-chained and pre-upcast alternatives remain unavailable. No new SDK contract,
-second cache, native hook execution or target creation is implied.
+Forward → Cast paths reuse the Cast activity’s canonical spell copy. Eligible
+alternatives carry their own bounded levels or cantrip resource amounts. Server
+review rebuilds exact owned identities, checks every forwarding link and applies
+only the selected outer costs. Fixed, scaled, chained and pre-upcast methods share
+the same model and journal replay validation; cycles and unresolved maxima remain
+unavailable. This does not execute destination hooks or create targets.
 
 Numeric owned progression effects (number, CR, distance and usage) now compose
 in either preparation phase. CR/usage retain their nonnegative bounds, usage
@@ -2558,4 +2557,6 @@ has its own validated level range. An explicit Forward method starts at the
 spell's base level even if the canonical Cast specifies a higher level. Roll
 choices include the qualified level ranges; resource review validates the chosen
 method independently. Only its costs are applied, and journal rebuilds retain
-the selected method/level. Variable cantrip amounts through Forward remain manual.
+the selected method/level. Cantrip alternatives expose bounded resource amounts while keeping character-level
+cantrip formula scaling separate. Destination activities retain their own supported
+workflow boundaries.
