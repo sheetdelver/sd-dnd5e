@@ -11,6 +11,21 @@ const FIELDS: Record<string, string[]> = {
 const ACTION_GROUPS: Record<string, string> = { attack: 'Attacks', damage: 'Damage', heal: 'Healing', save: 'Saving throws', utility: 'Utility', enchant: 'Enchantments', cast: 'Granted spells', forward: 'Linked actions' };
 const usable = (cell: RuleSection['cells'][number]) => cell.state !== 'missing' && cell.value !== 'No configured limit';
 
+/** Contextual health display over evaluated values; roll eligibility stays in session rules. */
+export function sheetHealthPresentation(groups: RuleGroup[]) {
+    const overview = groups.find(group => group.id === 'overview')?.sections ?? [];
+    const hp = overview.find(section => section.ruleId === 'character/health')?.cells.find(cell => cell.id === 'hp');
+    const session = overview.find(section => section.ruleId === 'character/session');
+    const select = (id: string, title: string, ids: string[]): RuleSection | undefined => session && ({
+        id, title, ruleId: session.ruleId, cells: session.cells.filter(cell => ids.includes(cell.id)),
+    });
+    return {
+        deathSaves: hp?.value === 0 && hp.state !== 'pending' && hp.state !== 'missing'
+            ? select('death-saves', 'Death saves', ['death', 'success', 'failure']) : undefined,
+        concentration: select('concentration', 'Concentration', ['concentration']),
+    };
+}
+
 /** Presentation metadata from evaluated cells, never a second source-data calculation path. */
 export function attachListPresentation(groups: RuleGroup[]): void {
     const effects = groups.find(group => group.id === 'effects')?.sections.filter(section => section.ruleId === 'effects/source') ?? [];

@@ -4,6 +4,36 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — checkpoint1 health/header correction
+
+User review rejected the redundant Health & recovery block and the jarring switch
+between full statistics and a compact summary. Removed both the extra block and
+the replacement summary. One shared stat header remains mounted across tabs;
+working pages retain their full width. Existing HP owns health details, hit dice
+and contextual death saves. Concentration remains in Checks & saves.
+
+Verified both [2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/combat)
+and [2024 rules](https://www.dndbeyond.com/sources/dnd/br-2024/playing-the-game):
+death saves occur at the start of a turn at0HP; Stable creatures do not roll them.
+Local native6.1.2 character-sidebar.hbs/CharacterActorSheet keeps death controls
+in a collapsible tray beneath HP/hit dice, rather than a Health & recovery section.
+The module now displays the controls only at known0HP, even if temporary HP is
+present. Existing operation eligibility is unchanged; this display correction is
+not new stabilization/death automation or a full health-rules parity claim.
+
+Focused projection assertions cover positive/zero/unknown currentHP and temporary
+HP; concentration and full reference data remain intact. Explicit537-file typing
+passes. Rendered isolated browser checks at1440/390 pass across all eight tabs,
+asserting an unchanged stat-header size, no extra health block, healthy/zero-HP
+presentation, nested dialogs/controls, search and read-only behavior. Screenshots
+inspected. No live Actor edits or new service connections for this correction.
+User also accepted retaining this module layout and requested more prominent
+tabs after supplying a current Beyond reference. Tabs now use44px bordered
+buttons with a filled/inset active state and8px spacing; focused rendered styling
+inspection passes. Beyond replica claims are removed from the current feature
+summary. Prior checkpoint screenshots remain dated historical evidence, superseded in
+header layout by this review; operator acceptance of the correction is pending.
+
 ## November30 — ADR0005 checkpoint1, ready for layout review
 
 User accepted the plan. The sheet now has a full Overview and wide working pages

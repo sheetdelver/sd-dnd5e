@@ -1,5 +1,9 @@
 # Shared shell / inspector checkpoint
 
+Historical capture: subsequent operator review replaced the compact summary with
+a persistent stat header and removed Health & recovery. These images document the
+first checkpoint, not the current header layout.
+
 Captured November30,2026 from the actual local Core0.22.4 host on localhost8000,
 D&D module0.4.1 experimental branch with ADR0005 checkpoint1 changes,
 Foundry14.371 / D&D6.1.2, Chrome158, passwordless ptest viewing Krusky.

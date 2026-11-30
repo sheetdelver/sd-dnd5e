@@ -5,7 +5,7 @@ Support is still in development.
 
 ## Features
 
-- D&D Beyond-style Overview, wider task pages and mobile navigation.
+- Themed character sheets, persistent statistics and mobile navigation.
 - Shared class/species progression, stats, equipment and spellcasting calculations.
 - Consistent sheet, dashboard and combat health summaries.
 - Skill/tool checks with ability, combined-training and travel-pace choices.

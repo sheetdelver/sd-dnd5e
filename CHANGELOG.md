@@ -4,6 +4,10 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Strengthen sheet tab navigation
+- Keep statistics across tabs
+- Show contextual death saves
+
 - Wider sheet working pages
 - Structured shared item inspectors
 - Restore dialog return focus

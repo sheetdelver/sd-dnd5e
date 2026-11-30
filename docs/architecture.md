@@ -22,8 +22,8 @@ Core-authorized source and declared world settings enter this pure pipeline:
    calculations prepare the character. `effects/final.ts` captures qualified cached
    numeric outputs and applies final changes without re-running earlier dependencies.
    The resulting `CharacterRulesModel` is shared by reads and operations.
-5. `CatalogView` formats that model in the established D&D Beyond-style desktop
-   and mobile layouts. It never interprets raw Actor rules.
+5. `CatalogView` formats that model in themed desktop and mobile layouts.
+   The user-selected composition is not a replica of D&D Beyond. It never interprets raw Actor rules.
 
 The sheet mounts the SDK `PageHeader` without a heading, keeping character identity
 in the sheet and dashboard navigation in Core-owned chrome. Its placement covers
@@ -51,9 +51,11 @@ Effects and health summaries. Spellcasting pools collapse into compact
 rows; zero-capacity slots remain available in inspection. Background documents
 appear with character identity on Background. Notes remains an explicit placeholder.
 
-`CatalogView` mounts one content page at a time. Overview retains ability tiles,
-saves, skills/tools, senses, training and health controls. Working pages have a
-compact play summary and quick Checks & saves / Health & recovery inspectors;
+`CatalogView` mounts one content page at a time. Prominent bordered navigation buttons mark the selected page. The same top ability/stat rows and HP panel stay mounted across every tab;
+Overview adds saves, skills/tools, senses and training. The shared presentation
+helper exposes death-save cells inside HP only at known0currentHP, without
+changing their existing roll eligibility. Hit dice and health inspection open
+from the HP panel; concentration is available through Checks & saves;
 existing rest and SDK dashboard navigation remain accessible. Values and operation
 descriptors still come from the shared model. The mobile bar optionally registers
 with the existing SDK bottom-navigation contract (introduced in SDK2.3.0 / UI

@@ -100,6 +100,12 @@ broad styling polish. Keep the rules audit as the coverage ledger. Contextual ro
 content translation and convergence remain open; do not use UI improvements to
 raise rule-coverage percentages. Preserve all
 existing controls, source restrictions and operation descriptors during alignment.
+The checkpoint1 review rejected a separate Health & recovery block and a changing
+top row: keep the existing statistics mounted across tabs, with contextual death
+saves inside HP at0HP. Hit dice/rest/concentration remain accessible without
+reintroducing that block. The user accepts the module layout with stronger tab
+buttons; Beyond is a reference, not a replica claim or a request to restore its
+side-column composition.
 
 This is an independent SheetDelver system-module repository. Keep its code,
 tests, documentation, audits and handoff here. Core and sibling modules are

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { evaluateCharacter } from '../rules/evaluate';
+import { sheetHealthPresentation } from '../rules/shared/presentation';
 
 const effect = (id: string, name: string) => ({_id:id, name, disabled:false, transfer:false, system:{changes:[{key:'system.abilities.str.value', type:'add', value:'1', phase:'initial'}]}});
 const item = (id: string, identified = true) => ({_id:id, name:'Matching name', type:'weapon', system:{identified, quantity:1, description:{value:'Known description'}, activities:{attack:{type:'attack', attack:{type:{value:'melee',classification:'weapon'}}}}}, effects:[effect('effect', id+' effect')]});
@@ -20,3 +21,14 @@ assert.ok(!first.effects?.some(section=>section.title==='Character effect'),'Act
 assert.deepEqual(actor,original);
 assert.doesNotThrow(()=>JSON.stringify(model),'Related effects cannot form cycles');
 console.log('Inspector projection: exact item effects, source eligibility, controls, hidden content and immutable source PASS');
+
+assert.equal(sheetHealthPresentation(model.groups).deathSaves,undefined,'Healthy characters have no death-save panel');
+for (const hp of [0, null, undefined]) {
+    const source = structuredClone(actor);
+    Object.assign(source.system.attributes.hp,{value:hp,temp:10});
+    const projected = evaluateCharacter(source), health = sheetHealthPresentation(projected.groups);
+    assert.equal(!!health.deathSaves,hp===0,'Only known zero HP reveals death saves; temporary HP does not replace current HP');
+    if(health.deathSaves) assert.deepEqual(health.deathSaves.cells.map(cell=>cell.id),['death','success','failure']);
+    assert.equal(health.concentration?.cells[0]?.id,'concentration','Concentration remains available separately');
+}
+console.log('Contextual health: positive/zero/unknown HP, temporary HP and separate concentration PASS');

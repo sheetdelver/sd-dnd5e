@@ -19,12 +19,15 @@ relevant columns and focused item/spell/feature dialogs. This updates presentati
 within [ADR-0004](0004-data-driven-character-rules.md); the shared rules evaluator,
 source authority, public SDK operations and command journal remain unchanged.
 
-Keep a full **Overview** for abilities, saves, skills, tools, senses, training and
-identity. Other pages use a compact play summary with HP/temp HP, AC, initiative,
-speed, inspiration, hit dice, conditions and rest access, leaving room for the
-selected content. Checks and saves remain accessible through Overview and a quick
-inspection entry; moving a control must not remove it. At phone widths use one
-content column and the existing navigation/inset contracts.
+Keep the same top statistics, including abilities and the existing HP panel,
+mounted across every tab. **Overview** adds saves, skills/tools, senses and
+training beneath that shared header; other tabs use the full content width.
+Checks and saves remain accessible through a quick inspection entry. Hit dice
+open from the HP panel, and rest keeps its existing controls. Death-save controls
+appear within HP only when current HP is known to be0; unknown HP is not treated
+as dying. Roll eligibility and stable/dead outcomes remain owned by existing
+session/health rules. No separate Health & recovery block. At phone widths retain
+responsive statistics and the existing navigation/inset contracts.
 
 Use one inspector for items, spells, features and actions, with applicable
 Description, Actions, Effects and Details sections. A short mechanical summary
@@ -118,3 +121,18 @@ and actual-host checks. Review the desktop and phone layout before broad styling
 polish. Checkpoints2–4 remain open, including contextual columns, readable native
 markup, biography/notes and final native/coverage convergence. No new rules-parity
 credit or completed-ADR claim follows from this checkpoint.
+
+### Checkpoint1 operator correction
+
+The user rejected the extra Health & recovery block and the top statistics
+changing shape between Overview and other tabs. The shared top statistics now
+remain mounted across pages. HP owns contextual death saves; hit dice and health
+details stay accessible within that panel, and concentration remains in Checks &
+saves. This supersedes checkpoint1's compact-summary layout, not its wider content
+pages or shared inspector. The active audit records rules/native verification and
+focused regression evidence. Further operator review and checkpoints2–4 remain open.
+
+The user supplied a current Beyond screenshot and accepted the module's own
+layout with refinements, not a replica claim. Navigation now uses separated,
+bordered buttons with a filled/inset selected state. Preserve this selected
+layout rather than restoring Beyond's side columns by inference.
