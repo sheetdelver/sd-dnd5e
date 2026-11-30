@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { evaluateCharacter } from '../rules/evaluate';
+import {findRoll,rollFormula} from '../rules/shared/rolls';
 
 const change = (key: string, value: unknown, type = 'add') => ({ key, value, type });
 const actor = { type: 'character', name: 'Projected wizard', system: {
@@ -24,4 +25,30 @@ assert.equal(model.calculation?.appliedEffects, 7);
 assert.deepEqual(model.calculation?.issues, []);
 assert.ok(JSON.stringify(model.groups[0].sections.find(s => s.ruleId === 'character/training')).includes('Elvish'));
 assert.equal(JSON.stringify(actor), before, 'Projected values never overwrite persisted source');
+// Native6.1.2 pack shapes: Feral Instinct and Devil's/Witch Sight. No class-name special cases.
+const native:any=structuredClone(actor);
+native.effects=[{name:'Native feature grants',system:{changes:[
+    change('flags.dnd5e.initiativeAdv',true,'override'),
+    change('system.attributes.senses.darkvision',120,'upgrade'),
+    change('system.attributes.senses.ranges.truesight',30,'upgrade'),
+]}}];
+native.system.attributes.senses={ranges:{darkvision:null,truesight:null,blindsight:null}};
+native.items.push({_id:'species',type:'race',system:{senses:{ranges:{darkvision:60,blindsight:10}}}});
+const nativeBefore=JSON.stringify(native),options={rulesVersion:'modern' as const,proficiencyMode:'bonus' as const,initiativeScore:'none' as const,initiativeTiebreaker:false,distanceUnit:'ft' as const};
+const nativeModel=evaluateCharacter(native,options);
+assert.deepEqual(nativeModel.calculation?.issues,[]);
+assert.equal(rollFormula(findRoll(nativeModel,'initiative:initiative')!),'2d20kh1+1');
+const sense=(m:ReturnType<typeof evaluateCharacter>,id:string)=>m.groups[0].sections.find(s=>s.ruleId==='character/senses')!.cells.find(c=>c.id===id)!.value;
+assert.equal(sense(nativeModel,'darkvision'),'120 ft');
+assert.equal(sense(nativeModel,'truesight'),'30 ft');
+assert.equal(sense(nativeModel,'blindsight'),'10 ft');
+assert.equal(JSON.stringify(native),nativeBefore);
+native.effects[0].system.changes.push(change('system.attributes.senses.ranges.blindsight',30,'downgrade'));
+assert.equal(sense(evaluateCharacter(native,options),'blindsight'),'10 ft','Downgrade against null retains null and the later species fallback');
+native.effects[0].system.changes[0].phase='final';
+assert.equal(rollFormula(findRoll(evaluateCharacter(native,options),'initiative:initiative')!),'2d20kh1+1','Legacy initiative effect shim also reaches final roll modes');
+native.effects[0].disabled=true;
+const disabled=evaluateCharacter(native,options);
+assert.equal(rollFormula(findRoll(disabled,'initiative:initiative')!),'1d20+1');
+assert.equal(sense(disabled,'darkvision'),'60 ft');
 console.log('D&D shared projection: effect changes propagate through HP, checks, AC, casting, flags and traits PASS');

@@ -4,6 +4,24 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — native feature initiative and senses
+
+An offline probe of 613 items from verified copies of the installed6.1.2
+classes24/classfeatures/races/origins24 packs found concrete shared mapping gaps.
+It is gap discovery using synthetic ownership, not native feature acceptance.
+Feral Instinct's legacy initiative flag now follows ActiveEffect5e.SHIM_FIELDS
+(key, operation and value), including final-phase use. Devil's Sight's old sense
+path normalizes to ranges. Witch Sight/Feral Senses upgrades now raise nullable
+ranges as Foundry14 NumberField does; non-winning comparisons retain null and
+later species fallback. Disabled effects and immutable source are covered.
+
+References: native ActiveEffect5e.SHIM_FIELDS/_applyChangeShim, SensesField,
+Foundry14 NumberField._applyChangeUpgrade/_applyChangeDowngrade. Focused projection,
+traits and final-flags suites passed. The full maintained suite and typing are
+recorded in the current handoff. No UI, contract, compatibility or release change.
+Critical flags, class scale adjustments, custom AC grants and additional predicate
+contexts remain under investigation; this checkpoint does not close their categories.
+
 ## November30 — optional cantrip resource amounts
 
 Cantrips with consumption scaling enabled now offer the configured amount choices

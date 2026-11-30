@@ -2,7 +2,7 @@ import { rollBoundTarget } from './roll-targets';
 /** Native6.1.2 Common/Creature NumberField constraints for the initial phase.
  * Extend this registry as additional schema families and phases are mapped. */
 import { SKILL_LABELS, TOOL_LABELS_606 } from '../../logic/preparation/check-identities';
-export interface NumericTarget { label: string; initial: number | null; nullableFinal?: boolean; integer?: boolean; min: number; max?: number; step?: number; choices?: readonly number[] }
+export interface NumericTarget { label: string; initial: number | null; nullableFinal?: boolean; nullableArithmetic?: boolean; integer?: boolean; min: number; max?: number; step?: number; choices?: readonly number[] }
 const ABILITIES: Record<string, string> = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
 export function numericTarget(key: string): NumericTarget | null {
     if (key.split('.').some(part => ['__proto__', 'constructor', 'prototype'].includes(part))) return null;
@@ -20,7 +20,7 @@ export function numericTarget(key: string): NumericTarget | null {
     };
     if (Object.hasOwn(scalar,key)) return scalar[key];
     const sense = /^system\.attributes\.senses\.ranges\.(blindsight|darkvision|tremorsense|truesight)$/.exec(key);
-    if (sense) return {label:`${sense[1]} range`,initial:null,integer:true,min:0};
+    if (sense) return {label:`${sense[1]} range`,initial:null,nullableArithmetic:true,integer:true,min:0};
     if (rollBoundTarget(key)) return {label:key.endsWith('.min') ? 'Minimum d20 result' : 'Maximum d20 result',initial:null,nullableFinal:true,integer:true,min:1,max:20};
     const globalTraining = /^system\.rolls\.ability\.(check|save|skill|tool)\.proficiency$/.exec(key);
     if (globalTraining) return {label:`${globalTraining[1]} proficiency`,initial:0,min:0,

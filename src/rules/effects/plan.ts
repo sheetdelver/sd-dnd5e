@@ -1,5 +1,6 @@
 import {bindItemPredicate} from './item-predicates';
 import {localEffectDependency} from './dependency';
+import {normalizedTarget} from '../shared/normalize';
 import type { RulesContext } from '../shared/context';
 import { itemName, number, record, text } from '../shared/source';
 import { initialPredicate } from './predicates';
@@ -26,8 +27,10 @@ function normalizedChanges(effect: Record<string, unknown>): { changes: EffectCh
     if (!Array.isArray(raw)) return { changes: [], changesIssue: 'The effect change list is malformed.' };
     return { changes: raw.map((raw, index) => {
         const change = record(raw), mode = number(change.mode);
-        return { key: text(change.key) ?? '', operation: text(change.type) ?? (mode === null ? 'add' : LEGACY_EFFECT_OPERATIONS[mode] ?? `custom.${mode}`),
-            value: change.value, phase: text(change.phase) ?? 'initial', priority: number(change.priority),
+        const initiativeShim = change.key === 'flags.dnd5e.initiativeAdv';
+        // Native ActiveEffect5e.SHIM_FIELDS changes all three operands for this legacy flag.
+        return { key: initiativeShim ? 'system.attributes.init.roll.mode' : normalizedTarget(text(change.key) ?? ''), operation: initiativeShim ? 'add' : text(change.type) ?? (mode === null ? 'add' : LEGACY_EFFECT_OPERATIONS[mode] ?? `custom.${mode}`),
+            value: initiativeShim ? 1 : change.value, phase: text(change.phase) ?? 'initial', priority: number(change.priority),
             conditions: change.conditions, replacement: text(change.replacement) ?? '', index };
     }) };
 }

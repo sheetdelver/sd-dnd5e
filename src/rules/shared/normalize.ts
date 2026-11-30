@@ -15,6 +15,7 @@ export function normalizedTarget(key: string): string {
     if (Object.hasOwn(BONUSES, path)) return `system.${BONUSES[path]}`;
     return key.replace(/^(system\.abilities\.[a-z]+)\.bonuses\.(check|save)$/, '$1.$2.roll.bonus')
         .replace(/^(system\.(?:skills|tools)\.[a-zA-Z0-9_-]+)\.bonuses\.check$/, '$1.roll.bonus')
+        .replace(/^(system\.attributes\.senses)\.(blindsight|darkvision|tremorsense|truesight)$/, '$1.ranges.$2')
         .replace(/^(system\.attributes\.movement)\.(walk|fly|swim|climb|burrow)$/, '$1.speeds.$2');
 }
 function set(object: Record<string, unknown>, path: string, value: unknown) {

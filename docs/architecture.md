@@ -2,6 +2,10 @@
 
 ## Current rules architecture
 
+Effect normalization applies native field aliases once, including the legacy
+initiative flag’s operation/value shim. Nullable sense ranges use Foundry NumberField
+arithmetic and comparison semantics before species fallback; source stays unchanged.
+
 [ADR0004](adr/0004-data-driven-character-rules.md) and the
 [active audit](audits/2026-11-27-rules-catalog.md) govern the catalog refactor.
 The module remains experimental. The historical implementation notes below

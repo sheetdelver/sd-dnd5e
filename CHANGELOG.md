@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Honor native initiative/sense grants
+
 - Support configurable cantrip costs
 - Preserve granting-item formula context
 

@@ -20,7 +20,7 @@ const operationFor = (key: string) => Object.hasOwn(OPERATIONS, key) ? OPERATION
 export const effectPriority = (change: EffectChange) => change.priority ?? operationFor(change.operation)?.priority ?? 0;
 export interface NumericEffectResult {
     key: string; label: string; before: number | null; value: number | null; reason?: string;
-    contributions: { effect: string; operation: string; before: number | null; after: number }[];
+    contributions: { effect: string; operation: string; before: number | null; after: number | null }[];
 }
 
 /** Initial-phase preview only. Does not promote an intermediate to an effective stat. */
@@ -69,7 +69,7 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
             const operation = operationFor(change.operation);
             if (!operation) return fail('Custom or nonnumeric operation requires a separate rule.');
             const current = result.value;
-            if (current === null && change.operation !== 'override') return fail('A nullable value requires an override before arithmetic.');
+            if (current === null && change.operation !== 'override' && !target.nullableArithmetic) return fail('A nullable value requires an override before arithmetic.');
             let updated: number;
             // D&D bounded add/subtract never reduce/increase an already over-limit value.
             const limitSyntax = change.operation === 'add' ? '<=' : change.operation === 'subtract' ? '>=' : null;
@@ -81,6 +81,12 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
                 if (change.value === null || change.value === undefined) return fail('The numeric change value is missing.');
                 const delta = formula(change.value, bindings);
                 if (delta === null) return fail('Change formula requires unavailable context or nondeterministic evaluation.');
+                // Foundry14 NumberField comparisons retain null when no upgrade/downgrade
+                // wins; arithmetic coerces it to zero. Null still allows species fallback.
+                if (current === null && target.nullableArithmetic && (change.operation === 'upgrade' && delta <= 0 || change.operation === 'downgrade' && delta >= 0)) {
+                    result.contributions.push({ effect: entry.name, operation: change.operation, before: current, after: null });
+                    continue;
+                }
                 updated = operation.apply(current ?? 0, delta);
             }
             const cleaned = cleanNumeric(updated, target);
