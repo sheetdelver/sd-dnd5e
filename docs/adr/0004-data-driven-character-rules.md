@@ -28,6 +28,11 @@ owned-item dialogs reuse the evaluated activities. Notes remains unimplemented.
 Shared metadata and calculated weights feed the presentation. This does
 not close unresolved rules or native enchantment acceptance.
 
+The subsequent November30 [visual audit](../audits/2026-11-30-sheet-ui.md) and
+[ADR-0005 proposal](0005-character-sheet-presentation.md) evaluate the layout and
+inspection workflows against live Foundry and published Beyond references.
+That proposal is pending review and preserves this shared-calculation boundary.
+
 The user selected this approach after native-client evaluation and review of
 DDB Importer. Browser independence is a requirement. A native browser, Beyond
 account, companion, proxy or imported prepared snapshot is not a runtime dependency.

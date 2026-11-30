@@ -4,6 +4,18 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## November30 — visual alignment audit, awaiting review
+
+The [live visual audit](2026-11-30-sheet-ui.md) compares native Foundry pages and
+dialogs with the current Core-hosted sheet and official Beyond references.
+[ADR-0005](../adr/0005-character-sheet-presentation.md) proposes contextual lists,
+shared inspectors and more content space while retaining existing coverage.
+No UI or rules implementation changed during this audit. Raw native description
+markup, ambiguous quick-action labels, missing biography/notes and confusing
+effect status presentation are explicit findings. The coverage baseline and
+enchantment acceptance below are unchanged. This remains the active coverage
+ledger; the visual report is its supporting presentation audit.
+
 ## November30 — sheet-wide usability follow-up
 
 User rejected inventory-only application of the pattern. Shared compact lists

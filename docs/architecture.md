@@ -7,6 +7,10 @@
 The module remains experimental. The historical implementation notes below
 explain retained code; they are not the current queue or current support claims.
 
+The [visual alignment proposal](adr/0005-character-sheet-presentation.md) is under
+review. Its [audit](audits/2026-11-30-sheet-ui.md) identifies presentation and content
+gaps in the current implementation below; no proposed layout is implemented yet.
+
 Core-authorized source and declared world settings enter this pure pipeline:
 
 1. `shared/normalize.ts` clones source and applies supported native schema aliases.

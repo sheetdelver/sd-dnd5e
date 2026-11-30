@@ -3,9 +3,14 @@
 The current plan is [Rules catalog and playable sheet](2026-11-27-rules-catalog.md),
 with [ADR-0004](../adr/0004-data-driven-character-rules.md). The user selected a
 maintained rules catalog/shared evaluator and presentation-only sheets, without a
-native runtime dependency. The first catalog/source-model/responsive-renderer landmark is implemented.
-Class/species feature contributions and effective calculations are next; complete
-rules mapping and table acceptance remain pending.
+native runtime dependency. Shared calculations and ordinary controls are implemented;
+advanced rule mapping and table acceptance remain pending. The current numerical
+assessment and its limitations are maintained in that report.
+
+The [November30 visual audit](2026-11-30-sheet-ui.md) is supporting evidence for
+the current presentation review. [ADR-0005](../adr/0005-character-sheet-presentation.md)
+proposes alignment after inspecting live native and Core-hosted sheets; it is
+not an implemented redesign or additional rules-coverage credit.
 
 [Table readiness and recovery](2026-11-26-table-readiness.md) retains findings
 TR-01–12, initial fixes and native-boundary evidence. The new plan carries forward
