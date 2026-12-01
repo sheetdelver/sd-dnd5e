@@ -186,3 +186,5 @@ Activity responses reuse `shared/rolls.ts` and `activities/responses.ts` for cur
 `shared/casting.ts` supplies one slot-pool view for display, formula references, spending and recovery. Initial override/current changes precede progression; final maxima/current changes preserve that prepared ordering. Source counters remain separate write preconditions.
 
 `shared/rest-expiry.ts` includes exact local Cast spell caches in effect-bundle closure. Cache identity requires the activity link and matching source UUID; ambiguous/concealed copies cannot be silently deleted.
+
+`activities/enchantment-level.ts` validates ordinary/linked casting-level choices and produces a private application context. Preview and server application reuse it; actor preparation is not repeated on already projected data.

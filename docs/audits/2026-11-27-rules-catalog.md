@@ -19,6 +19,23 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — selected-level enchantment application
+
+Permanent spell enchantments now have casting-level selection in the existing
+dialog. Shared preparation validates ordinary slot capacities and bounded linked
+levels, then previews profile gates and origin substitutions. The server rebuilds
+the same choice and writes only the reviewed enchantment. Source flags, spell
+slots and granting templates remain unchanged; invalid levels and nonowners fail.
+Native6.1.2 usage scaling, relevantLevel and item/linked Scaling precedence provide
+the oracle. This is not automatic casting or resource spending.
+
+Ordinary and linked application/journal regressions pass. The actual dialog was
+exercised at390/1440px with intercepted network: selection, updated preview and
+submitted casting level pass; the phone render was inspected. The full71-module-suite /
+9-tooling-file (62checks) run and482-file typing pass.
+No native/operator acceptance or capability-score promotion. Timed/concentration
+application and advanced rider creation remain open.
+
 ## November30 — cached spell dependency cleanup
 
 Removing an attached Cast activity previously left its cached spell behind. The

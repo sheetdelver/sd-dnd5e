@@ -2,6 +2,15 @@
 
 ## Current rules architecture
 
+Permanent spell enchantments offer available casting levels in their existing
+dialog. Ordinary levels use prepared slot capacities; linked levels respect the
+grant’s configured range. The owner-bound `enchantment` preview action returns
+shared profile/target previews without writes. Apply independently validates the
+selected level and substitutes from a private scaled item, preserving native
+explicit-level versus linked Scaling precedence. Neither preview nor application
+changes source flags or spends slots. The UI retires previews on character/session
+changes and sends choices, never replacement effect payloads.
+
 Stored effect-bundle removal includes exact Cast-activity spell caches, following
 native activity deletion cleanup without relying on a browser hook. Copies are
 deleted before their granting activity; duplicate, stale or concealed cache

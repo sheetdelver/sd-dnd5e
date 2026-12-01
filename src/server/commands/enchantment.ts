@@ -3,7 +3,7 @@ import type {ModuleServerRequest} from '@sheet-delver/sdk/server';
 import {resolveRulesContext} from '../../logic/rules-context';
 import {prepareCharacterContext} from '../../rules/evaluate';
 import {catalogOptions} from '../../rules/shared/options';
-import {enchantmentPlan} from '../../rules/activities/enchantment';
+import {enchantmentChoice,enchantmentPlan} from '../../rules/activities/enchantment';
 import {record, text} from '../../rules/shared/source';
 import {ownedCharacter, characterFingerprint,documentChangesDriver} from './document-changes';
 import {CommandJournal, commandJournal, type CommandRecord, type CommandReceipt} from './journal';
@@ -11,13 +11,24 @@ import {enchantmentRiderDriver, riderSteps} from './enchantment-riders';
 
 export class EnchantmentCommands {
     constructor(private journal: CommandJournal = commandJournal) {}
-    async apply(req: ModuleServerRequest, actorId: string, operationId: string, itemId: string, activityId: string, targetId: string, profileId: string, action: 'apply' | 'remove') {
+    async preview(req:ModuleServerRequest,actorId:string,itemId:string,activityId:string,level:string){
+        const actor=await ownedCharacter(req,actorId),rules=resolveRulesContext(req.runtime.world?.snapshot());
+        if(rules.status!=='supported')throw new SdkError('not_ready','World rules are unavailable');
+        const context=prepareCharacterContext(actor,catalogOptions(rules)).context,item=context.owned.find(row=>row._id===itemId);
+        if(!item)throw new SdkError('validation','Choose an owned enchantment activity.');
+        try{
+            const choice=enchantmentChoice(context,item,activityId,level);
+            if(!choice)throw Error('Choose an owned enchantment activity.');
+            return choice;
+        }catch(cause){throw new SdkError('validation',(cause as Error).message);}
+    }
+    async apply(req: ModuleServerRequest, actorId: string, operationId: string, itemId: string, activityId: string, targetId: string, profileId: string, action: 'apply' | 'remove',level='') {
         const actor = await ownedCharacter(req, actorId), old = await this.journal.inspect(req, actorId, operationId);
         if (old) return this.view(old);
         const rules = resolveRulesContext(req.runtime.world?.snapshot());
         if (rules.status !== 'supported') throw new SdkError('not_ready', 'World rules are unavailable');
         let change: ReturnType<typeof enchantmentPlan>;
-        try {change = enchantmentPlan(prepareCharacterContext(actor, catalogOptions(rules)).context, itemId, activityId, targetId, profileId, action);}
+        try {change = enchantmentPlan(prepareCharacterContext(actor, catalogOptions(rules)).context, itemId, activityId, targetId, profileId, action,level);}
         catch (cause) {throw new SdkError('validation', (cause as Error).message);}
         const parent = {type: `Actor.${actorId}.Item`, id: targetId};
         const bundled=change.riders&&(change.riders.activities.length>0||change.riders.effects.length>0);

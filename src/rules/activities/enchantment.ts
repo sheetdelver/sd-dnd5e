@@ -1,3 +1,4 @@
+import {enchantmentLevelContext} from './enchantment-level';
 import {enchantmentApplicationChanges} from '../effects/application';
 import {ownedEffectRemoval} from '../shared/rest-expiry';
 import {activityUnavailable} from './availability';
@@ -8,6 +9,7 @@ import {itemRollLevel} from './linked-spell';
 
 export interface EnchantmentChoice {
     itemId: string; activityId: string; label: string;
+    levels?: {value:string;label:string}[]; selectedLevel?:string;
     profiles: {id: string; label: string; changes: string[]; unavailable?: string}[];
     targets: {id: string; label: string; unavailable?: string; profiles: {id:string; label:string; changes:string[]; unavailable?:string}[]; applied: {id: string; profileId: string; label: string; unavailable?: string; removalSummary?:string}[]}[];
     unavailable?: string;
@@ -39,7 +41,13 @@ function permanentIssue(effect: Record<string, unknown>,removal=false): string |
 
 /** Native EnchantActivity restrictions and BaseActivityData profile level gates.
  * Application is deliberately separate from use/resource spending, as native chat application is. */
-export function enchantmentChoice(context: RulesContext, item: Record<string, unknown>, activityId: string): EnchantmentChoice | undefined {
+export function enchantmentChoice(context: RulesContext, item: Record<string, unknown>, activityId: string, requestedLevel=''): EnchantmentChoice | undefined {
+    if(record(record(record(item.system).activities)[activityId]).type!=='enchant')return;
+    const selected=enchantmentLevelContext(context,item,requestedLevel);
+    const choice=baseEnchantmentChoice(selected.context,selected.item,activityId);
+    return choice?{...choice,...(selected.levels.length>1?{levels:selected.levels.map(level=>({value:String(level),label:`Level ${level}`})),selectedLevel:selected.selected}:{})}:undefined;
+}
+function baseEnchantmentChoice(context: RulesContext, item: Record<string, unknown>, activityId: string): EnchantmentChoice | undefined {
     const data = record(item.system), activity = record(record(data.activities)[activityId]), itemId = text(item._id);
     if (!itemId || activity.type !== 'enchant' || data.identified === false) return;
     const identifier = text(record(activity.visibility).identifier), spellLevel = number(data.level);
@@ -98,8 +106,11 @@ export function enchantmentChoice(context: RulesContext, item: Record<string, un
     return {itemId, activityId, label: text(activity.name) ?? itemName(item), profiles, targets, ...(unavailable ? {unavailable} : {})};
 }
 
-export function enchantmentPlan(context: RulesContext, itemId: string, activityId: string, targetId: string, profileId: string, action: 'apply' | 'remove') {
-    const item = context.owned.find(item => item._id === itemId), choice = item && enchantmentChoice(context, item, activityId);
+export function enchantmentPlan(context: RulesContext, itemId: string, activityId: string, targetId: string, profileId: string, action: 'apply' | 'remove',requestedLevel='') {
+    let item=context.owned.find(item => item._id === itemId);
+    if(action==='remove'&&requestedLevel)throw Error('Casting level does not apply to removal.');
+    if(item&&action==='apply')({context,item}=enchantmentLevelContext(context,item,requestedLevel));
+    const choice = item && baseEnchantmentChoice(context, item, activityId);
     const target = choice?.targets.find(target => target.id === targetId);
     if (!item || !choice || !target) throw Error('Choose an owned enchantment activity and item target.');
     const existing = target.applied.filter(effect => effect.profileId === profileId);

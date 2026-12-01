@@ -364,3 +364,35 @@ console.log('Linked item formula context: source/target isolation, flag preceden
  const stale=structuredClone(a);stale.items.at(-1)._stats.compendiumSource='Compendium.other.spells.Item.light';
  assert.throws(()=>enchantmentPlan(context(stale),'infusion','enchant','armor','profile','remove'),/cached|source/);
 }
+
+// Native level selection scales a private usage item before profile gates and
+// origin substitution. The module preview and command must rebuild it identically.
+{
+ const f=fixture(),a=f.actor() as any,spell=a.items[1];
+ a.system.abilities.int={value:16};a.items[0].system={identifier:'wizard',levels:5,spellcasting:{progression:'full',ability:'int'}};
+ a.system.spells={spell1:{value:2},spell3:{value:1}};
+ spell.type='spell';spell.system={...spell.system,level:1,method:'spell',sourceItem:'class:wizard'};
+ spell.system.activities.enchant.effects[0].level={min:3,max:3};
+ spell.effects[0].system.changes[0]={key:'system.armor.magicalBonus',type:'override',value:'@item.level + @scaling',replacement:'origin'};
+ const before=structuredClone(a),commands=new EnchantmentCommands(new CommandJournal());
+ const defaultChoice=enchantmentChoice(context(a),context(a).owned[1],'enchant')!;
+ assert.deepEqual(defaultChoice.levels?.map(level=>level.value),['1','2','3']);assert.equal(defaultChoice.profiles.length,0);
+ const preview=await commands.preview(f.req,'hero','infusion','enchant','3');assert.equal(preview.selectedLevel,'3');
+ assert.ok(preview.targets.find(target=>target.id==='armor')!.profiles[0].changes.some(change=>change.includes('3 + 3')));
+ assert.equal(f.writes(),0);assert.deepEqual(a,before,'Preview never changes source flags or slots');
+ assert.throws(()=>enchantmentPlan(context(a),'infusion','enchant','armor','profile','apply','4'),/casting level/);
+ assert.throws(()=>enchantmentPlan(context(a),'infusion','enchant','armor','profile','apply','03'),/casting level/);
+ assert.equal((await commands.apply(f.req,'hero','scaled-enchantment','infusion','enchant','armor','profile','apply','3')).phase,'confirmed');
+ assert.equal(a.items[2].effects[0].system.changes[0].value,'3 + 3');
+ assert.deepEqual(a.items[1],before.items[1]);assert.deepEqual(a.system.spells,before.system.spells);
+ await commands.apply(f.req,'hero','scaled-enchantment','infusion','enchant','armor','profile','apply','3');assert.equal(f.writes(),1);
+ f.owner(false);await assert.rejects(commands.preview(f.req,'hero','infusion','enchant','3'),/ownership/);
+ const linked=structuredClone(before),template=linked.items[1];template.system.activities.enchant.effects[0].level={min:5,max:5};
+ const wand={_id:'wand',type:'equipment',system:{identifier:'wand',properties:['mgc'],activities:{cast:{type:'cast',spell:{uuid:'Compendium.test.spells.Item.enchantment',level:3},consumption:{scaling:{allowed:true,max:'3'}}}}}};
+ linked.items[1]={...createSpellCache('hero',wand,'cast',template),_id:'infusion'};linked.items.push(wand);
+ const c=context(linked),choice=enchantmentChoice(c,c.owned[1],'enchant','5')!;
+ assert.deepEqual(choice.levels?.map(level=>level.value),['3','4','5']);
+ assert.ok(choice.targets.find(t=>t.id==='armor')!.profiles[0].changes.some(change=>change.includes('5 + 3')),'Native explicit level and linked Scaling retain different precedence');
+ assert.equal((record(enchantmentPlan(c,'infusion','enchant','armor','profile','apply','5').payload!.system).changes as any[])[0].value,'5 + 3');
+ assert.throws(()=>enchantmentPlan(c,'infusion','enchant','armor','profile','apply','6'),/casting level/);
+}
