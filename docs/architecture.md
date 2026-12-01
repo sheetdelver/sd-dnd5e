@@ -2,6 +2,12 @@
 
 ## Current rules architecture
 
+Activity previews and attack profiles share native item-level/scaling resolution
+with enchantment application. Stored increases reach damage, criticals, utility
+formulas and default amount selections; cantrips retain character-derived Scaling
+while explicit item-level flags keep their native precedence. Invalid or
+out-of-bounds defaults remain unavailable instead of silently using base values.
+
 Check/Save activities expose explicit current-character roll descriptors. Associated
 skills/tools use native default abilities unless the activity overrides them;
 training, conditional bonuses, modes and limits reuse the shared check evaluator.

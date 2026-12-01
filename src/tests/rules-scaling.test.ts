@@ -62,3 +62,35 @@ assert.ok(fixedRoll,'Native blank denomination still permits fixed healing');
 assert.equal(formulaRoll(fixedRoll),'5');
 assert.equal(formulaRoll(fixedRoll,{castLevel:'3'}),'10');
 assert.deepEqual(fixedHealing,fixedBefore);
+
+// Native persisted/usage-clone scaling flags must reach every activity consumer,
+// not only enchantment application. Cantrip Scaling remains character-derived.
+{
+ const source:any={_id:'hero',type:'character',system:{abilities:{int:{value:16}},attributes:{spellcasting:'int'}},items:[
+  {_id:'wizard',type:'class',system:{identifier:'wizard',levels:5}},
+  {_id:'scaled',name:'Scaled spell',type:'spell',flags:{dnd5e:{scaling:2}},system:{level:1,ability:'int',activities:{
+   damage:{type:'damage',damage:{parts:[{number:1,denomination:6,bonus:'@item.level',scaling:{mode:'whole',number:1}}]}},
+   attack:{type:'attack',attack:{type:{classification:'spell',value:'ranged'},bonus:'@item.level + @scaling'}},
+   utility:{type:'utility',roll:{formula:'@item.level + @scaling.increase'}},
+  }}},
+  {_id:'feature',name:'Scaled feature',type:'feat',flags:{dnd5e:{scaling:2}},system:{activities:{
+   damage:{type:'damage',consumption:{scaling:{allowed:true,max:'5'}},damage:{parts:[{number:1,denomination:6,scaling:{mode:'whole',number:1}}]}},
+   utility:{type:'utility',roll:{formula:'@scaling + @scaling.increase'}},
+  }}},
+ ]};
+ const before=structuredClone(source),options={...criticalOptions,proficiencyMode:'bonus' as const};
+ const model=evaluateCharacter(source,options),f=(id:string)=>findFormulaRoll(model,id)!;
+ assert.equal(formulaRoll(f('activity:scaled:damage:damage-0')),'3d6 + (3)');
+ assert.equal(formulaRoll(f('activity:scaled:damage:damage-0'),{castLevel:'2'}),'2d6 + (2)');
+ assert.equal(formulaRoll(f('activity:scaled:utility:roll')),'5');
+ const {findRoll,rollFormula}=await import('../rules/shared/rolls');
+ assert.equal(rollFormula(findRoll(model,'attack:scaled:attack')!),'1d20+12');
+ assert.equal(formulaRoll(f('activity:feature:damage:damage-0')),'3d6');
+ assert.equal(formulaRoll(f('activity:feature:damage:damage-0'),{scaling:'1'}),'1d6');
+ assert.equal(formulaRoll(f('activity:feature:utility:roll')),'5');
+ source.items[1].system.level=0;source.items[1].flags.dnd5e.scaling=3;
+ assert.equal(formulaRoll(findFormulaRoll(evaluateCharacter(source,options),'activity:scaled:damage:damage-0')!),'2d6 + (3)');
+ source.items[1].flags.dnd5e.scaling=-1;
+ assert.equal(findFormulaRoll(evaluateCharacter(source,options),'activity:scaled:damage:damage-0'),undefined);
+ source.items[1]=before.items[1];assert.deepEqual(source,before);
+}

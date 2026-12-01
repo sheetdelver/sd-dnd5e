@@ -1,5 +1,5 @@
-import {formulaScaling,scalingBindings} from './scaling';
-import {linkedSpell} from './linked-spell';
+import {scalingBindings} from './scaling';
+import {itemRollLevel} from './linked-spell';
 import { executionBindings, executionContext } from '../shared/phase-values';
 import {rollBonus,combineBonusDice} from '../shared/bonus';
 import {rollRules} from '../effects/roll-rules';
@@ -32,13 +32,9 @@ export function attackProfile(context: RulesContext, item: Record<string, unknow
     const ability = [...new Set([...seeded, ...candidates])].filter((key): key is string => !!key && ABILITIES.includes(key)).sort((a, b) => (context.bindings[`abilities.${b}.mod`] ?? -Infinity) - (context.bindings[`abilities.${a}.mod`] ?? -Infinity))[0] ?? null;
     const bindings: Record<string, number> = { ...context.bindings, ...(ability && context.bindings[`abilities.${ability}.mod`] !== undefined ? { mod: context.bindings[`abilities.${ability}.mod`] } : selected === 'none' ? { mod: 0 } : {}) };
     const magic = properties.includes('mgc') && (data.attunement !== 'required' || data.attuned === true) && !context.conditions?.statuses.has('antimagic');
-    let increase=number(record(record(item.flags).dnd5e).scaling??0);
-    if (item.type === 'spell') {
-        const linked=linkedSpell(context,item),level = linked.level ?? number(data.level),base=number(data.level);
-        if (level !== null) bindings['item.level'] = level;
-        increase=linked.reason||level===null||base===null?null:formulaScaling(context,item,level-base);
-    }
-    if(increase!==null)Object.assign(bindings,scalingBindings(increase));
+    const rollLevel=itemRollLevel(context,item);
+    if(item.type==='spell'&&rollLevel.level!==null)bindings['item.level']=rollLevel.level;
+    if(rollLevel.increase!==null)Object.assign(bindings,scalingBindings(rollLevel.increase));
     const weaponBonus = magic ? formula(data.magicalBonus ?? '', bindings) : 0,ammoBonus=ammunitionMagic(context,ammunition,bindings);
     const magicalBonus=weaponBonus===null||ammoBonus===null?null:weaponBonus+ammoBonus;
     const explicit = number(data.proficient), traits = record(record(system.traits).weaponProf).value;
@@ -46,7 +42,7 @@ export function attackProfile(context: RulesContext, item: Record<string, unknow
     const proficiency = item.type === 'weapon' ? explicit ?? Number(weaponType === 'natural' || weaponType === 'improv' && record(record(context.actor.flags).dnd5e).tavernBrawlerFeat === true
         || trained.includes(PROFICIENCIES[weaponType]) || trained.includes(record(data.type).baseItem))
         : item.type==='consumable' ? Number(record(record(context.actor.flags).dnd5e).tavernBrawlerFeat===true) : 1;
-    return { ability, bindings, magicalBonus, actionType, attackType, classification, proficiency, flat: attack.flat === true, selected };
+    return { ability, bindings, contextIssue:rollLevel.reason, magicalBonus, actionType, attackType, classification, proficiency, flat: attack.flat === true, selected };
 }
 
 /** Native6.1.2 AttackData/WeaponData, default attack mode; targets/ammunition remain explicit choices. */
@@ -62,14 +58,14 @@ export function attackCell(context: RulesContext, item: Record<string, unknown>,
     const bonuses = [rollBonus(attack.bonus,{...context,bindings:profile.bindings}), ...(profile.flat ? [] : paths.map(path => rollBonus(pathValue(system,`${path}.bonus`),{...context,bindings:profile.bindings})))];
     const modifier = profile.flat ? 0 : profile.bindings.mod;
     const rules=rollRules(context,'attack',{ability:profile.ability,proficient:profile.proficiency>=1,type:'attack',attack:{type:profile.attackType,classification:profile.classification,mode:modeValue||undefined}},profile.bindings,profile.flat,item);
-    const total = rules.reason || modifier === undefined || bonuses.some(value => value.flat === null) || !profile.flat && (profile.magicalBonus === null || context.proficiency === null)
+    const total = profile.contextIssue || rules.reason || modifier === undefined || bonuses.some(value => value.flat === null) || !profile.flat && (profile.magicalBonus === null || context.proficiency === null)
         ? null : bonuses.reduce<number>((sum, value) => sum + value.flat!, 0) + modifier + (profile.flat ? 0 : rules.bonus)
             + (profile.flat ? 0 : Math.floor(context.proficiency! * profile.proficiency) + profile.magicalBonus! + (context.conditions?.rollReduction ?? 0));
     const statuses = context.conditions?.statuses ?? new Set();
     const disadvantage = statuses.has('poisoned') || statuses.has('heavilyEncumbered') && ['str', 'dex', 'con'].includes(profile.ability ?? '')
         || context.options.rulesVersion === 'legacy' && (context.conditions?.exhaustion ?? 0) >= 3;
     const mode = resolveModes(context, paths, [disadvantage ? -1 : 0],'roll',rules.mode);
-    const reason = rules.reason ?? (criticalThreshold===null?'Critical threshold needs interpretation.':choice?.ammunition&&context.itemIssues?.[String(choice.ammunition._id)]?.length ? 'Selected ammunition effects need interpretation.' : total === null ? 'An attack ability, training or bonus needs interpretation.' : mode === null ? 'Attack mode needs interpretation.'
+    const reason = profile.contextIssue ?? rules.reason ?? (criticalThreshold===null?'Critical threshold needs interpretation.':choice?.ammunition&&context.itemIssues?.[String(choice.ammunition._id)]?.length ? 'Selected ammunition effects need interpretation.' : total === null ? 'An attack ability, training or bonus needs interpretation.' : mode === null ? 'Attack mode needs interpretation.'
         : undefined);
     const cell:RuleCell = { id: 'attack', label: 'Attack bonus', format: 'signed', value: total, state: total === null ? 'pending' : 'calculated', rollMode: mode,
         detail: `${profile.ability?.toUpperCase() ?? 'No ability'} · ${profile.actionType.toUpperCase()}${criticalThreshold!==null&&criticalThreshold<20?` · Critical ${criticalThreshold}–20`:''}`,

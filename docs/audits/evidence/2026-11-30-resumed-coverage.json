@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "106ac42",
-  "implementationState": "Resumed checkpoints through current-character native Check/Save activity responses.",
+  "moduleBase": "86ae066",
+  "implementationState": "Shared native item scaling across attacks, damage, utility and enchantment defaults.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -932,10 +932,10 @@
   "implementationFiles": {
     "module/server.ts": "b256a8132e7b6c965b0c6a1aeed96a8f50de81cecb1a02cdeae13342bec7db6c",
     "src/rules/README.md": "6d980c25c9ba98edaf834e20870e93043de919ca7d0159be49b6c1c768f67fdc",
-    "src/rules/activities/attack.ts": "410afda7db526eb42dc8baf230ad046fc9a544bfdd56eba6ccb48e5b1531d1a2",
+    "src/rules/activities/attack.ts": "196457caae571f6af08a669a9a672a4b37bc9d2056e86122582f3fdbdf4ad02e",
     "src/rules/activities/consumption.ts": "a5defbd65e596371d48acc9f1fdedde44c7ec92c61597e63b60da336ec0221ee",
     "src/rules/activities/enchantment.ts": "dc3b97696931fcc09a72532ebbd2b4eeddc21960fd26492e1b8f5ca869e189dc",
-    "src/rules/activities/evaluate.ts": "b7d5e8b56870ef1078f9592bbb64ef574b0b398dec3bd8f9fecd9f4c2be19987",
+    "src/rules/activities/evaluate.ts": "86ffeb1997c6688b0d1fe8b17c1a9e3a7e50abec1611bc5ac4c60a17a4009da8",
     "src/rules/activities/formulas.ts": "a06baa82d8829c93c78705e815bda7a2b871495c942da9ebcb7ace2c4a280777",
     "src/rules/activities/forward.ts": "002f34277b4661f12859075bc6c98dcdf9c306da4f5c68614919b530943731fc",
     "src/rules/activities/linked-spell.ts": "4e3d8d801a833065f6c83cde18ff35cf921f1f290f4976da249f8dc92552e663",
@@ -976,7 +976,7 @@
     "src/tests/rules-item-fields.test.ts": "a7b00eb2472a7065cebbf39069cd19637602afcbbb425810dfa38d1516030273",
     "src/tests/rules-linked-spells.test.ts": "9c99179c0d59b54555df1372b9e2f3b32ee22712fa5f33a22b6e4c67c727c260",
     "src/tests/rules-scale-types.test.ts": "dbbe01f361ae14f96c335ead82af23599f46e7149d7c884259f04f347f8e801a",
-    "src/tests/rules-scaling.test.ts": "3c83a7309ae3d723753dee58fc11edacc3ea5541e0a7b424dd3b23c263b1850a",
+    "src/tests/rules-scaling.test.ts": "a9a57b4644d489e1cbcde1a7ce082677451c777c15f69cdf8c2f15ab02683d33",
     "src/tests/rules-spell-cache.test.ts": "063ec3bc7840f16693f0df5a26c8569b27996a0ed9277cfaa7871353202e5943",
     "src/ui/components/layout/CatalogView.tsx": "2788a9938c438d9239c272618fdbb48c585e3261788b4dd6dde7a164473de192",
     "src/ui/components/modals/CatalogEnchantmentModal.tsx": "17c8d9e2b0a6a5d7b4dc58a86d1f925e6652e76748ab3bc0b5e7ccb7111c256f",
@@ -1037,7 +1037,7 @@
     "toolingChecks": 62,
     "typedFiles": 480,
     "fullCheckpoint": "Activity responses after106ac42:71 module suites,9 tooling files/62 checks pass.",
-    "followup": "Native-default/override/bonus/visibility and caller-bound adapter cases pass; isolated390/1440 real sheet-to-roll-dialog dispatch passes, phone inspected.",
+    "followup": "Failing default-scaling regression corrected; scaling/activity/linked-spell/forward suites and480-file typing pass.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

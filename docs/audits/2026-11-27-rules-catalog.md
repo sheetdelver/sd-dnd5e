@@ -19,6 +19,18 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — shared default activity scaling
+
+An ordinary scaled spell preview produced1d6+1 where the native level/Scaling
+context requires3d6+3. Attack bonuses, damage/critical formulas, utility formulas
+and non-spell amount defaults now use the shared item context already used by
+permanent enchantments. Cantrip level and Scaling retain separate precedence;
+invalid flags and unavailable amount choices do not silently revert to base.
+
+The regression failed before the fix. Scaling, activity, linked-spell and forward
+suites pass;480-file typing passes. The preceding response checkpoint remains the
+full-suite baseline. No native/operator acceptance or coverage-score increase.
+
 ## November30 — current-character activity responses
 
 Check/Save activities now expose current-character ability, skill, tool and saving
