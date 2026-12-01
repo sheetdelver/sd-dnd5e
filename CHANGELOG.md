@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Correct dependency visibility scope.
+
 - Qualified action context formulas.
 
 - Spell/activity context enchantments.

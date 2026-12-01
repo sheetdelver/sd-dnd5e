@@ -1,3 +1,4 @@
+import dependencyNative from '../../docs/audits/evidence/2026-12-01-actor-effect-dependencies.json';
 import assert from 'node:assert/strict';
 import { buildRulesContext } from '../rules/shared/context';
 import { planEffects } from '../rules/effects/plan';
@@ -69,6 +70,34 @@ console.log('D&D effect plan: modern/legacy changes, source eligibility, templat
     delete source.items[0].effects[0].system.conditions;source.items[0].effects[0].duration={seconds:60};
     assert.ok(planEffects(buildRulesContext(source)).issues.length);assert.ok(!JSON.stringify(evaluateCharacter(source)).includes('Copied boon'));
     delete source.items[0].effects[0].duration;source.items[0].effects[1].flags.dnd5e.dependentOn='Actor.other.ActiveEffect.parent';
-    assert.ok(planEffects(buildRulesContext(source)).issues.length,'External graphs remain explicit');
+    assert.deepEqual(planEffects(buildRulesContext(source)).issues,[],'An external lifecycle UUID is not a same-item suppression parent');
+    assert.equal(strength(evaluateCharacter(source)),12);
+    source.items[0].effects[1].flags.dnd5e.dependentOn='missing';
+    assert.equal(strength(evaluateCharacter(source)),12,'An absent local parent is null natively, not an inactive parent');
 }
 console.log('Stored rider effects: permanent local parent, one contribution, suppression/concealment and unresolved dependencies PASS');
+
+// Native ActiveEffect5e.dependentOrigin only resolves item-owned rider effects.
+// An Actor effect's dependency flag registers cleanup; it does not suppress its
+// calculation merely because the remote source is unknown or inactive.
+{
+    const source:any={_id:'hero',type:'character',system:{abilities:{str:{value:10}}},items:[],effects:[
+        {_id:'child',type:'base',name:'Granted strength',flags:{dnd5e:{dependentOn:'Actor.other.ActiveEffect.parent'}},system:{changes:[bonus]}}
+    ]};
+    assert.deepEqual(dependencyNative.cases.filter(row=>row.id!=='item-inactive').map(row=>row.suppressed),[false,false,false,false,false]);
+    assert.equal(dependencyNative.cases.find(row=>row.id==='item-inactive')?.activityHidden,true);
+    const saved=structuredClone(source);
+    const strength=(s:any)=>evaluateCharacter(s).groups[0].sections.find(section=>section.ruleId==='character/abilities')!.cells.find(cell=>cell.id==='str')!.value;
+    assert.equal(strength(source),12,'Actor-owned effect dependency metadata does not discard the change');
+    assert.deepEqual(planEffects(buildRulesContext(source)).issues,[]);
+    assert.deepEqual(source,saved);
+    source.effects[0].disabled=true;assert.equal(strength(source),10,'Own disabled state still excludes the effect');
+    delete source.effects[0].disabled;source.effects[0].duration={seconds:60};
+    assert.equal(planEffects(buildRulesContext(source)).entries[0].eligibility,'pending','Time-dependent applicability still requires its context');
+    delete source.effects[0].duration;source.effects[0].system.isConcealed=true;
+    assert.ok(!JSON.stringify(evaluateCharacter(source)).includes('Granted strength'),'Explicit concealment remains enforced');
+    const {ownedEffectRemoval}=await import('../rules/shared/rest-expiry');
+    const graph:any={_id:'hero',effects:[{_id:'parent',system:{changes:[]}},{_id:'child',flags:{dnd5e:{dependentOn:'Actor.hero.ActiveEffect.parent'}},system:{changes:[]}}]};
+    assert.deepEqual(ownedEffectRemoval(graph,'Actor.hero.ActiveEffect.parent').order.map(row=>row.summary),['Actor.hero.ActiveEffect.child','Actor.hero.ActiveEffect.parent'],'Calculation does not erase lifecycle edges');
+}
+console.log('Actor effect dependencies: native calculation scope, retained visibility/duration rules and separate cleanup graph PASS');

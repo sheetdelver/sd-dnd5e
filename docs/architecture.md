@@ -2,6 +2,15 @@
 
 ## Current rules architecture
 
+Dependency visibility is distinct from lifecycle cleanup. An Actor-owned effect
+has no native `dependentOrigin` for suppression, so a stored dependency UUID alone
+does not remove its bonus. Item effects/activities look up an exact local effect
+ID; an absent parent is null, not inactive. Known inactive parents still conceal
+riders, and malformed collections or unresolved existing-parent rules stay gated.
+Item-level grants retain their separate UUID/visibility qualification. Copy/removal
+operations preserve and inspect dependency flags; this does not implement external
+or concentration cleanup.
+
 Shared action context follows native scalar eligibility before resolving numeric
 formulas: Self/Touch ranges, permanent durations and Self target counts ignore
 unused values. Selected scalar inputs use the bounded deterministic compiler;

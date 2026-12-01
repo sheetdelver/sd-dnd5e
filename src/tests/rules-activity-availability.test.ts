@@ -23,7 +23,13 @@ assert.ok(findRoll(evaluateCharacter(actor,{proficiencyMode:'bonus'}),'attack:bl
 testBlocked(a=>{a.items[1].flags={dnd5e:{riders:{activity:['hit']}}};},/template/);
 testBlocked(a=>{a.items[1].system.activities.hit.visibility={requireAttunement:true};},/attunement/);
 testBlocked(a=>{a.items[1].system.activities.hit.visibility={identifier:'warlock',level:{min:5}};},/level/);
-testBlocked(a=>{a.items[1].system.activities.hit.flags={dnd5e:{dependentOn:'effect'}};},/missing/);
+for(const dependency of ['missing','Actor.other.ActiveEffect.parent']){
+    const orphan=structuredClone(actor);orphan.items[1].system.activities.hit.flags={dnd5e:{dependentOn:dependency}};
+    const prepared=prepareCharacterContext(orphan,{proficiencyMode:'bonus'});
+    assert.ok(findRoll(evaluateCharacter(orphan,{proficiencyMode:'bonus'}),'attack:blade:hit'),'A missing same-item parent does not conceal the activity');
+    assert.deepEqual(planConsumption(prepared.context,prepared.sourceContext,'blade','hit','').issues,[],'Resource review shares native lookup semantics');
+}
+testBlocked(a=>{a.items[1].effects={};a.items[1].system.activities.hit.flags={dnd5e:{dependentOn:'effect'}};},/collection/);
 testBlocked(a=>{a.items[1].effects=[{_id:'effect',type:'enchantment',disabled:true,transfer:true,system:{changes:[]}}];a.items[1].system.activities.hit.flags={dnd5e:{dependentOn:'effect'}};},/inactive/);
 const active=structuredClone(actor);active.items[1].effects=[{_id:'effect',type:'enchantment',disabled:false,transfer:true,system:{changes:[]}}];active.items[1].system.activities.hit.flags={dnd5e:{dependentOn:'effect'}};
 const p=prepareCharacterContext(active,{});assert.equal(activityUnavailable(p.context,p.context.owned[1],'hit'),undefined,'Exact enabled permanent parent allows the copied rider');

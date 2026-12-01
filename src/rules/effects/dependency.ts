@@ -19,14 +19,21 @@ export function hasStoredEffectDependents(context: RulesContext, item: Record<st
     return false;
 }
 /** Native6.1.2 ActiveEffect5e.dependentOrigin/isSuppressed. Resolve an existing
- * permanent enchantment on the same owned item; never manufacture rider copies. */
+ * permanent enchantment on the same owned item; never manufacture rider copies.
+ * Actor effects have no dependentOrigin for calculation. Their stored dependency
+ * flags still govern lifecycle cleanup, independently of this eligibility check. */
 export function localEffectDependency(context: RulesContext, item: Record<string, unknown> | null, dependent: unknown): LocalEffectDependency | undefined {
+    if (!item) return;
     if (dependent == null || dependent === '') return;
     const unavailable = (reason: string): LocalEffectDependency => ({status:'unavailable', reason});
     const inactive = (reason: string): LocalEffectDependency => ({status:'inactive', reason});
-    if (!item || typeof dependent !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(dependent)) return unavailable('The granting effect is outside the supported same-item dependency context.');
+    if (typeof dependent !== 'string') return unavailable('The granting effect identity is malformed.');
+    if (item.effects !== undefined && !Array.isArray(item.effects)) return unavailable('The granting effect collection is malformed.');
     const matches = (Array.isArray(item.effects) ? item.effects : []).map(record).filter(effect=>effect._id === dependent);
-    if (matches.length !== 1) return unavailable('The granting effect is missing or ambiguous.');
+    // Native Collection.get returns no suppression parent for a missing ID or
+    // an external lifecycle UUID. Do not resolve that UUID as a visibility rule.
+    if (!matches.length) return;
+    if (matches.length !== 1) return unavailable('The granting effect is ambiguous.');
     const effect=matches[0], data=record(effect.system), flags=record(record(effect.flags).dnd5e), duration=record(effect.duration);
     if (data.isConcealed || record(item.system).identified === false) return unavailable('The granting effect requires additional visibility context.');
     if (effect.type !== 'enchantment' || flags.dependentOn) return unavailable('The granting effect needs additional dependency rules.');

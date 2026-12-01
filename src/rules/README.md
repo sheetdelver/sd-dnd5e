@@ -450,3 +450,7 @@ activity overrides. Scene placement, target selection and timers remain separate
 Action context follows native scalar range/duration/target selection. Only selected
 numeric inputs are evaluated; unused counts cannot poison Self/Permanent labels.
 Invalid or random context formulas stay pending, with their source noted.
+
+Dependency preparation follows native lookup scope: Actor effects have no local
+suppression parent; item effects/activities use an exact local ID and distinguish
+absent from inactive. Lifecycle graph validation remains separate and unchanged.

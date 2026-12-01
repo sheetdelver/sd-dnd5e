@@ -19,6 +19,24 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — dependency calculation versus lifecycle
+
+Corrected two preparation mismatches: Actor effects were hidden by dependency
+flags that native calculation ignores, and absent item-local parents were treated
+as inactive. Actor effects now retain their ordinary eligibility; item effects and
+activities use native exact-ID lookup semantics. Existing inactive, timed or
+unqualified parents retain their checks. Item-level grants and lifecycle graph
+creation/removal still use their independent stricter qualification.
+
+[Installed dependency getters](evidence/2026-12-01-actor-effect-dependencies.json)
+confirm Actor/external, local active/inactive and absent/external local references.
+Baseline19e2842 lost a permanent STR+2 bonus; related activity roll/resource
+regressions failed too. Focused tests cover source preservation, own disabled and
+concealed state, duration, malformed collections and unchanged cleanup ordering.
+The full83 module and9 tooling suites (62checks),533-file typecheck,743 local
+Markdown links and whitespace checks pass. This does not resolve external
+dependency cleanup or concentration lifecycle.
+
 ## December1 — scalar action-context preparation
 
 Context rows now discard unused numeric inputs for non-scalar range, duration and
