@@ -6,6 +6,7 @@ import {itemRollLevel} from './linked-spell';
 import {enchantmentLevelContext} from './enchantment-level';
 import {effectApplicationChanges} from '../effects/application';
 import {permanentActivityIssue,permanentActorEffectIssue,effectHasContent} from '../effects/permanent';
+import type {EnchantmentSources} from './enchantment';
 import {ownedEffectRemoval} from '../shared/rest-expiry';
 
 export interface ActivityEffectChoice {
@@ -21,10 +22,19 @@ export function hasApplicableEffectProfiles(item:Record<string,unknown>,activity
     const activity=record(record(record(item.system).activities)[activityId]);
     return record(item.system).identified!==false&&TYPES.has(String(activity.type))&&Array.isArray(activity.effects)&&activity.effects.length>0;
 }
-function existingEffect(target:RulesContext,uuid:string){return effects(target.actor).filter(effect=>record(effect._stats).duplicateSource===uuid);}
+function effectSource(context:RulesContext,item:Record<string,unknown>,ref:Record<string,unknown>,sources:EnchantmentSources){
+    const linked=text(ref.uuid),uuid=linked??`Actor.${context.actor._id}.Item.${item._id}.ActiveEffect.${ref._id}`;
+    const key=linked?.startsWith('Compendium.')?'compendiumSource':'duplicateSource';
+    const matches=linked?[]:effects(item).filter(row=>row._id===ref._id);
+    const source=linked?sources.get(linked)?.effect:matches.length===1?matches[0]:undefined;
+    const unavailable=ref.uuid!=null&&ref.uuid!==''&&!linked?'The linked profile identity is malformed.':!source
+        ? linked?sources.get(linked)?.unavailable??'Linked profile unavailable. Refresh the preview to check its source.':'The exact owned effect is unavailable.':undefined;
+    return {source,uuid,key,unavailable};
+}
+function existingEffect(target:RulesContext,uuid:string,key:string){return effects(target.actor).filter(effect=>record(effect._stats)[key]===uuid);}
 function details(changes:unknown):string[]{return Array.isArray(changes)?changes.map(raw=>{const change=record(raw);return `${String(change.key??'').replace(/^system\./,'')}: ${change.type??'add'} ${change.value??''}`;}):[];}
 /** Native EffectApplicationElement._prepareEffectData without scene/message/time inference. */
-export function activityEffectChoice(context:RulesContext,target:RulesContext,itemId:string,activityId:string,level=''):ActivityEffectChoice {
+export function activityEffectChoice(context:RulesContext,target:RulesContext,itemId:string,activityId:string,level='',sources:EnchantmentSources=new Map()):ActivityEffectChoice {
     let item=context.owned.find(row=>row._id===itemId);
     if(!item||![context.actor._id,target.actor._id,itemId,activityId].every(documentId)||!hasApplicableEffectProfiles(item,activityId)||context.owned.filter(row=>row._id===itemId).length!==1)throw Error('Choose an owned activity with effect profiles.');
     const selected=enchantmentLevelContext(context,item,level);context=selected.context;item=selected.item;
@@ -38,10 +48,10 @@ export function activityEffectChoice(context:RulesContext,target:RulesContext,it
         const bounds=record(ref.level),min=number(bounds.min),max=number(bounds.max);
         let issue=relevant==null?'The profile’s relevant level is unavailable.':['min','max'].some(key=>bounds[key]!=null&&bounds[key]!==''&&number(bounds[key])===null)?'The profile level bounds are malformed.':undefined;
         if(!issue&&relevant!=null&&(min!==null&&relevant<min||max!==null&&relevant>max))return [];
-        const matches=effects(item).filter(row=>row._id===ref._id),source=matches.length===1?matches[0]:undefined;
-        issue??=text(ref.uuid)?'Linked effect profiles are not available in this application flow.':!source?'The exact owned effect is unavailable.':permanentActorEffectIssue(source);
+        const resolved=effectSource(context,item,ref,sources),{source,uuid,key}=resolved;
+        issue??=resolved.unavailable??(source?permanentActorEffectIssue(source):undefined);
         if(effectHasContent(ref.riders))issue='This profile has attached documents; apply it in Foundry.';
-        const uuid=`Actor.${context.actor._id}.Item.${itemId}.ActiveEffect.${ref._id}`,existing=existingEffect(target,uuid);
+        const existing=existingEffect(target,uuid,key);
         if(existing.length>1)issue='Multiple copies match this source effect; reconcile them in Foundry.';
         if(existing[0]&&!documentId(existing[0]._id))issue='The existing effect identity is unavailable.';
         if(existing[0])issue??=permanentActorEffectIssue(existing[0],true);
@@ -55,20 +65,21 @@ export function activityEffectChoice(context:RulesContext,target:RulesContext,it
     });
     return {itemId,activityId,label:text(activity.name)??itemName(item),targetId:String(target.actor._id),levels:selected.levels.map(value=>({value:String(value),label:`Level ${value}`})),selectedLevel:selected.selected,profiles,...(unavailable?{unavailable}:{})};
 }
-export function activityEffectPlan(context:RulesContext,target:RulesContext,itemId:string,activityId:string,profileId:string,level=''):{label:string;payload:Record<string,unknown>;existingId?:string}{
-    const choice=activityEffectChoice(context,target,itemId,activityId,level),profile=choice.profiles.find(row=>row.id===profileId);
+export function activityEffectPlan(context:RulesContext,target:RulesContext,itemId:string,activityId:string,profileId:string,level='',sources:EnchantmentSources=new Map()):{label:string;payload:Record<string,unknown>;existingId?:string}{
+    const choice=activityEffectChoice(context,target,itemId,activityId,level,sources),profile=choice.profiles.find(row=>row.id===profileId);
     if(choice.unavailable||!profile||profile.unavailable)throw Error(choice.unavailable??profile?.unavailable??'Choose an available effect.');
     const selected=enchantmentLevelContext(context,context.owned.find(row=>row._id===itemId)!,level);context=selected.context;const item=selected.item,activity=record(record(record(item.system).activities)[activityId]);
-    const source=effects(item).find(row=>row._id===profileId)!,roll=itemRollLevel(context,item),origin={activity:`Actor.${context.actor._id}.Item.${itemId}.Activity.${activityId}`,profile:profileId};
+    const ref=(activity.effects as unknown[]).map(record).find(row=>row._id===profileId)!;
+    const {source,uuid,key}=effectSource(context,item,ref,sources),roll=itemRollLevel(context,item),origin={activity:`Actor.${context.actor._id}.Item.${itemId}.Activity.${activityId}`,profile:profileId};
     const flags={...(item.type==='spell'&&roll.level!==null?{spellLevel:roll.level}:{}),...(roll.increase!==null?{scaling:roll.increase}:{})};
     if(profile.existingId){
         const existing=effects(target.actor).find(effect=>effect._id===profile.existingId)!;
         return {label:`Re-enable ${profile.label}`,existingId:profile.existingId,payload:{disabled:false,'duration.expired':false,'system.origin':origin,'flags.dnd5e':{...record(record(existing.flags).dnd5e),...flags}}};
     }
-    const payload=structuredClone(source);delete payload._id;delete payload.id;delete payload.uuid;delete payload.origin;
+    const payload=structuredClone(source!);delete payload._id;delete payload.id;delete payload.uuid;delete payload.origin;
     payload.disabled=false;payload.transfer=false;
-    payload._stats={compendiumSource:null,duplicateSource:`Actor.${context.actor._id}.Item.${itemId}.ActiveEffect.${profileId}`};
-    payload.system={...record(payload.system),origin,changes:effectApplicationChanges(context,item,target.actor,record(source.system).changes,activity,target)};
+    payload._stats={compendiumSource:null,duplicateSource:null,[key]:uuid};
+    payload.system={...record(payload.system),origin,changes:effectApplicationChanges(context,item,target.actor,record(source!.system).changes,activity,target)};
     payload.flags={...record(payload.flags),dnd5e:{...record(record(payload.flags).dnd5e),...flags}};
     return {label:`Apply ${profile.label}`,payload};
 }

@@ -26,7 +26,13 @@ own rounding, limits and nullable overrides. Unknown prepared states do not beco
 zero; unsupported formulas/bounds remain explicit. Source controls stay unchanged.
 
 Permanent activity effects use `activities/effect-application.ts` and the
-`activity/effects` route. The shared dialog previews an exact owned profile for a
+`activity/effects` route. Linked Item profiles reuse the existing caller-bound
+source resolver: declared readable compendiums and observer-readable world/owned
+Items only. The source receipt participates in the preview token and is read again
+before dispatch. Native compendiumSource/duplicateSource identity decides whether
+to create or re-enable; the granting activity retains its own origin/profile ID.
+Source data stays detached and hidden/denied source errors remain generic.
+ The shared dialog previews an exact owned profile for a
 caller-owned character; origin and recipient formulas use independent contexts.
 Casting level is reviewed separately from resource spending. Source-copy identity
 matches native re-enabling, which retains earlier substituted changes. New copies

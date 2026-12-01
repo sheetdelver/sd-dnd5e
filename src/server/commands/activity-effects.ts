@@ -7,6 +7,7 @@ import {activityEffectChoice,activityEffectPlan} from '../../rules/activities/ef
 import {record,text} from '../../rules/shared/source';
 import {setProjectedValue} from '../../rules/effects/project';
 import {ownedCharacter,characterFingerprint,containsDocumentFields} from './document-changes';
+import {enchantmentSources,enchantmentSourcesCurrent} from './enchantment-sources';
 import {CommandJournal,commandJournal,type CommandRecord} from './journal';
 export interface EffectSelection {itemId:string;activityId:string;targetId:string;level:string}
 export class ActivityEffectCommands {
@@ -15,11 +16,13 @@ export class ActivityEffectCommands {
         const source=await ownedCharacter(req,actorId),target=selection.targetId===actorId?source:await ownedCharacter(req,selection.targetId),rules=resolveRulesContext(req.runtime.world?.snapshot());
         if(rules.status!=='supported')throw new SdkError('not_ready','World rules are unavailable');
         const origin=prepareCharacterContext(source,catalogOptions(rules)).context,recipient=selection.targetId===actorId?origin:prepareCharacterContext(target,catalogOptions(rules)).context;
+        const item=origin.owned.find(row=>row._id===selection.itemId),refs=record(record(record(item?.system).activities)[selection.activityId]).effects;
+        const linked=item&&Array.isArray(refs)&&refs.length<=32?await enchantmentSources(req,item,selection.activityId):undefined;
         let choice:ReturnType<typeof activityEffectChoice>;
-        try{choice=activityEffectChoice(origin,recipient,selection.itemId,selection.activityId,selection.level);}catch(cause){throw new SdkError('validation',(cause as Error).message);}
+        try{choice=activityEffectChoice(origin,recipient,selection.itemId,selection.activityId,selection.level,linked?.sources);}catch(cause){throw new SdkError('validation',(cause as Error).message);}
         req.runtime.world!.assertRevision(rules.identity!.contextRevision);
         const fingerprints={source:characterFingerprint(source),target:characterFingerprint(target)};
-        return {source,target,origin,recipient,choice,fingerprints,revision:rules.identity!.contextRevision,token:characterFingerprint({fingerprints,world:rules.identity,selection})};
+        return {source,target,origin,recipient,choice,fingerprints,linked,revision:rules.identity!.contextRevision,token:characterFingerprint({fingerprints,world:rules.identity,selection,linked:linked?.token})};
     }
     async preview(req:ModuleServerRequest,actorId:string,selection:EffectSelection){const {choice,token}=await this.prepare(req,actorId,selection);return {choice,token};}
     async apply(req:ModuleServerRequest,actorId:string,operationId:string,selection:EffectSelection,profileId:string,token:string){
@@ -29,13 +32,15 @@ export class ActivityEffectCommands {
         try{
             prepared=await this.prepare(req,actorId,selection);
             if(prepared.token!==token)return rejected('The source or recipient changed; refresh the effect preview.');
-            change=activityEffectPlan(prepared.origin,prepared.recipient,selection.itemId,selection.activityId,profileId,selection.level);
+            change=activityEffectPlan(prepared.origin,prepared.recipient,selection.itemId,selection.activityId,profileId,selection.level,prepared.linked?.sources);
         }catch(cause){if(isSdkError(cause)&&!['validation','not_ready','conflict'].includes(cause.code))throw cause;return rejected((cause as Error).message);}
         const reviewed=await this.journal.review(req,actorId,operationId,{intent:{kind:'activity-effect',targetId:selection.targetId,message:`${change.label} on ${text(prepared.target.name)??'character'}. Resources are unchanged.`},fingerprints:prepared.fingerprints,steps:[{id:'effect',kind:change.existingId?'update':'create',summary:change.label}]});
         if(reviewed.phase!=='reviewed')return this.view(req,reviewed);
         let acknowledged:Record<string,unknown>|undefined;
         return this.view(req,await this.journal.executeReviewed(req,actorId,operationId,()=>({
             revalidate:async()=>{
+                req.runtime.world!.assertRevision(prepared.revision);
+                if(prepared.linked&&!await enchantmentSourcesCurrent(req,prepared.linked.receipts))return 'Linked effect source changed; refresh the preview.';
                 req.runtime.world!.assertRevision(prepared.revision);
                 const source=await ownedCharacter(req,actorId),target=selection.targetId===actorId?source:await ownedCharacter(req,selection.targetId);
                 return characterFingerprint(source)===prepared.fingerprints.source&&characterFingerprint(target)===prepared.fingerprints.target?null:'The source or recipient changed; refresh the effect preview.';

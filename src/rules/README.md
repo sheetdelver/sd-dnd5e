@@ -11,6 +11,9 @@ one-time substitutions as forms and enchantments. `activities/effect-application
 builds recipient-specific choices and plans; `effects/permanent.ts` shares the
 bounded profile eligibility rules. Re-enabling a matching copy retains its changes.
 Server ownership, freshness, journaling and SDK writes stay outside the rules layer.
+Linked profiles enter through an explicit resolved-source map; the server owns
+read authorization and source receipts. Compendium and world copy identities
+remain distinct, while substitutions use the granting activity and recipient.
 
 Numeric field consumers share the D&D operation wrapper before schema cleaning;
 bounded add/subtract and schema-null upgrade/downgrade are not bare Foundry field

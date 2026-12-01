@@ -19,6 +19,27 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — linked character-effect profiles
+
+The character application flow now reuses the caller-bound Item profile resolver
+already used by enchantments. Exact readable world/owned Item effects and declared,
+readable compendium effects can be previewed and applied to owned characters.
+The [native application oracle](evidence/2026-12-01-linked-activity-effects.json)
+confirms compendium versus world copy identities and same-source re-enabling.
+The activity reference ID remains distinct from the linked effect ID.
+
+The source is included in the preview token and revalidated before dispatch;
+changed, denied, concealed, ambiguous and undeclared sources produce no write.
+Existing copies keep earlier substituted values, and confirmed operations do not
+replay after source access changes. Against63aae10, the same qualified source
+changes from blocked to a compendium-linked copy with the granting character's
+proficiency substituted once. Source documents remain unchanged.
+
+Shared-rule/server tests cover these boundaries and preserve the existing dialog
+and two-character authorization checks. No new SDK contract, live mutation or
+native operator acceptance is claimed. Timed/concentration/status/rider/dependent
+profiles remain outside this application flow; E6/H1 remain partial.
+
 ## December1 — enchanted activity availability and scaling
 
 The [installed schema/consumer oracle](evidence/2026-12-01-activity-controls.json)

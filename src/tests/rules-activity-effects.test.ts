@@ -124,3 +124,49 @@ for(const fault of ['lost','source']){
     const response=await activityEffectRoutes['activity/effects'](f.req,{params:Promise.resolve({systemId:'dnd5e',route:['activity','effects']})}) as {status:number};assert.equal(response.status,400);assert.equal(f.writes(),0);
 }
 console.log('Permanent activity effects: independent recipient data, native identity/re-enable, stale previews, ownership and no-replay PASS');
+
+function linkedFixture(pack=false){
+    const f=fixture(),grant=f.actors.get('hero').items.at(-1),uuid=pack?'Compendium.dnd5e.items.Item.template':'Item.template';
+    grant.system.activities.give.effects=[{_id:'ref',uuid:uuid+'.ActiveEffect.profile'}];
+    const template:any={_id:'template',uuid,type:'feat',system:{},effects:[{...structuredClone(gift.effects[0]),name:'Linked gift'}]};
+    let denied=false,reads=0,changeAfter=Infinity;
+    const get=f.req.runtime.documents.get,read=()=>{reads++;if(reads>changeAfter)template.effects[0].name='Changed';return denied?null:structuredClone(template);};
+    f.req.runtime.access={canReadPack:id=>!denied&&id==='dnd5e.items',packs:()=>[{id:'dnd5e.items',type:'Item',label:'Items'}] as any};
+    f.req.runtime.documents.get=async(type,id,options)=>type==='Item'?(assert.equal(id,'template'),assert.equal(options?.minOwnership,'observer'),read()):get(type,id,options);
+    f.req.runtime.compendium={getById:async(type:string,id:string)=>{assert.equal(type,'Item');assert.equal(id,uuid);return read();}} as any;
+    return {...f,template,grant,uuid,deny:()=>{denied=true;},changeDuringApply:()=>{changeAfter=reads+1;}};
+}
+const linkedEvidence=await import('../../docs/audits/evidence/2026-12-01-linked-activity-effects.json');
+for(const pack of [false,true]){
+    const f=linkedFixture(pack),commands=new ActivityEffectCommands(new CommandJournal()),original=JSON.stringify(f.template);
+    const preview=await commands.preview(f.req,'hero',selection);
+    assert.equal(preview.choice.profiles[0].label,'Linked gift');assert.equal(preview.choice.profiles[0].unavailable,undefined);
+    assert.equal((await commands.apply(f.req,'hero','linked',selection,'ref',preview.token)).phase,'confirmed');
+    const effect=f.actors.get('friend').effects[0],expected=linkedEvidence.default.cases.find(c=>c.scenario===(pack?'pack-create':'world-create'))! as any;
+    assert.deepEqual(effect._stats,expected.data._stats);assert.deepEqual(effect.system.changes,expected.data.system.changes);
+    assert.equal(effect.system.origin.profile,'ref');assert.equal(effect.system.origin.activity,'Actor.hero.Item.gift.Activity.give');
+    assert.equal(JSON.stringify(f.template),original);assert.equal(f.writes(),1);
+    f.actors.get('hero').system.abilities.str.value=20;effect.disabled=true;
+    const again=await commands.preview(f.req,'hero',selection);assert.equal(again.choice.profiles[0].existingId,effect._id);
+    assert.equal((await commands.apply(f.req,'hero','linked-enable',selection,'ref',again.token)).phase,'confirmed');
+    assert.equal(f.actors.get('friend').effects.length,1);assert.equal(effect.system.changes[0].value,'4','Native same-source re-enable preserves earlier origin replacement');
+    f.deny();await commands.apply(f.req,'hero','linked',selection,'ref',preview.token);assert.equal(f.writes(),2,'Confirmed operation is not replayed after source access changes');
+}
+for(const fault of ['changed','denied','during-apply','concealed','duplicate','undeclared'] as const){
+    const f=linkedFixture(),commands=new ActivityEffectCommands(new CommandJournal()),preview=await commands.preview(f.req,'hero',selection);
+    if(fault==='changed')f.template.effects[0].system.changes[0].value='99';
+    if(fault==='denied')f.deny();
+    if(fault==='during-apply')f.changeDuringApply();
+    if(fault==='concealed')f.template.effects[0].system.isConcealed=true;
+    if(fault==='duplicate')f.template.effects.push(structuredClone(f.template.effects[0]));
+    if(fault==='undeclared')f.grant.system.activities.give.effects[0].uuid='Compendium.private.pack.Item.template.ActiveEffect.profile';
+    assert.notEqual((await commands.apply(f.req,'hero',fault,selection,'ref',preview.token)).phase,'confirmed');assert.equal(f.writes(),0,fault);
+    if(fault!=='changed'&&fault!=='during-apply'){
+        const fresh=await commands.preview(f.req,'hero',selection);assert.ok(fresh.choice.profiles[0].unavailable);assert.ok(!JSON.stringify(fresh).includes('Linked gift'));
+    }
+}
+{
+    const f=linkedFixture(true),commands=new ActivityEffectCommands(new CommandJournal()),preview=await commands.preview(f.req,'hero',selection);f.deny();
+    assert.equal((await commands.apply(f.req,'hero','pack-denied',selection,'ref',preview.token)).phase,'rejected-zero-write');assert.equal(f.writes(),0);
+}
+console.log('Linked character effects: exact readable sources, native compendium/world copy identity, target preview, freshness and no replay PASS');
