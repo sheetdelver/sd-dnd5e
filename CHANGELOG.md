@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Map prepared XP progression
+
 - Interpret activity response outcomes
 
 - Roll owned-character activity responses

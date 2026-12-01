@@ -2,6 +2,18 @@
 
 ## Current rules architecture
 
+Experience thresholds, percentage and epic-boon counts are prepared once from
+class levels and stored XP before initial actor effects. The native default
+level0–20 table and30,000-XP boon interval live in `shared/experience.ts`.
+Initial/final XP field changes retain those cached values; registered fields
+serve formulas, conditions and the existing XP cell. Its editor retains stored
+XP. Persisted min/max/percentage/boon caches are discarded. At level20 the native
+Infinity maximum remains unavailable to finite formulas; absent leveling settings
+leave mode-dependent cap values unknown. Custom CONFIG progression and automatic
+level/boon awards remain outside this mapping. The already-declared
+`dnd5e.levelingMode` setting now affects preparation, so its changes invalidate
+prepared models through Core's existing contract. No compatibility floor changes.
+
 Leveled condition statuses are prepared before actor-effect predicates. Exhaustion
 clamps to its native maximum and grants Dead at level6 independently of optional
 penalty automation. Preparation is private; no status documents are created.

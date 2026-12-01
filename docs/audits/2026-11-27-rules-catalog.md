@@ -19,6 +19,26 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — prepared experience
+
+The shared XP family now covers native default thresholds, clamped percentage and
+mode-dependent epic-boon counts before initial effects. Current XP has its native
+nonnegative integer schema. Registered initial/final changes and formula/predicate
+references preserve earlier caches; the existing XP cell shows final values while
+its edit descriptor retains source XP. Untrusted persisted caches are discarded.
+The existing leveling-mode declaration now invalidates preparation. No version,
+contract or compatibility floor changes were made.
+
+The [native XP oracle](evidence/2026-11-30-experience.json) executes installed
+CharacterData preparation and getLevelExp with native CONFIG constants, covering
+levels0–20 in all three modes plus an earned boon. Shared tests compare the table,
+phase separation, source integrity, final predicates and unavailable inputs.
+Full73 module suites,9 tooling suites/62 checks and499-file typing pass; additional
+focused final-predicate regression passes. This is offline evidence, not native
+operator acceptance. The unbounded level20 maximum, custom CONFIG tables and
+actual advancement/boon awards remain explicit limits. Existing rubric scores
+stay unchanged because this completes paths within already-partial families.
+
 ## November30 — response outcomes
 
 The selected-character response command reports success/failure for non-blind

@@ -271,3 +271,9 @@ Final balances do not recompute earlier weight; controls still edit source value
 `shared/creature-type.ts` resolves the exact linked species before actor effects.
 Its registered strings feed phase-specific conditions and identity inspection;
 missing/concealed links never resolve through a name or stale actor cache.
+
+`shared/experience.ts` maps native base XP progression before initial effects.
+Both effect phases and formula/predicate readers share the registered XP fields;
+changes do not repeat cached progression. `levelingMode` comes from the existing
+validated setting. Infinity/custom CONFIG progression and automatic awards are
+not inferred. Source XP controls stay separate from calculated display values.

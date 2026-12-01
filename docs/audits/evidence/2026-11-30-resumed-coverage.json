@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "6d2fa1e",
-  "implementationState": "Selected owned-character activity responses now interpret non-blind total-versus-DC outcomes without automatic natural-face overrides or target damage/effect writes.",
+  "moduleBase": "f5a0316",
+  "implementationState": "Native XP progression, epic-boon counts and registered XP effect/reference phases now share one base preparation; leveling-mode changes invalidate through the existing declaration.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -599,10 +599,11 @@
       "credit": 0.5,
       "module": [
         "src/rules/effects/numeric.ts",
-        "src/rules/effects/numeric-targets.ts"
+        "src/rules/effects/numeric-targets.ts",
+        "src/rules/shared/experience.ts"
       ],
       "native": "module/documents/actor/actor.mjs: applyActiveEffects",
-      "limit": "Initial numeric scale fields, including dice count/faces, and critical flags are composed. Registered targets are not whole native schema coverage. Communication ranges/units now share both phases and formula snapshots. Five standard currency fields now share phases, references and native rounding; custom configuration remains unqualified."
+      "limit": "Initial numeric scale fields, including dice count/faces, and critical flags are composed. Registered targets are not whole native schema coverage. Communication ranges/units now share both phases and formula snapshots. Five standard currency fields now share phases, references and native rounding; custom configuration remains unqualified. Native XP fields now preserve base/final snapshots; at-cap Infinity and custom CONFIG progression remain unqualified."
     },
     {
       "id": "G2",
@@ -611,10 +612,11 @@
       "status": "partial",
       "credit": 0.5,
       "module": [
-        "src/rules/effects/project.ts"
+        "src/rules/effects/project.ts",
+        "src/rules/shared/experience.ts"
       ],
       "native": "module/documents/active-effect.mjs: applyChange",
-      "limit": "Mapped initial formula/Set/Boolean families and literal scale metadata. Final Boolean and scale expressions preserve cached/live separation; arbitrary fields/scripts remain unsupported. Communication ranges/units now share both phases and formula snapshots. RollConfigField ability selectors now feed prepared/fresh phases without rebuilding cached totals. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown."
+      "limit": "Mapped initial formula/Set/Boolean families and literal scale metadata. Final Boolean and scale expressions preserve cached/live separation; arbitrary fields/scripts remain unsupported. Communication ranges/units now share both phases and formula snapshots. RollConfigField ability selectors now feed prepared/fresh phases without rebuilding cached totals. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown. Native XP fields now preserve base/final snapshots; at-cap Infinity and custom CONFIG progression remain unqualified."
     },
     {
       "id": "G3",
@@ -689,10 +691,11 @@
         "src/rules/effects/predicates.ts",
         "src/rules/effects/item-predicates.ts",
         "src/rules/effects/roll-rules.ts",
-        "src/rules/effects/replacement.ts"
+        "src/rules/effects/replacement.ts",
+        "src/rules/shared/experience.ts"
       ],
       "native": "module/documents/active-effect.mjs: getReplacementData, getRuleConditionData, forApplication",
-      "limit": "Self/owning-item/selected-item/roll, prepared item resources, variant scaling and substituted origin values. Target/cross-actor inputs and unregistered derived item fields remain incomplete. Registered completed item proficiency scalars now feed configured filters and substitution; arbitrary runtime/internal properties remain unavailable. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown."
+      "limit": "Self/owning-item/selected-item/roll, prepared item resources, variant scaling and substituted origin values. Target/cross-actor inputs and unregistered derived item fields remain incomplete. Registered completed item proficiency scalars now feed configured filters and substitution; arbitrary runtime/internal properties remain unavailable. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown. Native XP fields now preserve base/final snapshots; at-cap Infinity and custom CONFIG progression remain unqualified."
     },
     {
       "id": "G9",
@@ -934,7 +937,7 @@
   },
   "implementationFiles": {
     "module/server.ts": "ae3cda849c04eb11ddc294c190d0d931409daed549cc55bc1246cc6f8a8fc45d",
-    "src/rules/README.md": "5a8d9521c7063ac264727df29dc22d41a1f36d48de9feef90f5ac8c41f738a64",
+    "src/rules/README.md": "96d2d91d16943b796647ff0fddcca109895d51cfe3bc7dca88adee1adf41b012",
     "src/rules/activities/attack.ts": "1b52a395da3c90ba6b6e2a03072df5205ede49644b10c5694103fb288e5fb965",
     "src/rules/activities/consumption.ts": "2cf28864c3f0da236197466819db70f31bc1ef60e42b89748990402047ca4bb7",
     "src/rules/activities/enchantment.ts": "83041f5dc6b15a96d293c8ee2eb746b8b433108c5addd59cf092aca232948174",
@@ -945,11 +948,11 @@
     "src/rules/activities/spell-cache.ts": "6850d6e52b92c895aa828e19df626fe1b7a9cad9dd8b9e2d6d36b529a6f8ad37",
     "src/rules/activities/weapon-modes.ts": "35c443b91226d16f29c51cef4ce0c35c8b2bcdbf58bce8c96b8e8fdc88fb299f",
     "src/rules/effects/final-flags.ts": "71a8963a50532e4d3b1c61554dc1bf9ae3ff436c9f4fbdf8245d2780ee51433e",
-    "src/rules/effects/final.ts": "f3e88448ca6a2f1e55c87b755e5cfa773791b5c0f3f5969f80f38e88e2231aa4",
+    "src/rules/effects/final.ts": "736969071eea0ce0c0b4ddf723d17f28cff0b05d752caea0d19f6dd377265ec5",
     "src/rules/effects/items.ts": "17871d02187f31c84ff55dbb7869875404a107fabba068c3152d1f76f619c4a2",
-    "src/rules/evaluate.ts": "bc3c5f7600315a5aab0dc1626f843c5346f32f1792da30aee8711c0f2cc12fd2",
-    "src/rules/model.ts": "7cbbd861267ec078b03bcb58d334dbd01cb9f5756ff14c8899abfef67d58adb6",
-    "src/rules/shared/context.ts": "a4adad6785e065ae82e5cce4b5a70fa47bf53de05237fc5720a99eb7fcc6f03c",
+    "src/rules/evaluate.ts": "ce01a816abb4664cb6bef9792649759f145232429641cbe9f4cb389d3c47e726",
+    "src/rules/model.ts": "70d92d0a4136a559678a3a8b7ce1930672d48d0ad890011e13024a210a137534",
+    "src/rules/shared/context.ts": "8b7da810e066a1f460a764235dcded80e3d2637690ff68db7125c3b7c94fd2c9",
     "src/rules/shared/d20.ts": "b6d02001db32857ccb4ff06206d1bbc26c9cc9241aa50efb9f4c5b6a300c3225",
     "src/rules/shared/dice-expression.ts": "79c67d66aa15e8b10ab058c5d452d280150312e36add279454d5924c4a6f3f0b",
     "src/rules/shared/identifiers.ts": "249033aaa4d959be24ac87546fe182640194dfd5f3c1b25d263e20fd2caf99f4",
@@ -987,7 +990,7 @@
     "src/ui/components/modals/CatalogSpellCacheModal.tsx": "1970ac6f8c2780fcc32d9c733ad43d561f55cf74ebde8236cf8bd36760fc79ae",
     "src/ui/components/shared/useCharacterOperation.ts": "4b814b884aea74707d5d33b7275c025c44fcf1454d78e1b26a5fb1f3297c7b2d",
     "src/rules/shared/damage.ts": "7edee4b169212e410bc62d64bc4995acb4e2cd552de2d33b7f5e4b7dee6ad86d",
-    "src/rules/shared/options.ts": "803f412a2e015c095727af4c81ef8394e30d897c816260d581be9629c37eb2be",
+    "src/rules/shared/options.ts": "ccd6e2b2b8bf9b17b863779e3f572f2836ca79d6c70c11808085bde7dfbeac85",
     "src/server/commands/damage.ts": "5c8b701a41ba09d7042f6584df8c2d7b88bbff85de45ce13176122aed86bc357",
     "src/tests/rules-session.test.ts": "013f78b02a6429d6f6f79baf53c91e8b4890e9b09e6adb783caf0d2a6bbf7c90",
     "src/tests/rules-damage.test.ts": "db3727fdd1ce7429f700e51466b198dbd7f45ee6d3db75fa3121c047d53bb8fb",
@@ -996,8 +999,8 @@
     "src/rules/shared/rest-expiry.ts": "ea1550c358e310f27f456afe8b6fdee2f0dddeeb12464dd636e7dcf07a3e0bfe",
     "src/logic/preparation/flag-effects.ts": "a92d42773c3a2380acd2a7f815737eb8bf2716504598aa07f3cdcd7cad23607e",
     "src/rules/effects/final-traits.ts": "0775cb9e30b45394d859bdf374130e35a933c200ba8dfae0e20fe131a4c32979",
-    "src/rules/effects/numeric-targets.ts": "6afb7c12a494075d6d05f5df2f38b4eeb7b884140bf7747b4ecb234ff356d0d6",
-    "src/rules/effects/numeric.ts": "8bf90c87523e791662c2ed868b842558cb67531ac636127e764c58fe731ff5ff",
+    "src/rules/effects/numeric-targets.ts": "07c515a392d2423215c74a693fe715837c76c85f4191ff4d70be125b230c5c40",
+    "src/rules/effects/numeric.ts": "07aa15ccbf5c813af4fb7e6509859bab7bb85f9ecd33560683a2f743ab9d9604",
     "src/rules/effects/project.ts": "eec72ccd56d715651bfbda3bed3737606093c3eba0afb5d967166c50097eec99",
     "src/rules/shared/defenses.ts": "a920d9ffe66a13d5f5ad3a47afb74bb5b68a99899e375bacdfdc4b0d6427d391",
     "src/tests/rules-effect-scalars.test.ts": "926e33cbbc1d334721489a84e4489dc2d87b5207fdd8288d23e5eefbc0f9a782",
@@ -1012,7 +1015,7 @@
     "src/tests/rules-weapon-modes.test.ts": "34adcdee5e4e8b255fd063079aeb5343aef19c67a94e2ee37e6522498d717ade",
     "src/rules/activities/scaling.ts": "4ea973dddf83ce39cebe8227c322990f3ebf2b3b0352212196e5d560e97af507",
     "src/rules/shared/controls.ts": "799e36be4ee5a62d4fcc81e674ce40eb2643f8eaa54dcbd03079441d7bd40b3c",
-    "src/rules/shared/operations.ts": "69ecaca14f76d5bb935c956757a2eb2be0551485920527776776a61da1fb841e",
+    "src/rules/shared/operations.ts": "81bd92798e2409a090acc703884d47c1028f97be7dd0cfb2e0c69d41b8f776af",
     "src/rules/shared/recovery.ts": "aeb0c73d670bd4006f61cc9087086569b6e5e4c373ac38c74f91351953913938",
     "src/rules/shared/resources.ts": "a60f7cc48fdd205759040008a25afac202216801d0bfabbe030d52aaa121fc06",
     "src/tests/rules-consumption.test.ts": "c3e28a2bcaf6eaad323bc14ad804aa64285a086be18c3fe7cc67bdccefe1207c",
@@ -1064,15 +1067,19 @@
     "src/server/commands/activity-response.ts": "71fe71ff77033187bbb1cb4d2bc235ff1f3355a4f95386e3ab9033b2b5b6ba22",
     "src/server/routes/activity-response.ts": "1e09b6be581d64023bebcec224cf319dd0dd7f3cd38213cf6cea876117ded64f",
     "src/tests/rules-activity-response.test.ts": "e15aafef4d335e2eeb260b3ab48bcf09431f78dd744d214bcbe49bc6c355ff1a",
-    "src/ui/components/shared/ActivityResponseControl.tsx": "69d7b6bbe5a6c7582431118cba6e105af9dbe680594615e165e2aef7114ed38d"
+    "src/ui/components/shared/ActivityResponseControl.tsx": "69d7b6bbe5a6c7582431118cba6e105af9dbe680594615e165e2aef7114ed38d",
+    "info.json": "75a0b283b5d886ddcb12837d500eccc25a8200f96bfe4090ca3b18432375f4e8",
+    "src/rules/shared/experience.ts": "4b275273cd9440db7f1c903453dc29ccab332854b326dc9a1322638578ae5a1c",
+    "src/tests/rules-experience.test.ts": "e11981ede023ab9b5f42781154e9ea145243276b7f91723bc5985cd4b87d5104",
+    "src/rules/effects/predicates.ts": "7e5d23c15cd69b7b840d65d9062565d03ccd9037aad8f26455fb630b150ac9c6"
   },
   "verification": {
-    "moduleSuites": 72,
+    "moduleSuites": 73,
     "toolingFiles": 9,
     "toolingChecks": 62,
-    "typedFiles": 497,
-    "fullCheckpoint": "Owned-response checkpoint:72 module suites,9 tooling suites/62 checks and497-file typing pass. /tmp/sd-response-checkpoint.log; native origin/target oracle and isolated390/1440 browser pass.",
-    "followup": "Outcome extension: focused response suite and native BasicRoll getter oracle pass; final497-file typing passes.",
+    "typedFiles": 499,
+    "fullCheckpoint": "XP checkpoint:73 module suites,9 tooling suites/62 checks pass. Native64-case table oracle passes. /tmp/sd-experience-checkpoint.log. 499-file typing passes.",
+    "followup": "Additional focused fresh-predicate regression passes;499-file typing passes. No live acceptance.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

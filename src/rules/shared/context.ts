@@ -1,3 +1,4 @@
+import {bindExperience} from './experience';
 import {currencyNumbers} from './currency';
 import type {ItemProficiency} from './item-proficiency';
 import {communicationNumbers} from './communication';
@@ -10,6 +11,7 @@ import type { ConditionState } from './conditions';
 
 export interface RulesContext {
     creatureTypePrepared?: boolean;
+    experiencePrepared?: boolean;
     preparedItemProficiencies?: Map<Record<string,unknown>,ItemProficiency>;
     /** Earlier formula inputs retained when constructing fresh execution views. */
     preparedFormulaInputs?: {bindings:Record<string,number>; expressions:Record<string,string>};
@@ -129,6 +131,7 @@ export function buildRulesContext(source: unknown, options: CatalogOptions = {},
     }
     for(const [key,value]of Object.entries(communicationNumbers(actor)))if(value!==null)context.bindings[key.slice(7)]=value;
     for(const [key,value]of Object.entries(currencyNumbers(actor)))if(value!==null)context.bindings[key]=value;
+    bindExperience(context);
     const parents = new Map<Record<string, unknown>, Set<Record<string, unknown>>>();
     for (const owner of visible) {
         const granted = new Set<Record<string, unknown>>();

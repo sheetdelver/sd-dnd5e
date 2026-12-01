@@ -396,7 +396,7 @@
                     "xpBoons"
                 ]
             },
-            "affectsPreparation": false,
+            "affectsPreparation": true,
             "exposure": "authenticated",
             "default": {
                 "value": "xpBoons",

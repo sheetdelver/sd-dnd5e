@@ -1,3 +1,4 @@
+import {experienceTarget,experienceNumbers} from '../shared/experience';
 import {currencyTarget} from '../shared/currency';
 import {communicationTarget} from '../shared/communication';
 import { rollBoundTarget } from './roll-targets';
@@ -9,6 +10,10 @@ export interface NumericTarget { label: string; initial: number | null; derivedI
 const ABILITIES: Record<string, string> = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
 export function numericTarget(key: string, context?:RulesContext): NumericTarget | null {
     if (key.split('.').some(part => ['__proto__', 'constructor', 'prototype'].includes(part))) return null;
+    if(experienceTarget(key)){
+        if(key.endsWith('.value'))return {label:'Experience',initial:0,min:0,integer:true};
+        return context?.experiencePrepared?{label:'Prepared experience',initial:experienceNumbers(context)[key.slice(7)],derivedInitial:true,min:-Infinity}:null;
+    }
     if(currencyTarget(key))return {label:key.split('.').at(-1)!.toUpperCase(),initial:0,min:0};
     if(communicationTarget(key)==='value')return {label:`${key.split('.').at(-2)} range`,initial:null,min:0,nullableArithmetic:true,nullableFinal:true,nullableOverride:true};
     const dice=context&&diceScale(context,key);

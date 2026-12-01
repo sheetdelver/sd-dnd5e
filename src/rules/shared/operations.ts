@@ -1,3 +1,4 @@
+import {experienceTarget} from './experience';
 import {creatureTypeTarget,creatureTypePredicate} from './creature-type';
 import {currencyTarget} from './currency';
 import { finalCell, executionProficiency } from './phase-values';
@@ -74,7 +75,7 @@ export function evaluateField(source: unknown, field: FieldMap, context: RulesCo
             const value=typeof read?.value==='string'?read.value:null;
             return {...cell,value,state:value===null?'pending':'calculated',note:value===null?'The linked species creature type is unavailable.':undefined};
         }
-        return field.path && (/^system\.abilities\.\w+\.value$/.test(field.path)||currencyTarget(field.path)) ? finalCell(context, field.path, cell) : cell;
+        return field.path && (/^system\.abilities\.\w+\.value$/.test(field.path)||currencyTarget(field.path)||experienceTarget(field.path)) ? finalCell(context, field.path, cell) : cell;
     }
     const result = operation(record(source), context, activities);
     return { id: field.id, label: field.label, state: result.state ?? (result.value === null ? 'missing' : 'base'), value: result.value, note: result.note ?? field.note };

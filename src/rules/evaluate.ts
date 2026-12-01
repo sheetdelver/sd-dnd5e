@@ -1,3 +1,4 @@
+import {prepareExperience,bindExperience} from './shared/experience';
 import {prepareCreatureType} from './shared/creature-type';
 import {prepareCurrency} from './shared/currency';
 import {prepareAttunement} from './shared/attunement';
@@ -203,12 +204,14 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     const normalized=normalizeCharacterSource(source),creatureTypePrepared=prepareCreatureType(normalized);
     const sourceContext = buildRulesContext(normalized, options);
     sourceContext.creatureTypePrepared=creatureTypePrepared;
+    prepareExperience(sourceContext);
     const sourceEffectsPlan = planEffects(sourceContext);
     const enchanted = projectItemEnchantments(sourceContext, sourceEffectsPlan);
     prepareAttunement(enchanted.actor,enchanted.unresolvedItems);
     const initialTypePrepared=prepareCreatureType(enchanted.actor);
     const initialContext = buildRulesContext(enchanted.actor, options);
     initialContext.creatureTypePrepared=initialTypePrepared;
+    initialContext.experiencePrepared=sourceContext.experiencePrepared;bindExperience(initialContext);
     const effects = planEffects(initialContext), projection = projectEffects(initialContext, effects);
     const actorIssues = [...projection.issues];
     projection.applied += enchanted.applied; projection.issues.push(...enchanted.issues);
@@ -216,6 +219,7 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     const preparedProficiency = projection.numeric.find(result => result.key === 'system.attributes.prof');
     const context = buildRulesContext(projection.actor, options, preparedProficiency?.value);
     context.creatureTypePrepared=initialTypePrepared;
+    context.experiencePrepared=initialContext.experiencePrepared;bindExperience(context);
     context.preparedHover = pathValue(projection.actor,'system.attributes.movement.hover') === true ? true
         : pathValue(projection.actor,'system.attributes.movement.hover') === false ? false : null;
     const specialSenses=pathValue(projection.actor,'system.attributes.senses.special');

@@ -19,7 +19,9 @@ export function catalogOptions(rules: RulesContext): CatalogOptions {
     const calendar = rules.settings['dnd5e.calendarConfig'];
     const daily = calendar && calendar.status !== 'unavailable' ? record(calendar.value) : null;
     const variant = rules.settings['dnd5e.restVariant'];
+    const leveling=rules.settings['dnd5e.levelingMode'];
     return {
+        levelingMode: leveling && leveling.status !== 'unavailable' && ['noxp','xp','xpBoons'].includes(String(leveling.value)) ? leveling.value as 'noxp'|'xp'|'xpBoons' : undefined,
         criticalMultiplyNumeric: criticalNumeric && criticalNumeric.status !== 'unavailable' && typeof criticalNumeric.value === 'boolean' ? criticalNumeric.value : undefined,
         powerfulCritical: criticalMax && criticalMax.status !== 'unavailable' && typeof criticalMax.value === 'boolean' ? criticalMax.value : undefined,
         rulesVersion: catalogRules && catalogRules.status !== 'unavailable' && (catalogRules.value === 'modern' || catalogRules.value === 'legacy') ? catalogRules.value : undefined,
