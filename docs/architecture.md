@@ -2,6 +2,14 @@
 
 ## Current rules architecture
 
+Damage-only activities expose critical choices only when their native
+`damage.critical.allow` is true; Attack activities retain their existing behavior.
+The shared builder applies selected scaling, conditional critical bonuses and one
+critical-only bonus across parts. Save and healing activities do not inherit this
+permission. Typed damage/utility enchantments feed that same path, and utility roll
+names label existing roll descriptors. Native chat-button visibility and automatic
+prompt flags are not adopted as new SDK behavior.
+
 Spell inspectors consume shared component/material cells from `rules/spells/details.ts`.
 Only spells with the material property expose material description, GP cost,
 supply and consumed status. Empty component sets differ from unavailable data;

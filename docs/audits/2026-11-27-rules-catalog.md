@@ -19,6 +19,24 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — damage-only critical rolls
+
+Native Damage activities may explicitly permit criticals; the prior module limited
+critical choices to Attack activities. Both now use the shared scaling and critical
+formula builder, including critical predicates and one-time bonus allocation.
+Damage critical flags/bonuses and utility formula/name enchantments are registered;
+configured utility names reach roll descriptors. Saving throws do not acquire
+critical permission from a stray damage field.
+
+[Installed native configuration evidence](evidence/2026-12-01-damage-critical.json)
+executes Damage critical configuration and Utility labeling with bounded stubs.
+Baselineceb9762 rejected a configured critical roll. Focused activities, controls
+and damage-rule suites cover base/upcast choices, multiple parts, source integrity,
+permission removal and enchantments. Actual dice outcomes reuse existing arithmetic
+verification; chat permissions and prompt behavior remain host-owned. Full83
+module+9 tooling suites (62checks),534-file typing,745 Markdown links and whitespace
+checks pass at this combined spell/action checkpoint.
+
 ## December1 — spell requirements and enchantment metadata
 
 Spell details now show components, ritual/concentration requirements and conditional

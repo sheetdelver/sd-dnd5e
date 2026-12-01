@@ -1,7 +1,7 @@
 {
   "date": "2026-12-01",
-  "moduleBase": "17107fd",
-  "implementationState": "Shared spell requirement inspection and typed spell metadata enchantments added; dependency and context corrections retained. Advanced capability categories remain open.",
+  "moduleBase": "ceb9762",
+  "implementationState": "Damage-only opt-in criticals and named utility rolls share scaling/enchantment projection. Spell requirements, dependency and context corrections retained; advanced categories remain open.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -449,7 +449,7 @@
         "src/rules/activities/evaluate.ts"
       ],
       "native": "module/data/activity/base-activity.mjs; module/data/activity/attack-data.mjs",
-      "limit": "Combined weapon/amount choices, optional cantrip costs and linked upcasting are implemented. Extended dice syntax and advanced native use/scaling remain incomplete. Character level now has base, derived-preparation and execution snapshots; tier is a final prepared field. Earlier XP/proficiency/scales and later HP/tier caches retain native timing, while fresh cantrip/profile/application reads use final level. Converted consumable scrolls now share fixed level metadata across formulas, capacities and resource review; no actor slot or adjustable scaling. Configured linked scaling now takes native precedence in formula references, bonuses and predicates while selected damage/cost steps stay independent. Consumption formulas now receive their own activity modifier and prepared use aliases; linked spell/grant contexts remain distinct. Ordinary, Cast and Forward scaling limits now use the same shared activity contexts and preserve cantrip grant identity."
+      "limit": "Combined weapon/amount choices, optional cantrip costs and linked upcasting are implemented. Extended dice syntax and advanced native use/scaling remain incomplete. Character level now has base, derived-preparation and execution snapshots; tier is a final prepared field. Earlier XP/proficiency/scales and later HP/tier caches retain native timing, while fresh cantrip/profile/application reads use final level. Converted consumable scrolls now share fixed level metadata across formulas, capacities and resource review; no actor slot or adjustable scaling. Configured linked scaling now takes native precedence in formula references, bonuses and predicates while selected damage/cost steps stay independent. Consumption formulas now receive their own activity modifier and prepared use aliases; linked spell/grant contexts remain distinct. Ordinary, Cast and Forward scaling limits now use the same shared activity contexts and preserve cantrip grant identity. Explicitly critical-capable Damage activities now share attack critical scaling and one-time bonus allocation; Save/Heal activities remain ineligible."
     },
     {
       "id": "E5",

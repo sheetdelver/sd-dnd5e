@@ -213,7 +213,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                     };
                     else if (modes.length>1) cell.formulaRoll.choices={key:'attackMode',label:'Weapon setup',initialValue:modes[0].value,options:modes.map(mode=>({value:mode.value,label:mode.label,formula:build(scaling,0,mode.value)}))};
                 }
-                if (cell.formulaRoll && type === 'attack') {
+                if (cell.formulaRoll && (type === 'attack' || type === 'damage' && record(record(activity.damage).critical).allow === true)) {
                     const flags = record(record(executionContext(context).actor.flags).dnd5e);
                     const critical = (_value: string | null, castLevel = defaultLevel, mode = modes[0]?.value ?? '', amount?: number) => {
                         const increase = amount !== undefined ? amount - 1 : isSpell && castLevel!==defaultLevel && (number(data.level)??0)>0 ? castLevel-Number(data.level) : scaling;
@@ -252,7 +252,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                         return boundFormula(roll, {...executionBindings(context, bindings), ...(increase === null ? {} : scalingBindings(increase))}, executionExpressions(context));
                     };
                     const labels=formulaAnnotationData(roll)?.labels??[];
-                    const cell = field('roll', `Utility formula${labels.length?` · ${labels.join(', ')}`:''} (base)`, build(Number(initialAmount)),labels.length?`Formula annotations: ${labels.join(', ')}.`:undefined);
+                    const cell = field('roll', `${text(record(activity.roll).name) ?? 'Utility formula'}${labels.length?` · ${labels.join(', ')}`:''} (base)`, build(Number(initialAmount)),labels.length?`Formula annotations: ${labels.join(', ')}.`:undefined);
                     if (strength && !scalingIssue && typeof cell.value === 'string' && simpleRollFormula(cell.value)) cell.formulaRoll = {
                         key: `activity:${item._id}:${key}:roll`, label: `${itemName(item)} · ${cell.label.replace(/ \(base\)/, '')}`, formula: cell.value,
                         choices: {key: 'scaling', label: 'Amount (roll only)', initialValue: initialAmount, options: strength.values.map(amount => ({value: String(amount), label: String(amount), formula: build(amount)}))},

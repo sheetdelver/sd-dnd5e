@@ -6,6 +6,9 @@ world settings, returning `CharacterRulesModel`. The adapter publishes it as
 D&D Beyond-style desktop/mobile sheet. Selecting a stable model cell for a tile
 is layout, not another rule implementation.
 
+Critical-capable Damage activities use the same formula builder as attacks, with
+native opt-in and single-part bonus allocation. Utility rolls retain configured names.
+
 Spell component/material requirements are shared inspector data in `spells/details.ts`.
 Native typed spell enchantment fields feed that projection and casting consumers;
 material costs are descriptions, not inferred inventory/coin spending.

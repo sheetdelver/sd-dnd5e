@@ -1,3 +1,4 @@
+import criticalNative from '../../docs/audits/evidence/2026-12-01-damage-critical.json';
 import summonNative from '../../docs/audits/evidence/2026-12-01-summon-matching.json';
 import {boundFormula} from '../rules/activities/formulas';
 import {activityOriginAbility,preparedActivityContext} from '../rules/activities/context';
@@ -223,3 +224,40 @@ console.log('Activity responses: current character, save/check/skill/tool rules,
  prepared.derived.lifecycle.status='unsupported';
  assert.equal(adapter.getRollData(prepared,'catalog-check',key),null,'The generic host entry keeps lifecycle admission');
 }
+
+{
+    const {formulaRoll}=await import('../rules/activities/formulas');
+    const source:any={_id:'hero',type:'character',system:{},items:[{_id:'smite',name:'Critical-capable damage',type:'spell',system:{level:1,activities:{
+        damage:{type:'damage',damage:{critical:{allow:true,bonus:'1d4'},parts:[
+            {number:2,denomination:8,types:['radiant'],scaling:{mode:'whole',number:1}},
+            {number:1,denomination:6,types:['fire']}
+        ]}},utility:{type:'utility',roll:{name:'Duration',formula:'1d4'}}
+    }}}]};
+    const before=structuredClone(source),options={criticalMultiplyNumeric:false,powerfulCritical:false};
+    const actions=()=>evaluateCharacter(source,options).groups.find(g=>g.id==='activities')!.sections;
+    const roll=()=>actions().find(s=>s.activityId==='damage')!.cells.find(c=>c.id==='damage-0')!.formulaRoll!;
+    assert.equal(formulaRoll(roll(),{damageMode:'critical',castLevel:'1'}),'4d8+(1d4)');
+    assert.equal(formulaRoll(roll(),{damageMode:'critical',castLevel:'3'}),'8d8+(1d4)','Criticals follow selected cast-level dice');
+    const second=actions().find(s=>s.activityId==='damage')!.cells.find(c=>c.id==='damage-1')!.formulaRoll!;
+    assert.equal(formulaRoll(second,{damageMode:'critical',castLevel:'1'}),'2d6','Critical-only bonus applies once across parts');
+    assert.match(actions().find(s=>s.activityId==='utility')!.cells.find(c=>c.id==='roll')!.formulaRoll!.label,/Duration/);
+    assert.deepEqual(source,before);
+    assert.equal(criticalNative.cases.find(row=>row.allow)?.config.critical.allow,true);
+    assert.equal(criticalNative.cases.find(row=>!row.allow)?.config.critical.allow,false);
+    assert.equal(criticalNative.utilityButtons.find(row=>row.name==='Duration')?.buttons[0].label.value,'Duration');
+    source.items[0].system.activities.damage.damage.critical.allow=false;
+    assert.equal(roll().critical,undefined);assert.equal(formulaRoll(roll(),{damageMode:'critical'}),null,'Cannot inject critical into an ineligible activity');
+    source.items[0].effects=[{type:'enchantment',transfer:true,system:{changes:[
+        {key:'activities[damage].damage.critical.allow',type:'override',value:true},
+        {key:'activities[damage].damage.critical.bonus',type:'override',value:'2'},
+        {key:'activities[utility].roll.name',type:'override',value:'Remaining duration'},
+        {key:'activities[utility].roll.formula',type:'add',value:'1'}
+    ]}}];
+    assert.equal(formulaRoll(roll(),{damageMode:'critical',castLevel:'1'}),'4d8+(2)');
+    const utility=actions().find(s=>s.activityId==='utility')!.cells.find(c=>c.id==='roll')!.formulaRoll!;
+    assert.match(utility.label,/Remaining duration/);assert.ok(formulaRoll(utility)?.includes('1d4'));
+    source.items[0].effects=[];source.items[0].system.activities.damage.damage.critical.allow=true;
+    source.items[0].system.activities.damage.type='save';
+    assert.equal(roll().critical,undefined,'Damage-only permission does not turn saving throws into critical attacks');
+}
+console.log('Damage-only critical choices: native opt-in, upcasting, bonus allocation, named utility rolls and enchantment projection PASS');

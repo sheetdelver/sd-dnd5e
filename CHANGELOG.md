@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Enable configured damage criticals.
+
 - Show spell component requirements.
 
 - Correct dependency visibility scope.

@@ -29,6 +29,11 @@ export interface ItemSchemaField {kind:'formula'|'string'|'set'|'boolean'|'numbe
 /** Native attack/check/save schema inputs consumed by shared roll preparation.
  * Chat visibility, scene targets and response automation are separate contracts. */
 const rollFields:Record<string,Record<string,ItemSchemaField>>={
+    damage:{
+        'damage.critical.allow':{kind:'boolean',initial:false},
+        'damage.critical.bonus':{kind:'formula',initial:''}
+    },
+    utility:{'roll.formula':{kind:'formula',initial:''},'roll.name':{kind:'string',initial:''}},
     cast:{
         'spell.level':{kind:'number',initial:null,numeric:{min:-Infinity,integer:false}},
         'spell.ability':{kind:'string',initial:''},
