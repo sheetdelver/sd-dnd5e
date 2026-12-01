@@ -1,3 +1,4 @@
+import {currencyNumbers} from './currency';
 import type {ItemProficiency} from './item-proficiency';
 import {communicationNumbers} from './communication';
 import type {CatalogRollRules} from '../effects/roll-rules';
@@ -126,6 +127,7 @@ export function buildRulesContext(source: unknown, options: CatalogOptions = {},
         }
     }
     for(const [key,value]of Object.entries(communicationNumbers(actor)))if(value!==null)context.bindings[key.slice(7)]=value;
+    for(const [key,value]of Object.entries(currencyNumbers(actor)))if(value!==null)context.bindings[key]=value;
     const parents = new Map<Record<string, unknown>, Set<Record<string, unknown>>>();
     for (const owner of visible) {
         const granted = new Set<Record<string, unknown>>();

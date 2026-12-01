@@ -1,3 +1,4 @@
+import {currencyTarget} from '../shared/currency';
 import {communicationTarget} from '../shared/communication';
 import { rollBoundTarget } from './roll-targets';
 import {diceScale,numericScale,type RulesContext} from '../shared/context';
@@ -8,6 +9,7 @@ export interface NumericTarget { label: string; initial: number | null; derivedI
 const ABILITIES: Record<string, string> = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
 export function numericTarget(key: string, context?:RulesContext): NumericTarget | null {
     if (key.split('.').some(part => ['__proto__', 'constructor', 'prototype'].includes(part))) return null;
+    if(currencyTarget(key))return {label:key.split('.').at(-1)!.toUpperCase(),initial:0,min:0};
     if(communicationTarget(key)==='value')return {label:`${key.split('.').at(-2)} range`,initial:null,min:0,nullableArithmetic:true,nullableFinal:true,nullableOverride:true};
     const dice=context&&diceScale(context,key);
     if(dice)return {label:dice.cell.label,initial:typeof dice.fields?.[key.split('.').at(-1)!]==='number'?dice.fields[key.split('.').at(-1)!] as number:null,

@@ -1,3 +1,4 @@
+import {currencyTarget} from './currency';
 import { finalCell, executionProficiency } from './phase-values';
 import {summarizeActivities} from '../activities/summary';
 import type { FieldMap, RuleCell, RuleSection } from '../model';
@@ -67,7 +68,7 @@ export function evaluateField(source: unknown, field: FieldMap, context: RulesCo
     const operation = field.operation && operations[field.operation];
     if (!operation) {
         const cell = sourceCell(source, field);
-        return field.path && /^system\.abilities\.\w+\.value$/.test(field.path) ? finalCell(context, field.path, cell) : cell;
+        return field.path && (/^system\.abilities\.\w+\.value$/.test(field.path)||currencyTarget(field.path)) ? finalCell(context, field.path, cell) : cell;
     }
     const result = operation(record(source), context, activities);
     return { id: field.id, label: field.label, state: result.state ?? (result.value === null ? 'missing' : 'base'), value: result.value, note: result.note ?? field.note };

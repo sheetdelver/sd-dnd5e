@@ -1,3 +1,4 @@
+import {currencyNumbers,currencyTarget,currencyParents} from '../shared/currency';
 import {communicationNumbers,communicationParents,communicationTarget} from '../shared/communication';
 import {needsOriginContext} from './replacement';
 import type { RuleSection } from '../model';
@@ -52,6 +53,7 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
         if(value!==null)bindings[`attributes.attunement.${field}`]=value;
     }
     if(phase==='initial')for(const [key,value]of Object.entries(communicationNumbers(context.actor)))if(value!==null)bindings[key.slice(7)]=value;
+    if(phase==='initial')for(const [key,value]of Object.entries(currencyNumbers(context.actor)))if(value!==null)bindings[key]=value;
     return [...byKey].map(([key, changes]) => {
         const target = targetFor(key), raw = pathValue(context.actor, key);
         // Character.prepareBaseData derives proficiency before initial effects; a
@@ -60,6 +62,7 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
             : (raw === undefined || raw === null && numericFlagTarget(key)) && target ? target.initial : number(raw);
         const result: NumericEffectResult = { key, label: target?.label ?? key, before, value: before, contributions: [] };
         const fail = (reason: string) => { result.value = null; result.reason = reason; return result; };
+        if(currencyTarget(key)&&!currencyParents(context.actor))return fail('Currency parent data is malformed.');
         if(communicationTarget(key)&&!communicationParents(context.actor,key))return fail('Communication parent data is malformed.');
         if (!target) return fail(`This target schema is not mapped for ${phase} numeric composition.`);
         if (phase === 'final' && before === null && !target.nullableFinal) return fail('The prepared starting value is unavailable.');

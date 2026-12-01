@@ -1,3 +1,4 @@
+import {prepareCurrency} from './shared/currency';
 import {prepareAttunement} from './shared/attunement';
 import {applyScaleText} from './effects/scale-text';
 import {rebuildDiceScale,type ScaleResult} from './shared/progression';
@@ -206,6 +207,7 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     const effects = planEffects(initialContext), projection = projectEffects(initialContext, effects);
     const actorIssues = [...projection.issues];
     projection.applied += enchanted.applied; projection.issues.push(...enchanted.issues);
+    prepareCurrency(projection.actor);
     const preparedProficiency = projection.numeric.find(result => result.key === 'system.attributes.prof');
     const context = buildRulesContext(projection.actor, options, preparedProficiency?.value);
     context.preparedHover = pathValue(projection.actor,'system.attributes.movement.hover') === true ? true

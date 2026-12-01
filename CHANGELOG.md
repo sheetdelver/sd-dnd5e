@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Resolve currency effect phases
+
 - Resolve item proficiency conditions
 
 - Share prepared item proficiency

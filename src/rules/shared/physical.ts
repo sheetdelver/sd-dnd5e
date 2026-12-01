@@ -1,3 +1,4 @@
+import {currencyNumbers} from './currency';
 import type { RuleCell, RuleSection } from '../model';
 import type { RulesContext } from './context';
 import { number, record, text, itemName } from './source';
@@ -26,7 +27,7 @@ export function evaluatePhysical(context: RulesContext): {sections: RuleSection[
     const coins = (raw: unknown) => {
         if (!context.options.currencyWeight) return 0;
         let total = 0;
-        for (const key of ['pp', 'gp', 'ep', 'sp', 'cp']) { const n = positive(record(raw)[key], 0); if (n === null) return null; total += Math.floor(n); }
+        for (const n of Object.values(currencyNumbers({system:{currency:raw}}))) { if (n === null) return null; total += Math.floor(n); }
         return total / (units === 'kg' ? 110 : 50);
     };
     function weight(id: string, path = new Set<string>()): Weight | null {

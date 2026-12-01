@@ -2884,3 +2884,11 @@ filters and enchantment origin/target substitution. Flat/multiplier values,
 training status, rounding and term/dice strings come from the shared snapshot;
 unregistered internals and initial-phase reads remain unavailable. Substitution
 retains literal dice and separate source/target values without changing sources.
+
+The five standard currencies share initial/final numeric effects and formula
+references. Initial effects retain fractional values until native preparation
+floors each denomination; final amounts may remain fractional. Prepared currency
+weight/encumbrance stays cached after final effects. Sheet balances use the final
+projection while edit descriptors retain original stored values. Malformed parent
+data remains unavailable. Custom denominations/fractional-digit configuration
+are outside this standard-currency mapping.

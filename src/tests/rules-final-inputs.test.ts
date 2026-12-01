@@ -295,3 +295,44 @@ console.log('Prepared item proficiency: resource capacities, fresh aliases, dice
  assert.deepEqual(source,before);
 }
 console.log('Item training table: native families, expertise, cached traits, unavailable input and item isolation PASS');
+
+// Currency fields accept fractions in effects, round during preparation, and
+// retain final fractions without recomputing already-prepared encumbrance.
+{
+ const source=structuredClone(actor);source.effects=[];source.items=source.items.slice(0,1);
+ source.system.currency={gp:10.8,sp:2};
+ source.effects=[{name:'Coin effects',system:{changes:[
+  {key:'system.currency.gp',type:'add',value:'1.7',phase:'initial'},
+  {key:'system.currency.sp',type:'add',value:'@currency.gp',phase:'initial'},
+  {key:'system.currency.gp',type:'add',value:50.5,phase:'final'},
+  {key:'system.attributes.hp.temp',type:'override',value:'@currency.gp + @currency.sp',phase:'final'},
+ ]}}];
+ const before=structuredClone(source),opts={...options,metricWeight:false,currencyWeight:true,encumbranceMode:'variant' as const};
+ const prepared=prepareCharacterContext(source,opts),model=evaluateCharacter(source,opts);
+ const currency=model.groups[0].sections.find(s=>s.ruleId==='character/currency')!;
+ assert.equal(currency.cells.find(c=>c.id==='gp')?.value,62.5);
+ assert.equal(currency.cells.find(c=>c.id==='sp')?.value,12,'Initial references see10.8, then floor12.8');
+ assert.equal(currency.cells.find(c=>c.id==='gp')?.edit?.value,10.8,'Control retains source value');
+ const {executionBindings}=await import('../rules/shared/phase-values');
+ const bindings=executionBindings(prepared.context);
+ assert.equal(bindings['currency.gp'],62.5);
+ assert.equal(bindings['attributes.hp.temp'],24,'Same-phase references see prepared12+12');
+ assert.equal(bindings['attributes.encumbrance.value'],0.5,'Final coins do not change cached weight rounded to tenths');
+ assert.deepEqual(source,before);
+}
+console.log('Currency rule family: effect phases, rounding, weight cache, formula references and source controls PASS');
+{
+ const source=structuredClone(actor);source.effects=[];source.system.currency={cp:1,sp:2,ep:3,gp:4,pp:5};
+ source.effects=[{system:{changes:[
+  {key:'system.currency.cp',type:'subtract',value:10,phase:'initial'},
+  {key:'system.currency.pp',type:'override',value:1.25,phase:'final'},
+ ]}}];
+ const {executionBindings}=await import('../rules/shared/phase-values');
+ const values=executionBindings(prepareCharacterContext(source,options).context);
+ assert.deepEqual(['cp','sp','ep','gp','pp'].map(key=>values['currency.'+key]),[0,2,3,4,1.25]);
+ source.system.currency='malformed';
+ const before=structuredClone(source),prepared=prepareCharacterContext(source,options);
+ assert.equal(executionBindings(prepared.context)['currency.cp'],undefined,'Malformed parent cannot become a zero balance');
+ assert.ok(prepared.actorIssues.some(issue=>/currency/i.test(issue)));
+ assert.deepEqual(source,before);
+}

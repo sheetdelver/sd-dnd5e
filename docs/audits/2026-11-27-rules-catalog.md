@@ -19,6 +19,18 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — currency effect family
+
+The five standard denominations now support shared initial/final numeric effects,
+phase-entry formula references and final sheet balances. Native preparation floors
+initial fractional amounts; final changes do not repeat rounding or recalculate
+cached carrying weight. Edits retain original stored balances. Malformed parents
+cannot become invented zero balances, and source documents stay unchanged.
+The integration regression failed before implementation; final-input and physical
+suites and the full71 module/9 tooling suites plus491-file typing pass. The [native currency oracle](evidence/2026-11-30-currency.json)
+executes installed schema/preparation/weight methods offline. Custom denominations
+and fractional-digit configuration are not qualified. G1/G3/G4 remain partial.
+
 ## November30 — item proficiency consumers
 
 Configured roll filters now read the registered completed item proficiency

@@ -263,3 +263,7 @@ formulas consume that snapshot; final actor changes do not rebuild it.
 
 Configured roll filters and enchantment substitution use the same completed item
 proficiency scalars; no persisted object traversal or initial-phase inference.
+
+`shared/currency.ts` shares standard-denomination inputs, post-initial rounding
+and malformed-parent checks across effects, formula bindings and carrying weight.
+Final balances do not recompute earlier weight; controls still edit source values.
