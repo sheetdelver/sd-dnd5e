@@ -432,3 +432,7 @@ and response descriptors are built; invalid identifiers are not repaired by name
 Cost inspection shares `scaledConsumptionFormula` and `activityFormulaBindings`
 with reviewed spending. Supported rolled costs show the unrolled expression;
 unknown references remain pending, and inspection does not sample or apply costs.
+
+Legacy spell preparation/sourceClass fields and scalar Check associated skills
+normalize at the same boundary. Current method/prepared fields take precedence;
+class-origin/count calculations and spending receive the canonical private copy.

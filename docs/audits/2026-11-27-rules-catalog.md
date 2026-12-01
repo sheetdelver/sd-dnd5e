@@ -19,6 +19,22 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — spell source and check association normalization
+
+Native preparation/sourceClass migrations now run at the shared source boundary.
+This closes the mismatch where spending recognized an old preparation mode but
+casting counts/origins did not. Explicit current method/prepared fields retain
+precedence; always-prepared spells use state2. Scalar Check skill associations,
+including the installed Maze entry, follow native SetField cleaning.
+
+[Installed migration/field evidence](evidence/2026-12-01-spell-source-migration.json)
+records seven spell cases and the scalar association conversion. The snapshot
+contains268 spells with legacy preparation fields; this is inventory, not268
+accepted feature workflows. Baselinec9f1a70 failed normalization. Focused casting,
+class, consumption, response and normalization tests verify class INT/DC15,
+preparation counts, check rolls, current-field precedence and unchanged source.
+533-file typing and739 relative links also pass.
+
 ## December1 — supported cost inspection
 
 The content sweep exposed another misleading pending state: eight item records

@@ -11,8 +11,15 @@ resource review remains authoritative for scaling, affordability and writes.
 Private source normalization follows native Save activity migration: a nonempty
 scalar save ability becomes a one-element array, and an empty string becomes an
 empty array. Current arrays and malformed non-string inputs are preserved for
-validation. Check and Attack ability fields remain scalar. Every sheet/action
+validation. Check and Attack ability fields remain scalar; scalar Check associated-skill
+identifiers follow native SetField cleaning. Every sheet/action
 consumer receives this same normalized copy; stored documents are unchanged.
+Legacy spell preparation/sourceClass fields also normalize once: prepared mode
+becomes spell casting, always-prepared becomes state2, and Boolean preparation
+becomes numeric. Explicit current method/prepared fields win. Nonempty sourceClass
+follows native replacement of sourceItem; class casting and counts therefore use
+the same origin as activity execution. Normalization never persists a migration.
+
 
 Actor and item effect conditions share `initialPredicateData`. Item-local leaves
 remain separately qualified, while Actor leaves use the same registered reader.

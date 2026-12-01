@@ -68,11 +68,34 @@ export function normalizeCharacterSource(source: unknown): Record<string, unknow
         const data = record(item.system); movement(data.movement);
         const identifier=itemIdentifier(item);if(identifier&&!text(data.identifier))data.identifier=identifier;
         if (data.rarities === undefined && typeof data.rarity === 'string') data.rarities = data.rarity ? [data.rarity] : [];
+        if(item.type==='spell'){
+            // Native SpellData5.1/5.3 migrations, shared by casting, effects and
+            // spending. Current method/prepared fields take precedence.
+            const preparation=record(data.preparation);
+            if(data.preparation!==undefined&&data.preparation!==null&&typeof data.preparation==='object'&&!Array.isArray(data.preparation)){
+                if(preparation.mode==='always'){
+                    if(!Object.hasOwn(data,'method'))data.method='spell';
+                    if(!Object.hasOwn(data,'prepared'))data.prepared=2;
+                }else{
+                    if(!Object.hasOwn(data,'method')&&typeof preparation.mode==='string'&&preparation.mode)data.method=preparation.mode==='prepared'?'spell':preparation.mode;
+                    if(!Object.hasOwn(data,'prepared')&&typeof preparation.prepared==='boolean')data.prepared=Number(preparation.prepared);
+                }
+                delete data.preparation;
+            }
+            if(typeof data.sourceClass==='string'){
+                if(data.sourceClass)data.sourceItem=`class:${data.sourceClass}`;
+                delete data.sourceClass;
+            }
+        }
         for (const raw of Object.values(record(data.activities))) {
             const activity = record(raw), save = record(activity.save);
             // BaseSaveActivityData.migrateData: only Save uses a SetField here;
             // Check/Attack abilities remain scalar. Invalid identifiers stay invalid.
             if (activity.type === 'save' && typeof save.ability === 'string') save.ability = save.ability ? [save.ability] : [];
+            // Check.associated is a SetField; native ArrayField cleaning wraps a
+            // scalar string (the installed Maze entry still uses "inv").
+            const check=record(activity.check);
+            if(activity.type==='check'&&typeof check.associated==='string')check.associated=[check.associated];
         }
         if (item.type === 'container') {
             // Native ContainerData migration; normalize privately, never write migrations here.
