@@ -8,6 +8,7 @@ import {record, text} from '../../rules/shared/source';
 import {ownedCharacter, characterFingerprint,documentChangesDriver} from './document-changes';
 import {CommandJournal, commandJournal, type CommandRecord, type CommandReceipt} from './journal';
 import {enchantmentRiderDriver, riderSteps} from './enchantment-riders';
+import {enchantmentSources,enchantmentSourcesCurrent} from './enchantment-sources';
 import {prepareRiderDocuments,riderDocumentsCurrent} from './enchantment-rider-documents';
 
 export class EnchantmentCommands {
@@ -18,18 +19,25 @@ export class EnchantmentCommands {
         const context=prepareCharacterContext(actor,catalogOptions(rules)).context,item=context.owned.find(row=>row._id===itemId);
         if(!item)throw new SdkError('validation','Choose an owned enchantment activity.');
         try{
-            const choice=enchantmentChoice(context,item,activityId,level);
+            const linked=await enchantmentSources(req,item,activityId);
+            req.runtime.world!.assertRevision(rules.identity!.contextRevision);
+            const choice=enchantmentChoice(context,item,activityId,level,linked.sources);
             if(!choice)throw Error('Choose an owned enchantment activity.');
-            return choice;
+            return {...choice,...(linked.token?{sourceToken:characterFingerprint({linked:linked.token,actor,world:rules.identity,level})}:{})};
         }catch(cause){throw new SdkError('validation',(cause as Error).message);}
     }
-    async apply(req: ModuleServerRequest, actorId: string, operationId: string, itemId: string, activityId: string, targetId: string, profileId: string, action: 'apply' | 'remove',level='') {
+    async apply(req: ModuleServerRequest, actorId: string, operationId: string, itemId: string, activityId: string, targetId: string, profileId: string, action: 'apply' | 'remove',level='',sourceToken='') {
         const actor = await ownedCharacter(req, actorId), old = await this.journal.inspect(req, actorId, operationId);
         if (old) return this.view(old);
         const rules = resolveRulesContext(req.runtime.world?.snapshot());
         if (rules.status !== 'supported') throw new SdkError('not_ready', 'World rules are unavailable');
+        const context=prepareCharacterContext(actor,catalogOptions(rules)).context;
+        const item=context.owned.find(row=>row._id===itemId);
+        const linked=action==='apply'&&item?await enchantmentSources(req,item,activityId):undefined;
+        if(linked?.token&&sourceToken!==characterFingerprint({linked:linked.token,actor,world:rules.identity,level}))
+            return {actorId,operationId,phase:'rejected-zero-write' as const,message:'The linked enchantment preview changed; refresh it before applying.'};
         let change: ReturnType<typeof enchantmentPlan>;
-        try {change = enchantmentPlan(prepareCharacterContext(actor, catalogOptions(rules)).context, itemId, activityId, targetId, profileId, action,level);}
+        try {change = enchantmentPlan(context, itemId, activityId, targetId, profileId, action,level,linked?.sources);}
         catch (cause) {throw new SdkError('validation', (cause as Error).message);}
         const parent = {type: `Actor.${actorId}.Item`, id: targetId};
         const bundled=change.riders&&(change.riders.activities.length>0||change.riders.effects.length>0||change.riders.items.length>0);
@@ -49,6 +57,7 @@ export class EnchantmentCommands {
         }
         if(bundled)return this.view(await this.journal.executeReviewed(req,actorId,operationId,plan=>enchantmentRiderDriver(req,actorId,targetId,change.payload!,change.riders!,plan,
             async()=>{req.runtime.world!.assertRevision(rules.identity!.contextRevision);
+                if(linked&&!await enchantmentSourcesCurrent(req,linked.receipts))return 'Linked enchantment source changed; refresh the preview.';
                 if(documents&&!await riderDocumentsCurrent(req,documents))return 'Source spell changed; select the enchantment again.';
                 req.runtime.world!.assertRevision(rules.identity!.contextRevision);return null;},documents)));
         const matches = (row: unknown) => {
@@ -62,6 +71,8 @@ export class EnchantmentCommands {
         };
         return this.view(await this.journal.executeReviewed(req, actorId, operationId, plan => ({
             revalidate: async () => {
+                req.runtime.world!.assertRevision(rules.identity!.contextRevision);
+                if(linked&&!await enchantmentSourcesCurrent(req,linked.receipts))return 'Linked enchantment source changed; refresh the preview.';
                 req.runtime.world!.assertRevision(rules.identity!.contextRevision);
                 return characterFingerprint(await ownedCharacter(req, actorId)) === plan.fingerprints.source ? null : 'Character changed; select the enchantment again.';
             },

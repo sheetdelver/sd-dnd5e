@@ -8,7 +8,13 @@ import {itemName, number, record, text} from '../shared/source';
 import {enchantmentRiders} from './enchantment-riders';
 import {itemRollLevel} from './linked-spell';
 
+export type EnchantmentSources = ReadonlyMap<string,{effect?:Record<string,unknown>;unavailable?:string}>;
+function profileEffect(item:Record<string,unknown>,ref:Record<string,unknown>,sources:EnchantmentSources){
+    const uuid=text(ref.uuid);
+    return uuid?sources.get(uuid)?.effect:effects(item).find(effect=>effect._id===ref._id);
+}
 export interface EnchantmentChoice {
+    sourcePreview?:boolean; sourceToken?:string;
     itemId: string; activityId: string; label: string;
     levels?: {value:string;label:string}[]; selectedLevel?:string;
     profiles: {id: string; label: string; changes: string[]; unavailable?: string}[];
@@ -42,13 +48,13 @@ function permanentIssue(effect: Record<string, unknown>,removal=false): string |
 
 /** Native EnchantActivity restrictions and BaseActivityData profile level gates.
  * Application is deliberately separate from use/resource spending, as native chat application is. */
-export function enchantmentChoice(context: RulesContext, item: Record<string, unknown>, activityId: string, requestedLevel=''): EnchantmentChoice | undefined {
+export function enchantmentChoice(context: RulesContext, item: Record<string, unknown>, activityId: string, requestedLevel='',sources:EnchantmentSources=new Map()): EnchantmentChoice | undefined {
     if(record(record(record(item.system).activities)[activityId]).type!=='enchant')return;
     const selected=enchantmentLevelContext(context,item,requestedLevel);
-    const choice=baseEnchantmentChoice(selected.context,selected.item,activityId);
+    const choice=baseEnchantmentChoice(selected.context,selected.item,activityId,sources);
     return choice?{...choice,...(selected.levels.length>1?{levels:selected.levels.map(level=>({value:String(level),label:`Level ${level}`})),selectedLevel:selected.selected}:{})}:undefined;
 }
-function baseEnchantmentChoice(context: RulesContext, item: Record<string, unknown>, activityId: string): EnchantmentChoice | undefined {
+function baseEnchantmentChoice(context: RulesContext, item: Record<string, unknown>, activityId: string,sources:EnchantmentSources=new Map()): EnchantmentChoice | undefined {
     const data = record(item.system), activity = record(record(data.activities)[activityId]), itemId = text(item._id);
     if (!itemId || activity.type !== 'enchant' || data.identified === false) return;
     const identifier = text(record(activity.visibility).identifier), spellLevel = number(data.level);
@@ -59,10 +65,10 @@ function baseEnchantmentChoice(context: RulesContext, item: Record<string, unkno
     const profiles = refs.flatMap(ref => {
         const id = text(ref._id), bounds = record(ref.level), min = number(bounds.min), max = number(bounds.max);
         if (!id || level !== undefined && (min !== null && level < min || max !== null && level > max)) return [];
-        const effect = effects(item).find(effect => effect._id === id);
+        const effect = profileEffect(item,ref,sources);
         let riderIssue:string|undefined;
         if(effect)try{enchantmentRiders(item,effect,ref);}catch(error){riderIssue=(error as Error).message;}
-        const unavailable = text(ref.uuid) ? 'External effect profiles must be applied in Foundry.' : !effect ? 'The owned effect profile is missing.'
+        const unavailable = text(ref.uuid)&&!effect ? sources.get(String(ref.uuid))?.unavailable??'Load the linked profile preview to review this enchantment.' : !effect ? 'The owned effect profile is missing.'
             : level === undefined ? 'The profile’s class or character level is unresolved.'
                 : riderIssue ?? permanentIssue(effect);
         return [{id, label: effect && !record(effect.system).isConcealed ? text(effect.name) ?? 'Enchantment' : 'Unavailable profile',
@@ -90,8 +96,8 @@ function baseEnchantmentChoice(context: RulesContext, item: Record<string, unkno
         const applications=profiles.map(profile=>{
             try {
                 if(profile.unavailable)return {...profile,changes:[]};
-                const changes=enchantmentApplicationChanges(context,item,target,record(effects(item).find(effect=>effect._id===profile.id)!.system).changes,activity);
-                const riders=enchantmentRiders(item,effects(item).find(effect=>effect._id===profile.id)!,refs.find(ref=>ref._id===profile.id)!);
+                const changes=enchantmentApplicationChanges(context,item,target,record(profileEffect(item,refs.find(ref=>ref._id===profile.id)!,sources)!.system).changes,activity);
+                const riders=enchantmentRiders(item,profileEffect(item,refs.find(ref=>ref._id===profile.id)!,sources)!,refs.find(ref=>ref._id===profile.id)!);
                 return {id:profile.id,label:profile.label,changes:[...changes.map(changeSummary),
                     ...(riders.items.length?[`Grants ${riders.items.length} attached item${riders.items.length===1?'':'s'}`]:[]),
                     ...riders.activities.map(row=>`Grants activity: ${text(row.data.name)??row.sourceId}`),
@@ -108,14 +114,14 @@ function baseEnchantmentChoice(context: RulesContext, item: Record<string, unkno
         : rollLevel.reason ? rollLevel.reason
             : duration.concentration || (!duration.override && itemDuration.concentration) || list(data.properties).includes('concentration') ? 'Concentration-linked enchantments must be applied in Foundry.'
                 : [duration, ...(item.type === 'spell' && !duration.override ? [itemDuration] : [])].some(d => text(d.units) && !['inst', 'perm'].includes(String(d.units))) ? 'This activity has a duration; apply it in Foundry until duration tracking is supported.' : undefined);
-    return {itemId, activityId, label: text(activity.name) ?? itemName(item), profiles, targets, ...(unavailable ? {unavailable} : {})};
+    return {...(refs.some(ref=>text(ref.uuid))?{sourcePreview:true}:{}),itemId, activityId, label: text(activity.name) ?? itemName(item), profiles, targets, ...(unavailable ? {unavailable} : {})};
 }
 
-export function enchantmentPlan(context: RulesContext, itemId: string, activityId: string, targetId: string, profileId: string, action: 'apply' | 'remove',requestedLevel='') {
+export function enchantmentPlan(context: RulesContext, itemId: string, activityId: string, targetId: string, profileId: string, action: 'apply' | 'remove',requestedLevel='',sources:EnchantmentSources=new Map()) {
     let item=context.owned.find(item => item._id === itemId);
     if(action==='remove'&&requestedLevel)throw Error('Casting level does not apply to removal.');
     if(item&&action==='apply')({context,item}=enchantmentLevelContext(context,item,requestedLevel));
-    const choice = item && baseEnchantmentChoice(context, item, activityId);
+    const choice = item && baseEnchantmentChoice(context, item, activityId,sources);
     const target = choice?.targets.find(target => target.id === targetId);
     if (!item || !choice || !target) throw Error('Choose an owned enchantment activity and item target.');
     const existing = target.applied.filter(effect => effect.profileId === profileId);
@@ -129,8 +135,8 @@ export function enchantmentPlan(context: RulesContext, itemId: string, activityI
     const profile = target.profiles.find(profile => profile.id === profileId);
     if (choice.unavailable || target.unavailable || !profile || profile.unavailable) throw Error(choice.unavailable ?? target.unavailable ?? profile?.unavailable ?? 'Choose an available profile.');
     if (target.applied.length) throw Error('Remove the existing enchantment from this activity before applying another.');
-    const source = effects(item).find(effect => effect._id === profileId)!;
     const activity=record(record(record(item.system).activities)[activityId]);
+    const source = profileEffect(item,(activity.effects as unknown[]).map(record).find(ref=>ref._id===profileId)!,sources)!;
     const riders=enchantmentRiders(item,source,(activity.effects as unknown[]).map(record).find(ref=>ref._id===profileId)!);
     const payload = structuredClone(source);
     delete payload._id; delete payload.id; delete payload.uuid; delete payload.origin;

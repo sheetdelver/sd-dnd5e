@@ -277,3 +277,9 @@ Both effect phases and formula/predicate readers share the registered XP fields;
 changes do not repeat cached progression. `levelingMode` comes from the existing
 validated setting. Infinity/custom CONFIG progression and automatic awards are
 not inferred. Source XP controls stay separate from calculated display values.
+
+External enchantment profiles enter `activities/enchantment.ts` as a detached,
+exact-UUID source map resolved by server commands. The evaluator performs no I/O
+and does not insert remote templates into an owned Item. Application references
+and relative riders use the granting activity; remote source identity and preview
+freshness remain server responsibilities.

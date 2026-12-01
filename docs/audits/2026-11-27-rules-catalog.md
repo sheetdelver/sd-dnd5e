@@ -19,6 +19,22 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — external enchantment profiles
+
+Caller-authorized Item sources now supply exact external enchantment templates.
+The native [method oracle](evidence/2026-11-30-external-enchantment.json) verifies
+UUID selection and application origin/profile identity. Relative riders continue
+to use the granting activity's item. Shared previews and server rebuilding retain
+existing permanent-effect restrictions; source/character/world changes prevent
+writes and allow preview refresh. Removal and interrupted-operation protection
+reuse the existing journal. Declared-pack permissions, hidden data, duplicate IDs,
+source changes and unchanged templates have focused regressions.
+
+Isolated phone/desktop dialog checks cover initial loading, preview-token submission
+and stale-preview recovery; they do not establish native operator acceptance.
+H2 remains partial: timed/concentration profiles, complete rider lifecycle and
+unsupported dependencies remain open. No Core contract or compatibility change.
+
 ## November30 — prepared experience
 
 The shared XP family now covers native default thresholds, clamped percentage and

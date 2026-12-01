@@ -2,6 +2,18 @@
 
 ## Current rules architecture
 
+External permanent enchantment profiles resolve exact Item ActiveEffect UUIDs
+through caller-readable world/owned Items or declared, allowed compendiums.
+Resolution stays server-only; the shared evaluator consumes a detached map.
+The granting activity remains the origin for substitutions and relative riders.
+The existing dialog loads and refreshes these previews automatically/on request.
+A preview token binds source receipts, character, selected level and world identity;
+application rebuilds it and checks the linked sources before each write. Stale
+previews return a definite zero-write result so the player can refresh. Concealed,
+ambiguous, denied or undeclared sources remain unavailable without revealing names.
+Removal uses the stored exact bundle and does not need the template to remain
+readable. Timed/concentration profiles and unsupported riders remain separate.
+
 Experience thresholds, percentage and epic-boon counts are prepared once from
 class levels and stored XP before initial actor effects. The native default
 level0–20 table and30,000-XP boon interval live in `shared/experience.ts`.

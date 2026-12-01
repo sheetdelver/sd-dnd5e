@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "f5a0316",
-  "implementationState": "Native XP progression, epic-boon counts and registered XP effect/reference phases now share one base preparation; leveling-mode changes invalidate through the existing declaration.",
+  "moduleBase": "1cd1bdc",
+  "implementationState": "Exact caller-readable external enchantment profiles now use shared previews, granting-origin semantics, source-bound application and refreshable zero-write rejection.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -747,10 +747,11 @@
       "module": [
         "src/rules/activities/enchantment.ts",
         "src/server/commands/enchantment.ts",
-        "src/tests/rules-enchantment-application.test.ts"
+        "src/tests/rules-enchantment-application.test.ts",
+        "src/server/commands/enchantment-sources.ts"
       ],
       "native": "module/documents/activity/enchant.mjs",
-      "limit": "Bounded same-item permanent activities/effects are copied and removed through staged journaled SDK writes. Container/advancement grants, timed/nested or lifecycle-bearing status riders remain incomplete; native/operator acceptance pending. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Qualified static binary status grants now preserve template isolation and parent suppression. Bounded Cast riders now precreate exact caller-readable caches; transferring source effects, nested copies and dependency-bearing sources remain excluded. Ordinary source-linked item/feature copies now use staged creation and exact native parent links."
+      "limit": "Bounded same-item permanent activities/effects are copied and removed through staged journaled SDK writes. Container/advancement grants, timed/nested or lifecycle-bearing status riders remain incomplete; native/operator acceptance pending. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Qualified static binary status grants now preserve template isolation and parent suppression. Bounded Cast riders now precreate exact caller-readable caches; transferring source effects, nested copies and dependency-bearing sources remain excluded. Ordinary source-linked item/feature copies now use staged creation and exact native parent links. External permanent profiles now resolve exact caller-readable Item effect sources with preview/source freshness. Undeclared packs remain unavailable; relative riders still use the granting item."
     },
     {
       "id": "H3",
@@ -937,10 +938,10 @@
   },
   "implementationFiles": {
     "module/server.ts": "ae3cda849c04eb11ddc294c190d0d931409daed549cc55bc1246cc6f8a8fc45d",
-    "src/rules/README.md": "96d2d91d16943b796647ff0fddcca109895d51cfe3bc7dca88adee1adf41b012",
+    "src/rules/README.md": "9e33e2e9f907ba476d29da8177c3ec7fd9e34835974dba4804967a186f935fa3",
     "src/rules/activities/attack.ts": "1b52a395da3c90ba6b6e2a03072df5205ede49644b10c5694103fb288e5fb965",
     "src/rules/activities/consumption.ts": "2cf28864c3f0da236197466819db70f31bc1ef60e42b89748990402047ca4bb7",
-    "src/rules/activities/enchantment.ts": "83041f5dc6b15a96d293c8ee2eb746b8b433108c5addd59cf092aca232948174",
+    "src/rules/activities/enchantment.ts": "8e37a9ec510540d522f13c2c65448412f8af65240cc953fbddc09bf7662e0089",
     "src/rules/activities/evaluate.ts": "edc589ccaec125b4634ed764dcaebf00b215055280fe0dd2d0ad3a575925d43f",
     "src/rules/activities/formulas.ts": "a06baa82d8829c93c78705e815bda7a2b871495c942da9ebcb7ace2c4a280777",
     "src/rules/activities/forward.ts": "002f34277b4661f12859075bc6c98dcdf9c306da4f5c68614919b530943731fc",
@@ -962,19 +963,19 @@
     "src/rules/shared/rolls.ts": "ecb543f258c6f1e37e65131ca7ac6ac4f88e038a83f8622a48f53ecdbc11a7f7",
     "src/rules/shared/session.ts": "98aa7964fd62290da7ac8f94607a4ca173d598768bf4de43336c8d29d55ff2ad",
     "src/server/commands/document-changes.ts": "c8525ba9e10ad409ac36090d5fbac7ae5bda08b6042b2f47cb2abd5101d2ef16",
-    "src/server/commands/enchantment.ts": "9ca82c86bfc5e4b6f234b4ed62853111550e35d4d2ad8ca6f744a5abfb6f9998",
+    "src/server/commands/enchantment.ts": "1eda85c4722213d4b0bd11a1185981081f4ed96dc0af3c6c9f01c5a8f225afbe",
     "src/server/commands/inventory-items.ts": "73235bb6b4577eab531334ecc2705d0150f719fbf3edcd245b6cf33d0e2e476c",
     "src/server/commands/inventory-transfer.ts": "ba665bc492b9973f3a46c4607cf7ec5f86f0c3070020352e0e309e22d6d75beb",
     "src/server/commands/spell-cache.ts": "1bf474bd2b70072a87d55b684305ed07116c0b5db8495bf601416630d833fb6d",
     "src/server/content/catalog.ts": "7c71ebea6890be98b496936f8f231710fb2fcf637755992bb1bd1d2f8f8d4d29",
     "src/server/routes/content.ts": "891fe577e744bbc76dc800130ae4196b0ed3475e3ee6d254474c1239e25735f4",
-    "src/server/routes/enchantment.ts": "1a6c873d5ddca71174df5d7604cac2ca45c21b68efbb356ae320bbdbff3cd41c",
+    "src/server/routes/enchantment.ts": "d13ddb00c60ba4762750ab0dc25dc6afcb48ae1fb51fe1a71921f72e8f20a42b",
     "src/server/routes/inventory.ts": "162c2bc2904a5769fc71580f32d501436accf49dcff3f27afcd17604a28a4e6f",
     "src/server/routes/spell-cache.ts": "e3eda01facdf102180c8e1ab3fd20f33aef04dac54f9138b4c90a0354769f0d9",
     "src/tests/rules-catalog.test.ts": "3eda6c428d8d922c1d4c3e9cb9c9ddef3ceab149084eded8075800ce58f930dd",
     "src/tests/rules-d20.test.ts": "35dec9d74e935e3dfe47a96fb44dd16a9c55de7a5e81cb92c4b981915edb6b3c",
     "src/tests/rules-dice-expressions.test.ts": "521456c10aa73ffd7551839b79c5e7d04718bc73ef6cb765337f675a483898c9",
-    "src/tests/rules-enchantment-application.test.ts": "f1828e51bfcd2ede9bf479a233ca688538b4e50cc96ef1d1757e4b03b715b831",
+    "src/tests/rules-enchantment-application.test.ts": "005197d583007a90311a4614cceee2535fbe62b079004eb5302c3a2bd07aaf2d",
     "src/tests/rules-final-flags.test.ts": "b1a04cb4c4d00bf41965a76b5e424f70cf0179873541bd8e52376f3bd90833b1",
     "src/tests/rules-forward.test.ts": "9299ba12a6b2be039b87d5e754b1f86e6baaa1993e8e3e08672e4902383381ff",
     "src/tests/rules-inventory-items.test.ts": "58ec89291855075880e5b15d200ec65b99ada4e15cb54b6fbd7af5bc74349440",
@@ -985,7 +986,7 @@
     "src/tests/rules-scaling.test.ts": "a9a57b4644d489e1cbcde1a7ce082677451c777c15f69cdf8c2f15ab02683d33",
     "src/tests/rules-spell-cache.test.ts": "063ec3bc7840f16693f0df5a26c8569b27996a0ed9277cfaa7871353202e5943",
     "src/ui/components/layout/CatalogView.tsx": "544d23437c7d41687210300c9f120efd4f03277f1838c81458526d07f7cc7d69",
-    "src/ui/components/modals/CatalogEnchantmentModal.tsx": "3d53c7535280e5ebc10024a6e1b55c4d3a71d9d14bc609cae80bf21060445ece",
+    "src/ui/components/modals/CatalogEnchantmentModal.tsx": "3da8a8700f81ae8e76eea001afbb37b6b7091166c2aaf527cf5689f45478864c",
     "src/ui/components/modals/CatalogInventoryModal.tsx": "7a47dccfdbf8cb14924e9431bda4884ff729261190073c3499f74b48a44f7429",
     "src/ui/components/modals/CatalogSpellCacheModal.tsx": "1970ac6f8c2780fcc32d9c733ad43d561f55cf74ebde8236cf8bd36760fc79ae",
     "src/ui/components/shared/useCharacterOperation.ts": "4b814b884aea74707d5d33b7275c025c44fcf1454d78e1b26a5fb1f3297c7b2d",
@@ -1071,7 +1072,8 @@
     "info.json": "75a0b283b5d886ddcb12837d500eccc25a8200f96bfe4090ca3b18432375f4e8",
     "src/rules/shared/experience.ts": "4b275273cd9440db7f1c903453dc29ccab332854b326dc9a1322638578ae5a1c",
     "src/tests/rules-experience.test.ts": "e11981ede023ab9b5f42781154e9ea145243276b7f91723bc5985cd4b87d5104",
-    "src/rules/effects/predicates.ts": "7e5d23c15cd69b7b840d65d9062565d03ccd9037aad8f26455fb630b150ac9c6"
+    "src/rules/effects/predicates.ts": "7e5d23c15cd69b7b840d65d9062565d03ccd9037aad8f26455fb630b150ac9c6",
+    "src/server/commands/enchantment-sources.ts": "4be0f7bcc7da5a772449269d45d2e199cef9c552da3be4ae9747552009710d71"
   },
   "verification": {
     "moduleSuites": 73,

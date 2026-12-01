@@ -555,3 +555,85 @@ console.log('Enchantment item grants: caller-readable source, preserved item mec
  assert.deepEqual(a,before);
 }
 console.log('Enchantment item proficiency: exact origin/target snapshots, literal dice and source preservation PASS');
+
+// Native6.1.2 EnchantActivity.applyEnchantment resolves profile.uuid rather than
+// the same-ID owned effect. collectRiders still resolves local IDs on the grant.
+function externalProfileFixture(){
+ const f=fixture();
+ const grant=f.actor().items![1] as any;
+ grant.system.activities.enchant.effects[0].uuid='Item.template.ActiveEffect.remote';
+ const template:any={_id:'template',uuid:'Item.template',name:'Template',type:'feat',system:{},effects:[
+  {_id:'remote',type:'enchantment',name:'Linked defense',transfer:false,system:{changes:[{key:'system.armor.magicalBonus',type:'add',value:'@prof',replacement:'origin'}]}}
+ ]};
+ let denied=false,reads=0,changeAfter=Infinity;
+ const get=f.req.runtime.documents.get;
+ f.req.runtime.access={canReadPack:()=>false,packs:()=>[]};
+ f.req.runtime.documents.get=async(type,id,options)=>{
+  if(type!=='Item')return get(type,id,options);
+  assert.equal(id,'template');assert.equal(options?.minOwnership,'observer');reads++;
+  if(reads>changeAfter)template.effects[0].name='Changed source';
+  return denied?null:structuredClone(template);
+ };
+ return {...f,grant,template,deny:()=>{denied=true;},changeDuringApply:()=>{changeAfter=reads+1;}};
+}
+{
+ const f=externalProfileFixture(),commands=new EnchantmentCommands(new CommandJournal()),before=JSON.stringify(f.template);
+ const preview=await commands.preview(f.req,'hero','infusion','enchant','');
+ assert.ok(preview.sourceToken);assert.equal(preview.profiles[0].label,'Linked defense');
+ assert.equal(preview.targets.find(target=>target.id==='armor')!.profiles[0].changes[0],'Armor Class bonus: add 2');
+ const applied=await commands.apply(f.req,'hero','external-apply','infusion','enchant','armor','profile','apply','',preview.sourceToken);
+ assert.equal(applied.phase,'confirmed');assert.equal(f.writes(),1);
+ const effect=(f.actor().items![2].effects as any[])[0];
+ assert.equal(effect.name,'Linked defense');assert.equal(effect.system.changes[0].value,'2');
+ assert.equal(effect.system.origin.activity,'Actor.hero.Item.infusion.Activity.enchant');assert.equal(effect.system.origin.profile,'profile');
+ assert.equal(effect.flags.dnd5e.enchantmentProfile,'profile','Activity ref ID is distinct from remote effect ID');
+ assert.equal(JSON.stringify(f.template),before,'Remote source stays unchanged');
+ f.deny();assert.equal((await commands.apply(f.req,'hero','external-apply','infusion','enchant','armor','profile','apply','',preview.sourceToken)).phase,'confirmed');
+ assert.equal(f.writes(),1,'A retried receipt does not resolve/reapply sources');
+ assert.equal((await commands.apply(f.req,'hero','external-remove','infusion','enchant','armor','profile','remove')).phase,'confirmed','Stored exact bundle can be removed without the remote source');
+}
+for(const fault of ['changed','denied','missing-token','actor','epoch','during-apply'] as const){
+ const f=externalProfileFixture(),commands=new EnchantmentCommands(new CommandJournal());
+ const preview=await commands.preview(f.req,'hero','infusion','enchant','');
+ if(fault==='changed')f.template.effects[0].system.changes[0].value='99';
+ if(fault==='denied')f.deny();
+ if(fault==='actor')f.actor().name='Changed character';
+ if(fault==='epoch')(f.world().identity as any).runtimeEpoch='new';
+ if(fault==='during-apply')f.changeDuringApply();
+ const apply=()=>commands.apply(f.req,'hero',`external-${fault}`,'infusion','enchant','armor','profile','apply','',fault==='missing-token'?'':preview.sourceToken);
+ if(fault==='during-apply')assert.notEqual((await apply()).phase,'confirmed');
+ else {const rejected=await apply();assert.equal(rejected.phase,'rejected-zero-write');assert.match(String(rejected.message),/preview changed/);}
+ assert.equal(f.writes(),0,fault);
+}
+for(const fault of ['concealed','unidentified','duplicate','malformed','undeclared','timed'] as const){
+ const f=externalProfileFixture(),commands=new EnchantmentCommands(new CommandJournal());
+ if(fault==='concealed')f.template.effects[0].system.isConcealed=true;
+ if(fault==='unidentified')f.template.system.identified=false;
+ if(fault==='duplicate')f.template.effects.push(structuredClone(f.template.effects[0]));
+ if(fault==='malformed')f.grant.system.activities.enchant.effects[0].uuid='ActiveEffect.remote';
+ if(fault==='undeclared')f.grant.system.activities.enchant.effects[0].uuid='Compendium.private.pack.Item.template.ActiveEffect.remote';
+ if(fault==='timed')f.template.effects[0].duration={rounds:1};
+ const preview=await commands.preview(f.req,'hero','infusion','enchant','');
+ assert.ok(preview.profiles[0].unavailable,fault);
+ if(fault==='concealed'||fault==='unidentified')assert.ok(!JSON.stringify(preview).includes('Linked defense'));
+ await assert.rejects(commands.apply(f.req,'hero',`external-${fault}`,'infusion','enchant','armor','profile','apply','',preview.sourceToken));
+ assert.equal(f.writes(),0,fault);
+}
+console.log('External enchantment profiles: exact authorized sources, origin identity, safe preview, source/actor/epoch freshness, removal and no replay PASS');
+{
+ const f=externalProfileFixture(),commands=new EnchantmentCommands(new CommandJournal());
+ f.grant.system.activities.strike={type:'utility',name:'Local rider'};
+ f.template.effects[0].system.rider={activities:['strike']};
+ f.template.system.activities={strike:{type:'utility',name:'Wrong remote rider'}};
+ const preview=await commands.preview(f.req,'hero','infusion','enchant','');
+ const changes=preview.targets.find(target=>target.id==='armor')!.profiles[0].changes;
+ assert.ok(changes.includes('Grants activity: Local rider'));assert.ok(!changes.includes('Grants activity: Wrong remote rider'));
+ const uuid='Compendium.dnd5e.items.Item.template';
+ f.grant.system.activities.enchant.effects[0].uuid=uuid+'.ActiveEffect.remote';f.template.uuid=uuid;
+ f.req.runtime.access={canReadPack:id=>id==='dnd5e.items',packs:()=>[{id:'dnd5e.items',type:'Item',label:'Items'}] as any};
+ f.req.runtime.compendium={getById:async(type:string,id:string)=>{assert.equal(type,'Item');assert.equal(id,uuid);return structuredClone(f.template);}} as any;
+ const catalog=await commands.preview(f.req,'hero','infusion','enchant','');assert.equal(catalog.profiles[0].unavailable,undefined);
+ f.req.runtime.access.canReadPack=()=>false;
+ const denied=await commands.apply(f.req,'hero','pack-revoked','infusion','enchant','armor','profile','apply','',catalog.sourceToken);
+ assert.equal(denied.phase,'rejected-zero-write');assert.equal(f.writes(),0);
+}
