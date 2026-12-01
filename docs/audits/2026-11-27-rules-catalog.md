@@ -19,6 +19,16 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — leveled condition preparation
+
+Native6.1.2 ConditionData.prepareDerivedData grants level-based statuses before
+actor rules run. Level-six exhaustion now supplies Dead even with automated
+penalties disabled, allowing ordinary initial predicates to see it. Stored levels
+above six clamp to the native maximum. The regression failed before the fix and
+now covers status ordering, separate penalty settings and unchanged source.
+Condition/predicate suites pass. This does not create status documents or complete
+automatic lifecycle handling; A8 remains partial.
+
 ## November30 — selected-level enchantment application
 
 Permanent spell enchantments now have casting-level selection in the existing

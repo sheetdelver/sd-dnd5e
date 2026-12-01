@@ -1,3 +1,4 @@
+import {preparedConditionStatuses} from '../shared/conditions';
 import {bindItemPredicate} from './item-predicates';
 import {localEffectDependency} from './dependency';
 import {normalizedTarget} from '../shared/normalize';
@@ -95,7 +96,7 @@ export function planEffects(context: RulesContext): EffectPlan {
                 || position >= 0 && hiddenIds.has(origin?.[position + 1]) || systemOrigin?.some((part, i) => part === 'Item' && hiddenIds.has(systemOrigin[i + 1]))) {
                 issues.push('Some effects require additional visibility or dependency context.'); continue;
             }
-            const statuses = Array.isArray(effect.statuses) ? effect.statuses.filter((v): v is string => typeof v === 'string') : [];
+            const statuses = preparedConditionStatuses(effect);
             const entry: EffectEntry = { id: `effect-${ownerIndex}-${text(effect._id) ?? index}`, name: text(effect.name) ?? 'Unnamed effect',
                 owner: group.owner, source: effect, item: group.item, ...normalizedChanges(effect), statuses,
                 eligibility: 'pending', reason: '' };

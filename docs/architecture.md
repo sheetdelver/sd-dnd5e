@@ -2,6 +2,10 @@
 
 ## Current rules architecture
 
+Leveled condition statuses are prepared before actor-effect predicates. Exhaustion
+clamps to its native maximum and grants Dead at level6 independently of optional
+penalty automation. Preparation is private; no status documents are created.
+
 Permanent spell enchantments offer available casting levels in their existing
 dialog. Ordinary levels use prepared slot capacities; linked levels respect the
 grant’s configured range. The owner-bound `enchantment` preview action returns

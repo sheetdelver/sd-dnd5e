@@ -81,3 +81,19 @@ console.log('D&D conditions: edition-aware exhaustion, settings, checks, cover, 
  source.effects[0].disabled=false;source.effects[0].duration={seconds:60};
  assert.equal(rollFormula(findRoll(evaluateCharacter(source,options),'ability:str')!),null,'Unresolved timed providers cannot prove a status present or absent');
 }
+
+// Native ConditionData prepares level-granted statuses before actor predicates,
+// even when automated exhaustion penalties are disabled.
+{
+ const {prepareCharacterContext}=await import('../rules/evaluate');
+ const source:any={...structuredClone(actor),effects:[condition('exhaustion',6),{system:{conditions:JSON.stringify({k:'statuses.dead',v:1}),changes:[{key:'system.abilities.str.value',type:'override',value:14}]}}]};
+ const options={rulesVersion:'modern' as const,disableExhaustion:true};
+ const before=structuredClone(source),prepared=prepareCharacterContext(source,options).context;
+ assert.equal(prepared.conditions?.statuses.has('dead'),true);
+ assert.equal(prepared.bindings['abilities.str.value'],14,'Level-granted status exists before ordinary initial predicates');
+ assert.equal(prepared.bindings['statuses.exhaustion'],6);
+ assert.ok(prepared.conditions?.rollReduction===0,'Status level and automatic penalties are distinct');
+ assert.deepEqual(source,before);
+ source.effects[0].system.level=7;
+ assert.equal(prepareCharacterContext(source,options).context.bindings['statuses.exhaustion'],6,'Native derived condition level clamps at six');
+}

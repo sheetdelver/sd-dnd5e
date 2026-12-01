@@ -12,6 +12,17 @@ export interface ConditionState {
     dexSaveAdvantage: boolean; dexSaveDisadvantage: boolean; initiativeAdvantage: boolean; initiativeDisadvantage: boolean;
     issues: string[];
 }
+/** Native ConditionData.prepareDerivedData clamps the leveled condition and
+ * adds its granted statuses before actor preparation, independent of automation. */
+export function exhaustionLevel(effect:Record<string,unknown>):number|null {
+    if(effect.type!=='condition'||record(effect.system).type!=='exhaustion')return null;
+    const raw=record(effect.system).level,value=raw==null?1:number(raw);
+    return value!==null&&Number.isInteger(value)&&value>=1?Math.min(6,value):null;
+}
+export function preparedConditionStatuses(effect:Record<string,unknown>):string[]{
+    const statuses=Array.isArray(effect.statuses)?effect.statuses.filter((value):value is string=>typeof value==='string'):[];
+    return exhaustionLevel(effect)===6?[...new Set([...statuses,'dead'])]:statuses;
+}
 export function prepareConditions(context: RulesContext, plan: EffectPlan): ConditionState {
     const rawImmunities = record(record(record(context.actor.system).traits).ci).value;
     const immune = new Set(Array.isArray(rawImmunities) ? rawImmunities : []);
@@ -22,10 +33,9 @@ export function prepareConditions(context: RulesContext, plan: EffectPlan): Cond
         if (entry.eligibility !== 'eligible') continue;
         for (const status of entry.statuses) if (!immune.has(status) && !immune.has('ALL')) statuses.add(status);
         if (entry.source.type === 'condition' && record(entry.source.system).type === 'exhaustion' && !immune.has('exhaustion')) {
-            const value = number(record(entry.source.system).level);
-            if (value !== null && Number.isInteger(value) && value >= 1 && value <= 6) level = value;
-            else if (record(entry.source.system).level === undefined || record(entry.source.system).level === null) level = 1;
-            else issues.push(`${entry.name}: exhaustion level must be an integer from 1 to 6.`);
+            const value = exhaustionLevel(entry.source);
+            if (value !== null) level = value;
+            else issues.push(`${entry.name}: exhaustion level must be a positive integer.`);
         }
     }
     const legacy = context.options.rulesVersion === 'legacy';
@@ -34,7 +44,6 @@ export function prepareConditions(context: RulesContext, plan: EffectPlan): Cond
     const exhaustionPresent = statuses.has('exhaustion');
     if (exhaustionPresent && context.options.disableExhaustion === undefined) issues.push('Exhaustion automation setting is unavailable.');
     const exhaustion = exhaustionPresent && context.options.disableExhaustion === false && context.options.rulesVersion ? level : 0;
-    if (exhaustion === 6) statuses.add('dead');
     const noMovement = NO_MOVEMENT.some(status => statuses.has(status)) || legacy && (statuses.has('stunned') || exhaustion >= 5);
     return { statuses, levels:level?{exhaustion:level}:{}, exhaustion, issues, noMovement, crawl: statuses.has('prone') || statuses.has('exceedingCarryingCapacity'),
         rollReduction: legacy ? 0 : -2 * exhaustion, speedReduction: legacy ? 0 : 5 * exhaustion,
