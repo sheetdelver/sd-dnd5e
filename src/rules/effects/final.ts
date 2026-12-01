@@ -1,3 +1,4 @@
+import {rollBonus} from '../shared/bonus';
 import {preparedProficiencyValues} from '../shared/proficiency-values';
 import {rollAbilityTarget} from './actor-strings';
 import {preparedHitDiceNumbers} from '../shared/hit-dice-values';
@@ -43,6 +44,7 @@ export function finalNumericTarget(key: string, context?:RulesContext): NumericT
     if (/^system\.attributes\.(?:ac\.(?:flat|override|cover)|movement\.multiplier|attunement\.(?:max|value)|concentration\.limit|senses\.ranges\.(?:blindsight|darkvision|tremorsense|truesight))$/.test(key)) return numericTarget(key);
     if(/^system\.spells\.(?:spell[1-9]|pact)\.(?:value|override)$/.test(key))return numericTarget(key);
     if(/^system\.spells\.(?:spell[1-9]|pact)\.max$/.test(key))return {label:'Prepared spell slot maximum',initial:null,min:-Infinity};
+    if(/^system\.attributes\.(?:init\.mod|concentration\.save)$/.test(key))return {label:key.slice(7),initial:null,min:-Infinity};
     if(key==='system.attributes.exhaustion')return numericTarget(key);
     if(/^system\.attributes\.encumbrance\.(?:value|max|mod|pct|thresholds\.(?:encumbered|heavilyEncumbered|maximum)|stops\.(?:encumbered|heavilyEncumbered))$/.test(key))return {label:key.slice(7),initial:null,min:-Infinity};
     if (key === 'system.attributes.prof') return numericTarget(key);
@@ -125,6 +127,8 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
     setProjectedValue(actor,'system.attributes.movement.hover',movement.hover);
     for (const [key,value] of Object.entries(movement.values)) put(`system.attributes.movement.speeds.${key}`,value);
     put('system.attributes.movement.max',Object.values(movement.values).some(v=>v===null)?null:Math.max(0,...Object.values(movement.values) as number[]));
+    const initiativeAbility=String(pathValue(context.actor,'system.attributes.init.ability')||'dex');
+    put('system.attributes.init.mod',context.bindings[`abilities.${initiativeAbility}.mod`]??null);
     const initiativeRow=initiativeCell(context),initiative = number(initiativeRow.value);
     putProficiency('system.attributes.init.prof',initiativeRow.checkContext?.training,initiativeRow.checkContext?.roundUp);
     const mode = initiativeMode(context, String(pathValue(context.actor, 'system.attributes.init.ability') || 'dex'), true);
@@ -143,6 +147,18 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
             : section.ruleId === 'character/tools' ? `system.tools.${cell.id}.value` : null;
         if (training) put(training, cell.checkContext?.training ?? null);
     }
+    // Native concentration.save is cached after ability/skill/tool and armor
+    // preparation, before initiative, movement and HP. Random bonuses add zero
+    // to that cache; fresh concentration rolls retain the complete expression.
+    const concentrationAbility=String(pathValue(context.actor,'system.attributes.concentration.ability')||'con');
+    const beforeConcentration=(key:string)=>/^(?:abilities\.|skills\.|tools\.|attributes\.ac\.)/.test(key);
+    const concentrationInputs={bindings:{...context.bindings},expressions:Object.fromEntries(Object.entries(expressions).filter(([key])=>!key.startsWith('attributes.init.')))};
+    for(const [key,value]of Object.entries(phaseNumbers))if(beforeConcentration(key)){
+        if(value===null)delete concentrationInputs.bindings[key];else concentrationInputs.bindings[key]=value;
+    }
+    const save=phaseNumbers[`abilities.${concentrationAbility}.save.value`];
+    const concentrationBonus=rollBonus(pathValue(context.actor,'system.attributes.concentration.roll.bonus'),concentrationInputs);
+    put('system.attributes.concentration.save',save==null||concentrationBonus.flat===null?null:save+concentrationBonus.flat);
     // Native trait preparation precedes final effects and their predicates.
     const defenses = damageDefenses(context);
     for (const [key, trait] of Object.entries(defenses.traits)) {

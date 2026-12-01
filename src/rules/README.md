@@ -253,3 +253,6 @@ projection; earlier skill totals and initiative modifier/proficiency stay cached
 
 `shared/proficiency-values.ts` maps captured proficiency objects into numeric and
 dice-expression references without replacing fresh roll proficiency rules.
+
+Prepared initiative modifiers and concentration-save references preserve native
+cache ordering; fresh concentration saves still use current ability/save inputs.

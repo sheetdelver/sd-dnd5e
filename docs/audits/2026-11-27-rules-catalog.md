@@ -19,6 +19,17 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — prepared initiative and concentration values
+
+Shared final references now include initiative modifiers and concentration-save
+caches. Initiative modifier changes affect fresh rolls without rebuilding the
+cached score; concentration-save cache changes do not replace current save inputs
+when rolling. Earlier field ordering and random-bonus simplification are retained.
+The focused regression failed before implementation. The [native method oracle](evidence/2026-11-30-session-values.json)
+executes installed preparation/configuration methods offline with explicit Roll
+collaborators. All71 module and9 tooling suites and489-file typing pass. This
+extends G4 without claiming complete field coverage or live acceptance.
+
 ## November30 — prepared proficiency reference family
 
 Prepared ability-check/save, skill, tool and initiative proficiency objects now

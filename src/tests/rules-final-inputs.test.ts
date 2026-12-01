@@ -212,3 +212,29 @@ console.log('Roll ability selectors: both phases, fresh defaults, cached totals 
     assert.equal(executionBindings(dice.context)['skills.acr.prof.flat'],3);
     assert.equal((source.system.skills.acr.prof as any).flat,999,'Source cache is untouched');
 }
+
+// Native preparation caches concentration.save and initiative.mod independently
+// of later ability changes, displayed totals and fresh concentration rolls.
+{
+    const {executionBindings}=await import('../rules/shared/phase-values');
+    const source:any=structuredClone(actor);
+    source.system.attributes.init={ability:'dex',mod:999};
+    source.system.attributes.concentration={ability:'con',save:999,roll:{bonus:'1d4 + 2'}};
+    source.effects=[{system:{changes:[
+        {key:'system.attributes.init.mod',type:'override',value:7,phase:'final'},
+        {key:'system.attributes.concentration.save',type:'override',value:12,phase:'final'},
+        {key:'system.attributes.hp.temp',type:'override',value:'@attributes.init.mod + @attributes.concentration.save',phase:'final'},
+        {key:'system.abilities.con.mod',type:'add',value:3,phase:'final'},
+    ]}}];
+    const original=structuredClone(source),prepared=prepareCharacterContext(source,options);
+    assert.deepEqual(prepared.actorIssues,[]);
+    const values=executionBindings(prepared.context),model=evaluateCharacter(source,options);
+    assert.equal(values['attributes.init.mod'],7);
+    assert.equal(values['attributes.concentration.save'],12);
+    assert.equal(values['attributes.hp.temp'],4,'Final formulas read the phase-entry caches, not earlier final writes');
+    assert.equal(values['attributes.init.total'],2,'Changing the modifier does not repeat prepared totals');
+    assert.equal(rollFormula(findRoll(model,'initiative:initiative')!),'1d20+7+0.14');
+    assert.match(rollFormula(findRoll(model,'session:concentration')!)!,/^1d20\+5/,'Fresh concentration reads the current ability, not the overridden cached save');
+    assert.match(rollFormula(findRoll(model,'session:concentration')!)!,/1d4/);
+    assert.deepEqual(source,original);
+}

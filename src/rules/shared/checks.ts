@@ -148,13 +148,15 @@ export function initiativeCell(context: RulesContext,phase:'prepared'|'execution
     if (phase === 'prepared' && context.finalNumbers?.['system.attributes.init.total']) return finalCell(context, 'system.attributes.init.total', {
         ...initiativeCell({ ...context, finalNumbers: undefined }),
     });
-    const preparedAbility = text(pathValue(context.actor, 'system.attributes.init.ability')) ?? 'dex', modifier = context.bindings[`abilities.${preparedAbility}.mod`];
+    const preparedAbility = text(pathValue(context.actor, 'system.attributes.init.ability')) ?? 'dex';
+    const cachedModifier=context.finalNumbers?.['system.attributes.init.mod'];
+    const modifier=phase==='execution'&&cachedModifier?cachedModifier.value:context.bindings[`abilities.${preparedAbility}.mod`];
     const preparedFlags=record(record(context.actor.flags).dnd5e);
     if (phase === 'execution') context = executionContext(context);
     const ability=text(pathValue(context.actor,'system.attributes.init.ability'))??'dex';
     const system = record(context.actor.system), init = record(record(system.attributes).init), flags = record(record(context.actor.flags).dnd5e);
     const base: RuleCell = { id: 'baseInitiative', label: 'Initiative (base)', state: 'pending', value: null, format: 'signed' };
-    if (modifier === undefined) return { ...base, note: 'Initiative ability score is not recorded.' };
+    if (modifier == null) return { ...base, note: 'Initiative ability modifier is unavailable.' };
     if(init.ability!==undefined&&typeof init.ability!=='string')return {...base,note:'Initiative ability selection is unavailable.'};
     const dependsOnEdition = flags.initiativeAlert === true || flags.jackOfAllTrades === true || flags.remarkableAthlete === true;
     if (dependsOnEdition && !context.options.rulesVersion) return { ...base, note: 'World rules edition is needed for initiative features.' };

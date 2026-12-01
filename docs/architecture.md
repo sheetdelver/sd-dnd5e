@@ -2864,3 +2864,9 @@ capture their original base while fresh skill/tool rolls may use later actor
 proficiency. Half-value rounding and the existing bounded dice representation
 are reused; saved cache objects are ignored. Earlier/self-dependent reads and
 arbitrary writes to native proficiency objects remain outside this mapping.
+
+Prepared initiative modifiers and concentration-save totals join the shared final
+reference registry. Late initiative modifier effects feed fresh rolls without
+rebuilding cached initiative scores. Fresh concentration rolls use current save
+inputs, independently of the cached concentration-save field. Earlier preparation
+references remain separate; random bonuses are not flattened into cache values.
