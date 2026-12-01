@@ -247,3 +247,6 @@ class capacities retain the earlier snapshot to prevent circular recalculation.
 
 `effects/item-strings.ts` shares item text operations and qualified phase-entry
 scalar interpolation across names, descriptions and labels.
+
+Shared roll-ability selectors feed fresh descriptors through the execution
+projection; earlier skill totals and initiative modifier/proficiency stay cached.

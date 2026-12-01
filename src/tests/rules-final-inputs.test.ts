@@ -134,3 +134,44 @@ assert.ok(noClass.actorIssues.length);
  feature.system.activities.attack.uses.max='@unknown';
  assert.equal(rollFormula(findRoll(evaluateCharacter(source,options),'attack:focus:attack')!),null,'Unmapped capacity never falls back to a persisted counter');
 }
+
+// Native RollConfigField ability selections: late choices affect fresh rolls,
+// but cached skill totals, passives and initiative modifier stay prepared once.
+{
+    const source:any=structuredClone(actor);
+    source.system.abilities.str.value=18;source.system.abilities.dex.value=12;source.system.abilities.cha.value=20;
+    source.system.skills={acr:{ability:'dex',value:0}};source.system.tools={smith:{ability:'int',value:0}};
+    source.system.attributes.init={ability:'dex'};source.system.attributes.concentration={ability:''};
+    source.effects=[{system:{changes:[
+        {key:'system.skills.acr.ability',value:'cha',type:'override',phase:'final'},
+        {key:'system.tools.smith.ability',value:'str',type:'override',phase:'final'},
+        {key:'system.attributes.concentration.ability',value:'cha',type:'override',phase:'final'},
+        {key:'system.attributes.init.ability',value:'str',type:'override',phase:'final'},
+        {key:'system.abilities.str.check.roll.bonus',value:'2',type:'add',phase:'final'},
+    ]}}];
+    const before=structuredClone(source),model=evaluateCharacter(source,options);
+    assert.deepEqual(model.calculation?.issues,[]);
+    assert.equal(findRoll(model,'skill:acr')?.check.ability,'cha');
+    assert.equal(rollFormula(findRoll(model,'skill:acr')!),'1d20+5');
+    assert.equal(findRoll(model,'tool:smith')?.check.ability,'str');
+    assert.equal(rollFormula(findRoll(model,'tool:smith')!),'1d20+6');
+    assert.equal(findRoll(model,'session:concentration')?.check.ability,'cha');
+    assert.equal(rollFormula(findRoll(model,'session:concentration')!),'1d20+5');
+    assert.equal(findRoll(model,'initiative:initiative')?.check.ability,'str');
+    assert.equal(rollFormula(findRoll(model,'initiative:initiative')!),'1d20+3+0.18','Cached Dex+1 and fresh Str check bonus+2; current Str tie-breaker');
+    const skills=model.groups[0].sections.find(section=>section.ruleId==='character/skills')!;
+    assert.equal(skills.cells.find(cell=>cell.id==='acr')?.value,1,'Displayed cached total is not recalculated');
+    assert.deepEqual(source,before);
+    source.effects[0].system.changes[0].phase='initial';
+    assert.equal(evaluateCharacter(source,options).groups[0].sections.find(section=>section.ruleId==='character/skills')!.cells.find(cell=>cell.id==='acr')?.value,5,'Initial selection feeds the prepared total');
+}
+
+{
+    const source:any=structuredClone(actor);
+    source.effects=[{system:{changes:[{key:'system.attributes.concentration.ability',value:'@{origin.ability}',type:'override',phase:'final'},
+        {key:'system.attributes.init.ability',value:'@{origin.ability}',type:'override',phase:'final'}]}}];
+    const model=evaluateCharacter(source,options);
+    assert.equal(rollFormula(findRoll(model,'session:concentration')!),null,'Unknown effect selection must not silently revert to Constitution');
+    assert.equal(rollFormula(findRoll(model,'initiative:initiative')!),null,'Unknown effect selection must not silently revert to Dexterity');
+}
+console.log('Roll ability selectors: both phases, fresh defaults, cached totals and unavailable references PASS');

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Resolve effect-driven roll abilities
+
 - Complete shared enchantment text operations
 
 - Resolve aggregate hit-die references

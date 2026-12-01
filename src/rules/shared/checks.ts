@@ -148,16 +148,19 @@ export function initiativeCell(context: RulesContext,phase:'prepared'|'execution
     if (phase === 'prepared' && context.finalNumbers?.['system.attributes.init.total']) return finalCell(context, 'system.attributes.init.total', {
         ...initiativeCell({ ...context, finalNumbers: undefined }),
     });
-    const ability = text(pathValue(context.actor, 'system.attributes.init.ability')) ?? 'dex', modifier = context.bindings[`abilities.${ability}.mod`];
+    const preparedAbility = text(pathValue(context.actor, 'system.attributes.init.ability')) ?? 'dex', modifier = context.bindings[`abilities.${preparedAbility}.mod`];
+    const preparedFlags=record(record(context.actor.flags).dnd5e);
     if (phase === 'execution') context = executionContext(context);
+    const ability=text(pathValue(context.actor,'system.attributes.init.ability'))??'dex';
     const system = record(context.actor.system), init = record(record(system.attributes).init), flags = record(record(context.actor.flags).dnd5e);
     const base: RuleCell = { id: 'baseInitiative', label: 'Initiative (base)', state: 'pending', value: null, format: 'signed' };
     if (modifier === undefined) return { ...base, note: 'Initiative ability score is not recorded.' };
+    if(init.ability!==undefined&&typeof init.ability!=='string')return {...base,note:'Initiative ability selection is unavailable.'};
     const dependsOnEdition = flags.initiativeAlert === true || flags.jackOfAllTrades === true || flags.remarkableAthlete === true;
     if (dependsOnEdition && !context.options.rulesVersion) return { ...base, note: 'World rules edition is needed for initiative features.' };
     const legacy = context.options.rulesVersion === 'legacy';
-    const athlete = legacy && flags.remarkableAthlete === true && ['str', 'dex', 'con'].includes(ability);
-    const multiple = flags.initiativeAlert === true && !legacy ? 1 : legacy && flags.jackOfAllTrades === true || athlete ? .5 : 0;
+    const athlete = legacy && preparedFlags.remarkableAthlete === true && ['str', 'dex', 'con'].includes(preparedAbility);
+    const multiple = preparedFlags.initiativeAlert === true && !legacy ? 1 : legacy && preparedFlags.jackOfAllTrades === true || athlete ? .5 : 0;
     if (multiple && context.proficiency === null) return { ...base, note: 'Class levels are needed for initiative proficiency.' };
     const bonuses = [bonus(init, 'roll.bonus', context), bonus(system, `abilities.${ability}.check.roll.bonus`, context), bonus(system, 'rolls.ability.check.bonus', context), bonus(system, 'attributes.quality.value', context)];
     if (bonuses.some(value => value.flat === null)) return { ...base, note: 'Initiative bonus requires an unresolved formula or dice term.' };

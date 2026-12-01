@@ -19,6 +19,20 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — shared roll-ability effect selectors
+
+Initial/final StringField selectors now cover skill, tool, initiative and
+concentration abilities. Initial selections feed preparation; final selections
+feed the existing roll dialogs while leaving cached skill/passive totals intact.
+Initiative retains its earlier modifier/proficiency and uses the current ability
+for conditional bonuses, roll scopes and tie-breaking. Unresolved explicit
+selectors cannot silently fall back to a different default roll. The UI layout
+and six existing alternate-ability choices are unchanged.
+The focused regression failed before implementation; the [native method oracle](evidence/2026-11-30-roll-abilities.json)
+executes installed initiative, skill/tool and concentration configuration methods
+offline. Custom abilities and unknown references remain unavailable. This extends
+G2/G4 without claiming complete field coverage or live acceptance.
+
 ## November30 — shared enchantment text operations
 
 Registered item names, descriptions, unit labels and activity text now share

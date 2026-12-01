@@ -1,6 +1,6 @@
 import {communicationParents,communicationTarget} from '../shared/communication';
 import {needsOriginContext} from './replacement';
-import {actorStringTarget,initialActorString,applyActorString} from './actor-strings';
+import {actorStringTarget,rollAbilityTarget,initialActorString,applyActorString} from './actor-strings';
 import type { RulesContext } from '../shared/context';
 import { pathValue } from '../shared/source';
 import type { EffectPlan } from './plan';
@@ -34,7 +34,7 @@ export function composeFinalTraits(context: RulesContext, plan: EffectPlan): Fin
         results.set(change.key, result);
         const fail = (reason: string) => { result.value = null; result.reason = reason; };
         if (result.reason) continue;
-        if(communicationTarget(change.key)&&!communicationParents(context.actor,change.key)){fail('Communication parent data is malformed.');continue;}
+        if((communicationTarget(change.key)||rollAbilityTarget(change.key))&&!communicationParents(context.actor,change.key)){fail('Communication parent data is malformed.');continue;}
         if (plan.issues.length || plan.entries.some(e => e.eligibility !== 'excluded' && e.changesIssue)) {
             fail('Some source changes are unavailable.'); continue;
         }

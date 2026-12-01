@@ -1,3 +1,4 @@
+import {rollAbilityTarget} from './actor-strings';
 import {preparedHitDiceNumbers} from '../shared/hit-dice-values';
 import {communicationNumbers,communicationTarget} from '../shared/communication';
 import {evaluatePhysical} from '../shared/physical';
@@ -196,8 +197,9 @@ export function projectFinalNumbers(context: RulesContext): {
     // separate from sourceContext, used to compare and write authorized edits.
     for (const [key, result] of Object.entries(context.finalNumbers)) if (key.startsWith('system.attributes.hp.')||key.startsWith('system.attributes.death.'))
         setProjectedValue(context.actor, key, result.value);
-    if (armor || flags.length || formulas.length || modes.length || numeric.some(result => finalTrainingTarget(result.key) || rollBoundTarget(result.key) || numericFlagTarget(result.key))) {
+    if (traits.some(result=>rollAbilityTarget(result.key)) || armor || flags.length || formulas.length || modes.length || numeric.some(result => finalTrainingTarget(result.key) || rollBoundTarget(result.key) || numericFlagTarget(result.key))) {
         context.executionActor = { ...context.actor, system: structuredClone(context.actor.system), flags: structuredClone(context.actor.flags ?? {}) };
+        for(const result of traits)if(rollAbilityTarget(result.key))setProjectedValue(context.executionActor,result.key,result.reason?{unavailableAbility:result.reason}:result.value);
         if(armor)setProjectedValue(context.executionActor,'system.attributes.ac.formulas',armor.value);
         for(const result of flags)setProjectedValue(context.executionActor,result.key,result.reason?{unavailableFlag:result.reason}:result.value);
         for (const [key, result] of Object.entries(context.finalNumbers)) if ((finalTrainingTarget(key) || rollBoundTarget(key) || numericFlagTarget(key)) && validProjectionParents(context.executionActor, key))

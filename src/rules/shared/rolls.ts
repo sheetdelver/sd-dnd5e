@@ -50,7 +50,7 @@ export function buildCheckRoll(context: RulesContext, cell: RuleCell, type: stri
 
 /** Public roll descriptors are calculated once; the UI only selects a descriptor. */
 export function attachCheckRolls(context: RulesContext, groups: RuleGroup[]): void {
-    const system = record(context.actor.system);
+    const system = record(executionContext(context).actor.system);
     for (const section of groups.find(group => group.id === 'overview')?.sections ?? []) {
         const kind = ({ 'character/ability-checks': 'ability', 'character/saves': 'save', 'character/skills': 'skill', 'character/tools': 'tool' } as Record<string, string>)[section.ruleId];
         for (const cell of section.cells) {
@@ -58,7 +58,7 @@ export function attachCheckRolls(context: RulesContext, groups: RuleGroup[]): vo
             if (!kind && !initiative) continue;
             const type = initiative ? 'initiative' : kind;
             const ability = initiative ? String(record(record(system.attributes).init).ability || 'dex')
-                : type === 'ability' || type === 'save' ? cell.id : cell.checkContext?.ability ?? '';
+                : type === 'ability' || type === 'save' ? cell.id : String(record(record(system[type==='skill'?'skills':'tools'])[cell.id]).ability??cell.checkContext?.ability??'');
             const roll = buildCheckRoll(context, cell, type, ability);
             if (type === 'skill' || type === 'tool') roll.choices = {
                 key: 'ability', label: 'Ability', initialValue: ability,

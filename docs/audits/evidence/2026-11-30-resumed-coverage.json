@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "75020fe",
-  "implementationState": "Registered enchantment text fields now share native string operations and phase-entry scalar interpolation.",
+  "moduleBase": "693f3b3",
+  "implementationState": "Effect-driven skill/tool/initiative/concentration ability selections feed fresh rolls while prepared totals and initiative contributions remain cached.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -611,7 +611,7 @@
         "src/rules/effects/project.ts"
       ],
       "native": "module/documents/active-effect.mjs: applyChange",
-      "limit": "Mapped initial formula/Set/Boolean families and literal scale metadata. Final Boolean and scale expressions preserve cached/live separation; arbitrary fields/scripts remain unsupported. Communication ranges/units now share both phases and formula snapshots."
+      "limit": "Mapped initial formula/Set/Boolean families and literal scale metadata. Final Boolean and scale expressions preserve cached/live separation; arbitrary fields/scripts remain unsupported. Communication ranges/units now share both phases and formula snapshots. RollConfigField ability selectors now feed prepared/fresh phases without rebuilding cached totals."
     },
     {
       "id": "G3",
@@ -636,7 +636,7 @@
         "src/rules/shared/phase-values.ts"
       ],
       "native": "module/documents/active-effect.mjs: applyChange",
-      "limit": "Registered formulas, final AC arrays, literal string/dice-scale aliases and bounded dependencies. Not every native reference or executable formula. Communication ranges/units now share both phases and formula snapshots. Completed hit-die numeric aggregates now feed late formulas; earlier/cyclic reads and string denominations remain unqualified."
+      "limit": "Registered formulas, final AC arrays, literal string/dice-scale aliases and bounded dependencies. Not every native reference or executable formula. Communication ranges/units now share both phases and formula snapshots. Completed hit-die numeric aggregates now feed late formulas; earlier/cyclic reads and string denominations remain unqualified. RollConfigField ability selectors now feed prepared/fresh phases without rebuilding cached totals."
     },
     {
       "id": "G5",
@@ -931,7 +931,7 @@
   },
   "implementationFiles": {
     "module/server.ts": "b256a8132e7b6c965b0c6a1aeed96a8f50de81cecb1a02cdeae13342bec7db6c",
-    "src/rules/README.md": "17a4d59f355c45b3856805c8be8dfca67eadf612382266d36ea74a0e3a7aa8ad",
+    "src/rules/README.md": "caf1ab8ccfdf823fa109a1e74b977609b9c27f708f494c6cb38feabf6421a073",
     "src/rules/activities/attack.ts": "e3d182808f2f607013bb9e7ebba23e3336879085bed51c18ae7754be6a586737",
     "src/rules/activities/consumption.ts": "076261c54d186c7609018eaff039d533de41759671b42e8a6dc99a405ef6c62a",
     "src/rules/activities/enchantment.ts": "83041f5dc6b15a96d293c8ee2eb746b8b433108c5addd59cf092aca232948174",
@@ -942,7 +942,7 @@
     "src/rules/activities/spell-cache.ts": "6850d6e52b92c895aa828e19df626fe1b7a9cad9dd8b9e2d6d36b529a6f8ad37",
     "src/rules/activities/weapon-modes.ts": "35c443b91226d16f29c51cef4ce0c35c8b2bcdbf58bce8c96b8e8fdc88fb299f",
     "src/rules/effects/final-flags.ts": "71a8963a50532e4d3b1c61554dc1bf9ae3ff436c9f4fbdf8245d2780ee51433e",
-    "src/rules/effects/final.ts": "f1a0cdd7b7656b448f788fd1aa4e09a0c8a1f82d18c2a76dad83d790dcbe0497",
+    "src/rules/effects/final.ts": "f473b09a7c448a2d00849392011b54246ee2328564ba5d5497ceb6a060dcc0e1",
     "src/rules/effects/items.ts": "17871d02187f31c84ff55dbb7869875404a107fabba068c3152d1f76f619c4a2",
     "src/rules/evaluate.ts": "ff86aea0f8e0190bee81ca53b8c46d730e47c823fc810780c4b6c5b4e90b3c95",
     "src/rules/model.ts": "f06826f3d022d29162a88d170fe332150a452c1d813def4d71829203faa863de",
@@ -953,8 +953,8 @@
     "src/rules/shared/inventory.ts": "c46cc8b6f34a600ad752243db54db9cd911b10ea3d9b8920d6fbc6392180ade4",
     "src/rules/shared/normalize.ts": "b4f0e9d4af6823ef01e15917d438d85124d416f950d23bb411576ecaae5e8470",
     "src/rules/shared/progression.ts": "64bd05613914a0b197501f870206c68e82877c945a4c00410e5619ba513ecfb0",
-    "src/rules/shared/rolls.ts": "bdff97759beff2189421d6b7943152f926b10b3337bb23826f34c6ee47fd959c",
-    "src/rules/shared/session.ts": "7ef1b1d7538bb6206ed82f5d893aea88c8bcce4ba06686fad7ee0c6e04f0dacf",
+    "src/rules/shared/rolls.ts": "ecb543f258c6f1e37e65131ca7ac6ac4f88e038a83f8622a48f53ecdbc11a7f7",
+    "src/rules/shared/session.ts": "98aa7964fd62290da7ac8f94607a4ca173d598768bf4de43336c8d29d55ff2ad",
     "src/server/commands/document-changes.ts": "c8525ba9e10ad409ac36090d5fbac7ae5bda08b6042b2f47cb2abd5101d2ef16",
     "src/server/commands/enchantment.ts": "9ca82c86bfc5e4b6f234b4ed62853111550e35d4d2ad8ca6f744a5abfb6f9998",
     "src/server/commands/inventory-items.ts": "73235bb6b4577eab531334ecc2705d0150f719fbf3edcd245b6cf33d0e2e476c",
@@ -992,7 +992,7 @@
     "src/rules/effects/item-legacy.ts": "3148a9495e5666c20fc09ed77af74d64b1b387313bdd12e91fcc4214389804eb",
     "src/rules/shared/rest-expiry.ts": "ea1550c358e310f27f456afe8b6fdee2f0dddeeb12464dd636e7dcf07a3e0bfe",
     "src/logic/preparation/flag-effects.ts": "a92d42773c3a2380acd2a7f815737eb8bf2716504598aa07f3cdcd7cad23607e",
-    "src/rules/effects/final-traits.ts": "f9133bd59249647fc17284efeb5cff6853171c7e181e00e328d2b31f5f36b7db",
+    "src/rules/effects/final-traits.ts": "120a1179b38e25d3bda08690b61f79d5c8c3751826e10d84ff808533531ef14b",
     "src/rules/effects/numeric-targets.ts": "5ec5255a00dfdb1fc826e0c6956ff9632ac9a839b873f6b2aadc3fe05eadbe72",
     "src/rules/effects/numeric.ts": "38c2190dea40a4e9542e5fda5a87b93651a2bf489f82f429f499ef730eacbe27",
     "src/rules/effects/project.ts": "eec72ccd56d715651bfbda3bed3737606093c3eba0afb5d967166c50097eec99",
@@ -1001,7 +1001,7 @@
     "src/rules/shared/physical.ts": "b6e6fd68ffab02f39be461917a7975dd0d1a5489152b1fdfd3e105030e7392cd",
     "src/rules/shared/traits.ts": "ab56d0d4c50c057679fe6ce07768bb1531319d70dc9a8be8988b5617e29e5a54",
     "src/tests/rules-physical.test.ts": "29a5540036d3ccba9d8b77c62a7109a70b2f58181a1615d39f095db028b97179",
-    "src/rules/effects/actor-strings.ts": "a325dc2890ecaed97ef57e96a26f1456b306a0e2d706ee3acd2608dc665ec96b",
+    "src/rules/effects/actor-strings.ts": "dbba8fdbcb4146bdb79bc182c17041dfa7e9811109978c65fb7e1ccc83d94e6f",
     "src/logic/preparation/damage-source.ts": "59c1e8218ac7c2f7d83799d1ff9a84d7ebd2796d6a09a159614248698b961e0d",
     "src/logic/preparation/deterministic-formula.ts": "919694e4f6ff784d4218302edbd443b0ac57d24f6e4da7e69206d7f6ac503419",
     "src/rules/shared/action-context.ts": "1ff56ea25178893457b70ab61c2dbe347081580f023872dbcf2213669e036f6d",
@@ -1029,9 +1029,9 @@
     "src/tests/rules-casting.test.ts": "b7505c27effc7d6debe188d6b2ae92144861289ebad50923cddb335c0ef3da3e",
     "src/rules/activities/responses.ts": "11fcd059d2419686a016130bf8d49b3adbf2219100710d818fa544461f781679",
     "src/rules/items/tools/abilities.ts": "e8a1dca5058f6eda631d8643969db25badd5fcb1518e16f026f05b88e59bdc49",
-    "src/rules/shared/checks.ts": "a46660ed093d52f1983d72224cd690cef01d0f0743574dd2168093cb15c4d179",
+    "src/rules/shared/checks.ts": "00b955c262d97da42029098771792b86b88b31ba02ce5d557a5144fe70cb9841",
     "src/rules/activities/context.ts": "124d8b2743e9fece77846a9bbba580d50437c8d9823d8b59d6c19fa1c7370517",
-    "src/tests/rules-final-inputs.test.ts": "72ee713843a63a0fef467a1d04942b40e67378c7e6833c352e8607957e91863f",
+    "src/tests/rules-final-inputs.test.ts": "0bddeeebfd671271d4ca044d978a5d7dafb0ee5e9fa43fcc4f0f561bf85de766",
     "src/rules/shared/conditions.ts": "3940c4572d0641f99ce83c0aae40dfb9333961d2674df5969e5a9d934136fc52",
     "src/tests/rules-conditions.test.ts": "b57897bdf081048c47765174069fed0001891a765f0d0a82648051c9a1da2886",
     "src/rules/activities/enchantment-level.ts": "4c719e2e014d74cb31b05f86a49ac58cb11fb5af1deaf050d572beb561c43127",
@@ -1059,8 +1059,8 @@
     "toolingFiles": 9,
     "toolingChecks": 62,
     "typedFiles": 488,
-    "fullCheckpoint": "Enchantment text checkpoint:71 module suites,9 tooling suites/62 checks and488-file typing passed. /tmp/sd-item-strings-checkpoint.log; native StringField/Roll oracle passed. No native transport/operator acceptance.",
-    "followup": "Focused item-field regressions passed; no pending checkpoint check.",
+    "fullCheckpoint": "Roll-ability checkpoint:71 module suites,9 tooling suites/62 checks and488-file typing passed. /tmp/sd-roll-abilities-checkpoint.log; native roll configuration oracle passed. No native transport/operator acceptance.",
+    "followup": "Focused final-input/trait regressions passed; no pending checkpoint check.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

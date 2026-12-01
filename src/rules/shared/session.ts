@@ -30,7 +30,8 @@ function sessionSaveCell(context: RulesContext, type: 'death' | 'concentration',
     const ownBonus = rollBonus(pathValue(data,'roll.bonus'),formulaContext);
     const global = concentration ? {flat:0} : rollBonus(pathValue(system,'rolls.ability.save.bonus'),formulaContext);
     const rules=rollRules(context,'save',{ability:concentration?ability:null,proficient:concentration?(save!.coefficient??0)>=1:false,type},undefined,false,undefined,'execution',formulaContext);
-    const total = rules.reason || base === null || ownBonus.flat === null || global.flat === null ? null : base + ownBonus.flat! + global.flat! + (concentration ? 0 : rules.bonus) + (concentration ? 0 : context.conditions?.rollReduction ?? 0);
+    const unavailableAbility=concentration&&!overrideAbility&&data.ability!==undefined&&typeof data.ability!=='string';
+    const total = unavailableAbility || rules.reason || base === null || ownBonus.flat === null || global.flat === null ? null : base + ownBonus.flat! + global.flat! + (concentration ? 0 : rules.bonus) + (concentration ? 0 : context.conditions?.rollReduction ?? 0);
     const mode = resolveModes(execution, scopes, conditionCheckModes(context, 'save', ability),'roll',rules.mode);
     const hp = number(record(attrs.hp).value), success = number(record(attrs.death).success) ?? 0, failure = number(record(attrs.death).failure) ?? 0;
     const reason = rules.reason ?? (total === null ? 'Save bonus needs mapped source inputs.' : mode === null ? 'Save mode needs interpretation.'
@@ -48,7 +49,7 @@ export function sessionSections(context: RulesContext): RuleSection[] {
     const concentration=cells[1].roll!;
     concentration.choices={key:'ability',label:'Ability',initialValue:concentration.check.ability,options:
         Object.entries({str:'Strength',dex:'Dexterity',con:'Constitution',int:'Intelligence',wis:'Wisdom',cha:'Charisma'})
-            .map(([value,label])=>({value,label,check:sessionSaveCell(context,'concentration',value).roll!.check}))};
+            .map(([value,label])=>({value,label,check:value===concentration.check.ability?concentration.check:sessionSaveCell(context,'concentration',value).roll!.check}))};
     for (const [key, label] of [['success', 'Death successes'], ['failure', 'Death failures']]) {
         const raw = record(attrs.death)[key], value = raw === undefined ? 0 : number(raw);
         cells.push({ id: key, label, value, state: value === null ? 'pending' : 'source', summary: true,

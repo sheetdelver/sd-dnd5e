@@ -2850,3 +2850,10 @@ scalar interpolation. Owning-item references use phase-entry data, including the
 original name. Rich-text link tokens and ordinary unbraced text survive; unresolved
 explicit placeholders stay unavailable. No arbitrary flag or runtime-object read
 is added. This changes shared preparation, not the accepted sheet layout.
+
+RollConfigField ability selectors share initial/final string composition for
+skills, tools, concentration and initiative. Existing roll descriptors read final
+choices; cached skill/passive totals remain fixed. Initiative retains the prepared
+modifier/proficiency, using the current ability for rule scopes and tie-breaking.
+An unresolved selector does not silently choose a fallback roll. No UI rules or
+host contract is introduced.
