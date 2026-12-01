@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Compile deterministic math subexpressions
+
 - Respect item numeric schemas
 
 - Resolve linked enchantment profiles

@@ -19,6 +19,23 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — deterministic function compilation
+
+An explicit Math function registry now extends the shared deterministic evaluator.
+Static calls inside mixed dice expressions reduce before host submission;
+`1d6 + pow(2,3)` becomes `1d6 + (8)`, and static dice-count expressions use the same
+path. Random arguments are never sampled during preparation. Unknown/custom
+callbacks, scripts, bad domains and out-of-bound values remain unavailable.
+The [native FunctionTerm oracle](evidence/2026-12-01-deterministic-functions.json)
+records28 installed-method results; mixed dice bounds and reference binding have
+focused regressions. This improves C8/G4 without claiming arbitrary expression
+or native runtime parity.
+
+Concentration cleanup was rechecked separately: native `getDependents()` combines
+serialized references with `DependentsRegistry`, which can contain world documents
+outside the character snapshot. An empty local list cannot prove safe complete
+cleanup. That boundary remains open; no partial destructive cleanup was added.
+
 ## December1 — item numeric field family
 
 The former generic numeric projection could retain fractional armor values and

@@ -2,7 +2,7 @@ import {diceAtoms,diceExtreme,boundedRollFormula,alterDiceExpression,resolveDice
 import type { CharacterRulesModel, RuleFormula } from '../model';
 import type { CatalogOptions } from '../model';
 import type { DamageSource606 } from '../../logic/preparation/damage-source';
-import { deterministicFormula606 as constant } from '../../logic/preparation/deterministic-formula';
+import { deterministicFormula606 as constant,foldDeterministicFunctions } from '../../logic/preparation/deterministic-formula';
 
 /** Resolve known numeric/scale references without evaluating dice or scripts. */
 export function boundFormula(source: string, bindings: Record<string, number>, expressions: Record<string, string> = {}, preserveTerms = false): string | null {
@@ -15,7 +15,8 @@ export function boundFormula(source: string, bindings: Record<string, number>, e
     });
     if (!complete) return null;
     const annotated=formulaAnnotationData(replaced);if(!annotated)return null;
-    const value=resolveDiceOperands(annotated.formula);
+    const folded=foldDeterministicFunctions(annotated.formula);if(folded===null)return null;
+    const value=resolveDiceOperands(folded);
     if(value===null||/(?:^|[^\w.])0d\d+/i.test(value))return null;
     if (preserveTerms) return value;
     const total = constant(value, bindings);

@@ -289,3 +289,9 @@ All supported numeric enchantments share the actor numeric cleaner for integer
 rounding, limits and increments; nullable comparisons preserve null where native
 upgrade/downgrade makes no change. Weapon ranges and spell range formulas remain
 different field types. Source quantities and item documents are never overwritten.
+
+The shared deterministic parser includes an explicit standard Math function map.
+`foldDeterministicFunctions` reduces static subtrees before SDK dice compilation;
+it does not execute callbacks, sample random terms or broaden the host grammar.
+Function arity, input size, nesting, finite domains and numeric bounds remain
+qualified. Configured function overrides and arbitrary scripts remain unsupported.

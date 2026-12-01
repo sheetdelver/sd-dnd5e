@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "e5176d8",
-  "implementationState": "Type-aware item numeric schema projection now shares native rounding, clamping, increments and null semantics across physical, armor, training, range, container and preparation fields.",
+  "moduleBase": "cc8154e",
+  "implementationState": "Registered deterministic Math functions and static function compilation now feed shared prepared values and SDK-bound dice formulas; random/custom/script contexts remain qualified gaps.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -308,7 +308,7 @@
         "src/rules/shared/dice-expression.ts"
       ],
       "native": "module/documents/actor/actor.mjs: getRollData; module/documents/activity/mixin.mjs",
-      "limit": "SDK-bounded arithmetic, keep/drop, one-pass rerolls, min/max, explicit success/failure counts, parity, deductions and margins. Recursive explosions, arbitrary scripts and unqualified references remain gaps. Ordinary roll pools now support selection/count modifiers and whole-pool criticals; nested pools remain rejected by current SDK execution. Plain term annotations are separated from supported arithmetic and retained as metadata."
+      "limit": "SDK-bounded arithmetic, keep/drop, one-pass rerolls, min/max, explicit success/failure counts, parity, deductions and margins. Recursive explosions, arbitrary scripts and unqualified references remain gaps. Ordinary roll pools now support selection/count modifiers and whole-pool criticals; nested pools remain rejected by current SDK execution. Plain term annotations are separated from supported arithmetic and retained as metadata. Registered deterministic Math functions now share bounded evaluation, with static subterms folded in mixed dice formulas before SDK execution. Custom callbacks/random functions remain unqualified."
     },
     {
       "id": "D1",
@@ -641,7 +641,7 @@
         "src/rules/shared/phase-values.ts"
       ],
       "native": "module/documents/active-effect.mjs: applyChange",
-      "limit": "Registered formulas, final AC arrays, literal string/dice-scale aliases and bounded dependencies. Not every native reference or executable formula. Communication ranges/units now share both phases and formula snapshots. Completed hit-die numeric aggregates now feed late formulas; earlier/cyclic reads and string denominations remain unqualified. RollConfigField ability selectors now feed prepared/fresh phases without rebuilding cached totals. Prepared proficiency-object references now share captured flat/multiplier/term/dice mappings; earlier reads remain bounded. Native item proficiency references now share preparation with resources and attacks. Initiative modifier/concentration-save references retain cache ordering. Five standard currency fields now share phases, references and native rounding; custom configuration remains unqualified."
+      "limit": "Registered formulas, final AC arrays, literal string/dice-scale aliases and bounded dependencies. Not every native reference or executable formula. Communication ranges/units now share both phases and formula snapshots. Completed hit-die numeric aggregates now feed late formulas; earlier/cyclic reads and string denominations remain unqualified. RollConfigField ability selectors now feed prepared/fresh phases without rebuilding cached totals. Prepared proficiency-object references now share captured flat/multiplier/term/dice mappings; earlier reads remain bounded. Native item proficiency references now share preparation with resources and attacks. Initiative modifier/concentration-save references retain cache ordering. Five standard currency fields now share phases, references and native rounding; custom configuration remains unqualified. Registered deterministic Math functions now share bounded evaluation, with static subterms folded in mixed dice formulas before SDK execution. Custom callbacks/random functions remain unqualified."
     },
     {
       "id": "G5",
@@ -940,12 +940,12 @@
   },
   "implementationFiles": {
     "module/server.ts": "ae3cda849c04eb11ddc294c190d0d931409daed549cc55bc1246cc6f8a8fc45d",
-    "src/rules/README.md": "ba709b615e33ff499bc14b9c8de32ad25c9ed08a3a11812c552efa1b3d6ea754",
+    "src/rules/README.md": "6c07202e3878f4b0af96b51225804cbc768c3fab4f542176545858262c1452ca",
     "src/rules/activities/attack.ts": "1b52a395da3c90ba6b6e2a03072df5205ede49644b10c5694103fb288e5fb965",
     "src/rules/activities/consumption.ts": "2cf28864c3f0da236197466819db70f31bc1ef60e42b89748990402047ca4bb7",
     "src/rules/activities/enchantment.ts": "8e37a9ec510540d522f13c2c65448412f8af65240cc953fbddc09bf7662e0089",
     "src/rules/activities/evaluate.ts": "edc589ccaec125b4634ed764dcaebf00b215055280fe0dd2d0ad3a575925d43f",
-    "src/rules/activities/formulas.ts": "a06baa82d8829c93c78705e815bda7a2b871495c942da9ebcb7ace2c4a280777",
+    "src/rules/activities/formulas.ts": "76cc0abf8e8644a0ab9a1e9740eabf02a5d3bdd696b814f3a3dd37f1ffbc98cb",
     "src/rules/activities/forward.ts": "002f34277b4661f12859075bc6c98dcdf9c306da4f5c68614919b530943731fc",
     "src/rules/activities/linked-spell.ts": "4e3d8d801a833065f6c83cde18ff35cf921f1f290f4976da249f8dc92552e663",
     "src/rules/activities/spell-cache.ts": "6850d6e52b92c895aa828e19df626fe1b7a9cad9dd8b9e2d6d36b529a6f8ad37",
@@ -976,7 +976,7 @@
     "src/server/routes/spell-cache.ts": "e3eda01facdf102180c8e1ab3fd20f33aef04dac54f9138b4c90a0354769f0d9",
     "src/tests/rules-catalog.test.ts": "3eda6c428d8d922c1d4c3e9cb9c9ddef3ceab149084eded8075800ce58f930dd",
     "src/tests/rules-d20.test.ts": "35dec9d74e935e3dfe47a96fb44dd16a9c55de7a5e81cb92c4b981915edb6b3c",
-    "src/tests/rules-dice-expressions.test.ts": "521456c10aa73ffd7551839b79c5e7d04718bc73ef6cb765337f675a483898c9",
+    "src/tests/rules-dice-expressions.test.ts": "78eb0d6544b7ff953b2dc4730facb3a384152bc31e64a6603a486a6a6a55264d",
     "src/tests/rules-enchantment-application.test.ts": "005197d583007a90311a4614cceee2535fbe62b079004eb5302c3a2bd07aaf2d",
     "src/tests/rules-final-flags.test.ts": "b1a04cb4c4d00bf41965a76b5e424f70cf0179873541bd8e52376f3bd90833b1",
     "src/tests/rules-forward.test.ts": "9299ba12a6b2be039b87d5e754b1f86e6baaa1993e8e3e08672e4902383381ff",
@@ -1012,7 +1012,7 @@
     "src/tests/rules-physical.test.ts": "29a5540036d3ccba9d8b77c62a7109a70b2f58181a1615d39f095db028b97179",
     "src/rules/effects/actor-strings.ts": "8b65847677f72cfceb73a807ed198f42512fddb715515e685c66d41d0bb8a8ff",
     "src/logic/preparation/damage-source.ts": "59c1e8218ac7c2f7d83799d1ff9a84d7ebd2796d6a09a159614248698b961e0d",
-    "src/logic/preparation/deterministic-formula.ts": "919694e4f6ff784d4218302edbd443b0ac57d24f6e4da7e69206d7f6ac503419",
+    "src/logic/preparation/deterministic-formula.ts": "acb6232007b5bac6ac25cf0ede2e3063819c080647a19881ece41a6da84d61c4",
     "src/rules/shared/action-context.ts": "1ff56ea25178893457b70ab61c2dbe347081580f023872dbcf2213669e036f6d",
     "src/tests/rules-inspector.test.ts": "9a0482937851fef906c1db2c693f88ddfa24326221252e447cafb858a14c444a",
     "src/tests/rules-weapon-modes.test.ts": "34adcdee5e4e8b255fd063079aeb5343aef19c67a94e2ee37e6522498d717ade",
@@ -1077,7 +1077,8 @@
     "src/rules/effects/predicates.ts": "7e5d23c15cd69b7b840d65d9062565d03ccd9037aad8f26455fb630b150ac9c6",
     "src/server/commands/enchantment-sources.ts": "4be0f7bcc7da5a772449269d45d2e199cef9c552da3be4ae9747552009710d71",
     "src/rules/effects/item-numeric.ts": "b6c7be90a2a7fbdb16f3b29c39a5b52abe76c5b9246de01584e65da6536c470a",
-    "src/tests/rules-item-numeric.test.ts": "0c2b26022d87aebc3a0572a15e7ddf299f3e008abff1aeb204595cbe0a2f554d"
+    "src/tests/rules-item-numeric.test.ts": "0c2b26022d87aebc3a0572a15e7ddf299f3e008abff1aeb204595cbe0a2f554d",
+    "src/tests/deterministic-formula.test.ts": "eca838bdb820b980e3e3eb2afeea9f2d3393e35c85e3357462648c7dcf9f9d85"
   },
   "verification": {
     "moduleSuites": 73,

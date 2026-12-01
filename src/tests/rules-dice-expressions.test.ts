@@ -90,3 +90,18 @@ for(const source of ['[radiant]1d6','1d6[]','1d6[radiant','1d6[[radiant]]','1d6[
 assert.equal(boundedRollFormula('1d4[minutes]'),false,'The SDK boundary still rejects raw annotation syntax');
 assert.equal(boundedRollFormula(boundFormula('1[radiant]2',{})!),false,'An annotation cannot silently concatenate numbers');
 console.log('Native formula annotations: separate labels, unchanged arithmetic, critical/scaling and SDK boundaries PASS');
+
+for(const [input,expected,min,max] of [
+ ['1d6 + pow(2,3)','1d6 + (8)',9,14],
+ ['1d6 + max(1,trunc(5/2))','1d6 + (2)',3,8],
+ ['sqrt(4)d6','2d6',2,12],
+ ['1d6 + log10(100)','1d6 + (2)',3,8],
+] as const){
+ const value=boundFormula(input,{});assert.equal(value,expected);assert.equal(boundedRollFormula(value!),true);
+ assert.equal(diceExtreme(value!,false),min);assert.equal(diceExtreme(value!,true),max);
+}
+assert.equal(boundFormula('1d6 + pow(2,@prof)',{prof:3}),'1d6 + (8)');
+assert.equal(boundFormula('pow(1d6,2)',{}),'pow(1d6,2)','Random function arguments are never sampled or folded');
+for(const formula of ['1d6 + sqrt(-1)','1d6 + random()','1d6 + Math.sqrt(4)','1d6 + constructor(4)'])
+ assert.equal(boundedRollFormula(boundFormula(formula,{})??''),false,formula);
+console.log('Static function folding feeds SDK dice grammar; random functions, unknown domains and scripts stay excluded PASS');

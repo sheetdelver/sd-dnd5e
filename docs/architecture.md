@@ -2,6 +2,14 @@
 
 ## Current rules architecture
 
+The shared deterministic parser maps explicitly registered standard Math functions,
+including integer rounding, roots, logarithms, trigonometry and bounded multi-input
+helpers. It never evaluates JavaScript or configured function callbacks. Static
+function subexpressions are folded before SDK dice submission, so mixed formulas
+such as `1d6 + pow(2,3)` can run as `1d6 + (8)` without extending the host grammar.
+Random function arguments stay intact for the existing roll-grammar gate. Unknown
+functions, invalid domains, unbounded outputs and scripts remain unavailable.
+
 Item numeric enchantments use `effects/item-numeric.ts`, a type-aware native
 schema registry shared with the existing actor numeric cleaner. Quantity, armor,
 Dexterity caps, training, physical weight/price, container capacities, weapon
