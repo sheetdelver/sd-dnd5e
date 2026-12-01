@@ -1,10 +1,9 @@
 import {permanentActorEffectIssue as profileIssue,permanentActivityIssue,effectHasContent as hasContent} from '../effects/permanent';
 import {statusApplicationSummary} from '../effects/status-application';
-import {executionLevel} from '../shared/level';
+import {activityRelevantLevel} from './relevant-level';
 import type {RulesContext} from '../shared/context';
 import {itemName,number,record,text} from '../shared/source';
 import {activityUnavailable} from './availability';
-import {itemRollLevel} from './linked-spell';
 import {effectApplicationChanges} from '../effects/application';
 import {ownedEffectRemoval} from '../shared/rest-expiry';
 
@@ -33,15 +32,14 @@ function appliedIssue(context:RulesContext,effect:Record<string,unknown>):string
 export function formChoice(context:RulesContext,item:Record<string,unknown>,activityId:string):FormChoice|undefined {
     const itemId=text(item._id),data=record(item.system),activity=record(record(data.activities)[activityId]),settings=record(activity.transform);
     if(!itemId||activity.type!=='transform'||settings.mode!=='form'||data.identified===false)return;
-    const rollLevel=itemRollLevel(context,item);
-    let unavailable=activityUnavailable(context,item,activityId)??rollLevel.reason??undefined;
+    const relevant=activityRelevantLevel(context,item,activity);
+    let unavailable=activityUnavailable(context,item,activityId)??relevant.reason??undefined;
     if(!identity(itemId)||!identity(activityId)||context.owned.filter(row=>row._id===itemId).length!==1)unavailable='The form activity identity is ambiguous.';
     if(context.itemIssues?.[itemId]?.length)unavailable='The granting item has unresolved effects.';
     unavailable??=permanentActivityIssue(item,activity);
     const refs=Array.isArray(activity.effects)?activity.effects.map(record):[];
     if(!Array.isArray(activity.effects)||refs.length>32||refs.some(ref=>!identity(ref._id))||new Set(refs.map(ref=>ref._id)).size!==refs.length)unavailable='The form profiles are missing or ambiguous.';
-    const identifier=text(record(activity.visibility).identifier),baseLevel=number(data.level);
-    const level=item.type==='spell'&&baseLevel!==null&&baseLevel>0?rollLevel.level:identifier?context.bindings[`classes.${identifier}.levels`]:executionLevel(context);
+    const level=relevant.level;
     const profiles=refs.flatMap(ref=>{
         const bounds=record(ref.level),min=number(bounds.min),max=number(bounds.max);
         let issue=['min','max'].some(key=>bounds[key]!=null&&bounds[key]!==''&&number(bounds[key])===null)?'The form level bounds are malformed.':level==null?'The form’s relevant level is unavailable.':undefined;

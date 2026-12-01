@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Correct class-gated activity profiles.
+
 - Qualify absent class conditions.
 
 - Enable configured damage criticals.

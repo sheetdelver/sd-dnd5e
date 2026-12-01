@@ -464,3 +464,12 @@ Invalid or random context formulas stay pending, with their source noted.
 Dependency preparation follows native lookup scope: Actor effects have no local
 suppression parent; item effects/activities use an exact local ID and distinguish
 absent from inactive. Lifecycle graph validation remains separate and unchanged.
+
+Activity visibility and Enchant/Transform/Summon profiles share
+`activities/relevant-level.ts`: positive-level spells use their current cast level,
+otherwise a configured class takes precedence over character level. Qualified
+absence of that class yields native level zero; ambiguous, concealed or malformed
+class data remains unavailable. Native legacy activity selectors move from
+`enchant/summon/transform.identifier` to `visibility.identifier` on the private
+normalized copy. This fixes multiclass Wild Shape profile selection without
+implementing creature replacement or scene placement.

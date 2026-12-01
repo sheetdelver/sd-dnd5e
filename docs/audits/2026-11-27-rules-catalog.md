@@ -19,6 +19,24 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — shared activity level selection
+
+Installed legacy Wild Shape still stores `transform.identifier: druid`. The module
+previously missed the native migration and could select profiles using multiclass
+total level. All three legacy activity selectors now normalize once; visibility,
+forms, enchantment choices and creature previews share the same relevant-level
+resolver. [Installed-method evidence](evidence/2026-12-01-activity-class-level.json)
+records migration precedence and spell/class/character selection, including known
+absent classes resolving to zero specifically for this getter.
+
+Baseline70cd382 fails a Druid2/Fighter10 profile regression. The corrected model
+retains the low-level profile, excludes the higher-level one and leaves source
+unchanged. Focused normalization, form, enchantment and activity suites pass;
+malformed/duplicate/concealed class data remains unavailable. An old test expecting
+an absent class to be unknown was corrected against the native getter. This closes
+profile calculation paths, not creature execution or broader capability acceptance.
+Full83 module+9 tooling suites (62checks),536-file typing and748 Markdown links pass.
+
 ## December1 — absent-class predicate qualification
 
 An [offline306-profile diagnostic](evidence/2026-12-01-active-profile-diagnostic.json)

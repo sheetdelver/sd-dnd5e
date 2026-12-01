@@ -89,6 +89,15 @@ export function normalizeCharacterSource(source: unknown): Record<string, unknow
         }
         for (const raw of Object.values(record(data.activities))) {
             const activity = record(raw), save = record(activity.save);
+            // Native Enchant/Summon/Transform migrations move truthy selectors,
+            // including replacing a previously stored visibility identifier.
+            if (['enchant','summon','transform'].includes(String(activity.type))) {
+                const settings=record(activity[String(activity.type)]);
+                if(settings.identifier && (activity.visibility===undefined || activity.visibility!==null && typeof activity.visibility==='object' && !Array.isArray(activity.visibility))){
+                    activity.visibility={...record(activity.visibility),identifier:settings.identifier};
+                    delete settings.identifier;
+                }
+            }
             // BaseSaveActivityData.migrateData: only Save uses a SetField here;
             // Check/Attack abilities remain scalar. Invalid identifiers stay invalid.
             if (activity.type === 'save' && typeof save.ability === 'string') save.ability = save.ability ? [save.ability] : [];

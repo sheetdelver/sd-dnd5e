@@ -1,4 +1,4 @@
-import {executionLevel} from '../shared/level';
+import {activityRelevantLevel} from './relevant-level';
 import {CONDITION_STATUS_LABELS_606} from '../../logic/native/6.0.6/condition-identities';
 import {activityLevelContext} from './activity-level';
 import {enchantmentApplicationChanges} from '../effects/application';
@@ -7,7 +7,6 @@ import {activityUnavailable} from './availability';
 import type {RulesContext} from '../shared/context';
 import {itemName, number, record, text} from '../shared/source';
 import {enchantmentRiders} from './enchantment-riders';
-import {itemRollLevel} from './linked-spell';
 
 export type EnchantmentSources = ReadonlyMap<string,{effect?:Record<string,unknown>;unavailable?:string}>;
 function profileEffect(item:Record<string,unknown>,ref:Record<string,unknown>,sources:EnchantmentSources){
@@ -58,19 +57,16 @@ export function enchantmentChoice(context: RulesContext, item: Record<string, un
 function baseEnchantmentChoice(context: RulesContext, item: Record<string, unknown>, activityId: string,sources:EnchantmentSources=new Map()): EnchantmentChoice | undefined {
     const data = record(item.system), activity = record(record(data.activities)[activityId]), itemId = text(item._id);
     if (!itemId || activity.type !== 'enchant' || data.identified === false) return;
-    const identifier = text(record(activity.visibility).identifier), spellLevel = number(data.level);
-    const rollLevel=itemRollLevel(context,item);
-    const level = item.type === 'spell' && spellLevel !== null && spellLevel > 0 ? rollLevel.level??undefined
-        : identifier ? context.bindings[`classes.${identifier}.levels`] : executionLevel(context)??undefined;
+    const relevant=activityRelevantLevel(context,item,activity),level=relevant.level;
     const refs = Array.isArray(activity.effects) ? activity.effects.map(record) : [];
     const profiles = refs.flatMap(ref => {
         const id = text(ref._id), bounds = record(ref.level), min = number(bounds.min), max = number(bounds.max);
-        if (!id || level !== undefined && (min !== null && level < min || max !== null && level > max)) return [];
+        if (!id || level !== null && (min !== null && level < min || max !== null && level > max)) return [];
         const effect = profileEffect(item,ref,sources);
         let riderIssue:string|undefined;
         if(effect)try{enchantmentRiders(item,effect,ref);}catch(error){riderIssue=(error as Error).message;}
         const unavailable = text(ref.uuid)&&!effect ? sources.get(String(ref.uuid))?.unavailable??'Load the linked profile preview to review this enchantment.' : !effect ? 'The owned effect profile is missing.'
-            : level === undefined ? 'The profile’s class or character level is unresolved.'
+            : level === null ? 'The profile’s class or character level is unresolved.'
                 : riderIssue ?? permanentIssue(effect);
         return [{id, label: effect && !record(effect.system).isConcealed ? text(effect.name) ?? 'Enchantment' : 'Unavailable profile',
             changes: !unavailable ? (record(effect!.system).changes as unknown[]).map(changeSummary) : [],
@@ -112,7 +108,7 @@ function baseEnchantmentChoice(context: RulesContext, item: Record<string, unkno
     });
     const duration = record(activity.duration), itemDuration = record(data.duration);
     const unavailable = activityUnavailable(context, item, activityId) ?? (context.itemIssues?.[itemId]?.length ? 'The granting item has unresolved effects.'
-        : rollLevel.reason ? rollLevel.reason
+        : relevant.reason ? relevant.reason
             : duration.concentration || (!duration.override && itemDuration.concentration) || list(data.properties).includes('concentration') ? 'Concentration-linked enchantments must be applied in Foundry.'
                 : [duration, ...(item.type === 'spell' && !duration.override ? [itemDuration] : [])].some(d => text(d.units) && !['inst', 'perm'].includes(String(d.units))) ? 'This activity has a duration; apply it in Foundry until duration tracking is supported.' : undefined);
     return {...(refs.some(ref=>text(ref.uuid))?{sourcePreview:true}:{}),itemId, activityId, label: text(activity.name) ?? itemName(item), profiles, targets, ...(unavailable ? {unavailable} : {})};

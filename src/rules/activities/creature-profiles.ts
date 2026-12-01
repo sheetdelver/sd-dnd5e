@@ -1,4 +1,4 @@
-import {executionLevel} from '../shared/level';
+import {activityRelevantLevel} from './relevant-level';
 import {executionExpressions} from '../shared/phase-values';
 import type {RuleCell} from '../model';
 import type {RulesContext} from '../shared/context';
@@ -20,9 +20,7 @@ export function creatureProfileCells(context:RulesContext,item:Record<string,unk
     const cells:RuleCell[]=[];
     const add=(id:string,title:string,value:RuleCell['value'],note?:string,unresolved=false)=>cells.push({id:`creature-${id}`,label:title,value,state:value===null||unresolved?'pending':'source',note});
     add('mode',summon?'Summoning':'Transformation',mode==='cr'?'Choose by challenge rating':mode==='form'?'Configured forms':mode===''?'Specific creature':null);
-    const identifier=text(record(activity.visibility).identifier),spellLevel=number(record(item.system).level);
-    const level=item.type==='spell'&&spellLevel!==null&&spellLevel>0?bindings['item.level']??spellLevel
-        :identifier?context.bindings[`classes.${identifier}.levels`]:executionLevel(context);
+    const relevant=activityRelevantLevel(context,item,activity),level=relevant.level;
     const profiles=mode==='form'?activity.effects:activity.profiles;
     if(!Array.isArray(profiles)){add('profiles','Available profiles',null,'The activity profiles are unavailable.');return cells;}
     const expression=(raw:unknown,defaultValue:string|null=null)=>{
@@ -34,7 +32,7 @@ export function creatureProfileCells(context:RulesContext,item:Record<string,unk
     for(const [index,raw]of profiles.entries()){
         const profile=record(raw),bounds=record(profile.level),min=number(bounds.min),max=number(bounds.max);
         if(['min','max'].some(key=>bounds[key]!=null&&bounds[key]!==''&&number(bounds[key])===null)){unknown=true;add(`profile-${index}`,'Profile eligibility',null,'Profile level bounds are malformed.');continue;}
-        if((min!==null||max!==null)&&level==null){unknown=true;add(`profile-${index}`,'Profile eligibility',null,'The relevant class, character or spell level is unavailable.');continue;}
+        if((min!==null||max!==null)&&level==null){unknown=true;add(`profile-${index}`,'Profile eligibility',null,relevant.reason??'The relevant class, character or spell level is unavailable.');continue;}
         if(level!=null&&(min!==null&&level<min||max!==null&&level>max))continue;
         shown++;
         const parts:string[]=[],title=text(profile.name)??`Profile ${index+1}`;

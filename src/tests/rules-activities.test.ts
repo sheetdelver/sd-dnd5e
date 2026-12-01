@@ -169,8 +169,13 @@ console.log('D&D activities: shared feature/spell contexts, resource links, form
     assert.equal(cs.cells.some(c=>c.id==='creature-profile-0'),false,'Native integer bounds round before profile eligibility');
     source.items[2].system.activities.summon.visibility.identifier='missing';
     const unknown=evaluateCharacter(source,{}).groups.flatMap(g=>g.sections).find(s=>s.itemId==='feature'&&s.activityId==='summon')!;
-    assert.equal(unknown.cells.find(c=>c.id==='creature-profile-0')!.state,'pending');
-    assert.equal(unknown.cells.find(c=>c.id==='creature-none'),undefined,'Unknown eligibility is not an empty list');
+    assert.equal(unknown.cells.find(c=>c.id==='creature-profile-0'),undefined);
+    assert.ok(unknown.cells.find(c=>c.id==='creature-none'),'A qualified absent class is native relevantLevel zero');
+    source.items[2].system.activities.summon.visibility.identifier='druid';
+    source.items[0].system.levels='unreadable';
+    const malformed=evaluateCharacter(source,{}).groups.flatMap(g=>g.sections).find(s=>s.itemId==='feature'&&s.activityId==='summon')!;
+    assert.equal(malformed.cells.find(c=>c.id==='creature-profile-0')!.state,'pending');
+    assert.equal(malformed.cells.find(c=>c.id==='creature-none'),undefined,'Unreadable class data is not absence');
 }
 console.log('Creature profiles: class gates, count/CR/bonus formulas, transform exclusions and unknown target context PASS');
 

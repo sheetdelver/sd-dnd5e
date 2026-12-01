@@ -2,6 +2,15 @@
 
 ## Current rules architecture
 
+Activity visibility and Enchant/Transform/Summon profiles share
+`activities/relevant-level.ts`: positive-level spells use their current cast level,
+otherwise a configured class takes precedence over character level. Qualified
+absence of that class yields native level zero; ambiguous, concealed or malformed
+class data remains unavailable. Native legacy activity selectors move from
+`enchant/summon/transform.identifier` to `visibility.identifier` on the private
+normalized copy. This fixes multiclass Wild Shape profile selection without
+implementing creature replacement or scene placement.
+
 Class-level predicates share an explicit collection snapshot across initial effects,
 configured checks and damage rules. A class absent from a qualified owned-item list
 reads as native `undefined`, not zero or an unknown formula. Relational comparisons

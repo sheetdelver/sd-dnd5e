@@ -1,3 +1,6 @@
+import activityLevelNative from '../../docs/audits/evidence/2026-12-01-activity-class-level.json';
+import {activityRelevantLevel} from '../rules/activities/relevant-level';
+import {activityUnavailable} from '../rules/activities/availability';
 import assert from 'node:assert/strict';
 import {findRoll, rollFormula} from '../rules/shared/rolls';
 import { evaluateCharacter } from '../rules/evaluate';
@@ -88,4 +91,60 @@ assert.equal(JSON.stringify(strayVehicle),vehicleBefore,'Normalization does not 
  source.items[1].system.method='atwill';source.items[1].system.prepared=0;
  const current=(normalizeCharacterSource(source) as any).items[1].system;
  assert.equal(current.method,'atwill');assert.equal(current.prepared,0,'Explicit current preparation fields win over legacy fields');
+}
+
+{
+ const source:any={type:'character',system:{},items:[
+  {_id:'fighter',type:'class',system:{identifier:'fighter',levels:10}},
+  {_id:'druid',type:'class',system:{identifier:'druid',levels:2}},
+  {_id:'shape',type:'feat',name:'Wild Shape',system:{activities:{shape:{type:'transform',transform:{identifier:'druid'},profiles:[
+   {_id:'low',name:'Low-level beast',cr:'0.25',level:{max:3}},
+   {_id:'high',name:'Higher-level beast',cr:'0.5',level:{min:4}}
+  ]}}}}
+ ]};
+ const before=structuredClone(source),model=evaluateCharacter(source),cells=model.groups.find(g=>g.id==='activities')!.sections.find(s=>s.itemId==='shape')!.cells;
+ assert.ok(cells.some(c=>c.id==='creature-profile-0'&&c.label==='Low-level beast'));
+ assert.ok(!cells.some(c=>c.id==='creature-profile-1'),'Multiclass total must not unlock higher Druid profiles');
+ const normalized:any=normalizeCharacterSource(source),activity=normalized.items[2].system.activities.shape;
+ assert.equal(activity.visibility.identifier,'druid');assert.ok(!('identifier' in activity.transform));
+ assert.deepEqual(source,before);
+ for(const type of ['summon','enchant','transform']){
+  const candidate={type:'character',items:[{type:'feat',system:{activities:{one:{type,[type]:{identifier:'druid'},visibility:{identifier:'fighter',requireMagic:true}}}}}]};
+  const normalized:any=normalizeCharacterSource(candidate),data=normalized.items[0].system.activities.one;
+  assert.equal(data.visibility.identifier,'druid','Native truthy legacy selector overwrites its migrated destination');
+  assert.equal(data.visibility.requireMagic,true);assert.ok(!('identifier'in data[type]));
+ }
+}
+console.log('Legacy activity selectors: native migration and multiclass creature profile limits PASS');
+
+// Native level precedence, shared by all profile consumers; unknown data is not zero.
+{
+ const source:any={type:'character',system:{},items:[
+  {_id:'fighter',type:'class',system:{identifier:'fighter',levels:10}},
+  {_id:'druid',type:'class',system:{identifier:'druid',levels:2}}
+ ]};
+ const context=prepareCharacterContext(source).context;
+ for(const row of activityLevelNative.levels){
+  const item:any={type:row.type,system:{level:row.base},flags:{dnd5e:row.id==='upcast'?{scaling:3}:{}}};
+  assert.equal(activityRelevantLevel(context,item,{visibility:{identifier:row.selector}}).level,row.level,row.id);
+ }
+ for(const [type,rows]of Object.entries(activityLevelNative.migrations))for(const row of rows){
+  const normalized:any=normalizeCharacterSource({items:[{type:'feat',system:{activities:{one:{type,...structuredClone(row.input)}}}}]});
+  assert.deepEqual(normalized.items[0].system.activities.one,{type,...row.output});
+ }
+ const gated:any={type:'feat',system:{activities:{one:{type:'utility',visibility:{identifier:'druid',level:{min:3}},roll:{formula:'1'}}}}};
+ assert.match(activityUnavailable(context,gated,'one')!,/unavailable at/);
+ gated.system.activities.one.visibility.level={max:0};gated.system.activities.one.visibility.identifier='wizard';
+ assert.equal(activityUnavailable(context,gated,'one'),undefined,'Absent wizard permits a level-zero upper bound');
+ for(const modify of [
+  (a:any)=>a.items.push(structuredClone(a.items[1])),
+  (a:any)=>a.items[1].system.levels='unreadable',
+  (a:any)=>a.items[1].system.identified=false,
+  (a:any)=>delete a.items,
+ ]){
+  const invalid=structuredClone(source);modify(invalid);
+  const result=activityRelevantLevel(prepareCharacterContext(invalid).context,{type:'feat',system:{}},{visibility:{identifier:'druid'}});
+  assert.equal(result.level,null);assert.ok(result.reason);
+ }
+ for(const identifier of [[],{},12,'__proto__'])assert.ok(activityRelevantLevel(context,{type:'feat',system:{}},{visibility:{identifier}}).reason);
 }
