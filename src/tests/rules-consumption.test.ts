@@ -1,3 +1,4 @@
+import activityLimitNative from '../../docs/audits/evidence/2026-12-01-activity-scaling-limits.json';
 import activityCostNative from '../../docs/audits/evidence/2026-12-01-activity-cost-context.json';
 import assert from 'node:assert/strict';
 import scrollNative from '../../docs/audits/evidence/2026-12-01-fixed-scroll.json';
@@ -499,3 +500,15 @@ for(const row of activityCostNative.rows){
     assert.deepEqual(remaining.issues,[]);assert.equal(remaining.changes.find(c=>c.itemId==='cost')?.after,6,'Remaining activity uses are separate from the item pool');
 }
 console.log('Activity cost context: native modifier, prepared capacity/current counter aliases and source preservation PASS');
+
+{
+    const a:any={_id:'hero',type:'character',system:{abilities:{str:{value:18}}},items:[{_id:'fighter',type:'class',system:{identifier:'fighter',levels:5}},
+        {_id:'limited',type:'feat',system:{uses:{max:'20',spent:0},activities:{check:{type:'check',check:{ability:'str'},uses:{max:'6',spent:1},consumption:{scaling:{allowed:true,max:'@mod + @activity.uses.max'},targets:[{type:'itemUses',value:'1'}]}}}}}],
+        effects:[{system:{changes:[{key:'system.abilities.str.mod',type:'add',value:1,phase:'final'}]}}]};
+    const p=prepareCharacterContext(a,{rulesVersion:'modern'}),item=p.context.owned[1],activity=record(record(item.system).activities).check as any;
+    const descriptor=consumptionDescriptor(p.context,item,activity,'check')!;
+    assert.equal(descriptor.scaling?.values.at(-1),activityLimitNative.rows[0].result.scaling!.max,'Native ordinary limit sees fresh modifier and prepared activity capacity');
+    const accepted=planConsumption(p.context,p.sourceContext,'limited','check','',p.actorIssues,'',{},'', '11');
+    assert.deepEqual(accepted.issues,[]);
+    assert.ok(planConsumption(p.context,p.sourceContext,'limited','check','',p.actorIssues,'',{},'', '12').issues.length,'Server spending enforces the same limit');
+}

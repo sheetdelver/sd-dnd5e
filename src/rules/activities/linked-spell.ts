@@ -51,7 +51,7 @@ export function linkedResourceCauses(context:RulesContext,spell:Record<string,un
                 return [{value:id,label:text(candidate.name)??'Alternate casting',fixed:false,defaultCastLevel:'0',
                     scaling:{values:amount.values,initialValue:amount.initialValue,note:amount.note}}];
             }
-            const maximum=activityScalingMaximum(context,linked.item!,scaling.max);
+            const maximum=activityScalingMaximum(context,linked.item!,scaling.max,undefined,candidate);
             if(maximum===null||maximum<1)return [];
             const levels=Array.from({length:Math.min(10-base,Math.floor(maximum))},(_,index)=>base+index);
             return [{value:id,label:text(candidate.name)??'Alternate casting',fixed:false,
@@ -103,7 +103,7 @@ export function linkedSpell(context: RulesContext, spell: Record<string, unknown
     // number of selectable levels starting at the configured casting level.
     // These choices use the granting item's resources, not actor slot pools.
     if (base > 0 && scaling.allowed === true) {
-        const count = activityScalingMaximum(context, item, scaling.max, level);
+        const count = activityScalingMaximum(context, item, scaling.max, level,activity);
         if (count === null || count < 1) return missing('The granting item’s maximum casting level is unresolved. Check its Cast activity scaling limit.');
         result.levels = Array.from({length: Math.min(10 - level, Math.floor(count))}, (_, index) => level + index);
     }

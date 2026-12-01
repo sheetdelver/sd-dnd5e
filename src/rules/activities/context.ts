@@ -1,4 +1,4 @@
-import {executionContext} from '../shared/phase-values';
+import {executionBindings,executionContext} from '../shared/phase-values';
 import {itemFormulaContext} from '../shared/item-proficiency';
 import type {RulesContext} from '../shared/context';
 import type {CastingResult} from '../shared/casting';
@@ -49,6 +49,20 @@ export function activityExecutionModifier(context:RulesContext,item:Record<strin
     if(item.type==='spell'||activity.type==='attack'||activity.type==='summon'
         ||record(record(activity[activity.type==='check'?'check':'save']).dc).calculation==='spellcasting')return null;
     return 0;
+}
+
+/** Common cost/limit inputs: fresh activity modifier plus cached use capacity.
+ * Starting a new activity clears any previous activity's aliases. */
+export function activityFormulaBindings(context:RulesContext,item:Record<string,unknown>,activity:Record<string,unknown>,base=executionBindings(context)):Record<string,number>{
+    const result={...base},prepared=preparedActivityContext(context,item,activity).bindings;
+    delete result.mod;
+    const modifier=activityExecutionModifier(context,item,activity);
+    if(modifier!==null)result.mod=modifier;
+    for(const key of ['max','spent','value']){
+        const path=`activity.uses.${key}`;delete result[path];
+        if(Object.hasOwn(prepared,path))result[path]=prepared[path];
+    }
+    return result;
 }
 
 /** Prepared resource context for one original activity. Reused by limits,

@@ -41,7 +41,9 @@ copy/refresh flow. Numeric field semantics stay separate from casting-level vali
 source spell identity is never redirected by these effects.
 
 Consumption reuses the shared fresh activity modifier and prepared use-counter
-aliases for each spell/grant separately. Recovery keeps native item formula context.
+aliases for each spell/grant separately. Scaling limits use the same helper for
+ordinary and linked/Forward choices; grant identity is preserved for cantrips.
+Recovery keeps native item formula context.
 
 Effect application shares fresh activity modifiers through
 `activities/context.ts`, including non-spell check/save/attack origins. Prepared

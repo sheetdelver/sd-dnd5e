@@ -1,3 +1,4 @@
+import activityLimitNative from '../../docs/audits/evidence/2026-12-01-activity-scaling-limits.json';
 import assert from 'node:assert/strict';
 import {evaluateCharacter, prepareCharacterContext} from '../rules/evaluate';
 import {CAST_ENCHANTMENT_ID} from '../rules/activities/spell-cache';
@@ -345,3 +346,18 @@ console.log('Cantrip Forward amounts: method-specific bounds, scaled costs, repl
     assert.equal(JSON.stringify(a),before);
 }
 console.log('Linked activity cost contexts preserve separate modifiers and use counters PASS');
+
+{
+    const a=structuredClone(actor),grant=a.items[1].system.activities.cast;
+    grant.uses={max:'5',spent:2};grant.consumption.scaling={allowed:true,max:'@mod + @activity.uses.value'};
+    const c=prepareCharacterContext(a,options).context;
+    const expected=activityLimitNative.rows[1].result.spellSlots!.options.map(row=>Number(row.value.slice(5)));
+    assert.deepEqual(linkedSpell(c,c.owned[2]).levels,expected,'Linked limits use Cast0 and its own remaining uses3, not spell INT3');
+    a.items[1].system.activities.forward={type:'forward',name:'Alternate',activity:{id:'cast'},uses:{max:'2',spent:0},consumption:{scaling:{allowed:true,max:'@mod + @activity.uses.max'},targets:[]}};
+    const d=prepareCharacterContext(a,options).context,desc=consumptionDescriptor(d,d.owned[2],record(record(record(d.owned[2].system).activities).attack),'attack')!;
+    assert.deepEqual(desc.causes?.find(c=>c.value==='forward')?.castLevels?.map(c=>c.value),['1','2'],'Forward uses its own original activity capacity');
+    grant.consumption.scaling.max='@unknown.capacity';
+    const broken=prepareCharacterContext(a,options).context;
+    assert.ok(linkedSpell(broken,broken.owned[2]).reason,'Unknown limit cannot widen available casting levels');
+}
+console.log('Activity scaling limits: shared ordinary/Cast/Forward contexts and unavailable bounds PASS');

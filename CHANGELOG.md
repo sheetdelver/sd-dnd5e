@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Unify activity scaling limits
+
 - Share activity cost contexts
 
 - Reuse qualified application references

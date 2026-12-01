@@ -3012,7 +3012,11 @@ This guard does not replace the native runtime registry or its lifecycle hooks.
 Consumption formulas use the shared activity modifier and prepared activity use
 maximum/current/spent aliases. Cached spells and their granting Cast/Forward
 activities keep separate contexts before costs are combined. Unknown inputs reject
-the entire bill. Native rest recovery intentionally uses item roll data for item
+the entire bill. Scaling limits use the same shared inputs for ordinary, Cast and
+Forward activities. Linked cantrip limits retain the granting activity's own type;
+they do not borrow the cached spell's modifier. Limits and spending use the same
+qualified bounds, without resolving a cached spell recursively.
+Native rest recovery intentionally uses item roll data for item
 and activity recovery formulas; this is separate from activity consumption.
 
 ### Applied activity modifiers

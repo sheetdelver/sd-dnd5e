@@ -19,6 +19,20 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — shared activity scaling limits
+
+Scaling limits now use the same activity bindings as resource costs. Ordinary
+amounts, Cast levels and Forward alternatives retain their own prepared use aliases
+and fresh modifier; linked cantrip limits preserve the granting activity's identity.
+Unresolved limits never broaden the available choices, and server spending enforces
+the same bounds. The common helper replaces duplicate binding assembly.
+
+[Installed usage-dialog evidence](evidence/2026-12-01-activity-scaling-limits.json)
+confirms ordinary maximum11 and linked levels2–4. Baseline6e6f0de had no ordinary
+choice for this input. Consumption/linked suites and533-file typing pass; full83
+module suites plus9 tooling suites/62checks also pass at this checkpoint. This
+verification is offline, with no claim of live activity-use acceptance.
+
 ## December1 — activity consumption contexts
 
 Resource costs now receive their own activity modifier and prepared use-counter

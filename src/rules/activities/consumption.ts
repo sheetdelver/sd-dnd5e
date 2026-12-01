@@ -1,14 +1,13 @@
 import {fixedSpellLevel} from '../shared/fixed-spell-level';
 import {itemFormulaContext} from '../shared/item-proficiency';
 import {classHitDice} from '../shared/health';
-import {activityExecutionModifier,preparedActivityContext} from './context';
+import {activityFormulaBindings,preparedActivityContext} from './context';
 import {executionPeriods,executionExpressions} from '../shared/phase-values';
 import {resourceScaling, formulaScaling, scalingBindings} from './scaling';
 import {preparedResourceBindings,resourceMaximum} from '../shared/resources';
 import {activityUnavailable} from './availability';
 import {linkedSpell,linkedResourceCauses,itemRollLevel} from './linked-spell';
 import {resolveForward} from './forward';
-import { executionBindings } from '../shared/phase-values';
 import {boundFormula,simpleRollFormula} from './formulas';
 import {alterDiceExpression,diceAtoms} from '../shared/dice-expression';
 import { weaponRollChoices } from './weapon-modes';
@@ -108,7 +107,7 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     const allowedLevels=selectedCause?selectedCause.castLevels?.map(option=>Number(option.value))??[Number(selectedCause.defaultCastLevel)]:linked.levels;
     const chosenLevel = requestedLevel ? allowedLevels?.find(level => String(level) === requestedLevel) : undefined;
     if (requestedLevel && chosenLevel === undefined) issue('Choose a casting level allowed by the granting item.');
-    const bindings = executionBindings(context), baseLevel = number(data.level) ?? 0, castLevel = selected?.level ?? chosenLevel ?? (selectedCause?Number(selectedCause.defaultCastLevel):linked.level) ?? baseLevel, increase = fixed?.increase ?? (scaleValue !== undefined ? scaleValue - 1 : castLevel - baseLevel);
+    const bindings = activityFormulaBindings(context,item,activity), baseLevel = number(data.level) ?? 0, castLevel = selected?.level ?? chosenLevel ?? (selectedCause?Number(selectedCause.defaultCastLevel):linked.level) ?? baseLevel, increase = fixed?.increase ?? (scaleValue !== undefined ? scaleValue - 1 : castLevel - baseLevel);
     // Native _prepareUsageScaling replaces the clone flag only for a nonzero
     // usage increase. The retained formula flag does not add cost-scaling steps.
     const formulaFlag = increase || number(flags.scaling) || 0;
@@ -117,17 +116,6 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     if (allowedLevels) result.castLevel = String(castLevel);
     bindings['item.level'] = fixed?.level ?? (item.type === 'spell' ? (increase ? baseLevel + increase : storedLevel.level ?? baseLevel) : castLevel);
     if (number(data.levels) !== null) bindings['item.levels'] = Number(data.levels);
-    const bindActivity=(owner:Record<string,unknown>,action:Record<string,unknown>,values:Record<string,number>)=>{
-        delete values.mod;
-        const modifier=activityExecutionModifier(context,owner,action);
-        if(modifier!==null)values.mod=modifier;
-        const prepared=preparedActivityContext(context,owner,action,casting).bindings;
-        for(const key of ['max','spent','value']){
-            const path=`activity.uses.${key}`;delete values[path];
-            if(Object.hasOwn(prepared,path))values[path]=prepared[path];
-        }
-    };
-    bindActivity(item,activity,bindings);
     const resourceBindings=preparedResourceBindings(context,item,{'item.level':baseLevel},casting.slots);
     for(const [key,value]of Object.entries(resourceBindings))if(key.startsWith('item.uses.')||key.startsWith('spells.'))bindings[key]=value;
     const touch=(id:string|null)=>{if(!result.targets.includes(id))result.targets.push(id);};
@@ -197,7 +185,7 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     if (linked.item && grantActivity && grantActivityId && consume.spellSlot !== false) {
         const sourceIncrease=number(record(record(linked.item.flags).dnd5e).scaling??0);
         if(sourceIncrease===null||!Number.isSafeInteger(sourceIncrease)||sourceIncrease<0||sourceIncrease>100)issue('The granting item’s preset scaling is unresolved.');
-        const sourceBindings: Record<string, number> = {...executionBindings(context), ...scalingBindings(sourceIncrease??0)}, sourceData = record(linked.item.system);
+        const sourceBindings: Record<string, number> = {...activityFormulaBindings(context,linked.item,grantActivity), ...scalingBindings(sourceIncrease??0)}, sourceData = record(linked.item.system);
         // Native getLinkedActivity returns the original granting activity.
         // Its formulas keep its own scaling and configured Cast level; only
         // explicit cost-scaling steps inherit the selected usage configuration.
@@ -205,7 +193,6 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
             if(number(sourceData.level)!==null)sourceBindings['item.level']=Number(sourceData.level);
         }else sourceBindings['item.level'] = linked.level ?? baseLevel;
         if (number(sourceData.levels) !== null) sourceBindings['item.levels'] = Number(sourceData.levels);
-        bindActivity(linked.item,grantActivity,sourceBindings);
         const sourceResources=preparedResourceBindings(context,linked.item,{},casting.slots);
         for(const [key,value]of Object.entries(sourceResources))if(key.startsWith('item.uses.')||key.startsWith('spells.'))sourceBindings[key]=value;
         groups.push({item: linked.item, activityId: grantActivityId, consume: record(grantActivity.consumption), bindings: sourceBindings, prefix: 'linked-'});

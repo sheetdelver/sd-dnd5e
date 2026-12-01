@@ -1,3 +1,4 @@
+import {activityFormulaBindings} from './context';
 import {fixedSpellLevel} from '../shared/fixed-spell-level';
 import {executionLevel} from '../shared/level';
 import {itemFormulaContext} from '../shared/item-proficiency';
@@ -40,14 +41,15 @@ export function formulaScaling(context: RulesContext, item: Record<string, unkno
 }
 
 /** Deterministic activity-limit context. Unknown/runtime references stay unresolved. */
-export function activityScalingMaximum(context: RulesContext, item: Record<string, unknown>, raw: unknown, level?: number): number | null {
+export function activityScalingMaximum(context: RulesContext, item: Record<string, unknown>, raw: unknown, level?: number, activity?:Record<string,unknown>): number | null {
     if (raw == null || raw === '') return Infinity;
     context=itemFormulaContext(context,item);
     const base = executionBindings(context);
     if (level !== undefined) base['item.level'] = level;
     // Item capacities are prepared before final actor effects; the limit's own
     // actor/scale references are fresh, while @item.uses remains cached.
-    const bindings = {...preparedResourceBindings(context,item),...base};
+    const prepared = {...preparedResourceBindings(context,item),...base};
+    const bindings = activity?activityFormulaBindings(context,item,activity,prepared):prepared;
     const expression = typeof raw === 'number' ? String(raw) : typeof raw === 'string' ? boundFormula(raw, bindings, executionExpressions(context)) : null;
     return expression === null ? null : formula(expression, {});
 }
@@ -67,17 +69,17 @@ export function activityScaling(context: RulesContext, item: Record<string, unkn
 export function resourceScaling(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, grant?: {item?:Record<string,unknown>;activity?:Record<string,unknown>;level?:number}): ActivityScaling | undefined {
     if (item.type !== 'spell' || number(record(item.system).level) !== 0) return activityScaling(context,item,activity);
     const owner=grant?.item??item, definition=grant?.activity??activity;
-    const result=scalingAmounts(context,owner,{...definition,type:activity.type},grant?.level);
+    const result=scalingAmounts(context,owner,definition,grant?.level,activity.type);
     if(result?.values.length)result.initialValue=Math.min(result.values.at(-1)!,Math.max(1,(grant?.level??0)+1));
     return result;
 }
 
-function scalingAmounts(context:RulesContext,item:Record<string,unknown>,activity:Record<string,unknown>,level?:number):ActivityScaling|undefined{
+function scalingAmounts(context:RulesContext,item:Record<string,unknown>,activity:Record<string,unknown>,level?:number,scalableType=activity.type):ActivityScaling|undefined{
     if(fixedSpellLevel(item))return;
     const scale = record(record(activity.consumption).scaling);
     if(scale.allowed!==true)return;
-    if (!['attack', 'damage', 'heal', 'save', 'check', 'utility'].includes(String(activity.type))) return {values: [], unavailable: 'Scaling this activity type needs manual resolution.'};
-    const maximum = activityScalingMaximum(context, item, scale.max,level);
+    if (!['attack', 'damage', 'heal', 'save', 'check', 'utility'].includes(String(scalableType))) return {values: [], unavailable: 'Scaling this activity type needs manual resolution.'};
+    const maximum = activityScalingMaximum(context, item, scale.max,level,activity);
     if (maximum === null || maximum < 1) return {values: [], unavailable: 'This activity’s scaling limit is unresolved or its resource pool is empty.'};
     const limit = Math.min(101, Math.floor(maximum));
     return {values: Array.from({length: limit}, (_, index) => index + 1),
