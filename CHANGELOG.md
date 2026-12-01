@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Resolve local item dependencies
+
 - Prepare native attunement counts
 
 - Grant linked enchantment spells

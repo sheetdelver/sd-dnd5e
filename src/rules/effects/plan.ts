@@ -1,6 +1,6 @@
 import {preparedConditionStatuses} from '../shared/conditions';
 import {bindItemPredicate} from './item-predicates';
-import {localEffectDependency} from './dependency';
+import {localEffectDependency,ownedItemDependency} from './dependency';
 import {normalizedTarget} from '../shared/normalize';
 import type { RulesContext } from '../shared/context';
 import { itemName, number, record, text } from '../shared/source';
@@ -57,7 +57,9 @@ function eligibility(entry: EffectEntry, context: RulesContext): Pick<EffectEntr
     if (effect.statuses !== undefined && (!Array.isArray(effect.statuses) || effect.statuses.some(status => typeof status !== 'string')))
         return pending('Status list is malformed.');
     if (item && type === 'base') {
-        if (record(record(item.flags).dnd5e).dependentOn) return pending('Item depends on another effect.');
+        const dependency=ownedItemDependency(context,item);
+        if(dependency?.status==='inactive')return excluded(dependency.reason);
+        if(dependency?.status==='unavailable')return pending(dependency.reason);
         const state = itemEffectState606(item);
         if (state.reason) return pending(state.reason);
         if (state.suppressed) return excluded('Item is unequipped or requires attunement.');
@@ -92,7 +94,11 @@ export function planEffects(context: RulesContext): EffectPlan {
             const systemOrigin = text(record(data.origin).item)?.split('.');
             const dependency = localEffectDependency(context, group.item, record(record(effect.flags).dnd5e).dependentOn);
             if (dependency?.status === 'inactive') continue; // Native conceals children of inactive parents.
-            if (group.item && (hiddenIds.has(group.item._id) || record(record(group.item.flags).dnd5e).dependentOn) || data.isConcealed || dependency?.status === 'unavailable'
+            const itemDependency=group.item?ownedItemDependency(context,group.item):undefined;
+            // Native item enchantments still prepare even when their item is hidden;
+            // ordinary transfers and activity use inherit parent suppression.
+            if(itemDependency?.status==='inactive'&&(effect.type===undefined||effect.type==='base'))continue;
+            if (group.item && hiddenIds.has(group.item._id) || itemDependency?.status==='unavailable' || data.isConcealed || dependency?.status === 'unavailable'
                 || position >= 0 && hiddenIds.has(origin?.[position + 1]) || systemOrigin?.some((part, i) => part === 'Item' && hiddenIds.has(systemOrigin[i + 1]))) {
                 issues.push('Some effects require additional visibility or dependency context.'); continue;
             }

@@ -1,6 +1,6 @@
 import type {RulesContext} from '../shared/context';
 import {number, record, text} from '../shared/source';
-import {localEffectDependency} from '../effects/dependency';
+import {localEffectDependency,ownedItemDependency} from '../effects/dependency';
 import {itemRollLevel} from './linked-spell';
 
 const isObject = (value: unknown) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -31,6 +31,8 @@ export function activityUnavailable(context: RulesContext, item: Record<string, 
 
     const flags = record(record(item.flags).dnd5e), riders = record(flags.riders).activity;
     if (data.identified === false) return 'This activity belongs to an unidentified item.';
+    const itemDependency=ownedItemDependency(context,item);
+    if(itemDependency&&itemDependency.status!=='active')return itemDependency.reason;
     if (Array.isArray(riders) && riders.includes(activityId)) return 'This is an attached-activity template; use its copy on the enchanted item.';
     const dependency = localEffectDependency(context, item, record(record(activity.flags).dnd5e).dependentOn);
     if (dependency && dependency.status !== 'active') return dependency.reason;

@@ -1,3 +1,4 @@
+import {ownedItemDependency} from '../effects/dependency';
 import {preparedActivityContext} from '../activities/context';
 import {preparedResourceBindings,resourceMaximum} from './resources';
 import {executionPeriods,executionExpressions} from './phase-values';
@@ -104,6 +105,8 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
     for (const item of context.owned) {
         const data = record(item.system), id = text(item._id);
         if (!id || data.identified === false) continue;
+        const dependency=ownedItemDependency(context,item);
+        if(dependency&&dependency.status!=='active'){excluded(itemName(item),dependency.reason);continue;}
         const bindings = preparedResourceBindings(context,item);
         const pools = [{ name: itemName(item), path: 'system.uses', uses: record(data.uses), activity:undefined as Record<string,unknown>|undefined }, ...Object.entries(record(data.activities)).map(([key, value]) => ({ name: `${itemName(item)} · ${text(record(value).name) ?? key}`, path: `system.activities.${key}.uses`, uses: record(record(value).uses), activity:record(value) }))];
         for (const pool of pools) {

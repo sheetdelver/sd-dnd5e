@@ -132,6 +132,13 @@ stored dependencies or nested Cast copies remain excluded. The parent stays
 disabled through staging and uncertain outcomes are never replayed. Offline native
 method verification does not establish live transport or operator acceptance.
 
+Existing items granted by an exact permanent enchantment on another item of the
+same character use one shared dependency resolver. Active parents allow actions,
+transferred effects and resource recovery. Inactive parents suppress those paths;
+item-local enchantments still prepare, matching native behavior. Unknown, nested,
+external or time-dependent parents remain unavailable. This reads existing grants;
+it does not yet create arbitrary external item bundles or concentration effects.
+
 Configured roll predicates receive qualified selected-item scalars/Sets and
 prepared uses, plus scaling value/increase for the current variant. D20 and
 ordered damage allocation share this snapshot. Unknown item internals and target

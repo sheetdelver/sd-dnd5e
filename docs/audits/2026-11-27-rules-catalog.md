@@ -19,6 +19,19 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — existing granted-item dependencies
+
+Exact permanent parent enchantments on another owned item now qualify transferred
+effects, actions and rest through one resolver. Disabled parents suppress those
+paths, while item-local enchantments still prepare. The integrated regression
+failed before implementation and now passes active/disabled state, source
+preservation and missing/external/timed parent boundaries. Nested parents remain
+unavailable; arbitrary item-bundle creation is still a separate gap.
+
+The [native method oracle](evidence/2026-11-30-item-dependencies.json) independently
+executes item visibility, base-effect suppression and rest recovery. This is
+source/method qualification, not native transport or operator acceptance.
+
 ## November30 — native attunement preparation
 
 The shared model now derives attunement from magical equippable documents before

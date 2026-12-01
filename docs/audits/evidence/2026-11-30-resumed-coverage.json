@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "3d53d8d",
-  "implementationState": "Native attunement item flags/counts precede actor effects and feed shared formulas/control eligibility.",
+  "moduleBase": "30cce39",
+  "implementationState": "Existing item grants resolve exact permanent local parent enchantments across effects, actions and rest.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -674,7 +674,7 @@
         "src/rules/effects/item-damage.ts"
       ],
       "native": "module/data/active-effect/enchantment.mjs",
-      "limit": "Bounded same-item permanent activities/effects are copied and removed through staged journaled SDK writes. External item grants, timed/nested or lifecycle-bearing status riders remain incomplete; native/operator acceptance pending. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Qualified static binary status grants now preserve template isolation and parent suppression. Bounded Cast riders now precreate exact caller-readable caches; transferring source effects, nested copies and dependency-bearing sources remain excluded."
+      "limit": "Bounded same-item permanent activities/effects are copied and removed through staged journaled SDK writes. External item grants, timed/nested or lifecycle-bearing status riders remain incomplete; native/operator acceptance pending. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Qualified static binary status grants now preserve template isolation and parent suppression. Bounded Cast riders now precreate exact caller-readable caches; transferring source effects, nested copies and dependency-bearing sources remain excluded. Existing same-character item grants now resolve parent suppression across transfers/actions/rest; arbitrary item-bundle creation stays incomplete."
     },
     {
       "id": "G8",
@@ -931,7 +931,7 @@
   },
   "implementationFiles": {
     "module/server.ts": "b256a8132e7b6c965b0c6a1aeed96a8f50de81cecb1a02cdeae13342bec7db6c",
-    "src/rules/README.md": "82b74dbdfa910c150b81cdb30ac1e125bfa0568104fc10cdc53c1f8c4a031484",
+    "src/rules/README.md": "efcbe1b4ab0bcc7a5fc22d0990a2f46453e06865f72e0309882283ce34fb8f06",
     "src/rules/activities/attack.ts": "e3d182808f2f607013bb9e7ebba23e3336879085bed51c18ae7754be6a586737",
     "src/rules/activities/consumption.ts": "076261c54d186c7609018eaff039d533de41759671b42e8a6dc99a405ef6c62a",
     "src/rules/activities/enchantment.ts": "bd44b4d5b49e3661c7fce904c0ac384fc6e4512cee5e09c227dcf281ad0f3210",
@@ -1010,7 +1010,7 @@
     "src/rules/activities/scaling.ts": "8ef8bd8712dd404806e40b5f206c7807e83bfa8c282e4f0c678a50610d069b93",
     "src/rules/shared/controls.ts": "799e36be4ee5a62d4fcc81e674ce40eb2643f8eaa54dcbd03079441d7bd40b3c",
     "src/rules/shared/operations.ts": "2a0b5e5978c7c08961463f10a1db6e8ec32a523dd217985807516516b975ac7b",
-    "src/rules/shared/recovery.ts": "3c3dce6712449790298acbb6b95e14fc86acf332d51ba8ab0f7096f00244c796",
+    "src/rules/shared/recovery.ts": "274270d78947fb4d488f979acfe3f3f8a815b3cd4ba801a62ffad2bc2b59504c",
     "src/rules/shared/resources.ts": "af4a30020c59a1c7905abc54393676afcc462f484f0ec5cbcb81f5575e5359ae",
     "src/tests/rules-consumption.test.ts": "c3e28a2bcaf6eaad323bc14ad804aa64285a086be18c3fe7cc67bdccefe1207c",
     "src/logic/preparation/applied-rules.ts": "bb0ee2a39b9ff34326893c5f7ac9fc918ef924e17a95164da67797ef35b81194",
@@ -1035,7 +1035,7 @@
     "src/rules/shared/conditions.ts": "3940c4572d0641f99ce83c0aae40dfb9333961d2674df5969e5a9d934136fc52",
     "src/tests/rules-conditions.test.ts": "b57897bdf081048c47765174069fed0001891a765f0d0a82648051c9a1da2886",
     "src/rules/activities/enchantment-level.ts": "4c719e2e014d74cb31b05f86a49ac58cb11fb5af1deaf050d572beb561c43127",
-    "src/rules/effects/plan.ts": "9e966e6731481687cd14db0e682be6d00a7e82be402998cb2205d28d93ec7f17",
+    "src/rules/effects/plan.ts": "212e4ea4057e0cd70cf7da140b61bcf581dcf49dcae63796afb9f7473983c72e",
     "src/server/commands/recovery.ts": "5ce2d8f5d2e8dcf6f7f4e3f6a37e8e6213c4c2763f8181df4833701cd6aa4eae",
     "src/tests/rules-recovery.test.ts": "6236bdf9c1718a7a9b9d84851f7da24e29d9abe4a6da7c30eaad22b924ea65bb",
     "src/rules/shared/changes.ts": "e78779e405d681432039f020a4e42d71fa437dc5d183bdb503f57d2272166a3e",
@@ -1046,14 +1046,17 @@
     "src/rules/shared/hit-die.ts": "b0c16bcf346955aa2017dd6eaa870ac1fa6783d664782ce46293ba445f59aef7",
     "src/tests/rules-hit-die.test.ts": "6403ac11282dda49072eec4e16c9659fda69599a8a20f991aa03ff9efc86d156",
     "src/server/commands/enchantment-rider-spells.ts": "778f4b05efd94a3cf7789b00862ef5d502ccf829639f269f5264d92770a9424b",
-    "src/rules/shared/attunement.ts": "d4dbbbcf60f22a402115b89b4f21326ee4e6c8bfb15207bad5d256767fb33c79"
+    "src/rules/shared/attunement.ts": "d4dbbbcf60f22a402115b89b4f21326ee4e6c8bfb15207bad5d256767fb33c79",
+    "src/rules/effects/dependency.ts": "e98e6818d3fae777ab7e6b4f52a1f8bbc52a81c16e3dbf87f392c5db96110fd1",
+    "src/rules/activities/availability.ts": "c76043bb820bd3673bc1b75328065da273f25cac1c9c81ab4a6afeb284f83955",
+    "src/tests/rules-activity-availability.test.ts": "272b152daa1dd26c660a7b7c47cfa31c8fb4591951bcf2cff5fa737fc3a2ae7a"
   },
   "verification": {
     "moduleSuites": 71,
     "toolingFiles": 9,
     "toolingChecks": 62,
     "typedFiles": 485,
-    "fullCheckpoint": "Attunement checkpoint:71 module suites,9 tooling suites/62 checks and485-file typing passed. /tmp/sd-attunement-checkpoint.log; offline native method oracle passed. No native transport/operator acceptance.",
+    "fullCheckpoint": "Item-dependency checkpoint:71 module suites,9 tooling suites/62 checks and485-file typing passed. /tmp/sd-item-dependency-checkpoint.log; native method oracle passed. No native transport/operator acceptance.",
     "followup": "Focused enchantment application, condition and recovery suites and offline native collectRiders qualification pass; typing pending.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"

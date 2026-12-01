@@ -1,3 +1,4 @@
+import {planRecovery} from '../rules/shared/recovery';
 import assert from 'node:assert/strict';
 import {evaluateCharacter, prepareCharacterContext} from '../rules/evaluate';
 import {findRoll} from '../rules/shared/rolls';
@@ -37,3 +38,36 @@ for(const field of ['activation','duration','range','target','visibility','consu
 }
 for(const malformed of [{targets:[null]},{targets:{}},{spellSlot:'yes'},{targets:[{type:false}]},{targets:[{type:'itemUses',target:{}}]},{targets:[{type:'itemUses',value:{}}]}])testBlocked(a=>{a.items[1].system.activities.hit.consumption=malformed;},/consumption/);
 console.log('Malformed activity fields block only their activity and forwarded actions PASS');
+
+// A granted item inherits its exact owning-character parent enchantment's
+// visibility for actions, transferred effects and rest recovery.
+{
+ const a=structuredClone(actor);a._id='hero';
+ a.items[1].flags={dnd5e:{dependentOn:'Actor.hero.Item.grantor.ActiveEffect.grant'}};
+ a.items[1].system.equipped=true;
+ a.items[1].system.uses={max:'3',spent:2,recovery:[{period:'lr',type:'recoverAll'}]};
+ a.items[1].effects=[{_id:'bonus',type:'base',transfer:true,system:{changes:[{key:'system.abilities.str.value',type:'add',value:'2'}]}},
+  {_id:'ownmagic',type:'enchantment',transfer:true,system:{changes:[{key:'name',type:'override',value:'Enchanted granted blade'}]}}];
+ a.items.push({_id:'grantor',type:'equipment',system:{properties:['mgc']},effects:[{_id:'grant',type:'enchantment',transfer:true,disabled:false,system:{changes:[]}}]});
+ const before=JSON.stringify(a),prepared=prepareCharacterContext(a,{}).context;
+ assert.equal(prepared.bindings['abilities.str.value'],18,'Exact active item grant enables its ordinary transferred effect');
+ assert.equal(activityUnavailable(prepared,prepared.owned[1],'hit'),undefined);
+ assert.ok(planRecovery(a,{},'long',false).changes.some(c=>c.itemId==='blade'&&c.path==='system.uses.spent'));
+ a.items[2].effects[0].disabled=true;
+ const inactive=prepareCharacterContext(a,{}).context;
+ assert.equal(inactive.bindings['abilities.str.value'],16);
+ assert.equal(inactive.owned[1].name,'Enchanted granted blade','Item-local enchantment still prepares when the item is hidden');
+ assert.match(activityUnavailable(inactive,inactive.owned[1],'hit')!,/inactive/);
+ assert.equal(findRoll(evaluateCharacter(a,{}),'attack:blade:hit'),undefined);
+ assert.ok(!planRecovery(a,{},'long',false).changes.some(c=>c.itemId==='blade'));
+ a.items[2].effects[0].disabled=false;assert.equal(JSON.stringify(a),before);
+ for(const dependency of ['Actor.other.Item.grantor.ActiveEffect.grant','Actor.hero.Item.missing.ActiveEffect.grant','garbled']){
+  const b=structuredClone(a);b.items[1].flags.dnd5e.dependentOn=dependency;
+  const c=prepareCharacterContext(b,{}).context;
+  assert.ok(activityUnavailable(c,c.owned[1],'hit'));
+  assert.ok(!planRecovery(b,{},'long',false).changes.some(row=>row.itemId==='blade'));
+ }
+ const timed=structuredClone(a);timed.items[2].effects[0].duration={seconds:60};
+ const t=prepareCharacterContext(timed,{}).context;assert.match(activityUnavailable(t,t.owned[1],'hit')!,/duration|expiry/);
+}
+console.log('Granted item dependencies: exact local parent, active/disabled effects/actions/rest, local enchantments and external/timed boundaries PASS');

@@ -232,3 +232,7 @@ dependency and equipment rules. Lifecycle-bearing/custom statuses remain exclude
 `shared/attunement.ts` prepares equippable flags and counts before actor effects.
 Initial/final numeric targets and formula references share that preparation;
 `canAttune` gates the existing item control. No aggregate counter is persisted.
+
+`effects/dependency.ts` also qualifies item-level parent references within this
+character. Actions, base transfers and rest use the same active/inactive/unknown
+result; item-local enchantments are not suppressed merely by item visibility.

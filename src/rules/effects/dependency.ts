@@ -46,3 +46,18 @@ export function localEffectDependency(context: RulesContext, item: Record<string
     if (!predicate.matches) return inactive('The granting enchantment’s condition is false.');
     return {status:'active',reason:'Exact active permanent enchantment on this item.'};
 }
+
+/** Native Item5e.dependentOrigin/isHidden. Only an exact permanent enchantment
+ * on another item of this character is qualified here. Concentration, nested
+ * grants, transformations and external actor references need their own context. */
+export function ownedItemDependency(context:RulesContext,item:Record<string,unknown>):LocalEffectDependency|undefined{
+    const reference=record(record(item.flags).dnd5e).dependentOn;
+    if(reference==null||reference==='')return;
+    const unavailable=(reason:string):LocalEffectDependency=>({status:'unavailable',reason});
+    const match=typeof reference==='string'?/^Actor\.([A-Za-z0-9_-]+)\.Item\.([A-Za-z0-9_-]+)\.ActiveEffect\.([A-Za-z0-9_-]+)$/.exec(reference):null;
+    if(!match||match[1]!==context.actor._id)return unavailable('The granting item needs an exact parent enchantment on this character.');
+    const owners=context.owned.filter(candidate=>candidate._id===match[2]);
+    if(owners.length!==1)return unavailable('The granting item parent is missing or ambiguous.');
+    if(record(record(owners[0].flags).dnd5e).dependentOn)return unavailable('Nested item grants need additional dependency context.');
+    return localEffectDependency(context,owners[0],match[3]);
+}
