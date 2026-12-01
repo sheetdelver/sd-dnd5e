@@ -2,6 +2,13 @@
 
 ## Current rules architecture
 
+Class-level predicates share an explicit collection snapshot across initial effects,
+configured checks and damage rules. A class absent from a qualified owned-item list
+reads as native `undefined`, not zero or an unknown formula. Relational comparisons
+use native coercion only for already-qualified scalar inputs. Missing collections,
+unknown class identities, malformed levels, duplicate class identifiers and concealed
+class data remain unavailable; unknown predicate namespaces are not opened up.
+
 Damage-only activities expose critical choices only when their native
 `damage.critical.allow` is true; Attack activities retain their existing behavior.
 The shared builder applies selected scaling, conditional critical bonuses and one

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Qualify absent class conditions.
+
 - Enable configured damage criticals.
 
 - Show spell component requirements.

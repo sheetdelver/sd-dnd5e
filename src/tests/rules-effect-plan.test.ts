@@ -1,3 +1,7 @@
+import classFilterNative from '../../docs/audits/evidence/2026-12-01-class-filter-absence.json';
+import {initialPredicate} from '../rules/effects/predicates';
+import {classFilterData,classFilterRead} from '../logic/preparation/class-filter-data';
+import {ruleCondition606} from '../logic/preparation/applied-rules';
 import dependencyNative from '../../docs/audits/evidence/2026-12-01-actor-effect-dependencies.json';
 import assert from 'node:assert/strict';
 import { buildRulesContext } from '../rules/shared/context';
@@ -101,3 +105,49 @@ console.log('Stored rider effects: permanent local parent, one contribution, sup
     assert.deepEqual(ownedEffectRemoval(graph,'Actor.hero.ActiveEffect.parent').order.map(row=>row.summary),['Actor.hero.ActiveEffect.child','Actor.hero.ActiveEffect.parent'],'Calculation does not erase lifecycle edges');
 }
 console.log('Actor effect dependencies: native calculation scope, retained visibility/duration rules and separate cleanup graph PASS');
+
+{
+    const source:any={type:'character',system:{abilities:{str:{value:10,proficient:0}},traits:{dr:{value:[]}}},items:[
+        {_id:'fighter',type:'class',system:{identifier:'fighter',levels:5}},
+        {_id:'blade',type:'weapon',system:{type:{value:'simpleM'},proficient:1,damage:{base:{number:1,denomination:6}},activities:{hit:{type:'attack',attack:{type:{value:'melee',classification:'weapon'}}}}}}
+    ],effects:[{system:{conditions:JSON.stringify({k:'classes.druid.levels',o:'gte',v:10}),changes:[
+        {key:'system.traits.dr.value',type:'add',value:'fire'},
+        {key:'check',type:'dnd5e.bonus',value:'2'},
+        {key:'damage',type:'dnd5e.bonus',value:'1d4'}
+    ]}}]};
+    const before=structuredClone(source),model=evaluateCharacter(source,{proficiencyMode:'bonus',criticalMultiplyNumeric:false,powerfulCritical:false});
+    assert.deepEqual(model.calculation?.issues,[],'A known absent class is false, not unavailable');
+    assert.ok(model.groups.flatMap(g=>g.sections).flatMap(s=>s.cells).some(c=>c.roll?.key==='ability:str'&&c.roll.check.formula),'Class-filtered checks remain usable');
+    const damage=model.groups.flatMap(g=>g.sections).flatMap(s=>s.cells).find(c=>c.formulaRoll?.key==='activity:blade:hit:damage-0')?.formulaRoll;
+    assert.equal(damage?.formula,'1d6+(0)');
+    assert.deepEqual(source,before);
+    const conditionalRule=structuredClone(source);
+    for(const change of conditionalRule.effects[0].system.changes)change.conditions=conditionalRule.effects[0].system.conditions;
+    conditionalRule.effects[0].system.conditions='{}';
+    const configured=evaluateCharacter(conditionalRule,{proficiencyMode:'bonus',criticalMultiplyNumeric:false,powerfulCritical:false});
+    const configuredCells=configured.groups.flatMap(g=>g.sections).flatMap(s=>s.cells);
+    assert.ok(configuredCells.find(c=>c.roll?.key==='ability:str')?.roll?.check.formula,'Roll-time absent-class predicates also remain usable');
+    assert.equal(configuredCells.find(c=>c.formulaRoll?.key==='activity:blade:hit:damage-0')?.formulaRoll?.formula,'1d6+(0)');
+    source.items.push({_id:'druid',type:'class',system:{identifier:'druid',levels:10}});
+    const active=evaluateCharacter(source,{proficiencyMode:'bonus',criticalMultiplyNumeric:false,powerfulCritical:false});
+    assert.deepEqual(active.calculation?.issues,[]);
+    assert.ok(active.groups.flatMap(g=>g.sections).flatMap(s=>s.cells).find(c=>c.formulaRoll?.key==='activity:blade:hit:damage-0')?.formulaRoll?.formula.includes('1d4'));
+    source.items[2].system.levels='unknown';
+    assert.ok(evaluateCharacter(source).calculation?.issues?.length,'An existing malformed class is not treated as absent');
+}
+console.log('Class predicates: absent classes remain false across effects/checks/damage; malformed classes stay unavailable PASS');
+
+for(const row of classFilterNative.cases){
+    const items=Object.entries(row.data.classes).map(([identifier,data])=>({_id:identifier,type:'class',system:{identifier,levels:(data as {levels:number}).levels}}));
+    const context=buildRulesContext({type:'character',system:{},items});
+    const definition=JSON.stringify(row.filter),initial=initialPredicate(context,definition);
+    const configured=ruleCondition606(definition,{classData:classFilterData(context.actor,context.bindings)},context.bindings);
+    assert.equal(initial.status,'ready',row.id);assert.equal(configured.status,'ready',row.id);
+    if(initial.status==='ready')assert.equal(initial.matches,row.matches,`${row.id}:${row.filter.o}`);
+    if(configured.status==='ready')assert.equal(configured.matches,row.matches,`${row.id}:${row.filter.o}`);
+}
+for(const items of [undefined,[{}],[{type:'class',system:{}}],[{type:'class',system:{identifier:'druid',identified:false}}],[{type:'class',system:{identifier:'druid'}},{type:'class',system:{identifier:'druid'}}]]){
+    const data=classFilterData({items},{'classes.druid.levels':10});
+    assert.equal(classFilterRead(data,'classes.druid.levels'),null,'Malformed, ambiguous or concealed classes stay unavailable');
+}
+console.log('Class predicate snapshots match installed native comparisons without fabricating zero levels PASS');

@@ -6,6 +6,9 @@ world settings, returning `CharacterRulesModel`. The adapter publishes it as
 D&D Beyond-style desktop/mobile sheet. Selecting a stable model cell for a tile
 is layout, not another rule implementation.
 
+Class predicates distinguish known absence from unavailable source with
+`logic/preparation/class-filter-data.ts`, shared by effect and roll-time readers.
+
 Critical-capable Damage activities use the same formula builder as attacks, with
 native opt-in and single-part bonus allocation. Utility rolls retain configured names.
 

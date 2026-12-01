@@ -1,3 +1,4 @@
+import {classFilterData,classFilterRead} from '../../logic/preparation/class-filter-data';
 import {experienceTarget,experienceNumbers} from '../shared/experience';
 import {actorResourceValues} from '../shared/actor-resources';
 import {creatureTypePredicate} from '../shared/creature-type';
@@ -19,6 +20,7 @@ export function initialPredicate(context: RulesContext, definition: unknown) {
 export function initialPredicateData(context:RulesContext):(key:string)=>RuleFilterRead606|null {
     const initial = initialFilterData606(context.actor);
     const resources=actorResourceValues(context.actor);
+    const classes=classFilterData(context.actor,context.bindings);
     return key => {
         if(experienceTarget(`system.${key}`)){const value=experienceNumbers(context)[key];return value===null?null:{key,value,origin:'source'};}
         const creature=creatureTypePredicate(context,key);if(creature!==undefined)return creature;
@@ -28,10 +30,7 @@ export function initialPredicateData(context:RulesContext):(key:string)=>RuleFil
             // Native getRollData omits inactive statuses rather than assigning zero.
             return context.predicateStatuses.has(status)?{key,value:1,origin:'source'}:{key,kind:'scalar',value:undefined,origin:'configured-roll'};
         }
-        if(/^classes\.[\w-]+\.levels$/.test(key)) {
-            const value=context.bindings[key];
-            return value===undefined?null:{key,value,origin:'source'};
-        }
+        const classLevel=classFilterRead(classes,key);if(classLevel!==undefined)return classLevel;
         if (context.phaseNumbers && Object.hasOwn(context.phaseNumbers, key)) {
             const value = context.phaseNumbers[key];
             return value === null ? null : { key, value, origin: 'source' };

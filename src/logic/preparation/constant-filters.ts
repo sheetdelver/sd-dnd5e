@@ -52,6 +52,13 @@ function filter606(raw:unknown,read?:(key:string)=>RuleFilterRead606|null):Const
                 if(!primitive(input.value)||!Array.isArray(literal)||literal.length>256||literal.some(value=>!primitive(value)||typeof value==='string'&&value.length>256))return null;
                 reads.push(input);return literal.includes(input.value);
             }
+            // A qualified scalar can be absent (e.g. an unowned class). Native
+            // relational operators coerce its value, rather than inventing zero.
+            if('kind'in input&&input.kind==='scalar'&&['gt','gte','lt','lte'].includes(operation)){
+                if(typeof literal!=='number'||!Number.isFinite(literal))return null;
+                const value=Number(input.value);reads.push(input);
+                return operation==='gt'?value>literal:operation==='gte'?value>=literal:operation==='lt'?value<literal:value<=literal;
+            }
             if('kind'in input&&input.kind==='scalar'){if(operation!=='exact'||literal!==null&&!['string','boolean','number'].includes(typeof literal))return null;reads.push(input);return input.value===literal;}
             if(!['exact','gt','gte','lt','lte'].includes(operation)||typeof input.value!=='number'
                 ||literal!==null&&!['string','boolean','number'].includes(typeof literal)||typeof literal==='number'&&!Number.isFinite(literal))return null;

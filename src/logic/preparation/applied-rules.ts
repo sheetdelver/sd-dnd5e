@@ -1,9 +1,10 @@
+import {classFilterRead,type ClassFilterData} from './class-filter-data';
 import type {EffectChange,EffectPlan} from './effects';
 import type {FormulaBindings606} from './deterministic-formula';
 import {deterministicFormula606,qualifiedFormulaBonus606} from './deterministic-formula';
 import {ruleFilter606,type RuleFilterRead606} from './constant-filters';
 import {initializedModeState,type EffectModeState} from './mode-effects';
-export interface RuleRoll606 {predicateData?:Readonly<Record<string,RuleFilterRead606|null>>;ability?:string|null;proficient?:boolean;type?:string;skill?:string;tool?:string;isCritical?:boolean;damage?:{type?:string};attack?:{type?:string;classification?:string;mode?:string};properties?:string[]}
+export interface RuleRoll606 {classData?:ClassFilterData;predicateData?:Readonly<Record<string,RuleFilterRead606|null>>;ability?:string|null;proficient?:boolean;type?:string;skill?:string;tool?:string;isCritical?:boolean;damage?:{type?:string};attack?:{type?:string;classification?:string;mode?:string};properties?:string[]}
 export interface RuleSnapshot606 {prepared:EffectChange[];execution:EffectChange[]}
 export const ruleSnapshot606=(plan:EffectPlan):RuleSnapshot606=>({prepared:plan.initial.filter(c=>c.type.startsWith('dnd5e.')),execution:[...plan.initial,...plan.final].filter(c=>c.type.startsWith('dnd5e.'))});
 export interface RuleConfiguration606 {bonus:number;mode:EffectModeState;minimum?:number;maximum?:number;reason?:string;receipts:Array<{effectId:string;itemId?:string|null;key:string;type:string;value:unknown;matches:boolean}>}
@@ -38,6 +39,7 @@ export function ruleScopes606(rules:RuleConfiguration606){return {path:'applied-
 export function ruleCondition606(raw:unknown,roll:RuleRoll606,bindings:FormulaBindings606) {
  return ruleFilter606(raw,path=>{
   if(roll.predicateData&&Object.hasOwn(roll.predicateData,path))return roll.predicateData[path];
+  const classLevel=roll.classData?classFilterRead(roll.classData,path):undefined;if(classLevel!==undefined)return classLevel;
   if(path==='roll.properties' && roll.properties)return {key:path,kind:'set',value:roll.properties,sourceValue:roll.properties,origin:'schema-initialized-source'};
   if(path==='roll.damage.type' && roll.damage)return {key:path,kind:'scalar',value:roll.damage?.type,origin:'configured-roll'};
   if(roll.attack && path.startsWith('roll.attack.') && ['type','classification','mode'].includes(path.slice(12)))return {key:path,kind:'scalar',value:roll.attack?.[path.slice(12) as keyof NonNullable<RuleRoll606['attack']>],origin:'configured-roll'};

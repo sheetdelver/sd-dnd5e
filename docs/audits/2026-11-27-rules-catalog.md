@@ -19,6 +19,24 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — absent-class predicate qualification
+
+An [offline306-profile diagnostic](evidence/2026-12-01-active-profile-diagnostic.json)
+found that the four Nature's Ward variants made unrelated characters unresolved
+when their Druid condition should be false. Shared class snapshots now distinguish
+known absence from ambiguous/malformed/concealed classes in effect preparation,
+check rolls and ordered damage rules. They do not fabricate zero levels.
+
+[Installed Filter comparisons](evidence/2026-12-01-class-filter-absence.json)
+confirm absent/below/met cases for exact and relational comparisons. Baseline45a3848
+failed the shared-model regression; focused effect, damage and class-casting suites
+pass with source integrity and invalid-class checks. The diagnostic's remaining
+flags are two missing class-scale fixtures, an unapplied origin-dependent template
+and deferred token lighting. Neither its306 candidates nor zero thrown exceptions
+establish feature acceptance or change the capability denominator. Full83 module+9
+tooling suites (62checks),535-file typing,747 Markdown links and whitespace checks
+pass after this correction.
+
 ## December1 — damage-only critical rolls
 
 Native Damage activities may explicitly permit criticals; the prior module limited
