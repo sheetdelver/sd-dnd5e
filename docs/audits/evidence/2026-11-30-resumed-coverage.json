@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "4cf9d91",
-  "implementationState": "Native item-family proficiency snapshots now feed shared formula, resource, recovery and attack consumers.",
+  "moduleBase": "58038c8",
+  "implementationState": "Completed item proficiency scalars now feed configured roll filters, source/target enchantment substitution and scaling limits.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -689,7 +689,7 @@
         "src/rules/effects/replacement.ts"
       ],
       "native": "module/documents/active-effect.mjs: getReplacementData, getRuleConditionData, forApplication",
-      "limit": "Self/owning-item/selected-item/roll, prepared item resources, variant scaling and substituted origin values. Target/cross-actor inputs and unregistered derived item fields remain incomplete."
+      "limit": "Self/owning-item/selected-item/roll, prepared item resources, variant scaling and substituted origin values. Target/cross-actor inputs and unregistered derived item fields remain incomplete. Registered completed item proficiency scalars now feed configured filters and substitution; arbitrary runtime/internal properties remain unavailable."
     },
     {
       "id": "G9",
@@ -931,7 +931,7 @@
   },
   "implementationFiles": {
     "module/server.ts": "b256a8132e7b6c965b0c6a1aeed96a8f50de81cecb1a02cdeae13342bec7db6c",
-    "src/rules/README.md": "44cc46dd43ec54210a68ab2d6a707940c02f3393d7b41041209035ae7128d9d1",
+    "src/rules/README.md": "4db9ff6b492c0f7619b3ff6d72177dfc4e8f0446393465f36ad6facfddb7a9bf",
     "src/rules/activities/attack.ts": "1b52a395da3c90ba6b6e2a03072df5205ede49644b10c5694103fb288e5fb965",
     "src/rules/activities/consumption.ts": "2cf28864c3f0da236197466819db70f31bc1ef60e42b89748990402047ca4bb7",
     "src/rules/activities/enchantment.ts": "83041f5dc6b15a96d293c8ee2eb746b8b433108c5addd59cf092aca232948174",
@@ -968,7 +968,7 @@
     "src/tests/rules-catalog.test.ts": "3eda6c428d8d922c1d4c3e9cb9c9ddef3ceab149084eded8075800ce58f930dd",
     "src/tests/rules-d20.test.ts": "35dec9d74e935e3dfe47a96fb44dd16a9c55de7a5e81cb92c4b981915edb6b3c",
     "src/tests/rules-dice-expressions.test.ts": "521456c10aa73ffd7551839b79c5e7d04718bc73ef6cb765337f675a483898c9",
-    "src/tests/rules-enchantment-application.test.ts": "46dcfc38457ab40f0ff49daaa6eb617bea2b67fb57e129881f5f9c7567e5a897",
+    "src/tests/rules-enchantment-application.test.ts": "f1828e51bfcd2ede9bf479a233ca688538b4e50cc96ef1d1757e4b03b715b831",
     "src/tests/rules-final-flags.test.ts": "b1a04cb4c4d00bf41965a76b5e424f70cf0179873541bd8e52376f3bd90833b1",
     "src/tests/rules-forward.test.ts": "9299ba12a6b2be039b87d5e754b1f86e6baaa1993e8e3e08672e4902383381ff",
     "src/tests/rules-inventory-items.test.ts": "58ec89291855075880e5b15d200ec65b99ada4e15cb54b6fbd7af5bc74349440",
@@ -1007,7 +1007,7 @@
     "src/rules/shared/action-context.ts": "1ff56ea25178893457b70ab61c2dbe347081580f023872dbcf2213669e036f6d",
     "src/tests/rules-inspector.test.ts": "9a0482937851fef906c1db2c693f88ddfa24326221252e447cafb858a14c444a",
     "src/tests/rules-weapon-modes.test.ts": "34adcdee5e4e8b255fd063079aeb5343aef19c67a94e2ee37e6522498d717ade",
-    "src/rules/activities/scaling.ts": "8ef8bd8712dd404806e40b5f206c7807e83bfa8c282e4f0c678a50610d069b93",
+    "src/rules/activities/scaling.ts": "4ea973dddf83ce39cebe8227c322990f3ebf2b3b0352212196e5d560e97af507",
     "src/rules/shared/controls.ts": "799e36be4ee5a62d4fcc81e674ce40eb2643f8eaa54dcbd03079441d7bd40b3c",
     "src/rules/shared/operations.ts": "2a0b5e5978c7c08961463f10a1db6e8ec32a523dd217985807516516b975ac7b",
     "src/rules/shared/recovery.ts": "aeb0c73d670bd4006f61cc9087086569b6e5e4c373ac38c74f91351953913938",
@@ -1019,11 +1019,11 @@
     "src/rules/effects/roll-rules.ts": "286e44a062d71230704f72410726fbbf271976a1489d01c1980e3533c9e9ea4f",
     "src/tests/rules-ammunition.test.ts": "d01d1ee79be5ffdaba7ff3500eb2e31a309a30080ea08d79fdd0b38a08b80bf2",
     "src/tests/rules-damage-rules.test.ts": "f05efcca9ae12d19f23f73ec36b98edb742ecda48e68c507bdf223553393f458",
-    "src/tests/rules-roll-rules.test.ts": "937808332b27b7180ad3bc2e3fb117fb4732db101fe8fc3d9839d250cae7fc3c",
-    "src/rules/effects/configured-predicates.ts": "95a537b7f64e4f1d135f1ba936a302330d56b6f9bc9f8ecd9bd8b6f2824efc92",
+    "src/tests/rules-roll-rules.test.ts": "849489d78d5216c53d3b6b2483fd6dae3f77f231464b99a52601fe874454e460",
+    "src/rules/effects/configured-predicates.ts": "c0f728c7dfa9b48d5fbedde9562dfd8d9618dc875fab26c84019c23323e0ea38",
     "src/rules/activities/enchantment-riders.ts": "ba8bdeb1f87fac69724c6e3d634cf52d46061ed9345f3461c908ecfa2124644c",
     "src/server/commands/enchantment-riders.ts": "5dc6d0fb6c963e8b5f1d56df310b5f754ebaf2176b844eb7714551786010c6c2",
-    "src/rules/effects/application.ts": "0c49d47c8d3523b1a5036e2258dd3e249f536671a31a66e77e1c648d63964bc3",
+    "src/rules/effects/application.ts": "203c6b68a74b63da73d1d40b73b6cd9ee8da2df81760a17f9ded7dffed1778b2",
     "src/rules/shared/phase-values.ts": "3d9eb351000ebf06a7806a4dd59a05bd06c2fb400c7eb060d48c3dfa62beadb4",
     "src/rules/shared/casting.ts": "719b7d6b94de53d803515639b55b00a6ed5a0ae28c9a3769d8b140cce258b019",
     "src/tests/rules-casting.test.ts": "b7505c27effc7d6debe188d6b2ae92144861289ebad50923cddb335c0ef3da3e",
@@ -1054,7 +1054,7 @@
     "src/rules/shared/hit-dice-values.ts": "8a42808c0a172e183d0134ae442cc3e1508bfae7e16c51c8ec1006d9a1759d56",
     "src/rules/effects/item-strings.ts": "b4e00ba9ca35e191bb226096f21d9da33260d6d010633a7f5aed97dd6fe05580",
     "src/rules/shared/proficiency-values.ts": "d99b4f3d500da378fee78f5130412a7ea962df139bfd61a16f05f1efbe282230",
-    "src/rules/shared/item-proficiency.ts": "1190d8febeeb30bd8efb88b4464a223b250e0918f7ad7c345f86bf2cfc23b1de"
+    "src/rules/shared/item-proficiency.ts": "10d252a53b82108bcb8177114fce537ec9d25f887debf5524a2ca644090db776"
   },
   "verification": {
     "moduleSuites": 71,
@@ -1062,7 +1062,7 @@
     "toolingChecks": 62,
     "typedFiles": 490,
     "fullCheckpoint": "Item-proficiency checkpoint:71 module suites,9 tooling suites/62 checks and490-file typing passed. /tmp/sd-item-prof-checkpoint.log; native item getters/preparation oracle passed. No live acceptance.",
-    "followup": "No pending checkpoint check; configured predicates and enchantment substitution are next.",
+    "followup": "After full item-proficiency checkpoint: roll-rule, enchantment-application and scaling suites plus490-file typing pass. Native substitution oracle passes. No pending checkpoint check.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

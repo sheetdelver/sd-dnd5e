@@ -539,3 +539,19 @@ for(const fault of ['denied','lost','container','advancement','effect-origin']){
   await commands.apply(f.req,'hero',fault,'infusion','enchant','armor','profile','apply');assert.equal(f.events.length,1);}
 }
 console.log('Enchantment item grants: caller-readable source, preserved item mechanics, disabled staging, exact dependencies/removal and no replay PASS');
+
+{
+ const a=structuredClone(actor);a.items[2].system.proficient=0;
+ a.items[1].system.prof={flat:999};a.items[2].system.prof={flat:999};
+ a.effects=[{system:{changes:[{key:'system.attributes.prof',type:'override',value:7,phase:'final'}]}}];
+ a.items[1].effects[0].system.changes=[
+  {key:'name',type:'override',replacement:'origin',value:'@item.prof.flat / @item.prof.multiplier / @item.prof / @prof'},
+  {key:'system.description.value',type:'override',replacement:'target',value:'@item.prof.flat / @item.prof.hasProficiency'},
+ ];
+ const before=structuredClone(a),plan=enchantmentPlan(context(a),'infusion','enchant','armor','profile','apply');
+ assert.deepEqual((record(plan.payload!.system).changes as any[]).map(row=>row.value),['2 / 1 / 2 / 7','0 / 0']);
+ const dice=prepareCharacterContext(a,{rulesVersion:'modern',proficiencyMode:'dice'}).context;
+ assert.equal((record(enchantmentPlan(dice,'infusion','enchant','armor','profile','apply').payload!.system).changes as any[])[0].value,'2 / 1 / 1d4 / 1d14');
+ assert.deepEqual(a,before);
+}
+console.log('Enchantment item proficiency: exact origin/target snapshots, literal dice and source preservation PASS');

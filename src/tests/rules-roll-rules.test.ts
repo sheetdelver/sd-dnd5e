@@ -107,3 +107,18 @@ console.log('Actor rule phases: fresh final registrations, unchanged cached/pass
   'Cached attack proficiency and item capacity stay3 despite final actor proficiency9; the conditional bonus still applies');
  assert.equal(JSON.stringify(selected),snapshot);
 }
+
+{
+ const selected=structuredClone(actor);selected.items[1].system.prof={flat:999,hasProficiency:false};
+ selected.effects=[{system:{changes:[
+  {key:'system.attributes.prof',type:'override',value:9,phase:'final'},
+  rule('attack','bonus','2',filter('roll.item.prof.flat',3)),
+  rule('attack','bonus','1',filter('item.prof.hasProficiency',true)),
+ ]}}];
+ const snapshot=JSON.stringify(selected);
+ assert.equal(rollFormula(findRoll(evaluateCharacter(selected,options),'attack:sword:hit')!),'1d20+9','Prepared item prof3 feeds configured predicates despite final actor9');
+ selected.effects[0].system.changes.push(rule('attack','bonus','100',filter('roll.item.prof.privateValue',0)));
+ assert.equal(rollFormula(findRoll(evaluateCharacter(selected,options),'attack:sword:hit')!),null,'Unregistered item internals remain unavailable');
+ selected.effects[0].system.changes.pop();assert.equal(JSON.stringify(selected),snapshot);
+}
+console.log('Prepared item proficiency predicates: aliases, current/cached separation and unknown boundaries PASS');

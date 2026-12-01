@@ -2878,3 +2878,9 @@ attack training uses the same captured object. Final actor training/proficiency
 does not rebuild it. Unknown item inputs and foreign item identities stay
 unavailable. Dice-mode item aliases are not flattened by deterministic actor
 roll-data options; resource capacities must still resolve deterministically.
+
+Completed item proficiency also exposes a fixed scalar set to configured roll
+filters and enchantment origin/target substitution. Flat/multiplier values,
+training status, rounding and term/dice strings come from the shared snapshot;
+unregistered internals and initial-phase reads remain unavailable. Substitution
+retains literal dice and separate source/target values without changing sources.

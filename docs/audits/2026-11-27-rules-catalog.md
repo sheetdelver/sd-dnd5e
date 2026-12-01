@@ -19,6 +19,19 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — item proficiency consumers
+
+Configured roll filters now read the registered completed item proficiency
+scalars through both item aliases. Enchantment origin/target substitutions use
+the same snapshots, preserving literal dice and current actor references as
+separate values. Scaling limits receive the same scoped formula context.
+Unregistered internals and pre-preparation item objects remain unavailable.
+The predicate regression failed before implementation. Roll-rule, enchantment
+application and scaling suites plus490-file typing pass; the preceding full
+checkpoint passed71 module/9 tooling suites. The [native substitution oracle](evidence/2026-11-30-item-proficiency-consumers.json)
+executes installed ActiveEffect and Roll methods offline. G4/G8 remain partial;
+no target lifecycle or native operator acceptance is implied.
+
 ## November30 — shared item proficiency
 
 Weapons, armor/equipment, tools, consumables, spells and features now share one
@@ -32,8 +45,8 @@ checks and all71 module/9 tooling suites plus490-file typing pass. The [native
 item proficiency oracle](evidence/2026-11-30-item-proficiency.json) executes installed
 getters and preparation offline. Item aliases remain dice in dice mode even when
 actor roll data is requested deterministically. Unknown capacities remain pending.
-Configured predicate and enchantment-substitution access to these new aliases
-still needs qualification. G4/G8 remain partial; no live acceptance is claimed.
+Configured predicate and enchantment-substitution access is qualified by the
+later consumer checkpoint above. G4/G8 remain partial; no live acceptance is claimed.
 
 ## November30 — prepared initiative and concentration values
 

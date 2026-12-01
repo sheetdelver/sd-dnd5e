@@ -1,3 +1,4 @@
+import {itemFormulaContext} from '../shared/item-proficiency';
 import {executionExpressions} from '../shared/phase-values';
 import type {RulesContext} from '../shared/context';
 import {executionBindings} from '../shared/phase-values';
@@ -24,6 +25,7 @@ export function formulaScaling(context: RulesContext, item: Record<string, unkno
 /** Deterministic activity-limit context. Unknown/runtime references stay unresolved. */
 export function activityScalingMaximum(context: RulesContext, item: Record<string, unknown>, raw: unknown, level?: number): number | null {
     if (raw == null || raw === '') return Infinity;
+    context=itemFormulaContext(context,item);
     const base = executionBindings(context);
     if (level !== undefined) base['item.level'] = level;
     // Item capacities are prepared before final actor effects; the limit's own

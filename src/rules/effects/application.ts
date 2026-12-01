@@ -1,3 +1,4 @@
+import {itemProficiencyScalars} from '../shared/item-proficiency';
 import {preparedActivityContext} from '../activities/context';
 import type { RulesContext } from '../shared/context';
 import { executionContext, executionProficiency } from '../shared/phase-values';
@@ -25,6 +26,8 @@ export function enchantmentApplicationChanges(context:RulesContext, origin:Recor
         for(const [key,value] of Object.entries(actorData.bindings))if(actorReference.test(key))data[key]=value;
         for(const [key,value] of Object.entries(actorData.expressions))if(actorReference.test(key))data[key]=value;
         if(!context.options.proficiencyMode)delete data.prof;
+        for(const [key,value]of Object.entries(itemProficiencyScalars(context,item)??{}))data['item.'+key]=typeof value==='boolean'?Number(value):value;
+        if(Object.hasOwn(data,'item.prof.term'))data['item.prof']=data['item.prof.term'];
         for(const key of itemLeaves){const value=number(pathValue(item.system,key));if(value!==null)data[`item.${key}`]=value;}
         const scaling=itemRollLevel(context,item);
         if(scaling.reason)throw Error(scaling.reason);

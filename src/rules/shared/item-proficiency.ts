@@ -50,3 +50,12 @@ export function itemFormulaContext(context:RulesContext,item:Record<string,unkno
     };
     return {...context,...project(context),preparedFormulaInputs:project(inputs)};
 }
+
+/** Qualified leaves of a completed item object for roll filters/substitution.
+ * An initial-phase item has no completed proficiency object yet. */
+export function itemProficiencyScalars(context:RulesContext,item:Record<string,unknown>):Record<string,number|string|boolean>|null {
+    const value=context.preparedItemProficiencies?.get(item);
+    if(!value)return null;
+    return {'prof.flat':value.flat,'prof.multiplier':value.multiplier,'prof.hasProficiency':value.hasProficiency,'prof.rounding':value.rounding,
+        ...(value.dice===null?{}:{'prof.dice':value.dice}),...(value.term===null?{}:{'prof.term':value.term})};
+}

@@ -260,3 +260,6 @@ cache ordering; fresh concentration saves still use current ability/save inputs.
 `shared/item-proficiency.ts` captures native item-family training once and scopes
 its formula aliases to the owning item. Attack training and shared resource/action
 formulas consume that snapshot; final actor changes do not rebuild it.
+
+Configured roll filters and enchantment substitution use the same completed item
+proficiency scalars; no persisted object traversal or initial-phase inference.
