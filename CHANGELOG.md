@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Share prepared item proficiency
+
 - Resolve prepared session-roll values
 
 - Resolve prepared proficiency references

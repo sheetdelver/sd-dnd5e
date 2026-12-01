@@ -256,3 +256,7 @@ dice-expression references without replacing fresh roll proficiency rules.
 
 Prepared initiative modifiers and concentration-save references preserve native
 cache ordering; fresh concentration saves still use current ability/save inputs.
+
+`shared/item-proficiency.ts` captures native item-family training once and scopes
+its formula aliases to the owning item. Attack training and shared resource/action
+formulas consume that snapshot; final actor changes do not rebuild it.

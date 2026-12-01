@@ -1,3 +1,4 @@
+import {itemFormulaContext,preparedItemProficiency} from '../shared/item-proficiency';
 import {preparedActivityResourceBindings} from '../shared/resources';
 import {scalingBindings} from './scaling';
 import {itemRollLevel} from './linked-spell';
@@ -15,9 +16,9 @@ import { deterministicFormula606 as formula } from '../../logic/preparation/dete
 import { prepareCatalogD20 } from '../shared/d20';
 
 const TYPES: Record<string, string> = { simpleM: 'melee', simpleR: 'ranged', martialM: 'melee', martialR: 'ranged', siege: 'ranged' };
-const PROFICIENCIES: Record<string, string> = { simpleM: 'sim', simpleR: 'sim', martialM: 'mar', martialR: 'mar' };
 const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
 export function attackProfile(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, spellAbility: string | null, mode = '', ammunition?:Record<string,unknown>, phase: 'prepared' | 'execution' = 'execution') {
+    context=itemFormulaContext(context,item);
     if (phase === 'execution') context = { ...context, preparedFormulaInputs:context.preparedFormulaInputs??{bindings:{...context.bindings},expressions:{...context.expressions}}, bindings: executionBindings(context) };
     const system = record(context.actor.system), data = record(item.system), attack = record(activity.attack), weaponType = text(record(data.type).value) ?? '';
     const attackType = mode.includes('thrown') || mode === 'ranged' ? 'ranged' : text(record(attack.type).value) ?? TYPES[weaponType] ?? 'melee';
@@ -41,17 +42,15 @@ export function attackProfile(context: RulesContext, item: Record<string, unknow
     Object.assign(bindings,preparedActivityResourceBindings(context,item,activity,bindings,preparedAbility));
     const weaponBonus = magic ? formula(data.magicalBonus ?? '', bindings) : 0,ammoBonus=ammunitionMagic(context,ammunition,bindings);
     const magicalBonus=weaponBonus===null||ammoBonus===null?null:weaponBonus+ammoBonus;
-    const explicit = number(data.proficient), traits = record(record(system.traits).weaponProf).value;
-    const trained = Array.isArray(traits) ? traits : [];
-    const proficiency = item.type === 'weapon' ? explicit ?? Number(weaponType === 'natural' || weaponType === 'improv' && record(record(context.actor.flags).dnd5e).tavernBrawlerFeat === true
-        || trained.includes(PROFICIENCIES[weaponType]) || trained.includes(record(data.type).baseItem))
-        : item.type==='consumable' ? Number(record(record(context.actor.flags).dnd5e).tavernBrawlerFeat===true) : 1;
-    return { ability, bindings, contextIssue:rollLevel.reason, magicalBonus, actionType, attackType, classification, proficiency, flat: attack.flat === true, selected };
+    const cached=preparedItemProficiency(context,item);
+    const hasProficiency=['weapon','equipment','tool','consumable','spell','feat'].includes(String(item.type));
+    const proficiency=cached?.multiplier??0;
+    return { ability, bindings, contextIssue:rollLevel.reason??(hasProficiency&&!cached?'Item proficiency needs interpretation.':undefined), magicalBonus, actionType, attackType, classification, proficiency, flat: attack.flat === true, selected };
 }
 
 /** Native6.1.2 AttackData/WeaponData, default attack mode; targets/ammunition remain explicit choices. */
 export function attackCell(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, key: string, spellAbility: string | null, modeChoice = ''): RuleCell {
-    context = executionContext(context);
+    context = executionContext(itemFormulaContext(context,item));
     const modes = weaponRollChoices(context,item),choice=modes.find(m=>m.value===modeChoice)||modes[0],modeValue=choice?.mode??'';
     const profile = attackProfile(context, item, activity, spellAbility,modeValue,choice?.ammunition), attack = record(activity.attack), system = record(context.actor.system);
     // Native threshold belongs to the item type (not the attack classification).

@@ -3,7 +3,7 @@ import type { RulesContext } from '../shared/context';
 import { executionContext, executionProficiency } from '../shared/phase-values';
 import { rollFormulaContext } from '../shared/roll-context';
 import { number, pathValue, record } from '../shared/source';
-import {resourceFormulaBindings} from '../shared/resources';
+import {preparedResourceBindings} from '../shared/resources';
 import {evaluateCasting} from '../shared/casting';
 import {scalingBindings} from '../activities/scaling';
 import {itemRollLevel} from '../activities/linked-spell';
@@ -31,8 +31,7 @@ export function enchantmentApplicationChanges(context:RulesContext, origin:Recor
         if(scaling.increase!==null)Object.assign(data,scalingBindings(scaling.increase));
         if(item.type==='spell'&&scaling.level!==null)data['item.level']=scaling.level;
         const numeric=Object.fromEntries(Object.entries(data).filter((row):row is [string,number]=>typeof row[1]==='number'));
-        const preparedInputs=context.preparedFormulaInputs??context;
-        const prepared=isOrigin?preparedActivityContext(context,item,activity).bindings:resourceFormulaBindings(item,{...preparedInputs.bindings,...Object.fromEntries(Object.entries(numeric).filter(([key])=>key.startsWith('item.')||key.startsWith('scaling')))},[],preparedInputs.expressions);
+        const prepared=isOrigin?preparedActivityContext(context,item,activity).bindings:preparedResourceBindings(context,item,Object.fromEntries(Object.entries(numeric).filter(([key])=>key.startsWith('item.')||key.startsWith('scaling'))));
         for(const key of ['max','spent','value'])if(Object.hasOwn(prepared,`item.uses.${key}`))data[`item.uses.${key}`]=prepared[`item.uses.${key}`];
         if(isOrigin){
             const ability=item.type==='spell'?evaluateCasting(current).activityAbilities.get(item):null;

@@ -19,6 +19,22 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — shared item proficiency
+
+Weapons, armor/equipment, tools, consumables, spells and features now share one
+prepared proficiency snapshot. Numeric and dice-expression references feed item
+resources, activity formulas, spending and recovery; attack training uses the
+same captured object. Explicit training and category/base-item fallback follow
+the native item-family getters. Final actor training/proficiency changes cannot
+rebuild this cache. Sources and aliases from other items remain isolated.
+The focused formula regression failed before implementation; family/boundary
+checks and all71 module/9 tooling suites plus490-file typing pass. The [native
+item proficiency oracle](evidence/2026-11-30-item-proficiency.json) executes installed
+getters and preparation offline. Item aliases remain dice in dice mode even when
+actor roll data is requested deterministically. Unknown capacities remain pending.
+Configured predicate and enchantment-substitution access to these new aliases
+still needs qualification. G4/G8 remain partial; no live acceptance is claimed.
+
 ## November30 — prepared initiative and concentration values
 
 Shared final references now include initiative modifiers and concentration-save
@@ -40,8 +56,8 @@ its native rounding; dice-mode aliases remain expressions, not invented flat
 numbers. Persisted object-shaped caches do not supply these values.
 The focused regression failed before implementation and includes a final formula
 consuming the prepared values. The [native Proficiency oracle](evidence/2026-11-30-proficiency-values.json)
-executes the installed class offline. Earlier/self-dependent reads, item-specific
-proficiency objects and arbitrary object mutation remain unqualified. G4 remains
+executes the installed class offline. Earlier/self-dependent reads and arbitrary object mutation remain unqualified;
+item-specific objects are covered by the later checkpoint above. G4 remains
 partial; no coverage-score or native-acceptance increase is inferred.
 
 ## November30 — shared roll-ability effect selectors

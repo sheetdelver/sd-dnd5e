@@ -1,3 +1,4 @@
+import {itemFormulaContext} from '../shared/item-proficiency';
 import type {RulesContext} from '../shared/context';
 import type {CastingResult} from '../shared/casting';
 import {evaluateCasting} from '../shared/casting';
@@ -23,6 +24,7 @@ export function activityOriginAbility(item:Record<string,unknown>,activity:Recor
 /** Prepared resource context for one original activity. Reused by limits,
  * spending, rest and enchantment substitution; it is not a fresh actor roll. */
 export function preparedActivityContext(context:RulesContext,item:Record<string,unknown>,activity:Record<string,unknown>,casting: CastingResult=evaluateCasting(context)) {
+    context=itemFormulaContext(context,item);
     const inputs=context.preparedFormulaInputs??context,prepared={...context,bindings:inputs.bindings,expressions:inputs.expressions};
     const caster=item.type==='spell'?casting.activityAbilities.get(item)??null:casting.defaultAbility;
     const profile=activity.type==='attack'?attackProfile(prepared,item,activity,caster,'',undefined,'prepared'):null;

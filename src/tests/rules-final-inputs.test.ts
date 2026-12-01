@@ -238,3 +238,60 @@ console.log('Roll ability selectors: both phases, fresh defaults, cached totals 
     assert.match(rollFormula(findRoll(model,'session:concentration')!)!,/1d4/);
     assert.deepEqual(source,original);
 }
+
+// Item Proficiency is prepared before final actor effects. Resource formulas
+// and fresh item rolls share that object, rather than source caches or final prof.
+{
+ const source=structuredClone(actor),feature=source.items[1];
+ feature.system.prof={flat:999,multiplier:999};
+ feature.system.uses={max:'@item.prof.flat + @item.prof.multiplier + 4',spent:1};
+ feature.system.activities.utility={type:'utility',uses:{max:'@item.prof + 2',spent:1},roll:{formula:'@item.prof.flat + @item.prof.multiplier + @prof'}};
+ const before=structuredClone(source),model=evaluateCharacter(source,options);
+ assert.equal(model.groups.find(g=>g.id==='features')!.sections.find(s=>s.title==='Focus')!.cells.find(c=>c.id==='uses')?.value,'6 / 7');
+ const {findFormulaRoll,formulaRoll}=await import('../rules/activities/formulas');
+ assert.equal(formulaRoll(findFormulaRoll(model,'activity:focus:utility:roll')!),'7','Cached item2, multiplier1, current actor4');
+ const prepared=prepareCharacterContext(source,options);
+ const {preparedResourceBindings}=await import('../rules/shared/resources');
+ const featureItem=prepared.context.owned.find(i=>i._id==='focus')!;
+ assert.equal(preparedResourceBindings(prepared.context,featureItem)['item.prof.flat'],2);
+ const diceModel=evaluateCharacter(source,{...options,proficiencyMode:'dice'});
+ assert.equal(diceModel.groups.find(g=>g.id==='features')!.sections.find(s=>s.title==='Focus')!.cells.find(c=>c.id==='uses')?.value,'6 / 7','Deterministic prepared capacity in dice mode');
+ assert.deepEqual(source,before);
+ feature.system.activities.utility.roll.formula='1d6 + @item.prof';
+ const afterFormulaChange=structuredClone(source);
+ assert.match(formulaRoll(findFormulaRoll(evaluateCharacter(source,{...options,proficiencyMode:'dice'}),'activity:focus:utility:roll')!)!,/1d4/,'Fresh item alias retains captured proficiency die');
+ assert.deepEqual(source,afterFormulaChange);
+}
+console.log('Prepared item proficiency: resource capacities, fresh aliases, dice mode and source preservation PASS');
+
+// One shared table exercises native item families, explicit expertise, training
+// fallback and final trait changes. The prepared object cannot leak across items.
+{
+ const source=structuredClone(actor);source.effects=[];
+ source.system.traits={weaponProf:{value:['sim']},armorProf:{value:['shl']}};
+ source.system.tools={thief:{value:2},art:{value:1}};
+ const cases:[string,string,Record<string,unknown>,number|null][]=[
+  ['natural','weapon',{type:{value:'natural'}},1],['simple','weapon',{type:{value:'simpleM'}},1],
+  ['martial','weapon',{type:{value:'martialM'}},0],['expert','weapon',{proficient:2,type:{value:'martialM'}},2],
+  ['shield','equipment',{type:{value:'shield'}},1],['heavy','equipment',{type:{value:'heavy'}},0],
+  ['clothes','equipment',{type:{value:'clothing'}},1],['tools','tool',{type:{value:'art',baseItem:'thief'}},2],
+  ['feature','feat',{},1],['spell','spell',{level:0},1],['potion','consumable',{},0],
+  ['loot','loot',{},null],['invalid','weapon',{proficient:'invalid'},null],
+ ];
+ source.items.push(...cases.map(([id,type,system])=>({_id:id,name:id,type,system:{...system,prof:{flat:999}}})));
+ source.effects=[{name:'Late training',system:{changes:[{key:'system.traits.weaponProf.value',value:'mar',type:'add',phase:'final'},change('attributes.prof',2)]}}];
+ const before=structuredClone(source),prepared=prepareCharacterContext(source,options);
+ const {itemFormulaContext}=await import('../rules/shared/item-proficiency');
+ for(const [id,,_,expected]of cases){
+  const item=prepared.context.owned.find(i=>i._id===id)!;
+  const scoped=itemFormulaContext(prepared.context,item);
+  assert.equal(scoped.bindings['item.prof.multiplier'],expected??undefined,id);
+  assert.equal(scoped.bindings['item.prof.flat'],expected===null?undefined:2*expected,id);
+ }
+ const first=itemFormulaContext(prepared.context,prepared.context.owned.find(i=>i._id==='expert')!);
+ const second=itemFormulaContext(first,prepared.context.owned.find(i=>i._id==='loot')!);
+ assert.equal(second.bindings['item.prof.flat'],undefined,'No aliases from another item');
+ assert.equal(second.expressions['item.prof'],undefined);
+ assert.deepEqual(source,before);
+}
+console.log('Item training table: native families, expertise, cached traits, unavailable input and item isolation PASS');

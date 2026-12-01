@@ -1,3 +1,4 @@
+import {itemFormulaContext} from './item-proficiency';
 import {ownedItemDependency} from '../effects/dependency';
 import {preparedActivityContext} from '../activities/context';
 import {preparedResourceBindings,resourceMaximum} from './resources';
@@ -102,7 +103,9 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
     if (newDay && options.manualDailyRecovery === undefined) excluded('Daily recovery', 'calendar recovery settings are unavailable.');
     else if (newDay && options.manualDailyRecovery === false) excluded('Daily recovery', 'managed by the Foundry calendar.');
     const casting=evaluateCasting(context);
-    for (const item of context.owned) {
+    const actorContext=context;
+    for (const item of actorContext.owned) {
+        const context=itemFormulaContext(actorContext,item);
         const data = record(item.system), id = text(item._id);
         if (!id || data.identified === false) continue;
         const dependency=ownedItemDependency(context,item);

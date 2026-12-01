@@ -1,3 +1,4 @@
+import {itemFormulaContext} from '../shared/item-proficiency';
 import {activityOriginAbility} from './context';
 import {executionExpressions} from '../shared/phase-values';
 import {formulaAnnotationData} from '../shared/dice-expression';
@@ -59,8 +60,10 @@ function costCells(item: Record<string, unknown>, activity: Record<string, unkno
 }
 
 export function evaluateActivities(context: RulesContext, casting: CastingResult) {
+    const actorContext=context;
     const byItem = new Map<Record<string, unknown>, RuleSection[]>();
     const sections = context.owned.filter(item => record(item.system).identified !== false).flatMap((item, itemIndex) => {
+        const context=itemFormulaContext(actorContext,item);
         const data = record(item.system), linked = linkedSpell(context, item), rollLevel=itemRollLevel(context,item,linked), defaultLevel = rollLevel.level ?? 0;
         const entries = Object.entries(record(data.activities)).map(([key, raw]): RuleSection => {
             const unavailable = activityUnavailable(context, item, key);

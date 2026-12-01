@@ -1,3 +1,4 @@
+import type {ItemProficiency} from './item-proficiency';
 import {communicationNumbers} from './communication';
 import type {CatalogRollRules} from '../effects/roll-rules';
 import type { EffectModeState } from '../../logic/preparation/mode-effects';
@@ -7,6 +8,7 @@ import { number, record, text } from './source';
 import type { ConditionState } from './conditions';
 
 export interface RulesContext {
+    preparedItemProficiencies?: Map<Record<string,unknown>,ItemProficiency>;
     /** Earlier formula inputs retained when constructing fresh execution views. */
     preparedFormulaInputs?: {bindings:Record<string,number>; expressions:Record<string,string>};
     /** Species hover prepared once before initial effects. */

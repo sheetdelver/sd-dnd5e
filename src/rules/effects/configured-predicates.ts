@@ -2,7 +2,7 @@ import {conditionRollValues} from '../shared/conditions';
 import type {RuleFilterRead606} from '../../logic/preparation/constant-filters';
 import type {RulesContext} from '../shared/context';
 import {record,pathValue} from '../shared/source';
-import {resourceFormulaBindings} from '../shared/resources';
+import {preparedResourceBindings} from '../shared/resources';
 import {ITEM_PREDICATE_SCALARS,ITEM_PREDICATE_SETS} from './item-predicates';
 
 /** Native Item5e.getRollData aliases the selected item and Scaling into roll.
@@ -11,8 +11,7 @@ import {ITEM_PREDICATE_SCALARS,ITEM_PREDICATE_SETS} from './item-predicates';
 export function configuredPredicateData(context:RulesContext,item:Record<string,unknown>|undefined,bindings:Record<string,number>) {
     const result:Record<string,RuleFilterRead606|null>=Object.create(null);
     for(const [key,value]of Object.entries(conditionRollValues(context)))result[key]=value===null?null:typeof value==='number'?{key,value,origin:'source'}:{key,kind:'scalar',value:undefined,origin:'configured-roll'};
-    const prepared=context.preparedFormulaInputs??context;
-    const data=record(item?.system),resources=item?resourceFormulaBindings(item,prepared.bindings,[],prepared.expressions):{};
+    const data=record(item?.system),resources=item?preparedResourceBindings(context,item):{};
     const scalar=(key:string,value:unknown):RuleFilterRead606|null=>
         typeof value==='number'&&Number.isFinite(value)?{key,value,origin:'source'}
         :value===null||typeof value==='boolean'||typeof value==='string'?{key,kind:'scalar',value,origin:'configured-roll'}:null;

@@ -1,3 +1,4 @@
+import {itemFormulaContext} from './item-proficiency';
 import {boundFormula} from '../activities/formulas';
 import type { RuleCell } from '../model';
 import type { RulesContext } from './context';
@@ -37,7 +38,7 @@ export function resourceFormulaBindings(item:Record<string,unknown>,base:Record<
 /** Item capacities use completed actor preparation before final actor effects.
  * Explicit item/scaling choices may be supplied by a cloned activity context. */
 export function preparedResourceBindings(context:RulesContext,item:Record<string,unknown>,local:Record<string,number>={},slots:{key:string;maximum:number|null;current:number|null}[]=[]):Record<string,number>{
-    const inputs=context.preparedFormulaInputs??context;
+    const inputs=itemFormulaContext(context,item).preparedFormulaInputs!;
     return resourceFormulaBindings(item,{...inputs.bindings,...local},slots,inputs.expressions);
 }
 
@@ -45,7 +46,7 @@ export function preparedResourceBindings(context:RulesContext,item:Record<string
  * only item/activity leaves so fresh actor roll inputs cannot be overwritten.
  * The activity's original ability supplies its prepared capacity modifier. */
 export function preparedActivityResourceBindings(context:RulesContext,item:Record<string,unknown>,activity:Record<string,unknown>,local:Record<string,number>,ability?:string|null):Record<string,number>{
-    const inputs=context.preparedFormulaInputs??context;
+    const inputs=itemFormulaContext(context,item).preparedFormulaInputs!;
     const itemContext=Object.fromEntries(Object.entries(local).filter(([key])=>['item.level','item.levels','scaling','scaling.value','scaling.increase'].includes(key)));
     const prepared=resourceFormulaBindings(item,{...inputs.bindings,...itemContext},[],inputs.expressions);
     // Activity.getRollData supplies zero when it has no ability. Unknown named

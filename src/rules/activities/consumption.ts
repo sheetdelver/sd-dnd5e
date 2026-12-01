@@ -1,3 +1,4 @@
+import {itemFormulaContext} from '../shared/item-proficiency';
 import {classHitDice} from '../shared/health';
 import {preparedActivityContext} from './context';
 import {executionPeriods,executionExpressions} from '../shared/phase-values';
@@ -74,6 +75,7 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     const activity = forwarded.activity;
     if(forwarded.reason){issue(forwarded.reason);return result;}
     if (!safeId(itemId) || !safeId(activityId) || !item || !Object.keys(activity).length) { issue('The exact owned activity is unavailable.'); return result; }
+    context=itemFormulaContext(context,item);
     const unavailable = activityUnavailable(context, item, activityId);
     if (unavailable) {issue(unavailable); return result;}
     const casting = evaluateCasting(context), descriptor = consumptionDescriptor(context, item, activity, activityId, casting), data = record(item.system), consume = record(activity.consumption);

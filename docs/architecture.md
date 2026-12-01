@@ -2870,3 +2870,11 @@ reference registry. Late initiative modifier effects feed fresh rolls without
 rebuilding cached initiative scores. Fresh concentration rolls use current save
 inputs, independently of the cached concentration-save field. Earlier preparation
 references remain separate; random bonuses are not flattened into cache values.
+
+Item proficiency now has one pre-final snapshot for weapons, armor/equipment,
+tools, consumables, spells and features. Shared formula views expose its flat,
+multiplier, term/dice and root aliases to resources, activities and recovery;
+attack training uses the same captured object. Final actor training/proficiency
+does not rebuild it. Unknown item inputs and foreign item identities stay
+unavailable. Dice-mode item aliases are not flattened by deterministic actor
+roll-data options; resource capacities must still resolve deterministically.

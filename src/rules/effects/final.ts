@@ -1,3 +1,4 @@
+import {itemProficiency} from '../shared/item-proficiency';
 import {rollBonus} from '../shared/bonus';
 import {preparedProficiencyValues} from '../shared/proficiency-values';
 import {rollAbilityTarget} from './actor-strings';
@@ -193,6 +194,8 @@ export function projectFinalNumbers(context: RulesContext): {
         if(value===null)delete phaseContext.bindings[key];else phaseContext.bindings[key]=value;
         if(key!=='attributes.hd'&&validProjectionParents(phaseContext.actor,`system.${key}`))setProjectedValue(phaseContext.actor,`system.${key}`,value);
     }
+    context.preparedItemProficiencies=new Map(context.owned.map(item=>[item,itemProficiency(phaseContext,item)]));
+    phaseContext.preparedItemProficiencies=context.preparedItemProficiencies;
     const plan = planEffects(phaseContext), issues = [...plan.issues];
     const numericPlan: EffectPlan = { ...plan, entries: plan.entries.map(entry => ({ ...entry,
         changes: entry.changes.map(change => ({ ...change, key: normalizedTarget(change.key) }))
