@@ -1,3 +1,4 @@
+import {prepareAttunement} from './shared/attunement';
 import {applyScaleText} from './effects/scale-text';
 import {rebuildDiceScale,type ScaleResult} from './shared/progression';
 import { attachReadableDescriptions } from './shared/description';
@@ -200,6 +201,7 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     const sourceContext = buildRulesContext(normalizeCharacterSource(source), options);
     const sourceEffectsPlan = planEffects(sourceContext);
     const enchanted = projectItemEnchantments(sourceContext, sourceEffectsPlan);
+    prepareAttunement(enchanted.actor,enchanted.unresolvedItems);
     const initialContext = buildRulesContext(enchanted.actor, options);
     const effects = planEffects(initialContext), projection = projectEffects(initialContext, effects);
     const actorIssues = [...projection.issues];

@@ -86,3 +86,31 @@ console.log('Physical rules: nested/currency/weightless weight, capacity units/c
  const unavailable=executionBindings(prepareCharacterContext(s,options).context);
  assert.equal(unavailable['attributes.encumbrance.value'],undefined);assert.equal(unavailable['attributes.encumbrance.max'],245);
 }
+
+// Native EquippableItemTemplate prepares item flags/counts before actor effects.
+{
+ const a:any={_id:'attuner',type:'character',system:{attributes:{attunement:{value:999,max:4},hp:{value:10,max:10}},abilities:{con:{value:10}}},items:[
+  {_id:'weapon',name:'Arcane blade',type:'weapon',system:{properties:['mgc'],attunement:'required',attuned:true,quantity:3}},
+  {_id:'bag',name:'Arcane bag',type:'container',system:{properties:['mgc'],attunement:'optional',attuned:true}},
+  {_id:'mundane',name:'Ordinary armor',type:'equipment',system:{properties:[],attunement:'required',attuned:true}},
+  {_id:'unrequired',type:'tool',system:{properties:['mgc'],attunement:'',attuned:true}},
+  {_id:'loot',type:'loot',system:{properties:['mgc'],attunement:'required',attuned:true}},
+ ],effects:[{type:'base',system:{changes:[
+  {key:'system.attributes.hp.temp',type:'override',value:'@attributes.attunement.value',phase:'initial'},
+  {key:'system.attributes.attunement.value',type:'add',value:'1',phase:'initial'},
+  {key:'system.attributes.attunement.value',type:'add',value:'2',phase:'final'},
+ ]}}]};
+ const before=JSON.stringify(a),p=prepareCharacterContext(a,{}).context;
+ assert.equal(p.preparedFormulaInputs!.bindings['attributes.attunement.value'],3,'Count attuned documents once, then initial effect');
+ assert.equal(p.finalNumbers!['system.attributes.attunement.value'].value,5,'Late count remains independent of item flags');
+ assert.equal(p.preparedFormulaInputs!.bindings['attributes.attunement.max'],4);
+ assert.equal(p.finalNumbers!['system.attributes.hp.temp'].value,2,'Initial formulas read the pre-change prepared count');
+ assert.equal((p.owned[2].system as any).attuned,false);assert.equal((p.owned[2].system as any).attunement,'');
+ assert.equal((p.owned[3].system as any).attuned,false);
+ const sections=evaluateCharacter(a,{}).groups.flatMap(g=>g.sections);
+ assert.ok(sections.find(s=>s.itemId==='weapon')!.cells.find(c=>c.id==='attuned')!.edit);
+ assert.equal(sections.find(s=>s.itemId==='mundane')!.cells.find(c=>c.id==='attuned')!.edit,undefined);
+ assert.equal(JSON.stringify(a),before,'Prepared flags/counts never overwrite source');
+ const hidden=structuredClone(a);hidden.items[0].system.identified=false;hidden.effects=[];
+ assert.equal(prepareCharacterContext(hidden,{}).context.finalNumbers!['system.attributes.attunement.value'].value,null);
+}

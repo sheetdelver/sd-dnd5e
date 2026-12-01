@@ -44,6 +44,14 @@ Exhaustion recovery checks native `dehydration` and `malnutrition` status IDs,
 not the condition-property names used internally by Foundry. Disabled providers
 do not block rest recovery.
 
+Attunement preparation resets the non-persisted count and normalizes private item
+flags after item enchantments, before initial actor effects. Magical equippable
+items with an attunement requirement count once per document; quantities and loot
+do not count. Nonmagical items lose their prepared requirement, and items without
+a requirement cannot be attuned. Initial formulas read the prepared count; final
+count/limit effects are independent. Hidden or unresolved items make the count
+unavailable. Controls only offer attunement for eligible items; source stays intact.
+
 Class hit-die pools share one class-context calculation across display, counter
 editing, healing, activity costs and rest. Additional-dice formulas resolve class
 level/scales and completed pre-final actor inputs; later actor bonuses affect

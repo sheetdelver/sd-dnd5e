@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Prepare native attunement counts
+
 - Grant linked enchantment spells
 
 - Grant permanent enchantment statuses

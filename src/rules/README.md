@@ -228,3 +228,7 @@ Permanent same-item enchantment riders may carry qualified static binary statuse
 The native no-extra-document set is explicit in `activities/enchantment-riders.ts`;
 activity templates stay inactive and direct grants follow the existing parent
 dependency and equipment rules. Lifecycle-bearing/custom statuses remain excluded.
+
+`shared/attunement.ts` prepares equippable flags and counts before actor effects.
+Initial/final numeric targets and formula references share that preparation;
+`canAttune` gates the existing item control. No aggregate counter is persisted.

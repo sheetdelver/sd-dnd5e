@@ -1,3 +1,4 @@
+import {canAttune} from './attunement';
 import type { RuleCell, RuleEdit, RuleGroup, RuleSection } from '../model';
 import type { RulesContext } from './context';
 import { number, pathValue, record, text } from './source';
@@ -36,6 +37,7 @@ export function attachSourceControls(context: RulesContext, groups: RuleGroup[])
 export function itemControls(item: Record<string, unknown>, section: RuleSection, context: RulesContext): void {
     const itemId = text(item._id); if (!itemId || record(item.system).identified === false) return;
     for (const cell of section.cells) {
+        if(cell.id==='attuned'&&!canAttune(item))continue;
         if (cell.id === 'uses') cell.edit = resourceEdit(item, 'system.uses', record(item.system).uses, preparedResourceBindings(context,item), 'Uses remaining',context.expressions);
         const fields: Record<string, [string, RuleEdit['kind']]> = { equipped: ['system.equipped', 'boolean'], attuned: ['system.attuned', 'boolean'], quantity: ['system.quantity', 'number'], prepared: ['system.prepared', 'number'] };
         const field = fields[cell.id];

@@ -19,6 +19,17 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — native attunement preparation
+
+The shared model now derives attunement from magical equippable documents before
+actor effects, ignoring persisted count caches and stack quantities. Native flag
+normalization, formula snapshots, late count/limit adjustments and control gating
+share that state. The regression failed before implementation; focused physical,
+armor and final-input checks pass. Hidden/unresolved sources retain unknown totals.
+The [offline native method oracle](evidence/2026-11-30-attunement.json) confirms
+mixin membership, the count and flag clearing. Source preservation is verified;
+this does not claim live native acceptance or change the capability denominator.
+
 ## November30 — linked-spell enchantment riders
 
 Permanent Cast riders now preflight exact caller-readable spell sources, create

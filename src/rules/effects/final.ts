@@ -35,7 +35,7 @@ export function finalNumericTarget(key: string, context?:RulesContext): NumericT
     if(numericFlagTarget(key))return numericTarget(key);
     if (finalTrainingTarget(key) || rollBoundTarget(key)) return numericTarget(key);
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.(value|max)$/.test(key)) return numericTarget(key);
-    if (/^system\.attributes\.(?:ac\.(?:flat|override|cover)|movement\.multiplier|attunement\.max|concentration\.limit|senses\.ranges\.(?:blindsight|darkvision|tremorsense|truesight))$/.test(key)) return numericTarget(key);
+    if (/^system\.attributes\.(?:ac\.(?:flat|override|cover)|movement\.multiplier|attunement\.(?:max|value)|concentration\.limit|senses\.ranges\.(?:blindsight|darkvision|tremorsense|truesight))$/.test(key)) return numericTarget(key);
     if(/^system\.spells\.(?:spell[1-9]|pact)\.(?:value|override)$/.test(key))return numericTarget(key);
     if(/^system\.spells\.(?:spell[1-9]|pact)\.max$/.test(key))return {label:'Prepared spell slot maximum',initial:null,min:-Infinity};
     if(key==='system.attributes.exhaustion')return numericTarget(key);
@@ -69,6 +69,7 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
         put(`system.spells.${pool.key}.level`,pool.level);
     }
     put('system.attributes.prof', context.proficiency);
+    for(const field of ['value','max'])put(`system.attributes.attunement.${field}`,number(pathValue(context.actor,`system.attributes.attunement.${field}`)??(field==='max'?3:null)));
     put('system.attributes.exhaustion',exhaustionCondition(context.actor).level);
     put('system.attributes.spell.mod',context.bindings['attributes.spell.mod']??null);
     const combat=Object.fromEntries(['str','dex','con','int','wis','cha'].map(ability=>[ability,preparedAbilityCombat(context,ability)]));

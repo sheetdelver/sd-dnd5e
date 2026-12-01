@@ -28,6 +28,7 @@ export function numericTarget(key: string, context?:RulesContext): NumericTarget
         'system.attributes.ac.override': {label:'Armor class override',initial:null,integer:true,min:0},
         'system.attributes.ac.cover': {label:'Cover',initial:0,integer:true,min:0},
         'system.attributes.movement.multiplier': {label:'Movement multiplier',initial:1,min:0},
+        'system.attributes.attunement.value': {label:'Attuned items',initial:0,integer:true,min:0},
         'system.attributes.attunement.max': {label:'Attunement limit',initial:3,integer:true,min:0},
         'system.attributes.exhaustion': {label:'Exhaustion proxy',initial:0,integer:true,min:0},
         'system.attributes.concentration.limit': {label:'Concentration limit',initial:1,integer:true,min:0},

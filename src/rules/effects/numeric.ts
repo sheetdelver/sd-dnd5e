@@ -46,6 +46,10 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
         const raw = pathValue(context.actor, key), value = raw === undefined ? target.initial : number(raw);
         if (value !== null && phase === 'initial') bindings[key.slice(7)] = value;
     }
+    if(phase==='initial')for(const field of ['value','max']){
+        const value=number(pathValue(context.actor,`system.attributes.attunement.${field}`)??(field==='max'?3:null));
+        if(value!==null)bindings[`attributes.attunement.${field}`]=value;
+    }
     return [...byKey].map(([key, changes]) => {
         const target = targetFor(key), raw = pathValue(context.actor, key);
         // Character.prepareBaseData derives proficiency before initial effects; a
