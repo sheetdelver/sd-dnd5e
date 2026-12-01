@@ -1,4 +1,5 @@
 import {boundFormula} from '../activities/formulas';
+import {rollBonus} from './bonus';
 import type { RuleCell, RuleSection } from '../model';
 import type { RulesContext } from './context';
 import { record, text, number, itemName, pathValue } from './source';
@@ -61,7 +62,7 @@ function slotCell(key: string, label: string, source: unknown, maximum: number |
 
 function castingValues(context: RulesContext, ability: string | null, bindings = context.bindings) {
     const system = record(context.actor.system), modifier = ability ? bindings[`abilities.${ability}.mod`] : 0, prof = context.proficiency;
-    const bonus = (path: string) => formula(pathValue(system, path) ?? '', bindings);
+    const bonus = (path: string) => rollBonus(pathValue(system, path), {bindings,expressions:context.expressions}).flat;
     const attack = (kind: string) => {
         const terms = [bonus('rolls.attack.bonus'), ability ? bonus(`abilities.${ability}.attack.roll.bonus`) : 0, bonus(`rolls.attack.${kind}.bonus`)];
         return modifier === undefined || prof === null || terms.some(t => t === null) ? null : modifier + prof + terms.reduce<number>((sum, t) => sum + t!, 0) + (context.conditions?.rollReduction ?? 0);

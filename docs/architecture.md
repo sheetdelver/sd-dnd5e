@@ -2,6 +2,11 @@
 
 ## Current rules architecture
 
+Casting summaries use the shared bonus evaluator: deterministic scale expressions
+contribute to displayed totals, random bonuses stay in executable rolls, and
+unresolved references remain unavailable. A Bless-style attack bonus no longer
+makes the spellcasting summary pending.
+
 Native plain term annotations (for example minutes or radiant) are separated
 from arithmetic before SDK rolls. Utility units and damage formula labels remain
 in the shared descriptors; annotation labels do not apply typed damage or change

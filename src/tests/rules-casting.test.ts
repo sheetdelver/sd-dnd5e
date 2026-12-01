@@ -65,3 +65,22 @@ console.log('D&D casting tables: independent pools, multiclass editions, subclas
  assert.ok(!sections(actor).some(section=>section.id==='casting-effective'),'Remove obsolete unconditional mapping stub; real unresolved fields remain visible');
 }
 console.log('Preparation formulas: mapped scale expressions and explicit unresolved inputs PASS');
+
+// Native simplifyBonus omits dice from static previews; the executable attack
+// keeps them. Bless must not turn the whole spellcasting summary unavailable.
+{
+ const blessed:any=structuredClone(actor);
+ blessed.system.rolls.attack.bonus='1d4';
+ blessed.system.rolls.attack.msak.bonus='2 + @scale.wizard.extra';
+ blessed.items[0].system.advancement=[{type:'ScaleValue',configuration:{identifier:'extra',type:'string',scale:{1:{value:'1 + 1'}}}}];
+ blessed.items.push({_id:'ray',name:'Ray',type:'spell',system:{level:0,sourceItem:'class:wizard',activities:{attack:{type:'attack',attack:{type:{value:'ranged',classification:'spell'}}}}}});
+ const rows=sections(blessed);
+ assert.equal(value(rows[1],'meleeAttack'),11,'INT4 + proficiency3 + deterministic type bonus4; dice omitted from static total');
+ assert.equal(value(rows[1],'rangedAttack'),10);
+ const projected=evaluateCharacter(blessed,{rulesVersion:'modern',proficiencyMode:'bonus'});
+ const roll=projected.groups.flatMap(g=>g.sections).flatMap(s=>s.cells).find(c=>c.roll?.key==='attack:ray:attack')!.roll!;
+ assert.match(roll.check.formula!,/1d4/,'Actual spell attack retains the random bonus');
+ blessed.system.rolls.attack.bonus='@unmapped';
+ assert.equal(value(sections(blessed)[1],'rangedAttack'),null,'Unknown bonuses must not silently become zero');
+}
+console.log('Casting previews: deterministic scale bonuses, random roll bonuses and explicit unknown inputs PASS');

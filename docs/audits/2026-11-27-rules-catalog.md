@@ -19,6 +19,15 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — casting summary bonuses
+
+Native simplifyBonus excludes random terms from static totals, but the casting
+summary treated every dice bonus as unavailable. The shared bonus evaluator now
+preserves that distinction and resolves mapped scale expressions. A failing
+Bless-style regression passes after the fix, including retention of the die on
+the actual spell attack. Casting, spell-ownership, linked-spell checks and478-file
+typing pass. The annotation checkpoint remains the full-suite baseline.
+
 ## November30 — native formula annotations
 
 Native Control Weather/Wish duration labels and sword critical-damage labels now

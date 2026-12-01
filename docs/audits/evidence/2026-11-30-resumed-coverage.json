@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "917a8ca",
-  "implementationState": "Resumed checkpoints through native formula annotation normalization and descriptor metadata.",
+  "moduleBase": "51aa98f",
+  "implementationState": "Resumed checkpoints through casting summaries with random and deterministic scale bonuses.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -1022,7 +1022,9 @@
     "src/rules/activities/enchantment-riders.ts": "b9f3cb7454c4ca6f408619839152342f6f6cd6ac63e17f000e321bcf32af0eba",
     "src/server/commands/enchantment-riders.ts": "875fca65f716217563c6f7235908700ee8ca671928dcd99743b518b5369c7a5b",
     "src/rules/effects/application.ts": "dbdc38764efdc1dd3bc6f0af9d7b8a0a505dfe7b8ec167e8cda0369fefeb51bb",
-    "src/rules/shared/phase-values.ts": "c89a166caea8c994f70aa1c22b71ce0abb0e5cf094acbdbe39784fe1faf62eea"
+    "src/rules/shared/phase-values.ts": "c89a166caea8c994f70aa1c22b71ce0abb0e5cf094acbdbe39784fe1faf62eea",
+    "src/rules/shared/casting.ts": "07fdb32553b83e88671971bec5df2b097c90a7c97efd805f34375a09038830f4",
+    "src/tests/rules-casting.test.ts": "afdabff6b1c166a8442b2a23b2cd26004d056682e451558291019a87b1e0ffd4"
   },
   "verification": {
     "moduleSuites": 71,
@@ -1030,7 +1032,7 @@
     "toolingChecks": 62,
     "typedFiles": 478,
     "fullCheckpoint": "Native formula annotations after917a8ca:71 module suites,9 tooling files/62 checks pass.",
-    "followup": "Annotated utility/critical/scaling, malformed syntax and source-preservation regressions;478-file typing pass.",
+    "followup": "Casting regression failed before the fix; casting, spell-ownership, linked-spell checks and478-file typing pass.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }
