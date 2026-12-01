@@ -2,6 +2,15 @@
 
 ## Current rules architecture
 
+Permanent enchantments can grant up to32 same-item activities/effects. The server
+stages the parent disabled, confirms copied effects and activities (including
+remapped effect and forward references), and enables it last. Native creation
+hooks therefore cannot collect a second bundle. Every SDK write uses the existing
+owner/world/source checks and journal; an unknown result leaves the partial
+bundle disabled for inspection/removal, never automatic replay. Source templates
+stay unchanged. External item grants, timed/nested/status riders and linked-spell
+rider copies remain outside this bounded workflow.
+
 Configured roll predicates receive qualified selected-item scalars/Sets and
 prepared uses, plus scaling value/increase for the current variant. D20 and
 ordered damage allocation share this snapshot. Unknown item internals and target
@@ -53,8 +62,8 @@ resolver. Exact same-character effects, activities and items are removed before
 the parent through the existing journaled SDK driver. The modal reports attached
 removals. External, concealed, cyclic, concentration-linked or oversized graphs
 remain unavailable; dependent containers must be emptied first. Unknown receipts
-stop the operation without replay. This does not create rider bundles or resolve
-the native runtime registry outside the authorized character snapshot.
+stop the operation without replay. This does not resolve the native runtime registry outside the authorized
+character snapshot. Same-item creation uses the staged workflow above.
 
 One DamageData field mapper handles weapon/consumable bases, healing and exact
 existing activity damage parts. It composes numeric, formula, Boolean and Set
@@ -2523,7 +2532,7 @@ Stored substitutions do not drift after later level or item changes. Unmapped
 activity/modifier/consumption/scaling references remain explicit exceptions.
 
 This workflow supports permanent owned profiles only. External profile UUIDs,
-riders/dependent documents, timed/concentration effects and unresolved origin/target
+external/nested rider documents, timed/concentration effects and unresolved origin/target
 substitution explain why application is unavailable. It uses existing nested
 SDK effect operations and owner/world/journal protections, with no new contract.
 Alternate attack ability sets are seeded by enchantments before ordinary ability
@@ -2541,7 +2550,8 @@ explanation but offers no executable roll for an unavailable activity. Resource
 review checks the same gate before building any changes; forwarded chains cannot
 bypass the target's availability. An existing copied rider requires an exact,
 enabled, permanent local granting effect with a resolved matching condition.
-Creating full rider bundles remains a separate unfinished workflow.
+Bounded permanent same-item activity/effect bundles use the staged creation workflow;
+external item grants and linked-spell copies remain unfinished.
 
 ### Activity schema failure isolation
 
@@ -2607,10 +2617,11 @@ same owned item. Visible permanent enchantments with known conditions can grant
 existing copied effects through the regular single-pass projection. Inactive
 parents conceal their child effects. External, timed, chained or unresolved
 parents are not treated as active. This evaluator creates no documents; native
-rider-bundle application/removal and runtime registries remain separate workflows.
+rider-bundle application/removal uses the server journal; runtime registries remain separate.
 Enchantment removal checks stored reverse links from effects, activities and
 items before deleting a parent; missing serialized outgoing links do not imply
-that a bundle has no children. Known dependent copies require removal in Foundry.
+that a bundle has no children. Bounded stored same-character copies are removed
+child-first through the journal; unknown external children require Foundry.
 This guard does not replace the native runtime registry or its lifecycle hooks.
 
 ### Creature activity profiles

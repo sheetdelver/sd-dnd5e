@@ -7,6 +7,7 @@ import {enchantmentPlan} from '../../rules/activities/enchantment';
 import {record, text} from '../../rules/shared/source';
 import {ownedCharacter, characterFingerprint,documentChangesDriver} from './document-changes';
 import {CommandJournal, commandJournal, type CommandRecord, type CommandReceipt} from './journal';
+import {enchantmentRiderDriver, riderSteps} from './enchantment-riders';
 
 export class EnchantmentCommands {
     constructor(private journal: CommandJournal = commandJournal) {}
@@ -19,10 +20,11 @@ export class EnchantmentCommands {
         try {change = enchantmentPlan(prepareCharacterContext(actor, catalogOptions(rules)).context, itemId, activityId, targetId, profileId, action);}
         catch (cause) {throw new SdkError('validation', (cause as Error).message);}
         const parent = {type: `Actor.${actorId}.Item`, id: targetId};
+        const bundled=change.riders&&(change.riders.activities.length>0||change.riders.effects.length>0);
         const reviewed = await this.journal.review(req, actorId, operationId, {intent: {kind: 'enchantment', message: `${change.label}. Resources are unchanged.`},
             fingerprints: {source: characterFingerprint(actor)}, steps: change.removals
                 ? change.removals.order.map((row,index)=>({id:`remove-${index}`,kind:row.kind,summary:row.summary}))
-                : [{id: action, kind: `${action}-enchantment`, summary: change.label}]});
+                : bundled?riderSteps(change.riders!,change.label):[{id: action, kind: `${action}-enchantment`, summary: change.label}]});
         if (reviewed.phase !== 'reviewed') return this.view(reviewed);
         if(change.removals){
             const removal=change.removals;
@@ -30,6 +32,8 @@ export class EnchantmentCommands {
                 {changes:[],deletions:removal.itemDeletions,effectDeletions:removal.deletions,activityDeletions:removal.activityDeletions},
                 ()=>req.runtime.world!.assertRevision(rules.identity!.contextRevision))));
         }
+        if(bundled)return this.view(await this.journal.executeReviewed(req,actorId,operationId,plan=>enchantmentRiderDriver(req,actorId,targetId,change.payload!,change.riders!,plan,
+            ()=>req.runtime.world!.assertRevision(rules.identity!.contextRevision))));
         const matches = (row: unknown) => {
             const effect = record(row), data = record(effect.system), expected = record(change.payload?.system);
             return effect.type === 'enchantment' && effect.disabled === false && effect.transfer === true && effect.name === change.payload?.name

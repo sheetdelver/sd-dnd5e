@@ -6,6 +6,7 @@ import {CommandJournal} from '../server/commands/journal';
 import {temporaryHpRuntime} from './fixtures/temporary-hp-runtime';
 import {record} from '../rules/shared/source';
 import {enchantmentRoutes} from '../server/routes/enchantment';
+import {armorClassCell} from '../rules/shared/defenses';
 
 const source: any = {_id:'infusion',type:'feat',name:'Infusion',system:{activities:{enchant:{type:'enchant',name:'Enhanced Defense',effects:[{_id:'profile',level:{min:2,max:20}}],
     restrictions:{type:'equipment',categories:['light','medium','heavy'],properties:[],allowMagical:false},duration:{units:'perm'},enchant:{self:false}}}},
@@ -164,3 +165,81 @@ for(const modify of [
  assert.equal(f.actor().items!.length,3);
 }
 console.log('Enchantment bundle removal: local effects/items/activities, external/hidden/container boundaries and uncertain deletion replay PASS');
+
+// Native collectRiders creates activities with remapped IDs and same-item
+// dependencies. SDK staging must leave the root disabled until every copy is
+// acknowledged; a browser receiving the creation cannot collect it a second time.
+function riderFixture(){
+ const f=fixture(),source=f.actor().items![1] as any,target=f.actor().items![2] as any;
+ source.system.activities.enchant.effects[0].riders={activity:['strike','forward'],effect:['bonus']};
+ source.flags={dnd5e:{riders:{activity:['strike','forward'],effect:['bonus']}}};
+ source.system.activities.strike={_id:'strike',type:'attack',name:'Granted strike',effects:[{_id:'template'}],attack:{bonus:'2'},damage:{parts:[]}};
+ source.system.activities.forward={_id:'forward',type:'forward',name:'Use strike',activity:{id:'strike'}};
+ source.effects.push({_id:'template',name:'Strike effect',type:'base',transfer:false,system:{changes:[]}},
+  {_id:'bonus',name:'Granted defense',type:'base',transfer:true,flags:{dnd5e:{rider:true}},system:{changes:[{key:'system.attributes.ac.bonus',type:'add',value:'2'}]}});
+ source.effects[0]._stats={createdTime:1,modifiedTime:2};
+ const events:string[]=[],create=f.req.runtime.documents.effects.create;let fail=false,external=false;
+ f.req.runtime.documents.effects.create=async(parent,data)=>{
+  events.push(`create:${data.type}:${data.disabled===true?'disabled':'child'}`);
+  if(data.type==='enchantment')assert.equal(data.disabled,true,'Root creation cannot trigger native collectRiders');
+  else assert.equal(target.effects[0].disabled,true,'Root remains disabled while children are created');
+  const result=await create(parent,data);
+  result._stats={createdTime:100,modifiedTime:100};
+  if(fail&&data.type==='base')throw Error('Lost child acknowledgement');
+  if(external&&data.type==='base')target.name='Concurrent edit';
+  return result;
+ };
+ f.req.runtime.documents.effects.update=async(parent,id,patch)=>{
+  events.push('enable');assert.deepEqual(patch,{disabled:false});
+  assert.equal(target.effects.length,3);assert.equal(Object.keys(target.system.activities).length,2);
+  const effect=target.effects.find((e:any)=>e._id===id);Object.assign(effect,patch);return structuredClone(effect);
+ };
+ f.req.runtime.documents.items={create:async()=>{throw Error('Unexpected item create');},delete:async()=>{throw Error('Unexpected item delete');},update:async(parent,id,patch)=>{
+  assert.deepEqual(parent,{type:'Actor',id:'hero'});assert.equal(id,'armor');events.push('activities');
+  target.system.activities??={};
+  for(const [key,value]of Object.entries(patch)){
+   assert.ok(key.startsWith('system.activities.'));
+   const activityId=key.slice('system.activities.'.length);
+   if(activityId.startsWith('-='))delete target.system.activities[activityId.slice(2)];else target.system.activities[activityId]=structuredClone(value);
+  }
+  return structuredClone(target);
+ }};
+ return {...f,target,source,events,failChild:()=>{fail=true;},externalEdit:()=>{external=true;}};
+}
+{
+ const f=riderFixture(),commands=new EnchantmentCommands(new CommandJournal()),before=JSON.stringify(f.source);
+ const preview=enchantmentChoice(context(f.actor()),context(f.actor()).owned[1],'enchant')!.targets.find(t=>t.id==='armor')!;
+ assert.ok(preview.profiles[0].changes.includes('Grants activity: Granted strike'));
+ const outcome=await commands.apply(f.req,'hero','grant-riders','infusion','enchant','armor','profile','apply');
+ assert.equal(outcome.phase,'confirmed',String(outcome.message));
+ assert.deepEqual(f.events,['create:enchantment:disabled','create:base:child','create:base:child','activities','enable']);
+ const root=f.target.effects[0],children=f.target.effects.slice(1),activities=Object.values(f.target.system.activities) as any[];
+ assert.equal(root.disabled,false);assert.ok(children.every((e:any)=>e.flags.dnd5e.dependentOn===root._id));
+ const strike=activities.find(a=>a.type==='attack')!,forward=activities.find(a=>a.type==='forward')!;
+ assert.notEqual(strike._id,'strike');assert.equal(forward.activity.id,strike._id);
+ assert.equal(strike.effects[0]._id,children[0]._id);assert.equal(children[1].flags.dnd5e.rider,undefined);
+ assert.equal(children[1].system.origin.activity,'Actor.hero.Item.infusion.Activity.enchant');
+ assert.equal(JSON.stringify(f.source),before,'Grant templates stay unchanged');
+ const evaluated=context(f.actor());assert.equal(evaluated.itemIssues?.armor?.length??0,0);
+ assert.equal(armorClassCell(evaluated).value,19,'Both the item enchantment and its transferred rider affect shared AC');
+ const removal=enchantmentPlan(evaluated,'infusion','enchant','armor','profile','remove');assert.equal(removal.removals!.order.length,5);
+ await commands.apply(f.req,'hero','grant-riders','infusion','enchant','armor','profile','apply');assert.equal(f.events.length,5);
+ assert.equal((await commands.apply(f.req,'hero','remove-riders','infusion','enchant','armor','profile','remove')).phase,'confirmed');
+ assert.equal(f.target.effects.length,0);assert.equal(Object.keys(f.target.system.activities).length,0);
+}
+for(const fault of ['lost','concurrent']){
+ const f=riderFixture(),commands=new EnchantmentCommands(new CommandJournal());if(fault==='lost')f.failChild();else f.externalEdit();
+ assert.equal((await commands.apply(f.req,'hero',fault,'infusion','enchant','armor','profile','apply')).phase,'partial');
+ assert.equal(f.target.effects[0].disabled,true);assert.ok(!f.events.includes('enable'));
+ const count=f.events.length;await commands.apply(f.req,'hero',fault,'infusion','enchant','armor','profile','apply');assert.equal(f.events.length,count);
+}
+for(const modify of [
+ (f:ReturnType<typeof riderFixture>)=>{f.source.system.activities.strike.effects[0].uuid='Compendium.other.Item.template';},
+ (f:ReturnType<typeof riderFixture>)=>{f.source.effects[2].system.rider={statuses:['blinded']};},
+ (f:ReturnType<typeof riderFixture>)=>{f.source.effects[0].system.rider='malformed';},
+ (f:ReturnType<typeof riderFixture>)=>{f.source.system.activities.forward.activity.id='ungranted';},
+]){
+ const f=riderFixture();modify(f);assert.throws(()=>enchantmentPlan(context(f.actor()),'infusion','enchant','armor','profile','apply'));
+ assert.equal(f.writes(),0);
+}
+console.log('Enchantment rider copies: disabled staging, exact remapping, source preservation, full removal and interrupted-copy fencing PASS');

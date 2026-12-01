@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Create local enchantment riders
+
 - Expand conditional roll context
 
 - Unify resource limit formulas

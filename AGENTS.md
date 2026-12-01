@@ -272,7 +272,9 @@ merely because Foundry exposes it through an activity. The older GUI-next closeo
 
 Missing linked-spell caches and permanent owned-item/spell enchantment profiles
 now have shared descriptors, caller-bound source resolution and journaled SDK
-application. Timed effects, riders/dependent copies and unresolved origin/target
+application. Bounded permanent same-item rider activities/effects now use disabled
+parent staging, verified copies and final activation; exact stored bundles can be
+removed. Timed effects, external/nested grants and unresolved origin/target
 substitution are separate gaps. Keep native pack inventory counts separate from
 functional coverage; loading a pack or recognizing a field does not prove a
 feature works. The latest audit records this checkpoint and its acceptance limits.

@@ -19,6 +19,22 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — staged enchantment rider creation
+
+Same-item permanent rider activities and base effects now use the existing
+application workflow. It previews grants, creates the root disabled, remaps copied
+effect/forward identities, verifies every write and enables the complete bundle
+last. Source templates remain unchanged. Existing removal clears the bundle.
+Lost acknowledgements and concurrent edits stop before activation, with no replay.
+
+[Offline native hook evidence](evidence/2026-11-30-enchantment-riders.json) verifies
+D&D6.1.2's creation-only collection and local copy shape. The public SDK sends
+caller-authorized writes directly; the D&D browser pre-create hook that forces
+activation is not invoked on that path. This is source/hook qualification, not
+native transport or operator acceptance. Focused command tests cover copies,
+remapping, removal and interruption. External item grants, timed/nested/status
+riders and linked-spell copies remain open; G7/H2 are still partial.
+
 ## November30 — selected-item and scaling predicates
 
 Shared configured predicates now expose qualified item scalar/Set fields and

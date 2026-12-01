@@ -152,7 +152,9 @@ remain pending. `enchantment.ts` supplies profile/target choices and permanent a
 payloads. `effects/application.ts` substitutes qualified origin/target references
 once and feeds target-specific previews. Unknown runtime references remain
 unavailable. UI selects IDs only; command handlers revalidate and apply through the
-SDK journal. Timed, dependent/rider and external profiles remain explicit gaps.
+SDK journal. Bounded same-item rider activities/effects are copied with remapped
+identities before enabling their enchantment. Timed, nested, linked-spell and
+external item grants remain explicit gaps.
 The item-effect projector also handles seeded attack ability sets and the mapped
 healing/damage/custom-weapon/preparation/range fields used by native class profiles.
 

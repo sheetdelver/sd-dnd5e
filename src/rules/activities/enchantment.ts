@@ -3,6 +3,7 @@ import {ownedEffectRemoval} from '../shared/rest-expiry';
 import {activityUnavailable} from './availability';
 import type {RulesContext} from '../shared/context';
 import {itemName, number, record, text} from '../shared/source';
+import {enchantmentRiders} from './enchantment-riders';
 
 export interface EnchantmentChoice {
     itemId: string; activityId: string; label: string;
@@ -14,7 +15,7 @@ const physical = new Set(['weapon', 'equipment', 'consumable', 'tool', 'loot', '
 const enchantable = new Set([...physical, 'spell', 'feat']);
 const list = (value: unknown): string[] => Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
 const effects = (item: Record<string, unknown>) => (Array.isArray(item.effects) ? item.effects : []).map(record);
-const nonempty = (value: unknown) => Object.values(record(value)).some(value => Array.isArray(value) ? value.length > 0 : !!value);
+const nonempty = (value: unknown) => Array.isArray(value)?value.length>0:Object.values(record(value)).some(value => Array.isArray(value) ? value.length > 0 : !!value);
 const origin = (context: RulesContext, itemId: string, activityId: string) => `Actor.${context.actor._id}.Item.${itemId}.Activity.${activityId}`;
 function changeSummary(raw: unknown): string {
     const change = record(raw), key = String(change.key ?? ''), operation = String(change.type ?? 'add');
@@ -31,7 +32,7 @@ function permanentIssue(effect: Record<string, unknown>,removal=false): string |
     if (effect.type !== 'enchantment' || data.isConcealed) return 'A visible native enchantment profile is required.';
     if (['value', 'seconds', 'rounds', 'turns'].some(key => duration[key] != null) || text(duration.expiry) || flags.isTemporary)
         return 'This enchantment expires; apply it in Foundry until duration tracking is supported.';
-    if (flags.dependentOn || !removal&&(nonempty(data.rider) || nonempty(flags.dependents))) return 'This enchantment has dependent documents; manage it in Foundry.';
+    if (flags.dependentOn || !removal&&nonempty(flags.dependents)) return 'This enchantment has dependent documents; manage it in Foundry.';
     if (!Array.isArray(data.changes)) return 'The native enchantment changes are unavailable.';
 }
 
@@ -48,9 +49,11 @@ export function enchantmentChoice(context: RulesContext, item: Record<string, un
         const id = text(ref._id), bounds = record(ref.level), min = number(bounds.min), max = number(bounds.max);
         if (!id || level !== undefined && (min !== null && level < min || max !== null && level > max)) return [];
         const effect = effects(item).find(effect => effect._id === id);
+        let riderIssue:string|undefined;
+        if(effect)try{enchantmentRiders(item,effect,ref);}catch(error){riderIssue=(error as Error).message;}
         const unavailable = text(ref.uuid) ? 'External effect profiles must be applied in Foundry.' : !effect ? 'The owned effect profile is missing.'
             : level === undefined ? 'The profile’s class or character level is unresolved.'
-                : nonempty(ref.riders) ? 'This profile creates additional documents; apply it in Foundry.' : permanentIssue(effect);
+                : riderIssue ?? permanentIssue(effect);
         return [{id, label: effect && !record(effect.system).isConcealed ? text(effect.name) ?? 'Enchantment' : 'Unavailable profile',
             changes: !unavailable ? (record(effect!.system).changes as unknown[]).map(changeSummary) : [],
             ...(unavailable ? {unavailable} : {})}];
@@ -77,7 +80,10 @@ export function enchantmentChoice(context: RulesContext, item: Record<string, un
             try {
                 if(profile.unavailable)return {...profile,changes:[]};
                 const changes=enchantmentApplicationChanges(context,item,target,record(effects(item).find(effect=>effect._id===profile.id)!.system).changes);
-                return {id:profile.id,label:profile.label,changes:changes.map(changeSummary)};
+                const riders=enchantmentRiders(item,effects(item).find(effect=>effect._id===profile.id)!,refs.find(ref=>ref._id===profile.id)!);
+                return {id:profile.id,label:profile.label,changes:[...changes.map(changeSummary),
+                    ...riders.activities.map(row=>`Grants activity: ${text(row.data.name)??row.sourceId}`),
+                    ...riders.effects.map(row=>`${row.template?'Activity effect':'Grants effect'}: ${text(row.data.name)??row.sourceId}`)]};
             } catch(error) { return {id:profile.id,label:profile.label,changes:[],unavailable:(error as Error).message}; }
         });
         return [{id, label: itemName(target), applied, profiles:applications, ...(unavailable ? {unavailable} : {})}];
@@ -106,10 +112,12 @@ export function enchantmentPlan(context: RulesContext, itemId: string, activityI
     if (choice.unavailable || target.unavailable || !profile || profile.unavailable) throw Error(choice.unavailable ?? target.unavailable ?? profile?.unavailable ?? 'Choose an available profile.');
     if (target.applied.length) throw Error('Remove the existing enchantment from this activity before applying another.');
     const source = effects(item).find(effect => effect._id === profileId)!;
+    const activity=record(record(record(item.system).activities)[activityId]);
+    const riders=enchantmentRiders(item,source,(activity.effects as unknown[]).map(record).find(ref=>ref._id===profileId)!);
     const payload = structuredClone(source);
     delete payload._id; delete payload.id; delete payload.uuid; delete payload.origin;
     payload.disabled = false; payload.transfer = true;
     payload.flags = {...record(payload.flags), dnd5e: {...record(record(payload.flags).dnd5e), enchantmentProfile: profileId}};
     payload.system = {...record(payload.system), changes:enchantmentApplicationChanges(context,item,context.owned.find(target=>target._id===targetId)!,record(payload.system).changes), origin: {activity: origin(context, itemId, activityId), profile: profileId}};
-    return {action, targetId, payload, label: `Apply ${profile.label} to ${target.label}`};
+    return {action, targetId, payload, riders, label: `Apply ${profile.label} to ${target.label}`};
 }

@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-30",
+  "nativeVersion": "6.1.2",
+  "foundryVersion": "14.371",
+  "method": "Extract native methods from the installed bundle with TypeScript AST; execute offline with explicit document collaborators. No native client, server, socket or world writes.",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "checks": {
+    "disabledCreationCollectsNothing": true,
+    "otherUserCollectsNothing": true,
+    "activeInitiatorCollectsOnce": true,
+    "noActiveEffectUpdateOperationOverride": true,
+    "localActivityAndEffectCopyShape": true
+  },
+  "limitation": "Offline hook/source qualification, not native transport or operator acceptance. Module remaps effect/forward references when SDK assigns new IDs; native uses keepId for effect templates.",
+  "sourceTrace": [
+    "Core moduleDocumentServices effects.create -> caller ClientSocket.dispatchDocument -> modifyDocument; no browser pre-create call.",
+    "Foundry server ActiveEffect extends ServerDocumentMixin(BaseActiveEffect); its pre-create generates IDs, not D&D EnchantmentData._preCreate.",
+    "D&D ActiveEffect5e._onCreateOperation collects riders only for active effects on initiating client. No update-operation override; _onUpdate handles expiry and encumbrance, not rider creation.",
+    "D&D EnchantmentData.collectRiders uses dependentOn same-item effect IDs, preserving activity effect templates and copying direct base effects."
+  ]
+}
