@@ -1,7 +1,7 @@
 {
   "date": "2026-12-01",
-  "moduleBase": "529896c",
-  "implementationState": "Effect origin modifiers now use shared activity ability selection; advanced module categories remain open.",
+  "moduleBase": "33fa850",
+  "implementationState": "Effect replacement reuses registered Actor calculation namespaces; advanced module categories remain open.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -706,7 +706,7 @@
         "src/rules/shared/experience.ts"
       ],
       "native": "module/documents/active-effect.mjs: getReplacementData, getRuleConditionData, forApplication",
-      "limit": "Self/owning-item/selected-item/roll, prepared item resources, variant scaling and substituted origin values. Target/cross-actor inputs and unregistered derived item fields remain incomplete. Registered completed item proficiency scalars now feed configured filters and substitution; arbitrary runtime/internal properties remain unavailable. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown. Native XP fields now preserve base/final snapshots; at-cap Infinity and custom CONFIG progression remain unqualified. Prepared class/subclass casting fields now share cached aliases, scoped item filters and application substitution; Later/self preparation dependencies remain unavailable. Prepared class pool/die aliases and class/subclass preparation counts now share the completed snapshot; capacities cannot read their own completed aliases. Character level now has base, derived-preparation and execution snapshots; tier is a final prepared field. Earlier XP/proficiency/scales and later HP/tier caches retain native timing, while fresh cantrip/profile/application reads use final level. Three named Actor resources now share typed effects, phase-aware predicates/formulas, origin/recipient substitution and cost/rest consumers. Item-effect Actor predicates now reuse the central qualified phase reader; item-local leaves retain their separate schema restrictions. Earlier class casting fields and preparation counts now follow native item order; current maximum/levels precede attack formulas. Later/self preparation dependencies remain unavailable. Origin replacement now uses fresh activity-specific modifiers for non-spell check/save/attack/summon calculations; explicit no-ability attacks remain zero and unknown abilities unavailable."
+      "limit": "Self/owning-item/selected-item/roll, prepared item resources, variant scaling and substituted origin values. Target/cross-actor inputs and unregistered derived item fields remain incomplete. Registered completed item proficiency scalars now feed configured filters and substitution; arbitrary runtime/internal properties remain unavailable. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown. Native XP fields now preserve base/final snapshots; at-cap Infinity and custom CONFIG progression remain unqualified. Prepared class/subclass casting fields now share cached aliases, scoped item filters and application substitution; Later/self preparation dependencies remain unavailable. Prepared class pool/die aliases and class/subclass preparation counts now share the completed snapshot; capacities cannot read their own completed aliases. Character level now has base, derived-preparation and execution snapshots; tier is a final prepared field. Earlier XP/proficiency/scales and later HP/tier caches retain native timing, while fresh cantrip/profile/application reads use final level. Three named Actor resources now share typed effects, phase-aware predicates/formulas, origin/recipient substitution and cost/rest consumers. Item-effect Actor predicates now reuse the central qualified phase reader; item-local leaves retain their separate schema restrictions. Earlier class casting fields and preparation counts now follow native item order; current maximum/levels precede attack formulas. Later/self preparation dependencies remain unavailable. Origin replacement now uses fresh activity-specific modifiers for non-spell check/save/attack/summon calculations; explicit no-ability attacks remain zero and unknown abilities unavailable. Origin/recipient references now reuse qualified Actor namespaces rather than a separate leaf list; class/check/skill values preserve cached/final timing, while raw/private/unknown values remain unavailable."
     },
     {
       "id": "G9",
@@ -1043,7 +1043,7 @@
     "src/rules/effects/configured-predicates.ts": "c6ee8fade736da0df5794a3041195d599886445dc0bd613c1078b317cd717567",
     "src/rules/activities/enchantment-riders.ts": "ba8bdeb1f87fac69724c6e3d634cf52d46061ed9345f3461c908ecfa2124644c",
     "src/server/commands/enchantment-riders.ts": "5dc6d0fb6c963e8b5f1d56df310b5f754ebaf2176b844eb7714551786010c6c2",
-    "src/rules/effects/application.ts": "82b42390cab8c830049b5744ead30c58d8bd4b0e3b764fa66dcd5a582d598a71",
+    "src/rules/effects/application.ts": "0f7e4be02969e8048e4a8742175155ab502581251f3d51be405ed16b51ae8758",
     "src/rules/shared/phase-values.ts": "ef57f3bd4c52d262d5e4af9d463f05599dae3b90bbb8215bb562dd06d15014cc",
     "src/rules/shared/casting.ts": "fe8a6f3a05f0351c6bec3d70002ea36e2632f24063434043aa1702ae2be66e26",
     "src/tests/rules-casting.test.ts": "b7505c27effc7d6debe188d6b2ae92144861289ebad50923cddb335c0ef3da3e",
@@ -1110,7 +1110,7 @@
     "src/server/commands/activity-effects.ts": "623d4e5f04f7e83ad27e9cea6038a1aedbd6ce2c71ed0bb4ac04cf130bc92d08",
     "src/server/routes/activity-effects.ts": "50a41110481b4e7dc869d7a0858c190c253f03767f5714e6dfa6306dce77a2e9",
     "src/ui/components/shared/ActivityEffectControl.tsx": "d4e464b1a5cbc6ae66a7848734a795bacfcff88bbe5e1f8fb06625ae44d33941",
-    "src/tests/rules-activity-effects.test.ts": "f93eb059142c66461868ece93074dadce721b255e31434da7c8257dee12af4f9",
+    "src/tests/rules-activity-effects.test.ts": "814ac88a848e33d423ed4de09e12edfda2c414f839d05238e9a54b89acab4208",
     "src/rules/effects/numeric-operation.ts": "6ee054ec2c518e510ff4e27b1773236bd3bb71ba380d0203972b8342e9698209",
     "src/rules/effects/item-resources.ts": "c0a07538554bf4e71c0db011af38f87fc2f4217b463a77471d2805383609e73f",
     "src/tests/rules-item-resources.test.ts": "514b1c09b93198fa8864f6366eacabc78aa1044048aca1616a367ca5ade86fa8",
@@ -1130,8 +1130,8 @@
     "toolingFiles": 9,
     "toolingChecks": 62,
     "typedFiles": 533,
-    "fullCheckpoint": "Ordered class-pool checkpoint:83 module suites and9 tooling suites/62 checks pass; runner exit0.",
-    "followup": "Origin modifier checkpoint: activity-effect/enchantment/form/consumption suites and533-file typing pass. Six native method cases, failing-before0 versus5, no-ability spell capacity and unknown-ability rejection; source and saved substitutions preserved.",
+    "fullCheckpoint": "Origin-modifier checkpoint33fa850:83 module suites and9 tooling suites/62 checks pass; runner exit0.",
+    "followup": "Qualified application namespaces: activity-effect/enchantment/class suites and533-file typing pass; independent replacement-method output, baseline rejection and source/recipient/cache/unknown-input boundaries.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

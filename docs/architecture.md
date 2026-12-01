@@ -3013,6 +3013,10 @@ Effect origin replacement obtains `@mod` from the originating activity's shared
 ability rules, including checks, saves, attacks and summon configuration. It uses
 fresh final modifiers; prepared item/activity capacities remain cached. Explicit
 no-ability attacks supply zero, while unresolved abilities reject replacement.
+Actor formula references reuse the catalog's qualified execution bindings and
+expressions within native Actor namespaces. This includes registered class,
+check/save/DC, skill and currency fields without a separate per-leaf application
+list. Raw source caches, private/internal aliases and unknown fields are never read.
 Actor/item target data never inherits the origin activity modifier. Saved effects
 retain their substituted values when re-enabled; source templates stay unchanged.
 

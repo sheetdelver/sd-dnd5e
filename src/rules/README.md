@@ -42,7 +42,9 @@ source spell identity is never redirected by these effects.
 
 Effect application shares fresh activity modifiers through
 `activities/context.ts`, including non-spell check/save/attack origins. Prepared
-capacities and saved replacement values retain their original timing.
+capacities and saved replacement values retain their original timing. Actor
+replacement references use qualified execution namespaces; no raw source traversal
+or duplicated leaf list is used to access registered class/check/skill values.
 
 Summon matching shares activity ability selection with resource contexts. Its
 read-only descriptors expose proficiency, prepared save DC and melee/ranged spell

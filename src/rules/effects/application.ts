@@ -10,9 +10,11 @@ import {preparedResourceBindings} from '../shared/resources';
 import {scalingBindings} from '../activities/scaling';
 import {itemRollLevel} from '../activities/linked-spell';
 
-// Only catalog-mapped actor references and schema-backed numeric item leaves.
-// Consumption/target-token state is deliberately not inferred.
-const actorReference = /^(?:prof|details\.(?:level|tier)|abilities\.(?:str|dex|con|int|wis|cha)\.(?:value|mod)|attributes\.[\w.]+|resources\.(?:primary|secondary|tertiary)\.(?:value|max)|classes\.[\w-]+\.levels|scale\.[\w.-]+)$/;
+// Admit native Actor namespaces only from the catalog's qualified execution
+// bindings/expressions below, never by walking the source Actor. This automatically
+// reuses registered cached DC/check/class fields without a second leaf allowlist.
+// Item/activity aliases remain explicitly scoped to their own origin/target.
+const actorReference = /^(?:prof$|(?:abilities|attributes|bonuses|classes|currency|details|resources|rolls|scale|skills|spells|tools|traits)\.)/;
 const itemLeaves = ['quantity', 'level', 'levels', 'weight.value', 'price.value', 'armor.value'];
 
 /** Native6.1.2 ActiveEffect5e.forApplication + Foundry14 Roll.replaceFormulaData.

@@ -19,6 +19,20 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — qualified application namespaces
+
+Origin/recipient replacement now reuses the catalog's registered Actor numeric and
+formula values, including class capacities, ability DCs/saves, skills and currency.
+It no longer duplicates a narrower leaf list. Namespace admission never traverses
+raw source data; internal aliases, forged caches, unknown fields and unavailable
+final values remain rejected. Recipient data stays separate from the origin item.
+
+[Native replacement evidence](evidence/2026-12-01-qualified-application-references.json)
+uses explicit prepared inputs; existing independent preparation fixtures remain the
+statistic oracles. Baseline33fa850 rejected the supported references. Application,
+enchantment and class suites plus533-file typing pass. The preceding origin-modifier
+checkpoint also passed the full83 module/9 tooling suites. No live acceptance claim.
+
 ## December1 — activity-bound effect origin modifiers
 
 Non-spell effect origins previously substituted zero for `@mod`. Shared activity

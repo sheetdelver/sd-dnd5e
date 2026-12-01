@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {effectApplicationChanges} from '../rules/effects/application';
 import {preparedActivityContext} from '../rules/activities/context';
+import qualifiedReferences from '../../docs/audits/evidence/2026-12-01-qualified-application-references.json';
 import originModifier from '../../docs/audits/evidence/2026-12-01-origin-activity-modifier.json';
 import evidence from '../../docs/audits/evidence/2026-12-01-activity-effects.json';
 import {activityEffectChoice,activityEffectPlan} from '../rules/activities/effect-application';
@@ -46,6 +47,26 @@ for(const row of originModifier.rows){
     assert.throws(()=>activityEffectPlan(context(a),context(actor('friend')),'gift','give','profile'),/unmapped/,'An unqualified activity ability cannot silently substitute zero');
     item.type='feat';
     assert.throws(()=>activityEffectPlan(context(a),context(actor('friend')),'gift','give','profile'),/unmapped/,'Non-spell attacks also reject unqualified abilities');
+}
+{
+    const source=(value:number,gp:number):any=>({_id:'qualified',type:'character',system:{abilities:{int:{value}},skills:{arc:{value:1}},currency:{gp}},items:[
+        {_id:'wizard',type:'class',system:{identifier:'wizard',levels:5,hd:{denomination:'d6',spent:0},spellcasting:{progression:'full',ability:'int',preparation:{formula:'@classes.wizard.levels + @abilities.int.mod'}}}},
+        structuredClone(gift)
+    ],effects:[]});
+    const a=source(18,10),b=source(12,2),original=JSON.stringify([a,b]);
+    const changes=['origin','target'].map(replacement=>({key:'name',type:'override',replacement,value:'@abilities.int.dc / @abilities.int.save.value / @skills.arc.total / @classes.wizard.spellcasting.preparation.max / @classes.wizard.hd.max / @currency.gp'}));
+    const apply=()=>{const c=context(a),t=context(b);return effectApplicationChanges(c,c.owned[1],t.actor,changes,{type:'utility'},t);};
+    assert.deepEqual(apply(),qualifiedReferences.result,'Native origin/recipient namespaces use their own qualified values');
+    assert.equal(JSON.stringify([a,b]),original);
+    a.system.skills.arc.total=999;a.items[0].system.spellcasting.preparation.max=999;
+    a.effects=[{system:{changes:[{key:'system.abilities.int.mod',type:'add',value:2,phase:'final'}]}}];
+    assert.deepEqual(apply(),qualifiedReferences.result,'Earlier checks/DC/class capacities ignore forged caches and stay cached after final modifier changes');
+    for(const value of ['@skills.arc.privateCache','@classes.wizard.spellcasting.unknown','@detailsLevel','@item.level']){
+        a.system.skills.arc.privateCache=999;changes[1].value=value;
+        assert.throws(apply,/unmapped/,'Unregistered source caches, internal aliases and origin item data cannot enter recipient substitution');
+    }
+    changes[1].value='@skills.arc.total';b.effects=[{system:{changes:[{key:'system.skills.arc.total',type:'override',value:'@missing.input',phase:'final'}]}}];
+    assert.throws(apply,/unmapped/,'Unknown final results cannot fall back to earlier cached values');
 }
 const origin=actor(),target=actor('friend'),ctx=context(origin),recipient=context(target);
 const choice=activityEffectChoice(ctx,recipient,'gift','give'),plan=activityEffectPlan(ctx,recipient,'gift','give','profile');
