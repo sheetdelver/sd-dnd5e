@@ -2,6 +2,11 @@
 
 ## Current rules architecture
 
+Stored effect-bundle removal includes exact Cast-activity spell caches, following
+native activity deletion cleanup without relying on a browser hook. Copies are
+deleted before their granting activity; duplicate, stale or concealed cache
+identities block the review. Unrelated source spells remain untouched.
+
 Spell pools share initial current/override effects and final current/maximum/override
 composition. Final overrides do not repeat progression, and later maxima do not
 repeat Pact clamping. Display, roll references, spending and rest read the same

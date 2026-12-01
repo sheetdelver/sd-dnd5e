@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Clean up granted spell copies
+
 - Unify spell-pool effect handling
 
 - Resolve self-status roll conditions

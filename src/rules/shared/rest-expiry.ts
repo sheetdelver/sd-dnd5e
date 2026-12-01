@@ -53,6 +53,20 @@ function effectRemoval(actor:Record<string,unknown>,select:(node:Node)=>boolean,
                 if(!target){reason='dependent document is outside this character’s stored graph';continue;}
                 visit(target);
             }
+            // Native ActivitiesTemplate removes caches when a Cast activity is
+            // removed. SDK writes cannot depend on that initiating-client hook.
+            // Match both the exact relative activity and spell source, never name.
+            if(row.kind==='activity'&&row.source.type==='cast'){
+                const relative=row.uuid.slice(prefix.length);
+                const caches=nodes.filter(candidate=>candidate.kind==='item'&&record(record(candidate.source.flags).dnd5e).cachedFor===relative);
+                const uuid=text(record(row.source.spell).uuid);
+                if(caches.length>1){reason='cached spell identity is ambiguous';return;}
+                for(const cache of caches){
+                    const source=text(record(cache.source._stats).compendiumSource)??text(record(record(cache.source.flags).dnd5e).sourceId);
+                    if(cache.source.type!=='spell'||!uuid||source!==uuid){reason='cached spell source does not match its activity';return;}
+                    visit(cache);
+                }
+            }
             for(const candidate of nodes) {
                 const dep=text(record(record(candidate.source.flags).dnd5e).dependentOn);
                 if(dep===row.uuid || row.kind==='effect' && candidate.itemId===row.itemId && (dep===row.id || dep===`.ActiveEffect.${row.id}`))visit(candidate);

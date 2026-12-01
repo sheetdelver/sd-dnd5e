@@ -184,3 +184,5 @@ Activity responses reuse `shared/rolls.ts` and `activities/responses.ts` for cur
 `shared/conditions.ts` supplies qualified current-character status values to configured roll predicates and formulas. Absence is distinct from unknown applicability; exhaustion levels stay separate from automation settings.
 
 `shared/casting.ts` supplies one slot-pool view for display, formula references, spending and recovery. Initial override/current changes precede progression; final maxima/current changes preserve that prepared ordering. Source counters remain separate write preconditions.
+
+`shared/rest-expiry.ts` includes exact local Cast spell caches in effect-bundle closure. Cache identity requires the activity link and matching source UUID; ambiguous/concealed copies cannot be silently deleted.

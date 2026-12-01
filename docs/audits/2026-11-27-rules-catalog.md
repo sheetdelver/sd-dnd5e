@@ -19,6 +19,19 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — cached spell dependency cleanup
+
+Removing an attached Cast activity previously left its cached spell behind. The
+shared local dependency closure now includes the exact copy before deleting its
+granting activity. Native6.1.2 ActivitiesTemplate.onUpdateActivities/onDeleteActivities
+and CastActivity.cachedSpell are the source oracle. Duplicate, stale-source and
+concealed caches block removal; unrelated granting templates remain unchanged.
+
+The failing closure regression now passes through the journaled SDK command,
+including ordering and no replay. Enchantment/recovery suites and481-file typing
+pass; a9fc1e3 remains the full-suite baseline. No live changes or native acceptance.
+F6 remains partial for external and runtime-only dependencies.
+
 ## November30 — shared spell-pool effects
 
 The slot-effect regression returned4 instead of8 for an initial override6 plus

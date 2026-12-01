@@ -330,3 +330,37 @@ console.log('Linked permanent enchantments: configured level, activity visibilit
  assert.throws(()=>enchantmentPlan(context(a),'other','enchant','infusion','profile','apply'),/attunement|magic/);
 }
 console.log('Linked item formula context: source/target isolation, flag precedence, cantrip level and magic restrictions PASS');
+
+// Native ActivitiesTemplate cleanup removes the exact cached spell when its
+// Cast activity disappears. The module must include that copy in the reviewed
+// dependency closure instead of relying on an initiating browser hook.
+{
+ const a=structuredClone(enchanted);a.items[2].system.identifier='armor';
+ a.items[2].system.activities={cast:{_id:'cast',type:'cast',name:'Granted spell',spell:{uuid:'Compendium.test.spells.Item.light'},flags:{dnd5e:{dependentOn:'applied'}}}};
+ const spell={type:'spell',name:'Light',system:{level:0,activities:{light:{type:'utility',roll:{formula:'1'}}}}};
+ const cache={...createSpellCache('hero',a.items[2],'cast',spell),_id:'grantedSpell'};
+ a.items.push(cache);const before=structuredClone(a);
+ const removal=enchantmentPlan(context(a),'infusion','enchant','armor','profile','remove');
+ assert.deepEqual(removal.removals!.order.map(row=>row.kind),['delete-item','delete-activity','delete-effect']);
+ assert.equal(removal.removals!.itemDeletions[0].itemId,'grantedSpell');
+ assert.deepEqual(a,before);
+ const f=fixture();Object.assign(f.actor(),structuredClone(a));const deleted:string[]=[];
+ f.req.runtime.documents.items={create:async()=>{throw Error('Unexpected cache create');},delete:async(parent,id)=>{
+  assert.deepEqual(parent,{type:'Actor',id:'hero'});deleted.push(id);f.actor().items=f.actor().items!.filter(row=>row._id!==id);
+ },update:async(parent,id,patch)=>{
+  assert.deepEqual(parent,{type:'Actor',id:'hero'});assert.deepEqual(deleted,['grantedSpell']);assert.equal(id,'armor');
+  assert.deepEqual(patch,{'system.activities.-=cast':null});const target=f.actor().items!.find(row=>row._id===id)!;
+  delete (target.system as any).activities.cast;return structuredClone(target);
+ }};
+ const commands=new EnchantmentCommands(new CommandJournal());
+ assert.equal((await commands.apply(f.req,'hero','remove-cached-grant','infusion','enchant','armor','profile','remove')).phase,'confirmed');
+ assert.ok(f.actor().items!.some(row=>row._id==='infusion'),'Granting source remains');
+ assert.ok(!f.actor().items!.some(row=>row._id==='grantedSpell'));
+ await commands.apply(f.req,'hero','remove-cached-grant','infusion','enchant','armor','profile','remove');assert.deepEqual(deleted,['grantedSpell']);
+ const duplicate=structuredClone(a);duplicate.items.push({...structuredClone(cache),_id:'duplicate'});
+ assert.throws(()=>enchantmentPlan(context(duplicate),'infusion','enchant','armor','profile','remove'),/cached|ambiguous/);
+ const concealed=structuredClone(a);concealed.items.at(-1).system.identified=false;
+ assert.throws(()=>enchantmentPlan(context(concealed),'infusion','enchant','armor','profile','remove'),/visibility/);
+ const stale=structuredClone(a);stale.items.at(-1)._stats.compendiumSource='Compendium.other.spells.Item.light';
+ assert.throws(()=>enchantmentPlan(context(stale),'infusion','enchant','armor','profile','remove'),/cached|source/);
+}
