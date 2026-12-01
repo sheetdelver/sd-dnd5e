@@ -19,6 +19,23 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — indefinite effect applicability
+
+The module previously treated a D&D `isTemporary` display flag as a timer and
+ignored the expired bit of event-only effects. [Installed duration/getter evidence](evidence/2026-12-01-effect-duration.json)
+shows that indefinite display/event effects retain their stored expired state,
+while genuinely permanent effects clear stale expiry. Two clock values produce
+the same outcomes for those branches. Numeric durations remain unqualified.
+
+One shared rule now feeds Actor effects, item enchantments and exact local parent
+dependencies. The baselineb268d75 regression loses a valid display-flagged bonus;
+the corrected model includes it and suppresses explicitly expired event effects.
+Four focused suites pass, including source preservation, disabled effects,
+enchantment changes and rider suppression. This reads authoritative source state;
+it does not perform rest/time expiry, concentration cleanup or change which
+profiles can be created through the permanent-effect workflows. Full84 module+9
+tooling suites (62checks),538-file typing and750 Markdown links pass.
+
 ## December1 — legacy dice progressions
 
 The native ScaleValue configuration/dice migrations still accept `numeric` and

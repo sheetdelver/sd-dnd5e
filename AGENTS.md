@@ -31,7 +31,9 @@ Permanent item enchantment rules stay scoped to the selected item.
 Final cached HP/AC/check/passive/initiative fields now preserve native preparation order.
 Initial proficiency effects feed class-derived shared preparation once.
 Final ability/proficiency inputs reach fresh roll/formula consumers without rebuilding
-prepared capacities, DCs or passive scores. Time-dependent effects, advanced predicate
+prepared capacities, DCs or passive scores. Indefinite display/event effects use
+shared stored expiry qualification; reading expiry is separate from executing
+lifecycle cleanup. Numeric time-dependent effects, advanced predicate
 inputs and remaining final fields remain incomplete. Late check/save/attack/damage
 formulas and individual/global training now use the shared execution projection;
 prepared proficiency objects and skill/tool effectValue remain separate. Final roll

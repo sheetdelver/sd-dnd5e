@@ -1,3 +1,4 @@
+import {effectDurationState} from './duration';
 import {applyBooleanField} from '../../logic/preparation/boolean-field';
 import {itemBooleanDefault} from './item-boolean';
 import {itemResourceField} from './item-resources';
@@ -18,7 +19,7 @@ import { setProjectedValue,validProjectionParents } from './project';
 import {itemPredicate,bindItemPredicate} from './item-predicates';
 import { composeFormulaEffect606 } from '../../logic/preparation/formula-effects';
 
-/** Permanent item enchantment contributions, separate from Actor transfer effects.
+/** Expiry-qualified item enchantment contributions, separate from Actor transfer effects.
  * Native Item5e applies all declared initial/final changes in one priority pass.
  * Predicates see the unchanged phase-entry item snapshot, not earlier changes. */
 export function projectItemEnchantments(context: RulesContext, plan: EffectPlan) {
@@ -38,8 +39,9 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
         if (!entry.item || entry.source.type !== 'enchantment' || entry.reason !== 'Item enchantment; not a direct character effect.') continue;
         const item = items.find(item => item._id === entry.item!._id); if (!item) continue;
         const issue = (reason: string) => { issues.push(`${entry.owner}: ${reason}`); (unresolvedItems[String(item._id)] ??= []).push(reason); };
-        const duration = record(entry.source.duration), data = record(entry.source.system);
-        if (['value', 'seconds', 'rounds', 'turns'].some(key => duration[key] != null) || record(record(entry.source.flags).dnd5e).isTemporary === true) { issue('Enchantment duration needs world-time context.'); continue; }
+        const duration=effectDurationState(entry.source),data=record(entry.source.system);
+        if(duration.status==='unavailable'){issue(duration.reason!);continue;}
+        if(duration.status==='expired')continue;
         if (entry.changesIssue) { issue(entry.changesIssue); continue; }
         const filter = itemPredicate(context,entry.item,data.conditions);
         if (filter.status !== 'ready') { issue('Enchantment predicate needs context.'); continue; }

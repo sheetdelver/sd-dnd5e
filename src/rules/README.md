@@ -479,3 +479,11 @@ number, and truthy dice `n`/`die` values replace `number`/`faces` using native
 migration precedence. Inherited levels, formula aliases and class-feature damage
 therefore share the same conversion. Zero aliases do not erase current fields;
 source documents and unrelated advancement types remain unchanged.
+
+Effect applicability shares `effects/duration.ts` across Actor bonuses, item
+enchantments and local parent dependencies. Numeric durations still need clock or
+combat context. With no numeric duration, native display-only temporary flags and
+event expiries retain the stored expired bit; genuinely permanent effects ignore
+a stale expired bit. Disabled, hidden, malformed and conditional states retain
+their separate checks. Reading this state does not run expiry events, remove
+dependents or broaden the permanent-application workflows.

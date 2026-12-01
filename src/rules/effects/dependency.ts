@@ -1,3 +1,4 @@
+import {effectDurationState} from './duration';
 import type {RulesContext} from '../shared/context';
 import {record, text} from '../shared/source';
 import {itemPredicate} from './item-predicates';
@@ -34,12 +35,13 @@ export function localEffectDependency(context: RulesContext, item: Record<string
     // an external lifecycle UUID. Do not resolve that UUID as a visibility rule.
     if (!matches.length) return;
     if (matches.length !== 1) return unavailable('The granting effect is ambiguous.');
-    const effect=matches[0], data=record(effect.system), flags=record(record(effect.flags).dnd5e), duration=record(effect.duration);
+    const effect=matches[0], data=record(effect.system), flags=record(record(effect.flags).dnd5e), duration=effectDurationState(effect);
     if (data.isConcealed || record(item.system).identified === false) return unavailable('The granting effect requires additional visibility context.');
     if (effect.type !== 'enchantment' || flags.dependentOn) return unavailable('The granting effect needs additional dependency rules.');
     if (effect.disabled === true || effect.transfer === false) return inactive('The granting enchantment is inactive.');
     if (effect.disabled !== undefined && typeof effect.disabled !== 'boolean' || effect.transfer !== undefined && typeof effect.transfer !== 'boolean') return unavailable('The granting enchantment state is malformed.');
-    if (['value','seconds','rounds','turns'].some(key=>duration[key] != null) || text(duration.expiry) || flags.isTemporary) return unavailable('The granting enchantment needs duration or expiry context.');
+    if(duration.status==='unavailable')return unavailable(duration.reason!);
+    if(duration.status==='expired')return inactive('The granting enchantment has expired.');
     const activities=Object.values(record(record(item.system).activities)).map(record);
     if (activities.some(activity=>Array.isArray(activity.effects)&&activity.effects.some(ref=>record(ref)._id===dependent))) return inactive('The granting enchantment is still an activity template.');
     if (data.magical !== false) {
@@ -51,10 +53,10 @@ export function localEffectDependency(context: RulesContext, item: Record<string
     const predicate=itemPredicate(context,item,data.conditions);
     if (predicate.status !== 'ready') return unavailable('The granting enchantment’s condition is unresolved.');
     if (!predicate.matches) return inactive('The granting enchantment’s condition is false.');
-    return {status:'active',reason:'Exact active permanent enchantment on this item.'};
+    return {status:'active',reason:'Exact active enchantment with qualified expiry on this item.'};
 }
 
-/** Native Item5e.dependentOrigin/isHidden. Only an exact permanent enchantment
+/** Native Item5e.dependentOrigin/isHidden. Only an exact expiry-qualified enchantment
  * on another item of this character is qualified here. Concentration, nested
  * grants, transformations and external actor references need their own context. */
 export function ownedItemDependency(context:RulesContext,item:Record<string,unknown>):LocalEffectDependency|undefined{

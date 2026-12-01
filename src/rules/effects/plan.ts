@@ -1,3 +1,4 @@
+import {effectDurationState} from './duration';
 import {preparedConditionStatuses} from '../shared/conditions';
 import {bindItemPredicate} from './item-predicates';
 import {localEffectDependency,ownedItemDependency} from './dependency';
@@ -65,11 +66,10 @@ function eligibility(entry: EffectEntry, context: RulesContext): Pick<EffectEntr
         if (state.suppressed) return excluded('Item is unequipped or requires attunement.');
     }
     if (context.actor.type === 'group' && item && type === 'base') return excluded('Group actor item effects are suppressed.');
-    const duration = record(effect.duration);
-    if (duration.value != null || duration.seconds != null || duration.rounds != null || duration.turns != null
-        || record(record(effect.flags).dnd5e).isTemporary === true)
-        return pending('Duration requires an authoritative world-time/combat snapshot.');
-    // Persisted expired/isSuppressed/active flags are not prepared applicability.
+    const duration=effectDurationState(effect);
+    if(duration.status==='unavailable')return pending(duration.reason!);
+    if(duration.status==='expired')return excluded('Stored event/display effect has expired.');
+    // Source isSuppressed/active are not prepared applicability.
     const filter = initialPredicate(context, data.conditions);
     if (filter.status !== 'ready') return pending('Effect condition requires a prepared rule snapshot.');
     if (!filter.matches) return excluded('Effect condition is false.');
