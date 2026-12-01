@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Map prepared class casting
+
 - Correct selected-species effect ordering
 
 - Compile deterministic math subexpressions

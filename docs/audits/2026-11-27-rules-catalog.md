@@ -19,6 +19,22 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — class/subclass casting snapshots
+
+The [installed SpellcastingField oracle](evidence/2026-12-01-class-casting.json)
+qualifies preparation maximum, casting levels, combined attack and save DC.
+Shared snapshots now feed scoped item formulas, unique class/subclass aliases,
+configured roll filters and one-time enchantment substitutions. The class
+preparation summary reads that snapshot. Final Actor changes do not rebuild it.
+A previous-commit reproduction left a class preparation-plus-save formula
+unresolved; the corrected same input returns24.
+
+Four native method cases cover equal/unequal spell bonuses, blank ability and
+subclass level inheritance. Focused regressions cover actual utility execution,
+final effect input, concealment/ambiguity, per-item isolation, self-reference and
+unchanged source. Cross-item preparation-order dependencies and full Cast activity
+lifecycle remain incomplete. No UI layout, SDK or source-write changes.
+
 ## December1 — selected species and effect order
 
 Movement and senses now use the exact selected-species link already used by

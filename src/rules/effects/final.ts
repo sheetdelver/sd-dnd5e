@@ -1,3 +1,4 @@
+import {prepareClassCasting,classCastingBindings} from '../shared/class-casting';
 import {experienceTarget,experienceNumbers} from '../shared/experience';
 import {currencyNumbers,currencyTarget} from '../shared/currency';
 import {itemProficiency} from '../shared/item-proficiency';
@@ -202,6 +203,12 @@ export function projectFinalNumbers(context: RulesContext): {
     }
     context.preparedItemProficiencies=new Map(context.owned.map(item=>[item,itemProficiency(phaseContext,item)]));
     phaseContext.preparedItemProficiencies=context.preparedItemProficiencies;
+    context.preparedClassCasting=prepareClassCasting(phaseContext);
+    phaseContext.preparedClassCasting=context.preparedClassCasting;
+    // Completed class fields are available to final effects and fresh formulas;
+    // the earlier class capacity snapshot must not read its own completed cache.
+    Object.assign(phaseContext.bindings,classCastingBindings(phaseContext));
+    Object.assign(context.bindings,classCastingBindings(phaseContext));
     const plan = planEffects(phaseContext), issues = [...plan.issues];
     const numericPlan: EffectPlan = { ...plan, entries: plan.entries.map(entry => ({ ...entry,
         changes: entry.changes.map(change => ({ ...change, key: normalizedTarget(change.key) }))

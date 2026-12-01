@@ -1,3 +1,4 @@
+import {classCastingScalars} from './class-casting';
 import type {RulesContext} from './context';
 import {record,number} from './source';
 import {preparedProficiencyValues} from './proficiency-values';
@@ -39,7 +40,8 @@ export function itemFormulaContext(context:RulesContext,item:Record<string,unkno
     const inputs=context.preparedFormulaInputs??context;
     const project=(base:{bindings:Record<string,number>;expressions:Record<string,string>})=>{
         const bindings={...base.bindings},expressions={...base.expressions};
-        for(const values of [bindings,expressions])for(const key of Object.keys(values))if(key==='item.prof'||key.startsWith('item.prof.'))delete values[key];
+        for(const values of [bindings,expressions])for(const key of Object.keys(values))if(key==='item.prof'||key.startsWith('item.prof.')||key.startsWith('item.spellcasting.'))delete values[key];
+        for(const [key,value]of Object.entries(classCastingScalars(context,item)))if(typeof value==='number')bindings['item.'+key]=value;
         if(value){
             bindings['item.prof.flat']=value.flat;bindings['item.prof.multiplier']=value.multiplier;
             for(const [key,term]of [['item.prof',value.term],['item.prof.term',value.term],['item.prof.dice',value.dice]] as const)if(term!==null){

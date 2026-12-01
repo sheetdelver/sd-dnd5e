@@ -1,3 +1,4 @@
+import {classCastingScalars,CLASS_CASTING_NUMBERS} from '../shared/class-casting';
 import {creatureTypePredicate} from '../shared/creature-type';
 import {itemProficiencyScalars} from '../shared/item-proficiency';
 import {conditionRollValues} from '../shared/conditions';
@@ -19,7 +20,12 @@ export function configuredPredicateData(context:RulesContext,item:Record<string,
         typeof value==='number'&&Number.isFinite(value)?{key,value,origin:'source'}
         :value===null||typeof value==='boolean'||typeof value==='string'?{key,kind:'scalar',value,origin:'configured-roll'}:null;
     const proficiency=item?itemProficiencyScalars(context,item):null;
+    const casting=item?classCastingScalars(context,item):{};
     for(const prefix of ['item.','roll.item.']) {
+        for(const path of [...CLASS_CASTING_NUMBERS,'type']) {
+            const key=prefix+'spellcasting.'+path;
+            result[key]=Object.hasOwn(casting,'spellcasting.'+path)?scalar(key,casting['spellcasting.'+path]):null;
+        }
         for(const path of ['flat','multiplier','hasProficiency','rounding','term','dice']) {
             const key=prefix+'prof.'+path;
             result[key]=item?proficiency&&Object.hasOwn(proficiency,'prof.'+path)?scalar(key,proficiency['prof.'+path]):null:scalar(key,undefined);

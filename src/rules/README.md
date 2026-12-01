@@ -301,3 +301,9 @@ movement/senses before initial Actor effects. The prepared marker prevents
 re-inheritance after a zero or false effect. Creature type shares the resolver;
 missing references are not repaired by singleton or name. Standalone rule readers
 use the same preparation, and source controls retain original stored values.
+
+Class/subclass casting uses `shared/class-casting.ts` for completed pre-final
+snapshots. Numeric `item.spellcasting.*`, `classes.<id>.spellcasting.*` and unique
+`classes.<id>.subclass.spellcasting.*` aliases are registered explicitly. Filters
+and application substitutions use the same completed item leaves. No persisted
+preparation/attack/DC caches or cross-item preparation cycles are trusted.

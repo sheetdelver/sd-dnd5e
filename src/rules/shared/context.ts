@@ -1,3 +1,4 @@
+import type {ClassCasting} from './class-casting';
 import {bindExperience} from './experience';
 import {currencyNumbers} from './currency';
 import type {ItemProficiency} from './item-proficiency';
@@ -12,6 +13,7 @@ import type { ConditionState } from './conditions';
 export interface RulesContext {
     creatureTypePrepared?: boolean;
     experiencePrepared?: boolean;
+    preparedClassCasting?: Map<Record<string,unknown>,ClassCasting>;
     preparedItemProficiencies?: Map<Record<string,unknown>,ItemProficiency>;
     /** Earlier formula inputs retained when constructing fresh execution views. */
     preparedFormulaInputs?: {bindings:Record<string,number>; expressions:Record<string,string>};

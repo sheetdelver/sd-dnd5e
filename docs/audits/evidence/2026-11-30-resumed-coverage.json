@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "a6c8ce6",
-  "implementationState": "Selected-species movement, senses, hover and special text now share exact-link resolution with creature type and run before initial actor effects, without repeated inheritance.",
+  "moduleBase": "389a2b4",
+  "implementationState": "Class/subclass casting snapshots now feed explicit formula aliases, configured item predicates, enchantment substitution and preparation summaries before final Actor effects.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -192,7 +192,7 @@
         "src/rules/shared/casting.ts"
       ],
       "native": "module/data/item/spell.mjs",
-      "limit": "Five built-in methods recognized; ordinary owned links, overrides and preparation counts work. Remaining prepared references and cached Cast-origin interactions are not comprehensively qualified. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding."
+      "limit": "Five built-in methods recognized; ordinary owned links, overrides and preparation counts work. Remaining prepared references and cached Cast-origin interactions are not comprehensively qualified. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Prepared class/subclass casting fields now share cached aliases, scoped item filters and application substitution; cross-item preparation-order dependencies remain unqualified."
     },
     {
       "id": "B8",
@@ -641,7 +641,7 @@
         "src/rules/shared/phase-values.ts"
       ],
       "native": "module/documents/active-effect.mjs: applyChange",
-      "limit": "Registered formulas, final AC arrays, literal string/dice-scale aliases and bounded dependencies. Not every native reference or executable formula. Communication ranges/units now share both phases and formula snapshots. Completed hit-die numeric aggregates now feed late formulas; earlier/cyclic reads and string denominations remain unqualified. RollConfigField ability selectors now feed prepared/fresh phases without rebuilding cached totals. Prepared proficiency-object references now share captured flat/multiplier/term/dice mappings; earlier reads remain bounded. Native item proficiency references now share preparation with resources and attacks. Initiative modifier/concentration-save references retain cache ordering. Five standard currency fields now share phases, references and native rounding; custom configuration remains unqualified. Registered deterministic Math functions now share bounded evaluation, with static subterms folded in mixed dice formulas before SDK execution. Custom callbacks/random functions remain unqualified."
+      "limit": "Registered formulas, final AC arrays, literal string/dice-scale aliases and bounded dependencies. Not every native reference or executable formula. Communication ranges/units now share both phases and formula snapshots. Completed hit-die numeric aggregates now feed late formulas; earlier/cyclic reads and string denominations remain unqualified. RollConfigField ability selectors now feed prepared/fresh phases without rebuilding cached totals. Prepared proficiency-object references now share captured flat/multiplier/term/dice mappings; earlier reads remain bounded. Native item proficiency references now share preparation with resources and attacks. Initiative modifier/concentration-save references retain cache ordering. Five standard currency fields now share phases, references and native rounding; custom configuration remains unqualified. Registered deterministic Math functions now share bounded evaluation, with static subterms folded in mixed dice formulas before SDK execution. Custom callbacks/random functions remain unqualified. Prepared class/subclass casting fields now share cached aliases, scoped item filters and application substitution; cross-item preparation-order dependencies remain unqualified."
     },
     {
       "id": "G5",
@@ -697,7 +697,7 @@
         "src/rules/shared/experience.ts"
       ],
       "native": "module/documents/active-effect.mjs: getReplacementData, getRuleConditionData, forApplication",
-      "limit": "Self/owning-item/selected-item/roll, prepared item resources, variant scaling and substituted origin values. Target/cross-actor inputs and unregistered derived item fields remain incomplete. Registered completed item proficiency scalars now feed configured filters and substitution; arbitrary runtime/internal properties remain unavailable. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown. Native XP fields now preserve base/final snapshots; at-cap Infinity and custom CONFIG progression remain unqualified."
+      "limit": "Self/owning-item/selected-item/roll, prepared item resources, variant scaling and substituted origin values. Target/cross-actor inputs and unregistered derived item fields remain incomplete. Registered completed item proficiency scalars now feed configured filters and substitution; arbitrary runtime/internal properties remain unavailable. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown. Native XP fields now preserve base/final snapshots; at-cap Infinity and custom CONFIG progression remain unqualified. Prepared class/subclass casting fields now share cached aliases, scoped item filters and application substitution; cross-item preparation-order dependencies remain unqualified."
     },
     {
       "id": "G9",
@@ -940,7 +940,7 @@
   },
   "implementationFiles": {
     "module/server.ts": "ae3cda849c04eb11ddc294c190d0d931409daed549cc55bc1246cc6f8a8fc45d",
-    "src/rules/README.md": "4bd2fbc8a4d58ee0145882c8fa416a0573897d90ba729e379059753fd6027091",
+    "src/rules/README.md": "c4bee41398a70892c44a44c4a4581d7418cbcdde567373af2b90512c93789f5c",
     "src/rules/activities/attack.ts": "1b52a395da3c90ba6b6e2a03072df5205ede49644b10c5694103fb288e5fb965",
     "src/rules/activities/consumption.ts": "2cf28864c3f0da236197466819db70f31bc1ef60e42b89748990402047ca4bb7",
     "src/rules/activities/enchantment.ts": "8e37a9ec510540d522f13c2c65448412f8af65240cc953fbddc09bf7662e0089",
@@ -951,11 +951,11 @@
     "src/rules/activities/spell-cache.ts": "6850d6e52b92c895aa828e19df626fe1b7a9cad9dd8b9e2d6d36b529a6f8ad37",
     "src/rules/activities/weapon-modes.ts": "35c443b91226d16f29c51cef4ce0c35c8b2bcdbf58bce8c96b8e8fdc88fb299f",
     "src/rules/effects/final-flags.ts": "71a8963a50532e4d3b1c61554dc1bf9ae3ff436c9f4fbdf8245d2780ee51433e",
-    "src/rules/effects/final.ts": "736969071eea0ce0c0b4ddf723d17f28cff0b05d752caea0d19f6dd377265ec5",
+    "src/rules/effects/final.ts": "29982c8a8a2b780df6e5427516343ce926ed2c4e117e9c4e78b734783a1f4db8",
     "src/rules/effects/items.ts": "6d4ce97ac02169447d9bf92477d439f849dd08a2d5d7a35fd423780e63f74c96",
     "src/rules/evaluate.ts": "378a5ca921992bae1c45db8939a645620259030b1a82d04e42849cc99676d5eb",
     "src/rules/model.ts": "70d92d0a4136a559678a3a8b7ce1930672d48d0ad890011e13024a210a137534",
-    "src/rules/shared/context.ts": "2336a53a7522682037bcda49e16ceaf99e0aa91a1c26520235b6244d17feb0f4",
+    "src/rules/shared/context.ts": "852ed77f5a7a44fc12e836e139080cbb27b1475960c4926f8ce62219ba390128",
     "src/rules/shared/d20.ts": "b6d02001db32857ccb4ff06206d1bbc26c9cc9241aa50efb9f4c5b6a300c3225",
     "src/rules/shared/dice-expression.ts": "79c67d66aa15e8b10ab058c5d452d280150312e36add279454d5924c4a6f3f0b",
     "src/rules/shared/identifiers.ts": "249033aaa4d959be24ac87546fe182640194dfd5f3c1b25d263e20fd2caf99f4",
@@ -1029,12 +1029,12 @@
     "src/tests/rules-ammunition.test.ts": "d01d1ee79be5ffdaba7ff3500eb2e31a309a30080ea08d79fdd0b38a08b80bf2",
     "src/tests/rules-damage-rules.test.ts": "f05efcca9ae12d19f23f73ec36b98edb742ecda48e68c507bdf223553393f458",
     "src/tests/rules-roll-rules.test.ts": "849489d78d5216c53d3b6b2483fd6dae3f77f231464b99a52601fe874454e460",
-    "src/rules/effects/configured-predicates.ts": "ca379eabb8b8201dfac77daf0a830b6b396b975d8b5129a6dba68cd8e2673a6c",
+    "src/rules/effects/configured-predicates.ts": "d98c7b18964fb15f4fb09dfd1657c03117b0908084e989ef9e1b8e9742335204",
     "src/rules/activities/enchantment-riders.ts": "ba8bdeb1f87fac69724c6e3d634cf52d46061ed9345f3461c908ecfa2124644c",
     "src/server/commands/enchantment-riders.ts": "5dc6d0fb6c963e8b5f1d56df310b5f754ebaf2176b844eb7714551786010c6c2",
-    "src/rules/effects/application.ts": "203c6b68a74b63da73d1d40b73b6cd9ee8da2df81760a17f9ded7dffed1778b2",
+    "src/rules/effects/application.ts": "8eb72d3ea28c8ece584e0b6ed6e1aa8daec3110710cc0079120edf522df60e1f",
     "src/rules/shared/phase-values.ts": "3d9eb351000ebf06a7806a4dd59a05bd06c2fb400c7eb060d48c3dfa62beadb4",
-    "src/rules/shared/casting.ts": "719b7d6b94de53d803515639b55b00a6ed5a0ae28c9a3769d8b140cce258b019",
+    "src/rules/shared/casting.ts": "85d07cf45891917aec181848d40ba8ed42c07be87e4fe12e591d29ca10636d4d",
     "src/tests/rules-casting.test.ts": "b7505c27effc7d6debe188d6b2ae92144861289ebad50923cddb335c0ef3da3e",
     "src/rules/activities/responses.ts": "cae9d85eae6752dabae835631292be7af4d3e68a9a93c2cfeb1c07777d3fce57",
     "src/rules/items/tools/abilities.ts": "e8a1dca5058f6eda631d8643969db25badd5fcb1518e16f026f05b88e59bdc49",
@@ -1063,7 +1063,7 @@
     "src/rules/shared/hit-dice-values.ts": "8a42808c0a172e183d0134ae442cc3e1508bfae7e16c51c8ec1006d9a1759d56",
     "src/rules/effects/item-strings.ts": "b4e00ba9ca35e191bb226096f21d9da33260d6d010633a7f5aed97dd6fe05580",
     "src/rules/shared/proficiency-values.ts": "d99b4f3d500da378fee78f5130412a7ea962df139bfd61a16f05f1efbe282230",
-    "src/rules/shared/item-proficiency.ts": "10d252a53b82108bcb8177114fce537ec9d25f887debf5524a2ca644090db776",
+    "src/rules/shared/item-proficiency.ts": "a643acb80364dd4a9aef199a1f88b2e432ad87cc6dd2422cc9320e267aa43954",
     "src/rules/shared/currency.ts": "857675c4cbdad923da0f77b3e1f208fa95fd88b4777a904f81c562c63e9ee8bf",
     "src/rules/shared/creature-type.ts": "fa387bf47bddb4d4bf5ee1122d1e63b4e1b95a1312f8e88336d9c7bc6972456a",
     "src/rules/activities/response-plan.ts": "72cf9cc73700303e6bd473a94afc089e4963392ef728667adc8da41e349c9b5f",
@@ -1080,15 +1080,17 @@
     "src/tests/rules-item-numeric.test.ts": "0c2b26022d87aebc3a0572a15e7ddf299f3e008abff1aeb204595cbe0a2f554d",
     "src/tests/deterministic-formula.test.ts": "eca838bdb820b980e3e3eb2afeea9f2d3393e35c85e3357462648c7dcf9f9d85",
     "src/rules/shared/species-attributes.ts": "716bb8999e12db61d7380dfa71ce483636fcc0c2d1420791b917f46bb08e9202",
-    "src/tests/rules-species-attributes.test.ts": "eb1a6aab814fdd88259ac7fe3209330d711eb265e6a7bf2993c27b134c4d0575"
+    "src/tests/rules-species-attributes.test.ts": "eb1a6aab814fdd88259ac7fe3209330d711eb265e6a7bf2993c27b134c4d0575",
+    "src/rules/shared/class-casting.ts": "375dc1195728eb5310ee8bbb6ac754609d61d09c00955229416bc4dc5269a259",
+    "src/tests/rules-class-casting.test.ts": "d93da5c4f90b2442076724e6a7f63a5416006914ed845d979d83eafa615b0bbb"
   },
   "verification": {
-    "moduleSuites": 73,
+    "moduleSuites": 76,
     "toolingFiles": 9,
     "toolingChecks": 62,
-    "typedFiles": 499,
-    "fullCheckpoint": "XP checkpoint:73 module suites,9 tooling suites/62 checks pass. Native64-case table oracle passes. /tmp/sd-experience-checkpoint.log. 499-file typing passes.",
-    "followup": "Additional focused fresh-predicate regression passes;499-file typing passes. No live acceptance.",
+    "typedFiles": 506,
+    "fullCheckpoint": "Class-casting checkpoint:76 module suites,9 tooling suites/62 checks pass. Four installed-method cases and prior-code/current-code reproduction pass. /tmp/sd-class-casting-checkpoint.log. 506-file typing passes.",
+    "followup": "Source-preservation, exact identity, cached phase and scoped formula/filter/application checks pass. No live acceptance.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

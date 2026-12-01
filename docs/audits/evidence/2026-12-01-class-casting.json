@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Execute installed SpellcastingField.prepareData. Prepared actor abilities, attack/DC, proficiency, condition reduction and numeric simplifyBonus collaborator are supplied explicitly. Standard full progression mapping is supplied; no slots property exists in native standard spell configuration.",
+  "phaseEvidence": "Actor5e.applyActiveEffects(final) invokes Item5e.prepareFinalAttributes and _prepareSpellcasting before super.applyActiveEffects. ClassData and SubclassData call SpellcastingField.prepareData; CreatureTemplate.getRollData exposes raw class/subclass system objects.",
+  "rows": [
+    {
+      "input": {
+        "name": "equal",
+        "ability": "int",
+        "msak": 2,
+        "rsak": 2,
+        "levels": 5,
+        "parentLevels": null,
+        "preparation": 9,
+        "prof": 3,
+        "mod": 4,
+        "attackBonus": 1,
+        "dc": 16,
+        "reduction": -2
+      },
+      "result": {
+        "ability": "int",
+        "progression": "full",
+        "preparation": {
+          "formula": "9",
+          "max": 9
+        },
+        "type": "spell",
+        "levels": 5,
+        "attack": 8,
+        "save": 16
+      }
+    },
+    {
+      "input": {
+        "name": "unequal",
+        "ability": "int",
+        "msak": 2,
+        "rsak": 3,
+        "levels": 5,
+        "parentLevels": null,
+        "preparation": 9,
+        "prof": 3,
+        "mod": 4,
+        "attackBonus": 1,
+        "dc": 16,
+        "reduction": -2
+      },
+      "result": {
+        "ability": "int",
+        "progression": "full",
+        "preparation": {
+          "formula": "9",
+          "max": 9
+        },
+        "type": "spell",
+        "levels": 5,
+        "attack": 6,
+        "save": 16
+      }
+    },
+    {
+      "input": {
+        "name": "blank",
+        "ability": "",
+        "msak": 2,
+        "rsak": 2,
+        "levels": 5,
+        "parentLevels": null,
+        "preparation": 9,
+        "prof": 3,
+        "mod": 4,
+        "attackBonus": 1,
+        "dc": 16,
+        "reduction": -2
+      },
+      "result": {
+        "ability": "",
+        "progression": "full",
+        "preparation": {
+          "formula": "9",
+          "max": 9
+        },
+        "type": "spell",
+        "levels": 5,
+        "attack": 3,
+        "save": 11
+      }
+    },
+    {
+      "input": {
+        "name": "subclass",
+        "ability": "int",
+        "msak": 2,
+        "rsak": 2,
+        "levels": null,
+        "parentLevels": 7,
+        "preparation": 9,
+        "prof": 3,
+        "mod": 4,
+        "attackBonus": 1,
+        "dc": 16,
+        "reduction": -2
+      },
+      "result": {
+        "ability": "int",
+        "progression": "full",
+        "preparation": {
+          "formula": "9",
+          "max": 9
+        },
+        "type": "spell",
+        "levels": 7,
+        "attack": 8,
+        "save": 16
+      }
+    }
+  ],
+  "limits": "Offline method oracle; actor preparation, reference binding, caller visibility and failure cases use independent module regressions. No live world mutation or native browser acceptance.",
+  "regression": {
+    "beforeCommit": "389a2b4",
+    "formula": "@classes.wizard.spellcasting.preparation.max + @classes.wizard.spellcasting.save",
+    "fixture": "Level5 wizard; INT18; no extra bonuses.",
+    "before": null,
+    "after": "24",
+    "method": "Isolated prior-HEAD final preparation bundle versus current bundle; no checkout mutation."
+  }
+}

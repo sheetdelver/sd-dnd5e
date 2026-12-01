@@ -89,7 +89,8 @@ function casterSection(caster: Caster, index: number, context: RulesContext, pre
     const values = castingValues(context, ability, bindings);
     const rawPreparation=record(casting.preparation).formula??'';
     const expression=typeof rawPreparation==='string'?boundFormula(rawPreparation,bindings,context.expressions):typeof rawPreparation==='number'?String(rawPreparation):null;
-    const prep=expression===null?null:formula(expression,{});
+    const snapshot=context.preparedClassCasting?.get(selected);
+    const prep=snapshot?snapshot['preparation.max']:expression===null?null:formula(expression,{});
     return { id: `casting-class-${index}`, title: `${itemName(item)} spellcasting`, ruleId: 'character/casting-class', cells: [
         { id: 'progression', label: 'Progression', state: caster.reason ? 'pending' : 'source', value: caster.reason ? null : progression, note: caster.reason },
         { id: 'ability', label: 'Casting ability', state: caster.reason ? 'pending' : 'source', value: caster.reason ? null : ability?.toUpperCase() ?? 'None configured' },
