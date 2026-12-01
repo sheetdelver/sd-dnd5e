@@ -39,7 +39,7 @@ console.log('Shared effect scalars: nullable overrides, initialization, movement
 
 // Native6.1.2 ability maxima and MovementField. Species hover is prepared BEFORE
 // initial effects; a late false must not be overwritten by that species again.
-const movementActor:any={type:'character',system:{abilities:{str:{value:32,max:null}},attributes:{movement:{speeds:{walk:'30',fly:'40'},units:'ft',hover:false,ignoredDifficultTerrain:['ice']}}},
+const movementActor:any={type:'character',system:{details:{race:'race'},abilities:{str:{value:32,max:null}},attributes:{movement:{speeds:{walk:'30',fly:'40'},units:'ft',hover:false,ignoredDifficultTerrain:['ice']}}},
     items:[{_id:'race',type:'race',system:{movement:{hover:true}}}],effects:[{system:{changes:[
         change('abilities.str.max',30),change('attributes.movement.hover',false),
         change('attributes.movement.ignoredDifficultTerrain','snow','add'),
@@ -65,7 +65,7 @@ assert.equal(movementCells(movementActor).find(c=>c.id==='ignoredDifficultTerrai
 assert.equal(mappedMovement.sourceContext.actor.system&&pathValue(mappedMovement.sourceContext.actor,'system.attributes.movement.hover'),false);
 assert.deepEqual(originalMovement.system,movementActor.system,'Neither phase mutates source fields');
 
-const special:any={type:'character',system:{attributes:{senses:{special:'Actor sense'}}},items:[{_id:'race',type:'race',system:{senses:{special:'Species sense'}}}],effects:[{system:{changes:[change('attributes.senses.special','See invisible creatures')]}}]};
+const special:any={type:'character',system:{details:{race:'race'},attributes:{senses:{special:'Actor sense'}}},items:[{_id:'race',type:'race',system:{senses:{special:'Species sense'}}}],effects:[{system:{changes:[change('attributes.senses.special','See invisible creatures')]}}]};
 const specialCell=(source:any)=>evaluateCharacter(source).groups.flatMap(g=>g.sections).find(s=>s.ruleId==='character/senses')!.cells.find(c=>c.id==='special')!;
 assert.equal(specialCell(special).value,'See invisible creatures','Override follows species preparation, without appending species twice');
 special.effects[0].system.changes=[{...change('attributes.senses.special','; Final sense','add'),phase:'final'}];

@@ -1,3 +1,4 @@
+import {prepareSpeciesAttributes} from './shared/species-attributes';
 import {prepareExperience,bindExperience} from './shared/experience';
 import {prepareCreatureType} from './shared/creature-type';
 import {prepareCurrency} from './shared/currency';
@@ -209,8 +210,10 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     const enchanted = projectItemEnchantments(sourceContext, sourceEffectsPlan);
     prepareAttunement(enchanted.actor,enchanted.unresolvedItems);
     const initialTypePrepared=prepareCreatureType(enchanted.actor);
+    const speciesAttributesPrepared=prepareSpeciesAttributes(enchanted.actor,options.distanceUnit);
     const initialContext = buildRulesContext(enchanted.actor, options);
     initialContext.creatureTypePrepared=initialTypePrepared;
+    initialContext.speciesAttributesPrepared=speciesAttributesPrepared;
     initialContext.experiencePrepared=sourceContext.experiencePrepared;bindExperience(initialContext);
     const effects = planEffects(initialContext), projection = projectEffects(initialContext, effects);
     const actorIssues = [...projection.issues];
@@ -219,6 +222,7 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     const preparedProficiency = projection.numeric.find(result => result.key === 'system.attributes.prof');
     const context = buildRulesContext(projection.actor, options, preparedProficiency?.value);
     context.creatureTypePrepared=initialTypePrepared;
+    context.speciesAttributesPrepared=speciesAttributesPrepared;
     context.experiencePrepared=initialContext.experiencePrepared;bindExperience(context);
     context.preparedHover = pathValue(projection.actor,'system.attributes.movement.hover') === true ? true
         : pathValue(projection.actor,'system.attributes.movement.hover') === false ? false : null;

@@ -19,6 +19,23 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — selected species and effect order
+
+Movement and senses now use the exact selected-species link already used by
+creature type. Shared inheritance runs before initial Actor effects, matching
+`Actor5e.applyActiveEffects` → `CharacterData.prepareEmbeddedData`. This fixes
+both ambiguous item-list inference and effects starting from empty actor fields:
+the previous committed projection produced5ft/30ft from species35ft/120ft plus
+initial5ft/30ft changes; corrected results are40ft/150ft. Explicit zero ranges,
+false hover and replacement special text are not overwritten by later inheritance.
+
+The [installed-method oracle](evidence/2026-12-01-species-attributes.json) covers
+selected/no species and explicit overrides. Focused tests cover exact links with
+multiple same-name items, concealment/dangling/duplicate IDs, independent actor
+values, effect order and unchanged source. Existing synthetic fixtures now record
+the native species ID when inheritance is intended; frozen native captures were
+not rewritten. No UI layout, source write or Core contract change.
+
 ## December1 — deterministic function compilation
 
 An explicit Math function registry now extends the shared deterministic evaluator.

@@ -1,3 +1,4 @@
+import {speciesAttributes} from './species-attributes';
 import {communicationTarget} from './communication';
 import {damageDefenses,HEALTH_TYPES} from './damage';
 import {setProjectedValue} from '../effects/project';
@@ -86,25 +87,17 @@ export function traitSections(context: RulesContext): RuleSection[] {
 const SENSES: Record<string, string> = { darkvision: 'Darkvision', blindsight: 'Blindsight', tremorsense: 'Tremorsense', truesight: 'Truesight' };
 export function preparedSpecialSenses(context:RulesContext):string|null {
     if(context.preparedSpecialSenses!==undefined)return context.preparedSpecialSenses;
-    const source=record(record(record(context.actor.system).attributes).senses);
-    const species=context.owned.filter(item=>item.type==='race'&&record(item.system).identified!==false);
-    const racial=species.length===1?record(record(species[0].system).senses):{};
-    if(species.length>1||[source.special,racial.special].some(value=>value!=null&&typeof value!=='string'))return null;
-    return [text(source.special),text(racial.special)].filter(Boolean).join(';');
+    const source=speciesAttributes(context,'senses');
+    return typeof source.special==='string'?source.special:null;
 }
 export function sensesSection(context: RulesContext, snapshot?:Record<string,number|null>): RuleSection {
-    const source = record(record(record(context.actor.system).attributes).senses), ranges = record(source.ranges);
-    const species = context.owned.filter(item => item.type === 'race' && record(item.system).identified !== false);
-    const racial = species.length === 1 ? record(record(species[0].system).senses) : {}, racialRanges = record(racial.ranges);
-    const units = text(source.units) ?? text(racial.units) ?? context.options.distanceUnit;
+    const source=speciesAttributes(context,'senses'),ranges=record(source.ranges),units=text(source.units);
     const cells = Object.entries(SENSES).map(([key, label]): RuleCell => {
-        // Native prepareRace fills null ranges; an explicit zero overrides the species.
-        const fallback = ranges[key] === null || ranges[key] === undefined;
-        const raw = fallback ? racialRanges[key] ?? 0 : ranges[key];
+        const raw = ranges[key];
         const final = context.finalNumbers?.[`system.attributes.senses.ranges.${key}`];
         const value = final ? final.value : number(raw);
-        if(snapshot) snapshot[`attributes.senses.ranges.${key}`]=fallback&&species.length>1?null:value;
-        const valid = value !== null && Number.isInteger(value) && value >= 0 && !(fallback && species.length > 1);
+        if(snapshot) snapshot[`attributes.senses.ranges.${key}`]=value;
+        const valid = value !== null && Number.isInteger(value) && value >= 0;
         return { id: key, label, state: valid ? 'base' : 'pending', value: valid ? units ? `${value} ${units}` : value : null,
             note: valid ? `Actor range with species fallback. Final mapped range effects included.${units ? '' : ' Distance units are not recorded.'}`
                 : 'A sense range or the selected species needs valid source data.' };

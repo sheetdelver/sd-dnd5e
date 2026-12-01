@@ -295,3 +295,9 @@ The shared deterministic parser includes an explicit standard Math function map.
 it does not execute callbacks, sample random terms or broaden the host grammar.
 Function arity, input size, nesting, finite domains and numeric bounds remain
 qualified. Configured function overrides and arbitrary scripts remain unsupported.
+
+`shared/species-attributes.ts` resolves the exact selected species and prepares
+movement/senses before initial Actor effects. The prepared marker prevents
+re-inheritance after a zero or false effect. Creature type shares the resolver;
+missing references are not repaired by singleton or name. Standalone rule readers
+use the same preparation, and source controls retain original stored values.

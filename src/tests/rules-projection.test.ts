@@ -33,6 +33,7 @@ native.effects=[{name:'Native feature grants',system:{changes:[
     change('system.attributes.senses.ranges.truesight',30,'upgrade'),
 ]}}];
 native.system.attributes.senses={ranges:{darkvision:null,truesight:null,blindsight:null}};
+native.system.details={race:'species'};
 native.items.push({_id:'species',type:'race',system:{senses:{ranges:{darkvision:60,blindsight:10}}}});
 const nativeBefore=JSON.stringify(native),options={rulesVersion:'modern' as const,proficiencyMode:'bonus' as const,initiativeScore:'none' as const,initiativeTiebreaker:false,distanceUnit:'ft' as const};
 const nativeModel=evaluateCharacter(native,options);
@@ -44,7 +45,7 @@ assert.equal(sense(nativeModel,'truesight'),'30 ft');
 assert.equal(sense(nativeModel,'blindsight'),'10 ft');
 assert.equal(JSON.stringify(native),nativeBefore);
 native.effects[0].system.changes.push(change('system.attributes.senses.ranges.blindsight',30,'downgrade'));
-assert.equal(sense(evaluateCharacter(native,options),'blindsight'),'10 ft','Downgrade against null retains null and the later species fallback');
+assert.equal(sense(evaluateCharacter(native,options),'blindsight'),'10 ft','Downgrade compares the already prepared species range');
 native.effects[0].system.changes[0].phase='final';
 assert.equal(rollFormula(findRoll(evaluateCharacter(native,options),'initiative:initiative')!),'2d20kh1+1','Legacy initiative effect shim also reaches final roll modes');
 native.effects[0].disabled=true;

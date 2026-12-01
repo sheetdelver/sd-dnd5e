@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "cc8154e",
-  "implementationState": "Registered deterministic Math functions and static function compilation now feed shared prepared values and SDK-bound dice formulas; random/custom/script contexts remain qualified gaps.",
+  "moduleBase": "a6c8ce6",
+  "implementationState": "Selected-species movement, senses, hover and special text now share exact-link resolution with creature type and run before initial actor effects, without repeated inheritance.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -206,7 +206,7 @@
         "src/rules/activities/evaluate.ts"
       ],
       "native": "module/data/item/feat.mjs; module/documents/activity/mixin.mjs",
-      "limit": "Common native feature families now include initiative/senses, numeric progression, AC formulas, class/status predicates, critical flags/mastery and resource recovery. Offline613-item probe is not feature-by-feature acceptance; rider bundles, durations and special workflows remain incomplete. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown."
+      "limit": "Common native feature families now include initiative/senses, numeric progression, AC formulas, class/status predicates, critical flags/mastery and resource recovery. Offline613-item probe is not feature-by-feature acceptance; rider bundles, durations and special workflows remain incomplete. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown. Selected species now shares exact link and pre-initial movement/senses preparation with creature type; singleton inference and post-effect re-inheritance are removed."
     },
     {
       "id": "C1",
@@ -940,7 +940,7 @@
   },
   "implementationFiles": {
     "module/server.ts": "ae3cda849c04eb11ddc294c190d0d931409daed549cc55bc1246cc6f8a8fc45d",
-    "src/rules/README.md": "6c07202e3878f4b0af96b51225804cbc768c3fab4f542176545858262c1452ca",
+    "src/rules/README.md": "4bd2fbc8a4d58ee0145882c8fa416a0573897d90ba729e379059753fd6027091",
     "src/rules/activities/attack.ts": "1b52a395da3c90ba6b6e2a03072df5205ede49644b10c5694103fb288e5fb965",
     "src/rules/activities/consumption.ts": "2cf28864c3f0da236197466819db70f31bc1ef60e42b89748990402047ca4bb7",
     "src/rules/activities/enchantment.ts": "8e37a9ec510540d522f13c2c65448412f8af65240cc953fbddc09bf7662e0089",
@@ -953,9 +953,9 @@
     "src/rules/effects/final-flags.ts": "71a8963a50532e4d3b1c61554dc1bf9ae3ff436c9f4fbdf8245d2780ee51433e",
     "src/rules/effects/final.ts": "736969071eea0ce0c0b4ddf723d17f28cff0b05d752caea0d19f6dd377265ec5",
     "src/rules/effects/items.ts": "6d4ce97ac02169447d9bf92477d439f849dd08a2d5d7a35fd423780e63f74c96",
-    "src/rules/evaluate.ts": "ce01a816abb4664cb6bef9792649759f145232429641cbe9f4cb389d3c47e726",
+    "src/rules/evaluate.ts": "378a5ca921992bae1c45db8939a645620259030b1a82d04e42849cc99676d5eb",
     "src/rules/model.ts": "70d92d0a4136a559678a3a8b7ce1930672d48d0ad890011e13024a210a137534",
-    "src/rules/shared/context.ts": "8b7da810e066a1f460a764235dcded80e3d2637690ff68db7125c3b7c94fd2c9",
+    "src/rules/shared/context.ts": "2336a53a7522682037bcda49e16ceaf99e0aa91a1c26520235b6244d17feb0f4",
     "src/rules/shared/d20.ts": "b6d02001db32857ccb4ff06206d1bbc26c9cc9241aa50efb9f4c5b6a300c3225",
     "src/rules/shared/dice-expression.ts": "79c67d66aa15e8b10ab058c5d452d280150312e36add279454d5924c4a6f3f0b",
     "src/rules/shared/identifiers.ts": "249033aaa4d959be24ac87546fe182640194dfd5f3c1b25d263e20fd2caf99f4",
@@ -1005,10 +1005,10 @@
     "src/rules/effects/numeric-targets.ts": "07c515a392d2423215c74a693fe715837c76c85f4191ff4d70be125b230c5c40",
     "src/rules/effects/numeric.ts": "07aa15ccbf5c813af4fb7e6509859bab7bb85f9ecd33560683a2f743ab9d9604",
     "src/rules/effects/project.ts": "eec72ccd56d715651bfbda3bed3737606093c3eba0afb5d967166c50097eec99",
-    "src/rules/shared/defenses.ts": "a920d9ffe66a13d5f5ad3a47afb74bb5b68a99899e375bacdfdc4b0d6427d391",
-    "src/tests/rules-effect-scalars.test.ts": "926e33cbbc1d334721489a84e4489dc2d87b5207fdd8288d23e5eefbc0f9a782",
+    "src/rules/shared/defenses.ts": "2f3c145215838f345ba792ef672a756b491ef2b268b311a690be30fdf402d32f",
+    "src/tests/rules-effect-scalars.test.ts": "4d188c1fb185938e7ae9c1c49dd7242eba4e2055dffe4b2d7b4a11c824561275",
     "src/rules/shared/physical.ts": "3fdb70662928747deefb88f67d5f4fcc6452bca4ad675314ece785a73d49bae2",
-    "src/rules/shared/traits.ts": "ab56d0d4c50c057679fe6ce07768bb1531319d70dc9a8be8988b5617e29e5a54",
+    "src/rules/shared/traits.ts": "07d0d74908e6adcae35d5c7db5c85d21b7ea046cd730b966c211044509fea1b3",
     "src/tests/rules-physical.test.ts": "29a5540036d3ccba9d8b77c62a7109a70b2f58181a1615d39f095db028b97179",
     "src/rules/effects/actor-strings.ts": "8b65847677f72cfceb73a807ed198f42512fddb715515e685c66d41d0bb8a8ff",
     "src/logic/preparation/damage-source.ts": "59c1e8218ac7c2f7d83799d1ff9a84d7ebd2796d6a09a159614248698b961e0d",
@@ -1065,7 +1065,7 @@
     "src/rules/shared/proficiency-values.ts": "d99b4f3d500da378fee78f5130412a7ea962df139bfd61a16f05f1efbe282230",
     "src/rules/shared/item-proficiency.ts": "10d252a53b82108bcb8177114fce537ec9d25f887debf5524a2ca644090db776",
     "src/rules/shared/currency.ts": "857675c4cbdad923da0f77b3e1f208fa95fd88b4777a904f81c562c63e9ee8bf",
-    "src/rules/shared/creature-type.ts": "f57c12265a1119fa503294e98c037a6a34830a08936b684a1bd9920dd5720286",
+    "src/rules/shared/creature-type.ts": "fa387bf47bddb4d4bf5ee1122d1e63b4e1b95a1312f8e88336d9c7bc6972456a",
     "src/rules/activities/response-plan.ts": "72cf9cc73700303e6bd473a94afc089e4963392ef728667adc8da41e349c9b5f",
     "src/server/commands/activity-response.ts": "71fe71ff77033187bbb1cb4d2bc235ff1f3355a4f95386e3ab9033b2b5b6ba22",
     "src/server/routes/activity-response.ts": "1e09b6be581d64023bebcec224cf319dd0dd7f3cd38213cf6cea876117ded64f",
@@ -1078,7 +1078,9 @@
     "src/server/commands/enchantment-sources.ts": "4be0f7bcc7da5a772449269d45d2e199cef9c552da3be4ae9747552009710d71",
     "src/rules/effects/item-numeric.ts": "b6c7be90a2a7fbdb16f3b29c39a5b52abe76c5b9246de01584e65da6536c470a",
     "src/tests/rules-item-numeric.test.ts": "0c2b26022d87aebc3a0572a15e7ddf299f3e008abff1aeb204595cbe0a2f554d",
-    "src/tests/deterministic-formula.test.ts": "eca838bdb820b980e3e3eb2afeea9f2d3393e35c85e3357462648c7dcf9f9d85"
+    "src/tests/deterministic-formula.test.ts": "eca838bdb820b980e3e3eb2afeea9f2d3393e35c85e3357462648c7dcf9f9d85",
+    "src/rules/shared/species-attributes.ts": "716bb8999e12db61d7380dfa71ce483636fcc0c2d1420791b917f46bb08e9202",
+    "src/tests/rules-species-attributes.test.ts": "eb1a6aab814fdd88259ac7fe3209330d711eb265e6a7bf2993c27b134c4d0575"
   },
   "verification": {
     "moduleSuites": 73,

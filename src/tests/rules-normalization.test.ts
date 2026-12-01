@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {findRoll, rollFormula} from '../rules/shared/rolls';
 import { evaluateCharacter } from '../rules/evaluate';
-const actor: any = { type: 'character', system: { abilities: { str: { value: 16 }, dex: { value: 14 }, wis: { value: 14 } }, attributes: { ac: { calc: 'default', flat: null }, movement: { units: null } }, bonuses: { abilities: { check: '1' } } },
+const actor: any = { type: 'character', system: { details:{race:'r'}, abilities: { str: { value: 16 }, dex: { value: 14 }, wis: { value: 14 } }, attributes: { ac: { calc: 'default', flat: null }, movement: { units: null } }, bonuses: { abilities: { check: '1' } } },
     items: [{ _id: 'f', type: 'class', system: { identifier: 'fighter', levels: 5 } }, { _id: 'r', type: 'race', system: { movement: { walk: '30', units: null } } },
         { _id: 's', name: 'Shield', type: 'equipment', system: { equipped: true, type: { value: 'shield' }, properties: [], armor: { value: 2 } }, effects: [{ type: 'enchantment', transfer: true, system: { changes: [
             { key: 'system.properties', value: 'mgc', type: 'add' }, { key: 'system.armor.magicalBonus', value: 1, type: 'upgrade' }, { key: 'name', value: '{} +1', type: 'override' },

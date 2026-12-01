@@ -16,6 +16,7 @@ export interface RulesContext {
     /** Earlier formula inputs retained when constructing fresh execution views. */
     preparedFormulaInputs?: {bindings:Record<string,number>; expressions:Record<string,string>};
     /** Species hover prepared once before initial effects. */
+    speciesAttributesPrepared?: boolean;
     preparedHover?: boolean | null;
     preparedSpecialSenses?: string | null;
     /** Final scale formula aliases; prepared consumers retain expressions. */

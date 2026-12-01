@@ -2,6 +2,14 @@
 
 ## Current rules architecture
 
+Selected-species movement, senses, hover and special text are prepared once before
+initial actor effects, using the same exact `system.details.race` resolver as
+creature type. No singleton or display-name inference is used. Actor movement
+values and explicit zero senses retain native override behavior; effects applied
+after inheritance cannot trigger a second fallback. Missing/concealed/ambiguous
+links make inherited values unknown while independent recorded values remain
+usable. Source controls still use the unmodified source context.
+
 The shared deterministic parser maps explicitly registered standard Math functions,
 including integer rounding, roots, logarithms, trigonometry and bounded multi-input
 helpers. It never evaluates JavaScript or configured function callbacks. Static

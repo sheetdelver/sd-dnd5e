@@ -1,3 +1,4 @@
+import {selectedSpecies} from './species-attributes';
 import type {RulesContext} from './context';
 import type {RuleFilterRead606} from '../../logic/preparation/constant-filters';
 import {record} from './source';
@@ -9,13 +10,12 @@ export function prepareCreatureType(actor:Record<string,unknown>):boolean {
     if(actor.type!=='character')return false;
     const system=record(actor.system),details=record(system.details);
     if([actor.system,system.details].some(value=>value!==undefined&&(value===null||typeof value!=='object'||Array.isArray(value))))return false;
-    const id=details.race,items=Array.isArray(actor.items)?actor.items.map(record):[];
-    const linked=typeof id==='string'?items.filter(item=>item._id===id):[];
+    const selected=selectedSpecies(actor);
     let source:Record<string,unknown>|null;
-    if(id==null||id==='')source={value:'humanoid'};
-    else if(linked.length!==1||linked[0].type!=='race'||record(linked[0].system).identified===false)source=null;
+    if(selected.state==='none')source={value:'humanoid'};
+    else if(selected.state!=='available')source=null;
     else {
-        const raw=record(linked[0].system).type;
+        const raw=record(selected.item.system).type;
         source=raw===undefined?{value:'humanoid'}:raw!==null&&typeof raw==='object'&&!Array.isArray(raw)?record(raw):null;
     }
     const type=Object.fromEntries(['value','subtype','custom'].map(key=>{

@@ -1,3 +1,4 @@
+import {speciesAttributes} from './species-attributes';
 import type { RuleCell, RuleSection } from '../model';
 import type { RulesContext } from './context';
 import { number, record, text, pending, pathValue } from './source';
@@ -85,10 +86,7 @@ const MOVEMENT: Record<string, string> = { walk: 'Walking', burrow: 'Burrowing',
 // Native 6.1.2 uses simplified distance conversions, not physical SI conversion.
 const FEET_PER_UNIT: Record<string, number> = { ft: 1, mi: 5280, m: 10 / 3, km: 10000 / 3 };
 export function preparedMovement(context: RulesContext) {
-    const system = record(context.actor.system), source = record(record(system.attributes).movement), speeds = record(source.speeds);
-    const species = context.owned.filter(item => item.type === 'race' && record(item.system).identified !== false);
-    const racial = species.length === 1 ? record(record(species[0].system).movement) : {};
-    const racialSpeeds = record(racial.speeds), units = text(source.units) ?? text(racial.units) ?? context.options.distanceUnit;
+    const source=speciesAttributes(context,'movement'),speeds=record(source.speeds),units=text(source.units);
     const { armor } = equipment(context), strength = context.bindings['abilities.str.value'];
     const requirement = number(record(armor?.system).strength) ?? 0;
     const ignores = record(record(context.actor.flags).dnd5e).ignoreArmorSpeedReduction === true;
@@ -99,11 +97,10 @@ export function preparedMovement(context: RulesContext) {
     const reduced = conditionReduction === 0 ? 0 : units && Object.hasOwn(FEET_PER_UNIT, units) ? conditionReduction / FEET_PER_UNIT[units] : null;
     const multiplier = (source.multiplier === undefined ? 1 : number(source.multiplier));
     const values = Object.fromEntries(Object.entries(MOVEMENT).map(([key]) => {
-        const own = speeds[key], fallback = !own;
-        const raw = fallback ? racialSpeeds[key] ?? '' : own;
+        const raw = speeds[key];
         const speed = formula(raw, context.bindings);
         const unavailable = speed === null || bonus === null || reduction === null || reduced === null || multiplier === null || needsStrength && strength === undefined
-            || fallback && species.length > 1 || armor && record(armor.system).identified === false;
+            || armor && record(armor.system).identified === false;
         const restricted = condition?.noMovement || condition?.crawl && key !== 'walk';
         const remaining = Math.max(0, (restricted ? 0 : speed ?? 0) - (reduction ?? 0) - (reduced ?? 0));
         let value = unavailable ? null : remaining * multiplier! > 0 ? Math.max(0, remaining + bonus!) * multiplier! * (condition?.halfMovement ? .5 : 1) : 0;
@@ -116,7 +113,7 @@ export function preparedMovement(context: RulesContext) {
         return [key,value];
     }));
     const hover=context.preparedHover!==undefined?context.preparedHover
-        :species.length>1||source.hover!=null&&typeof source.hover!=='boolean'||racial.hover!=null&&typeof racial.hover!=='boolean'?null:source.hover===true||racial.hover===true;
+        :typeof source.hover==='boolean'?source.hover:null;
     return {values,units,hover};
 }
 export function movementSection(context: RulesContext): RuleSection {

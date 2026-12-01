@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { buildRulesContext } from '../rules/shared/context';
 import { sensesSection, traitSections } from '../rules/shared/traits';
-const actor = { system: { attributes: { senses: { ranges: { darkvision: null, blindsight: 0 }, special: 'Keen hearing' } }, traits: {
+const actor = { system: { details:{race:'species'}, attributes: { senses: { ranges: { darkvision: null, blindsight: 0 }, special: 'Keen hearing' } }, traits: {
     armorProf: { value: ['lgt', 'med'], custom: 'Ceremonial armor' }, weaponProf: { value: ['sim'] },
     languages: { value: ['common', 'ignan'], custom: 'Local dialect', communication: { telepathy: { value: 30, units: 'ft' } } },
     dr: { value: ['fire', 'slashing'], bypasses: ['mgc'], custom: 'While sheltered' }, di: { value: ['poison'] }, ci: { value: ['charmed'] },
-} }, items: [{ type: 'race', system: { senses: { ranges: { darkvision: 120, blindsight: 10 }, units: 'ft', special: 'Ancestral sense' } } }] };
+} }, items: [{ _id:'species', type: 'race', system: { senses: { ranges: { darkvision: 120, blindsight: 10 }, units: 'ft', special: 'Ancestral sense' } } }] };
 const before = JSON.stringify(actor), context = buildRulesContext(actor), senses = sensesSection(context), traits = traitSections(context);
 const cell = (section: typeof senses, id: string) => section.cells.find(c => c.id === id)!;
 assert.equal(cell(senses, 'darkvision').value, '120 ft');

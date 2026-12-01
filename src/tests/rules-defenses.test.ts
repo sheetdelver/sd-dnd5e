@@ -9,9 +9,9 @@ const armor = (type: string, value: number, dex: number | null = null) => ({ typ
     type: { value: type }, equipped: true, armor: { value, dex, magicalBonus: '1' }, properties: ['mgc'], strength: 15,
     attunement: 'required', attuned: false,
 } });
-const actor = { system: { abilities: { str: { value: 12 }, dex: { value: 16 }, con: { value: 14 }, wis: { value: 18 } },
+const actor = { system: { details:{race:'species'}, abilities: { str: { value: 12 }, dex: { value: 16 }, con: { value: 14 }, wis: { value: 18 } },
     attributes: { ac: {}, movement: { speeds: { walk: '' }, bonus: '5', units: 'ft' } } }, items: [
-    { type: 'race', system: { movement: { speeds: { walk: '30', fly: '60' }, units: 'ft' } } },
+    { _id:'species',type: 'race', system: { movement: { speeds: { walk: '30', fly: '60' }, units: 'ft' } } },
     armor('heavy', 18), armor('shield', 2),
 ] };
 const original = JSON.stringify(actor);
