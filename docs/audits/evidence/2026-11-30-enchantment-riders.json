@@ -9,13 +9,33 @@
     "otherUserCollectsNothing": true,
     "activeInitiatorCollectsOnce": true,
     "noActiveEffectUpdateOperationOverride": true,
-    "localActivityAndEffectCopyShape": true
+    "localActivityAndEffectCopyShape": true,
+    "statusArraysPreserved": true,
+    "qualifiedStaticStatusesCreateNoExtraDocuments": [
+      "blinded",
+      "charmed",
+      "deafened",
+      "frightened",
+      "grappled",
+      "incapacitated",
+      "invisible",
+      "paralyzed",
+      "petrified",
+      "poisoned",
+      "prone",
+      "restrained",
+      "stunned",
+      "surprised",
+      "dodging"
+    ],
+    "unconsciousRequiresProne": true
   },
   "limitation": "Offline hook/source qualification, not native transport or operator acceptance. Module remaps effect/forward references when SDK assigns new IDs; native uses keepId for effect templates.",
   "sourceTrace": [
     "Core moduleDocumentServices effects.create -> caller ClientSocket.dispatchDocument -> modifyDocument; no browser pre-create call.",
     "Foundry server ActiveEffect extends ServerDocumentMixin(BaseActiveEffect); its pre-create generates IDs, not D&D EnchantmentData._preCreate.",
     "D&D ActiveEffect5e._onCreateOperation collects riders only for active effects on initiating client. No update-operation override; _onUpdate handles expiry and encumbrance, not rider creation.",
-    "D&D EnchantmentData.collectRiders uses dependentOn same-item effect IDs, preserving activity effect templates and copying direct base effects."
+    "D&D EnchantmentData.collectRiders uses dependentOn same-item effect IDs, preserving activity effect templates and copying direct base effects.",
+    "Native ActiveEffectDataModel.collectRiders reads CONFIG.statusEffects riders; the qualified static set creates no additional documents, while Unconscious creates Prone."
   ]
 }

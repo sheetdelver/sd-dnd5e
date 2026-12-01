@@ -221,3 +221,8 @@ Its rows consume final values independently; late capacity/weight changes do not
 recalculate earlier percentages or thresholds. Deterministic scale formulas reuse
 the shared binder. Concentration preserves native explicit-null versus omitted
 limit defaults.
+
+Permanent same-item enchantment riders may carry qualified static binary statuses.
+The native no-extra-document set is explicit in `activities/enchantment-riders.ts`;
+activity templates stay inactive and direct grants follow the existing parent
+dependency and equipment rules. Lifecycle-bearing/custom statuses remain excluded.

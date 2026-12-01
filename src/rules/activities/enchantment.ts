@@ -1,3 +1,4 @@
+import {CONDITION_STATUS_LABELS_606} from '../../logic/native/6.0.6/condition-identities';
 import {enchantmentLevelContext} from './enchantment-level';
 import {enchantmentApplicationChanges} from '../effects/application';
 import {ownedEffectRemoval} from '../shared/rest-expiry';
@@ -93,7 +94,10 @@ function baseEnchantmentChoice(context: RulesContext, item: Record<string, unkno
                 const riders=enchantmentRiders(item,effects(item).find(effect=>effect._id===profile.id)!,refs.find(ref=>ref._id===profile.id)!);
                 return {id:profile.id,label:profile.label,changes:[...changes.map(changeSummary),
                     ...riders.activities.map(row=>`Grants activity: ${text(row.data.name)??row.sourceId}`),
-                    ...riders.effects.map(row=>`${row.template?'Activity effect':'Grants effect'}: ${text(row.data.name)??row.sourceId}`)]};
+                    ...riders.effects.map(row=>{
+                        const statuses=Array.isArray(row.data.statuses)?row.data.statuses.map(status=>CONDITION_STATUS_LABELS_606[String(status)]??String(status)):[];
+                        return `${row.template?'Activity effect':'Grants effect'}: ${text(row.data.name)??row.sourceId}${statuses.length?` · ${statuses.join(', ')}`:''}`;
+                    })]};
             } catch(error) { return {id:profile.id,label:profile.label,changes:[],unavailable:(error as Error).message}; }
         });
         return [{id, label: itemName(target), applied, profiles:applications, ...(unavailable ? {unavailable} : {})}];

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Grant permanent enchantment statuses
+
 - Respect exhaustion recovery blockers
 
 - Share prepared encumbrance values

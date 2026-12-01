@@ -107,8 +107,12 @@ remapped effect and forward references), and enables it last. Native creation
 hooks therefore cannot collect a second bundle. Every SDK write uses the existing
 owner/world/source checks and journal; an unknown result leaves the partial
 bundle disabled for inspection/removal, never automatic replay. Source templates
-stay unchanged. External item grants, timed/nested/status riders and linked-spell
-rider copies remain outside this bounded workflow.
+stay unchanged. Qualified static binary status grants and activity templates retain
+their statuses; templates stay inactive and direct grants follow parent/equipment
+suppression. Their removal uses the same exact dependency graph. External item
+grants, timed/nested or lifecycle-bearing status riders and linked-spell copies
+remain outside this bounded workflow. Unconscious requires a separate Prone
+document; exhaustion/concentration/custom statuses are not admitted as static grants.
 
 Configured roll predicates receive qualified selected-item scalars/Sets and
 prepared uses, plus scaling value/increase for the current variant. D20 and

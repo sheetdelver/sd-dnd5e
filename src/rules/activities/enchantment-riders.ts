@@ -4,6 +4,12 @@ export interface EnchantmentRiders {
     activities: {sourceId:string; data:Record<string,unknown>}[];
     effects: {sourceId:string; data:Record<string,unknown>; template:boolean}[];
 }
+// Native6.1.2 conditionTypes / ActiveEffectDataModel.collectRiders: these
+// binary statuses add no dependent documents. Unconscious creates Prone;
+// exhaustion, concentration and custom statuses need separate lifecycle rules.
+const STATIC_STATUSES=new Set(['blinded','charmed','deafened','frightened','grappled',
+    'incapacitated','invisible','paralyzed','petrified','poisoned','prone','restrained',
+    'stunned','surprised','dodging']);
 const ids = (value:unknown):string[] => {
     if (value == null) return [];
     if (!Array.isArray(value) || value.some(id=>typeof id!=='string'||!id)) throw Error('The rider references are malformed.');
@@ -35,7 +41,7 @@ export function enchantmentRiders(item:Record<string,unknown>, profile:Record<st
         if(matches.length!==1)throw Error('An attached effect is missing or outside this granting item.');
         const source=matches[0], system=record(source.system), flags=record(record(source.flags).dnd5e), duration=record(source.duration);
         if(source.type!=='base'||system.isConcealed||flags.dependentOn||hasValues(flags.dependents)||hasValues(system.rider)
-            ||ids(source.statuses).length||flags.isTemporary||['value','seconds','rounds','turns'].some(key=>duration[key]!=null)||text(duration.expiry))
+            ||ids(source.statuses).some(status=>!STATIC_STATUSES.has(status))||flags.isTemporary||['value','seconds','rounds','turns'].some(key=>duration[key]!=null)||text(duration.expiry))
             throw Error('This attached effect needs additional visibility, duration or dependency handling in Foundry.');
         const previous=result.effects.find(row=>row.sourceId===id);
         if(previous){if(previous.template!==template)throw Error('One effect cannot be both a direct grant and an activity template.');return;}

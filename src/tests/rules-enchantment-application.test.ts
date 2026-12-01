@@ -209,9 +209,14 @@ function riderFixture(){
  return {...f,target,source,events,failChild:()=>{fail=true;},externalEdit:()=>{external=true;}};
 }
 {
- const f=riderFixture(),commands=new EnchantmentCommands(new CommandJournal()),before=JSON.stringify(f.source);
+ const f=riderFixture(),commands=new EnchantmentCommands(new CommandJournal());
+ f.source.effects[1].statuses=['blinded']; // Activity template must not transfer.
+ f.source.effects[2].statuses=['poisoned'];
+ const before=JSON.stringify(f.source);
  const preview=enchantmentChoice(context(f.actor()),context(f.actor()).owned[1],'enchant')!.targets.find(t=>t.id==='armor')!;
  assert.ok(preview.profiles[0].changes.includes('Grants activity: Granted strike'));
+ assert.ok(preview.profiles[0].changes.includes('Grants effect: Granted defense · Poisoned'));
+ assert.ok(preview.profiles[0].changes.includes('Activity effect: Strike effect · Blinded'));
  const outcome=await commands.apply(f.req,'hero','grant-riders','infusion','enchant','armor','profile','apply');
  assert.equal(outcome.phase,'confirmed',String(outcome.message));
  assert.deepEqual(f.events,['create:enchantment:disabled','create:base:child','create:base:child','activities','enable']);
@@ -224,10 +229,14 @@ function riderFixture(){
  assert.equal(JSON.stringify(f.source),before,'Grant templates stay unchanged');
  const evaluated=context(f.actor());assert.equal(evaluated.itemIssues?.armor?.length??0,0);
  assert.equal(armorClassCell(evaluated).value,19,'Both the item enchantment and its transferred rider affect shared AC');
+ assert.equal(evaluated.conditions?.checkDisadvantage,true,'Granted static status feeds the shared character rules');
+ assert.equal(evaluated.conditions?.statuses.has('blinded'),false,'Copied activity status template stays inactive');
+ root.disabled=true;assert.equal(context(f.actor()).conditions?.statuses.has('poisoned'),false,'Disabling the exact parent suppresses its status grant');root.disabled=false;
  const removal=enchantmentPlan(evaluated,'infusion','enchant','armor','profile','remove');assert.equal(removal.removals!.order.length,5);
  await commands.apply(f.req,'hero','grant-riders','infusion','enchant','armor','profile','apply');assert.equal(f.events.length,5);
  assert.equal((await commands.apply(f.req,'hero','remove-riders','infusion','enchant','armor','profile','remove')).phase,'confirmed');
  assert.equal(f.target.effects.length,0);assert.equal(Object.keys(f.target.system.activities).length,0);
+ assert.equal(context(f.actor()).conditions?.statuses.has('poisoned'),false);
 }
 for(const fault of ['lost','concurrent']){
  const f=riderFixture(),commands=new EnchantmentCommands(new CommandJournal());if(fault==='lost')f.failChild();else f.externalEdit();
@@ -236,6 +245,7 @@ for(const fault of ['lost','concurrent']){
  const count=f.events.length;await commands.apply(f.req,'hero',fault,'infusion','enchant','armor','profile','apply');assert.equal(f.events.length,count);
 }
 for(const modify of [
+ ...['unconscious','exhaustion','concentrating','custom-status'].map(status=>(f:ReturnType<typeof riderFixture>)=>{f.source.effects[2].statuses=[status];}),
  (f:ReturnType<typeof riderFixture>)=>{f.source.system.activities.strike.effects[0].uuid='Compendium.other.Item.template';},
  (f:ReturnType<typeof riderFixture>)=>{f.source.effects[2].system.rider={statuses:['blinded']};},
  (f:ReturnType<typeof riderFixture>)=>{f.source.effects[0].system.rider='malformed';},

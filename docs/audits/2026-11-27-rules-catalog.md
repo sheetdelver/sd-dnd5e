@@ -19,6 +19,20 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — permanent status-bearing enchantment grants
+
+Qualified static binary statuses can now be preserved in copied base-effect
+riders. The existing staged journal, source checks and exact dependency removal
+remain unchanged. The integrated grant test failed before this change; it now
+verifies an active Poisoned grant, an inactive Blinded activity template, parent
+disabling, source preservation, full removal and exclusion of lifecycle-bearing
+or custom statuses. The [offline native-method qualification](evidence/2026-11-30-enchantment-riders.json)
+executes native collectRiders and confirms the allowed status set creates no
+additional documents, whereas Unconscious requires Prone. This supersedes the
+older blanket status-rider exclusion below. It is not live native acceptance;
+concentration, exhaustion, custom/timed/nested grants and linked Cast copies remain
+outside this bounded workflow. Capability denominator and scores are unchanged.
+
 ## November30 — native deprivation recovery gates
 
 The rest gate incorrectly used native condition-property names as status IDs.
