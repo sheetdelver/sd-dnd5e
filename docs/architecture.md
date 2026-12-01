@@ -150,8 +150,11 @@ levels, combined attack and save DC. Scoped item and unique class/subclass alias
 feed formulas, roll filters and enchantment substitution; the class preparation
 summary uses the same snapshot. Unequal melee/ranged spell bonuses do not enter
 the native combined attack. Concealed/ambiguous class links, unknown formulas and
-self-referential persisted caches cannot supply fallback values. Cross-item
-preparation-order dependencies remain unqualified; no arbitrary object traversal.
+self-referential persisted caches cannot supply fallback values. Casting preparation
+walks the owned collection in native order: earlier completed casting fields and
+spell counts accumulated so far can supply formulas. Within a class, preparation
+maximum/levels precede attack formulas. Later capacities, class hit-die dependencies
+and arbitrary object traversal remain unqualified.
 
 Selected-species movement, senses, hover and special text are prepared once before
 initial actor effects, using the same exact `system.details.race` resolver as

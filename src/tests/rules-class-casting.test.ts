@@ -119,3 +119,27 @@ resourceActor.items[0].system.identified=false;
 context=prepareCharacterContext(resourceActor,options).context;
 assert.equal(context.expressions['classes.wizard.hitDice'],undefined,'Concealed pools provide no formula alias');
 console.log('Prepared class resources: native pools/counts, cached formulas, numeric/die aliases, scoped consumers and source integrity PASS');
+
+// Installed final-phase iteration: earlier class fields and preparation counts
+// are visible; later class caches and self capacities are never read from source.
+const orderedEvidence=(await import('../../docs/audits/evidence/2026-12-01-class-order.json')).default;
+for(const row of orderedEvidence.rows){
+ const items:Record<string,any>={
+  wizard:{_id:'wizard',type:'class',system:{identifier:'wizard',levels:5,spellcasting:{progression:'full',ability:'int',preparation:{formula:row.wizard,max:999,value:999}}}},
+  paladin:{_id:'paladin',type:'class',system:{identifier:'paladin',levels:5,spellcasting:{progression:'full',ability:'int',preparation:{formula:row.paladin,max:999,value:999}}}},
+  spell:{_id:'spell',type:'spell',system:{sourceItem:'class:wizard',level:1,method:'spell',prepared:1}}
+ };
+ const source={type:'character',system:{abilities:{int:{value:18}},rolls:{attack:{msak:{bonus:row.bonus??''},rsak:{bonus:row.bonus??''}}}},items:row.order.map(id=>items[id])},before=structuredClone(source);
+ const c=prepareCharacterContext(source,options).context;
+ for(const id of ['wizard','paladin'] as const){
+  assert.equal(c.bindings[`classes.${id}.spellcasting.preparation.max`],row.results[id].max,`${row.id}: ${id} preparation maximum`);
+  assert.equal(c.bindings[`classes.${id}.spellcasting.preparation.value`],row.results[id].value);
+  assert.equal(c.bindings[`classes.${id}.spellcasting.attack`],row.results[id].attack,`${row.id}: ${id} attack after its preparation maximum`);
+ }
+ assert.deepEqual(source,before);
+ if(row.id==='earlier-class'){
+  source.items.reverse();
+  const later=prepareCharacterContext(source,options).context;
+  assert.equal(later.bindings['classes.paladin.spellcasting.preparation.max'],undefined,'A later cache does not supply a premature value or persisted999');
+ }
+}

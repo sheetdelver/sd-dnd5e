@@ -19,6 +19,23 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — ordered class casting preparation
+
+Class/subclass formulas now receive completed earlier casting fields and spell
+counts at their native collection-order stage. Within a class, maximum/levels
+become available before attack bonus formulas. The same completed snapshots feed
+sheet summaries, filters and application substitution. Later/self capacities
+never read persisted caches; class hit-die dependencies remain separate.
+
+[Installed final-phase/class/spell methods](evidence/2026-12-01-class-order.json)
+cover an earlier class maximum plus count, spell-before/class-before count timing,
+and the current class maximum feeding its attack. The293e8f4 baseline lacked the
+cross-class result10; the intermediate implementation also lacked the native
+within-class attack17. Both regressions pass with unchanged source. Casting,
+final-input, predicate and cached-formula suites plus533-file typing pass; the
+preceding shared-level checkpoint supplies the full83-suite baseline. No UI or
+native full-world acceptance is claimed.
+
 ## December1 — shared casting-level workflows
 
 Check/save response previews now accept a qualified casting level and recompute

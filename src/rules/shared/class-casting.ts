@@ -1,3 +1,4 @@
+import {classPreparationCounts} from './casting';
 import {classHitDiceScalars} from './hit-dice-values';
 import type {RulesContext} from './context';
 import {number,pathValue,record,text} from './source';
@@ -10,12 +11,18 @@ export type ClassCasting=Record<typeof CLASS_CASTING_NUMBERS[number],number|null
 
 /** Native SpellcastingField.prepareData, called by Item.prepareFinalAttributes
  * before final Actor effects. Read completed Actor fields, never persisted item
- * caches or a different item's aliases. Cross-item preparation cycles are not
- * inferred from item-list order. */
+ * caches or a different item's aliases. Native Actor final preparation walks the
+ * owned collection in order: only completed earlier class fields and the spell
+ * counts accumulated so far are available. Later/self capacities stay unknown. */
 export function prepareClassCasting(context:RulesContext):Map<Record<string,unknown>,ClassCasting>{
     const result=new Map<Record<string,unknown>,ClassCasting>();
+    const classes=context.owned.filter(item=>['class','subclass'].includes(String(item.type))&&record(item.system).identified!==false);
+    for(const item of classes)result.set(item,{'preparation.max':null,'preparation.value':0,levels:null,attack:null,save:null});
+    const prepared=new Set<Record<string,unknown>>();
     for(const item of context.owned){
-        if(!['class','subclass'].includes(String(item.type))||record(item.system).identified===false)continue;
+        if(!result.has(item)){prepared.add(item);continue;}
+        const counts=classPreparationCounts(context,prepared);
+        for(const [source,fields]of result)fields['preparation.value']=counts.has(source)?counts.get(source)!:0;
         const data=record(item.system),casting=record(data.spellcasting),ability=text(casting.ability);
         const owner=item.type==='class'?item:context.classOwners.get(item);
         const rawLevel=owner&&number(record(owner.system).levels);
@@ -24,19 +31,33 @@ export function prepareClassCasting(context:RulesContext):Map<Record<string,unkn
         const bindings={...early.bindings},expressions={...early.expressions};
         for(const values of [bindings,expressions])for(const key of Object.keys(values))if(key==='item'||key.startsWith('item.'))delete values[key];
         if(item.type==='class'&&levels!==null)bindings['item.levels']=levels;
+        // Do not expose the separately computed HD snapshots here: native class
+        // hit dice follow its casting preparation, with their own dependencies.
+        const applyAliases=()=>{
+            const scoped={...context,preparedClassCasting:result,preparedClassHitDice:new Map()};
+            const aliases={...classPreparedAliases(scoped),...Object.fromEntries(Object.entries(classCastingScalars(scoped,item)).map(([key,value])=>['item.'+key,value]))};
+            for(const [key,value]of Object.entries(aliases))if(typeof value==='number')bindings[key]=value;
+        };
+        const count=result.get(item)!['preparation.value'];
+        applyAliases();
         const inputs={bindings,expressions};
         const maximum=boundConstant(record(casting.preparation).formula??'',bindings,inputs.expressions);
+        // Native roll data keeps a shallow reference to spellcasting. These two
+        // fields are set before attack bonus formulas run, but not before max.
+        Object.assign(result.get(item)!,{'preparation.max':maximum,levels});
+        applyAliases();
         const modifier=ability?bindings[`abilities.${ability}.mod`]??null:0;
         const attackBonus=ability?bindings[`abilities.${ability}.attack.bonus`]??null:0;
         const msak=rollBonus(pathValue(context.actor,'system.rolls.attack.msak.bonus'),inputs).flat;
         const rsak=rollBonus(pathValue(context.actor,'system.rolls.attack.rsak.bonus'),inputs).flat;
         const prof=context.proficiency;
         result.set(item,{
-            'preparation.max':maximum,'preparation.value':0,levels,
+            'preparation.max':maximum,'preparation.value':count,levels,
             attack:prof===null||modifier===null||attackBonus===null||msak===null||rsak===null?null:
                 prof+modifier+attackBonus+(msak===rsak?msak:0)+(context.conditions?.rollReduction??0),
             save:ability?bindings[`abilities.${ability}.dc`]??null:prof===null?null:8+prof,
         });
+        prepared.add(item);
     }
     return result;
 }

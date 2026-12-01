@@ -372,7 +372,10 @@ Class/subclass casting uses `shared/class-casting.ts` for completed pre-final
 snapshots. Numeric `item.spellcasting.*`, `classes.<id>.spellcasting.*` and unique
 `classes.<id>.subclass.spellcasting.*` aliases are registered explicitly. Filters
 and application substitutions use the same completed item leaves. No persisted
-preparation/attack/DC caches or cross-item preparation cycles are trusted.
+preparation/attack/DC caches or cross-item preparation cycles are trusted. Earlier
+class casting values and spell counts are exposed in collection order; the current
+class maximum and levels become available before its attack formula. Other later
+capacities remain unknown.
 
 Schema Boolean changes share `logic/preparation/boolean-field.ts`; registered
 character flags retain D&D's distinct preprocessing. Item Boolean targets are

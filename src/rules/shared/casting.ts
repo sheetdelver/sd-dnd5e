@@ -127,8 +127,8 @@ export function evaluateCasting(context: RulesContext): CastingResult {
 
 /** Native SpellData.prepareFinalData counts into the matching class and its
  * selected subclass. Reuse the spell-origin/preparation interpretation. */
-export function classPreparationCounts(context:RulesContext):Map<Record<string,unknown>,number|null>{
-    const all=casters(context),mapped=spellContexts(context,all),result=new Map<Record<string,unknown>,number|null>();
+export function classPreparationCounts(context:RulesContext,preparedItems?:ReadonlySet<Record<string,unknown>>):Map<Record<string,unknown>,number|null>{
+    const all=casters(context),mapped=spellContexts(context,all,preparedItems),result=new Map<Record<string,unknown>,number|null>();
     for(const caster of all){
         const count=mapped.counts.get(caster)??null;
         result.set(caster.item,count);
@@ -167,7 +167,7 @@ function spellOrigin(spell: Record<string, unknown>, context: RulesContext, all:
     return { source, caster: caster?.progression === 'none' ? null : caster, ...(caster?.reason ? { reason: caster.reason } : {}) };
 }
 
-function spellContexts(context: RulesContext, all: Caster[]) {
+function spellContexts(context: RulesContext, all: Caster[],preparedItems?:ReadonlySet<Record<string,unknown>>) {
     const counts = new Map<Caster, number | null>(all.map(c => [c, c.reason ? null : 0]));
     const cells = new Map<Record<string, unknown>, RuleCell[]>();
     const fallback = text(record(record(context.actor.system).attributes).spellcasting);
@@ -178,7 +178,7 @@ function spellContexts(context: RulesContext, all: Caster[]) {
     }
     if (all.some(c => c.reason)) defaultAbility = null;
     const activityAbilities = new Map<Record<string, unknown>, string | null>();
-    for (const spell of context.owned.filter(item => item.type === 'spell' && record(item.system).identified !== false)) {
+    for (const spell of context.owned.filter(item => item.type === 'spell' && record(item.system).identified !== false && (!preparedItems||preparedItems.has(item)))) {
         const data = record(spell.system), origin = spellOrigin(spell, context, all), ownAbility = text(data.ability);
         // Native SpellData.availableAbilities falls back to actor configuration, then _typeAbilityMod to INT.
         const ability = ownAbility ?? (origin.caster ? text(origin.caster.casting.ability) ?? 'int' : fallback ?? 'int');
