@@ -19,6 +19,18 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — qualified concentration roll counts
+
+Static Actor-owned concentration sources now supply `statuses.concentrating` to
+fresh formulas and roll predicates. The native getter counts active Actor effects,
+not transferred item statuses or dependent targets, and returns an empty count
+when the concentration capacity is zero. Known absence stays undefined. Timed,
+hidden and conditional providers, or effects changing the lazily cached limit,
+remain unavailable. The composed regression failed before the change and verifies
+these boundaries and source integrity. Native6.1.2 Actor.concentration and
+Actor.getRollData are the reference. No concentration creation/removal or external
+dependency cleanup is claimed.
+
 ## November30 — shared class hit-die capacities
 
 Class additional-hit-dice formulas no longer have separate implementations in

@@ -115,3 +115,35 @@ console.log('D&D conditions: edition-aware exhaustion, settings, checks, cover, 
  assert.equal(prepared.conditions?.exhaustion,0);
  source.effects=[];assert.equal(result(),'0','Stale source actor exhaustion is not native authority');
 }
+
+// Native concentration roll data counts active Actor-owned effects, not item
+// templates or the number of dependent targets. Qualified absence is undefined.
+{
+ const {conditionRollValues}=await import('../rules/shared/conditions');
+ const {findFormulaRoll,formulaRoll}=await import('../rules/activities/formulas');
+ const s:any={type:'character',system:{attributes:{concentration:{limit:2}}},items:[{_id:'power',type:'feat',system:{activities:{use:{type:'utility',roll:{formula:'@statuses.concentrating'}}}}}],effects:[
+  {_id:'one',type:'base',statuses:['concentrating'],system:{}},
+  {_id:'two',type:'base',statuses:['concentrating'],system:{}},
+  {_id:'disabled',type:'base',disabled:true,statuses:['concentrating'],system:{}}
+ ]};
+ const options={rulesVersion:'modern' as const},before=JSON.stringify(s);
+ assert.equal(conditionRollValues(prepareCharacterContext(s,options).context)['statuses.concentrating'],2);
+ assert.equal(formulaRoll(findFormulaRoll(evaluateCharacter(s,options),'activity:power:use:roll')!), '2');
+ assert.equal(JSON.stringify(s),before);
+ s.effects[1].disabled=true;
+ assert.equal(conditionRollValues(prepareCharacterContext(s,options).context)['statuses.concentrating'],1);
+ s.system.attributes.concentration.limit=0;
+ assert.equal(conditionRollValues(prepareCharacterContext(s,options).context)['statuses.concentrating'],0,'A disabled native concentration capacity gives an empty count even while the status exists');
+ s.effects=[];
+ assert.equal(conditionRollValues(prepareCharacterContext(s,options).context)['statuses.concentrating'],undefined);
+ s.system.attributes.concentration.limit=2;
+ s.items[0].effects=[{_id:'transferred',type:'base',transfer:true,statuses:['concentrating'],system:{}}];
+ assert.equal(conditionRollValues(prepareCharacterContext(s,options).context)['statuses.concentrating'],0,'Transferred status does not turn an item effect into an actor-owned concentration source');
+ delete s.items[0].effects;
+ s.effects=[{_id:'timed',type:'base',statuses:['concentrating'],duration:{seconds:60},system:{}}];
+ assert.equal(conditionRollValues(prepareCharacterContext(s,options).context)['statuses.concentrating'],null);
+ s.effects=[{_id:'hidden',type:'base',statuses:['concentrating'],system:{isConcealed:true}}];
+ assert.equal(conditionRollValues(prepareCharacterContext(s,options).context)['statuses.concentrating'],null);
+ s.effects=[{_id:'one',type:'base',statuses:['concentrating'],system:{}},{system:{changes:[{key:'system.attributes.concentration.limit',type:'override',value:'0'}]}}];
+ assert.equal(conditionRollValues(prepareCharacterContext(s,options).context)['statuses.concentrating'],null,'Lazy cache order with changing concentration capacity remains unqualified');
+}

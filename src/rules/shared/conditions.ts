@@ -6,7 +6,7 @@ import { number, record } from './source';
 /** Native6.1.2 condition families. The legacy edition adds graded exhaustion. */
 const NO_MOVEMENT = ['grappled', 'paralyzed', 'petrified', 'restrained', 'unconscious'];
 export interface ConditionState {
-    statuses: Set<string>; levels:Record<string,number>; exhaustion: number; rollReduction: number; speedReduction: number;
+    statuses: Set<string>; concentration:number|null; levels:Record<string,number>; exhaustion: number; rollReduction: number; speedReduction: number;
     noMovement: boolean; crawl: boolean; halfMovement: boolean; halfHealth: boolean; cover: number;
     checkDisadvantage: boolean; saveDisadvantage: boolean; physicalDisadvantage: boolean;
     dexSaveAdvantage: boolean; dexSaveDisadvantage: boolean; initiativeAdvantage: boolean; initiativeDisadvantage: boolean;
@@ -32,6 +32,20 @@ export function preparedConditionStatuses(effect:Record<string,unknown>):string[
     const statuses=Array.isArray(effect.statuses)?effect.statuses.filter((value):value is string=>typeof value==='string'):[];
     return exhaustionLevel(effect)===6?[...new Set([...statuses,'dead'])]:statuses;
 }
+/** Native Actor.concentration counts active actor effects and caches that result.
+ * Qualify static local providers only: changing limits or conditional providers
+ * can initialize the lazy getter at different preparation phases. */
+function concentrationCount(context:RulesContext,plan:EffectPlan):number|null {
+    if(plan.issues.length)return null;
+    const entries=plan.entries.filter(entry=>entry.source.disabled!==true);
+    if(entries.some(entry=>entry.eligibility!=='excluded'&&entry.changes.some(change=>change.key==='system.attributes.concentration.limit')))return null;
+    const providers=entries.filter(entry=>!entry.item&&entry.statuses.includes('concentrating'));
+    if(providers.some(entry=>entry.eligibility==='pending'||!!record(entry.source.system).conditions))return null;
+    const limit=number(record(record(record(context.actor.system).attributes).concentration).limit??1);
+    if(limit===null||!Number.isInteger(limit)||limit<0)return null;
+    return limit?providers.filter(entry=>entry.eligibility==='eligible').length:0;
+}
+
 export function prepareConditions(context: RulesContext, plan: EffectPlan): ConditionState {
     const rawImmunities = record(record(record(context.actor.system).traits).ci).value;
     const immune = new Set(Array.isArray(rawImmunities) ? rawImmunities : []);
@@ -54,7 +68,7 @@ export function prepareConditions(context: RulesContext, plan: EffectPlan): Cond
     if (exhaustionPresent && context.options.disableExhaustion === undefined) issues.push('Exhaustion automation setting is unavailable.');
     const exhaustion = exhaustionPresent && context.options.disableExhaustion === false && context.options.rulesVersion ? level : 0;
     const noMovement = NO_MOVEMENT.some(status => statuses.has(status)) || legacy && (statuses.has('stunned') || exhaustion >= 5);
-    return { statuses, levels:level?{exhaustion:level}:{}, exhaustion, issues, noMovement, crawl: statuses.has('prone') || statuses.has('exceedingCarryingCapacity'),
+    return { statuses, concentration:concentrationCount(context,plan), levels:level?{exhaustion:level}:{}, exhaustion, issues, noMovement, crawl: statuses.has('prone') || statuses.has('exceedingCarryingCapacity'),
         rollReduction: legacy ? 0 : -2 * exhaustion, speedReduction: legacy ? 0 : 5 * exhaustion,
         halfMovement: legacy && exhaustion >= 2, halfHealth: legacy && exhaustion >= 4,
         cover: statuses.has('coverThreeQuarters') ? 5 : statuses.has('coverHalf') ? 2 : 0,
@@ -81,8 +95,8 @@ export function conditionCheckModes(context: RulesContext, kind: 'check' | 'save
 }
 
 /** Native Actor.getRollData status values. Absence is an undefined property,
- * not a fabricated zero. Unknown/timed providers and concentration counts need
- * qualified context; registered binary statuses and exhaustion are local. */
+ * not a fabricated zero. Unknown/timed providers and conditional concentration
+ * counts stay unresolved; qualified static concentration sources are local. */
 const ROLL_STATUS_IDS=[...new Set([...Object.keys(CONDITION_STATUS_LABELS_606),
     'antimagic','burrowing','concentrating','coverHalf','coverThreeQuarters','coverTotal',
     'ethereal','flying','hiding','hovering','marked','sleeping','stable','bloodied',
@@ -91,8 +105,9 @@ export function conditionRollValues(context:RulesContext):Record<string,number|u
     const state=context.conditions;
     return Object.fromEntries(ROLL_STATUS_IDS.map(status=>{
         const key=`statuses.${status}`;
-        if(!state||state.issues.length||status==='concentrating')return [key,null];
-        return [key,!state.statuses.has(status)?undefined:status==='exhaustion'?state.levels.exhaustion??null:1];
+        if(!state||state.issues.length)return [key,null];
+        if(status==='concentrating'&&state.concentration===null)return [key,null];
+        return [key,!state.statuses.has(status)?undefined:status==='exhaustion'?state.levels.exhaustion??null:status==='concentrating'?state.concentration:1];
     }));
 }
 export function conditionFormulaBindings(context:RulesContext):Record<string,number>{

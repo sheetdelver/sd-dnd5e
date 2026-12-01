@@ -210,3 +210,8 @@ references, independently of active status penalties.
 `shared/health.ts` owns class hit-die capacities for summaries, session controls,
 healing, consumption and recovery. Additional formulas bind class item levels and
 pre-final actor/scale inputs once; spent-counter edits retain source preconditions.
+
+Concentration roll references count qualified static Actor-owned effects. Disabled
+sources are excluded; transferred statuses do not count as Actor effects. Timed,
+hidden or conditionally prepared providers and changing limits stay unresolved.
+This read-only count does not implement concentration cleanup.

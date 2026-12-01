@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Resolve local concentration counts
+
 - Unify class hit-die capacities
 
 - Resolve prepared resource capacities

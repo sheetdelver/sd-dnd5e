@@ -29,8 +29,10 @@ fields and unresolved maxima remain unavailable.
 Configured roll predicates distinguish active, absent and unresolved current-character
 statuses. Active binary statuses bind to1; exhaustion binds to its actual level,
 independent of optional penalties. Known absent statuses remain undefined for
-predicates, not invented numeric zeroes. Timed/unknown status providers and runtime
-concentration counts remain unavailable. This roll snapshot does not expand the
+predicates, not invented numeric zeroes. Static active Actor-owned concentration effects supply the native count; item
+status providers do not become actor concentration sources. Timed/hidden providers,
+conditional sources and changing concentration limits remain unavailable. Runtime
+dependent cleanup is separate from this local count. This roll snapshot does not expand the
 initial-effect predicate phase.
 
 Class hit-die pools share one class-context calculation across display, counter

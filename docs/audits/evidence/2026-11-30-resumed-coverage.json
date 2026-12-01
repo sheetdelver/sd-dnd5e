@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "3e02fb9",
-  "implementationState": "Class hit-die capacities share pre-final class/actor formula inputs across every pool consumer.",
+  "moduleBase": "ccad209",
+  "implementationState": "Qualified local concentration counts feed formulas and predicates; hit-die pools share preparation across workflows.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -931,7 +931,7 @@
   },
   "implementationFiles": {
     "module/server.ts": "b256a8132e7b6c965b0c6a1aeed96a8f50de81cecb1a02cdeae13342bec7db6c",
-    "src/rules/README.md": "c17ae9dca01813565a60a23988789226d285539503fe85786c9fa3d7e84e9726",
+    "src/rules/README.md": "1015893e8be64679ced8a5bb591fe6d95406020417ea282fc9fc6aa35b28ec43",
     "src/rules/activities/attack.ts": "e3d182808f2f607013bb9e7ebba23e3336879085bed51c18ae7754be6a586737",
     "src/rules/activities/consumption.ts": "076261c54d186c7609018eaff039d533de41759671b42e8a6dc99a405ef6c62a",
     "src/rules/activities/enchantment.ts": "0e83bbf39eab6e991cde1056fa2bddb06cc6865482c175ed8c9c16f0dd9ea790",
@@ -1032,8 +1032,8 @@
     "src/rules/shared/checks.ts": "a46660ed093d52f1983d72224cd690cef01d0f0743574dd2168093cb15c4d179",
     "src/rules/activities/context.ts": "124d8b2743e9fece77846a9bbba580d50437c8d9823d8b59d6c19fa1c7370517",
     "src/tests/rules-final-inputs.test.ts": "72ee713843a63a0fef467a1d04942b40e67378c7e6833c352e8607957e91863f",
-    "src/rules/shared/conditions.ts": "790b9a17212d62a0375b6825105e7b98e381f7b25a00505b84e4b72c7dfedb75",
-    "src/tests/rules-conditions.test.ts": "d9fc5c234fc1059ae407c33fc99ecdfb7a39a8e397fbb7cf01a9f15756edd842",
+    "src/rules/shared/conditions.ts": "ccbc47640a679d2d4e5f87c0016f6c263d8454eec8d92872e05a0d799a7121e1",
+    "src/tests/rules-conditions.test.ts": "cfada7d5927f37810d69ef0b967d503bb4c44f79736bc6563eebdc0ee360e8ba",
     "src/rules/activities/enchantment-level.ts": "4c719e2e014d74cb31b05f86a49ac58cb11fb5af1deaf050d572beb561c43127",
     "src/rules/effects/plan.ts": "9e966e6731481687cd14db0e682be6d00a7e82be402998cb2205d28d93ec7f17",
     "src/server/commands/recovery.ts": "5ce2d8f5d2e8dcf6f7f4e3f6a37e8e6213c4c2763f8181df4833701cd6aa4eae",
@@ -1051,8 +1051,8 @@
     "toolingFiles": 9,
     "toolingChecks": 62,
     "typedFiles": 483,
-    "fullCheckpoint": "Prepared-capacity checkpoint3e02fb9:71 module suites,9 tooling files/62 checks pass.",
-    "followup": "Focused hit-die, session, consumption and recovery suites plus483-file typing pass.",
+    "fullCheckpoint": "Current hit-die/concentration checkpoint:71 module suites,9 tooling files/62 checks pass.",
+    "followup": "Focused condition, predicate and roll-rule suites plus483-file typing pass.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }
