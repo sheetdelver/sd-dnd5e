@@ -8,7 +8,7 @@ import {alterDiceExpression,diceExtreme} from './dice-expression';
 import type {DocumentDeletion,DocumentEffectChange,DocumentEffectDeletion,DocumentActivityDeletion} from './changes';
 import type { CatalogOptions } from '../model';
 import { prepareCharacterContext } from '../evaluate';
-import { baseMaximumHP } from './health';
+import { classHitDice,baseMaximumHP } from './health';
 import { evaluateCasting } from './casting';
 import { number, record, text, itemName, pathValue } from './source';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
@@ -72,13 +72,13 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
         add('Temporary maximum HP', 'system.attributes.hp.tempmax', 0);
         const classes = context.owned.filter(item => item.type === 'class' && record(item.system).identified !== false);
         const pools = classes.map(item => {
-            const data = record(item.system), hd = record(data.hd), level = number(data.levels), extra = formula(hd.additional ?? '', context.bindings);
-            return { item, max: level === null || extra === null ? null : Math.max(0, level + extra), spent: number(hd.spent ?? 0), die: Number(text(hd.denomination)?.slice(1)) };
+            const pool=classHitDice(context,item);
+            return {item,max:pool?.max??null,spent:pool?.spent??null,die:pool?Number(pool.die.slice(1)):null};
         });
         if (unresolved || !options.rulesVersion || !pools.length || pools.some(pool => !valid(pool.max) || !valid(pool.spent) || !valid(pool.die))) excluded('Hit dice', 'class pools, edition or effects need interpretation.');
         else {
             let remaining = Math.max(1, Math.floor(pools.reduce((sum, pool) => sum + pool.max!, 0) * (options.rulesVersion === 'modern' ? 1 : .5)));
-            for (const pool of pools.sort((a, b) => b.die - a.die)) {
+            for (const pool of pools.sort((a, b) => b.die! - a.die!)) {
                 const recovered = Math.min(pool.spent!, remaining); remaining -= recovered;
                 if (recovered && text(pool.item._id)) add(`${itemName(pool.item)} hit dice spent`, 'system.hd.spent', pool.spent! - recovered, String(pool.item._id));
             }

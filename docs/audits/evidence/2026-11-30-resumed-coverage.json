@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "335a675",
-  "implementationState": "Item/activity capacities use completed pre-final actor inputs across shared consumers; subsequent final actor bonuses remain fresh roll inputs.",
+  "moduleBase": "3e02fb9",
+  "implementationState": "Class hit-die capacities share pre-final class/actor formula inputs across every pool consumer.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -931,9 +931,9 @@
   },
   "implementationFiles": {
     "module/server.ts": "b256a8132e7b6c965b0c6a1aeed96a8f50de81cecb1a02cdeae13342bec7db6c",
-    "src/rules/README.md": "70c64fa899d55becb6e25bf3e3bc60b89540273e61a91433d6d335678a5ecbc6",
+    "src/rules/README.md": "c17ae9dca01813565a60a23988789226d285539503fe85786c9fa3d7e84e9726",
     "src/rules/activities/attack.ts": "e3d182808f2f607013bb9e7ebba23e3336879085bed51c18ae7754be6a586737",
-    "src/rules/activities/consumption.ts": "e8728a6ad796f1ebec9fe493cf13aa38ee30e9c09fb6c5bfdf83443b2a56050b",
+    "src/rules/activities/consumption.ts": "076261c54d186c7609018eaff039d533de41759671b42e8a6dc99a405ef6c62a",
     "src/rules/activities/enchantment.ts": "0e83bbf39eab6e991cde1056fa2bddb06cc6865482c175ed8c9c16f0dd9ea790",
     "src/rules/activities/evaluate.ts": "b1df674520900179913262d304541ccc840715d1f0959205a1ffa04cbeeff2d8",
     "src/rules/activities/formulas.ts": "a06baa82d8829c93c78705e815bda7a2b871495c942da9ebcb7ace2c4a280777",
@@ -954,7 +954,7 @@
     "src/rules/shared/normalize.ts": "b4f0e9d4af6823ef01e15917d438d85124d416f950d23bb411576ecaae5e8470",
     "src/rules/shared/progression.ts": "64bd05613914a0b197501f870206c68e82877c945a4c00410e5619ba513ecfb0",
     "src/rules/shared/rolls.ts": "bdff97759beff2189421d6b7943152f926b10b3337bb23826f34c6ee47fd959c",
-    "src/rules/shared/session.ts": "700d1328788dd49926956496d342c480d03b14dc599388ec4aa2505180927e5f",
+    "src/rules/shared/session.ts": "7ef1b1d7538bb6206ed82f5d893aea88c8bcce4ba06686fad7ee0c6e04f0dacf",
     "src/server/commands/document-changes.ts": "c8525ba9e10ad409ac36090d5fbac7ae5bda08b6042b2f47cb2abd5101d2ef16",
     "src/server/commands/enchantment.ts": "d1434de434c73f83c682eb6854ec2cdd66dd7c5f03424fdef04fdaa6a3a1d353",
     "src/server/commands/inventory-items.ts": "73235bb6b4577eab531334ecc2705d0150f719fbf3edcd245b6cf33d0e2e476c",
@@ -1010,7 +1010,7 @@
     "src/rules/activities/scaling.ts": "8ef8bd8712dd404806e40b5f206c7807e83bfa8c282e4f0c678a50610d069b93",
     "src/rules/shared/controls.ts": "ccabb577675ebeb17382ca02290b37b4db7ca41c9f6cd83d933e2aa452c2469d",
     "src/rules/shared/operations.ts": "2a0b5e5978c7c08961463f10a1db6e8ec32a523dd217985807516516b975ac7b",
-    "src/rules/shared/recovery.ts": "23403511d6806d7a01a6c62fe09303f955700796c7ce840eb3d5cf1bdeaf0c17",
+    "src/rules/shared/recovery.ts": "95230a8b23089a229b7c9e273b32bc892314f47d24ca9903db59a3883747993f",
     "src/rules/shared/resources.ts": "af4a30020c59a1c7905abc54393676afcc462f484f0ec5cbcb81f5575e5359ae",
     "src/tests/rules-consumption.test.ts": "c3e28a2bcaf6eaad323bc14ad804aa64285a086be18c3fe7cc67bdccefe1207c",
     "src/logic/preparation/applied-rules.ts": "bb0ee2a39b9ff34326893c5f7ac9fc918ef924e17a95164da67797ef35b81194",
@@ -1041,15 +1041,18 @@
     "src/rules/shared/changes.ts": "e78779e405d681432039f020a4e42d71fa437dc5d183bdb503f57d2272166a3e",
     "src/ui/components/modals/CatalogRecoveryModal.tsx": "ae1e7d831c4b292207e01aa335c563ab6c4df639854fe3f730ca4e7c921c5341",
     "src/tests/rules-health-effects.test.ts": "f9f4dfc72144516c39d9722a7d09c674ebc3f3a5b05edd0bed182f38f3481ee5",
-    "src/rules/shared/ability-combat.ts": "90ff46f10ab2596230aa21982bd46a0b4c12477b9b460d48bbfafe1fcd3ca0a2"
+    "src/rules/shared/ability-combat.ts": "90ff46f10ab2596230aa21982bd46a0b4c12477b9b460d48bbfafe1fcd3ca0a2",
+    "src/rules/shared/health.ts": "23ad7e0667d903f5dd1208c5588e63d1d40167434da05ab80759f90ba1b90772",
+    "src/rules/shared/hit-die.ts": "b0c16bcf346955aa2017dd6eaa870ac1fa6783d664782ce46293ba445f59aef7",
+    "src/tests/rules-hit-die.test.ts": "6403ac11282dda49072eec4e16c9659fda69599a8a20f991aa03ff9efc86d156"
   },
   "verification": {
     "moduleSuites": 71,
     "toolingFiles": 9,
     "toolingChecks": 62,
     "typedFiles": 483,
-    "fullCheckpoint": "Current prepared-capacity checkpoint:71 module suites,9 tooling files/62 checks pass.",
-    "followup": "Focused consumption, final-input and recovery suites plus483-file typing pass.",
+    "fullCheckpoint": "Prepared-capacity checkpoint3e02fb9:71 module suites,9 tooling files/62 checks pass.",
+    "followup": "Focused hit-die, session, consumption and recovery suites plus483-file typing pass.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

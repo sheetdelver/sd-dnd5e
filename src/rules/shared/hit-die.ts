@@ -1,17 +1,17 @@
 import { executionBindings, executionContext } from './phase-values';
 import {damageDefenses} from './damage';
 import type { RulesContext } from './context';
-import { effectiveMaximumHP } from './health';
-import { number, record, text } from './source';
+import { classHitDice,effectiveMaximumHP } from './health';
+import { number, record } from './source';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 export interface HitDiePlan {classId:string;label:string;formula:string;spent:number;hp:number;maximum:number;healingBonus:number;immune:boolean;resistant:boolean;vulnerable:boolean;threshold:number;death:{success:number;failure:number}|null}
 /** Native6.1.2 Actor5e.rollHitDie and healing branch of calculateDamage. */
 export function hitDiePlan(context:RulesContext,classId:string):{plan?:HitDiePlan;reason?:string} {
     const cls=context.owned.find(i=>i._id===classId&&i.type==='class'&&record(i.system).identified!==false);
     if(!cls||context.itemIssues?.[classId]?.length)return {reason:'This class hit-die pool needs interpretation.'};
-    const data=record(cls.system),hd=record(data.hd),die=text(hd.denomination),spent=number(hd.spent??0),levels=number(data.levels),extra=formula(hd.additional??'',context.bindings);
+    const pool=classHitDice(context,cls),die=pool?.die,spent=pool?.spent;
     const currentBindings=executionBindings(context),con=currentBindings['abilities.con.mod'],system=record(executionContext(context).actor.system),hp=record(record(system.attributes).hp),value=number(hp.value),maximum=effectiveMaximumHP(context).value;
-    if(!die||!/^d(?:4|6|8|10|12|20)$/.test(die)||spent===null||levels===null||extra===null||![spent,levels,extra].every(Number.isInteger)||spent<0||spent>=Math.max(0,levels+extra))return {reason:'No available mapped hit die in this class.'};
+    if(!pool||!die||!/^d(?:4|6|8|10|12|20)$/.test(die)||spent===undefined||pool.remaining===0)return {reason:'No available mapped hit die in this class.'};
     if(con===undefined||value===null||maximum===null||!Number.isInteger(value)||value<0||!context.options.rulesVersion)return {reason:'HP, Constitution or rules edition is unavailable.'};
     if(value>=maximum)return {reason:'Already at maximum HP.'};
     const traits=record(system.traits),bonus=formula(record(record(traits.dm).amount).healing??'',currentBindings),threshold=number(hp.dt??0);

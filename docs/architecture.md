@@ -33,6 +33,11 @@ predicates, not invented numeric zeroes. Timed/unknown status providers and runt
 concentration counts remain unavailable. This roll snapshot does not expand the
 initial-effect predicate phase.
 
+Class hit-die pools share one class-context calculation across display, counter
+editing, healing, activity costs and rest. Additional-dice formulas resolve class
+level/scales and completed pre-final actor inputs; later actor bonuses affect
+fresh healing rolls without enlarging the pool. Invalid pools remain unavailable.
+
 Prepared item/activity use counters are shared formula inputs. Item limits are
 resolved against the completed actor snapshot before final actor effects, then
 activity limits with their original ability modifier; fresh

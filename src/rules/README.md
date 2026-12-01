@@ -206,3 +206,7 @@ references; only initial registrations contribute to cached combat totals.
 
 Canonical exhaustion identity/level resolution is shared by rest and actor field
 references, independently of active status penalties.
+
+`shared/health.ts` owns class hit-die capacities for summaries, session controls,
+healing, consumption and recovery. Additional formulas bind class item levels and
+pre-final actor/scale inputs once; spent-counter edits retain source preconditions.

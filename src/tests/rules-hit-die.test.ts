@@ -44,3 +44,32 @@ function runtime(){
  assert.deepEqual((f.actor().system as any).attributes.death,{success:0,failure:0});
 }
 console.log('Hit-die healing: edition minimum, adjustments/cap, class spending, source preservation and no replay PASS');
+
+// Native ClassData prepares additional hit dice once from class roll data before
+// final actor effects. The sheet, healing, consumption and recovery share it.
+{
+ const {evaluateCharacter}=await import('../rules/evaluate');
+ const {hitDicePools}=await import('../rules/shared/health');
+ const {planRecovery}=await import('../rules/shared/recovery');
+ const {planConsumption}=await import('../rules/activities/consumption');
+ const actor:any=structuredClone(source);
+ actor.items[0].system.hd={denomination:'d10',spent:7,additional:'@item.levels + @attributes.hp.max / 10'};
+ actor.items.push({_id:'power',type:'feat',system:{activities:{use:{type:'utility',consumption:{targets:[{type:'hitDice',target:'largest',value:'1'}]}}}}});
+ actor.effects=[{system:{changes:[{key:'system.attributes.hp.max',type:'add',phase:'final',value:'20'},{key:'system.abilities.con.mod',type:'add',phase:'final',value:'2'}]}}];
+ const original=JSON.stringify(actor),options={rulesVersion:'legacy' as const},prepared=prepareCharacterContext(actor,options);
+ assert.deepEqual(hitDicePools(prepared.context)?.get('d10'),{max:8,remaining:1});
+ const dice=evaluateCharacter(actor,options).groups.flatMap(group=>group.sections).find(row=>row.ruleId==='character/hit-dice')!.cells[0];
+ assert.equal(dice.value,1);assert.equal(dice.edit?.reverseMax,8);
+ assert.equal(hitDiePlan(prepared.context,'f').plan?.formula,'max(0,1d10+(4))','Healing sees late Constitution while pool capacity stays prepared');
+ const spend=planConsumption(prepared.context,prepared.sourceContext,'power','use','',prepared.actorIssues);
+ assert.deepEqual(spend.issues,[]);assert.equal(spend.changes.find(row=>row.path==='system.hd.spent')?.after,8);
+ assert.equal(planRecovery(actor,options,'long',false).changes.find(row=>row.path==='system.hd.spent')?.after,3,'Legacy rest recovers half the prepared eight-die pool');
+ assert.equal(JSON.stringify(actor),original);
+ actor.items[1].system.activities.use.consumption.targets[0].value='2';
+ const costly=prepareCharacterContext(actor,options);
+ assert.ok(planConsumption(costly.context,costly.sourceContext,'power','use','',costly.actorIssues).issues.includes('Not enough eligible hit dice.'));
+ actor.items[0].system.hd.additional='@unavailable';
+ const unknown=prepareCharacterContext(actor,options);
+ assert.equal(hitDicePools(unknown.context),null);assert.ok(hitDiePlan(unknown.context,'f').reason);
+ assert.ok(planRecovery(actor,options,'long',false).exclusions.some(row=>row.startsWith('Hit dice:')));
+}

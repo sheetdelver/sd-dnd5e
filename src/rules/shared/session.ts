@@ -3,6 +3,7 @@ import { executionContext, executionProficiency } from './phase-values';
 import {rollBonus,combineBonusDice} from './bonus';
 import {rollRules} from '../effects/roll-rules';
 import {ruleScopes606} from '../../logic/preparation/applied-rules';
+import {classHitDice} from './health';
 import { hitDiePlan } from './hit-die';
 import type { RuleCell, RuleSection } from '../model';
 import type { RulesContext } from './context';
@@ -10,7 +11,6 @@ import { number, pathValue, record, text } from './source';
 import { baseCheck } from './checks';
 import { conditionCheckModes } from './conditions';
 import { resolveModes } from './modes';
-import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 import { prepareCatalogD20 } from './d20';
 
 /** Native6.1.2 save composition; death outcomes use the journaled command. */
@@ -55,8 +55,8 @@ export function sessionSections(context: RulesContext): RuleSection[] {
             ...(value === null ? {} : { edit: { label, path: `system.attributes.death.${key}`, kind: 'number', value, min: 0, max: 3 } }) });
     }
     const dice: RuleCell[] = context.owned.filter(item => item.type === 'class' && record(item.system).identified !== false).map(item => {
-        const data = record(item.system), hd = record(data.hd), level = number(data.levels), spent = number(hd.spent ?? 0), additional = formula(hd.additional ?? '', context.bindings);
-        const max = level === null || additional === null ? null : Math.max(0, level + additional), remaining = max === null || spent === null ? null : Math.max(0, max - spent);
+        const hd=record(record(item.system).hd),pool=classHitDice(context,item);
+        const max=pool?.max??null,remaining=pool?.remaining??null;
         const label = `${String(item.name ?? 'Class')} ${text(hd.denomination) ?? 'hit dice'}`;
         const healing=hitDiePlan(context,String(item._id));
         return { id: String(item._id), label, value: remaining, state: remaining === null ? 'pending' : 'calculated', detail: max === null ? undefined : `${max} maximum`,

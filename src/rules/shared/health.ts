@@ -1,3 +1,4 @@
+import {boundConstant} from '../activities/formulas';
 import type { RulesContext } from './context';
 import { advancements } from './progression';
 import { number, record, text } from './source';
@@ -48,19 +49,27 @@ export function baseMaximumHP(context: RulesContext): BaseTotal {
     return result.value === null ? result : { value: Math.floor(result.value * (context.conditions?.halfHealth ? 0.5 : 1)) };
 }
 
+/** ClassData.prepareFinalData resolves one class pool from its own roll data.
+ * Capacities retain pre-final actor inputs; callers may spend a fresh counter. */
+export function classHitDice(context:RulesContext,item:Record<string,unknown>):{die:string;max:number;remaining:number;spent:number}|null {
+    if(item.type!=='class'||record(item.system).identified===false||context.itemIssues?.[String(item._id)]?.length)return null;
+    const data=record(item.system),hd=record(data.hd),die=text(hd.denomination);
+    const level=number(data.levels),spent=number(hd.spent??0),inputs=context.preparedFormulaInputs??context;
+    if(!die||!/^d[1-9]\d*$/.test(die)||level===null||spent===null||![level,spent].every(Number.isSafeInteger)||level<0||spent<0)return null;
+    const additional=boundConstant(hd.additional??'',{...inputs.bindings,'item.levels':level},inputs.expressions);
+    if(additional===null||!Number.isSafeInteger(additional))return null;
+    const max=Math.max(level+additional,0);
+    return Number.isSafeInteger(max)?{die,max,remaining:Math.max(max-spent,0),spent}:null;
+}
+
 export function hitDicePools(context: RulesContext): Map<string, { max: number; remaining: number }> | null {
     const classes = context.owned.filter(item => item.type === 'class' && record(item.system).identified !== false);
     if (!classes.length) return null;
     const pools = new Map<string, { max: number; remaining: number }>();
     for (const item of classes) {
-        const data = record(item.system), hd = record(data.hd), die = text(hd.denomination);
-        const level = number(data.levels), spent = hd.spent === undefined ? 0 : number(hd.spent);
-        const additional = deterministicFormula606(hd.additional ?? '', context.bindings);
-        if (!die || !/^d\d+$/.test(die) || level === null || spent === null || additional === null
-            || ![level, spent, additional].every(Number.isInteger) || level < 0 || spent < 0) return null;
-        const maximum = Math.max(level + additional, 0);
-        const pool = pools.get(die) ?? { max: 0, remaining: 0 };
-        pool.max += maximum; pool.remaining += Math.max(maximum - spent, 0); pools.set(die, pool);
+        const prepared=classHitDice(context,item);if(!prepared)return null;
+        const pool = pools.get(prepared.die) ?? { max: 0, remaining: 0 };
+        pool.max += prepared.max; pool.remaining += prepared.remaining; pools.set(prepared.die, pool);
     }
     return pools;
 }

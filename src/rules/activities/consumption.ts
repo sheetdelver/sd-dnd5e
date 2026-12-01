@@ -1,3 +1,4 @@
+import {classHitDice} from '../shared/health';
 import {preparedActivityContext} from './context';
 import {executionPeriods,executionExpressions} from '../shared/phase-values';
 import {resourceScaling, formulaScaling, scalingBindings} from './scaling';
@@ -232,9 +233,9 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
                 for (const cls of classes) {
                     touch(String(cls._id));
                     if (context.itemIssues?.[String(cls._id)]?.length) { issue('Effects affecting a hit-die pool need interpretation.'); break; }
-                    const data = record(cls.system), hd = record(data.hd), extra = formula(hd.additional ?? '', bindings), levels = number(data.levels), spent = current(String(cls._id), 'system.hd.spent', 0);
-                    if (!valid(levels) || extra === null || !valid(spent)) { issue('A hit-die pool is unresolved.'); break; }
-                    const delta = Math.min(remaining, Math.max(0, levels + extra - spent)); remaining -= delta;
+                    const pool=classHitDice(context,cls),spent = current(String(cls._id), 'system.hd.spent', 0);
+                    if (!pool || !valid(pool.max) || !valid(spent)) { issue('A hit-die pool is unresolved.'); break; }
+                    const delta = Math.min(remaining, Math.max(0, pool.max - spent)); remaining -= delta;
                     if (delta) write(String(cls._id), 'system.hd.spent', spent + delta, `${itemName(cls)} hit dice spent`);
                 }
                 if (remaining) issue('Not enough eligible hit dice.');

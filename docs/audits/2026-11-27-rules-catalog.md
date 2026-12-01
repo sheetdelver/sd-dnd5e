@@ -19,6 +19,17 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — shared class hit-die capacities
+
+Class additional-hit-dice formulas no longer have separate implementations in
+summary, session, healing, consumption and recovery code. The shared class-context
+resolver uses completed actor inputs before final effects, including class-local
+level references and deterministic scales. Fresh healing still uses current
+Constitution; spending and legacy half-pool recovery use the same cached maximum.
+The composed regression failed before this correction and now checks all of those
+consumers plus unavailable inputs and unchanged source. Native6.1.2
+ClassData.prepareFinalData and HitDice.createHitDiceUpdates supply the reference.
+
 ## November30 — completed resource capacity inputs
 
 Item and activity maxima now share the completed actor snapshot before final
