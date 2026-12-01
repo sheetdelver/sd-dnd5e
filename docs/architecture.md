@@ -36,6 +36,14 @@ empty before effects; a persisted cache cannot inflate it. Shared attack, damage
 and independently prepared recipient responses consume the projection. Chat-button
 visibility and automatic save-damage application are separate, unmapped behavior.
 
+Cast configuration enchantments share the activity field registry: native level,
+ability, ignored component properties and challenge overrides. Prepared changes
+flow through the existing cache creation/refresh comparison. A stale copy cannot
+roll until its casting adjustment is refreshed; content, uses and identity stay
+intact. Cast level is a nullable NumberField, while the casting consumer separately
+requires valid spell levels. Source UUID redirection and native use hooks remain
+outside this field mapping.
+
 Creature-profile enchantments use `effects/item-creature.ts`: existing Summon and
 Transform rows accept typed counts, CR formulas, level bounds, labels and restriction
 sets. Summon bonuses, matching controls and size/type choices feed the same shared

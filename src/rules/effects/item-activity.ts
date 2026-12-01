@@ -25,10 +25,17 @@ export function itemActivityControl(item:Record<string,unknown>,key:string):'num
         'visibility.requireIdentification','visibility.requireMagic'].includes(path))return 'boolean';
 }
 
-interface ActivityRollField {kind:'formula'|'string'|'set'|'boolean'|'number';initial:string|number|null|boolean|string[]}
+interface ActivityRollField {kind:'formula'|'string'|'set'|'boolean'|'number';initial:string|number|null|boolean|string[];numeric?:{min:number;integer:boolean}}
 /** Native attack/check/save schema inputs consumed by shared roll preparation.
  * Chat visibility, scene targets and response automation are separate contracts. */
 const rollFields:Record<string,Record<string,ActivityRollField>>={
+    cast:{
+        'spell.level':{kind:'number',initial:null,numeric:{min:-Infinity,integer:false}},
+        'spell.ability':{kind:'string',initial:''},
+        'spell.properties':{kind:'set',initial:['vocal','somatic','material']},
+        'spell.challenge.attack':{kind:'formula',initial:''},'spell.challenge.save':{kind:'formula',initial:''},
+        'spell.challenge.override':{kind:'boolean',initial:false}
+    },
     attack:{
         'attack.ability':{kind:'string',initial:''},'attack.abilities':{kind:'set',initial:[]},
         'attack.bonus':{kind:'formula',initial:''},'attack.critical.threshold':{kind:'number',initial:null},

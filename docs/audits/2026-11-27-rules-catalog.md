@@ -19,6 +19,19 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — enchanted Cast configuration
+
+The native level, ability, ignored components and challenge fields now accept
+item enchantments. Existing cache comparison detects changed prepared settings;
+stale copies cannot roll, and refresh restores the current shared attack result
+without replacing content or resources. Source UUID changes remain unregistered.
+
+[Installed Cast schema/conversion](evidence/2026-12-01-cast-fields.json) matches the
+generated changes. The6001155 baseline rejected all six fields. Focused cache,
+linked-spell and activity-control suites plus533-file typing pass. The preceding
+creature-profile checkpoint provides the full83-suite baseline. No UI layout,
+Core contract, live acceptance or overall category completion is claimed.
+
 ## December1 — creature-profile enchantments
 
 Existing Summon/Transform profiles now accept native typed count/CR formulas,

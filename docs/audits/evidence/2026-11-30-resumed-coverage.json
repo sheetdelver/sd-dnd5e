@@ -1,7 +1,7 @@
 {
   "date": "2026-12-01",
-  "moduleBase": "282f9f2",
-  "implementationState": "Named character resources and native creature-profile enchantments now feed shared consumers; summoning execution and broader partial categories remain open.",
+  "moduleBase": "6001155",
+  "implementationState": "Cast configuration enchantments now flow through shared conversion and stale-cache refresh, alongside named resource and creature-profile families; broader partial categories stay open.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -192,7 +192,7 @@
         "src/rules/shared/casting.ts"
       ],
       "native": "module/data/item/spell.mjs",
-      "limit": "Five built-in methods recognized; ordinary owned links, overrides and preparation counts work. Remaining prepared references and cached Cast-origin interactions are not comprehensively qualified. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Prepared class/subclass casting fields now share cached aliases, scoped item filters and application substitution; cross-item preparation-order dependencies remain unqualified. Prepared class pool/die aliases and class/subclass preparation counts now share the completed snapshot; capacities cannot read their own completed aliases."
+      "limit": "Five built-in methods recognized; ordinary owned links, overrides and preparation counts work. Remaining prepared references and cached Cast-origin interactions are not comprehensively qualified. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Prepared class/subclass casting fields now share cached aliases, scoped item filters and application substitution; cross-item preparation-order dependencies remain unqualified. Prepared class pool/die aliases and class/subclass preparation counts now share the completed snapshot; capacities cannot read their own completed aliases. Native Cast level/ability/components/challenges now accept enchantments and feed existing cache freshness/conversion; no source redirection."
     },
     {
       "id": "B8",
@@ -690,7 +690,7 @@
         "src/rules/effects/item-consumption.ts"
       ],
       "native": "module/data/active-effect/enchantment.mjs",
-      "limit": "Bounded same-item permanent activities/effects are copied and removed through staged journaled SDK writes. Container/advancement grants, timed/nested or lifecycle-bearing status riders remain incomplete; native/operator acceptance pending. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Qualified static binary status grants now preserve template isolation and parent suppression. Bounded Cast riders now precreate exact caller-readable caches; transferring source effects, nested copies and dependency-bearing sources remain excluded. Existing same-character item grants now resolve parent suppression across transfers/actions/rest; container/advancement/nested item bundles stay incomplete. Ordinary source-linked item/feature copies now use staged creation and exact native parent links. Registered item text fields now support native literal operations and qualified scalar interpolation. Item numeric enchantments now select native constraints by item type, including nullable armor caps, ranged weapon distances, quantity and container capacities. Generic numeric field cleaning defects are corrected; other unregistered schemas remain open. Schema Boolean string coercion now differs correctly from character flags; a type-aware item Boolean registry covers equipment, attunement, identification and consumable/spell settings. Qualified numeric effects now use D&D bounded add/subtract and null upgrade/downgrade semantics before field cleaning; bare Foundry primitive behavior is not the full D&D operation. Native ActivitiesTemplate item/activity spent counters and maximum-use formulas now share schema-qualified projection, display, spending and recovery. Missing/custom activities and malformed pool parents remain unavailable. Native activity availability bounds/requirements, slot policy and scaling controls now use a shared schema resolver and feed existing availability/cost reviews. Existing native cost/scaling and item/activity recovery formulas now map by canonical array index; missing/custom rows, target redirection and malformed parents remain unavailable. Native attack/check/save field schemas now cover critical thresholds, base damage, type/classification, response sets and bonuses. Prepared-only save DC bonus resets before effects; chat visibility/automatic damage remain separate. Existing Summon/Transform profiles now accept typed enchantments for counts/CR, level gates, names and restrictions; summon bonuses/choices and transient numeric match overrides are shared inputs. Target creature preparation/placement remains separate."
+      "limit": "Bounded same-item permanent activities/effects are copied and removed through staged journaled SDK writes. Container/advancement grants, timed/nested or lifecycle-bearing status riders remain incomplete; native/operator acceptance pending. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Qualified static binary status grants now preserve template isolation and parent suppression. Bounded Cast riders now precreate exact caller-readable caches; transferring source effects, nested copies and dependency-bearing sources remain excluded. Existing same-character item grants now resolve parent suppression across transfers/actions/rest; container/advancement/nested item bundles stay incomplete. Ordinary source-linked item/feature copies now use staged creation and exact native parent links. Registered item text fields now support native literal operations and qualified scalar interpolation. Item numeric enchantments now select native constraints by item type, including nullable armor caps, ranged weapon distances, quantity and container capacities. Generic numeric field cleaning defects are corrected; other unregistered schemas remain open. Schema Boolean string coercion now differs correctly from character flags; a type-aware item Boolean registry covers equipment, attunement, identification and consumable/spell settings. Qualified numeric effects now use D&D bounded add/subtract and null upgrade/downgrade semantics before field cleaning; bare Foundry primitive behavior is not the full D&D operation. Native ActivitiesTemplate item/activity spent counters and maximum-use formulas now share schema-qualified projection, display, spending and recovery. Missing/custom activities and malformed pool parents remain unavailable. Native activity availability bounds/requirements, slot policy and scaling controls now use a shared schema resolver and feed existing availability/cost reviews. Existing native cost/scaling and item/activity recovery formulas now map by canonical array index; missing/custom rows, target redirection and malformed parents remain unavailable. Native attack/check/save field schemas now cover critical thresholds, base damage, type/classification, response sets and bonuses. Prepared-only save DC bonus resets before effects; chat visibility/automatic damage remain separate. Existing Summon/Transform profiles now accept typed enchantments for counts/CR, level gates, names and restrictions; summon bonuses/choices and transient numeric match overrides are shared inputs. Target creature preparation/placement remains separate. Native Cast level/ability/components/challenges now accept enchantments and feed existing cache freshness/conversion; no source redirection."
     },
     {
       "id": "G8",
@@ -747,7 +747,7 @@
         "src/tests/rules-spell-cache.test.ts"
       ],
       "native": "module/documents/activity/cast.mjs",
-      "limit": "Exact caller-readable spell cache creation/refresh/replacement, optional upcasting and reviewed permanent profile application are available. Native use hooks, automatic target resolution and timed/concentration/dependency workflows remain incomplete. Exact caller-readable world/owned Item and declared compendium profiles now reuse the source resolver, preview receipts and native copy identities."
+      "limit": "Exact caller-readable spell cache creation/refresh/replacement, optional upcasting and reviewed permanent profile application are available. Native use hooks, automatic target resolution and timed/concentration/dependency workflows remain incomplete. Exact caller-readable world/owned Item and declared compendium profiles now reuse the source resolver, preview receipts and native copy identities. Native Cast level/ability/components/challenges now accept enchantments and feed existing cache freshness/conversion; no source redirection."
     },
     {
       "id": "H2",
@@ -951,7 +951,7 @@
   },
   "implementationFiles": {
     "module/server.ts": "5032f964b006fede88137e180135bc3b3fefd6ed16549570cfe8ea7fac7f385d",
-    "src/rules/README.md": "5198f85f598137d54beb558c32950e554a055ea8d2b297b6a7bcaf3c8a3b3cb3",
+    "src/rules/README.md": "a5959391dfa05b6b9d99e02e0e8e5c78925fb0ced358c0c174af41c96fb73cbc",
     "src/rules/activities/attack.ts": "1b52a395da3c90ba6b6e2a03072df5205ede49644b10c5694103fb288e5fb965",
     "src/rules/activities/consumption.ts": "c54745467bb7a4cc2ee0dd6b01957163f9f466460772f22189480827c513a932",
     "src/rules/activities/enchantment.ts": "4817ab204e89eb697004e25139515316295abc86907609765f570b167646cb54",
@@ -997,7 +997,7 @@
     "src/tests/rules-linked-spells.test.ts": "9c99179c0d59b54555df1372b9e2f3b32ee22712fa5f33a22b6e4c67c727c260",
     "src/tests/rules-scale-types.test.ts": "dbbe01f361ae14f96c335ead82af23599f46e7149d7c884259f04f347f8e801a",
     "src/tests/rules-scaling.test.ts": "a9a57b4644d489e1cbcde1a7ce082677451c777c15f69cdf8c2f15ab02683d33",
-    "src/tests/rules-spell-cache.test.ts": "063ec3bc7840f16693f0df5a26c8569b27996a0ed9277cfaa7871353202e5943",
+    "src/tests/rules-spell-cache.test.ts": "c0f7ffedabdb782cac336f775bcee7fce1e79fca5e470128033e75479202c537",
     "src/ui/components/layout/CatalogView.tsx": "85125bc671a5a6de774ddb5b4f87d4a3aa97f02d6c98a23d90837b4c65a7159a",
     "src/ui/components/modals/CatalogEnchantmentModal.tsx": "3da8a8700f81ae8e76eea001afbb37b6b7091166c2aaf527cf5689f45478864c",
     "src/ui/components/modals/CatalogInventoryModal.tsx": "7a47dccfdbf8cb14924e9431bda4884ff729261190073c3499f74b48a44f7429",
@@ -1087,7 +1087,7 @@
     "src/tests/rules-experience.test.ts": "e11981ede023ab9b5f42781154e9ea145243276b7f91723bc5985cd4b87d5104",
     "src/rules/effects/predicates.ts": "4705075d592c863b3c504c918a4ae67e52a1088c55d7885fa46de3e55231f5b6",
     "src/server/commands/enchantment-sources.ts": "4be0f7bcc7da5a772449269d45d2e199cef9c552da3be4ae9747552009710d71",
-    "src/rules/effects/item-numeric.ts": "85d96d57af5fa577cb645a52fa75e306b29ed4bca69b53b0edecc05125ab3991",
+    "src/rules/effects/item-numeric.ts": "e4cefa4c0c2461b4947e179cd92c7c28b3a706e80282e5df80fbb4870aa4f027",
     "src/tests/rules-item-numeric.test.ts": "5b2be1376ffab1e0a39b1666a96c2c5bc5cf2793765a6ee6f43d6bdc319fe7d3",
     "src/tests/deterministic-formula.test.ts": "eca838bdb820b980e3e3eb2afeea9f2d3393e35c85e3357462648c7dcf9f9d85",
     "src/rules/shared/species-attributes.ts": "716bb8999e12db61d7380dfa71ce483636fcc0c2d1420791b917f46bb08e9202",
@@ -1115,7 +1115,7 @@
     "src/rules/effects/numeric-operation.ts": "6ee054ec2c518e510ff4e27b1773236bd3bb71ba380d0203972b8342e9698209",
     "src/rules/effects/item-resources.ts": "c0a07538554bf4e71c0db011af38f87fc2f4217b463a77471d2805383609e73f",
     "src/tests/rules-item-resources.test.ts": "514b1c09b93198fa8864f6366eacabc78aa1044048aca1616a367ca5ade86fa8",
-    "src/rules/effects/item-activity.ts": "07e4303b4fe2b1398557dbf25214ad28c9bb5731c89d29baa2f2b495c51fce95",
+    "src/rules/effects/item-activity.ts": "51909b3afbcbe2cfee881f505dc767a1607410083063d155a2619318b0269d61",
     "src/tests/rules-activity-controls.test.ts": "7784f310782aff2abed742d5db444b06b5898622b012e40245954109a54d4f1a",
     "src/rules/effects/status-application.ts": "3ec8a21de3de5428c0bd5ae585f950d26125e70f7fce885d61ccfd8cde481d60",
     "src/rules/effects/item-consumption.ts": "95297eca2a426ba7cf8e1e1583fc1e62c4f60733116694a2acd7568d9a27f68f",
@@ -1131,7 +1131,7 @@
     "toolingChecks": 62,
     "typedFiles": 533,
     "fullCheckpoint": "Creature-profile checkpoint:83 module suites and9 tooling suites/62 checks pass; runner exit0.",
-    "followup": "Installed Summon/Transform schema and eligibility getters; rejected-fields baseline and composed profile/linked-spell/form regressions pass.533-file typing passes. No native live acceptance or creature placement.",
+    "followup": "Cast configuration:6001155 rejected six fields; installed schema/conversion, cache/linked-spell/activity-control suites and533-file typing pass. Full creature-profile checkpoint precedes this bounded follow-up.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

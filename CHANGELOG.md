@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Map enchanted Cast configuration
+
 - Map enchanted creature profiles
 
 - Map named character resources

@@ -1,5 +1,6 @@
+import castFieldsNative from '../../docs/audits/evidence/2026-12-01-cast-fields.json';
 import assert from 'node:assert/strict';
-import {createSpellCache, CAST_ENCHANTMENT_ID, spellCacheChoice} from '../rules/activities/spell-cache';
+import {createSpellCache, CAST_ENCHANTMENT_ID, spellCacheChoice, spellCastingRefresh} from '../rules/activities/spell-cache';
 import {prepareCharacterContext, evaluateCharacter} from '../rules/evaluate';
 import {findRoll, rollFormula} from '../rules/shared/rolls';
 import {record} from '../rules/shared/source';
@@ -26,6 +27,39 @@ assert.equal(JSON.stringify([wand,source]),before,'Original source and granting 
 assert.throws(()=>createSpellCache('hero',wand,'cast',{...source,type:'loot'}),/readable spell/);
 const model=evaluateCharacter({...actor,items:actor.items.slice(0,2)},{rulesVersion:'modern'});
 assert.ok(model.groups.flatMap(g=>g.sections).some(s=>s.spellCache?.activityId==='cast'&&!s.spellCache.cached),'Missing cache produces a generic sheet action');
+
+// Enchanting a granting item's Cast configuration must use the prepared settings
+// and require refreshing the old copy before any spell roll is offered.
+{
+    const grant=structuredClone(wand);delete grant.system.activities.cast.activation;delete grant.system.activities.cast.duration;
+    const oldCache={...createSpellCache('hero',grant,'cast',source),_id:'cache'};
+    grant.effects=[{_id:'enhance-cast',type:'enchantment',system:{changes:[
+        {key:'activities[cast].spell.level',type:'add',value:'2'},
+        {key:'activities[cast].spell.ability',type:'override',value:'int'},
+        {key:'activities[cast].spell.properties',type:'subtract',value:'somatic'},
+        {key:'activities[cast].spell.challenge.attack',type:'add',value:'2'},
+        {key:'activities[cast].spell.challenge.save',type:'add',value:'1'},
+        {key:'activities[cast].spell.challenge.override',type:'override',value:true},
+    ]}}];
+    const a:any={...structuredClone(actor),items:[structuredClone(actor.items[0]),grant,oldCache]},original=structuredClone(a);
+    const projected=prepareCharacterContext(a,{proficiencyMode:'bonus'}),item=projected.context.owned[1];
+    assert.deepEqual(projected.context.itemIssues?.wand??[],[],'Native Cast schema inputs accept enchantments');
+    const activity=record(record(record(item.system).activities).cast);
+    assert.equal(record(activity.spell).level,5);
+    assert.equal(spellCacheChoice(projected.context,item,'cast')?.needsRefresh,true);
+    assert.equal(findRoll(evaluateCharacter(a,{proficiencyMode:'bonus'}),'attack:cache:attack'),undefined,'Stale casting copy cannot roll');
+    const refreshed=spellCastingRefresh(activity,oldCache);
+    assert.deepEqual(refreshed.changes,castFieldsNative.changes,'Shared conversion matches installed getSpellChanges');
+    a.items[2].effects.find((e:any)=>e._id===CAST_ENCHANTMENT_ID).system.changes=refreshed.changes;
+    const ready=prepareCharacterContext(a,{proficiencyMode:'bonus'});
+    assert.equal(spellCacheChoice(ready.context,ready.context.owned[1],'cast')?.needsRefresh,false);
+    assert.equal(rollFormula(findRoll(evaluateCharacter(a,{proficiencyMode:'bonus'}),'attack:cache:attack')!),'1d20+10');
+    assert.deepEqual(grant,original.items[1],'Projection and conversion never modify the granting item');
+    const invalid=structuredClone(a);invalid.items[1].effects[0].system.changes=[{key:'activities[cast].spell.level',type:'override',value:'3.5'}];
+    const invalidContext=prepareCharacterContext(invalid,{});
+    assert.equal(record(record(record(record(invalidContext.context.owned[1].system).activities).cast).spell).level,3.5,'Native Cast NumberField does not round');
+    assert.equal(findRoll(evaluateCharacter(invalid,{proficiencyMode:'bonus'}),'attack:cache:attack'),undefined,'Native unbounded NumberField does not bypass valid casting-level checks');
+}
 
 function fixture(){
     const f=temporaryHpRuntime();Object.assign(f.actor(),structuredClone({...actor,items:actor.items.slice(0,2)}));

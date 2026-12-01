@@ -31,6 +31,11 @@ before-values still come from authorized stored source. No UI-side resource rule
 Existing native cost/scaling and recovery formula rows also accept enchantments;
 array entries and target/period identities are never fabricated or redirected.
 
+Cast configuration fields share the activity registry and existing cache conversion.
+Enchanted abilities, ignored components and challenges trigger the ordinary stale
+copy/refresh flow. Numeric field semantics stay separate from casting-level validity;
+source spell identity is never redirected by these effects.
+
 Summon/Transform profile fields use `effects/item-creature.ts`. Existing array rows
 are resolved explicitly and use shared numeric, formula, Set, String and Boolean
 operations. Profile inspection consumes the results; transient summon match numbers
