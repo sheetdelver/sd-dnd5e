@@ -205,7 +205,6 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
             const costKey=`${group.prefix}cost-${index}`,cost=resolveCost(costKey,row.value??'1',scaling.formula,mode==='amount'?increase:0,group.bindings);
             if (cost===null||!Number.isSafeInteger(cost)||Math.abs(cost)>1e9) { issue('Fractional or unresolved costs require manual resolution.'); continue; }
             if(cost<0&&result.rolls.some(roll=>roll.key===costKey)){issue('Rolled resource recovery requires manual resolution.');continue;}
-            if(cost<0&&!['activityUses','itemUses','attribute','spellSlots'].includes(type)){issue('Recovery for this resource type requires manual resolution.');continue;}
             if (!cost&&(!result.rolls.some(roll=>roll.key===costKey)||Object.hasOwn(resolvedCosts,costKey))) continue;
             if (type === 'activityUses') uses(group.item, `system.activities.${group.activityId}.uses`, cost, itemName(group.item));
             else if (type === 'itemUses' || type === 'material') {
@@ -231,16 +230,19 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
             } else if (type === 'hitDice') {
                 const classes = context.owned.filter(item => item.type === 'class' && record(item.system).identified !== false && (['smallest', 'largest'].includes(target) || record(record(item.system).hd).denomination === target));
                 if (['smallest', 'largest'].includes(target)) classes.sort((a,b) => String(record(record(a.system).hd).denomination).localeCompare(String(record(record(b.system).hd).denomination), 'en', {numeric:true}) * (target === 'largest' ? -1 : 1));
+                if(!classes.length)issue('No eligible hit-die class is available.');
                 let remaining = cost;
                 for (const cls of classes) {
                     touch(String(cls._id));
                     if (context.itemIssues?.[String(cls._id)]?.length) { issue('Effects affecting a hit-die pool need interpretation.'); break; }
                     const pool=classHitDice(context,cls),spent = current(String(cls._id), 'system.hd.spent', 0);
                     if (!pool || !valid(pool.max) || !valid(spent)) { issue('A hit-die pool is unresolved.'); break; }
-                    const delta = Math.min(remaining, Math.max(0, pool.max - spent)); remaining -= delta;
+                    // Native signed costs restore spent dice in the same class order,
+                    // stopping at zero rather than creating extra dice.
+                    const delta = remaining < 0 ? Math.max(remaining,-spent) : Math.min(remaining, Math.max(0, pool.max - spent)); remaining -= delta;
                     if (delta) write(String(cls._id), 'system.hd.spent', spent + delta, `${itemName(cls)} hit dice spent`);
                 }
-                if (remaining) issue('Not enough eligible hit dice.');
+                if (remaining > 0) issue('Not enough eligible hit dice.');
             } else issue(`Consumption type ${type} is not mapped.`);
         }
     }

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Restore activity resource pools
+
 - Map enchanted resource formulas
 
 - Apply permanent static conditions

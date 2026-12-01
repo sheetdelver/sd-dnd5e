@@ -94,7 +94,9 @@ to native spent values. SDK document operations retain authorization/lifecycle.
 
 Rolling is separate from consuming a resource. `activities/consumption.ts` plans
 configured fixed/random costs together, including ammunition/thrown quantities and
-native top-level term scaling; `shared/recovery.ts` plans short/long rest
+native top-level term scaling. Deterministic signed costs also restore spent class
+hit dice and increase exact existing material stacks, with no document creation.
+`shared/recovery.ts` plans short/long rest
 recovery, including bounded dice formulas, gritty multi-day recovery and configured
 depletion deletion. Rest expiry also reviews stored actor-owned effect, item and activity dependencies; concentration/runtime and cross-actor dependencies remain excluded. Dice are evaluated once through SDK rolls during execution. Both feed reviewed server operations through existing SDK documents and
 the command journal. Presentation submits choices, never authoritative patches.

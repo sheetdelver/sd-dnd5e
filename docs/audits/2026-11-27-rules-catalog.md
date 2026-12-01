@@ -19,6 +19,22 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — signed resource restoration
+
+The [installed consumption methods](evidence/2026-12-01-resource-restoration.json)
+confirm deterministic negative hit-die and material costs. Existing shared resource
+review now restores spent dice by denomination or smallest/largest order, stopping
+at zero spent, and increases an exact existing material stack. Missing classes,
+missing/concealed items and unresolved pools remain unavailable. No new document
+is created and no resource maximum is raised.
+
+The previous5610d9f planner rejects the native material-restoration fixture; the
+corrected planner matches nine installed-method cases, preserves source and uses
+the existing owner-bound journal. Combined feature spending/restoration succeeds
+once; an unaffordable prerequisite prevents all changes. Negative random costs
+remain separate. This closes concrete resource paths, not an entire rubric family;
+no UI/Core/SDK change or live native acceptance is claimed.
+
 ## December1 — enchanted cost and recovery formulas
 
 The [installed schema/consumer evidence](evidence/2026-12-01-item-consumption.json)

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import restorationNative from '../../docs/audits/evidence/2026-12-01-resource-restoration.json';
 import { evaluateCharacter, prepareCharacterContext } from '../rules/evaluate';
 import { planConsumption, consumptionDescriptor, scaledConsumptionValue } from '../rules/activities/consumption';
 import { ConsumptionCommands } from '../server/commands/consumption';
@@ -111,7 +112,8 @@ function runtime() {
  s.items[2].system.activities.cast.consumption.targets[0].value='-20';
  assert.equal(plan(s,'','power').changes[0].after,0,'Native uses.spent floors recovery at zero');
  s.items[2].system.activities.cast.consumption.targets=[{type:'material',target:'gem',value:'-1'}];
- assert.ok(plan(s,'','power').issues.some(i=>i.includes('Recovery for this resource type')));
+ assert.deepEqual(plan(s,'','power').issues,[]);
+ assert.equal(plan(s,'','power').changes[0]?.after,2,'Negative material cost adds to the exact existing stack');
 }
 {
  const f=runtime(),s=f.actor() as any,c=new ConsumptionCommands(new CommandJournal());
@@ -342,3 +344,33 @@ console.log('Variable activity strength: native scaling value, remaining pool li
  assert.deepEqual(rest.changes.filter(row=>row.itemId==='pool').map(row=>[row.path,row.after]),[['system.uses.spent',0],['system.activities.use.uses.spent',0]]);
  assert.equal(JSON.stringify(s),original);
 }
+
+// Installed native methods independently determine HD order, caps and stack increments.
+for(const raw of restorationNative.rows){
+    const row=raw as any,s=structuredClone(source);s.items=s.items.filter((i:any)=>i.type!=='class');
+    for(const cls of row.classes??[])s.items.push({_id:cls.id,name:cls.id,type:'class',system:{identifier:cls.id,levels:cls.max,hd:{denomination:cls.d,spent:cls.spent}}});
+    const power=s.items.find((i:any)=>i._id==='power'),gem=s.items.find((i:any)=>i._id==='gem');
+    power.system.activities={cast:{type:'utility',consumption:{targets:[{type:row.kind,target:row.target,value:String(row.cost)}]}}};
+    if(row.kind==='material'){gem.system.quantity=row.quantity;gem.system.uses.autoDestroy=row.autoDestroy??false;}
+    const saved=structuredClone(s),p=plan(s,'','power');
+    if(row.result.error){assert.ok(p.issues.length,row.id);assert.deepEqual(p.changes,[]);}
+    else{
+        assert.deepEqual(p.issues,[],row.id);
+        const actual=p.changes.map(c=>({_id:c.itemId,[c.path]:c.after}));
+        assert.deepEqual(actual,row.result.updates.item,row.id);assert.deepEqual(p.deletions,row.result.updates.delete,row.id);
+    }
+    assert.deepEqual(s,saved,'Review does not mutate source');
+}
+{
+    const f=runtime(),s=f.actor() as any,c=new ConsumptionCommands(new CommandJournal());
+    s.items[2].system.activities={cast:{type:'utility',consumption:{targets:[
+        {type:'itemUses',value:'1'},{type:'hitDice',target:'smallest',value:'-2'},{type:'material',target:'gem',value:'-3'}
+    ]}}};
+    const r=await c.review(f.req,'hero','power','cast','');assert.equal(r.phase,'reviewed');assert.equal(f.calls(),0);
+    assert.equal((await c.execute(f.req,'hero',r.operationId!)).phase,'confirmed');
+    assert.equal(s.items[0].system.hd.spent,0);assert.equal(s.items[2].system.uses.spent,2);assert.equal(s.items[3].system.quantity,4);
+    const calls=f.calls();await c.execute(f.req,'hero',r.operationId!);assert.equal(f.calls(),calls,'Restoration never replays');
+    s.items[2].system.uses.spent=4;const failed=await c.review(f.req,'hero','power','cast','');
+    assert.equal(failed.phase,'unavailable');assert.deepEqual(failed.preview.changes,[],'An unpaid feature cost prevents every restoration');assert.equal(f.calls(),calls);
+}
+console.log('Signed resource restoration: native HD order/caps, exact material stacks, combined affordability and no replay PASS');
