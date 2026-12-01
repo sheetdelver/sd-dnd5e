@@ -35,7 +35,7 @@ export function effectApplicationChanges(context:RulesContext, origin:Record<str
         const scaling=itemRollLevel(context,item);
         if(scaling.reason)throw Error(scaling.reason);
         if(scaling.increase!==null)Object.assign(data,scalingBindings(scaling.increase));
-        if(item.type==='spell'&&scaling.level!==null)data['item.level']=scaling.level;
+        if(scaling.level!==null)data['item.level']=scaling.level;
         const numeric=Object.fromEntries(Object.entries(data).filter((row):row is [string,number]=>typeof row[1]==='number'));
         const prepared=isOrigin?preparedActivityContext(context,item,activity).bindings:preparedResourceBindings(context,item,Object.fromEntries(Object.entries(numeric).filter(([key])=>key.startsWith('item.')||key.startsWith('scaling'))));
         for(const key of ['max','spent','value'])if(Object.hasOwn(prepared,`item.uses.${key}`))data[`item.uses.${key}`]=prepared[`item.uses.${key}`];

@@ -1,3 +1,4 @@
+import {fixedSpellLevel} from '../shared/fixed-spell-level';
 import {executionLevel} from '../shared/level';
 import type {RulesContext} from '../shared/context';
 import {number, record, text} from '../shared/source';
@@ -46,6 +47,8 @@ export function activityUnavailable(context: RulesContext, item: Record<string, 
         if (['weapon', 'equipment', 'consumable', 'tool', 'loot', 'container'].includes(String(item.type)) && (!Array.isArray(data.properties) || !data.properties.includes('mgc')))
             return 'This activity requires a magical item.';
     }
+    const fixed=fixedSpellLevel(item);
+    if(fixed?.reason)return fixed.reason;
     const bounds = record(visibility.level), min = number(bounds.min), max = number(bounds.max);
 
     const identifier = text(visibility.identifier), spellLevel = number(data.level);

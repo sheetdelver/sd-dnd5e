@@ -1,3 +1,4 @@
+import {fixedSpellLevel} from './fixed-spell-level';
 import {classHitDiceScalars} from './hit-dice-values';
 import {classCastingScalars} from './class-casting';
 import type {RulesContext} from './context';
@@ -41,6 +42,9 @@ export function itemFormulaContext(context:RulesContext,item:Record<string,unkno
     const inputs=context.preparedFormulaInputs??context;
     const project=(base:{bindings:Record<string,number>;expressions:Record<string,string>})=>{
         const bindings={...base.bindings},expressions={...base.expressions};
+        const fixed=fixedSpellLevel(item);
+        if(fixed?.level!==undefined)bindings['item.level']=fixed.level;
+        else if(fixed?.reason)delete bindings['item.level'];
         for(const values of [bindings,expressions])for(const key of Object.keys(values))if(key==='item.prof'||key.startsWith('item.prof.')||key.startsWith('item.spellcasting.')||key.startsWith('item.hd.')||key==='item.hitDice')delete values[key];
         for(const [key,value]of Object.entries({...classCastingScalars(context,item),...classHitDiceScalars(context,item)}))if(typeof value==='number')bindings['item.'+key]=value;else if(key==='hitDice'||key==='hd.denomination')expressions['item.'+key]=value;
         if(value){

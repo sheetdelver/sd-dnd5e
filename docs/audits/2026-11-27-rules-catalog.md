@@ -19,6 +19,21 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — converted fixed-level scrolls
+
+A shared metadata reader now supplies the native consumable scroll casting level
+across formula contexts and capacities. Existing attack/damage/utility descriptors,
+effect substitution and resource review consume it. Fixed scrolls have no amount
+or upcast selector and spend their own configured resources, not actor spell slots.
+Malformed base/casting levels remain explicit; creation/import is unchanged.
+
+[Four installed-method cases](evidence/2026-12-01-fixed-scroll.json) cover ordinary,
+upcast, cantrip and absent-formula-flag usage. The2cb0257 regression had no utility
+roll because `@item.level` was unavailable. Independent tests now cover fixed
+attack/damage, capacity, costs, depletion, rejected choices and source preservation.
+Full82 module suites plus9 tooling suites/62checks and530-file typing pass. No UI
+layout, host changes, native browser acceptance or release changes are claimed.
+
 ## December1 — preset resource formula scaling
 
 Consumption now accepts qualified stored scaling flags instead of blanket blocking

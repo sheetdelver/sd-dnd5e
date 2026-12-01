@@ -1,3 +1,4 @@
+import {fixedSpellLevel} from '../shared/fixed-spell-level';
 import {executionLevel} from '../shared/level';
 import {itemFormulaContext} from '../shared/item-proficiency';
 import {executionExpressions} from '../shared/phase-values';
@@ -58,6 +59,7 @@ export function resourceScaling(context: RulesContext, item: Record<string, unkn
 }
 
 function scalingAmounts(context:RulesContext,item:Record<string,unknown>,activity:Record<string,unknown>,level?:number):ActivityScaling|undefined{
+    if(fixedSpellLevel(item))return;
     const scale = record(record(activity.consumption).scaling);
     if(scale.allowed!==true)return;
     if (!['attack', 'damage', 'heal', 'save', 'check', 'utility'].includes(String(activity.type))) return {values: [], unavailable: 'Scaling this activity type needs manual resolution.'};

@@ -1,3 +1,4 @@
+import {fixedSpellLevel} from '../shared/fixed-spell-level';
 import {itemFormulaContext} from '../shared/item-proficiency';
 import {classHitDice} from '../shared/health';
 import {preparedActivityContext} from './context';
@@ -90,7 +91,7 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     const grantActivityId=selectedCause?cause:linked.activityId;
 
     if (['cast', 'forward'].includes(String(activity.type))) issue('Open the cached spell to review linked activity consumption.');
-    if (flags.spellLevel) issue('Fixed scroll scaling must be resolved in Foundry.');
+    const fixed = fixedSpellLevel(item);
     const storedLevel = itemRollLevel(context, item, linked);
     if (storedLevel.reason) issue(storedLevel.reason);
     if (['legendary', 'mythic', 'crew'].includes(String(record(activity.activation).type))) issue('This activation has additional action costs not mapped for character spending.');
@@ -107,14 +108,14 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     const allowedLevels=selectedCause?selectedCause.castLevels?.map(option=>Number(option.value))??[Number(selectedCause.defaultCastLevel)]:linked.levels;
     const chosenLevel = requestedLevel ? allowedLevels?.find(level => String(level) === requestedLevel) : undefined;
     if (requestedLevel && chosenLevel === undefined) issue('Choose a casting level allowed by the granting item.');
-    const bindings = executionBindings(context), baseLevel = number(data.level) ?? 0, castLevel = selected?.level ?? chosenLevel ?? (selectedCause?Number(selectedCause.defaultCastLevel):linked.level) ?? baseLevel, increase = scaleValue !== undefined ? scaleValue - 1 : castLevel - baseLevel;
+    const bindings = executionBindings(context), baseLevel = number(data.level) ?? 0, castLevel = selected?.level ?? chosenLevel ?? (selectedCause?Number(selectedCause.defaultCastLevel):linked.level) ?? baseLevel, increase = fixed?.increase ?? (scaleValue !== undefined ? scaleValue - 1 : castLevel - baseLevel);
     // Native _prepareUsageScaling replaces the clone flag only for a nonzero
     // usage increase. The retained formula flag does not add cost-scaling steps.
     const formulaFlag = increase || number(flags.scaling) || 0;
     const formulaIncrease = formulaScaling(context, item, formulaFlag || increase);
     if (formulaIncrease !== null) Object.assign(bindings, scalingBindings(formulaIncrease));
     if (allowedLevels) result.castLevel = String(castLevel);
-    bindings['item.level'] = item.type === 'spell' ? baseLevel + formulaFlag : castLevel;
+    bindings['item.level'] = fixed?.level ?? (item.type === 'spell' ? baseLevel + formulaFlag : castLevel);
     if (number(data.levels) !== null) bindings['item.levels'] = Number(data.levels);
     const ability = casting.activityAbilities.get(item);
     if (ability && bindings[`abilities.${ability}.mod`] !== undefined) bindings.mod = bindings[`abilities.${ability}.mod`];

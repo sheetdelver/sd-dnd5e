@@ -1,3 +1,4 @@
+import {fixedSpellLevel} from '../shared/fixed-spell-level';
 import {resolveForward} from './forward';
 import type {RuleConsumption} from '../model';
 import {spellCastingRefresh} from './spell-cache';
@@ -22,13 +23,15 @@ export interface LinkedSpell {
  * native precedence. The cache must resolve before any value is advertised. */
 export function itemRollLevel(context:RulesContext,item:Record<string,unknown>,linked=linkedSpell(context,item)):{level:number|null;increase:number|null;reason?:string}{
     if(linked.reason)return {level:null,increase:null,reason:linked.reason};
+    const fixed=fixedSpellLevel(item);
+    if(fixed?.reason)return {level:null,increase:null,reason:fixed.reason};
     const base=number(record(item.system).level),raw=record(record(item.flags).dnd5e).scaling;
     const flag=raw==null?null:number(raw);
     if(raw!=null&&(flag===null||!Number.isSafeInteger(flag)||flag<0||flag>1000))return {level:null,increase:null,reason:'The item scaling flag is invalid.'};
     if(item.type==='spell'&&(base===null||!Number.isInteger(base)||base<0||base>9))return {level:null,increase:null,reason:'The spell level is invalid.'};
     const linkedIncrease=base!==null&&linked.level!==undefined&&linked.level>base?linked.level-base:null;
     const increase=formulaScaling(context,item,linkedIncrease??flag??0);
-    return {level:base===null?null:base+(item.type==='spell'?(flag??(base>0?increase??0:0)):0),increase};
+    return {level:fixed?.level??(base===null?null:base+(item.type==='spell'?(flag??(base>0?increase??0:0)):0)),increase};
 }
 
 /** Native ForwardActivity cause replaces the spell and Cast resource paths.

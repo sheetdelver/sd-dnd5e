@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import scrollNative from '../../docs/audits/evidence/2026-12-01-fixed-scroll.json';
 import presetNative from '../../docs/audits/evidence/2026-12-01-preset-scaling.json';
 import restorationNative from '../../docs/audits/evidence/2026-12-01-resource-restoration.json';
 import { evaluateCharacter, prepareCharacterContext } from '../rules/evaluate';
@@ -428,3 +429,48 @@ for (const row of presetNative.rows) {
  }
 }
 console.log('Preset scaling: native stored formula context, selected cost steps, spell slots, cantrips and source preservation PASS');
+// Native converted scrolls retain activities on a consumable with a fixed level.
+{
+ const {findFormulaRoll,formulaRoll}=await import('../rules/activities/formulas');
+ const {findRoll,rollFormula}=await import('../rules/shared/rolls');
+ const actor=structuredClone(source),scroll=actor.items[4];
+ scroll.type='consumable';scroll.flags={dnd5e:{spellLevel:{value:3,base:1},scaling:2}};
+ delete scroll.system.level;scroll.system.type={value:'scroll'};
+ scroll.system.quantity=1;scroll.system.uses={max:'1',spent:0,autoDestroy:true};
+ scroll.system.activities={cast:{type:'utility',roll:{formula:'@item.level + @scaling'},consumption:{scaling:{allowed:true,max:'8'},targets:[{type:'itemUses',target:'',value:'1'}]}},
+  damage:{type:'damage',damage:{parts:[{number:1,denomination:6,bonus:'@item.level',scaling:{mode:'whole',number:1}}]}},
+  attack:{type:'attack',attack:{flat:true,bonus:'@item.level + @scaling',type:{classification:'spell',value:'ranged'}}},
+ };
+ const before=structuredClone(actor),model=evaluateCharacter(actor,{proficiencyMode:'bonus'}),p=prepareCharacterContext(actor,{});
+ const utility=findFormulaRoll(model,'activity:spell:cast:roll')!,damage=findFormulaRoll(model,'activity:spell:damage:damage-0')!;
+ assert.ok(utility);assert.equal(formulaRoll(utility),'6');
+ assert.equal(formulaRoll(damage),'3d6 + (3)');assert.equal(damage.choices,undefined,'Fixed scroll has no amount/upcast selector');
+ assert.equal(rollFormula(findRoll(model,'attack:spell:attack')!),'1d20+6');
+ const descriptor=consumptionDescriptor(p.context,p.context.owned[4],record(record(record(p.context.owned[4].system).activities).cast),'cast')!;
+ assert.equal(descriptor.requiresSlot,false);assert.equal(descriptor.scaling,undefined);
+ const used=plan(actor,'');assert.deepEqual(used.issues,[]);assert.deepEqual(used.deletions?.map(d=>d.itemId),['spell']);
+ assert.equal(used.changes.some(c=>c.path.startsWith('system.spells.')),false);
+ assert.deepEqual(planConsumption(p.context,p.sourceContext,'spell','cast','',p.actorIssues,'',{},'','2').changes,[]);
+ assert.deepEqual(actor,before);
+ for(const spellLevel of [{value:10,base:1},{value:2,base:3},{value:2.5,base:1},{value:3},'3']){
+  scroll.flags.dnd5e.spellLevel=spellLevel;
+  assert.equal(findFormulaRoll(evaluateCharacter(actor,{}),'activity:spell:cast:roll'),undefined);
+  assert.equal(plan(actor,'').changes.length,0);
+ }
+}
+console.log('Fixed scrolls: shared spell level, scaled damage/attack/costs, no upcasting/slots, depletion and source preservation PASS');
+
+for(const row of scrollNative.rows){
+ const actor=structuredClone(source),scroll=actor.items[4];
+ actor.items[2].system.uses={max:'100',spent:0};
+ scroll.type='consumable';delete scroll.system.level;
+ scroll.flags={dnd5e:{spellLevel:{value:row.level,base:row.base},...('flag' in row?{scaling:row.flag}:{})}};
+ scroll.system.activities.cast={type:'utility',uses:{max:'@item.level + 1',spent:0},consumption:{targets:[
+  {type:'itemUses',target:'power',value:'@item.level + @scaling'},
+  {type:'itemUses',target:'power',value:'1',scaling:{mode:'amount'}},
+ ]}};
+ const result=plan(actor,'');assert.deepEqual(result.issues,[],row.id);
+ assert.equal(result.changes.find(c=>c.itemId==='power')?.after,row.result.level+row.result.formulaIncrease+1+1+row.result.usageIncrease,row.id);
+ const model=evaluateCharacter(actor,{}),activity=model.groups.flatMap(g=>g.sections).find(s=>s.itemId==='spell'&&s.activityId==='cast')!;
+ assert.equal(activity.cells.find(c=>c.id==='uses')?.value,`${row.level+1} / ${row.level+1}`,'Capacity sees fixed consumable level');
+}

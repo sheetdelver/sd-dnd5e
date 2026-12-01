@@ -460,7 +460,10 @@ roll-once receipt and journal as positive costs; missing material documents are 
 Preset item scaling now feeds resource formulas. Native usage scaling replaces that
 formula flag only for a nonzero selected increase; the stored flag does not add
 consumption scaling steps. Cantrip formula scaling remains character-derived.
-Fixed scroll-level flags remain a separate qualification path.
+Converted consumable scrolls use shared validated base/casting-level metadata.
+Their fixed level feeds item formulas, capacities, rolls and effect substitution;
+usage costs apply the fixed level increase without an actor slot or adjustable
+amount choice. Other item types and malformed level metadata remain unavailable.
 The shared dialog uses “Review resources” and shows before/after changes.
 
 Effect predicates use unique owned class levels and a complete pre-collected binary
