@@ -372,3 +372,7 @@ use the native numeric schema; `executionLevel` supplies fresh activity/cantrip
 consumers. Earlier XP/proficiency/scale caches and later HP/tier caches retain their
 native timing. Tier has a final numeric binding only; neither field is a stored
 level-up or advancement operation.
+
+Legacy damage enchantments share native array and FormulaField semantics: arithmetic
+operations do not multiply/remove damage parts by structural equality, while healing
+formulas compose the requested operation. Unknown custom operations stay explicit.

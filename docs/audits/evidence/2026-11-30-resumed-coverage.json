@@ -1,6 +1,6 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "2cb0257",
+  "moduleBase": "8832847",
   "implementationState": "Recursive rerolls/explosions use existing SDK execution; bounded static extrema preserve per-result ordering and powerful criticals require a computed maximum.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
@@ -951,7 +951,7 @@
   },
   "implementationFiles": {
     "module/server.ts": "5032f964b006fede88137e180135bc3b3fefd6ed16549570cfe8ea7fac7f385d",
-    "src/rules/README.md": "1743940d968c9e9dbc53c07d31192d5c14113e7d9fb63395657157c38c18fd3e",
+    "src/rules/README.md": "c6b5ea3004f532456cb62842d32fcb6ebcf7e95d758935ffad4596a82e19535b",
     "src/rules/activities/attack.ts": "1b52a395da3c90ba6b6e2a03072df5205ede49644b10c5694103fb288e5fb965",
     "src/rules/activities/consumption.ts": "c54745467bb7a4cc2ee0dd6b01957163f9f466460772f22189480827c513a932",
     "src/rules/activities/enchantment.ts": "4817ab204e89eb697004e25139515316295abc86907609765f570b167646cb54",
@@ -993,7 +993,7 @@
     "src/tests/rules-forward.test.ts": "9299ba12a6b2be039b87d5e754b1f86e6baaa1993e8e3e08672e4902383381ff",
     "src/tests/rules-inventory-items.test.ts": "58ec89291855075880e5b15d200ec65b99ada4e15cb54b6fbd7af5bc74349440",
     "src/tests/rules-inventory-transfer.test.ts": "a73ede2c512a6494709851d659daef3981e72f553c5ff417575eb3232bd33378",
-    "src/tests/rules-item-fields.test.ts": "0efefaf43cfe157d9819271b07cb0f4654172221f7aae8d86665a93782c4d931",
+    "src/tests/rules-item-fields.test.ts": "980b245e09b1d8d6842f5f76de5fa62542e192499ba3c68ba2e94ec5e6cd6dfb",
     "src/tests/rules-linked-spells.test.ts": "9c99179c0d59b54555df1372b9e2f3b32ee22712fa5f33a22b6e4c67c727c260",
     "src/tests/rules-scale-types.test.ts": "dbbe01f361ae14f96c335ead82af23599f46e7149d7c884259f04f347f8e801a",
     "src/tests/rules-scaling.test.ts": "a9a57b4644d489e1cbcde1a7ce082677451c777c15f69cdf8c2f15ab02683d33",
@@ -1009,7 +1009,7 @@
     "src/tests/rules-session.test.ts": "013f78b02a6429d6f6f79baf53c91e8b4890e9b09e6adb783caf0d2a6bbf7c90",
     "src/tests/rules-damage.test.ts": "db3727fdd1ce7429f700e51466b198dbd7f45ee6d3db75fa3121c047d53bb8fb",
     "src/rules/effects/item-damage.ts": "61248f3429e2a99458e655f0cf733cab1d92f26d39816e3f16ba4cc0ad0c184a",
-    "src/rules/effects/item-legacy.ts": "3148a9495e5666c20fc09ed77af74d64b1b387313bdd12e91fcc4214389804eb",
+    "src/rules/effects/item-legacy.ts": "25884a5f283edf392e16b487e9a9d19d82bed5150bab645346d8fcfe27882ab2",
     "src/rules/shared/rest-expiry.ts": "ea1550c358e310f27f456afe8b6fdee2f0dddeeb12464dd636e7dcf07a3e0bfe",
     "src/logic/preparation/flag-effects.ts": "60e3c3d1a7ebf24b7bbab5ab480e45bac7c636bdc2655a0470544591bbd41740",
     "src/rules/effects/final-traits.ts": "0775cb9e30b45394d859bdf374130e35a933c200ba8dfae0e20fe131a4c32979",
@@ -1127,7 +1127,7 @@
     "toolingChecks": 62,
     "typedFiles": 530,
     "fullCheckpoint": "Fixed-scroll checkpoint:82 module suites and9 tooling suites/62 checks pass; runner exit0.",
-    "followup": "Installed scroll getRollData/usage methods4cases;2cb0257 failing missing-level regression; shared roll/resource/capacity/source-preservation checks. No UI or native live acceptance.",
+    "followup": "Legacy damage operations: installed dispatcher/field/equality6cases;8832847 failing restriction regression; affected item-field suite and530-file typing pass. Full82module+9tooling checkpoint precedes this bounded follow-up. No UI or native live acceptance.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

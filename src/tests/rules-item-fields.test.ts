@@ -1,3 +1,5 @@
+import nativeLegacy from '../../docs/audits/evidence/2026-12-01-legacy-operations.json';
+import {deterministicFormula606} from '../logic/preparation/deterministic-formula';
 import assert from 'node:assert/strict';
 import {prepareCharacterContext,evaluateCharacter} from '../rules/evaluate';
 import {diceExtreme} from '../rules/shared/dice-expression';
@@ -209,3 +211,20 @@ console.log('Enchanted damage fields: indexed parts, native cleaning, modifiers/
     assert.equal(itemStringChange(context,source,'Blade','override','@flavor'), '@flavor','Unresolved unbraced text is retained natively');
 }
 console.log('Enchanted text fields: native operations, phase-entry interpolation, links and bounded unknowns PASS');
+
+// Legacy array operations retain native identity semantics; healing is a formula.
+for(const row of nativeLegacy.rows){
+ const actor:any={type:'character',system:{abilities:{str:{value:16}}},items:[
+  {_id:'class',type:'class',system:{identifier:'fighter',levels:5}},
+  {_id:'legacy',type:'weapon',system:{type:{value:'simpleM'},activities:{
+   attack:{type:'attack',damage:{includeBase:false,parts:[{custom:{enabled:true,formula:'3'}}]}},
+   heal:{type:'heal',healing:{bonus:'2',custom:{enabled:false}}},
+  }},effects:[{_id:'old',type:'enchantment',system:{changes:[change('system.damage.parts',{custom:{enabled:true,formula:'3'}},row.operation)]}}]},
+ ]};
+ const before=structuredClone(actor),prepared=prepareCharacterContext(actor,{}),item:any=prepared.context.owned[1];
+ assert.deepEqual(prepared.context.itemIssues??{},{},row.operation);
+ assert.equal(item.system.activities.attack.damage.parts.length,row.parts,row.operation);
+ assert.equal(deterministicFormula606(item.system.activities.heal.healing.bonus,{}),deterministicFormula606(row.healing,{}),row.operation);
+ assert.deepEqual(actor,before);
+}
+console.log('Legacy damage operations: native array identity/no-ops and healing formula composition PASS');

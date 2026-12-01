@@ -19,6 +19,19 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — legacy damage field operations
+
+Removed the blanket restriction on legacy damage subtraction, multiplication,
+upgrade and downgrade. Native array fields retain their parts for these fresh
+DamageData deltas; healing instead composes the requested FormulaField operation.
+No structural deletion or multiplied damage parts are invented.
+
+[Six installed-method cases](evidence/2026-12-01-legacy-operations.json) exercise
+the legacy dispatcher, field operations and equality behavior with explicit model
+collaborators. The8832847 regression blocked subtraction. The existing item-field
+suite now verifies all operations, healing results and immutable source. This is a
+bounded follow-up to the full fixed-scroll checkpoint, not native live acceptance.
+
 ## December1 — converted fixed-level scrolls
 
 A shared metadata reader now supplies the native consumable scroll casting level

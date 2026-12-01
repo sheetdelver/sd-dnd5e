@@ -56,7 +56,7 @@ export function applyLegacyItemDamage(item:Record<string,unknown>,change:EffectC
         }
         return applied;
     }
-    if(!['add','override'].includes(change.operation)){issue('Legacy damage-part removal or arithmetic requires manual resolution.');return 0;}
+    if(!['add','subtract','multiply','override','upgrade','downgrade'].includes(change.operation)){issue('Legacy damage-part operation needs interpretation.');return 0;}
     let parsed:unknown=change.value;
     if(typeof parsed==='string'){
         try{parsed=parsed.length<=16384?JSON.parse(parsed):null;}catch{parsed=null;}
@@ -74,7 +74,11 @@ export function applyLegacyItemDamage(item:Record<string,unknown>,change:EffectC
     const part={number,denomination,bonus,types,modifiers,custom,scaling,enchantment:true,locked:true};
     for(const activity of damageActivities){
         activity.damage??={};const damage=record(activity.damage),parts=damage.parts as unknown[]??[];
-        damage.parts=change.operation==='add'?[...parts,structuredClone(part)]:[structuredClone(part)];applied++;
+        // Native creates a new DamageData model for each delta. Array subtraction
+        // cannot match that distinct instance; multiply/upgrade/downgrade are
+        // inherited no-ops. Do not invent structural removal or die arithmetic.
+        damage.parts=change.operation==='add'?[...parts,structuredClone(part)]
+            :change.operation==='override'?[structuredClone(part)]:parts;applied++;
     }
     for(const activity of activities.filter(activity=>activity.type==='heal')){
         activity.healing??={};const healing=record(activity.healing);

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Complete legacy damage operations
+
 - Support fixed-level scroll actions
 
 - Resolve preset resource scaling
