@@ -318,3 +318,10 @@ Prepared class resources reuse `classHitDice` and the shared spell-origin counts
 aliases only after preparation; `class-casting.ts` exposes preparation counts on
 the class and its unique subclass. Earlier capacity formulas cannot read completed
 or cyclic class aliases. No source cache values are promoted into preparation.
+
+Configured forms reuse the shared effect projection after a reviewed Actor-effect
+application. `activities/forms.ts` owns level eligibility, exact local templates,
+current profile detection, one-time formula substitution and switching/removal
+plans. The UI supplies IDs only; `server/commands/forms.ts` revalidates fresh source
+and journals SDK operations. Permanent self forms are supported; timed, dependent,
+status-bearing and creature-replacement forms remain outside this path.

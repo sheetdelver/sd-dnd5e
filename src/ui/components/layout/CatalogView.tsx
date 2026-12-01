@@ -1,5 +1,6 @@
 'use client';
 
+import {FormControl} from '../shared/FormControl';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { resolveImage, processHtmlContent } from '@sheet-delver/sdk';
 import type { CharacterRulesModel, RuleCell, RuleGroup, RuleSection, RuleRoll, RuleEdit, RuleFormula, RuleConsumption } from '../../../rules/model';
@@ -50,6 +51,7 @@ function CellValue({ cell, signed, onRoll, onEdit, onFormula }: CellActions & { 
 
 function SectionActions({ section, onEnchant, onSpellCache, onConsume }: CellActions & { section: RuleSection }) {
     return <>
+                {section.form && onConsume && <FormControl choice={section.form}/>}
                 {section.response && onConsume && <ActivityResponseControl choice={section.response}/>}
                 {section.enchantment && onEnchant && <button type="button" className="dnd-catalog-roll" onClick={() => onEnchant(section.enchantment!)}>Item enchantment</button>}
                 {section.spellCache && onSpellCache && <button type="button" className="dnd-catalog-roll" disabled={!!section.spellCache.unavailable} title={section.spellCache.unavailable} onClick={() => onSpellCache(section.spellCache!)}>{section.spellCache.replacement ? 'Replace spell' : section.spellCache.needsRefresh ? 'Refresh spell' : section.spellCache.cached ? 'View spell' : 'Add to spells'}</button>}

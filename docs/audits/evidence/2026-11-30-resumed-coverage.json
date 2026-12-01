@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "eefd11f",
-  "implementationState": "Prepared class hit-die fields, denomination/legacy aliases and preparation counts now reuse shared calculations in formulas, configured filters and application substitution.",
+  "moduleBase": "1d4b945",
+  "implementationState": "Configured permanent self forms support create, switch, re-enable and optional No form through shared rules and the owner-authorized SDK command journal.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -809,14 +809,15 @@
       "id": "H7",
       "group": "Other native activity types",
       "capability": "Transform activity execution",
-      "status": "missing",
-      "credit": 0,
+      "status": "partial",
+      "credit": 0.5,
       "module": [
-        "src/rules/activities/evaluate.ts",
-        "src/rules/activities/creature-profiles.ts"
+        "src/rules/activities/forms.ts",
+        "src/rules/activities/creature-profiles.ts",
+        "src/server/commands/forms.ts"
       ],
       "native": "module/documents/activity/transform.mjs",
-      "limit": "Owned profile eligibility, counts/CR and configured summon bonuses are inspected. External creature selection, target calculation/application and transformation merging are unfinished. Inspection is not execution; score unchanged."
+      "limit": "Permanent configured self forms execute with native profile/origin semantics and journaled source/receipt validation. Timed/concentration/status/rider/dependent forms, external creatures and original-actor replacement remain incomplete. Sequential SDK operations are not native batch atomicity; no live operator acceptance."
     },
     {
       "id": "I1",
@@ -918,9 +919,9 @@
     "summary": {
       "capabilities": 59,
       "implemented": 39,
-      "partial": 18,
-      "missing": 2,
-      "midpoint": 81.4
+      "partial": 19,
+      "missing": 1,
+      "midpoint": 82.2
     },
     "routineRuleFamilies": {
       "capabilities": 54,
@@ -935,16 +936,17 @@
       "Partial credit is a planning convention, not measured native parity or confidence.",
       "Mixed rule/automation rows retain partial status for unresolved rule/workflow portions.",
       "Feature inventory counts and test totals do not earn completion credit.",
-      "H3 raised after completing bounded forwarding routing/cost/choice paths; unfinished destination workflows remain in their own rows. Test totals and source inventory earned no credit."
+      "H3 raised after completing bounded forwarding routing/cost/choice paths; unfinished destination workflows remain in their own rows. Test totals and source inventory earned no credit.",
+      "H7 raised to partial after implementing configured permanent self-form execution, supported by six installed-method cases and module/UI regressions. Creature transformation and lifecycle-bearing forms remain incomplete."
     ]
   },
   "implementationFiles": {
-    "module/server.ts": "ae3cda849c04eb11ddc294c190d0d931409daed549cc55bc1246cc6f8a8fc45d",
+    "module/server.ts": "9b5927ee421681ad2bbae34987fb1d7d04e67c06ab017bdc1d1053dae9865c80",
     "src/rules/README.md": "a722dfa53edb9db9c41617a590a4b2c2016aa9cb651c471653ce3d862e147c1d",
     "src/rules/activities/attack.ts": "1b52a395da3c90ba6b6e2a03072df5205ede49644b10c5694103fb288e5fb965",
     "src/rules/activities/consumption.ts": "2cf28864c3f0da236197466819db70f31bc1ef60e42b89748990402047ca4bb7",
     "src/rules/activities/enchantment.ts": "8e37a9ec510540d522f13c2c65448412f8af65240cc953fbddc09bf7662e0089",
-    "src/rules/activities/evaluate.ts": "edc589ccaec125b4634ed764dcaebf00b215055280fe0dd2d0ad3a575925d43f",
+    "src/rules/activities/evaluate.ts": "5bc5fa73f0f5ba75255d79af66924403e52a106736f11a3f7caea9ba869e0657",
     "src/rules/activities/formulas.ts": "76cc0abf8e8644a0ab9a1e9740eabf02a5d3bdd696b814f3a3dd37f1ffbc98cb",
     "src/rules/activities/forward.ts": "002f34277b4661f12859075bc6c98dcdf9c306da4f5c68614919b530943731fc",
     "src/rules/activities/linked-spell.ts": "4e3d8d801a833065f6c83cde18ff35cf921f1f290f4976da249f8dc92552e663",
@@ -954,7 +956,7 @@
     "src/rules/effects/final.ts": "cc183c666d4ac15b7eb40b907470bcf0814ad5946473b1991d8f4a3357e6144f",
     "src/rules/effects/items.ts": "a0ae04318d804cf698d72768b06aed7167d0e04fcc3923449375a75de07e2db2",
     "src/rules/evaluate.ts": "378a5ca921992bae1c45db8939a645620259030b1a82d04e42849cc99676d5eb",
-    "src/rules/model.ts": "70d92d0a4136a559678a3a8b7ce1930672d48d0ad890011e13024a210a137534",
+    "src/rules/model.ts": "e2849835b4a702ffb7ef5332f6ece4f963f7cb661f85ab238a03149dd9f8683e",
     "src/rules/shared/context.ts": "28c5c1a8be036ba0c289680cde9c0b6eb1e34926bdaa3fecd9a45f30a6769dec",
     "src/rules/shared/d20.ts": "b6d02001db32857ccb4ff06206d1bbc26c9cc9241aa50efb9f4c5b6a300c3225",
     "src/rules/shared/dice-expression.ts": "79c67d66aa15e8b10ab058c5d452d280150312e36add279454d5924c4a6f3f0b",
@@ -987,7 +989,7 @@
     "src/tests/rules-scale-types.test.ts": "dbbe01f361ae14f96c335ead82af23599f46e7149d7c884259f04f347f8e801a",
     "src/tests/rules-scaling.test.ts": "a9a57b4644d489e1cbcde1a7ce082677451c777c15f69cdf8c2f15ab02683d33",
     "src/tests/rules-spell-cache.test.ts": "063ec3bc7840f16693f0df5a26c8569b27996a0ed9277cfaa7871353202e5943",
-    "src/ui/components/layout/CatalogView.tsx": "544d23437c7d41687210300c9f120efd4f03277f1838c81458526d07f7cc7d69",
+    "src/ui/components/layout/CatalogView.tsx": "158a57dc56e74cae4fa27b0d529af1e56f95133549f837d50db8731501eb464b",
     "src/ui/components/modals/CatalogEnchantmentModal.tsx": "3da8a8700f81ae8e76eea001afbb37b6b7091166c2aaf527cf5689f45478864c",
     "src/ui/components/modals/CatalogInventoryModal.tsx": "7a47dccfdbf8cb14924e9431bda4884ff729261190073c3499f74b48a44f7429",
     "src/ui/components/modals/CatalogSpellCacheModal.tsx": "1970ac6f8c2780fcc32d9c733ad43d561f55cf74ebde8236cf8bd36760fc79ae",
@@ -1032,7 +1034,7 @@
     "src/rules/effects/configured-predicates.ts": "257d5854959567287b264c8e20ef9491ac0e6de01bbc23289fc17acc54af1535",
     "src/rules/activities/enchantment-riders.ts": "ba8bdeb1f87fac69724c6e3d634cf52d46061ed9345f3461c908ecfa2124644c",
     "src/server/commands/enchantment-riders.ts": "5dc6d0fb6c963e8b5f1d56df310b5f754ebaf2176b844eb7714551786010c6c2",
-    "src/rules/effects/application.ts": "4fe98ae1f03c542bc8a009de9ffa132140f1b07b05a83405749331281d691a27",
+    "src/rules/effects/application.ts": "a4c30f53a5468fe779a937dacdfb381f6076a034b2e3c0346d13f81d1956a11f",
     "src/rules/shared/phase-values.ts": "3d9eb351000ebf06a7806a4dd59a05bd06c2fb400c7eb060d48c3dfa62beadb4",
     "src/rules/shared/casting.ts": "4756d7890dfcd2b3ac6461e033a2cf58b75a7f40a101028b61073e3847f5da24",
     "src/tests/rules-casting.test.ts": "b7505c27effc7d6debe188d6b2ae92144861289ebad50923cddb335c0ef3da3e",
@@ -1085,15 +1087,21 @@
     "src/tests/rules-class-casting.test.ts": "3509860114d5434395f22aa593aa8f114035f1194f6adea63dd0de2fcc135633",
     "src/logic/preparation/boolean-field.ts": "3837a733519d56dcadb1bcb2f4c4109c6c0e5053456607f98b80458b50fbd60b",
     "src/rules/effects/item-boolean.ts": "e6018659b38eef4aca69b857b34ab5b4e26e6c87835edf534ce7df2a21c62dee",
-    "src/tests/rules-boolean-fields.test.ts": "0fc01e6370388e8a6d7e4e1065dc2ae598295431a20f4d826ef33151d59b7ab1"
+    "src/tests/rules-boolean-fields.test.ts": "0fc01e6370388e8a6d7e4e1065dc2ae598295431a20f4d826ef33151d59b7ab1",
+    "src/rules/activities/forms.ts": "006c3baeca1f55012d9cfaa26e7f4fbb6c68469fa84021f00527e6a2eb9b3bee",
+    "src/server/commands/forms.ts": "efe794fd1a9db2a8bb40fe47ff20465481cd1040a7424b779f1249346189628e",
+    "src/server/routes/forms.ts": "984ac08f8fa656afba95c40e6f12881f440256e3bc210349bd0fadcb69d0c05f",
+    "src/ui/components/shared/FormControl.tsx": "9b5f799f55ffdcc2b380c79dbaf4ae1af24599e1d1411584f1ff01bd589c0553",
+    "src/tests/rules-forms.test.ts": "de080ae667bcfbbb1ce3dc6ef2b39c226962f70426f0532be8d024b8ce1347f3",
+    "src/rules/activities/creature-profiles.ts": "a0286117567c7c79fe49ec685e95a05fdcf7818bba3fe09ff98248a098d29999"
   },
   "verification": {
-    "moduleSuites": 77,
+    "moduleSuites": 78,
     "toolingFiles": 9,
     "toolingChecks": 62,
-    "typedFiles": 509,
-    "fullCheckpoint": "Prepared-class-resources checkpoint:77 module suites and9 tooling suites/62 checks pass. Native4 pool and5 counting cases plus prior/current formula reproduction pass. /tmp/sd-class-resources-checkpoint.log.",
-    "followup": "509-file typing passes; scoped formula/filter/application and source-preservation checks pass. No live acceptance.",
+    "typedFiles": 514,
+    "fullCheckpoint": "Configured-form checkpoint:78 module suites and9 tooling suites/62 checks pass. /tmp/sd-forms-checkpoint.log.",
+    "followup": "514-file typing, six installed-method oracle cases and actual isolated390/1440 dialog checks pass. No native live acceptance.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

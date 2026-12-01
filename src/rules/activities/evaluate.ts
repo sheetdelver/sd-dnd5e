@@ -1,3 +1,4 @@
+import {formChoice} from './forms';
 import {itemFormulaContext} from '../shared/item-proficiency';
 import {activityOriginAbility} from './context';
 import {executionExpressions} from '../shared/phase-values';
@@ -270,7 +271,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             // The existing shared rich-text renderer sanitizes these source notes.
             // Conditional instructions remain prose, not automatic extra damage.
             const description=[text(record(data.description).value),text(record(activity.description).value),text(record(activity.description).chatFlavor)].filter(Boolean).join('<hr>')||undefined;
-            return { response: !itemIssues.length && cells.some(cell=>cell.roll?.key.startsWith('response:')) ? {itemId:String(item._id),activityId:key,label:`${itemName(item)} · ${text(activity.name)??type}`} : undefined, itemId: text(item._id) ?? undefined, activityId: key, description, enchantment: enchantmentChoice(context, item, key), spellCache: spellCacheChoice(context, item, forwarded.targetId && record(record(data.activities)[forwarded.targetId]).type==='cast'?forwarded.targetId:key), consumption: consumptionDescriptor(context, item, activity, key, casting), presentation: 'compact', img: text(item.img) ?? undefined, id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${record(raw).type==='forward'?'forward':type}`, cells };
+            return { response: !itemIssues.length && cells.some(cell=>cell.roll?.key.startsWith('response:')) ? {itemId:String(item._id),activityId:key,label:`${itemName(item)} · ${text(activity.name)??type}`} : undefined, itemId: text(item._id) ?? undefined, activityId: key, description, form: formChoice(context, item, key), enchantment: enchantmentChoice(context, item, key), spellCache: spellCacheChoice(context, item, forwarded.targetId && record(record(data.activities)[forwarded.targetId]).type==='cast'?forwarded.targetId:key), consumption: consumptionDescriptor(context, item, activity, key, casting), presentation: 'compact', img: text(item.img) ?? undefined, id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${record(raw).type==='forward'?'forward':type}`, cells };
         });
         byItem.set(item, entries);
         return entries;

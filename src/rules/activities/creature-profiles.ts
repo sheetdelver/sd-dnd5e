@@ -40,7 +40,7 @@ export function creatureProfileCells(context:RulesContext,item:Record<string,unk
         if(mode==='form'){
             const effects=Array.isArray(item.effects)?item.effects.map(record):[];
             const effect=effects.find(e=>e._id===profile._id);
-            add(`profile-${index}`,title,effect&&!record(effect.system).isConcealed?text(effect.name)??'Unnamed form':null,'Form application and reversion remain in Foundry.');
+            add(`profile-${index}`,title,effect&&!record(effect.system).isConcealed?text(effect.name)??'Unnamed form':null,'Change form reviews permanent forms on this character. Timed forms and creature replacement remain in Foundry.');
             continue;
         }
         if(summon){

@@ -2,6 +2,21 @@
 
 ## Current rules architecture
 
+Configured permanent forms use `activities/forms.ts`, a shared choice/plan builder
+for the native Transform form branch. The activity dialog posts identities to the
+module `forms` route; the server rebuilds the plan from fresh owner-authorized
+source. Relative activity/profile origins match native form detection. Creation,
+re-enabling, switching and allowed No-form removal use the existing command journal
+and SDK Actor effects, with source/world revalidation and exact readback between
+steps. An uncertain step stops the rest; this is not native atomic `modifyBatch`.
+Existing forms retain their previously substituted changes when re-enabled.
+
+Form application targets the current character only. Formula replacement separates
+origin activity data from target Actor data, which has no owning-item aliases.
+Timed/concentration forms, statuses/riders, dependent graphs, external form sources,
+third-party hooks and creature replacement remain explicitly unavailable. Permanent
+re-enabling does not invent an authoritative world/combat start timestamp.
+
 Prepared class references include hit-die additional/spent/max/value fields,
 denomination and the native legacy `hitDice` alias, plus counted class/subclass
 spell preparations. They reuse the existing pool and spell-origin calculations;

@@ -19,6 +19,7 @@ Support is still in development.
 - Import gear, edit inventory, and transfer stacks or filled containers between characters you own.
 - Item-granted spells with refresh, replacement, upcasting and alternate costs.
 - Permanent item/spell enchantments with casting-level previews and local activity, effect, item and linked-spell grants.
+- Permanent configured forms with switching and optional reversion.
 - Supported effect bonuses, advantage, die limits and late ability/proficiency and progression adjustments.
 - Critical feature bonuses and weapon mastery choices in item details.
 - Explicit explanations for unfinished rule mappings.

@@ -1,0 +1,222 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "methods": [
+    "TransformActivity.#transformToForm",
+    "BaseTransformActivityData.availableProfiles/currentProfile",
+    "BaseActivityData.applicableEffects",
+    "ActiveEffect5e.forApplication"
+  ],
+  "method": "Execute installed methods in an offline VM. Document collections, cloning/merge, literal formula replacement, no scene targets and batch collection are explicit collaborators. getEffectStart is fixed, not authoritative time. No native browser or write acceptance.",
+  "cases": [
+    {
+      "scenario": "create",
+      "available": [
+        "strong",
+        "swift"
+      ],
+      "current": "",
+      "operations": [
+        {
+          "action": "create",
+          "documentName": "ActiveEffect",
+          "data": [
+            {
+              "_id": "strong",
+              "name": "Strong stance",
+              "type": "base",
+              "transfer": false,
+              "disabled": false,
+              "system": {
+                "changes": [
+                  {
+                    "key": "system.abilities.str.value",
+                    "type": "add",
+                    "value": "2",
+                    "replacement": "origin"
+                  }
+                ],
+                "origin": {
+                  "activity": ".Item.stances.Activity.form",
+                  "profile": "strong"
+                }
+              },
+              "_stats": {
+                "compendiumSource": null,
+                "duplicateSource": "Actor.hero.Item.stances.ActiveEffect.strong"
+              },
+              "flags": {
+                "dnd5e": {}
+              }
+            }
+          ],
+          "parent": "Actor.hero"
+        }
+      ]
+    },
+    {
+      "scenario": "switch",
+      "available": [
+        "strong",
+        "swift"
+      ],
+      "current": "swift",
+      "operations": [
+        {
+          "action": "create",
+          "documentName": "ActiveEffect",
+          "data": [
+            {
+              "_id": "strong",
+              "name": "Strong stance",
+              "type": "base",
+              "transfer": false,
+              "disabled": false,
+              "system": {
+                "changes": [
+                  {
+                    "key": "system.abilities.str.value",
+                    "type": "add",
+                    "value": "2",
+                    "replacement": "origin"
+                  }
+                ],
+                "origin": {
+                  "activity": ".Item.stances.Activity.form",
+                  "profile": "strong"
+                }
+              },
+              "_stats": {
+                "compendiumSource": null,
+                "duplicateSource": "Actor.hero.Item.stances.ActiveEffect.strong"
+              },
+              "flags": {
+                "dnd5e": {}
+              }
+            }
+          ],
+          "parent": "Actor.hero"
+        },
+        {
+          "action": "delete",
+          "documentName": "ActiveEffect",
+          "ids": [
+            "applied"
+          ],
+          "parent": "Actor.hero"
+        }
+      ]
+    },
+    {
+      "scenario": "enable",
+      "available": [
+        "strong",
+        "swift"
+      ],
+      "current": "strong",
+      "operations": [
+        {
+          "action": "update",
+          "documentName": "ActiveEffect",
+          "updates": [
+            {
+              "_id": "applied",
+              "disabled": false,
+              "duration": {
+                "expired": false
+              },
+              "start": {
+                "time": 123,
+                "combat": null
+              },
+              "flags": {
+                "dnd5e": {}
+              },
+              "system": {
+                "origin": {
+                  "activity": ".Item.stances.Activity.form",
+                  "profile": "strong"
+                }
+              }
+            }
+          ],
+          "parent": "Actor.hero"
+        }
+      ]
+    },
+    {
+      "scenario": "no-form",
+      "available": [
+        "strong",
+        "swift"
+      ],
+      "current": "strong",
+      "operations": [
+        {
+          "action": "delete",
+          "documentName": "ActiveEffect",
+          "ids": [
+            "applied"
+          ],
+          "parent": "Actor.hero"
+        }
+      ]
+    },
+    {
+      "scenario": "no-form-disallowed",
+      "available": [
+        "strong",
+        "swift"
+      ],
+      "current": "strong",
+      "operations": []
+    },
+    {
+      "scenario": "out-of-level",
+      "available": [
+        "strong",
+        "swift"
+      ],
+      "current": "",
+      "operations": [
+        {
+          "action": "create",
+          "documentName": "ActiveEffect",
+          "data": [
+            {
+              "_id": "late",
+              "name": "Strong stance",
+              "type": "base",
+              "transfer": false,
+              "disabled": false,
+              "system": {
+                "changes": [
+                  {
+                    "key": "system.abilities.str.value",
+                    "type": "add",
+                    "value": "2",
+                    "replacement": "origin"
+                  }
+                ],
+                "origin": {
+                  "activity": ".Item.stances.Activity.form",
+                  "profile": "late"
+                }
+              },
+              "_stats": {
+                "compendiumSource": null,
+                "duplicateSource": "Actor.hero.Item.stances.ActiveEffect.late"
+              },
+              "flags": {
+                "dnd5e": {}
+              }
+            }
+          ],
+          "parent": "Actor.hero"
+        }
+      ]
+    }
+  ],
+  "limits": "Module supports self-targeted permanent base effects only. No statuses, dependent documents, concentration, duration, creature replacement or scene targeting. Repeat application re-enables the permanent effect without fabricating a world/combat start. SDK operations are journaled sequentially, not native modifyBatch atomicity."
+}

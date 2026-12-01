@@ -4,11 +4,11 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
-## Current coverage reconciliation — November30
+## Current coverage reconciliation — December1
 
 The [refreshed capability ledger](evidence/2026-11-30-resumed-coverage.json)
-retains the59 active-capability denominator:39 implemented,18 partial,2 missing
-(81.4% midpoint;54 routine families85.2%). The concrete checkpoints below close
+retains the59 active-capability denominator:39 implemented,19 partial,1 missing
+(82.2% midpoint;54 routine families85.2%). The concrete checkpoints below close
 paths within partial categories. They do not establish full native acceptance or
 justify an upper-90s claim.
 
@@ -18,6 +18,30 @@ save/application workflows, concentration and module-owned summon/transform
 calculations/workflows. Original-actor delivery, authoritative clock/combat/scene
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
+
+## December1 — configured permanent forms
+
+The [six-case installed-method oracle](evidence/2026-12-01-forms.json) traces native
+profile eligibility, current form detection and create/switch/re-enable/No-form
+operations. The shared rules now expose that permanent self-targeted workflow in
+activity details. Sources remain immutable; effect bonuses feed the existing
+character evaluator after application. Re-enabling retains previously substituted
+changes, and switching removes only exact profiles from this activity.
+
+Server operations use owner authorization, fresh world/source checks and the
+existing journal. IDs, not client-built effects, are accepted. Lost receipts or
+concurrent edits halt subsequent steps without replay. Sequential SDK writes are
+not represented as native batch atomicity. Timed/concentration forms, status or
+rider dependencies, third-party behavior and creature replacement remain blocked.
+This moves H7 from missing to partial; it does not close Transform parity.
+
+Focused native-shape, eligibility, reference, source-integrity and transaction
+regressions pass. The actual shared dialog was rendered and inspected at390/1440px
+with synthetic SDK data; permanent/unavailable choices, command identity, reader
+restrictions, Escape and overflow checks pass. The browser was closed; no live
+Actor mutation or native operator acceptance was performed. Screenshots are local
+verification artifacts, not new README embeds. Full checkpoint results are recorded
+in the ledger and current handoff.
 
 ## December1 — remaining prepared class resources
 
