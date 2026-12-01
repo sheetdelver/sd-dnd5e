@@ -153,8 +153,11 @@ the native combined attack. Concealed/ambiguous class links, unknown formulas an
 self-referential persisted caches cannot supply fallback values. Casting preparation
 walks the owned collection in native order: earlier completed casting fields and
 spell counts accumulated so far can supply formulas. Within a class, preparation
-maximum/levels precede attack formulas. Later capacities, class hit-die dependencies
-and arbitrary object traversal remain unqualified.
+maximum/levels precede attack formulas. Each class then prepares its hit-die pool
+using its completed casting fields and earlier class pools. The final aggregate is
+exposed afterward; earlier Actor-derived values stay cached. Current spent counters
+reuse those prepared capacities across healing, resource costs and rest. Later/self
+capacities and arbitrary object traversal remain unqualified.
 
 Selected-species movement, senses, hover and special text are prepared once before
 initial actor effects, using the same exact `system.details.race` resolver as

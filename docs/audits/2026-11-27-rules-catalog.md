@@ -19,6 +19,22 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — ordered class hit-die pools
+
+The shared class pass now prepares hit dice immediately after that class's casting
+fields. A later class can use an earlier completed pool; source/persisted maxima
+and future/self capacities cannot supply missing values. The final Actor aggregate
+follows the class pass without rebuilding earlier HP/check caches. Healing,
+consumption and rest reuse prepared capacity with the current spent counter.
+
+[Installed class iteration evidence](evidence/2026-12-01-ordered-class-pools.json)
+includes a casting maximum feeding one pool and that pool feeding another. Native
+capacities7/11 and aggregate18 replace the7ca140a unavailable result. Source remains
+unchanged; reversed order remains unavailable, and fresh spending retains the
+prepared maximum. Class, health, hit-die and recovery regressions pass. Full83
+module suites plus9 tooling suites/62checks and533-file typing pass. No live
+world or operator acceptance is claimed.
+
 ## December1 — ordered class casting preparation
 
 Class/subclass formulas now receive completed earlier casting fields and spell

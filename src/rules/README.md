@@ -374,8 +374,10 @@ snapshots. Numeric `item.spellcasting.*`, `classes.<id>.spellcasting.*` and uniq
 and application substitutions use the same completed item leaves. No persisted
 preparation/attack/DC caches or cross-item preparation cycles are trusted. Earlier
 class casting values and spell counts are exposed in collection order; the current
-class maximum and levels become available before its attack formula. Other later
-capacities remain unknown.
+class maximum and levels become available before its attack formula. Class pools
+follow casting in the same pass; earlier pools can feed later classes. Shared
+health/rest/consumption readers retain the prepared maximum and read fresh spent
+counters. Later/self capacities remain unknown.
 
 Schema Boolean changes share `logic/preparation/boolean-field.ts`; registered
 character flags retain D&D's distinct preprocessing. Item Boolean targets are

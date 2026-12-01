@@ -143,3 +143,28 @@ for(const row of orderedEvidence.rows){
   assert.equal(later.bindings['classes.paladin.spellcasting.preparation.max'],undefined,'A later cache does not supply a premature value or persisted999');
  }
 }
+
+// Native ClassData prepares casting then its pool. Later classes may reference
+// the completed earlier pool; fresh counters reuse capacity without final effects.
+{
+ const row=(await import('../../docs/audits/evidence/2026-12-01-ordered-class-pools.json')).default.rows.find(row=>row.id==='class-pools')!;
+ const source:any={type:'character',system:{abilities:{int:{value:18}}},items:[
+  {_id:'wizard',type:'class',system:{identifier:'wizard',levels:5,hd:{denomination:'d6',additional:row.hdWizard,spent:1},spellcasting:{progression:'full',ability:'int',preparation:{formula:row.wizard}}}},
+  {_id:'paladin',type:'class',system:{identifier:'paladin',levels:5,hd:{denomination:'d10',additional:row.hdPaladin,spent:1},spellcasting:{progression:'full',ability:'int',preparation:{formula:row.paladin}}}}
+ ]};
+ const before=structuredClone(source),c=prepareCharacterContext(source,options).context;
+ const {classHitDice,hitDicePools}=await import('../rules/shared/health');
+ for(const id of ['wizard','paladin'] as const){
+  const item=c.owned.find(item=>item._id===id)!;
+  assert.equal(classHitDice(c,item)?.max,row.results[id].hd.max,`${id}: ordered capacity`);
+  assert.equal(c.bindings[`classes.${id}.hd.max`],row.results[id].hd.max);
+ }
+ assert.equal(hitDicePools(c)?.get('d10')?.max,11);
+ assert.equal((await import('../rules/shared/phase-values')).executionBindings(c)['attributes.hd.max'],18);
+ assert.deepEqual(source,before);
+ const item=c.owned[1];record(record(item.system).hd).spent=3;
+ assert.equal(classHitDice(c,item)?.remaining,8,'Fresh spending uses the prepared maximum');
+ source.items.reverse();
+ const reversed=prepareCharacterContext(source,options).context;
+ assert.equal(classHitDice(reversed,reversed.owned[0]),null,'A later pool never supplies a premature maximum');
+}

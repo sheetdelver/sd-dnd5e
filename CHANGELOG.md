@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Prepare ordered class hit-die pools
+
 - Respect class casting preparation order
 
 - Share casting-level response choices

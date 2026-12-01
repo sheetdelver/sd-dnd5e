@@ -1,13 +1,12 @@
 import {actorResourceField,actorResourceNumbers,actorResourceParents,actorResourceValues} from '../shared/actor-resources';
 import {levelTarget,characterTier} from '../shared/level';
-import {prepareClassCasting,classPreparedAliases} from '../shared/class-casting';
+import {prepareClassItems,classPreparedAliases} from '../shared/class-casting';
 import {experienceTarget,experienceNumbers} from '../shared/experience';
 import {currencyNumbers,currencyTarget} from '../shared/currency';
 import {itemProficiency} from '../shared/item-proficiency';
 import {rollBonus} from '../shared/bonus';
 import {preparedProficiencyValues} from '../shared/proficiency-values';
 import {rollAbilityTarget} from './actor-strings';
-import {classHitDice} from '../shared/health';
 import {preparedHitDiceNumbers} from '../shared/hit-dice-values';
 import {communicationNumbers,communicationTarget} from '../shared/communication';
 import {evaluatePhysical} from '../shared/physical';
@@ -205,20 +204,20 @@ export function projectFinalNumbers(context: RulesContext): {
     context.preparedFormulaInputs={bindings:{...phaseContext.bindings},expressions:{...phaseContext.expressions}};
     context.expressions={...phaseContext.expressions};
     phaseContext.preparedFormulaInputs=context.preparedFormulaInputs;
-    // Class capacities use the completed pre-final actor snapshot above. Native
-    // HitDice getters become available afterward; never feed them back into a
-    // class additional-dice formula or trust a persisted hd aggregate.
+    // Prepare class casting and pools in native item order before exposing the
+    // aggregate. Earlier Actor-derived snapshots above remain unchanged.
+    context.preparedItemProficiencies=new Map(context.owned.map(item=>[item,itemProficiency(phaseContext,item)]));
+    phaseContext.preparedItemProficiencies=context.preparedItemProficiencies;
+    const classes=prepareClassItems(phaseContext);
+    context.preparedClassHitDice=classes.hitDice;
+    phaseContext.preparedClassHitDice=context.preparedClassHitDice;
+    context.preparedClassCasting=classes.casting;
     if(validProjectionParents(phaseContext.actor,'system.attributes.hd'))setProjectedValue(phaseContext.actor,'system.attributes.hd',{});
     for(const [key,value]of Object.entries(preparedHitDiceNumbers(phaseContext))){
         phaseContext.phaseNumbers![key]=value;
         if(value===null)delete phaseContext.bindings[key];else phaseContext.bindings[key]=value;
         if(key!=='attributes.hd'&&validProjectionParents(phaseContext.actor,`system.${key}`))setProjectedValue(phaseContext.actor,`system.${key}`,value);
     }
-    context.preparedItemProficiencies=new Map(context.owned.map(item=>[item,itemProficiency(phaseContext,item)]));
-    phaseContext.preparedItemProficiencies=context.preparedItemProficiencies;
-    context.preparedClassHitDice=new Map(context.owned.filter(item=>item.type==='class').map(item=>[item,classHitDice(phaseContext,item)]));
-    phaseContext.preparedClassHitDice=context.preparedClassHitDice;
-    context.preparedClassCasting=prepareClassCasting(phaseContext);
     const preparationCounts=classPreparationCounts(phaseContext);
     for(const [item,fields]of context.preparedClassCasting)fields['preparation.value']=preparationCounts.get(item)??null;
     phaseContext.preparedClassCasting=context.preparedClassCasting;

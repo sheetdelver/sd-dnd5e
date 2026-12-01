@@ -56,6 +56,10 @@ export function classHitDice(context:RulesContext,item:Record<string,unknown>):{
     const data=record(item.system),hd=record(data.hd),die=text(hd.denomination);
     const level=number(data.levels),spent=number(hd.spent??0),inputs=context.preparedFormulaInputs??context;
     if(!die||!/^d[1-9]\d*$/.test(die)||level===null||spent===null||![level,spent].every(Number.isSafeInteger)||level<0||spent<0)return null;
+    if(context.preparedClassHitDice?.has(item)){
+        const pool=context.preparedClassHitDice.get(item);
+        return pool?{...pool,spent,remaining:Math.max(pool.max-spent,0)}:null;
+    }
     const additional=boundConstant(hd.additional??'',{...inputs.bindings,'item.levels':level},inputs.expressions);
     if(additional===null||!Number.isSafeInteger(additional))return null;
     const max=Math.max(level+additional,0);

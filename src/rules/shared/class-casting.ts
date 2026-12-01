@@ -1,3 +1,4 @@
+import {classHitDice} from './health';
 import {classPreparationCounts} from './casting';
 import {classHitDiceScalars} from './hit-dice-values';
 import type {RulesContext} from './context';
@@ -15,6 +16,10 @@ export type ClassCasting=Record<typeof CLASS_CASTING_NUMBERS[number],number|null
  * owned collection in order: only completed earlier class fields and the spell
  * counts accumulated so far are available. Later/self capacities stay unknown. */
 export function prepareClassCasting(context:RulesContext):Map<Record<string,unknown>,ClassCasting>{
+    return prepareClassItems(context).casting;
+}
+export function prepareClassItems(context:RulesContext){
+    const pools=new Map<Record<string,unknown>,ReturnType<typeof classHitDice>>();
     const result=new Map<Record<string,unknown>,ClassCasting>();
     const classes=context.owned.filter(item=>['class','subclass'].includes(String(item.type))&&record(item.system).identified!==false);
     for(const item of classes)result.set(item,{'preparation.max':null,'preparation.value':0,levels:null,attack:null,save:null});
@@ -31,10 +36,9 @@ export function prepareClassCasting(context:RulesContext):Map<Record<string,unkn
         const bindings={...early.bindings},expressions={...early.expressions};
         for(const values of [bindings,expressions])for(const key of Object.keys(values))if(key==='item'||key.startsWith('item.'))delete values[key];
         if(item.type==='class'&&levels!==null)bindings['item.levels']=levels;
-        // Do not expose the separately computed HD snapshots here: native class
-        // hit dice follow its casting preparation, with their own dependencies.
+        // Only earlier pools exist here; the current class pool follows casting.
         const applyAliases=()=>{
-            const scoped={...context,preparedClassCasting:result,preparedClassHitDice:new Map()};
+            const scoped={...context,preparedClassCasting:result,preparedClassHitDice:pools};
             const aliases={...classPreparedAliases(scoped),...Object.fromEntries(Object.entries(classCastingScalars(scoped,item)).map(([key,value])=>['item.'+key,value]))};
             for(const [key,value]of Object.entries(aliases))if(typeof value==='number')bindings[key]=value;
         };
@@ -57,9 +61,14 @@ export function prepareClassCasting(context:RulesContext):Map<Record<string,unkn
                 prof+modifier+attackBonus+(msak===rsak?msak:0)+(context.conditions?.rollReduction??0),
             save:ability?bindings[`abilities.${ability}.dc`]??null:prof===null?null:8+prof,
         });
+        if(item.type==='class'){
+            applyAliases();
+            pools.set(item,classHitDice({...context,preparedClassHitDice:pools,
+                bindings,expressions,preparedFormulaInputs:inputs},item));
+        }
         prepared.add(item);
     }
-    return result;
+    return {casting:result,hitDice:pools};
 }
 
 /** Completed item leaves for scoped formulas, predicates and substitutions. */
