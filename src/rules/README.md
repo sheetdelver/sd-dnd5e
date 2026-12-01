@@ -28,6 +28,9 @@ array entries and target/period identities are never fabricated or redirected.
 Activity availability and resource-scaling enchantments use the same native
 activity schema resolver as UsesField. Shared visibility, slot requirements and
 cost reviews consume the projected inputs without changing source settings.
+Attack/check/save inputs share that schema registry for criticals, base damage,
+response abilities/associations and roll/DC bonuses. Prepared-only save DC bonus
+starts empty; response recipients retain independent character preparation.
 
 Static status application shares one qualification/summary helper across character
 effects and configured forms. Every stored secondary status is checked for native

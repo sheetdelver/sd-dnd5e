@@ -19,6 +19,14 @@ Availability and resource review consume the same projection; no UI-specific
 calculation or creation of missing activities is involved. Custom schemas and
 malformed parents remain unavailable. Timing and scene behavior are separate.
 
+Attack/check/save enchantment inputs share the native activity schema registry:
+critical threshold, attack classification, base-damage inclusion, response abilities,
+associated skills/tools and roll/DC bonuses. Numeric, Set, String, Boolean and
+Formula operations reuse existing helpers. Prepared-only save DC bonus starts
+empty before effects; a persisted cache cannot inflate it. Shared attack, damage
+and independently prepared recipient responses consume the projection. Chat-button
+visibility and automatic save-damage application are separate, unmapped behavior.
+
 Item resource fields are registered by native schema in `effects/item-resources.ts`:
 ActivitiesTemplate item types and existing native activities support numeric spent
 counters and maximum-use formulas. The private projection feeds the established

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Map enchanted activity rolls
+
 - Restore activity resource pools
 
 - Map enchanted resource formulas

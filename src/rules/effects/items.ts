@@ -1,7 +1,7 @@
 import {applyBooleanField} from '../../logic/preparation/boolean-field';
 import {itemBooleanDefault} from './item-boolean';
 import {itemResourceField} from './item-resources';
-import {itemActivityControl} from './item-activity';
+import {itemActivityControl,itemActivityRollField} from './item-activity';
 import {itemNumericTarget,itemNumericChange} from './item-numeric';
 import {itemStringTarget,itemStringChange} from './item-strings';
 import {legacyItemChange,applyLegacyItemDamage,itemSetChange} from './item-legacy';
@@ -26,6 +26,8 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
     // it before final activity preparation adds ordinary/default abilities.
     for (const item of items) for (const activity of Object.values(record(record(item.system).activities)).map(record)) {
         if (activity.type === 'attack') record(activity.attack).abilities = [];
+        // Native persisted:false field is initialized before enchantments.
+        if (activity.type === 'save' && validProjectionParents(activity,'save.dc.bonus')) setProjectedValue(activity,'save.dc.bonus','');
     }
     const rulePlans:Record<string,EffectPlan> = Object.create(null);
     const issues: string[] = []; const unresolvedItems: Record<string, string[]> = {}; let applied = 0;
@@ -64,11 +66,13 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
                 if(consumptionField!==undefined){if(consumptionField)applied++;continue;}
                 const damageField=applyItemDamageField(item,key,change,context,issue);
                 if(damageField!==undefined){if(damageField)applied++;continue;}
-                const previous = pathValue(item, key),numeric=itemNumericTarget(String(item.type),key,item),booleanDefault=itemBooleanDefault(item,key); let value: unknown;
-                if (key === 'system.properties' || /^system\.activities\.[a-zA-Z0-9_-]+\.attack\.abilities$/.test(key)) {
+                const activityField=itemActivityRollField(item,key);
+                if(activityField&&!validProjectionParents(item,key)){issue(`${key}: activity field parent is malformed.`);continue;}
+                const stored=pathValue(item,key),previous=stored===undefined?activityField?.initial:stored,numeric=itemNumericTarget(String(item.type),key,item),booleanDefault=itemBooleanDefault(item,key); let value: unknown;
+                if (key === 'system.properties' || activityField?.kind==='set') {
                     value=itemSetChange(previous,change);
                     if(value===null){issue(`${key}: invalid set or unsupported operation.`);continue;}
-                } else if (itemStringTarget(key)) {
+                } else if (activityField?.kind==='string'||itemStringTarget(key)) {
                     value=itemStringChange(context,entry.item!,previous,change.operation,change.value);
                     if(value===null){issue(`${key}: text operation or explicit reference is unavailable.`);continue;}
                 } else if(numeric){
@@ -76,7 +80,7 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
                     const result=itemNumericChange(numeric,previous,change,context);
                     if('issue' in result){issue(`${key}: ${result.issue}`);continue;}
                     value=result.value;
-                } else if (itemResourceField(item,key)==='formula'||itemActivityControl(item,key)==='formula'||['system.armor.magicalBonus', 'system.magicalBonus', 'system.damage.bonus', 'system.range.value'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.(?:attack\.bonus|damage\.critical\.bonus|(?:save|check)\.dc\.formula|flat\.(?:attack|save))$/.test(key)) {
+                } else if (activityField?.kind==='formula'||itemResourceField(item,key)==='formula'||itemActivityControl(item,key)==='formula'||['system.armor.magicalBonus', 'system.magicalBonus', 'system.damage.bonus', 'system.range.value'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.flat\.(?:attack|save)$/.test(key)) {
                     if(!validProjectionParents(item,key)){issue(`${key}: formula parent data is malformed.`);continue;}
                     value = composeFormulaEffect606(previous, change.value, change.operation);
                     if (value === null) { issue(`${key}: formula operation needs context.`); continue; }

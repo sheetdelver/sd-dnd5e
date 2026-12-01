@@ -24,3 +24,31 @@ export function itemActivityControl(item:Record<string,unknown>,key:string):'num
     if(['consumption.scaling.allowed','consumption.spellSlot','visibility.requireAttunement',
         'visibility.requireIdentification','visibility.requireMagic'].includes(path))return 'boolean';
 }
+
+interface ActivityRollField {kind:'formula'|'string'|'set'|'boolean'|'number';initial:string|number|null|boolean|string[]}
+/** Native attack/check/save schema inputs consumed by shared roll preparation.
+ * Chat visibility, scene targets and response automation are separate contracts. */
+const rollFields:Record<string,Record<string,ActivityRollField>>={
+    attack:{
+        'attack.ability':{kind:'string',initial:''},'attack.abilities':{kind:'set',initial:[]},
+        'attack.bonus':{kind:'formula',initial:''},'attack.critical.threshold':{kind:'number',initial:null},
+        'attack.flat':{kind:'boolean',initial:false},'attack.type.value':{kind:'string',initial:''},
+        'attack.type.classification':{kind:'string',initial:''},'damage.includeBase':{kind:'boolean',initial:true},
+        'damage.critical.bonus':{kind:'formula',initial:''}
+    },
+    check:{
+        'check.ability':{kind:'string',initial:''},'check.associated':{kind:'set',initial:[]},
+        'check.bonus':{kind:'formula',initial:''},'check.dc.calculation':{kind:'string',initial:''},
+        'check.dc.formula':{kind:'formula',initial:''}
+    },
+    save:{
+        'save.ability':{kind:'set',initial:[]},'save.bonus':{kind:'formula',initial:''},
+        'save.dc.calculation':{kind:'string',initial:'initial'},'save.dc.formula':{kind:'formula',initial:''},
+        'save.dc.bonus':{kind:'formula',initial:''}
+    }
+};
+export function itemActivityRollField(item:Record<string,unknown>,key:string):ActivityRollField|undefined {
+    const path=itemActivityPath(item,key);if(!path)return;
+    const id=key.split('.')[2],activity=record(record(record(item.system).activities)[id]);
+    return rollFields[String(activity.type)]?.[path];
+}

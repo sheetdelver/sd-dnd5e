@@ -19,6 +19,21 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — enchanted attack/check/save inputs
+
+A shared native-schema table now supplies attack critical thresholds/classification,
+base-damage inclusion, save abilities, associated checks and activity/DC bonuses.
+Existing field-operation helpers compose them; shared attacks, damage and recipient
+responses consume them. Missing/wrong activity schemas and malformed parents remain
+unavailable. Source and recipient abilities are prepared independently.
+
+The [installed schema/final-preparation oracle](evidence/2026-12-01-activity-combat-fields.json)
+confirms base-damage selection and save DC17 from base15 plus bonus2. The bonus is
+`persisted:false`: stale saved999 is ignored before effects, with or without an
+enchantment. The2e03d0a regression reports unmapped activity fields; the current
+fixture produces critical19, the selected save/check rolls and the expected DC.
+No UI or SDK changes, automatic target damage or native live acceptance are claimed.
+
 ## December1 — signed resource restoration
 
 The [installed consumption methods](evidence/2026-12-01-resource-restoration.json)

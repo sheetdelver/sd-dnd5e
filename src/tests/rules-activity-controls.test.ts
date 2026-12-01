@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import native from '../../docs/audits/evidence/2026-12-01-activity-controls.json';
 import costNative from '../../docs/audits/evidence/2026-12-01-item-consumption.json';
+import combatNative from '../../docs/audits/evidence/2026-12-01-activity-combat-fields.json';
 import {prepareCharacterContext} from '../rules/evaluate';
 import {activityUnavailable} from '../rules/activities/availability';
 import {consumptionDescriptor,planConsumption} from '../rules/activities/consumption';
@@ -114,3 +115,46 @@ console.log('Enchanted consumption formulas: existing cost rows, native initial 
     assert.ok(prepare(s).context.itemIssues?.power?.length,'Recovery effects cannot create profiles');
 }
 console.log('Enchanted item/activity recovery formulas feed shared rest without changing periods or canonical profiles PASS');
+
+{
+    const {attackCell}=await import('../rules/activities/attack');
+    const {prepareActivityDamageSource606}=await import('../logic/preparation/damage-source');
+    const {activityResponsePlan}=await import('../rules/activities/response-plan');
+    const {rollFormula}=await import('../rules/shared/rolls');
+    const s:any={_id:'hero',name:'Hero',type:'character',system:{abilities:{str:{value:16},dex:{value:12},int:{value:18}},skills:{ath:{value:1}}},items:[
+        {_id:'class',type:'class',system:{identifier:'fighter',levels:5}},
+        {_id:'power',name:'Blade',type:'weapon',system:{type:{value:'simpleM'},proficient:1,damage:{base:{number:1,denomination:8}},activities:{
+            attack:{type:'attack',attack:{type:{value:'melee',classification:'weapon'}},damage:{parts:[]}},
+            save:{type:'save',save:{ability:['dex'],dc:{calculation:'int',bonus:'999'}}},
+            check:{type:'check',check:{ability:'str',associated:['ath'],dc:{formula:'12'}}}
+        }},effects:[{_id:'enchant',type:'enchantment',transfer:true,system:{changes:[
+            {key:'activities[attack].attack.critical.threshold',type:'override',value:19},
+            {key:'activities[attack].attack.type.value',type:'override',value:'ranged'},
+            {key:'activities[attack].damage.includeBase',type:'override',value:false},
+            {key:'activities[save].save.ability',type:'override',value:['con']},
+            {key:'activities[save].save.bonus',type:'add',value:'2'},
+            {key:'activities[save].save.dc.bonus',type:'add',value:'2'},
+            {key:'activities[check].check.ability',type:'override',value:'int'},
+            {key:'activities[check].check.associated',type:'override',value:['arc']},
+            {key:'activities[check].check.bonus',type:'add',value:'3'}
+        ]}}]}
+    ]};
+    assert.equal(combatNative.schema.saveBonus.persisted,false);assert.equal(combatNative.schema.includeBase.initial,true);
+    const saved=structuredClone(s),q=prepare(s),activities=record(record(q.item.system).activities);
+    assert.deepEqual(q.context.itemIssues?.power??[],[],'Combat activity fields map as one schema family');
+    const attack=attackCell(q.context,q.item,record(activities.attack),'attack',null);
+    assert.equal(attack.roll?.check.criticalThreshold,19);assert.equal(record(record(record(activities.attack).attack).type).value,'ranged');
+    assert.equal(prepareActivityDamageSource606(activities.attack,q.item)?.parts.length,combatNative.baseDamage[1].count,'Native base damage toggle reaches the existing damage compiler');
+    const responder:any={_id:'target',name:'Target',type:'character',system:{abilities:{con:{value:14},int:{value:16}},skills:{arc:{value:1}}},items:[{_id:'class',type:'class',system:{identifier:'wizard',levels:3}}]};
+    const options={rulesVersion:'modern' as const,proficiencyMode:'bonus' as const};
+    const save=activityResponsePlan(s,responder,options,'power','save');assert.equal(save.dc,combatNative.save.dc,'Prepared bonus starts empty, never persisted999');
+    assert.equal(rollFormula(save.rolls[0]),'1d20+4');assert.match(save.rolls[0].key,/save:con$/);
+    const check=activityResponsePlan(s,responder,options,'power','check');assert.equal(check.dc,12);assert.equal(rollFormula(check.rolls[0]),'1d20+8');assert.match(check.rolls[0].key,/skill:arc$/);
+    assert.deepEqual(s,saved,'Neither projection nor response changes the source enchantment/activity');
+    const clean=structuredClone(s);clean.items[1].effects=[];assert.equal(activityResponsePlan(clean,responder,options,'power','save').dc,15,'A persisted prepared-only DC bonus is ignored without enchantments too');
+    for(const invalid of [null,[],false]){const broken=structuredClone(s);broken.items[1].system.activities.attack.damage=invalid;assert.ok(prepare(broken).context.itemIssues?.power?.length);}
+    for(const key of ['system.activities.missing.check.bonus','system.activities.attack.save.bonus','system.activities.check.attack.critical.threshold']){
+        const invalid=structuredClone(s);invalid.items[1].effects[0].system.changes=[{key,type:'add',value:'2'}];assert.ok(prepare(invalid).context.itemIssues?.power?.length,'Wrong native activity schemas stay unavailable');
+    }
+}
+console.log('Activity combat enchantments: critical/base damage, save/check targets and bonuses, prepared DC reset, independent responder and source preservation PASS');

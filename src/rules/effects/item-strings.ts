@@ -4,7 +4,7 @@ import {ITEM_PREDICATE_SCALARS} from './item-predicates';
 
 const fields=new Set(['name','img','system.rarity','system.description.value','system.unidentified.name',
     'system.unidentified.description','system.method','system.ability','system.attunement','system.price.denomination','system.weight.units']);
-export const itemStringTarget=(key:string)=>fields.has(key)||/^system\.activities\.[a-zA-Z0-9_-]+\.(?:description\.(?:chatFlavor|value)|attack\.ability|save\.dc\.calculation|check\.dc\.calculation)$/.test(key);
+export const itemStringTarget=(key:string)=>fields.has(key)||/^system\.activities\.[a-zA-Z0-9_-]+\.description\.(?:chatFlavor|value)$/.test(key);
 
 /** Native StringField replacement and literal operations. References use the
  * unchanged owning-item snapshot. Explicit unresolved @{paths} are unavailable;
