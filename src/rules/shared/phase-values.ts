@@ -1,3 +1,4 @@
+import {executionLevel} from './level';
 import { deterministicFormula606 } from '../../logic/preparation/deterministic-formula';
 import type { RulesContext } from './context';
 import type { RuleCell } from '../model';
@@ -36,6 +37,7 @@ export function executionBindings(context: RulesContext, base = context.bindings
             const alias=key.slice(0,-6);
             if(result.value===null)delete bindings[alias];else bindings[alias]=result.value;
         }
+        if(key==='details.level'){if(result.value===null)delete bindings.detailsLevel;else bindings.detailsLevel=result.value;}
         if (key === 'attributes.prof') {
             if (result.value === null) delete bindings.prof;
             else bindings.prof = result.value;
@@ -89,6 +91,6 @@ export function executionExpressions(context:RulesContext):Record<string,string>
 }
 
 export function executionContext(context: RulesContext): RulesContext {
-    return { ...context, preparedFormulaInputs:context.preparedFormulaInputs??{bindings:{...context.bindings},expressions:{...context.expressions}},
+    return { ...context, level:executionLevel(context), preparedFormulaInputs:context.preparedFormulaInputs??{bindings:{...context.bindings},expressions:{...context.expressions}},
         actor: context.executionActor ?? context.actor, modeStates: context.executionModeStates ?? context.modeStates, bindings: executionBindings(context), expressions:executionExpressions(context), periods:executionPeriods(context) };
 }

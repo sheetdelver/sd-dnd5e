@@ -2,6 +2,16 @@
 
 ## Current rules architecture
 
+Character level is derived from visible class records before initial Actor effects.
+`shared/level.ts` separates that base snapshot, the initial-adjusted level used by
+derived preparation, and the final level used by fresh formulas/activity gates.
+Earlier proficiency, XP thresholds and embedded scale advancements are not rebuilt.
+HP per-level bonuses and tier use the initial-adjusted level; later changes retain
+those caches. Current cantrip scaling, form/enchantment profile eligibility and
+one-time effect replacement share the final level. `details.tier` is prepared and
+available to final effects; persisted level/tier caches are never authoritative.
+These projections do not add class levels or apply advancement choices.
+
 Configured permanent forms use `activities/forms.ts`, a shared choice/plan builder
 for the native Transform form branch. The activity dialog posts identities to the
 module `forms` route; the server rebuilds the plan from fresh owner-authorized

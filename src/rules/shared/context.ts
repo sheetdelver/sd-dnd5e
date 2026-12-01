@@ -108,17 +108,18 @@ export function applyScaleEffects(context:RulesContext,changes:{key:string;value
     }
 }
 
-export function buildRulesContext(source: unknown, options: CatalogOptions = {}, preparedProficiency?: number | null): RulesContext {
+export function buildRulesContext(source: unknown, options: CatalogOptions = {}, preparedProficiency?: number | null, preparedLevel?:number|null): RulesContext {
     const actor = record(source), owned = (Array.isArray(actor.items) ? actor.items : []).map(record);
     const visible = owned.filter(item => record(item.system).identified !== false);
     const classes = visible.filter(item => item.type === 'class');
     const levels = classes.map(item => number(record(item.system).levels));
-    const level = levels.length && levels.every(v => v !== null && Number.isInteger(v) && v >= 0)
+    const classLevel = levels.length && levels.every(v => v !== null && Number.isInteger(v) && v >= 0)
         ? levels.reduce<number>((sum, v) => sum + v!, 0) : null;
+    const level=preparedLevel===undefined?classLevel:preparedLevel;
     const originalId = text(record(record(actor.system).details).originalClass);
     const originalKnown = classes.filter(item => item._id === originalId).length === 1;
     const unique = (id: unknown) => { const matches = visible.filter(item => item._id === id); return matches.length === 1 ? matches[0] : null; };
-    const context: RulesContext = { options, actor, owned, level, proficiency: preparedProficiency === undefined ? level === null ? null : Math.floor((level + 7) / 4) : preparedProficiency,
+    const context: RulesContext = { options, actor, owned, level, proficiency: preparedProficiency === undefined ? classLevel === null ? null : Math.floor((classLevel + 7) / 4) : preparedProficiency,
         expressions: Object.create(null), bindings: Object.create(null), periods: Object.create(null), roots: new Map(), classOwners: new Map(), scales: new Map(), grants: new Map() };
     if (context.proficiency !== null) {
         context.bindings.prof = context.proficiency;
@@ -173,7 +174,8 @@ export function buildRulesContext(source: unknown, options: CatalogOptions = {},
         const subclass = rootItem?.type === 'subclass' ? rootItem : item.type === 'subclass' ? item : null;
         if (subclass) { const matches = classes.filter(c => record(c.system).identifier === record(subclass.system).classIdentifier); classItem = matches.length === 1 ? matches[0] : null; }
         context.classOwners.set(item,classItem);
-        const scaleLevel = rootItem === null || subclass && !classItem ? null : classItem ? number(record(classItem.system).levels) : level;
+        // Scale advancements prepare during embedding, before initial actor effects.
+        const scaleLevel = rootItem === null || subclass && !classItem ? null : classItem ? number(record(classItem.system).levels) : classLevel;
         const scales = resolveScales(item, scaleLevel, originalKnown && classItem ? classItem._id === originalId : null);
         context.scales.set(item, scales);
         if (!key || identifierCounts.get(key) !== 1) continue;

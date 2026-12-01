@@ -325,3 +325,9 @@ current profile detection, one-time formula substitution and switching/removal
 plans. The UI supplies IDs only; `server/commands/forms.ts` revalidates fresh source
 and journals SDK operations. Permanent self forms are supported; timed, dependent,
 status-bearing and creature-replacement forms remain outside this path.
+
+Character level has base, derived-preparation and execution snapshots. Level effects
+use the native numeric schema; `executionLevel` supplies fresh activity/cantrip
+consumers. Earlier XP/proficiency/scale caches and later HP/tier caches retain their
+native timing. Tier has a final numeric binding only; neither field is a stored
+level-up or advancement operation.

@@ -44,7 +44,7 @@ assert.deepEqual(prepared.derived.catalogCharacter, model, 'Actual adapter publi
 const sheet = renderToStaticMarkup(createElement(MockSDKProvider, {}, createElement(Sheet, {
     actor: prepared, isOwner: true, onRoll: async () => {}, onUpdate: async () => {},
 })));
-assert.match(sheet, /Total class levels/);
+assert.match(sheet, /Character level/);
 assert.match(sheet, /Unavailable/);
 assert.doesNotMatch(sheet, /See sheet diagnostics|Campaign Name/);
 assert.equal(JSON.stringify(actor), before, 'Rules never mutate stored source');

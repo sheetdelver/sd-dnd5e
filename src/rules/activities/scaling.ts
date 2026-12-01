@@ -1,3 +1,4 @@
+import {executionLevel} from '../shared/level';
 import {itemFormulaContext} from '../shared/item-proficiency';
 import {executionExpressions} from '../shared/phase-values';
 import type {RulesContext} from '../shared/context';
@@ -18,8 +19,9 @@ export function scalingBindings(increase: number) {
  */
 export function formulaScaling(context: RulesContext, item: Record<string, unknown>, increase: number): number | null {
     if (item.type !== 'spell' || number(record(item.system).level) !== 0) return increase;
-    return context.actor.type === 'character' && context.level !== null
-        ? Math.floor((context.level + 1) / 6) : null;
+    const level=executionLevel(context);
+    return context.actor.type === 'character' && level !== null
+        ? Math.floor((level + 1) / 6) : null;
 }
 
 /** Deterministic activity-limit context. Unknown/runtime references stay unresolved. */

@@ -19,6 +19,23 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — character level and tier phases
+
+The [installed-method level oracle](evidence/2026-12-01-character-level.json)
+checks base XP/proficiency, initial-adjusted HP bonus/tier and fresh cantrip scaling
+across five phase cases. Total level now uses the native integer/minimum schema,
+while class levels and embedded scale thresholds remain unchanged. Final level
+changes feed activity visibility, profile choices, formulas and one-time effect
+replacement without rebuilding earlier capacities or HP. Final tier changes are
+independent; persisted level/tier cache values never become the starting point.
+
+An isolated comparison with b776cc1 reproduces prepared/fresh level5, missing tier
+and cantrip increase1 for a5→11→17 source. The updated evaluator yields11/17, tier3
+and increase3, retaining proficiency3. Native method evidence, shared HP/scales,
+activity/application and unknown-reference regressions cover the interaction.
+No level-up writes, advancement workflow, new UI layout or live mutation is added.
+This completes paths inside existing partial categories, without extra rubric credit.
+
 ## December1 — configured permanent forms
 
 The [six-case installed-method oracle](evidence/2026-12-01-forms.json) traces native

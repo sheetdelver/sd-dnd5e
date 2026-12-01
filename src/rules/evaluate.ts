@@ -1,3 +1,4 @@
+import {prepareLevel} from './shared/level';
 import {prepareSpeciesAttributes} from './shared/species-attributes';
 import {prepareExperience,bindExperience} from './shared/experience';
 import {prepareCreatureType} from './shared/creature-type';
@@ -205,6 +206,7 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     const normalized=normalizeCharacterSource(source),creatureTypePrepared=prepareCreatureType(normalized);
     const sourceContext = buildRulesContext(normalized, options);
     sourceContext.creatureTypePrepared=creatureTypePrepared;
+    prepareLevel(sourceContext);
     prepareExperience(sourceContext);
     const sourceEffectsPlan = planEffects(sourceContext);
     const enchanted = projectItemEnchantments(sourceContext, sourceEffectsPlan);
@@ -220,7 +222,8 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     projection.applied += enchanted.applied; projection.issues.push(...enchanted.issues);
     prepareCurrency(projection.actor);
     const preparedProficiency = projection.numeric.find(result => result.key === 'system.attributes.prof');
-    const context = buildRulesContext(projection.actor, options, preparedProficiency?.value);
+    const context = buildRulesContext(projection.actor, options, preparedProficiency?.value, projection.numeric.find(result=>result.key==='system.details.level')?.value);
+    prepareLevel(context);
     context.creatureTypePrepared=initialTypePrepared;
     context.speciesAttributesPrepared=speciesAttributesPrepared;
     context.experiencePrepared=initialContext.experiencePrepared;bindExperience(context);

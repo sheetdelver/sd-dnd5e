@@ -1,3 +1,4 @@
+import {executionLevel} from '../shared/level';
 import type {RulesContext} from '../shared/context';
 import {itemName,number,record,text} from '../shared/source';
 import {activityUnavailable} from './availability';
@@ -52,7 +53,7 @@ export function formChoice(context:RulesContext,item:Record<string,unknown>,acti
     const refs=Array.isArray(activity.effects)?activity.effects.map(record):[];
     if(!Array.isArray(activity.effects)||refs.length>32||refs.some(ref=>!identity(ref._id))||new Set(refs.map(ref=>ref._id)).size!==refs.length)unavailable='The form profiles are missing or ambiguous.';
     const identifier=text(record(activity.visibility).identifier),baseLevel=number(data.level);
-    const level=item.type==='spell'&&baseLevel!==null&&baseLevel>0?rollLevel.level:identifier?context.bindings[`classes.${identifier}.levels`]:context.level;
+    const level=item.type==='spell'&&baseLevel!==null&&baseLevel>0?rollLevel.level:identifier?context.bindings[`classes.${identifier}.levels`]:executionLevel(context);
     const profiles=refs.flatMap(ref=>{
         const bounds=record(ref.level),min=number(bounds.min),max=number(bounds.max);
         let issue=['min','max'].some(key=>bounds[key]!=null&&bounds[key]!==''&&number(bounds[key])===null)?'The form level bounds are malformed.':level==null?'The form’s relevant level is unavailable.':undefined;

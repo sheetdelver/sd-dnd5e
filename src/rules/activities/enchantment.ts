@@ -1,3 +1,4 @@
+import {executionLevel} from '../shared/level';
 import {CONDITION_STATUS_LABELS_606} from '../../logic/native/6.0.6/condition-identities';
 import {enchantmentLevelContext} from './enchantment-level';
 import {enchantmentApplicationChanges} from '../effects/application';
@@ -60,7 +61,7 @@ function baseEnchantmentChoice(context: RulesContext, item: Record<string, unkno
     const identifier = text(record(activity.visibility).identifier), spellLevel = number(data.level);
     const rollLevel=itemRollLevel(context,item);
     const level = item.type === 'spell' && spellLevel !== null && spellLevel > 0 ? rollLevel.level??undefined
-        : identifier ? context.bindings[`classes.${identifier}.levels`] : context.bindings['details.level'];
+        : identifier ? context.bindings[`classes.${identifier}.levels`] : executionLevel(context)??undefined;
     const refs = Array.isArray(activity.effects) ? activity.effects.map(record) : [];
     const profiles = refs.flatMap(ref => {
         const id = text(ref._id), bounds = record(ref.level), min = number(bounds.min), max = number(bounds.max);

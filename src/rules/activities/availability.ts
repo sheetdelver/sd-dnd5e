@@ -1,3 +1,4 @@
+import {executionLevel} from '../shared/level';
 import type {RulesContext} from '../shared/context';
 import {number, record, text} from '../shared/source';
 import {localEffectDependency,ownedItemDependency} from '../effects/dependency';
@@ -53,7 +54,7 @@ export function activityUnavailable(context: RulesContext, item: Record<string, 
     const spellContext=item.type === 'spell' && spellLevel !== null && spellLevel > 0?itemRollLevel(context,item):null;
     if(spellContext?.reason)return spellContext.reason;
     const level = spellContext ? spellContext.level
-        : identifier ? context.bindings[`classes.${identifier}.levels`] : context.level;
+        : identifier ? context.bindings[`classes.${identifier}.levels`] : executionLevel(context);
     if ((min !== null || max !== null) && (level == null || min !== null && level < min || max !== null && level > max)) return 'This activity is unavailable at the current class, character or spell level.';
     if (activity.type === 'forward') return activityUnavailable(context, item, text(record(activity.activity).id) ?? '', seen);
 }

@@ -1,3 +1,4 @@
+import {levelTarget,levelParents} from '../shared/level';
 import {experienceNumbers,experienceTarget,experienceParents} from '../shared/experience';
 import {currencyNumbers,currencyTarget,currencyParents} from '../shared/currency';
 import {communicationNumbers,communicationParents,communicationTarget} from '../shared/communication';
@@ -49,6 +50,7 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
         const raw = pathValue(context.actor, key), value = raw === undefined ? target.initial : number(raw);
         if (value !== null && phase === 'initial') bindings[key.slice(7)] = value;
     }
+    if(phase==='initial'&&context.level!==null)bindings['details.level']=context.level;
     if(phase==='initial')for(const field of ['value','max']){
         const value=number(pathValue(context.actor,`system.attributes.attunement.${field}`)??(field==='max'?3:null));
         if(value!==null)bindings[`attributes.attunement.${field}`]=value;
@@ -64,6 +66,7 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
             : (raw === undefined || raw === null && numericFlagTarget(key)) && target ? target.initial : number(raw);
         const result: NumericEffectResult = { key, label: target?.label ?? key, before, value: before, contributions: [] };
         const fail = (reason: string) => { result.value = null; result.reason = reason; return result; };
+        if(levelTarget(key)&&!levelParents(context.actor))return fail('Character level parent data is malformed.');
         if(experienceTarget(key)&&!experienceParents(context.actor))return fail('Experience parent data is malformed.');
         if(experienceTarget(key)&&target?.derivedInitial&&target.initial===null)return fail('This prepared experience value is unavailable or unbounded.');
         if(currencyTarget(key)&&!currencyParents(context.actor))return fail('Currency parent data is malformed.');

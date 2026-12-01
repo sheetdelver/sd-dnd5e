@@ -1,3 +1,4 @@
+import {executionLevel} from '../shared/level';
 import {executionExpressions} from '../shared/phase-values';
 import type {RuleCell} from '../model';
 import type {RulesContext} from '../shared/context';
@@ -21,7 +22,7 @@ export function creatureProfileCells(context:RulesContext,item:Record<string,unk
     add('mode',summon?'Summoning':'Transformation',mode==='cr'?'Choose by challenge rating':mode==='form'?'Configured forms':mode===''?'Specific creature':null);
     const identifier=text(record(activity.visibility).identifier),spellLevel=number(record(item.system).level);
     const level=item.type==='spell'&&spellLevel!==null&&spellLevel>0?bindings['item.level']??spellLevel
-        :identifier?context.bindings[`classes.${identifier}.levels`]:context.level;
+        :identifier?context.bindings[`classes.${identifier}.levels`]:executionLevel(context);
     const profiles=mode==='form'?activity.effects:activity.profiles;
     if(!Array.isArray(profiles)){add('profiles','Available profiles',null,'The activity profiles are unavailable.');return cells;}
     const expression=(raw:unknown,defaultValue:string|null=null)=>{

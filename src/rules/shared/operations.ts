@@ -63,6 +63,7 @@ const operations: Partial<Record<NonNullable<FieldMap['operation']>, Operation>>
 };
 
 export function evaluateField(source: unknown, field: FieldMap, context: RulesContext, activities?: readonly RuleSection[]): RuleCell {
+    if(field.operation==='class-level-total')return finalCell(context,'system.details.level',{id:field.id,label:field.label,value:context.level,state:context.level===null?'pending':'calculated',note:field.note});
     if (field.operation === 'base-ability-modifier') {
         const value = context.bindings[field.input ?? ''];
         return finalCell(context, `system.${field.input}`, { id: field.id, label: field.label, value: value ?? null, state: value === undefined ? 'missing' : 'base' });

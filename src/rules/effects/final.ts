@@ -1,3 +1,4 @@
+import {levelTarget,characterTier} from '../shared/level';
 import {prepareClassCasting,classPreparedAliases} from '../shared/class-casting';
 import {experienceTarget,experienceNumbers} from '../shared/experience';
 import {currencyNumbers,currencyTarget} from '../shared/currency';
@@ -42,6 +43,8 @@ export const finalTrainingTarget = (key: string) => /^system\.(?:abilities\.(?:s
 
 export function finalNumericTarget(key: string, context?:RulesContext): NumericTarget | null {
     if(context&&(numericScale(context,key)||diceScale(context,key)))return numericTarget(key,context);
+    if(levelTarget(key))return numericTarget(key,context);
+    if(key==='system.details.tier')return {label:'Character tier',initial:null,min:-Infinity};
     if(experienceTarget(key))return numericTarget(key,context);
     if(currencyTarget(key))return numericTarget(key);
     if(communicationTarget(key)==='value')return numericTarget(key);
@@ -77,6 +80,7 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
         phaseNumbers[key.slice(7)] = value;
         setProjectedValue(actor, key, value);
     };
+    put('system.details.level',context.level);put('system.details.tier',characterTier(context.level));
     for(const [key,value]of Object.entries(experienceNumbers(context)))put(`system.${key}`,value);
     for(const [key,value]of Object.entries(currencyNumbers(context.actor)))put(`system.${key}`,value);
     const putProficiency=(prefix:string,coefficient:number|null|undefined,roundUp=false)=>{
