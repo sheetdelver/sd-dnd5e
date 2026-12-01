@@ -19,6 +19,19 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — prepared ability and spell combat values
+
+One shared calculation now supplies native ability attack bonus/value and DC,
+actor spell attack/DC references and casting previews. Applicable initial attack
+registrations contribute to static previews; random bonuses stay in actual rolls.
+Final registrations and final numeric changes do not rebuild cached actor/class
+summaries. Registered late ability attack and actor spell fields remain visible to
+fresh references. The focused casting regression failed before the change and now
+covers conditional initial bonuses, separate type bonuses, cached/final order,
+unknown references and source integrity. Native6.1.2 references:
+CommonTemplate.prepareAbilities, AttributesFields.prepareSpellcastingAbility and
+SpellcastingField.prepareData. This does not complete advanced target workflows.
+
 ## November30 — shared health preparation and counters
 
 Initial effects now compose current HP, temporary HP and death counters using

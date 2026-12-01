@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Align prepared casting bonuses
+
 - Unify health effect preparation
 
 - Share prepared formula references

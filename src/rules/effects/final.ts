@@ -1,3 +1,4 @@
+import {preparedAbilityCombat} from '../shared/ability-combat';
 import {evaluateCasting} from '../shared/casting';
 import {composeFinalArmor,finalArmorTarget,type FinalArmorResult} from './final-armor';
 import {composeScaleText,scaleTextTarget,applyScaleText} from './scale-text';
@@ -36,13 +37,13 @@ export function finalNumericTarget(key: string, context?:RulesContext): NumericT
     if(/^system\.spells\.(?:spell[1-9]|pact)\.(?:value|override)$/.test(key))return numericTarget(key);
     if(/^system\.spells\.(?:spell[1-9]|pact)\.max$/.test(key))return {label:'Prepared spell slot maximum',initial:null,min:-Infinity};
     if (key === 'system.attributes.prof') return numericTarget(key);
-    if(key==='system.attributes.spell.mod')return {label:'Prepared spellcasting modifier',initial:null,min:-Infinity};
-    if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.mod$/.test(key))
+    if(/^system\.attributes\.spell\.(?:mod|attack|dc)$/.test(key))return {label:`Prepared spell ${key.split('.').at(-1)}`,initial:null,integer:true,min:-Infinity};
+    if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.(?:mod|dc|attack\.bonus)$/.test(key))
         return { label: key.slice(7), initial: null, min: -Infinity };
     if (/^system\.attributes\.(?:hp\.(max|tempmax|dt)|death\.(success|failure))$/.test(key)) return numericTarget(key);
     if (/^system\.attributes\.hp\.(value|temp)$/.test(key))
         return { label: key.endsWith('.value') ? 'Current HP' : 'Temporary HP', initial: null, integer: true, min: 0 };
-    if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.(check|save)\.value$/.test(key))
+    if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.(check|save|attack)\.value$/.test(key))
         return { label: key.slice(7), initial: null, integer: true, min: -Infinity };
     if (/^system\.(?:attributes\.(?:hp\.(?:effectiveMax|damage|pct)|ac\.(?:value|base|armor|shield|dex|clamped\.(?:str|dex|con|int|wis|cha))|movement\.max|init\.(?:total|score))|(?:skills|tools)\.[\w-]+\.total|skills\.[\w-]+\.passive)$/.test(key))
         return { label: key.slice(7), initial: null, min: -Infinity };
@@ -65,6 +66,15 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
     }
     put('system.attributes.prof', context.proficiency);
     put('system.attributes.spell.mod',context.bindings['attributes.spell.mod']??null);
+    const combat=Object.fromEntries(['str','dex','con','int','wis','cha'].map(ability=>[ability,preparedAbilityCombat(context,ability)]));
+    for(const [ability,values] of Object.entries(combat)){
+        put(`system.abilities.${ability}.attack.bonus`,values.attackBonus);
+        put(`system.abilities.${ability}.attack.value`,values.attack);
+        put(`system.abilities.${ability}.dc`,values.dc);
+    }
+    const configured=pathValue(context.actor,'system.attributes.spellcasting'),selected=typeof configured==='string'?combat[configured]:undefined;
+    put('system.attributes.spell.attack',selected?selected.attack:context.proficiency);
+    put('system.attributes.spell.dc',selected?selected.dc:context.proficiency===null?null:8+context.proficiency);
     for (const kind of ['check', 'save', 'skill', 'tool']) put(`system.rolls.ability.${kind}.proficiency`, number(pathValue(context.actor, `system.rolls.ability.${kind}.proficiency`) ?? 0));
     for (const ability of ['str', 'dex', 'con', 'int', 'wis', 'cha']) for (const field of ['value', 'mod', 'max'])
         put(`system.abilities.${ability}.${field}`, context.bindings[`abilities.${ability}.${field}`] ?? null);

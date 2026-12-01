@@ -2763,3 +2763,10 @@ afterward. There is no separate formula-only reference projection. Current HP,
 temporary HP and death counters support initial effects; final death counters
 share the private health state used by displays and operations. Nullable current
 HP follows native zero coercion, and initial HP clamps before final changes.
+
+`shared/ability-combat.ts` supplies cached ability attack bonuses/values and DCs
+for casting previews and the numeric reference snapshot. It evaluates initial
+attack registrations in the native ability-only context; actor spell fields cache
+those results before final changes. Fresh numeric references support registered
+late ability attacks/DCs and actor spell attack/DC changes without rebuilding
+class summaries or adding static dice bonuses.

@@ -113,3 +113,25 @@ console.log('Casting previews: deterministic scale bonuses, random roll bonuses 
  s.effects[0].system.changes=[change('spell1.max','@unknown','add','final')];
  assert.equal(evaluateCasting(prepareCharacterContext(s,options).context).slots.find(p=>p.key==='spell1')?.maximum,null,'Unresolved final maximum cannot reuse a stale base');
 }
+
+// Native prepared ability attacks include applicable initial registrations;
+// actor spell summaries are cached before final changes to individual fields.
+{
+ const {findFormulaRoll,formulaRoll}=await import('../rules/activities/formulas');
+ const s:any=structuredClone(actor);s.type='character';s.system.attributes={spellcasting:'int'};
+ s.items.push({_id:'reference',type:'feat',system:{activities:{read:{type:'utility',roll:{formula:'@abilities.int.attack.value + @attributes.spell.attack + @abilities.int.dc + @attributes.spell.dc'}}}}});
+ s.effects=[{system:{changes:[{key:'attack',type:'dnd5e.bonus',value:'2',conditions:JSON.stringify({k:'roll.ability',v:'int'})},
+ {key:'attack',type:'dnd5e.bonus',phase:'final',value:'20'}]}}];
+ const original=JSON.stringify(s),options={rulesVersion:'modern' as const,proficiencyMode:'bonus' as const};
+ const model=()=>evaluateCharacter(s,options);
+ const rows=()=>model().groups[0].sections.find(row=>row.title==='wizard spellcasting')!;
+ assert.equal(value(rows(),'meleeAttack'),12,'Prepared INT attack10 plus melee spell2; late rule20 does not rebuild summary');
+ assert.equal(value(rows(),'rangedAttack'),13);
+ const result=()=>{const roll=findFormulaRoll(model(),'activity:reference:read:roll');return roll?formulaRoll(roll):null;};
+ assert.equal(result(),'52');assert.equal(JSON.stringify(s),original);
+ s.effects[0].system.changes.push({key:'system.abilities.int.attack.value',type:'add',phase:'final',value:'3'});
+ assert.equal(result(),'55','Actor spell attack remains cached despite late ability attack adjustment');
+ s.effects[0].system.changes.push({key:'system.attributes.spell.dc',type:'add',phase:'final',value:'1'});
+ assert.equal(result(),'56');
+ s.effects[0].system.changes.at(-1).value='@unknown';assert.equal(result(),null);
+}

@@ -200,3 +200,6 @@ changes override references without recalculating earlier totals.
 The completed numeric snapshot is unconditional and supplies health operations
 as well as formulas. Initial HP/temp/death and final death-counter effects compose
 through the shared field registries.
+
+Ability attack/DC preparation is shared with casting previews and actor spell
+references; only initial registrations contribute to cached combat totals.

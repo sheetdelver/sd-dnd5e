@@ -1,3 +1,4 @@
+import {preparedAbilityCombat} from './ability-combat';
 import {boundFormula} from '../activities/formulas';
 import {rollBonus} from './bonus';
 import type { RuleCell, RuleSection } from '../model';
@@ -67,14 +68,13 @@ function slotCell(context:RulesContext,key: string, label: string, source: unkno
 }
 
 function castingValues(context: RulesContext, ability: string | null, bindings = context.bindings) {
-    const system = record(context.actor.system), modifier = ability ? bindings[`abilities.${ability}.mod`] : 0, prof = context.proficiency;
-    const bonus = (path: string) => rollBonus(pathValue(system, path), {bindings,expressions:context.expressions}).flat;
-    const attack = (kind: string) => {
-        const terms = [bonus('rolls.attack.bonus'), ability ? bonus(`abilities.${ability}.attack.roll.bonus`) : 0, bonus(`rolls.attack.${kind}.bonus`)];
-        return modifier === undefined || prof === null || terms.some(t => t === null) ? null : modifier + prof + terms.reduce<number>((sum, t) => sum + t!, 0) + (context.conditions?.rollReduction ?? 0);
+    const system = record(context.actor.system),prof=context.proficiency;
+    const prepared=ability?preparedAbilityCombat(context,ability,bindings):{attack:prof===null?null:prof+(context.conditions?.rollReduction??0),dc:prof===null?null:8+prof};
+    const attack=(kind:string)=>{
+        const bonus=rollBonus(pathValue(system,`rolls.attack.${kind}.bonus`),{bindings,expressions:context.expressions}).flat;
+        return prepared.attack===null||bonus===null?null:prepared.attack+bonus;
     };
-    const dcBonus = bonus('bonuses.spell.dc');
-    return { melee: attack('msak'), ranged: attack('rsak'), dc: modifier === undefined || prof === null || dcBonus === null ? null : 8 + modifier + prof + dcBonus };
+    return {melee:attack('msak'),ranged:attack('rsak'),dc:prepared.dc};
 }
 
 function casterSection(caster: Caster, index: number, context: RulesContext, prepared: number | null): RuleSection {
