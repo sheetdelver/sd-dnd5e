@@ -125,6 +125,19 @@ export function evaluateCasting(context: RulesContext): CastingResult {
         sections: [pool, ...classes] };
 }
 
+/** Native SpellData.prepareFinalData counts into the matching class and its
+ * selected subclass. Reuse the spell-origin/preparation interpretation. */
+export function classPreparationCounts(context:RulesContext):Map<Record<string,unknown>,number|null>{
+    const all=casters(context),mapped=spellContexts(context,all),result=new Map<Record<string,unknown>,number|null>();
+    for(const caster of all){
+        const count=mapped.counts.get(caster)??null;
+        result.set(caster.item,count);
+        const subclasses=context.owned.filter(item=>item.type==='subclass'&&record(item.system).classIdentifier===record(caster.item.system).identifier);
+        if(subclasses.length===1&&record(subclasses[0].system).identified!==false)result.set(subclasses[0],count);
+    }
+    return result;
+}
+
 export const castingSections = (context: RulesContext): RuleSection[] => evaluateCasting(context).sections;
 
 interface SpellOrigin { source: Record<string, unknown> | null; caster: Caster | null; reason?: string }

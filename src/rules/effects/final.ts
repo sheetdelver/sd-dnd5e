@@ -1,16 +1,17 @@
-import {prepareClassCasting,classCastingBindings} from '../shared/class-casting';
+import {prepareClassCasting,classPreparedAliases} from '../shared/class-casting';
 import {experienceTarget,experienceNumbers} from '../shared/experience';
 import {currencyNumbers,currencyTarget} from '../shared/currency';
 import {itemProficiency} from '../shared/item-proficiency';
 import {rollBonus} from '../shared/bonus';
 import {preparedProficiencyValues} from '../shared/proficiency-values';
 import {rollAbilityTarget} from './actor-strings';
+import {classHitDice} from '../shared/health';
 import {preparedHitDiceNumbers} from '../shared/hit-dice-values';
 import {communicationNumbers,communicationTarget} from '../shared/communication';
 import {evaluatePhysical} from '../shared/physical';
 import {exhaustionCondition} from '../shared/conditions';
 import {preparedAbilityCombat} from '../shared/ability-combat';
-import {evaluateCasting} from '../shared/casting';
+import {evaluateCasting,classPreparationCounts} from '../shared/casting';
 import {composeFinalArmor,finalArmorTarget,type FinalArmorResult} from './final-armor';
 import {composeScaleText,scaleTextTarget,applyScaleText} from './scale-text';
 import {composeFinalFlags,finalFlagTarget,type FinalFlagResult} from './final-flags';
@@ -203,12 +204,18 @@ export function projectFinalNumbers(context: RulesContext): {
     }
     context.preparedItemProficiencies=new Map(context.owned.map(item=>[item,itemProficiency(phaseContext,item)]));
     phaseContext.preparedItemProficiencies=context.preparedItemProficiencies;
+    context.preparedClassHitDice=new Map(context.owned.filter(item=>item.type==='class').map(item=>[item,classHitDice(phaseContext,item)]));
+    phaseContext.preparedClassHitDice=context.preparedClassHitDice;
     context.preparedClassCasting=prepareClassCasting(phaseContext);
+    const preparationCounts=classPreparationCounts(phaseContext);
+    for(const [item,fields]of context.preparedClassCasting)fields['preparation.value']=preparationCounts.get(item)??null;
     phaseContext.preparedClassCasting=context.preparedClassCasting;
     // Completed class fields are available to final effects and fresh formulas;
     // the earlier class capacity snapshot must not read its own completed cache.
-    Object.assign(phaseContext.bindings,classCastingBindings(phaseContext));
-    Object.assign(context.bindings,classCastingBindings(phaseContext));
+    for(const [key,value]of Object.entries(classPreparedAliases(phaseContext))){
+        if(typeof value==='number'){phaseContext.bindings[key]=value;context.bindings[key]=value;}
+        else if(key.endsWith('.hd.denomination')||key.endsWith('.hitDice')){phaseContext.expressions[key]=value;context.expressions[key]=value;}
+    }
     const plan = planEffects(phaseContext), issues = [...plan.issues];
     const numericPlan: EffectPlan = { ...plan, entries: plan.entries.map(entry => ({ ...entry,
         changes: entry.changes.map(change => ({ ...change, key: normalizedTarget(change.key) }))

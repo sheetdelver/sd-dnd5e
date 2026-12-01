@@ -18,7 +18,7 @@ for(const {input,result}of evidence.rows){
     context.proficiency=input.prof;context.conditions={rollReduction:input.reduction} as typeof context.conditions;
     Object.assign(context.bindings,{'abilities.int.mod':input.mod,'abilities.int.attack.bonus':input.attackBonus,'abilities.int.dc':input.dc});
     context.preparedClassCasting=prepareClassCasting(context);
-    assert.deepEqual(classCastingScalars(context,item),{'spellcasting.preparation.max':result.preparation.max,
+    assert.deepEqual(classCastingScalars(context,item),{'spellcasting.preparation.max':result.preparation.max,'spellcasting.preparation.value':0,
         'spellcasting.levels':result.levels,'spellcasting.attack':result.attack,'spellcasting.save':result.save,'spellcasting.type':result.type},input.name);
 }
 
@@ -32,7 +32,7 @@ const actor:any={_id:'actor',type:'character',system:{abilities:{int:{value:18},
 const original=structuredClone(actor);
 let context=prepareCharacterContext(actor,options).context;
 const wizard=context.owned.find(item=>item._id==='wizard')!,paladin=context.owned.find(item=>item._id==='paladin')!;
-assert.deepEqual(classCastingScalars(context,wizard),{'spellcasting.preparation.max':9,'spellcasting.levels':5,'spellcasting.attack':10,'spellcasting.save':16,'spellcasting.type':'spell'});
+assert.deepEqual(classCastingScalars(context,wizard),{'spellcasting.preparation.max':9,'spellcasting.preparation.value':0,'spellcasting.levels':5,'spellcasting.attack':10,'spellcasting.save':16,'spellcasting.type':'spell'});
 assert.equal(classCastingScalars(context,paladin)['spellcasting.save'],15);
 let inputs=itemFormulaContext(context,wizard);
 assert.equal(boundFormula('@item.spellcasting.attack + @item.spellcasting.save',inputs.bindings,inputs.expressions),'26');
@@ -76,3 +76,46 @@ assert.deepEqual(classCastingScalars(early,early.owned[0]),{},'Initial phase has
 assert.equal(configuredPredicateData(early,early.owned[0],early.bindings)['item.spellcasting.save'],null);
 assert.equal(record(original.items[0].system.spellcasting).attack,999);
 console.log('Class casting: installed-method oracle, scoped aliases, class/subclass identity, pre-final snapshot, filters, application and source integrity PASS');
+
+// The rest of the native prepared class object shares the same scoped consumers.
+const resourceEvidence=(await import('../../docs/audits/evidence/2026-12-01-class-resources.json')).default;
+const {classHitDiceScalars}=await import('../rules/shared/hit-dice-values');
+const {simpleRollFormula}=await import('../rules/activities/formulas');
+for(const row of resourceEvidence.pools){
+ const source={type:'character',items:[{_id:'c',type:'class',system:{identifier:'fighter',levels:row.levels,hd:{denomination:'d10',additional:row.additional,spent:row.spent}}}]};
+ const c=prepareCharacterContext(source,options).context,values=classHitDiceScalars(c,c.owned[0]);
+ assert.deepEqual(values,{'hd.additional':row.result.additional,'hd.spent':row.result.spent,'hd.max':row.result.max,'hd.value':row.result.value,'hd.denomination':'d10',hitDice:'d10'});
+}
+const resourceActor:any=structuredClone(original);
+resourceActor.items[0].system.hd={denomination:'d6',additional:'@abilities.int.mod',spent:1,max:999,value:999};
+resourceActor.items.push(structuredClone(subclass));
+for(const [index,row]of resourceEvidence.counts.entries()){
+ resourceActor.items.push({_id:'spell'+index,type:'spell',system:{...row.input,sourceItem:'class:wizard'}});
+ const c=prepareCharacterContext(resourceActor,options).context;
+ assert.equal(c.bindings['classes.wizard.spellcasting.preparation.value'],row.class);
+ assert.equal(c.bindings['classes.wizard.subclass.spellcasting.preparation.value'],row.subclass);
+}
+const resourceOriginal=structuredClone(resourceActor);
+resourceActor.effects=[{system:{changes:[{key:'system.abilities.int.mod',phase:'final',type:'add',value:'10'}]}}];
+context=prepareCharacterContext(resourceActor,options).context;
+assert.equal(context.bindings['classes.wizard.hd.additional'],4);
+assert.equal(context.bindings['classes.wizard.hd.max'],9);
+assert.equal(context.bindings['classes.wizard.hd.value'],8);
+assert.equal(context.expressions['classes.wizard.hitDice'],'d6');
+inputs=itemFormulaContext(context,context.owned[0]);
+assert.equal(boundFormula('@item.hd.max - @item.hd.spent',inputs.bindings,inputs.expressions),'8');
+const dieFormula=boundFormula('@item.hd.denomination + @item.hd.value',inputs.bindings,inputs.expressions);
+assert.ok(dieFormula&&simpleRollFormula(dieFormula));
+assert.equal(itemFormulaContext(inputs,context.owned[1]).expressions['item.hd.denomination'],undefined);
+assert.equal(configuredPredicateData(context,context.owned[0],context.bindings)['roll.item.hd.max']?.value,9);
+assert.equal(enchantmentApplicationChanges(context,context.owned[0],context.owned[1],
+ [{key:'system.armor.magicalBonus',type:'override',value:'@item.hd.value',replacement:'origin'}],{type:'enchant'})[0].value,'8');
+assert.deepEqual(resourceActor.items,resourceOriginal.items);
+resourceActor.items[0].system.hd.additional='@classes.wizard.hd.max';
+context=prepareCharacterContext(resourceActor,options).context;
+assert.equal(context.bindings['classes.wizard.hd.max'],undefined,'Class capacities cannot read completed/cyclic pool aliases');
+assert.equal(context.bindings['classes.wizard.spellcasting.preparation.value'],2,'An unknown pool does not erase independent spell counts');
+resourceActor.items[0].system.identified=false;
+context=prepareCharacterContext(resourceActor,options).context;
+assert.equal(context.expressions['classes.wizard.hitDice'],undefined,'Concealed pools provide no formula alias');
+console.log('Prepared class resources: native pools/counts, cached formulas, numeric/die aliases, scoped consumers and source integrity PASS');

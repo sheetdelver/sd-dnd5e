@@ -312,3 +312,9 @@ Schema Boolean changes share `logic/preparation/boolean-field.ts`; registered
 character flags retain D&D's distinct preprocessing. Item Boolean targets are
 selected by actual item type in `effects/item-boolean.ts`. Unsupported objects,
 unknown references and malformed parents remain explicit; no source writes occur.
+
+Prepared class resources reuse `classHitDice` and the shared spell-origin counts.
+`shared/hit-dice-values.ts` exposes numeric class pool leaves and die-denomination
+aliases only after preparation; `class-casting.ts` exposes preparation counts on
+the class and its unique subclass. Earlier capacity formulas cannot read completed
+or cyclic class aliases. No source cache values are promoted into preparation.

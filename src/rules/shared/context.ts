@@ -1,3 +1,4 @@
+import type {classHitDice} from './health';
 import type {ClassCasting} from './class-casting';
 import {bindExperience} from './experience';
 import {currencyNumbers} from './currency';
@@ -13,6 +14,7 @@ import type { ConditionState } from './conditions';
 export interface RulesContext {
     creatureTypePrepared?: boolean;
     experiencePrepared?: boolean;
+    preparedClassHitDice?: Map<Record<string,unknown>,ReturnType<typeof classHitDice>>;
     preparedClassCasting?: Map<Record<string,unknown>,ClassCasting>;
     preparedItemProficiencies?: Map<Record<string,unknown>,ItemProficiency>;
     /** Earlier formula inputs retained when constructing fresh execution views. */

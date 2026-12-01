@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Complete prepared class-resource references
+
 - Correct Boolean enchantment behavior
 
 - Map prepared class casting

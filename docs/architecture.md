@@ -2,6 +2,15 @@
 
 ## Current rules architecture
 
+Prepared class references include hit-die additional/spent/max/value fields,
+denomination and the native legacy `hitDice` alias, plus counted class/subclass
+spell preparations. They reuse the existing pool and spell-origin calculations;
+item formulas, class-qualified formulas, filters and application substitutions
+share the snapshots. Die strings enter only registered expression aliases.
+Capacities keep earlier Actor inputs; completed pool aliases never feed their own
+preparation. Stored cache values, concealed sources and ambiguous class identities
+remain unavailable. Resource edits still operate on canonical source counters.
+
 Schema Boolean effects and registered D&D character flags use separate native
 coercion rules. Shared `logic/preparation/boolean-field.ts` handles supported
 primitive deltas and exact string `true`, rejecting unresolved references;

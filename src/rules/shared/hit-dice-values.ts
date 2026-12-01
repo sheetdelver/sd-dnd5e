@@ -23,3 +23,12 @@ export function preparedHitDiceNumbers(context:RulesContext):Record<string,numbe
         put(`${prefix}.bySize.${die}`,pools.reduce((sum,pool)=>sum+(pool?.die===die?pool.remaining:0),0));
     return values;
 }
+
+/** Completed class fields, distinct from the Actor's aggregate HitDice object.
+ * Persisted additional/max/value caches never enter these aliases. */
+export const CLASS_HD_NUMBERS=['additional','spent','max','value'] as const;
+export function classHitDiceScalars(context:RulesContext,item:Record<string,unknown>):Record<string,number|string>{
+    const pool=context.preparedClassHitDice?.get(item);
+    return pool?{'hd.additional':pool.additional,'hd.spent':pool.spent,'hd.max':pool.max,'hd.value':pool.remaining,
+        'hd.denomination':pool.die,hitDice:pool.die}:{};
+}

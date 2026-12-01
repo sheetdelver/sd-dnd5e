@@ -19,6 +19,22 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — remaining prepared class resources
+
+The [installed-method class-resource oracle](evidence/2026-12-01-class-resources.json)
+covers hit-die additional/max/value clamping and class/subclass preparation counts.
+Explicit class and own-item aliases now expose those values plus die denominations
+and the native `hitDice` alias. Existing pool and spell-origin functions remain
+the calculation authority; configured filters and enchantment substitution reuse
+the completed snapshots. Source counters and earlier capacity formulas stay separate.
+
+The prior committed evaluator leaves a remaining-dice-plus-prepared-spells formula
+unresolved; the same current input yields7. Focused coverage checks native pool
+cases, cantrip/always-prepared/innate count exclusions, subclass counts, literal
+dice expressions, cached capacities after final changes, scope isolation,
+concealment, self-reference and source preservation. Cross-item preparation-order
+dependencies and advanced Cast lifecycle remain open; no UI or Core changes.
+
 ## December1 — Boolean fields and item settings
 
 The [native BooleanField oracle](evidence/2026-12-01-boolean-fields.json) revealed

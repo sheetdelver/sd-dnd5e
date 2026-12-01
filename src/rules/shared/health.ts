@@ -51,7 +51,7 @@ export function baseMaximumHP(context: RulesContext): BaseTotal {
 
 /** ClassData.prepareFinalData resolves one class pool from its own roll data.
  * Capacities retain pre-final actor inputs; callers may spend a fresh counter. */
-export function classHitDice(context:RulesContext,item:Record<string,unknown>):{die:string;max:number;remaining:number;spent:number}|null {
+export function classHitDice(context:RulesContext,item:Record<string,unknown>):{die:string;max:number;remaining:number;spent:number;additional:number}|null {
     if(item.type!=='class'||record(item.system).identified===false||context.itemIssues?.[String(item._id)]?.length)return null;
     const data=record(item.system),hd=record(data.hd),die=text(hd.denomination);
     const level=number(data.levels),spent=number(hd.spent??0),inputs=context.preparedFormulaInputs??context;
@@ -59,7 +59,7 @@ export function classHitDice(context:RulesContext,item:Record<string,unknown>):{
     const additional=boundConstant(hd.additional??'',{...inputs.bindings,'item.levels':level},inputs.expressions);
     if(additional===null||!Number.isSafeInteger(additional))return null;
     const max=Math.max(level+additional,0);
-    return Number.isSafeInteger(max)?{die,max,remaining:Math.max(max-spent,0),spent}:null;
+    return Number.isSafeInteger(max)?{die,max,remaining:Math.max(max-spent,0),spent,additional}:null;
 }
 
 export function hitDicePools(context: RulesContext): Map<string, { max: number; remaining: number }> | null {

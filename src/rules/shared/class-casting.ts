@@ -1,10 +1,11 @@
+import {classHitDiceScalars} from './hit-dice-values';
 import type {RulesContext} from './context';
 import {number,pathValue,record,text} from './source';
 import {boundConstant} from '../activities/formulas';
 import {rollBonus} from './bonus';
 import {CASTING_PROGRESSIONS} from '../classes/casting-progression';
 
-export const CLASS_CASTING_NUMBERS=['preparation.max','levels','attack','save'] as const;
+export const CLASS_CASTING_NUMBERS=['preparation.max','preparation.value','levels','attack','save'] as const;
 export type ClassCasting=Record<typeof CLASS_CASTING_NUMBERS[number],number|null>;
 
 /** Native SpellcastingField.prepareData, called by Item.prepareFinalAttributes
@@ -31,7 +32,7 @@ export function prepareClassCasting(context:RulesContext):Map<Record<string,unkn
         const rsak=rollBonus(pathValue(context.actor,'system.rolls.attack.rsak.bonus'),inputs).flat;
         const prof=context.proficiency;
         result.set(item,{
-            'preparation.max':maximum,levels,
+            'preparation.max':maximum,'preparation.value':0,levels,
             attack:prof===null||modifier===null||attackBonus===null||msak===null||rsak===null?null:
                 prof+modifier+attackBonus+(msak===rsak?msak:0)+(context.conditions?.rollReduction??0),
             save:ability?bindings[`abilities.${ability}.dc`]??null:prof===null?null:8+prof,
@@ -52,15 +53,15 @@ export function classCastingScalars(context:RulesContext,item:Record<string,unkn
 
 /** Native CreatureTemplate.getRollData class/subclass paths. Identity must be
  * unique; concealed or duplicate sources cannot provide a numeric shortcut. */
-export function classCastingBindings(context:RulesContext):Record<string,number>{
-    const values:Record<string,number>=Object.create(null);
+export function classPreparedAliases(context:RulesContext):Record<string,number|string>{
+    const values:Record<string,number|string>=Object.create(null);
     const visible=context.owned.filter(item=>record(item.system).identified!==false);
     for(const item of visible.filter(item=>item.type==='class')){
         const identifier=text(record(item.system).identifier);
         if(!identifier||!/^[\w-]+$/.test(identifier)||['__proto__','prototype','constructor'].includes(identifier)
             ||context.owned.filter(other=>record(other.system).identifier===identifier).length!==1)continue;
         const add=(source:Record<string,unknown>,prefix:string)=>{
-            for(const [key,value]of Object.entries(classCastingScalars(context,source)))if(typeof value==='number')values[prefix+key]=value;
+            for(const [key,value]of Object.entries({...classCastingScalars(context,source),...classHitDiceScalars(context,source)}))values[prefix+key]=value;
         };
         add(item,`classes.${identifier}.`);
         const subclasses=context.owned.filter(child=>child.type==='subclass'&&record(child.system).classIdentifier===identifier);
