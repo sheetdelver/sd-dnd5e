@@ -19,6 +19,19 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — activity consumption contexts
+
+Resource costs now receive their own activity modifier and prepared use-counter
+aliases. Linked spell and grant costs retain distinct contexts before aggregation;
+unknown abilities reject the complete bill. Native ActionTemplate.recoverUses was
+also checked: it deliberately supplies item roll data to recovery, so rest behavior
+was retained rather than changed to activity context.
+
+[Installed consumption methods](evidence/2026-12-01-activity-cost-context.json) give
+six modifier/capacity cases. Baselinef689160 rejected them as unresolved. Consumption,
+activity and linked-spell suites plus533-file typing pass, including source integrity,
+unknown-input rejection and independent linked counters. No live spending occurred.
+
 ## December1 — qualified application namespaces
 
 Origin/recipient replacement now reuses the catalog's registered Actor numeric and

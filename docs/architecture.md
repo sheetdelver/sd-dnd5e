@@ -3007,6 +3007,14 @@ that a bundle has no children. Bounded stored same-character copies are removed
 child-first through the journal; unknown external children require Foundry.
 This guard does not replace the native runtime registry or its lifecycle hooks.
 
+### Activity cost context
+
+Consumption formulas use the shared activity modifier and prepared activity use
+maximum/current/spent aliases. Cached spells and their granting Cast/Forward
+activities keep separate contexts before costs are combined. Unknown inputs reject
+the entire bill. Native rest recovery intentionally uses item roll data for item
+and activity recovery formulas; this is separate from activity consumption.
+
 ### Applied activity modifiers
 
 Effect origin replacement obtains `@mod` from the originating activity's shared

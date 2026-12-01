@@ -1,7 +1,7 @@
 import {fixedSpellLevel} from '../shared/fixed-spell-level';
 import {itemFormulaContext} from '../shared/item-proficiency';
 import {classHitDice} from '../shared/health';
-import {preparedActivityContext} from './context';
+import {activityExecutionModifier,preparedActivityContext} from './context';
 import {executionPeriods,executionExpressions} from '../shared/phase-values';
 import {resourceScaling, formulaScaling, scalingBindings} from './scaling';
 import {preparedResourceBindings,resourceMaximum} from '../shared/resources';
@@ -117,8 +117,17 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     if (allowedLevels) result.castLevel = String(castLevel);
     bindings['item.level'] = fixed?.level ?? (item.type === 'spell' ? (increase ? baseLevel + increase : storedLevel.level ?? baseLevel) : castLevel);
     if (number(data.levels) !== null) bindings['item.levels'] = Number(data.levels);
-    const ability = casting.activityAbilities.get(item);
-    if (ability && bindings[`abilities.${ability}.mod`] !== undefined) bindings.mod = bindings[`abilities.${ability}.mod`];
+    const bindActivity=(owner:Record<string,unknown>,action:Record<string,unknown>,values:Record<string,number>)=>{
+        delete values.mod;
+        const modifier=activityExecutionModifier(context,owner,action);
+        if(modifier!==null)values.mod=modifier;
+        const prepared=preparedActivityContext(context,owner,action,casting).bindings;
+        for(const key of ['max','spent','value']){
+            const path=`activity.uses.${key}`;delete values[path];
+            if(Object.hasOwn(prepared,path))values[path]=prepared[path];
+        }
+    };
+    bindActivity(item,activity,bindings);
     const resourceBindings=preparedResourceBindings(context,item,{'item.level':baseLevel},casting.slots);
     for(const [key,value]of Object.entries(resourceBindings))if(key.startsWith('item.uses.')||key.startsWith('spells.'))bindings[key]=value;
     const touch=(id:string|null)=>{if(!result.targets.includes(id))result.targets.push(id);};
@@ -196,6 +205,7 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
             if(number(sourceData.level)!==null)sourceBindings['item.level']=Number(sourceData.level);
         }else sourceBindings['item.level'] = linked.level ?? baseLevel;
         if (number(sourceData.levels) !== null) sourceBindings['item.levels'] = Number(sourceData.levels);
+        bindActivity(linked.item,grantActivity,sourceBindings);
         const sourceResources=preparedResourceBindings(context,linked.item,{},casting.slots);
         for(const [key,value]of Object.entries(sourceResources))if(key.startsWith('item.uses.')||key.startsWith('spells.'))sourceBindings[key]=value;
         groups.push({item: linked.item, activityId: grantActivityId, consume: record(grantActivity.consumption), bindings: sourceBindings, prefix: 'linked-'});

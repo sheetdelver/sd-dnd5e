@@ -1,7 +1,7 @@
 {
   "date": "2026-12-01",
-  "moduleBase": "33fa850",
-  "implementationState": "Effect replacement reuses registered Actor calculation namespaces; advanced module categories remain open.",
+  "moduleBase": "f689160",
+  "implementationState": "Activity costs reuse activity modifiers and prepared use aliases with separate linked contexts; advanced module categories remain open.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -448,7 +448,7 @@
         "src/rules/activities/evaluate.ts"
       ],
       "native": "module/data/activity/base-activity.mjs; module/data/activity/attack-data.mjs",
-      "limit": "Combined weapon/amount choices, optional cantrip costs and linked upcasting are implemented. Extended dice syntax and advanced native use/scaling remain incomplete. Character level now has base, derived-preparation and execution snapshots; tier is a final prepared field. Earlier XP/proficiency/scales and later HP/tier caches retain native timing, while fresh cantrip/profile/application reads use final level. Converted consumable scrolls now share fixed level metadata across formulas, capacities and resource review; no actor slot or adjustable scaling. Configured linked scaling now takes native precedence in formula references, bonuses and predicates while selected damage/cost steps stay independent."
+      "limit": "Combined weapon/amount choices, optional cantrip costs and linked upcasting are implemented. Extended dice syntax and advanced native use/scaling remain incomplete. Character level now has base, derived-preparation and execution snapshots; tier is a final prepared field. Earlier XP/proficiency/scales and later HP/tier caches retain native timing, while fresh cantrip/profile/application reads use final level. Converted consumable scrolls now share fixed level metadata across formulas, capacities and resource review; no actor slot or adjustable scaling. Configured linked scaling now takes native precedence in formula references, bonuses and predicates while selected damage/cost steps stay independent. Consumption formulas now receive their own activity modifier and prepared use aliases; linked spell/grant contexts remain distinct. Scaling-limit contexts remain a separate audit target."
     },
     {
       "id": "E5",
@@ -953,7 +953,7 @@
     "module/server.ts": "5032f964b006fede88137e180135bc3b3fefd6ed16549570cfe8ea7fac7f385d",
     "src/rules/README.md": "79652f73c62e2e2c68d75a39bb5836ce06250c1342b3154a2ceccbca51139ea3",
     "src/rules/activities/attack.ts": "1b52a395da3c90ba6b6e2a03072df5205ede49644b10c5694103fb288e5fb965",
-    "src/rules/activities/consumption.ts": "2f49fbea2970703a8ccd6f17edfc9e9ab267786c8dabe1a6937097828eb9730b",
+    "src/rules/activities/consumption.ts": "7536f39e003eb180f9c85fe7641c005d9a708d7d34f9ea128910e86f8b90cc3d",
     "src/rules/activities/enchantment.ts": "ad564103d1109a50edc3d8be5d9cc14a4d3d4c378ed1b2a31d53376890706ac5",
     "src/rules/activities/evaluate.ts": "8b311774038d9deacc2213a015f9ee998980388dd079cb029cc17d91282b8b03",
     "src/rules/activities/formulas.ts": "85ec2b6cc8691dc3670cdea7dfc19e2a45781f1d68203537ab7db8eeb95f5349",
@@ -994,7 +994,7 @@
     "src/tests/rules-inventory-items.test.ts": "58ec89291855075880e5b15d200ec65b99ada4e15cb54b6fbd7af5bc74349440",
     "src/tests/rules-inventory-transfer.test.ts": "a73ede2c512a6494709851d659daef3981e72f553c5ff417575eb3232bd33378",
     "src/tests/rules-item-fields.test.ts": "980b245e09b1d8d6842f5f76de5fa62542e192499ba3c68ba2e94ec5e6cd6dfb",
-    "src/tests/rules-linked-spells.test.ts": "365aadba87caa4e6caffbc9bc0509ad87e74d1e3789684976268ac4e6b753d44",
+    "src/tests/rules-linked-spells.test.ts": "59336d038b738f28ab92110bcf23be88b4a142d5436bdec4a5723319a4a97d97",
     "src/tests/rules-scale-types.test.ts": "dbbe01f361ae14f96c335ead82af23599f46e7149d7c884259f04f347f8e801a",
     "src/tests/rules-scaling.test.ts": "a9a57b4644d489e1cbcde1a7ce082677451c777c15f69cdf8c2f15ab02683d33",
     "src/tests/rules-spell-cache.test.ts": "c0f7ffedabdb782cac336f775bcee7fce1e79fca5e470128033e75479202c537",
@@ -1032,7 +1032,7 @@
     "src/rules/shared/operations.ts": "f73afd37406817c31354d68d6e532375e293fecf1a3cdd0e8c00e4765b7aad63",
     "src/rules/shared/recovery.ts": "5b81ad224f7c787f03c1e4abb703a729c260727fbf409b9dc7af0e91a7d49180",
     "src/rules/shared/resources.ts": "a60f7cc48fdd205759040008a25afac202216801d0bfabbe030d52aaa121fc06",
-    "src/tests/rules-consumption.test.ts": "c15efde1536436721c43484d21e2f5b7a974937b44b7601e27879ddd14870e38",
+    "src/tests/rules-consumption.test.ts": "9f1bab5b102027a58201c0c2ee51e3d4b1a7bf15fb975d0e03b11891002b09e4",
     "src/logic/preparation/applied-rules.ts": "bb0ee2a39b9ff34326893c5f7ac9fc918ef924e17a95164da67797ef35b81194",
     "src/rules/activities/damage-rules.ts": "01a34fafbf59049cb27ec8603b9df20b9b6ad62868e824d8b0e344740eb1683a",
     "src/rules/effects/item-predicates.ts": "ce7b2f9fd614c18e85b5f6eda96a6bd6bd11777d1d56a45676caaa1c6b88987a",
@@ -1131,7 +1131,7 @@
     "toolingChecks": 62,
     "typedFiles": 533,
     "fullCheckpoint": "Origin-modifier checkpoint33fa850:83 module suites and9 tooling suites/62 checks pass; runner exit0.",
-    "followup": "Qualified application namespaces: activity-effect/enchantment/class suites and533-file typing pass; independent replacement-method output, baseline rejection and source/recipient/cache/unknown-input boundaries.",
+    "followup": "Activity costs: consumption/activity/linked-spell suites and533-file typing pass; six installed consumption cases, failing-before unresolved input and linked/source/unknown boundaries.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

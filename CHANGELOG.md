@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Share activity cost contexts
+
 - Reuse qualified application references
 
 - Correct applied activity modifiers

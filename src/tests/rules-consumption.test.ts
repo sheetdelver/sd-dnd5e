@@ -1,3 +1,4 @@
+import activityCostNative from '../../docs/audits/evidence/2026-12-01-activity-cost-context.json';
 import assert from 'node:assert/strict';
 import scrollNative from '../../docs/audits/evidence/2026-12-01-fixed-scroll.json';
 import presetNative from '../../docs/audits/evidence/2026-12-01-preset-scaling.json';
@@ -474,3 +475,27 @@ for(const row of scrollNative.rows){
  const model=evaluateCharacter(actor,{}),activity=model.groups.flatMap(g=>g.sections).find(s=>s.itemId==='spell'&&s.activityId==='cast')!;
  assert.equal(activity.cells.find(c=>c.id==='uses')?.value,`${row.level+1} / ${row.level+1}`,'Capacity sees fixed consumable level');
 }
+
+// Native costs use activity roll data: fresh modifier and prepared use aliases.
+for(const row of activityCostNative.rows){
+    const input=row.input as any,s:any={_id:'hero',type:'character',system:{abilities:{str:{value:18},int:{value:16},dex:{value:8}}},items:[
+        {_id:'fighter',type:'class',system:{identifier:'fighter',levels:5}},
+        {_id:'cost',type:'feat',name:'Activity resource',system:{uses:{max:'20',spent:1},activities:{use:{type:input.type,
+            check:{ability:input.ability,dc:{calculation:input.dc}},save:{ability:[input.ability],dc:{calculation:input.dc}},attack:{ability:input.ability},match:{ability:input.ability},
+            uses:{max:'6',spent:1},consumption:{targets:[{type:'itemUses',value:'@mod + @activity.uses.max'}]}}}}}
+    ],effects:[{system:{changes:[{key:'system.abilities.str.mod',type:'add',value:1,phase:'final'}]}}]};
+    const saved=JSON.stringify(s),p=prepareCharacterContext(s,{rulesVersion:'modern'});
+    const result=planConsumption(p.context,p.sourceContext,'cost','use','',p.actorIssues);
+    assert.deepEqual(result.issues,[],`Native ${input.type} cost context`);
+    assert.equal(result.changes.find(c=>c.itemId==='cost'&&c.path==='system.uses.spent')?.after,1+row.cost);
+    assert.equal(JSON.stringify(s),saved);
+    if(input.type==='check'){
+        const bad=structuredClone(s);bad.items[1].system.activities.use.check.ability='unmapped';
+        const b=prepareCharacterContext(bad,{rulesVersion:'modern'}),rejected=planConsumption(b.context,b.sourceContext,'cost','use','',b.actorIssues);
+        assert.ok(rejected.issues.length);assert.deepEqual(rejected.changes,[],'Unknown modifier rejects the complete bill');
+    }
+    s.items[1].system.activities.use.consumption.targets[0].value='@activity.uses.value';
+    const q=prepareCharacterContext(s,{rulesVersion:'modern'}),remaining=planConsumption(q.context,q.sourceContext,'cost','use','',q.actorIssues);
+    assert.deepEqual(remaining.issues,[]);assert.equal(remaining.changes.find(c=>c.itemId==='cost')?.after,6,'Remaining activity uses are separate from the item pool');
+}
+console.log('Activity cost context: native modifier, prepared capacity/current counter aliases and source preservation PASS');

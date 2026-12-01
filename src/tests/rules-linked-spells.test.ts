@@ -331,3 +331,17 @@ console.log('Pre-upcast Cast alternatives: base-level cause, matching costs/form
     assert.equal(JSON.stringify(a),original);
 }
 console.log('Cantrip Forward amounts: method-specific bounds, scaled costs, replay and separate level-zero spell context PASS');
+
+{
+    const a=structuredClone(actor);
+    a.items[1].system.uses={max:'20',spent:0};
+    a.items[1].system.activities.cast.uses={max:'5',spent:2};
+    a.items[1].system.activities.cast.consumption={targets:[{type:'itemUses',value:'@mod + @activity.uses.max'}]};
+    a.items[2].system.activities.attack.uses={max:'2',spent:1};
+    a.items[2].system.activities.attack.consumption.targets=[{type:'itemUses',target:'wand',value:'@mod + @activity.uses.max'}];
+    const before=JSON.stringify(a),cost=plan(a);
+    assert.deepEqual(cost.issues,[]);
+    assert.equal(cost.changes.find(c=>c.itemId==='wand')?.after,10,'Spell attack3+capacity2 and Cast0+capacity5 use independent activity contexts');
+    assert.equal(JSON.stringify(a),before);
+}
+console.log('Linked activity cost contexts preserve separate modifiers and use counters PASS');
