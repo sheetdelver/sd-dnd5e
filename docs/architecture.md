@@ -2752,3 +2752,8 @@ ActiveEffect. Shared plans update its level or remove its last level with the
 stored dependency closure. The actor exhaustion proxy is never patched. The
 journal verifies effect acknowledgements and the refreshed owner-visible source;
 uncertain writes are not replayed. Review UI displays these shared effect changes.
+
+Fresh formula consumers always receive the shared completed numeric reference
+snapshot, regardless of whether a final effect exists. Earlier calculations keep
+their original inputs; execution merges prepared references before final numeric
+changes, deleting unresolved bindings instead of falling back to source values.

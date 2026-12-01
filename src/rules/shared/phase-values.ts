@@ -26,6 +26,9 @@ export function cachedCheckPath(section: string, id: string): string | null {
  */
 export function executionBindings(context: RulesContext, base = context.bindings, ability?: string | null): Record<string, number> {
     const bindings = { ...base };
+    for(const [key,value] of Object.entries(context.preparedReferences??{})){
+        if(value===null)delete bindings[key];else bindings[key]=value;
+    }
     for (const [path, result] of Object.entries(context.finalNumbers ?? {})) {
         const key = path.slice(7);
         if (result.value === null) delete bindings[key];

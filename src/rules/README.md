@@ -193,3 +193,6 @@ Leveled-condition status grants precede initial actor predicates; optional autom
 
 Rest plans recover the canonical exhaustion condition through reviewed effect
 updates/removal; stale actor proxy values do not drive recovery.
+
+Prepared actor formula references are shared even without final effects; late
+changes override references without recalculating earlier totals.

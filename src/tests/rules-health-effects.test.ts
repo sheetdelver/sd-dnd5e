@@ -44,3 +44,22 @@ assert.equal(baseHitDice(buildRulesContext(extraClass)), '3 / 10 d10', 'Clamp ea
 extraClass.items[1].system.hd.additional = '-10';
 assert.equal(baseHitDice(buildRulesContext(extraClass)), '3 / 5 d10', 'Native maximum clamps negative adjusted class pools');
 console.log('D&D health/effects table: base HP/HD, modifiers, overrides, missing choices and concealed effects PASS');
+
+// Prepared actor roll references exist without any final-phase active effect.
+{
+ const {findFormulaRoll,formulaRoll}=await import('../rules/activities/formulas');
+ const source:any={_id:'hero',type:'character',system:{abilities:{str:{value:16},dex:{value:12},con:{value:14}},attributes:{hp:{max:30,value:40,temp:3},ac:{override:15}},skills:{ath:{value:1,ability:'str'}}},items:[
+  {_id:'fighter',type:'class',system:{identifier:'fighter',levels:5}},
+  {_id:'feature',type:'feat',system:{activities:{utility:{type:'utility',roll:{formula:'@attributes.hp.value + @attributes.hp.max + @attributes.ac.value + @skills.ath.total'}}}}}
+ ],effects:[]};
+ const original=JSON.stringify(source),options={rulesVersion:'modern' as const,proficiencyMode:'bonus' as const};
+ const result=()=>{const roll=findFormulaRoll(evaluateCharacter(source,options),'activity:feature:utility:roll');return roll?formulaRoll(roll):null;};
+ assert.equal(result(),'81','30 clamped HP +30 maximum +15 AC +6 Athletics');
+ assert.equal(JSON.stringify(source),original);
+ source.effects=[{system:{changes:[{key:'system.attributes.attunement.max',type:'add',phase:'final',value:'1'}]}}];
+ assert.equal(result(),'81','Unrelated final effect does not enable or change prepared references');
+ source.effects[0].system.changes.push({key:'system.attributes.hp.max',type:'add',phase:'final',value:'5'});
+ assert.equal(result(),'86','Fresh max changes while current HP remains cached at30');
+ source.effects[0].system.changes[1].value='@unknown';
+ assert.equal(result(),null,'Unresolved final field cannot fall back to prepared maximum');
+}

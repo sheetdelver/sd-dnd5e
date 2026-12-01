@@ -19,6 +19,18 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — shared prepared formula references
+
+Fresh rolls now receive the completed registered actor reference snapshot even
+when no final-phase effect exists. HP, AC, movement, skills, saves, initiative,
+senses and spell pools share the existing preparation functions rather than
+individual UI fallbacks. Late effects replace fresh references without rebuilding
+cached totals; unresolved references remain unavailable. A composed activity
+regression failed without any final effect and now produces the same result with
+an unrelated final effect, while a final HP-maximum change alters only that
+reference. Source documents remain unchanged. This extends G4 within its registered
+scope; arbitrary runtime fields and scripts remain outside the mapping.
+
 ## November30 — authoritative exhaustion recovery
 
 Rest recovery now updates the canonical native exhaustion Condition effect through
