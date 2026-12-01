@@ -241,3 +241,6 @@ result; item-local enchantments are not suppressed merely by item visibility.
 
 Communication range/unit pairs share initial/final effects and phase-entry formula
 snapshots through `shared/communication.ts`; rendering consumes the final pair.
+
+`shared/hit-dice-values.ts` publishes completed pool aggregates for late formulas;
+class capacities retain the earlier snapshot to prevent circular recalculation.

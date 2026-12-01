@@ -1,3 +1,4 @@
+import {preparedHitDiceNumbers} from '../shared/hit-dice-values';
 import {communicationNumbers,communicationTarget} from '../shared/communication';
 import {evaluatePhysical} from '../shared/physical';
 import {exhaustionCondition} from '../shared/conditions';
@@ -145,6 +146,15 @@ export function projectFinalNumbers(context: RulesContext): {
     const phaseContext = finalPhaseContext(context);
     context.preparedFormulaInputs={bindings:{...phaseContext.bindings},expressions:{...context.expressions}};
     phaseContext.preparedFormulaInputs=context.preparedFormulaInputs;
+    // Class capacities use the completed pre-final actor snapshot above. Native
+    // HitDice getters become available afterward; never feed them back into a
+    // class additional-dice formula or trust a persisted hd aggregate.
+    if(validProjectionParents(phaseContext.actor,'system.attributes.hd'))setProjectedValue(phaseContext.actor,'system.attributes.hd',{});
+    for(const [key,value]of Object.entries(preparedHitDiceNumbers(phaseContext))){
+        phaseContext.phaseNumbers![key]=value;
+        if(value===null)delete phaseContext.bindings[key];else phaseContext.bindings[key]=value;
+        if(key!=='attributes.hd'&&validProjectionParents(phaseContext.actor,`system.${key}`))setProjectedValue(phaseContext.actor,`system.${key}`,value);
+    }
     const plan = planEffects(phaseContext), issues = [...plan.issues];
     const numericPlan: EffectPlan = { ...plan, entries: plan.entries.map(entry => ({ ...entry,
         changes: entry.changes.map(change => ({ ...change, key: normalizedTarget(change.key) }))

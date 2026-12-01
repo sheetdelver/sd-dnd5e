@@ -2838,3 +2838,9 @@ composition and formula bindings. Unit fields use native literal StringField
 operations with the declared distance-unit default. Shared trait inspection reads
 the final pair; malformed parents/values remain unavailable rather than becoming
 zero. Nullable overrides remove numeric formula bindings; fractions are retained.
+
+Aggregate hit-die numeric references are published after class capacity inputs
+are captured, using the same class pools as sheet/rest/spending. The total,
+remaining root alias, percentage and per-size counts ignore persisted caches.
+They are read-only formula inputs, not effect targets; earlier/cyclic references
+and ambiguous class identities remain unavailable.

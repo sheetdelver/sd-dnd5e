@@ -19,6 +19,20 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — aggregate hit-die formula references
+
+Completed class pools now supply numeric total, maximum, percentage, die-size and
+per-size remaining references, including the native root remaining-dice alias.
+They share existing class calculations and ignore persisted aggregate caches.
+The snapshot is published only after class-capacity inputs are fixed: late actor
+bonuses cannot enlarge the pools, and earlier/cyclic class formulas stay unknown.
+Missing or duplicate class identity also stays unavailable. Empty pools match
+native zero values. Existing sheet, rest and spend controls are unchanged.
+The focused regression failed before implementation; the [native getter oracle](evidence/2026-11-30-hit-dice-values.json)
+executes the installed HitDice class offline. This extends G4 reference coverage;
+string denominations, earlier getter accesses and arbitrary aggregate writes are
+not claimed. No score increase or live acceptance is inferred.
+
 ## November30 — communication ranges and units
 
 Language communication pairs now share nullable, nonnegative range calculations

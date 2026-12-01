@@ -43,3 +43,40 @@ const unresolved = adapter.prepareActorData(unknown, skillContext());
 assert.equal(adapter.getActorCardData(unresolved).blocks!.find(block => block.title === 'AC')!.value, '—', 'Unresolved catalog AC cannot fall back to old AC99');
 assert.deepEqual((unresolved.derived as any).combatStats.hp, { value: 25, max: 25 }, 'Unrelated health remains available');
 console.log('Host presentation: shared sheet/card/HUD totals, multiclass hit dice, final effects and no old-value fallback PASS');
+
+// Native HitDice getters aggregate completed class pools, never persisted totals.
+const {prepareCharacterContext}=await import('../rules/evaluate');
+const {executionBindings}=await import('../rules/shared/phase-values');
+const {baseHitDice}=await import('../rules/shared/health');
+const diceSource:any=structuredClone(source);
+diceSource.system.attributes.hd={value:999,max:999,pct:999,bySize:{d20:999}};
+diceSource.items[0].system.hd.additional='@abilities.con.mod';
+diceSource.items[1].system.hd.spent=2;
+diceSource.effects=[{system:{changes:[
+    {key:'system.attributes.hp.temp',type:'override',phase:'final',value:'@attributes.hd.max'},
+    {key:'system.abilities.con.value',type:'override',phase:'final',value:'22'},
+]}}];
+const diceOriginal=structuredClone(diceSource),diceContext=prepareCharacterContext(diceSource).context;
+const diceBindings=executionBindings(diceContext);
+assert.equal(diceBindings['attributes.hd.max'],7);
+assert.equal(diceBindings['attributes.hd.value'],4);
+assert.equal(diceBindings['attributes.hd'],4,'Native root alias stringifies to remaining dice');
+assert.equal(diceBindings['attributes.hd.pct'],4/7*100);
+assert.equal(diceBindings['attributes.hd.bySize.d10'],4);
+assert.equal(diceBindings['attributes.hd.bySize.d6'],0);
+assert.equal(diceBindings['attributes.hd.bySize.d20'],undefined,'Persisted aggregate caches never supply values');
+assert.equal(diceBindings['attributes.hd.smallestFace'],6);
+assert.equal(diceBindings['attributes.hd.largestFace'],10);
+assert.equal(diceBindings['attributes.hp.temp'],7);
+assert.equal(baseHitDice(diceContext),'4 / 5 d10; 0 / 2 d6','Late Constitution must not change earlier class capacity');
+assert.deepEqual(diceSource,diceOriginal);
+const unknownDice=structuredClone(diceSource);unknownDice.items[0].system.hd.additional='@attributes.hd.max';
+const unknownDiceContext=prepareCharacterContext(unknownDice);
+assert.equal(executionBindings(unknownDiceContext.context)['attributes.hd.max'],undefined,'Earlier self-referential pool calculation remains unknown');
+assert.ok(unknownDiceContext.actorIssues.length,'A final formula cannot consume an unknown aggregate');
+const duplicateDice=structuredClone(diceSource);duplicateDice.items[1].system.identifier='fighter';
+assert.equal(executionBindings(prepareCharacterContext(duplicateDice).context)['attributes.hd.max'],undefined,'Ambiguous native class lookup does not double count');
+const emptyDice=structuredClone(diceSource);emptyDice.items=[];emptyDice.effects=[];
+const emptyDiceBindings=executionBindings(prepareCharacterContext(emptyDice).context);
+assert.deepEqual(['value','max','pct','smallestFace','largestFace'].map(key=>emptyDiceBindings[`attributes.hd.${key}`]),[0,0,0,0,0]);
+console.log('Aggregate hit dice: native getters, late formulas, immutable capacities and unknown boundaries PASS');
