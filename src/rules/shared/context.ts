@@ -6,6 +6,8 @@ import { number, record, text } from './source';
 import type { ConditionState } from './conditions';
 
 export interface RulesContext {
+    /** Earlier formula inputs retained when constructing fresh execution views. */
+    preparedFormulaInputs?: {bindings:Record<string,number>; expressions:Record<string,string>};
     /** Species hover prepared once before initial effects. */
     preparedHover?: boolean | null;
     preparedSpecialSenses?: string | null;

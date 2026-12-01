@@ -89,5 +89,6 @@ export function executionExpressions(context:RulesContext):Record<string,string>
 }
 
 export function executionContext(context: RulesContext): RulesContext {
-    return { ...context, actor: context.executionActor ?? context.actor, modeStates: context.executionModeStates ?? context.modeStates, bindings: executionBindings(context), expressions:executionExpressions(context), periods:executionPeriods(context) };
+    return { ...context, preparedFormulaInputs:context.preparedFormulaInputs??{bindings:{...context.bindings},expressions:{...context.expressions}},
+        actor: context.executionActor ?? context.actor, modeStates: context.executionModeStates ?? context.modeStates, bindings: executionBindings(context), expressions:executionExpressions(context), periods:executionPeriods(context) };
 }

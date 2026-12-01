@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "73b84aa",
-  "implementationState": "Resumed checkpoints through enchantment activity/resource/scaling formula context.",
+  "moduleBase": "5872056",
+  "implementationState": "Resumed checkpoints through prepared resource predicates across fresh execution views.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -944,7 +944,7 @@
     "src/rules/effects/items.ts": "840acf2c938bd8c1f422000c9723bf276fdec620c0d17336e5b7a1c033c22c6a",
     "src/rules/evaluate.ts": "3634392b66f590e8fa0e05a81d865237196d2bfb71fc63dee6d0e4388339ce59",
     "src/rules/model.ts": "f06826f3d022d29162a88d170fe332150a452c1d813def4d71829203faa863de",
-    "src/rules/shared/context.ts": "2a5007808d96b06bc044891dd032fb5daa6d805f033345dd42ac5c09c74eb7fd",
+    "src/rules/shared/context.ts": "71996c52603b34546b219c3c7ca0ec472c74d0a84a9bd5a5e4ca59d77afe02c5",
     "src/rules/shared/d20.ts": "b6d02001db32857ccb4ff06206d1bbc26c9cc9241aa50efb9f4c5b6a300c3225",
     "src/rules/shared/dice-expression.ts": "03d6729eb1340c0754696b6a8098de521986eab1bccece7ad629ed8fedf600ca",
     "src/rules/shared/identifiers.ts": "249033aaa4d959be24ac87546fe182640194dfd5f3c1b25d263e20fd2caf99f4",
@@ -1017,11 +1017,12 @@
     "src/rules/effects/roll-rules.ts": "286e44a062d71230704f72410726fbbf271976a1489d01c1980e3533c9e9ea4f",
     "src/tests/rules-ammunition.test.ts": "d01d1ee79be5ffdaba7ff3500eb2e31a309a30080ea08d79fdd0b38a08b80bf2",
     "src/tests/rules-damage-rules.test.ts": "f05efcca9ae12d19f23f73ec36b98edb742ecda48e68c507bdf223553393f458",
-    "src/tests/rules-roll-rules.test.ts": "0a93a81e92ad3129c4d6630e2bcaab5450dce2fb5ed58724e6d0eba58567ed32",
-    "src/rules/effects/configured-predicates.ts": "ed7c22e2a1f7bd5373013336c914b57387a4909f24ad66ba9204b3e2d24756e1",
+    "src/tests/rules-roll-rules.test.ts": "937808332b27b7180ad3bc2e3fb117fb4732db101fe8fc3d9839d250cae7fc3c",
+    "src/rules/effects/configured-predicates.ts": "469de5167ad7560f92d43a56cd1c328c34ab3d407a7b19c8e4f099ca98732577",
     "src/rules/activities/enchantment-riders.ts": "b9f3cb7454c4ca6f408619839152342f6f6cd6ac63e17f000e321bcf32af0eba",
     "src/server/commands/enchantment-riders.ts": "875fca65f716217563c6f7235908700ee8ca671928dcd99743b518b5369c7a5b",
-    "src/rules/effects/application.ts": "dbdc38764efdc1dd3bc6f0af9d7b8a0a505dfe7b8ec167e8cda0369fefeb51bb"
+    "src/rules/effects/application.ts": "dbdc38764efdc1dd3bc6f0af9d7b8a0a505dfe7b8ec167e8cda0369fefeb51bb",
+    "src/rules/shared/phase-values.ts": "c89a166caea8c994f70aa1c22b71ce0abb0e5cf094acbdbe39784fe1faf62eea"
   },
   "verification": {
     "moduleSuites": 71,
@@ -1029,7 +1030,7 @@
     "toolingChecks": 62,
     "typedFiles": 478,
     "fullCheckpoint": "Staged enchantment riders after058344b:71 module suites,9 tooling files/62 checks pass.",
-    "followup": "Enchantment activity/item uses, modifier, cantrip scaling, final proficiency and target isolation regression passes after failing before implementation;478-file typing passes.",
+    "followup": "Conditional use-limit regression failed before the fix; roll-rule, final-input and damage-rule checks and478-file typing pass.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

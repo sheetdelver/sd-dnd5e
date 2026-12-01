@@ -2,6 +2,11 @@
 
 ## Current rules architecture
 
+Fresh execution views retain their earlier formula inputs for cached resource
+predicates. Late proficiency/scale effects therefore cannot silently change an
+item-use condition while ordinary roll references remain current. The original
+source and prepared attack proficiency remain unchanged.
+
 Enchantment application uses the originating activity's casting modifier,
 prepared item/activity use counters and ordinary/cantrip scaling. The target
 retains its own item context, without an invented activity modifier. Current

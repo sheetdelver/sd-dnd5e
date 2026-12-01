@@ -19,6 +19,15 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — prepared predicates across execution views
+
+An integration regression found that attack execution rebuilt item-use predicate
+limits from late actor proficiency. Execution contexts now retain earlier formula
+inputs for those cached counters. The attack's already-prepared proficiency is
+also unchanged; a qualifying conditional bonus is no longer silently omitted.
+Roll-rule, final-input and ordered-damage checks plus478-file typing pass. This
+fix preserves native preparation order without expanding the SDK contract.
+
 ## November30 — enchantment activity formula context
 
 Native EnchantActivity.applyEnchantment passes the activity to forApplication;

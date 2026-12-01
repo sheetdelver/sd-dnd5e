@@ -94,3 +94,16 @@ console.log('Actor rule phases: fresh final registrations, unchanged cached/pass
  selected.effects[0].system.changes.push(rule('attack','bonus','100',filter('roll.item.flags.custom.secret',true)));
  assert.equal(rollFormula(findRoll(evaluateCharacter(selected,options),'attack:sword:hit')!),null,'Unknown item internals remain unavailable, not assumed absent');
 }
+
+{
+ const selected=structuredClone(actor);
+ selected.items[1].system.uses={max:'@prof',spent:0};
+ selected.effects=[{system:{changes:[
+  {key:'system.attributes.prof',type:'override',value:9,phase:'final'},
+  rule('attack','bonus','2',filter('roll.item.uses.max',3)),
+ ]}}];
+ const snapshot=JSON.stringify(selected);
+ assert.equal(rollFormula(findRoll(evaluateCharacter(selected,options),'attack:sword:hit')!),'1d20+8',
+  'Cached attack proficiency and item capacity stay3 despite final actor proficiency9; the conditional bonus still applies');
+ assert.equal(JSON.stringify(selected),snapshot);
+}

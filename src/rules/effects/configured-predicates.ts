@@ -9,7 +9,8 @@ import {ITEM_PREDICATE_SCALARS,ITEM_PREDICATE_SETS} from './item-predicates';
  * no arbitrary source traversal, flags, target actors or implicit zero values. */
 export function configuredPredicateData(context:RulesContext,item:Record<string,unknown>|undefined,bindings:Record<string,number>) {
     const result:Record<string,RuleFilterRead606|null>=Object.create(null);
-    const data=record(item?.system),resources=item?resourceFormulaBindings(item,context.bindings,[],context.expressions):{};
+    const prepared=context.preparedFormulaInputs??context;
+    const data=record(item?.system),resources=item?resourceFormulaBindings(item,prepared.bindings,[],prepared.expressions):{};
     const scalar=(key:string,value:unknown):RuleFilterRead606|null=>
         typeof value==='number'&&Number.isFinite(value)?{key,value,origin:'source'}
         :value===null||typeof value==='boolean'||typeof value==='string'?{key,kind:'scalar',value,origin:'configured-roll'}:null;
