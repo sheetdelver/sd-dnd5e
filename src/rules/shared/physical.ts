@@ -1,7 +1,7 @@
 import type { RuleCell, RuleSection } from '../model';
 import type { RulesContext } from './context';
 import { number, record, text, itemName } from './source';
-import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
+import {boundConstant} from '../activities/formulas';
 import { convertWeight606 } from '../../logic/preparation/physical';
 import {containerCells} from '../items/containers/capacity';
 import {actorSize,SIZE_LABELS} from '../effects/actor-strings';
@@ -16,7 +16,7 @@ const positive = (value: unknown, initial: number) => { const n = value === unde
 interface Weight { total: number; contents: number; count: number; units: string; parent: string | null; quantity: number }
 
 /** Native6.1.2 PhysicalItem/Container and prepareEncumbrance, owned documents only. */
-export function evaluatePhysical(context: RulesContext): {sections: RuleSection[]; containers: Map<string, RuleCell[]>; itemWeights: Map<string, RuleCell>} {
+export function evaluatePhysical(context: RulesContext): {sections: RuleSection[]; containers: Map<string, RuleCell[]>; itemWeights: Map<string, RuleCell>; numbers:Record<string,number|null>} {
     const units = context.options.metricWeight === undefined ? null : context.options.metricWeight ? 'kg' : 'lb';
     const system = record(context.actor.system), items = context.owned.filter(item => TYPES.has(String(item.type)));
     const byId = new Map(items.map(item => [String(item._id), item]));
@@ -63,15 +63,36 @@ export function evaluatePhysical(context: RulesContext): {sections: RuleSection[
     const attrs = record(system.attributes), config = record(attrs.encumbrance), bonuses = record(config.bonuses), multipliers = record(config.multipliers);
     const size = actorSize(record(system.traits).size), index = size===null?-1:SIZES.indexOf(size), powerful = record(record(context.actor.flags).dnd5e).powerfulBuild === true;
     const strength = context.bindings['abilities.str.value'], sizeMod = index < 0 ? null : CAPACITY[Math.min(index + Number(powerful), SIZES.length - 1)];
+    let maximumMultiplier:number|null=null;
     const thresholds = ['encumbered', 'heavilyEncumbered', 'maximum'].map((key, i) => {
-        const bonus = formula(bonuses[key] ?? '', context.bindings), allBonus = formula(bonuses.overall ?? '', context.bindings);
-        const multiple = formula(multipliers[key] ?? '1', context.bindings), overall = formula(multipliers.overall ?? '1', context.bindings);
+        const bonus = boundConstant(bonuses[key] ?? '', context.bindings,context.expressions), allBonus = boundConstant(bonuses.overall ?? '', context.bindings,context.expressions);
+        const multiple = boundConstant(multipliers[key] ?? '1', context.bindings,context.expressions), overall = boundConstant(multipliers.overall ?? '1', context.bindings,context.expressions);
+        if(key==='maximum')maximumMultiplier=multiple===null||overall===null?null:multiple*overall;
         return !units || strength === undefined || sizeMod === null || bonus === null || allBonus === null || multiple === null || overall === null ? null
             : tenth(strength * sizeMod * THRESHOLDS[units][i] * multiple * overall) + bonus + allBonus;
     });
-    const row = (id: string, label: string, value: number | null, note?: string): RuleCell => ({ id, label, value: value === null ? null : `${tenth(value)} ${units ?? ''}`.trim(), state: value === null ? 'pending' : 'calculated', note });
-    const cells = [row('weight', 'Carried weight', issues.size ? null : total, [...issues].join(' ') || 'Nested contents and enabled currency weight included once.'),
-        ...thresholds.map((value, i) => row(['encumbered', 'heavy', 'capacity'][i], ['Encumbered threshold', 'Heavily encumbered threshold', 'Carrying capacity'][i], value))];
+    const weightValue=issues.size||!units||total===null?null:tenth(total),maximum=thresholds[2];
+    const percentage=(value:number|null)=>{
+        if(value===null||maximum===null)return null;
+        const result=Math.max(0,Math.min(100,(value*100)/maximum));
+        return Number.isFinite(result)?result:null;
+    };
+    const numbers:Record<string,number|null>={
+        'attributes.encumbrance.value':weightValue,
+        'attributes.encumbrance.max':maximum,
+        'attributes.encumbrance.mod':sizeMod===null||maximumMultiplier===null?null:tenth(sizeMod*maximumMultiplier),
+        'attributes.encumbrance.pct':percentage(weightValue),
+        ...Object.fromEntries(['encumbered','heavilyEncumbered','maximum'].map((key,i)=>[`attributes.encumbrance.thresholds.${key}`,thresholds[i]])),
+        ...Object.fromEntries(['encumbered','heavilyEncumbered'].map((key,i)=>[`attributes.encumbrance.stops.${key}`,percentage(thresholds[i])]))
+    };
+    const row = (id:string,label:string,key:string,note?:string):RuleCell=>{
+        const final=context.finalNumbers?.[`system.${key}`],value=final?final.value:numbers[key];
+        return {id,label,value:value===null?null:`${tenth(value)} ${units??''}`.trim(),state:value===null?'pending':'calculated',note:final?.reason??note};
+    };
+    const cells = [row('weight','Carried weight','attributes.encumbrance.value',[...issues].join(' ')||'Nested contents and enabled currency weight included once.'),
+        row('encumbered','Encumbered threshold','attributes.encumbrance.thresholds.encumbered'),
+        row('heavy','Heavily encumbered threshold','attributes.encumbrance.thresholds.heavilyEncumbered'),
+        row('capacity','Carrying capacity','attributes.encumbrance.max')];
     const finalSize=context.finalTraits?.['system.traits.size'];
     const shownSize=finalSize?actorSize(finalSize.value):size;
     cells.push({id:'size',label:'Size',state:shownSize===null?'pending':'calculated',value:shownSize===null?null:SIZE_LABELS[shownSize],note:'Final size changes do not repeat earlier carrying-capacity preparation.'});
@@ -90,7 +111,7 @@ export function evaluatePhysical(context: RulesContext): {sections: RuleSection[
             state: held ? 'calculated' : 'pending',
             note: item.type === 'container' ? 'Includes contents unless weightless.' : 'Weight of the full stack.' });
     }
-    return {itemWeights, sections:[{ id: 'character-carrying', title: 'Carrying capacity', ruleId: 'character/carrying', cells }], containers};
+    return {numbers,itemWeights, sections:[{ id: 'character-carrying', title: 'Carrying capacity', ruleId: 'character/carrying', cells }], containers};
 }
 
 export const physicalSections = (context: RulesContext): RuleSection[] => evaluatePhysical(context).sections;

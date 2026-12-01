@@ -215,3 +215,9 @@ Concentration roll references count qualified static Actor-owned effects. Disabl
 sources are excluded; transferred statuses do not count as Actor effects. Timed,
 hidden or conditionally prepared providers and changing limits stay unresolved.
 This read-only count does not implement concentration cleanup.
+
+`shared/physical.ts` publishes numeric encumbrance fields to the pre-final snapshot.
+Its rows consume final values independently; late capacity/weight changes do not
+recalculate earlier percentages or thresholds. Deterministic scale formulas reuse
+the shared binder. Concentration preserves native explicit-null versus omitted
+limit defaults.

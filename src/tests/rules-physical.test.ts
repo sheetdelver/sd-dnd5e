@@ -54,3 +54,35 @@ assert.equal(gear.inventoryCategory, 'Loot');
 assert.equal(gear.containerLabel, 'Unidentified item', 'Container labels preserve hidden identities');
 assert.equal(gear.cells.find(cell => cell.id === 'weight')?.value, '12 lb', 'Stack summary reuses the physical calculator');
 console.log('Physical rules: nested/currency/weightless weight, capacity units/count priority, normalization and invalid graph PASS');
+
+// Native prepareEncumbrance publishes one prepared object. Later numeric changes
+// do not recalculate its thresholds, percentages or capacity multiplier.
+{
+ const {executionBindings}=await import('../rules/shared/phase-values');
+ const s:any={type:'character',system:{abilities:{str:{value:16}},traits:{size:'med'},currency:{gp:100}},items:[
+  {_id:'gear',type:'loot',system:{weight:{value:4,units:'lb'},quantity:5}}
+ ],effects:[]};
+ const options={metricWeight:false,currencyWeight:true,encumbrance:'variant' as const};
+ const initial=executionBindings(prepareCharacterContext(s,options).context);
+ assert.equal(initial['attributes.encumbrance.value'],22);
+ assert.equal(initial['attributes.encumbrance.max'],240);
+ assert.equal(initial['attributes.encumbrance.thresholds.encumbered'],80);
+ assert.equal(initial['attributes.encumbrance.thresholds.heavilyEncumbered'],160);
+ assert.equal(initial['attributes.encumbrance.mod'],1);
+ assert.equal(initial['attributes.encumbrance.pct'],22*100/240);
+ s.effects=[{system:{changes:[
+  {key:'system.attributes.encumbrance.value',phase:'final',type:'add',value:'3'},
+  {key:'system.attributes.encumbrance.max',phase:'final',type:'add',value:'5'},
+  {key:'system.attributes.encumbrance.thresholds.maximum',phase:'final',type:'add',value:'20'}
+ ]}}];
+ const before=JSON.stringify(s),prepared=prepareCharacterContext(s,options),late=executionBindings(prepared.context);
+ assert.deepEqual(prepared.actorIssues,[]);
+ assert.equal(late['attributes.encumbrance.value'],25);assert.equal(late['attributes.encumbrance.max'],245);
+ assert.equal(late['attributes.encumbrance.thresholds.maximum'],260);
+ assert.equal(late['attributes.encumbrance.pct'],initial['attributes.encumbrance.pct']);
+ assert.equal(get(physical(s),'weight'),'25 lb');assert.equal(get(physical(s),'capacity'),'245 lb');
+ assert.equal(JSON.stringify(s),before);
+ s.items[0].system.container='missing';
+ const unavailable=executionBindings(prepareCharacterContext(s,options).context);
+ assert.equal(unavailable['attributes.encumbrance.value'],undefined);assert.equal(unavailable['attributes.encumbrance.max'],245);
+}

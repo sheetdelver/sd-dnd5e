@@ -35,6 +35,11 @@ conditional sources and changing concentration limits remain unavailable. Runtim
 dependent cleanup is separate from this local count. This roll snapshot does not expand the
 initial-effect predicate phase.
 
+Carried weight, capacity, thresholds, multiplier and percentage references share
+one prepared physical calculation. Final numeric effects change those individual
+fields without recomputing earlier percentages or thresholds; sheet rows read the
+same values as formulas. Weight uncertainty does not erase known capacity.
+
 Class hit-die pools share one class-context calculation across display, counter
 editing, healing, activity costs and rest. Additional-dice formulas resolve class
 level/scales and completed pre-final actor inputs; later actor bonuses affect

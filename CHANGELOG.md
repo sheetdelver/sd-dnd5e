@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Share prepared encumbrance values
+
 - Resolve local concentration counts
 
 - Unify class hit-die capacities

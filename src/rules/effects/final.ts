@@ -1,3 +1,4 @@
+import {evaluatePhysical} from '../shared/physical';
 import {exhaustionCondition} from '../shared/conditions';
 import {preparedAbilityCombat} from '../shared/ability-combat';
 import {evaluateCasting} from '../shared/casting';
@@ -38,6 +39,7 @@ export function finalNumericTarget(key: string, context?:RulesContext): NumericT
     if(/^system\.spells\.(?:spell[1-9]|pact)\.(?:value|override)$/.test(key))return numericTarget(key);
     if(/^system\.spells\.(?:spell[1-9]|pact)\.max$/.test(key))return {label:'Prepared spell slot maximum',initial:null,min:-Infinity};
     if(key==='system.attributes.exhaustion')return numericTarget(key);
+    if(/^system\.attributes\.encumbrance\.(?:value|max|mod|pct|thresholds\.(?:encumbered|heavilyEncumbered|maximum)|stops\.(?:encumbered|heavilyEncumbered))$/.test(key))return {label:key.slice(7),initial:null,min:-Infinity};
     if (key === 'system.attributes.prof') return numericTarget(key);
     if(/^system\.attributes\.spell\.(?:mod|attack|dc)$/.test(key))return {label:`Prepared spell ${key.split('.').at(-1)}`,initial:null,integer:true,min:-Infinity};
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.(?:mod|dc|attack\.bonus)$/.test(key))
@@ -90,6 +92,7 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
     put(hp + 'pct', prepared === null || effective.value === null ? null : Math.max(0, Math.min(100, effective.value ? prepared / effective.value * 100 : 0)));
     for(const key of ['success','failure'])put(`system.attributes.death.${key}`,number(pathValue(context.actor,`system.attributes.death.${key}`)??0));
     for (const key of ['temp', 'tempmax', 'dt']) put(hp + key, number(pathValue(context.actor, hp + key) ?? 0));
+    for(const [key,value]of Object.entries(evaluatePhysical(context).numbers))put(`system.${key}`,value);
     const armorSnapshot:Record<string,number|null> = {};
     put('system.attributes.ac.value', number(armorClassCell(context,armorSnapshot).value));
     for (const [key,value] of Object.entries(armorSnapshot)) put(`system.${key}`,value);

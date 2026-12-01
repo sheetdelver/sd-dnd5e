@@ -134,6 +134,8 @@ console.log('D&D conditions: edition-aware exhaustion, settings, checks, cover, 
  assert.equal(conditionRollValues(prepareCharacterContext(s,options).context)['statuses.concentrating'],1);
  s.system.attributes.concentration.limit=0;
  assert.equal(conditionRollValues(prepareCharacterContext(s,options).context)['statuses.concentrating'],0,'A disabled native concentration capacity gives an empty count even while the status exists');
+ s.system.attributes.concentration.limit=null;
+ assert.equal(conditionRollValues(prepareCharacterContext(s,options).context)['statuses.concentrating'],0,'Native nullable limit also disables concentration capacity');
  s.effects=[];
  assert.equal(conditionRollValues(prepareCharacterContext(s,options).context)['statuses.concentrating'],undefined);
  s.system.attributes.concentration.limit=2;

@@ -41,7 +41,8 @@ function concentrationCount(context:RulesContext,plan:EffectPlan):number|null {
     if(entries.some(entry=>entry.eligibility!=='excluded'&&entry.changes.some(change=>change.key==='system.attributes.concentration.limit')))return null;
     const providers=entries.filter(entry=>!entry.item&&entry.statuses.includes('concentrating'));
     if(providers.some(entry=>entry.eligibility==='pending'||!!record(entry.source.system).conditions))return null;
-    const limit=number(record(record(record(context.actor.system).attributes).concentration).limit??1);
+    const raw=record(record(record(context.actor.system).attributes).concentration).limit;
+    const limit=number(raw===undefined?1:raw===null?0:raw);
     if(limit===null||!Number.isInteger(limit)||limit<0)return null;
     return limit?providers.filter(entry=>entry.eligibility==='eligible').length:0;
 }

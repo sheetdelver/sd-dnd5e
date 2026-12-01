@@ -19,6 +19,20 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — shared prepared physical fields
+
+Carried weight, capacity, thresholds, capacity multiplier and percentages now
+enter the shared prepared-reference snapshot. Their registered final numeric
+effects feed both sheet rows and fresh formulas without recalculating dependent
+prepared values. Encumbrance bonus/multiplier formulas also reuse deterministic
+scale binding. A composed physical regression failed before the change and now
+checks prepared totals, independent final changes, unchanged percentages, source
+integrity and an unresolved container that leaves capacity available. Native6.1.2
+AttributesFields.prepareEncumbrance is the reference. Automatic encumbrance
+condition creation remains a separate lifecycle task. A follow-up concentration
+boundary also preserves native null-limit behavior instead of treating it as the
+schema's omitted default.
+
 ## November30 — qualified concentration roll counts
 
 Static Actor-owned concentration sources now supply `statuses.concentrating` to
