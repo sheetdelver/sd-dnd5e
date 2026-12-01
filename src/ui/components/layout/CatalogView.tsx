@@ -12,6 +12,7 @@ import { formulaRoll } from '../../../rules/activities/formulas';
 import { rollFormula, selectedRollCheck, rollAvailable } from '../../../rules/shared/rolls';
 import ThemeModal from '../modals/ThemeModal';
 import DeathSaveControl from '../shared/DeathSaveControl';
+import ActivityResponseControl from '../shared/ActivityResponseControl';
 import HitDieControl from '../shared/HitDieControl';
 import CatalogConsumptionModal from '../modals/CatalogConsumptionModal';
 import CatalogDamageModal from '../modals/CatalogDamageModal';
@@ -49,6 +50,7 @@ function CellValue({ cell, signed, onRoll, onEdit, onFormula }: CellActions & { 
 
 function SectionActions({ section, onEnchant, onSpellCache, onConsume }: CellActions & { section: RuleSection }) {
     return <>
+                {section.response && onConsume && <ActivityResponseControl choice={section.response}/>}
                 {section.enchantment && onEnchant && <button type="button" className="dnd-catalog-roll" onClick={() => onEnchant(section.enchantment!)}>Item enchantment</button>}
                 {section.spellCache && onSpellCache && <button type="button" className="dnd-catalog-roll" disabled={!!section.spellCache.unavailable} title={section.spellCache.unavailable} onClick={() => onSpellCache(section.spellCache!)}>{section.spellCache.replacement ? 'Replace spell' : section.spellCache.needsRefresh ? 'Refresh spell' : section.spellCache.cached ? 'View spell' : 'Add to spells'}</button>}
                 {section.spellCache?.unavailable && <p className="dnd-rules-muted">{section.spellCache.unavailable}</p>}

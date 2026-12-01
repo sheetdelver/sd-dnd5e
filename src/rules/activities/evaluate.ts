@@ -59,7 +59,7 @@ function costCells(item: Record<string, unknown>, activity: Record<string, unkno
     });
 }
 
-export function evaluateActivities(context: RulesContext, casting: CastingResult) {
+export function evaluateActivities(context: RulesContext, casting: CastingResult, responder?:RulesContext) {
     const actorContext=context;
     const byItem = new Map<Record<string, unknown>, RuleSection[]>();
     const sections = context.owned.filter(item => record(item.system).identified !== false).flatMap((item, itemIndex) => {
@@ -110,7 +110,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                 const total = value === null || extra === null ? null : value + extra;
                 cells.push(field('dc', `${type === 'save' ? 'Save' : 'Check'} DC (base)`, type === 'check' && total === 0 ? 'No DC configured' : total));
                 cells.push(field('targets', 'Target abilities (source)', type === 'save' ? targets.join(', ').toUpperCase() || 'Not configured' : text(save.ability)?.toUpperCase() ?? 'Not configured', 'Configured target; no roll is executed.', 'source'));
-                cells.push(...activityResponseCells(context,item,activity,key,executionBindings(context,bindings,ability),casting.defaultAbility,type==='check'&&total===0?null:total));
+                cells.push(...activityResponseCells(context,item,activity,key,executionBindings(context,bindings,ability),casting.defaultAbility,type==='check'&&total===0?null:total,responder));
             }
             if (type === 'attack') cells.push(attackCell(context, item, activity, key, castingAbility));
             const damage = prepareActivityDamageSource606(activity, item);
@@ -270,7 +270,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             // The existing shared rich-text renderer sanitizes these source notes.
             // Conditional instructions remain prose, not automatic extra damage.
             const description=[text(record(data.description).value),text(record(activity.description).value),text(record(activity.description).chatFlavor)].filter(Boolean).join('<hr>')||undefined;
-            return { itemId: text(item._id) ?? undefined, activityId: key, description, enchantment: enchantmentChoice(context, item, key), spellCache: spellCacheChoice(context, item, forwarded.targetId && record(record(data.activities)[forwarded.targetId]).type==='cast'?forwarded.targetId:key), consumption: consumptionDescriptor(context, item, activity, key, casting), presentation: 'compact', img: text(item.img) ?? undefined, id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${record(raw).type==='forward'?'forward':type}`, cells };
+            return { response: !itemIssues.length && cells.some(cell=>cell.roll?.key.startsWith('response:')) ? {itemId:String(item._id),activityId:key,label:`${itemName(item)} · ${text(activity.name)??type}`} : undefined, itemId: text(item._id) ?? undefined, activityId: key, description, enchantment: enchantmentChoice(context, item, key), spellCache: spellCacheChoice(context, item, forwarded.targetId && record(record(data.activities)[forwarded.targetId]).type==='cast'?forwarded.targetId:key), consumption: consumptionDescriptor(context, item, activity, key, casting), presentation: 'compact', img: text(item.img) ?? undefined, id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${record(raw).type==='forward'?'forward':type}`, cells };
         });
         byItem.set(item, entries);
         return entries;

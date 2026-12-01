@@ -19,6 +19,31 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — owned-character activity responses
+
+Check/Save activities now offer a selected owned character through the existing
+shared dialog. Origin DC and activity bonuses stay independent from responder
+abilities, training, conditional rules, modes and limits. A spellcasting response
+uses the responder's casting ability; tool bonuses bind in responder roll data.
+Both actors must remain caller-owned. Preview tokens bind exact source fingerprints
+and world/runtime identity. The server rebuilds the plan and revalidates before a
+journaled SDK roll; interrupted acknowledgements cannot silently reroll. Core
+retains visibility and speaker handling; command receipts expose no roll total.
+No document resources/effects are changed.
+
+The [native response oracle](evidence/2026-11-30-activity-response.json) executes
+installed CheckActivity/SaveActivity handlers and Foundry formula substitution
+with explicit target spies. Focused tests cover distinct actor bonuses/training,
+concealment, stale source/epoch, both-owner checks, visibility and lost receipts.
+Isolated390/1440px browser checks select another character, verify its formula and
+submit one request; screenshots inspected. Full72 module suites,9 tooling suites/
+62 checks and497-file typing pass. Follow-up route/epoch regressions and final typing also pass. Definite pre-roll
+rejections clear pending UI state; an explicit Refresh preview permits retry,
+verified in the isolated browser. Uncertain acknowledgements remain protected.
+This is not live/native operator acceptance. E6 remains partial: requests to other
+players, scene selection and automatic outcome/effect application remain open.
+The capability denominator and score are unchanged.
+
 ## November30 — linked species creature type
 
 Character creature type now comes from the exact native species link before actor

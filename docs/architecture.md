@@ -72,12 +72,21 @@ formulas and default amount selections; cantrips retain character-derived Scalin
 while explicit item-level flags keep their native precedence. Invalid or
 out-of-bounds defaults remain unavailable instead of silently using base values.
 
-Check/Save activities expose explicit current-character roll descriptors. Associated
+Check/Save activities expose current-character rolls and an optional owned-character
+response action. Associated
 skills/tools use native default abilities unless the activity overrides them;
 training, conditional bonuses, modes and limits reuse the shared check evaluator.
-Origin activity bonuses are bound before the response, and deterministic DCs use
-the shared expression binder. The existing roll dialog and caller-bound adapter
-handle execution. No target selection, outcomes, resources or effects are applied.
+Origin activity bonuses and DCs are prepared separately from the responder's
+abilities, training and roll rules. Tool bonuses resolve in responder roll data.
+The existing roll dialog handles choices. The `activity/response` route requires
+ownership of both characters, rebuilds both contexts, binds its preview to source
+fingerprints/world identity and uses the command journal with the shared SDK roll
+service. Revalidation occurs before dispatch; uncertain receipts are never replayed.
+Definite pre-roll rejections clear the retained UI operation and offer Refresh
+preview; they are distinct from a lost roll acknowledgement.
+Core owns chat visibility and the responder is the speaker. Receipts omit totals,
+including blind rolls. No requests to other players, scene targeting, outcome
+application, resource spending or effect creation are implied.
 
 Permanent linked-spell enchantments use the existing exact cache resolver for
 origin and target item context. Configured casting level feeds visibility and

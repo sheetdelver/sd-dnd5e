@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "e67f2e2",
-  "implementationState": "Exact linked-species creature types now feed shared initial/final string effects, phase-specific predicates and identity inspection.",
+  "moduleBase": "c0be908",
+  "implementationState": "Owned-character Check/Save responses independently prepare origin and responder and execute through caller-bound SDK rolls with stale-preview and no-replay checks.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -471,10 +471,13 @@
       "module": [
         "src/rules/activities/evaluate.ts",
         "src/rules/activities/responses.ts",
-        "src/rules/items/tools/abilities.ts"
+        "src/rules/items/tools/abilities.ts",
+        "src/rules/activities/response-plan.ts",
+        "src/server/commands/activity-response.ts",
+        "src/ui/components/shared/ActivityResponseControl.tsx"
       ],
       "native": "module/documents/activity/check.mjs; module/documents/activity/save.mjs",
-      "limit": "Current-character check/skill/tool/save responses, DC metadata and damage are available. Other target roll requests, outcomes and application remain incomplete."
+      "limit": "Current or selected caller-owned character check/skill/tool/save responses, DC metadata and damage are available. Requests to other players, scene selection, outcomes and application remain incomplete."
     },
     {
       "id": "E7",
@@ -930,12 +933,12 @@
     ]
   },
   "implementationFiles": {
-    "module/server.ts": "b256a8132e7b6c965b0c6a1aeed96a8f50de81cecb1a02cdeae13342bec7db6c",
-    "src/rules/README.md": "f003ae5a443585308a451feede25890996781da1cb3224d93a3358058bf754ad",
+    "module/server.ts": "ae3cda849c04eb11ddc294c190d0d931409daed549cc55bc1246cc6f8a8fc45d",
+    "src/rules/README.md": "69a6f66609f499536f4ebce949b6a07633ccfd570a5e69b056881822bf0b5f92",
     "src/rules/activities/attack.ts": "1b52a395da3c90ba6b6e2a03072df5205ede49644b10c5694103fb288e5fb965",
     "src/rules/activities/consumption.ts": "2cf28864c3f0da236197466819db70f31bc1ef60e42b89748990402047ca4bb7",
     "src/rules/activities/enchantment.ts": "83041f5dc6b15a96d293c8ee2eb746b8b433108c5addd59cf092aca232948174",
-    "src/rules/activities/evaluate.ts": "7816fef484e888c46ff1f042070447c286232926d9ee59aee250412e263deb6f",
+    "src/rules/activities/evaluate.ts": "edc589ccaec125b4634ed764dcaebf00b215055280fe0dd2d0ad3a575925d43f",
     "src/rules/activities/formulas.ts": "a06baa82d8829c93c78705e815bda7a2b871495c942da9ebcb7ace2c4a280777",
     "src/rules/activities/forward.ts": "002f34277b4661f12859075bc6c98dcdf9c306da4f5c68614919b530943731fc",
     "src/rules/activities/linked-spell.ts": "4e3d8d801a833065f6c83cde18ff35cf921f1f290f4976da249f8dc92552e663",
@@ -945,7 +948,7 @@
     "src/rules/effects/final.ts": "f3e88448ca6a2f1e55c87b755e5cfa773791b5c0f3f5969f80f38e88e2231aa4",
     "src/rules/effects/items.ts": "17871d02187f31c84ff55dbb7869875404a107fabba068c3152d1f76f619c4a2",
     "src/rules/evaluate.ts": "bc3c5f7600315a5aab0dc1626f843c5346f32f1792da30aee8711c0f2cc12fd2",
-    "src/rules/model.ts": "f06826f3d022d29162a88d170fe332150a452c1d813def4d71829203faa863de",
+    "src/rules/model.ts": "7cbbd861267ec078b03bcb58d334dbd01cb9f5756ff14c8899abfef67d58adb6",
     "src/rules/shared/context.ts": "a4adad6785e065ae82e5cce4b5a70fa47bf53de05237fc5720a99eb7fcc6f03c",
     "src/rules/shared/d20.ts": "b6d02001db32857ccb4ff06206d1bbc26c9cc9241aa50efb9f4c5b6a300c3225",
     "src/rules/shared/dice-expression.ts": "79c67d66aa15e8b10ab058c5d452d280150312e36add279454d5924c4a6f3f0b",
@@ -978,11 +981,11 @@
     "src/tests/rules-scale-types.test.ts": "dbbe01f361ae14f96c335ead82af23599f46e7149d7c884259f04f347f8e801a",
     "src/tests/rules-scaling.test.ts": "a9a57b4644d489e1cbcde1a7ce082677451c777c15f69cdf8c2f15ab02683d33",
     "src/tests/rules-spell-cache.test.ts": "063ec3bc7840f16693f0df5a26c8569b27996a0ed9277cfaa7871353202e5943",
-    "src/ui/components/layout/CatalogView.tsx": "2788a9938c438d9239c272618fdbb48c585e3261788b4dd6dde7a164473de192",
+    "src/ui/components/layout/CatalogView.tsx": "544d23437c7d41687210300c9f120efd4f03277f1838c81458526d07f7cc7d69",
     "src/ui/components/modals/CatalogEnchantmentModal.tsx": "3d53c7535280e5ebc10024a6e1b55c4d3a71d9d14bc609cae80bf21060445ece",
     "src/ui/components/modals/CatalogInventoryModal.tsx": "7a47dccfdbf8cb14924e9431bda4884ff729261190073c3499f74b48a44f7429",
     "src/ui/components/modals/CatalogSpellCacheModal.tsx": "1970ac6f8c2780fcc32d9c733ad43d561f55cf74ebde8236cf8bd36760fc79ae",
-    "src/ui/components/shared/useCharacterOperation.ts": "566157d808b98c0a29dfdace1d948a650b6f5d87c27f4a551a93aee0cbbe4b6a",
+    "src/ui/components/shared/useCharacterOperation.ts": "4b814b884aea74707d5d33b7275c025c44fcf1454d78e1b26a5fb1f3297c7b2d",
     "src/rules/shared/damage.ts": "7edee4b169212e410bc62d64bc4995acb4e2cd552de2d33b7f5e4b7dee6ad86d",
     "src/rules/shared/options.ts": "803f412a2e015c095727af4c81ef8394e30d897c816260d581be9629c37eb2be",
     "src/server/commands/damage.ts": "5c8b701a41ba09d7042f6584df8c2d7b88bbff85de45ce13176122aed86bc357",
@@ -1027,7 +1030,7 @@
     "src/rules/shared/phase-values.ts": "3d9eb351000ebf06a7806a4dd59a05bd06c2fb400c7eb060d48c3dfa62beadb4",
     "src/rules/shared/casting.ts": "719b7d6b94de53d803515639b55b00a6ed5a0ae28c9a3769d8b140cce258b019",
     "src/tests/rules-casting.test.ts": "b7505c27effc7d6debe188d6b2ae92144861289ebad50923cddb335c0ef3da3e",
-    "src/rules/activities/responses.ts": "11fcd059d2419686a016130bf8d49b3adbf2219100710d818fa544461f781679",
+    "src/rules/activities/responses.ts": "cae9d85eae6752dabae835631292be7af4d3e68a9a93c2cfeb1c07777d3fce57",
     "src/rules/items/tools/abilities.ts": "e8a1dca5058f6eda631d8643969db25badd5fcb1518e16f026f05b88e59bdc49",
     "src/rules/shared/checks.ts": "891cc5507d9d86146523f1be8048788f63ae2b426780fe5d0fc4dee2c49b890e",
     "src/rules/activities/context.ts": "fd1f936ff17f390f5cdd53eedbe67fcdcce1ee2b834ef5b5b5e1b962e0b8dfd5",
@@ -1056,15 +1059,20 @@
     "src/rules/shared/proficiency-values.ts": "d99b4f3d500da378fee78f5130412a7ea962df139bfd61a16f05f1efbe282230",
     "src/rules/shared/item-proficiency.ts": "10d252a53b82108bcb8177114fce537ec9d25f887debf5524a2ca644090db776",
     "src/rules/shared/currency.ts": "857675c4cbdad923da0f77b3e1f208fa95fd88b4777a904f81c562c63e9ee8bf",
-    "src/rules/shared/creature-type.ts": "f57c12265a1119fa503294e98c037a6a34830a08936b684a1bd9920dd5720286"
+    "src/rules/shared/creature-type.ts": "f57c12265a1119fa503294e98c037a6a34830a08936b684a1bd9920dd5720286",
+    "src/rules/activities/response-plan.ts": "1b4b7ff2afd409fba6759e3d9d3035724edf5f0e6d7836c21a1d90b8e7377549",
+    "src/server/commands/activity-response.ts": "8766c5579a8b2530e7158abfbf13613fa039b9e868152831309bc9dc62a2ac61",
+    "src/server/routes/activity-response.ts": "1e09b6be581d64023bebcec224cf319dd0dd7f3cd38213cf6cea876117ded64f",
+    "src/tests/rules-activity-response.test.ts": "dde7955e6e6b293c5776b83e546e29ae30995895276697afde2b412047d3227a",
+    "src/ui/components/shared/ActivityResponseControl.tsx": "69d7b6bbe5a6c7582431118cba6e105af9dbe680594615e165e2aef7114ed38d"
   },
   "verification": {
-    "moduleSuites": 71,
+    "moduleSuites": 72,
     "toolingFiles": 9,
     "toolingChecks": 62,
-    "typedFiles": 492,
-    "fullCheckpoint": "Creature-type checkpoint:71 module suites,9 tooling suites/62 checks and492-file typing pass. /tmp/sd-creature-type-checkpoint.log; native link/preparation oracle passes. No live acceptance.",
-    "followup": "Additional focused prepared-skill versus fresh-roll phase regression passes. No pending check.",
+    "typedFiles": 497,
+    "fullCheckpoint": "Owned-response checkpoint:72 module suites,9 tooling suites/62 checks and497-file typing pass. /tmp/sd-response-checkpoint.log; native origin/target oracle and isolated390/1440 browser pass.",
+    "followup": "Focused API/epoch/preflight regression and final497-file typing pass. Isolated390/1440 browser verifies definite rejection clears pending state, Refresh preview and successful retry. No live acceptance.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }
