@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { evaluateCharacter } from '../rules/evaluate';
+import { evaluateCharacter,prepareCharacterContext } from '../rules/evaluate';
 const condition = (type: string, level?: number) => ({ name: type, type: 'condition', statuses: [type], system: { type, level } });
 const actor = { type: 'character', system: {
     abilities: { str: { value: 16 }, dex: { value: 14 }, con: { value: 14 }, int: { value: 16 }, wis: { value: 12 }, cha: { value: 10 } },
@@ -96,4 +96,22 @@ console.log('D&D conditions: edition-aware exhaustion, settings, checks, cover, 
  assert.deepEqual(source,before);
  source.effects[0].system.level=7;
  assert.equal(prepareCharacterContext(source,options).context.bindings['statuses.exhaustion'],6,'Native derived condition level clamps at six');
+}
+
+// Native actor exhaustion references read the canonical effect even when it is
+// disabled; active status levels and automated penalties are separate concepts.
+{
+ const {findFormulaRoll,formulaRoll}=await import('../rules/activities/formulas');
+ const source:any={type:'character',system:{attributes:{exhaustion:5}},items:[{_id:'feature',type:'feat',system:{activities:{read:{type:'utility',roll:{formula:'@attributes.exhaustion'}}}}}],effects:[{...condition('exhaustion',2),_id:'dnd5eexhaustion00',disabled:true}]};
+ const options={rulesVersion:'modern' as const,disableExhaustion:false};
+ const result=()=>{const roll=findFormulaRoll(evaluateCharacter(source,options),'activity:feature:read:roll');return roll?formulaRoll(roll):null;};
+ const original=structuredClone(source);
+ assert.equal(result(),'2');assert.deepEqual(source,original);
+ source.effects.push({system:{changes:[{key:'system.attributes.exhaustion',type:'override',value:'5'}]}});
+ assert.equal(result(),'2','Native preparation replaces initial proxy changes with canonical condition level');
+ source.effects[1].system.changes[0].phase='final';
+ assert.equal(result(),'5','Final numeric reference changes do not reactivate a disabled condition');
+ const prepared=prepareCharacterContext(source,options).context;
+ assert.equal(prepared.conditions?.exhaustion,0);
+ source.effects=[];assert.equal(result(),'0','Stale source actor exhaustion is not native authority');
 }

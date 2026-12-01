@@ -19,6 +19,15 @@ export function exhaustionLevel(effect:Record<string,unknown>):number|null {
     const raw=record(effect.system).level,value=raw==null?1:number(raw);
     return value!==null&&Number.isInteger(value)&&value>=1?Math.min(6,value):null;
 }
+/** Native Actor.prepareExhaustionLevel reads this exact condition identity,
+ * independently of its active status or the automation setting. */
+export function exhaustionCondition(actor:Record<string,unknown>):{effect:Record<string,unknown>|null;level:number|null}{
+    const candidates=(Array.isArray(actor.effects)?actor.effects:[]).map(record).filter(effect=>effect._id==='dnd5eexhaustion00');
+    if(!candidates.length)return {effect:null,level:0};
+    if(candidates.length!==1)return {effect:null,level:null};
+    const effect=candidates[0];
+    return {effect,level:record(effect.system).isConcealed===true?null:exhaustionLevel(effect)};
+}
 export function preparedConditionStatuses(effect:Record<string,unknown>):string[]{
     const statuses=Array.isArray(effect.statuses)?effect.statuses.filter((value):value is string=>typeof value==='string'):[];
     return exhaustionLevel(effect)===6?[...new Set([...statuses,'dead'])]:statuses;

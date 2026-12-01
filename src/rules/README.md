@@ -203,3 +203,6 @@ through the shared field registries.
 
 Ability attack/DC preparation is shared with casting previews and actor spell
 references; only initial registrations contribute to cached combat totals.
+
+Canonical exhaustion identity/level resolution is shared by rest and actor field
+references, independently of active status penalties.

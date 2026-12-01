@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Align exhaustion field references
+
 - Align prepared casting bonuses
 
 - Unify health effect preparation

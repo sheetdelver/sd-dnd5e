@@ -2770,3 +2770,9 @@ attack registrations in the native ability-only context; actor spell fields cach
 those results before final changes. Fresh numeric references support registered
 late ability attacks/DCs and actor spell attack/DC changes without rebuilding
 class summaries or adding static dice bonuses.
+
+Canonical exhaustion resolution is shared by rest plans and actor numeric
+preparation. Its field value is distinct from active status levels and penalties:
+disabling the condition does not erase its native actor reference, and late proxy
+changes do not activate a condition. Initial proxy values are replaced by the
+canonical effect during derived preparation.

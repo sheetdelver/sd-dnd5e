@@ -1,3 +1,4 @@
+import {exhaustionCondition} from '../shared/conditions';
 import {preparedAbilityCombat} from '../shared/ability-combat';
 import {evaluateCasting} from '../shared/casting';
 import {composeFinalArmor,finalArmorTarget,type FinalArmorResult} from './final-armor';
@@ -36,6 +37,7 @@ export function finalNumericTarget(key: string, context?:RulesContext): NumericT
     if (/^system\.attributes\.(?:ac\.(?:flat|override|cover)|movement\.multiplier|attunement\.max|concentration\.limit|senses\.ranges\.(?:blindsight|darkvision|tremorsense|truesight))$/.test(key)) return numericTarget(key);
     if(/^system\.spells\.(?:spell[1-9]|pact)\.(?:value|override)$/.test(key))return numericTarget(key);
     if(/^system\.spells\.(?:spell[1-9]|pact)\.max$/.test(key))return {label:'Prepared spell slot maximum',initial:null,min:-Infinity};
+    if(key==='system.attributes.exhaustion')return numericTarget(key);
     if (key === 'system.attributes.prof') return numericTarget(key);
     if(/^system\.attributes\.spell\.(?:mod|attack|dc)$/.test(key))return {label:`Prepared spell ${key.split('.').at(-1)}`,initial:null,integer:true,min:-Infinity};
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.(?:mod|dc|attack\.bonus)$/.test(key))
@@ -65,6 +67,7 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
         put(`system.spells.${pool.key}.level`,pool.level);
     }
     put('system.attributes.prof', context.proficiency);
+    put('system.attributes.exhaustion',exhaustionCondition(context.actor).level);
     put('system.attributes.spell.mod',context.bindings['attributes.spell.mod']??null);
     const combat=Object.fromEntries(['str','dex','con','int','wis','cha'].map(ability=>[ability,preparedAbilityCombat(context,ability)]));
     for(const [ability,values] of Object.entries(combat)){

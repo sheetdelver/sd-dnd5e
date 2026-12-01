@@ -1,7 +1,7 @@
 import {preparedActivityContext} from '../activities/context';
 import {resourceFormulaBindings,resourceMaximum} from './resources';
 import {executionPeriods,executionExpressions} from './phase-values';
-import {exhaustionLevel} from './conditions';
+import {exhaustionCondition} from './conditions';
 import {ownedEffectRemoval,restExpiry} from './rest-expiry';
 import { executionBindings } from './phase-values';
 import {alterDiceExpression,diceExtreme} from './dice-expression';
@@ -45,9 +45,8 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
         else {
             // Native Actor.prepareExhaustionLevel and ConditionData._applyDelta use
             // staticID("dnd5eexhaustion"), not the stored actor proxy or name.
-            const candidates=(Array.isArray(original.effects)?original.effects:[]).map(record).filter(effect=>effect._id==='dnd5eexhaustion00');
-            const effect=candidates.length===1?candidates[0]:null, level=effect?exhaustionLevel(effect):null;
-            if(candidates.length && (level===null || record(effect?.system).isConcealed===true)) excluded('Exhaustion','the exact condition level is unavailable.');
+            const {effect,level}=exhaustionCondition(original);
+            if(level===null) excluded('Exhaustion','the exact condition level is unavailable.');
             else if(effect && level!==null){
                 const uuid=`Actor.${original._id}.ActiveEffect.${effect._id}`;
                 if(level>1)result.effectChanges=[{itemId:null,effectId:String(effect._id),uuid,path:'system.level',before:record(effect.system).level??null,after:level-1,label:'Exhaustion'}];

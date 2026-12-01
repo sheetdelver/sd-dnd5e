@@ -19,6 +19,17 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — canonical exhaustion references
+
+The native actor exhaustion field now comes from the same exact Condition identity
+used for rest recovery, independently of active penalties. Disabled conditions
+retain their native numeric reference; absent conditions yield zero despite stale
+actor proxy data. Initial proxy effects are replaced during derived preparation,
+while final proxy effects change fresh references without activating statuses.
+The focused condition regression failed before this change. Rest recovery and
+formula preparation share the identity/level resolver; ambiguous or concealed
+conditions remain unavailable.
+
 ## November30 — prepared ability and spell combat values
 
 One shared calculation now supplies native ability attack bonus/value and DC,
