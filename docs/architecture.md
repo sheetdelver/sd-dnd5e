@@ -3012,8 +3012,14 @@ This guard does not replace the native runtime registry or its lifecycle hooks.
 Summon and transform details share a read-only profile evaluator. Owned source
 profiles are filtered by their configured class, character or spell level;
 counts, CR limits and summon bonuses use the shared formula bindings. Creature
-restrictions, matched statistics and transformation forms remain visible without
-resolving an external Actor. Unknown creature references stay unresolved. This
+restrictions and transformation forms remain visible without resolving an external
+Actor. Summon matching derives proficiency, prepared ability save DC and separate
+melee/ranged spell-attack formulas from the summoner. Explicit numeric enchantment
+overrides take precedence. Matching does not include generic/ability attack bonuses;
+it uses the scope selected by the target item's first attack. Dice remain formulas.
+Summon ability selection is shared with capacity/cost contexts: explicit match,
+spell ability, native item ability (tool/weapon), then actor casting fallback.
+Unknown creature references stay unresolved. This
 shows the current activity configuration, not a selected upcast or a projected
 creature. Selection, placement, transformation merging and application remain
 separate unfinished workflows.

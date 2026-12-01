@@ -2,7 +2,7 @@ import {executionLevel} from '../shared/level';
 import {executionExpressions} from '../shared/phase-values';
 import type {RuleCell} from '../model';
 import type {RulesContext} from '../shared/context';
-import {number,record,text} from '../shared/source';
+import {number,record,text,pathValue} from '../shared/source';
 import {boundFormula,simpleRollFormula} from './formulas';
 import {deterministicFormula606 as formula} from '../../logic/preparation/deterministic-formula';
 
@@ -13,7 +13,7 @@ const label=(value:string)=>SIZE[value]??value.replace(/(^|[-_ ])\w/g,part=>part
 /** Native6.1.2 Summon/Transform availableProfiles and configured formulas.
  * This reads only authorized owning-item data. It neither resolves an external
  * creature nor treats its missing prepared statistics as zero. */
-export function creatureProfileCells(context:RulesContext,item:Record<string,unknown>,activity:Record<string,unknown>,bindings:Record<string,number>):RuleCell[]{
+export function creatureProfileCells(context:RulesContext,item:Record<string,unknown>,activity:Record<string,unknown>,bindings:Record<string,number>,ability:string|null=null):RuleCell[]{
     const summon=activity.type==='summon',transform=activity.type==='transform';
     if(!summon&&!transform)return [];
     const settings=record(activity[summon?'summon':'transform']),mode=text(settings.mode)??(summon?'':'cr');
@@ -71,11 +71,28 @@ export function creatureProfileCells(context:RulesContext,item:Record<string,unk
             const value=names(activity[key]);if(value!=='' )add(key,title,value);
         }
         const match=record(activity.match),matched=['attacks','saves','proficiency'].filter(key=>match[key]===true);
-        if(matched.length)add('match','Match summoner',matched.map(label).join(', '),'Target creature context is required to calculate the resulting statistics.');
-        for(const [key,title]of [['attack','Matched attack modifier'],['save','Matched save DC']]){
-            if(record(activity.match)[key==='attack'?'attacks':'saves']!==true)continue;
-            const raw=record(activity.flat)[key];if(raw==null)continue;
-            add(`match-${key}`,title,number(raw),'Configured override for the summoned creature; not applied to a creature.');
+        if(matched.length)add('match','Match summoner',matched.map(label).join(', '),'These values describe matching rules; creature changes are not applied.');
+        const flat=record(activity.flat),note='Summoner-derived value; not applied to a creature.';
+        const calculated=(id:string,title:string,value:RuleCell['value'],detail=note)=>{
+            add(id,title,value,value===null?'A required summoner input or formula is unavailable.':detail);
+            if(value!==null)cells[cells.length-1].state='calculated';
+        };
+        if(match.proficiency===true)calculated('match-proficiency','Matched proficiency',bindings['attributes.prof']??null);
+        if(match.saves===true)calculated('match-save','Matched save DC',flat.save!=null?number(flat.save)
+            :ability?bindings[`abilities.${ability}.dc`]??null:bindings['attributes.spell.dc']??null);
+        if(match.attacks===true){
+            if(flat.attack!=null)calculated('match-attack','Matched attack modifier',number(flat.attack));
+            else for(const [kind,title]of [['msak','Melee'],['rsak','Ranged']]){
+                // Native maps the target item's first weapon attack to the matching
+                // spell attack scope. Global/ability attack bonuses are not added.
+                const raw=pathValue(record((context.executionActor??context.actor).system),`rolls.attack.${kind}.bonus`)??'';
+                const bonus=typeof raw==='string'||typeof raw==='number'?String(raw):null;
+                const mod=ability?bindings[`abilities.${ability}.mod`]:undefined,prof=bindings['attributes.prof'];
+                const value=mod===undefined||prof===undefined||bonus===null?null
+                    :boundFormula(`${mod} + ${prof}${bonus?` + (${bonus})`:''}`,bindings,executionExpressions(context));
+                calculated(`match-${kind==='msak'?'melee':'ranged'}`,`${title} matched attack`,value!==null&&simpleRollFormula(value)?value:null,
+                    `For target items whose first attack is ${title.toLowerCase()}, uses the summoner's corresponding spell-attack bonus. ${note}`);
+            }
         }
     }
     return cells;

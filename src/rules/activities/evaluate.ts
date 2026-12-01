@@ -78,7 +78,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             let calculation = dc.calculation===''?'':text(dc.calculation) ?? (type === 'save' ? 'initial' : '');
             if (calculation === 'initial') calculation = isSpell ? 'spellcasting' : '';
             const targets = Array.isArray(save.ability) ? save.ability.filter((v): v is string => typeof v === 'string') : [];
-            const ability = activityOriginAbility(item,activity,castingAbility);
+            const ability = activityOriginAbility(item,activity,castingAbility,executionBindings(context));
             const profile = type === 'attack' ? attackProfile(context, item, activity, castingAbility) : null;
             const preparedProfile = type === 'attack' ? attackProfile(context, item, activity, castingAbility, '', undefined, 'prepared') : null;
             const bindings: Record<string, number> = { ...context.bindings, ...preparedProfile?.bindings };
@@ -259,10 +259,10 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                 if (!cell.formulaRoll && typeof cell.value === 'string' && simpleRollFormula(cell.value) && text(item._id)) cell.formulaRoll = { key: `activity:${item._id}:${key}:${cell.id}`, label: `${itemName(item)} · ${cell.label.replace(/ \(base\)/, '')}`, formula: cell.value };
             }
             if(type==='summon'||type==='transform'){
-                const matchAbility=text(record(activity.match).ability)??text(data.ability)??castingAbility;
+                const matchAbility=type==='summon'?ability:castingAbility;
                 const creatureBindings=executionBindings(context,bindings,matchAbility);
                 if(!matchAbility)delete creatureBindings.mod;
-                cells.push(...creatureProfileCells(context,item,activity,creatureBindings));
+                cells.push(...creatureProfileCells(context,item,activity,creatureBindings,matchAbility));
             }
             cells.push(field('application', 'Automatic use effects', null, 'Rolls and reviewed costs are available separately. Target effects and advanced scaling remain manual.'));
             const itemIssues = [...(unavailable ? [unavailable] : []), ...(context.itemIssues?.[String(item._id)] ?? []), ...(rollLevel.reason ? [rollLevel.reason] : []), ...(scalingIssue ? [scalingIssue] : [])];

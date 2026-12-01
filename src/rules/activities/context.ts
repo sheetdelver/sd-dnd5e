@@ -10,8 +10,23 @@ import {scalingBindings} from './scaling';
 
 const ABILITIES=['str','dex','con','int','wis','cha'];
 /** Native Activity/Check/Save ability getters after inferred DC preparation. */
-export function activityOriginAbility(item:Record<string,unknown>,activity:Record<string,unknown>,castingAbility:string|null):string|null {
+export function activityOriginAbility(item:Record<string,unknown>,activity:Record<string,unknown>,castingAbility:string|null,bindings:Record<string,number>={}):string|null {
     const isSpell=item.type==='spell',type=activity.type;
+    if(type==='summon'){
+        const explicit=text(record(activity.match).ability);
+        if(explicit)return explicit;
+        if(isSpell)return castingAbility;
+        const data=record(item.system);
+        if(item.type==='tool')return text(data.ability)??'int';
+        if(item.type==='weapon'){
+            const kind=text(record(data.type).value),properties=Array.isArray(data.properties)?data.properties:[];
+            const choices=properties.includes('fin')||kind==='natural'?['str','dex']
+                :['simpleM','martialM'].includes(kind??'')?['str']
+                :['simpleR','martialR','siege'].includes(kind??'')?['dex']:[];
+            if(choices.length)return choices.reduce((best,key)=>(bindings[`abilities.${key}.mod`]??-Infinity)>(bindings[`abilities.${best}.mod`]??-Infinity)?key:best);
+        }
+        return castingAbility;
+    }
     if(type!=='check'&&type!=='save')return isSpell?castingAbility:null;
     const data=record(activity[type]),dc=record(data.dc);
     let calculation=dc.calculation===''?'':text(dc.calculation)??(type==='save'?'initial':'');
@@ -28,7 +43,7 @@ export function preparedActivityContext(context:RulesContext,item:Record<string,
     const inputs=context.preparedFormulaInputs??context,prepared={...context,bindings:inputs.bindings,expressions:inputs.expressions};
     const caster=item.type==='spell'?casting.activityAbilities.get(item)??null:casting.defaultAbility;
     const profile=activity.type==='attack'?attackProfile(prepared,item,activity,caster,'',undefined,'prepared'):null;
-    const ability=profile?.ability??activityOriginAbility(item,activity,caster),level=itemRollLevel(prepared,item);
+    const ability=profile?.ability??activityOriginAbility(item,activity,caster,inputs.bindings),level=itemRollLevel(prepared,item);
     const bindings:Record<string,number>={...inputs.bindings,...(level.increase===null?{}:scalingBindings(level.increase)),...(item.type==='spell'&&level.level!==null?{'item.level':level.level}:{})};
     Object.assign(bindings,preparedActivityResourceBindings(prepared,item,activity,bindings,ability));
     delete bindings.mod;

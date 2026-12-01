@@ -40,6 +40,11 @@ Enchanted abilities, ignored components and challenges trigger the ordinary stal
 copy/refresh flow. Numeric field semantics stay separate from casting-level validity;
 source spell identity is never redirected by these effects.
 
+Summon matching shares activity ability selection with resource contexts. Its
+read-only descriptors expose proficiency, prepared save DC and melee/ranged spell
+attack formulas, preserving late inputs, dice and unavailable target references.
+This does not retrieve, prepare or apply changes to an external creature.
+
 Summon/Transform profile fields use `effects/item-creature.ts`. Existing array rows
 are resolved explicitly and use shared numeric, formula, Set, String and Boolean
 operations. Profile inspection consumes the results; transient summon match numbers

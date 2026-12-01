@@ -1,3 +1,6 @@
+import summonNative from '../../docs/audits/evidence/2026-12-01-summon-matching.json';
+import {boundFormula} from '../rules/activities/formulas';
+import {activityOriginAbility,preparedActivityContext} from '../rules/activities/context';
 import creatureNative from '../../docs/audits/evidence/2026-12-01-creature-fields.json';
 import assert from 'node:assert/strict';
 import { evaluateCharacter, prepareCharacterContext } from '../rules/evaluate';
@@ -88,10 +91,44 @@ console.log('D&D activities: shared feature/spell contexts, resource links, form
     assert.equal(cell('creature-temporary-hp').value,'3');
     assert.equal(cell('creature-creatureSizes').value,'Small, Medium');
     assert.equal(summon.cells.some(c=>c.id==='creature-match-attack'),false,'Persisted flat attack cache is discarded');
+    assert.equal(cell('creature-match-melee').value,'6','Matched melee attack uses summoner ability plus proficiency');
+    assert.equal(cell('creature-match-ranged').value,'6');
+    assert.equal(cell('creature-match-proficiency').value,3);
+    const prepared=prepareCharacterContext(source,{}).context,feature=prepared.owned.find(i=>i._id==='feature')!;
+    assert.equal(preparedActivityContext(prepared,feature,(feature.system as any).activities.summon).bindings.mod,3,'Resource formulas share the explicit summon ability');
+
     const transform=sections.find(s=>s.itemId==='feature'&&s.activityId==='transform')!;
     assert.ok(String(transform.cells.find(c=>c.id==='creature-profile-0')!.value).includes('No CR limit'));
     assert.ok(String(transform.cells.find(c=>c.id==='creature-profile-0')!.value).includes('Excluded movement: Fly'));
     assert.equal(JSON.stringify(source),original);
+    const matching=structuredClone(source);
+    matching.system.rolls={attack:{bonus:'99',msak:{bonus:'@attributes.prof'},rsak:{bonus:'1d4'}}};
+    matching.items[2].system.activities.summon.match.saves=true;
+    const native=summonNative.rows[0],nativeChange=(item:number,key:string)=>native.actorUpdates.items[item].effects[0].system.changes.find(c=>c.key===key)!.value;
+    const matchingBefore=JSON.stringify(matching);
+    const matchedCells=evaluateCharacter(matching,{}).groups.flatMap(g=>g.sections).find(s=>s.activityId==='summon')!.cells;
+    const matched=(id:string)=>matchedCells.find(c=>c.id===id)?.value;
+    assert.equal(matched('creature-match-melee'),boundFormula(String(nativeChange(0,'activities[attack].attack.bonus')),{}),'Native matching excludes the generic attack bonus');
+    assert.equal(String(matched('creature-match-ranged')).replace(/[()]/g,''),boundFormula(String(nativeChange(1,'activities[attack].attack.bonus')),{}),'Dice bonuses remain formulas, not sampled numbers');
+    assert.equal(matched('creature-match-save'),nativeChange(0,'activities[save].save.dc.formula'));
+    assert.equal(matched('creature-match-proficiency'),native.actorUpdates.effects[0].system.changes[0].value);
+    assert.equal(JSON.stringify(matching),matchingBefore);
+    for(const row of summonNative.rows){
+        const input=row.input as any,item={type:input.isSpell?'spell':'tool',system:{ability:input.itemAbility??'int'}};
+        assert.equal(activityOriginAbility(item,{type:'summon',match:input.match},input.spellcastingAbility??'int'),row.ability);
+    }
+    assert.equal(activityOriginAbility({type:'feat',system:{ability:'str'}},{type:'summon'},'wis'),'wis','Obsolete feature ability is not the native item ability getter');
+    assert.equal(activityOriginAbility({type:'weapon',system:{type:{value:'simpleM'},properties:['fin']}},{type:'summon'},'int',{'abilities.str.mod':2,'abilities.dex.mod':4}),'dex','Finesse weapon ability precedes actor casting fallback');
+    const unknownMatch=structuredClone(matching);
+    unknownMatch.system.rolls.attack.msak.bonus='@summon.attributes.prof';
+    const uc=evaluateCharacter(unknownMatch,{}).groups.flatMap(g=>g.sections).find(s=>s.activityId==='summon')!.cells;
+    assert.equal(uc.find(c=>c.id==='creature-match-melee')!.value,null,'Missing target references remain unavailable');
+    assert.equal(uc.find(c=>c.id==='creature-match-ranged')!.value,matched('creature-match-ranged'));
+    const late=structuredClone(matching);
+    late.effects=[{system:{changes:[{key:'system.attributes.prof',type:'add',value:2,phase:'final'},{key:'system.abilities.wis.mod',type:'add',value:1,phase:'final'}]}}];
+    const lc=evaluateCharacter(late,{}).groups.flatMap(g=>g.sections).find(s=>s.activityId==='summon')!.cells;
+    assert.equal(lc.find(c=>c.id==='creature-match-melee')!.value,'14','Fresh modifier4/proficiency5/bonus5');
+    assert.equal(lc.find(c=>c.id==='creature-match-save')!.value,14,'Prepared ability DC is not rebuilt from fresh modifier/proficiency');
     const enchanted=structuredClone(source);
     enchanted.items[2].effects=[{_id:'creature-fields',type:'enchantment',system:{changes:[
         {key:'activities[summon].profiles.0.count',type:'add',value:'2'},

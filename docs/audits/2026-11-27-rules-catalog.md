@@ -19,6 +19,20 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — summoner matching calculations
+
+Summon inspection now computes matching proficiency, save DC and separate melee/
+ranged attack formulas. Native ability precedence is shared by inspection and
+resource preparation; obsolete feature ability fields no longer override it.
+Generic attack bonuses are excluded, dice remain formulas, fresh modifier/proficiency
+inputs do not rebuild a prepared save DC, and target-dependent inputs stay unknown.
+
+[Installed summon matching methods](evidence/2026-12-01-summon-matching.json) provide
+independent outputs and ability precedence. The ac2ab23 baseline lacked the matched
+attack descriptor. Activity, consumption and final-input suites plus533-file typing
+pass. This is calculation coverage only: NPC retrieval/preparation, application and
+scene placement remain open; H5's execution score is unchanged. No live mutations.
+
 ## December1 — ordered class hit-die pools
 
 The shared class pass now prepares hit dice immediately after that class's casting

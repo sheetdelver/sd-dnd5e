@@ -1,7 +1,7 @@
 {
   "date": "2026-12-01",
-  "moduleBase": "7ca140a",
-  "implementationState": "Class casting and hit-die pools now prepare in native item order, with later consumers retaining capacities and reading current counters. Advanced module categories remain open.",
+  "moduleBase": "ac2ab23",
+  "implementationState": "Summoner-side matching formulas and shared ability precedence added; creature execution and other advanced module categories remain open.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -192,7 +192,7 @@
         "src/rules/shared/casting.ts"
       ],
       "native": "module/data/item/spell.mjs",
-      "limit": "Five built-in methods recognized; ordinary owned links, overrides and preparation counts work. Remaining prepared references and cached Cast-origin interactions are not comprehensively qualified. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Prepared class/subclass casting fields now share cached aliases, scoped item filters and application substitution; cross-item preparation-order dependencies remain unqualified. Prepared class pool/die aliases and class/subclass preparation counts now share the completed snapshot; capacities cannot read their own completed aliases. Native Cast level/ability/components/challenges now accept enchantments and feed existing cache freshness/conversion; no source redirection. Earlier class casting fields and preparation counts now follow native item order; current maximum/levels precede attack formulas. Later capacities and class hit-die dependencies remain unqualified. Shared ordered class preparation now resolves pool formulas after casting and allows completed earlier pools; aggregate/capacity snapshots feed health/rest/consumption without rebuilding earlier Actor values. Later/self capacities remain unqualified."
+      "limit": "Five built-in methods recognized; ordinary owned links, overrides and preparation counts work. Remaining prepared references and cached Cast-origin interactions are not comprehensively qualified. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Prepared class/subclass casting fields now share cached aliases, scoped item filters and application substitution; Later/self preparation dependencies remain unavailable. Prepared class pool/die aliases and class/subclass preparation counts now share the completed snapshot; capacities cannot read their own completed aliases. Native Cast level/ability/components/challenges now accept enchantments and feed existing cache freshness/conversion; no source redirection. Earlier class casting fields and preparation counts now follow native item order; current maximum/levels precede attack formulas. Later/self preparation dependencies remain unavailable. Shared ordered class preparation now resolves pool formulas after casting and allows completed earlier pools; aggregate/capacity snapshots feed health/rest/consumption without rebuilding earlier Actor values. Later/self capacities remain unqualified."
     },
     {
       "id": "B8",
@@ -646,7 +646,7 @@
         "src/rules/shared/phase-values.ts"
       ],
       "native": "module/documents/active-effect.mjs: applyChange",
-      "limit": "Registered formulas, final AC arrays, literal string/dice-scale aliases and bounded dependencies. Not every native reference or executable formula. Communication ranges/units now share both phases and formula snapshots. Completed hit-die numeric aggregates now feed late formulas; earlier/cyclic reads and string denominations remain unqualified. RollConfigField ability selectors now feed prepared/fresh phases without rebuilding cached totals. Prepared proficiency-object references now share captured flat/multiplier/term/dice mappings; earlier reads remain bounded. Native item proficiency references now share preparation with resources and attacks. Initiative modifier/concentration-save references retain cache ordering. Five standard currency fields now share phases, references and native rounding; custom configuration remains unqualified. Registered deterministic Math functions now share bounded evaluation, with static subterms folded in mixed dice formulas before SDK execution. Custom callbacks/random functions remain unqualified. Prepared class/subclass casting fields now share cached aliases, scoped item filters and application substitution; cross-item preparation-order dependencies remain unqualified. Prepared class pool/die aliases and class/subclass preparation counts now share the completed snapshot; capacities cannot read their own completed aliases. Character level now has base, derived-preparation and execution snapshots; tier is a final prepared field. Earlier XP/proficiency/scales and later HP/tier caches retain native timing, while fresh cantrip/profile/application reads use final level. Three named Actor resources now share typed effects, phase-aware predicates/formulas, origin/recipient substitution and cost/rest consumers. Earlier class casting fields and preparation counts now follow native item order; current maximum/levels precede attack formulas. Later capacities and class hit-die dependencies remain unqualified. Shared ordered class preparation now resolves pool formulas after casting and allows completed earlier pools; aggregate/capacity snapshots feed health/rest/consumption without rebuilding earlier Actor values. Later/self capacities remain unqualified."
+      "limit": "Registered formulas, final AC arrays, literal string/dice-scale aliases and bounded dependencies. Not every native reference or executable formula. Communication ranges/units now share both phases and formula snapshots. Completed hit-die numeric aggregates now feed late formulas; earlier/cyclic reads and string denominations remain unqualified. RollConfigField ability selectors now feed prepared/fresh phases without rebuilding cached totals. Prepared proficiency-object references now share captured flat/multiplier/term/dice mappings; earlier reads remain bounded. Native item proficiency references now share preparation with resources and attacks. Initiative modifier/concentration-save references retain cache ordering. Five standard currency fields now share phases, references and native rounding; custom configuration remains unqualified. Registered deterministic Math functions now share bounded evaluation, with static subterms folded in mixed dice formulas before SDK execution. Custom callbacks/random functions remain unqualified. Prepared class/subclass casting fields now share cached aliases, scoped item filters and application substitution; Later/self preparation dependencies remain unavailable. Prepared class pool/die aliases and class/subclass preparation counts now share the completed snapshot; capacities cannot read their own completed aliases. Character level now has base, derived-preparation and execution snapshots; tier is a final prepared field. Earlier XP/proficiency/scales and later HP/tier caches retain native timing, while fresh cantrip/profile/application reads use final level. Three named Actor resources now share typed effects, phase-aware predicates/formulas, origin/recipient substitution and cost/rest consumers. Earlier class casting fields and preparation counts now follow native item order; current maximum/levels precede attack formulas. Later/self preparation dependencies remain unavailable. Shared ordered class preparation now resolves pool formulas after casting and allows completed earlier pools; aggregate/capacity snapshots feed health/rest/consumption without rebuilding earlier Actor values. Later/self capacities remain unqualified."
     },
     {
       "id": "G5",
@@ -706,7 +706,7 @@
         "src/rules/shared/experience.ts"
       ],
       "native": "module/documents/active-effect.mjs: getReplacementData, getRuleConditionData, forApplication",
-      "limit": "Self/owning-item/selected-item/roll, prepared item resources, variant scaling and substituted origin values. Target/cross-actor inputs and unregistered derived item fields remain incomplete. Registered completed item proficiency scalars now feed configured filters and substitution; arbitrary runtime/internal properties remain unavailable. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown. Native XP fields now preserve base/final snapshots; at-cap Infinity and custom CONFIG progression remain unqualified. Prepared class/subclass casting fields now share cached aliases, scoped item filters and application substitution; cross-item preparation-order dependencies remain unqualified. Prepared class pool/die aliases and class/subclass preparation counts now share the completed snapshot; capacities cannot read their own completed aliases. Character level now has base, derived-preparation and execution snapshots; tier is a final prepared field. Earlier XP/proficiency/scales and later HP/tier caches retain native timing, while fresh cantrip/profile/application reads use final level. Three named Actor resources now share typed effects, phase-aware predicates/formulas, origin/recipient substitution and cost/rest consumers. Item-effect Actor predicates now reuse the central qualified phase reader; item-local leaves retain their separate schema restrictions. Earlier class casting fields and preparation counts now follow native item order; current maximum/levels precede attack formulas. Later capacities and class hit-die dependencies remain unqualified."
+      "limit": "Self/owning-item/selected-item/roll, prepared item resources, variant scaling and substituted origin values. Target/cross-actor inputs and unregistered derived item fields remain incomplete. Registered completed item proficiency scalars now feed configured filters and substitution; arbitrary runtime/internal properties remain unavailable. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown. Native XP fields now preserve base/final snapshots; at-cap Infinity and custom CONFIG progression remain unqualified. Prepared class/subclass casting fields now share cached aliases, scoped item filters and application substitution; Later/self preparation dependencies remain unavailable. Prepared class pool/die aliases and class/subclass preparation counts now share the completed snapshot; capacities cannot read their own completed aliases. Character level now has base, derived-preparation and execution snapshots; tier is a final prepared field. Earlier XP/proficiency/scales and later HP/tier caches retain native timing, while fresh cantrip/profile/application reads use final level. Three named Actor resources now share typed effects, phase-aware predicates/formulas, origin/recipient substitution and cost/rest consumers. Item-effect Actor predicates now reuse the central qualified phase reader; item-local leaves retain their separate schema restrictions. Earlier class casting fields and preparation counts now follow native item order; current maximum/levels precede attack formulas. Later/self preparation dependencies remain unavailable."
     },
     {
       "id": "G9",
@@ -800,7 +800,7 @@
         "src/rules/activities/creature-profiles.ts"
       ],
       "native": "module/documents/activity/summon.mjs",
-      "limit": "Owned profile eligibility, counts/CR and configured summon bonuses are inspected. External creature selection, target calculation/application and transformation merging are unfinished. Inspection is not execution; score unchanged. Existing Summon/Transform profiles now accept typed enchantments for counts/CR, level gates, names and restrictions; summon bonuses/choices and transient numeric match overrides are shared inputs. Target creature preparation/placement remains separate."
+      "limit": "Owned profile eligibility, counts/CR, configured bonuses and typed profile enchantments are inspected. Matching now computes summoner proficiency, prepared save DC and melee/ranged spell-attack formulas, including numeric overrides and shared ability precedence. External creature selection/preparation, application and placement remain unfinished. Inspection/calculation is not execution; score unchanged."
     },
     {
       "id": "H6",
@@ -955,7 +955,7 @@
     "src/rules/activities/attack.ts": "1b52a395da3c90ba6b6e2a03072df5205ede49644b10c5694103fb288e5fb965",
     "src/rules/activities/consumption.ts": "2f49fbea2970703a8ccd6f17edfc9e9ab267786c8dabe1a6937097828eb9730b",
     "src/rules/activities/enchantment.ts": "ad564103d1109a50edc3d8be5d9cc14a4d3d4c378ed1b2a31d53376890706ac5",
-    "src/rules/activities/evaluate.ts": "af348e45de06f02bbf8731ff3fc3fb2d5654ee0c89ffa065deae3cc6da42c1f5",
+    "src/rules/activities/evaluate.ts": "8b311774038d9deacc2213a015f9ee998980388dd079cb029cc17d91282b8b03",
     "src/rules/activities/formulas.ts": "85ec2b6cc8691dc3670cdea7dfc19e2a45781f1d68203537ab7db8eeb95f5349",
     "src/rules/activities/forward.ts": "002f34277b4661f12859075bc6c98dcdf9c306da4f5c68614919b530943731fc",
     "src/rules/activities/linked-spell.ts": "d4b32f98c863dcbe6c43a25ccbefe7f3fc25cf57643fddd73c8ee1730fce0b21",
@@ -1050,7 +1050,7 @@
     "src/rules/activities/responses.ts": "cae9d85eae6752dabae835631292be7af4d3e68a9a93c2cfeb1c07777d3fce57",
     "src/rules/items/tools/abilities.ts": "e8a1dca5058f6eda631d8643969db25badd5fcb1518e16f026f05b88e59bdc49",
     "src/rules/shared/checks.ts": "891cc5507d9d86146523f1be8048788f63ae2b426780fe5d0fc4dee2c49b890e",
-    "src/rules/activities/context.ts": "fd1f936ff17f390f5cdd53eedbe67fcdcce1ee2b834ef5b5b5e1b962e0b8dfd5",
+    "src/rules/activities/context.ts": "46739354ca3981e29b5169aad09df861bd455408ac91bfed9fe9c3da31c02c54",
     "src/tests/rules-final-inputs.test.ts": "f0992be007eacc41a8dd9b5c35bb7eb15f0a18deff190eed382dbc7ccad09e74",
     "src/rules/shared/conditions.ts": "3940c4572d0641f99ce83c0aae40dfb9333961d2674df5969e5a9d934136fc52",
     "src/tests/rules-conditions.test.ts": "b57897bdf081048c47765174069fed0001891a765f0d0a82648051c9a1da2886",
@@ -1101,7 +1101,7 @@
     "src/server/routes/forms.ts": "984ac08f8fa656afba95c40e6f12881f440256e3bc210349bd0fadcb69d0c05f",
     "src/ui/components/shared/FormControl.tsx": "9b5f799f55ffdcc2b380c79dbaf4ae1af24599e1d1411584f1ff01bd589c0553",
     "src/tests/rules-forms.test.ts": "dee17e37e0824b90d50a7b9d948de7621221b9a068adcd2104f0e7fa29840ab1",
-    "src/rules/activities/creature-profiles.ts": "0b6f3eb6b0f601c8e602fb0e980584433d0559fda3d7dd28eb8658fed9c77154",
+    "src/rules/activities/creature-profiles.ts": "5f31cf5f3e7e2b3e9dd034dca78f6ce8ce8bf01da2769012a048e3571086843f",
     "src/rules/shared/character.ts": "ac5300e088b9759278007f9aea898664e91c61190491428c0e23eb0d34f1d93e",
     "src/rules/shared/level.ts": "2a5b64a1d73c83d5739f78138730561e352a1fc636250dfdf92efbd08e9c61c5",
     "src/tests/rules-character-level.test.ts": "8a920a06565a7e8f9b7fc5af5399dd2ea322a1f003054efddb57f56cfe321bd4",
@@ -1121,7 +1121,7 @@
     "src/rules/shared/fixed-spell-level.ts": "da9ba25ac5ecdf03ba93859521eacdeef85c5c7f869f46dcd2edc20f47c8a611",
     "src/rules/shared/actor-resources.ts": "4f8e88779180231b538eb3e52648c6203018cfc208f2767a5c75b46086115731",
     "src/tests/rules-actor-resources.test.ts": "7c0d377fc729586443f822c90306e58a4018d2fce16c52d17f28b7af40eb749f",
-    "src/tests/rules-activities.test.ts": "d2234803a9df868cf700d6dfc2955aac1ea30ec3e6e25c7ff277b7a3f54319d5",
+    "src/tests/rules-activities.test.ts": "f8d88d10e103e96d606821d4d9dced9b53f1d2808c74af51082cab0242d5f168",
     "src/rules/effects/item-creature.ts": "cd7ee504fce9836cb5f51227f4103e92942b974cd2eae5ab9b1570036b5626ba",
     "src/rules/activities/activity-level.ts": "4ace4939bd51909c7529f152255578fc10c02f4cc9dd9cc8959f2ff4b4b0b5bf"
   },
@@ -1131,7 +1131,7 @@
     "toolingChecks": 62,
     "typedFiles": 533,
     "fullCheckpoint": "Ordered class-pool checkpoint:83 module suites and9 tooling suites/62 checks pass; runner exit0.",
-    "followup": "7ca140a ordered class-pool regression now matches native7/11 capacities and18 aggregate; class/health/hit-die/recovery suites pass.533-file typing; no live native acceptance.",
+    "followup": "Summon matching: activity/consumption/final-input suites and533-file typing pass; installed native method outputs, missing descriptor baseline, dice/phase/source/unknown-input boundaries. No live native acceptance.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }
