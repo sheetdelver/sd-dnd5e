@@ -7,6 +7,7 @@ import {itemStringTarget,itemStringChange} from './item-strings';
 import {legacyItemChange,applyLegacyItemDamage,itemSetChange} from './item-legacy';
 import {applyItemDamageField} from './item-damage';
 import {applyItemConsumptionFormula} from './item-consumption';
+import {applyItemCreatureField} from './item-creature';
 import {needsOriginContext} from './replacement';
 import {collectRollRules,isRollRule,type CatalogRollRules} from './roll-rules';
 import type { RulesContext } from '../shared/context';
@@ -28,6 +29,7 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
         if (activity.type === 'attack') record(activity.attack).abilities = [];
         // Native persisted:false field is initialized before enchantments.
         if (activity.type === 'save' && validProjectionParents(activity,'save.dc.bonus')) setProjectedValue(activity,'save.dc.bonus','');
+        if(activity.type==='summon')for(const key of ['flat.attack','flat.save'])if(validProjectionParents(activity,key))setProjectedValue(activity,key,null);
     }
     const rulePlans:Record<string,EffectPlan> = Object.create(null);
     const issues: string[] = []; const unresolvedItems: Record<string, string[]> = {}; let applied = 0;
@@ -62,6 +64,8 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
                 ? Object.entries(record(record(item.system).activities)).filter(([, value]) => record(value).type === 'attack').map(([id]) => `system.activities.${id}.attack.abilities`)
                 : selector ? Object.entries(record(record(item.system).activities)).filter(([, value]) => record(value).type === selector[1]).map(([id]) => `system.activities.${id}.${selector[2]}`) : [change.key];
             for (const key of keys) {
+                const creatureField=applyItemCreatureField(context,entry.item!,item,key,change,issue);
+                if(creatureField!==undefined){if(creatureField)applied++;continue;}
                 const consumptionField=applyItemConsumptionFormula(item,key,change,issue);
                 if(consumptionField!==undefined){if(consumptionField)applied++;continue;}
                 const damageField=applyItemDamageField(item,key,change,context,issue);
@@ -80,7 +84,7 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
                     const result=itemNumericChange(numeric,previous,change,context);
                     if('issue' in result){issue(`${key}: ${result.issue}`);continue;}
                     value=result.value;
-                } else if (activityField?.kind==='formula'||itemResourceField(item,key)==='formula'||itemActivityControl(item,key)==='formula'||['system.armor.magicalBonus', 'system.magicalBonus', 'system.damage.bonus', 'system.range.value'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.flat\.(?:attack|save)$/.test(key)) {
+                } else if (activityField?.kind==='formula'||itemResourceField(item,key)==='formula'||itemActivityControl(item,key)==='formula'||['system.armor.magicalBonus', 'system.magicalBonus', 'system.damage.bonus', 'system.range.value'].includes(key)) {
                     if(!validProjectionParents(item,key)){issue(`${key}: formula parent data is malformed.`);continue;}
                     value = composeFormulaEffect606(previous, change.value, change.operation);
                     if (value === null) { issue(`${key}: formula operation needs context.`); continue; }

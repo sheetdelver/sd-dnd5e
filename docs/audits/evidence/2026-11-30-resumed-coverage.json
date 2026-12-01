@@ -1,7 +1,7 @@
 {
   "date": "2026-12-01",
-  "moduleBase": "9bedb8e",
-  "implementationState": "Named Actor resources now share initial/final fields, phase-aware predicates/formulas, independent application substitution, spending and rest recovery; broader partial categories remain open.",
+  "moduleBase": "282f9f2",
+  "implementationState": "Named character resources and native creature-profile enchantments now feed shared consumers; summoning execution and broader partial categories remain open.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -607,7 +607,7 @@
         "src/rules/effects/numeric-operation.ts"
       ],
       "native": "module/documents/actor/actor.mjs: applyActiveEffects",
-      "limit": "Initial numeric scale fields, including dice count/faces, and critical flags are composed. Registered targets are not whole native schema coverage. Communication ranges/units now share both phases and formula snapshots. Five standard currency fields now share phases, references and native rounding; custom configuration remains unqualified. Native XP fields now preserve base/final snapshots; at-cap Infinity and custom CONFIG progression remain unqualified. Character level now has base, derived-preparation and execution snapshots; tier is a final prepared field. Earlier XP/proficiency/scales and later HP/tier caches retain native timing, while fresh cantrip/profile/application reads use final level. Qualified numeric effects now use D&D bounded add/subtract and null upgrade/downgrade semantics before field cleaning; bare Foundry primitive behavior is not the full D&D operation."
+      "limit": "Initial numeric scale fields, including dice count/faces, and critical flags are composed. Registered targets are not whole native schema coverage. Communication ranges/units now share both phases and formula snapshots. Five standard currency fields now share phases, references and native rounding; custom configuration remains unqualified. Native XP fields now preserve base/final snapshots; at-cap Infinity and custom CONFIG progression remain unqualified. Character level now has base, derived-preparation and execution snapshots; tier is a final prepared field. Earlier XP/proficiency/scales and later HP/tier caches retain native timing, while fresh cantrip/profile/application reads use final level. Qualified numeric effects now use D&D bounded add/subtract and null upgrade/downgrade semantics before field cleaning; bare Foundry primitive behavior is not the full D&D operation. Three named Actor resources now share typed effects, phase-aware predicates/formulas, origin/recipient substitution and cost/rest consumers."
     },
     {
       "id": "G2",
@@ -620,7 +620,7 @@
         "src/rules/shared/experience.ts"
       ],
       "native": "module/documents/active-effect.mjs: applyChange",
-      "limit": "Mapped initial formula/Set/Boolean families and literal scale metadata. Final Boolean and scale expressions preserve cached/live separation; arbitrary fields/scripts remain unsupported. Communication ranges/units now share both phases and formula snapshots. RollConfigField ability selectors now feed prepared/fresh phases without rebuilding cached totals. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown. Native XP fields now preserve base/final snapshots; at-cap Infinity and custom CONFIG progression remain unqualified. Schema Boolean string coercion now differs correctly from character flags; a type-aware item Boolean registry covers equipment, attunement, identification and consumable/spell settings."
+      "limit": "Mapped initial formula/Set/Boolean families and literal scale metadata. Final Boolean and scale expressions preserve cached/live separation; arbitrary fields/scripts remain unsupported. Communication ranges/units now share both phases and formula snapshots. RollConfigField ability selectors now feed prepared/fresh phases without rebuilding cached totals. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown. Native XP fields now preserve base/final snapshots; at-cap Infinity and custom CONFIG progression remain unqualified. Schema Boolean string coercion now differs correctly from character flags; a type-aware item Boolean registry covers equipment, attunement, identification and consumable/spell settings. Three named Actor resources now share typed effects, phase-aware predicates/formulas, origin/recipient substitution and cost/rest consumers."
     },
     {
       "id": "G3",
@@ -633,7 +633,7 @@
         "src/rules/effects/numeric-operation.ts"
       ],
       "native": "module/documents/actor/actor.mjs: prepareDerivedData",
-      "limit": "Final numeric owned progression, dice fields and critical flags are composed with cached/live separation. Unregistered targets remain unresolved. Communication ranges/units now share both phases and formula snapshots. Five standard currency fields now share phases, references and native rounding; custom configuration remains unqualified. Character level now has base, derived-preparation and execution snapshots; tier is a final prepared field. Earlier XP/proficiency/scales and later HP/tier caches retain native timing, while fresh cantrip/profile/application reads use final level. Qualified numeric effects now use D&D bounded add/subtract and null upgrade/downgrade semantics before field cleaning; bare Foundry primitive behavior is not the full D&D operation."
+      "limit": "Final numeric owned progression, dice fields and critical flags are composed with cached/live separation. Unregistered targets remain unresolved. Communication ranges/units now share both phases and formula snapshots. Five standard currency fields now share phases, references and native rounding; custom configuration remains unqualified. Character level now has base, derived-preparation and execution snapshots; tier is a final prepared field. Earlier XP/proficiency/scales and later HP/tier caches retain native timing, while fresh cantrip/profile/application reads use final level. Qualified numeric effects now use D&D bounded add/subtract and null upgrade/downgrade semantics before field cleaning; bare Foundry primitive behavior is not the full D&D operation. Three named Actor resources now share typed effects, phase-aware predicates/formulas, origin/recipient substitution and cost/rest consumers."
     },
     {
       "id": "G4",
@@ -646,7 +646,7 @@
         "src/rules/shared/phase-values.ts"
       ],
       "native": "module/documents/active-effect.mjs: applyChange",
-      "limit": "Registered formulas, final AC arrays, literal string/dice-scale aliases and bounded dependencies. Not every native reference or executable formula. Communication ranges/units now share both phases and formula snapshots. Completed hit-die numeric aggregates now feed late formulas; earlier/cyclic reads and string denominations remain unqualified. RollConfigField ability selectors now feed prepared/fresh phases without rebuilding cached totals. Prepared proficiency-object references now share captured flat/multiplier/term/dice mappings; earlier reads remain bounded. Native item proficiency references now share preparation with resources and attacks. Initiative modifier/concentration-save references retain cache ordering. Five standard currency fields now share phases, references and native rounding; custom configuration remains unqualified. Registered deterministic Math functions now share bounded evaluation, with static subterms folded in mixed dice formulas before SDK execution. Custom callbacks/random functions remain unqualified. Prepared class/subclass casting fields now share cached aliases, scoped item filters and application substitution; cross-item preparation-order dependencies remain unqualified. Prepared class pool/die aliases and class/subclass preparation counts now share the completed snapshot; capacities cannot read their own completed aliases. Character level now has base, derived-preparation and execution snapshots; tier is a final prepared field. Earlier XP/proficiency/scales and later HP/tier caches retain native timing, while fresh cantrip/profile/application reads use final level."
+      "limit": "Registered formulas, final AC arrays, literal string/dice-scale aliases and bounded dependencies. Not every native reference or executable formula. Communication ranges/units now share both phases and formula snapshots. Completed hit-die numeric aggregates now feed late formulas; earlier/cyclic reads and string denominations remain unqualified. RollConfigField ability selectors now feed prepared/fresh phases without rebuilding cached totals. Prepared proficiency-object references now share captured flat/multiplier/term/dice mappings; earlier reads remain bounded. Native item proficiency references now share preparation with resources and attacks. Initiative modifier/concentration-save references retain cache ordering. Five standard currency fields now share phases, references and native rounding; custom configuration remains unqualified. Registered deterministic Math functions now share bounded evaluation, with static subterms folded in mixed dice formulas before SDK execution. Custom callbacks/random functions remain unqualified. Prepared class/subclass casting fields now share cached aliases, scoped item filters and application substitution; cross-item preparation-order dependencies remain unqualified. Prepared class pool/die aliases and class/subclass preparation counts now share the completed snapshot; capacities cannot read their own completed aliases. Character level now has base, derived-preparation and execution snapshots; tier is a final prepared field. Earlier XP/proficiency/scales and later HP/tier caches retain native timing, while fresh cantrip/profile/application reads use final level. Three named Actor resources now share typed effects, phase-aware predicates/formulas, origin/recipient substitution and cost/rest consumers."
     },
     {
       "id": "G5",
@@ -690,7 +690,7 @@
         "src/rules/effects/item-consumption.ts"
       ],
       "native": "module/data/active-effect/enchantment.mjs",
-      "limit": "Bounded same-item permanent activities/effects are copied and removed through staged journaled SDK writes. Container/advancement grants, timed/nested or lifecycle-bearing status riders remain incomplete; native/operator acceptance pending. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Qualified static binary status grants now preserve template isolation and parent suppression. Bounded Cast riders now precreate exact caller-readable caches; transferring source effects, nested copies and dependency-bearing sources remain excluded. Existing same-character item grants now resolve parent suppression across transfers/actions/rest; container/advancement/nested item bundles stay incomplete. Ordinary source-linked item/feature copies now use staged creation and exact native parent links. Registered item text fields now support native literal operations and qualified scalar interpolation. Item numeric enchantments now select native constraints by item type, including nullable armor caps, ranged weapon distances, quantity and container capacities. Generic numeric field cleaning defects are corrected; other unregistered schemas remain open. Schema Boolean string coercion now differs correctly from character flags; a type-aware item Boolean registry covers equipment, attunement, identification and consumable/spell settings. Qualified numeric effects now use D&D bounded add/subtract and null upgrade/downgrade semantics before field cleaning; bare Foundry primitive behavior is not the full D&D operation. Native ActivitiesTemplate item/activity spent counters and maximum-use formulas now share schema-qualified projection, display, spending and recovery. Missing/custom activities and malformed pool parents remain unavailable. Native activity availability bounds/requirements, slot policy and scaling controls now use a shared schema resolver and feed existing availability/cost reviews. Existing native cost/scaling and item/activity recovery formulas now map by canonical array index; missing/custom rows, target redirection and malformed parents remain unavailable. Native attack/check/save field schemas now cover critical thresholds, base damage, type/classification, response sets and bonuses. Prepared-only save DC bonus resets before effects; chat visibility/automatic damage remain separate."
+      "limit": "Bounded same-item permanent activities/effects are copied and removed through staged journaled SDK writes. Container/advancement grants, timed/nested or lifecycle-bearing status riders remain incomplete; native/operator acceptance pending. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Qualified static binary status grants now preserve template isolation and parent suppression. Bounded Cast riders now precreate exact caller-readable caches; transferring source effects, nested copies and dependency-bearing sources remain excluded. Existing same-character item grants now resolve parent suppression across transfers/actions/rest; container/advancement/nested item bundles stay incomplete. Ordinary source-linked item/feature copies now use staged creation and exact native parent links. Registered item text fields now support native literal operations and qualified scalar interpolation. Item numeric enchantments now select native constraints by item type, including nullable armor caps, ranged weapon distances, quantity and container capacities. Generic numeric field cleaning defects are corrected; other unregistered schemas remain open. Schema Boolean string coercion now differs correctly from character flags; a type-aware item Boolean registry covers equipment, attunement, identification and consumable/spell settings. Qualified numeric effects now use D&D bounded add/subtract and null upgrade/downgrade semantics before field cleaning; bare Foundry primitive behavior is not the full D&D operation. Native ActivitiesTemplate item/activity spent counters and maximum-use formulas now share schema-qualified projection, display, spending and recovery. Missing/custom activities and malformed pool parents remain unavailable. Native activity availability bounds/requirements, slot policy and scaling controls now use a shared schema resolver and feed existing availability/cost reviews. Existing native cost/scaling and item/activity recovery formulas now map by canonical array index; missing/custom rows, target redirection and malformed parents remain unavailable. Native attack/check/save field schemas now cover critical thresholds, base damage, type/classification, response sets and bonuses. Prepared-only save DC bonus resets before effects; chat visibility/automatic damage remain separate. Existing Summon/Transform profiles now accept typed enchantments for counts/CR, level gates, names and restrictions; summon bonuses/choices and transient numeric match overrides are shared inputs. Target creature preparation/placement remains separate."
     },
     {
       "id": "G8",
@@ -706,7 +706,7 @@
         "src/rules/shared/experience.ts"
       ],
       "native": "module/documents/active-effect.mjs: getReplacementData, getRuleConditionData, forApplication",
-      "limit": "Self/owning-item/selected-item/roll, prepared item resources, variant scaling and substituted origin values. Target/cross-actor inputs and unregistered derived item fields remain incomplete. Registered completed item proficiency scalars now feed configured filters and substitution; arbitrary runtime/internal properties remain unavailable. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown. Native XP fields now preserve base/final snapshots; at-cap Infinity and custom CONFIG progression remain unqualified. Prepared class/subclass casting fields now share cached aliases, scoped item filters and application substitution; cross-item preparation-order dependencies remain unqualified. Prepared class pool/die aliases and class/subclass preparation counts now share the completed snapshot; capacities cannot read their own completed aliases. Character level now has base, derived-preparation and execution snapshots; tier is a final prepared field. Earlier XP/proficiency/scales and later HP/tier caches retain native timing, while fresh cantrip/profile/application reads use final level."
+      "limit": "Self/owning-item/selected-item/roll, prepared item resources, variant scaling and substituted origin values. Target/cross-actor inputs and unregistered derived item fields remain incomplete. Registered completed item proficiency scalars now feed configured filters and substitution; arbitrary runtime/internal properties remain unavailable. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown. Native XP fields now preserve base/final snapshots; at-cap Infinity and custom CONFIG progression remain unqualified. Prepared class/subclass casting fields now share cached aliases, scoped item filters and application substitution; cross-item preparation-order dependencies remain unqualified. Prepared class pool/die aliases and class/subclass preparation counts now share the completed snapshot; capacities cannot read their own completed aliases. Character level now has base, derived-preparation and execution snapshots; tier is a final prepared field. Earlier XP/proficiency/scales and later HP/tier caches retain native timing, while fresh cantrip/profile/application reads use final level. Three named Actor resources now share typed effects, phase-aware predicates/formulas, origin/recipient substitution and cost/rest consumers."
     },
     {
       "id": "G9",
@@ -800,7 +800,7 @@
         "src/rules/activities/creature-profiles.ts"
       ],
       "native": "module/documents/activity/summon.mjs",
-      "limit": "Owned profile eligibility, counts/CR and configured summon bonuses are inspected. External creature selection, target calculation/application and transformation merging are unfinished. Inspection is not execution; score unchanged."
+      "limit": "Owned profile eligibility, counts/CR and configured summon bonuses are inspected. External creature selection, target calculation/application and transformation merging are unfinished. Inspection is not execution; score unchanged. Existing Summon/Transform profiles now accept typed enchantments for counts/CR, level gates, names and restrictions; summon bonuses/choices and transient numeric match overrides are shared inputs. Target creature preparation/placement remains separate."
     },
     {
       "id": "H6",
@@ -826,7 +826,7 @@
         "src/server/commands/forms.ts"
       ],
       "native": "module/documents/activity/transform.mjs",
-      "limit": "Permanent configured self forms execute with native profile/origin semantics and journaled source/receipt validation. Timed/concentration/status/rider/dependent forms, external creatures and original-actor replacement remain incomplete. Sequential SDK operations are not native batch atomicity; no live operator acceptance. Registered static raw status sets now apply through configured permanent forms. Native form execution uses local item effect IDs; external profile UUID execution is not native form behavior."
+      "limit": "Permanent configured self forms execute with native profile/origin semantics and journaled source/receipt validation. Timed/concentration/status/rider/dependent forms, external creatures and original-actor replacement remain incomplete. Sequential SDK operations are not native batch atomicity; no live operator acceptance. Registered static raw status sets now apply through configured permanent forms. Native form execution uses local item effect IDs; external profile UUID execution is not native form behavior. Existing Summon/Transform profiles now accept typed enchantments for counts/CR, level gates, names and restrictions; summon bonuses/choices and transient numeric match overrides are shared inputs. Target creature preparation/placement remains separate."
     },
     {
       "id": "I1",
@@ -951,7 +951,7 @@
   },
   "implementationFiles": {
     "module/server.ts": "5032f964b006fede88137e180135bc3b3fefd6ed16549570cfe8ea7fac7f385d",
-    "src/rules/README.md": "e5c24c946da9ca1f4baed9977bdccc92277e41aa7312d11c417c4047b3f26626",
+    "src/rules/README.md": "5198f85f598137d54beb558c32950e554a055ea8d2b297b6a7bcaf3c8a3b3cb3",
     "src/rules/activities/attack.ts": "1b52a395da3c90ba6b6e2a03072df5205ede49644b10c5694103fb288e5fb965",
     "src/rules/activities/consumption.ts": "c54745467bb7a4cc2ee0dd6b01957163f9f466460772f22189480827c513a932",
     "src/rules/activities/enchantment.ts": "4817ab204e89eb697004e25139515316295abc86907609765f570b167646cb54",
@@ -963,7 +963,7 @@
     "src/rules/activities/weapon-modes.ts": "35c443b91226d16f29c51cef4ce0c35c8b2bcdbf58bce8c96b8e8fdc88fb299f",
     "src/rules/effects/final-flags.ts": "e57d1a6fcdfc2a5ad536fcf96551e78e1c796262a9d2f8c6a25f053aba3a4af5",
     "src/rules/effects/final.ts": "c6a0d5b221f76431d01240e2bea96f79aeb9f4371470a5ff0a63f41a897da657",
-    "src/rules/effects/items.ts": "8e27c86b08186c96a2db14c92ffcaf96006f6902eb45a4a2a27d47856d810256",
+    "src/rules/effects/items.ts": "97e1fa702360f9ab51736402b8d17816941a6d504678a49b982a23e0a767d1e6",
     "src/rules/evaluate.ts": "2d3cf35dd54756900e63a89114b8886e0cebf407b0a388befd01b97de50d94bb",
     "src/rules/model.ts": "76733afd0adb982e5b103e809aca43e620df19e5c01fc1ff676ce49aeb934360",
     "src/rules/shared/context.ts": "5db00955345119937e63f01e015933f01e5737f1d8b6b09563925ad80d469a28",
@@ -1102,7 +1102,7 @@
     "src/server/routes/forms.ts": "984ac08f8fa656afba95c40e6f12881f440256e3bc210349bd0fadcb69d0c05f",
     "src/ui/components/shared/FormControl.tsx": "9b5f799f55ffdcc2b380c79dbaf4ae1af24599e1d1411584f1ff01bd589c0553",
     "src/tests/rules-forms.test.ts": "dee17e37e0824b90d50a7b9d948de7621221b9a068adcd2104f0e7fa29840ab1",
-    "src/rules/activities/creature-profiles.ts": "369994931f491376ece6061ba45612272f424ae02da3f65df6b4c9870e8952c8",
+    "src/rules/activities/creature-profiles.ts": "0b6f3eb6b0f601c8e602fb0e980584433d0559fda3d7dd28eb8658fed9c77154",
     "src/rules/shared/character.ts": "ac5300e088b9759278007f9aea898664e91c61190491428c0e23eb0d34f1d93e",
     "src/rules/shared/level.ts": "2a5b64a1d73c83d5739f78138730561e352a1fc636250dfdf92efbd08e9c61c5",
     "src/tests/rules-character-level.test.ts": "8a920a06565a7e8f9b7fc5af5399dd2ea322a1f003054efddb57f56cfe321bd4",
@@ -1121,15 +1121,17 @@
     "src/rules/effects/item-consumption.ts": "95297eca2a426ba7cf8e1e1583fc1e62c4f60733116694a2acd7568d9a27f68f",
     "src/rules/shared/fixed-spell-level.ts": "da9ba25ac5ecdf03ba93859521eacdeef85c5c7f869f46dcd2edc20f47c8a611",
     "src/rules/shared/actor-resources.ts": "4f8e88779180231b538eb3e52648c6203018cfc208f2767a5c75b46086115731",
-    "src/tests/rules-actor-resources.test.ts": "14a0c244daa6dce8dc8ac7994bbea2eba3db3122d59ce9bb152df1e0b5c6340d"
+    "src/tests/rules-actor-resources.test.ts": "14a0c244daa6dce8dc8ac7994bbea2eba3db3122d59ce9bb152df1e0b5c6340d",
+    "src/tests/rules-activities.test.ts": "d2234803a9df868cf700d6dfc2955aac1ea30ec3e6e25c7ff277b7a3f54319d5",
+    "src/rules/effects/item-creature.ts": "cd7ee504fce9836cb5f51227f4103e92942b974cd2eae5ab9b1570036b5626ba"
   },
   "verification": {
     "moduleSuites": 83,
     "toolingFiles": 9,
     "toolingChecks": 62,
-    "typedFiles": 532,
-    "fullCheckpoint": "Named-resource checkpoint:83 module suites and9 tooling suites/62 checks pass; runner exit0.",
-    "followup": "Installed resource schema/rest methods and focused nullable, phase, predicate, substitution and recovery regression pass.532-file typing passes. No UI change or native live acceptance.",
+    "typedFiles": 533,
+    "fullCheckpoint": "Creature-profile checkpoint:83 module suites and9 tooling suites/62 checks pass; runner exit0.",
+    "followup": "Installed Summon/Transform schema and eligibility getters; rejected-fields baseline and composed profile/linked-spell/form regressions pass.533-file typing passes. No native live acceptance or creature placement.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

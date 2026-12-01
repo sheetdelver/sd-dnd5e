@@ -36,6 +36,14 @@ empty before effects; a persisted cache cannot inflate it. Shared attack, damage
 and independently prepared recipient responses consume the projection. Chat-button
 visibility and automatic save-damage application are separate, unmapped behavior.
 
+Creature-profile enchantments use `effects/item-creature.ts`: existing Summon and
+Transform rows accept typed counts, CR formulas, level bounds, labels and restriction
+sets. Summon bonuses, matching controls and size/type choices feed the same shared
+profile inspection. Numeric match overrides start null because their native schema
+is not persisted; stale cached attack/save values cannot become authoritative.
+Effects cannot create a profile, redirect its UUID or repair malformed parents.
+Resulting creature statistics, selection and scene placement remain separate work.
+
 Item resource fields are registered by native schema in `effects/item-resources.ts`:
 ActivitiesTemplate item types and existing native activities support numeric spent
 counters and maximum-use formulas. The private projection feeds the established

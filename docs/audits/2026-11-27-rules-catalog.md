@@ -19,6 +19,22 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — creature-profile enchantments
+
+Existing Summon/Transform profiles now accept native typed count/CR formulas,
+level gates, names and restriction sets. Summon bonuses, matching controls and
+size/type choices feed the shared details model. Flat attack/save overrides use
+nullable NumberField semantics and discard stale persisted caches before effects.
+No new row, redirected creature UUID or repaired malformed parent is permitted.
+
+[Installed schema and eligibility getters](evidence/2026-12-01-creature-fields.json)
+support the mapping. The282f9f2 regression rejected the profile fields. Composed
+activity tests verify changed eligibility/counts/bonuses, native integer rounding,
+malformed paths, immutable sources and transient match overrides. Linked spell
+creation/refresh and form consumers remain covered. This completes another input
+family within G7/H5/H7; it does not complete creature preparation or placement.
+Full83 module suites plus9 tooling suites/62checks and533-file typing pass.
+
 ## December1 — named character resource family
 
 The three native character resource pools now accept initial/final numeric,

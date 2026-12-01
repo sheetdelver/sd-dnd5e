@@ -72,6 +72,11 @@ export function creatureProfileCells(context:RulesContext,item:Record<string,unk
         }
         const match=record(activity.match),matched=['attacks','saves','proficiency'].filter(key=>match[key]===true);
         if(matched.length)add('match','Match summoner',matched.map(label).join(', '),'Target creature context is required to calculate the resulting statistics.');
+        for(const [key,title]of [['attack','Matched attack modifier'],['save','Matched save DC']]){
+            if(record(activity.match)[key==='attack'?'attacks':'saves']!==true)continue;
+            const raw=record(activity.flat)[key];if(raw==null)continue;
+            add(`match-${key}`,title,number(raw),'Configured override for the summoned creature; not applied to a creature.');
+        }
     }
     return cells;
 }

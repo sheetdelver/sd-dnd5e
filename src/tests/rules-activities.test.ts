@@ -1,5 +1,6 @@
+import creatureNative from '../../docs/audits/evidence/2026-12-01-creature-fields.json';
 import assert from 'node:assert/strict';
-import { evaluateCharacter } from '../rules/evaluate';
+import { evaluateCharacter, prepareCharacterContext } from '../rules/evaluate';
 
 // One composed character verifies shared feature/spell contexts, without executing actions.
 const actor = { name: 'Activity preview', system: {
@@ -72,7 +73,7 @@ console.log('D&D activities: shared feature/spell contexts, resource links, form
             summon:{type:'summon',visibility:{identifier:'druid'},summon:{mode:'cr'},profiles:[
                 {_id:'ordinary',name:'Beasts',count:'1 + @classes.druid.levels',cr:'0.5',level:{min:2,max:3},types:['beast']},
                 {_id:'later',name:'Later profile',count:'8',cr:'2',level:{min:4}},
-            ],match:{ability:'wis',attacks:true,proficiency:true},bonuses:{hp:'5 * @classes.druid.levels + @mod',ac:'@summon.attributes.prof',attackDamage:'1d6'},tempHP:'@prof',creatureSizes:['sm','med']},
+            ],flat:{attack:999,save:999},match:{ability:'wis',attacks:true,proficiency:true},bonuses:{hp:'5 * @classes.druid.levels + @mod',ac:'@summon.attributes.prof',attackDamage:'1d6'},tempHP:'@prof',creatureSizes:['sm','med']},
             transform:{type:'transform',visibility:{identifier:'druid'},transform:{mode:'cr'},profiles:[{name:'Wild Shape',cr:'',level:{min:2},movement:['fly'],sizes:['sm','med'],types:['beast']}]},
         }}}
     ]};
@@ -86,10 +87,48 @@ console.log('D&D activities: shared feature/spell contexts, resource links, form
     assert.equal(cell('creature-bonus-attackDamage').value,'1d6');
     assert.equal(cell('creature-temporary-hp').value,'3');
     assert.equal(cell('creature-creatureSizes').value,'Small, Medium');
+    assert.equal(summon.cells.some(c=>c.id==='creature-match-attack'),false,'Persisted flat attack cache is discarded');
     const transform=sections.find(s=>s.itemId==='feature'&&s.activityId==='transform')!;
     assert.ok(String(transform.cells.find(c=>c.id==='creature-profile-0')!.value).includes('No CR limit'));
     assert.ok(String(transform.cells.find(c=>c.id==='creature-profile-0')!.value).includes('Excluded movement: Fly'));
     assert.equal(JSON.stringify(source),original);
+    const enchanted=structuredClone(source);
+    enchanted.items[2].effects=[{_id:'creature-fields',type:'enchantment',system:{changes:[
+        {key:'activities[summon].profiles.0.count',type:'add',value:'2'},
+        {key:'activities[summon].profiles.0.cr',type:'multiply',value:'2'},
+        {key:'activities[summon].profiles.1.level.min',type:'downgrade',value:'3'},
+        {key:'activities[summon].profiles.0.types',type:'add',value:'fey'},
+        {key:'activities[summon].bonuses.hp',type:'add',value:'5'},
+        {key:'activities[summon].creatureSizes',type:'add',value:'lg'},
+        {key:'activities[summon].tempHP',type:'add',value:'2'},
+        {key:'activities[summon].match.saves',type:'override',value:true},
+        {key:'activities[summon].flat.attack',type:'override',value:'7.5'},
+        {key:'activities[summon].flat.save',type:'override',value:'13'},
+        {key:'activities[transform].profiles.0.movement',type:'subtract',value:'fly'},
+    ]}}];
+    const enchantedBefore=JSON.stringify(enchanted),ep=prepareCharacterContext(enchanted,{});
+    assert.deepEqual(ep.context.itemIssues?.feature??[],[],'Native creature profile fields are shared enchantment inputs');
+    const es=evaluateCharacter(enchanted,{}).groups.flatMap(g=>g.sections);
+    const summ=es.find(s=>s.activityId==='summon')!,read=(id:string)=>summ.cells.find(c=>c.id===id)?.value;
+    assert.equal(read('creature-profile-0'),'Count: 6 · Maximum CR: 1 · Types: Beast, Fey');
+    assert.deepEqual(['ordinary','later'].filter((_,index)=>read(`creature-profile-${index}`)),creatureNative.eligibility[0].after,'Installed getter admits both profiles after the gate change');
+    assert.equal(read('creature-bonus-hp'),'23');assert.equal(read('creature-temporary-hp'),'5');
+    assert.equal(read('creature-creatureSizes'),'Small, Medium, Large');assert.match(String(read('creature-match')),/Saves/);
+    assert.doesNotMatch(String(es.find(s=>s.activityId==='transform')!.cells.find(c=>c.id==='creature-profile-0')!.value),/Excluded movement/);
+    assert.equal(read('creature-match-attack'),7.5);assert.equal(read('creature-match-save'),13,'Typed overrides reach the shared preview');
+    assert.equal(JSON.stringify(enchanted),enchantedBefore);
+    for(const key of ['profiles.2.count','profiles.00.count','profiles.0.uuid','profiles.0.__proto__.count']){
+        const invalid=structuredClone(enchanted);invalid.items[2].effects[0].system.changes=[{key:'activities[summon].'+key,type:'override',value:'3'}];
+        assert.ok(prepareCharacterContext(invalid,{}).context.itemIssues?.feature?.length,'No new profile, alias index or redirected creature');
+    }
+    for(const malformed of [null,[],42]){
+        const invalid=structuredClone(enchanted);invalid.items[2].system.activities.summon.profiles[0].level=malformed;
+        invalid.items[2].effects[0].system.changes=[{key:'activities[summon].profiles.0.level.max',type:'override',value:'3'}];
+        assert.ok(prepareCharacterContext(invalid,{}).context.itemIssues?.feature?.length,'Malformed nested parents are not repaired');
+    }
+    const capped=structuredClone(enchanted);capped.items[2].effects[0].system.changes=[{key:'activities[summon].profiles.0.level.max',type:'override',value:'2.4'}];
+    const cs=evaluateCharacter(capped,{}).groups.flatMap(g=>g.sections).find(s=>s.activityId==='summon')!;
+    assert.equal(cs.cells.some(c=>c.id==='creature-profile-0'),false,'Native integer bounds round before profile eligibility');
     source.items[2].system.activities.summon.visibility.identifier='missing';
     const unknown=evaluateCharacter(source,{}).groups.flatMap(g=>g.sections).find(s=>s.itemId==='feature'&&s.activityId==='summon')!;
     assert.equal(unknown.cells.find(c=>c.id==='creature-profile-0')!.state,'pending');
