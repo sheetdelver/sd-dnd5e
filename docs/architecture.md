@@ -370,8 +370,11 @@ state and effect/template identities; old container links are cleared. Native
 `dependentOn` and enchantment-origin flags point to the receiving enchantment.
 Those reverse links provide cleanup without duplicating them in the parent’s
 legacy dependent list. Only Cast caches need explicit forward cleanup links.
-Containers, advancement choices, source dependencies/application origins, nested
-creation activities and unqualified effect lifecycles are rejected before writes.
+Summon and Transform definitions are preserved without executing creature creation
+or transformation. Their attached effect templates still pass the same lifecycle
+checks. Containers, advancement choices, source dependencies/application origins,
+nested Cast/Enchant activities and unqualified effect lifecycles are rejected before
+writes.
 No inventory quantity is removed from the source, and no resources are spent.
 
 Existing items granted by an exact permanent enchantment on another item of the

@@ -550,6 +550,29 @@ for(const fault of ['denied','lost','container','advancement','effect-origin']){
 }
 console.log('Enchantment item grants: caller-readable source, preserved item mechanics, disabled staging, exact dependencies/removal and no replay PASS');
 
+// Copying a creature activity definition does not use it. Native item creation
+// creates Cast caches only; permanent configured forms stay available on the gift.
+{
+ const f=itemRiderFixture(),commands=new EnchantmentCommands(new CommandJournal());
+ f.gift.system.activities.summon={type:'summon',summon:{mode:''},profiles:[{_id:'creature',uuid:'Actor.creature',count:'1'}]};
+ f.gift.system.activities.transform={type:'transform',transform:{mode:'form'},duration:{units:'perm'},effects:[{_id:'form'}]};
+ f.gift.effects.push({_id:'form',name:'Stone form',type:'base',transfer:false,system:{changes:[{key:'system.abilities.str.value',type:'add',value:'1'}]}});
+ const before=structuredClone(f.gift);
+ assert.equal((await commands.apply(f.req,'hero','creature-item','infusion','enchant','armor','profile','apply')).phase,'confirmed');
+ const copy=f.actor().items!.find(i=>i._id==='giftcopy')!;
+ assert.deepEqual(record(copy.system).activities,f.gift.system.activities);
+ assert.deepEqual(copy.effects,f.gift.effects);
+ assert.deepEqual(f.gift,before);
+ assert.deepEqual(f.events,['item','enable'],'Definition copying creates only the granted item');
+ assert.equal((await commands.apply(f.req,'hero','creature-remove','infusion','enchant','armor','profile','remove')).phase,'confirmed');
+ assert.ok(!f.actor().items!.some(i=>i._id==='giftcopy'));
+}
+for(const kind of ['cast','enchant']){
+ const f=itemRiderFixture();f.gift.system.activities.nested={type:kind};
+ await assert.rejects(new EnchantmentCommands(new CommandJournal()).apply(f.req,'hero',kind,'infusion','enchant','armor','profile','apply'),/nested/);
+ assert.equal(f.writes(),0);
+}
+
 {
  const a=structuredClone(actor);a.items[2].system.proficient=0;
  a.items[1].system.prof={flat:999};a.items[2].system.prof={flat:999};

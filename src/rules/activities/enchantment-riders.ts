@@ -87,7 +87,10 @@ export function enchantmentItemCopy(source:Record<string,unknown>):Record<string
         ||data.advancement!==undefined&&(typeof data.advancement!=='object'||data.advancement===null))
         throw Error('The granted item activities or advancements are malformed.');
     const activities=record(data.activities);
-    if(Object.values(activities).some(raw=>['cast','enchant','summon','transform'].includes(String(record(raw).type))))
+    // Native item creation only creates additional activity documents for Cast.
+    // Summon/Transform definitions are inert until used; retain them and qualify
+    // their attached effects below. Nested enchantment grants stay unsupported.
+    if(Object.values(activities).some(raw=>['cast','enchant'].includes(String(record(raw).type))))
         throw Error('This granted item has nested spell or item grants; create it in Foundry.');
     if(source.effects!==undefined&&!Array.isArray(source.effects))throw Error('The granted item effects are malformed.');
     const effects=(Array.isArray(source.effects)?source.effects:[]).map(record);

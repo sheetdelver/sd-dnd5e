@@ -241,6 +241,8 @@ identities before enabling their enchantment. Cast riders use caller-readable
 sources and precreated exact caches through `server/commands/enchantment-rider-documents.ts`;
 source effects that may transfer, nested copies and stored dependencies stay excluded.
 Readable ordinary item/feature grants share this preflight and staged driver.
+Summon/Transform definitions survive copying; copying never executes them. Their
+attached effects retain the same permanent, local-template qualification.
 Containers, advancements, existing application origins, timed or nested grants
 remain explicit gaps.
 The item-effect projector also handles seeded attack ability sets and the mapped

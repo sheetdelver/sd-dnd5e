@@ -19,6 +19,20 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — creature definitions in item grants
+
+Ordinary granted items can retain Summon/Transform activity definitions. Copying
+these definitions does not use them; their attached effects still pass the existing
+permanent/local-template checks. Native creation only creates additional activity
+documents for Cast. Containers, advancements, existing dependencies and nested
+Cast/Enchant grants retain their preflight restrictions.
+
+[Installed copy and creation-hook evidence](evidence/2026-12-01-creature-activity-item-grants.json)
+confirms preserved definitions and no additional documents on creation. The
+3f2dea4 baseline rejected the grant; public-command tests now cover staged creation,
+source integrity, exact cleanup and retained nested-grant rejection. Enchantment/
+form suites and533-file typing pass. This does not implement Summon execution.
+
 ## December1 — legacy save activity normalization
 
 The offline sweep of613 feature records and976 equipment/spell records exposed
@@ -51,7 +65,7 @@ verification is offline, with no claim of live activity-use acceptance.
 
 Resource costs now receive their own activity modifier and prepared use-counter
 aliases. Linked spell and grant costs retain distinct contexts before aggregation;
-unknown abilities reject the complete bill. Native ActionTemplate.recoverUses was
+unknown abilities reject the complete bill. Native ActivitiesTemplate.recoverUses was
 also checked: it deliberately supplies item roll data to recovery, so rest behavior
 was retained rather than changed to activity context.
 
