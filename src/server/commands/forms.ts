@@ -5,15 +5,9 @@ import {prepareCharacterContext} from '../../rules/evaluate';
 import {catalogOptions} from '../../rules/shared/options';
 import {formPlan} from '../../rules/activities/forms';
 import {record,text} from '../../rules/shared/source';
-import {ownedCharacter,characterFingerprint} from './document-changes';
+import {ownedCharacter,characterFingerprint,containsDocumentFields} from './document-changes';
 import {CommandJournal,commandJournal,type CommandRecord,type CommandReceipt} from './journal';
 
-// Receipts may include native defaults; every reviewed payload leaf must remain.
-function contains(actual:unknown,expected:unknown):boolean {
-    if(expected===null||typeof expected!=='object')return actual===expected;
-    if(Array.isArray(expected))return Array.isArray(actual)&&actual.length===expected.length&&expected.every((value,index)=>contains(actual[index],value));
-    return actual!==null&&typeof actual==='object'&&Object.entries(expected).every(([key,value])=>contains(record(actual)[key],value));
-}
 export class FormCommands {
     constructor(private journal:CommandJournal=commandJournal){}
     async apply(req:ModuleServerRequest,actorId:string,operationId:string,itemId:string,activityId:string,profileId:string){
@@ -39,7 +33,7 @@ export class FormCommands {
                     const result=await req.runtime.documents.effects.create(parent,change.create!),id=text(result._id);
                     if(!id)throw new SdkError('not_ready','Form acknowledgement unavailable');
                     acknowledged.set(step.id,structuredClone(result));
-                    return {ids:[`Actor.${actorId}.ActiveEffect.${id}`],details:{effectId:id,matches:contains(result,change.create)}};
+                    return {ids:[`Actor.${actorId}.ActiveEffect.${id}`],details:{effectId:id,matches:containsDocumentFields(result,change.create)}};
                 }
                 if(step.kind==='enable'){
                     const previous=(Array.isArray(expected.effects)?expected.effects:[]).map(record).find(row=>row._id===step.summary);
@@ -47,7 +41,7 @@ export class FormCommands {
                     const required:Record<string,unknown>={...previous,disabled:false,duration:{...record(previous.duration),expired:false}};delete required._stats;
                     const result=await req.runtime.documents.effects.update(parent,step.summary,{disabled:false,'duration.expired':false});
                     acknowledged.set(step.id,structuredClone(result));
-                    return {ids:[`Actor.${actorId}.ActiveEffect.${step.summary}`],details:{effectId:step.summary,matches:contains(result,required)}};
+                    return {ids:[`Actor.${actorId}.ActiveEffect.${step.summary}`],details:{effectId:step.summary,matches:containsDocumentFields(result,required)}};
                 }
                 if(step.kind==='remove')await req.runtime.documents.effects.delete(parent,step.summary);
                 return {ids:step.kind==='remove'?[`Actor.${actorId}.ActiveEffect.${step.summary}`]:[`Actor.${actorId}`],details:{matches:true}};

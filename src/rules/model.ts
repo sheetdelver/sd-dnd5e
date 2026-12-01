@@ -39,6 +39,7 @@ export interface RuleSection {
     related?: RuleSection[];
     inventoryCategory?: string;
     containerLabel?: string;
+    effectApplication?: RuleResponse;
     form?: import('./activities/forms').FormChoice;
     enchantment?: import('./activities/enchantment').EnchantmentChoice;
     spellCache?: import('./activities/spell-cache').SpellCacheChoice;

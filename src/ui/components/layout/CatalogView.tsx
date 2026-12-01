@@ -1,5 +1,6 @@
 'use client';
 
+import {ActivityEffectControl} from '../shared/ActivityEffectControl';
 import {FormControl} from '../shared/FormControl';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { resolveImage, processHtmlContent } from '@sheet-delver/sdk';
@@ -51,6 +52,7 @@ function CellValue({ cell, signed, onRoll, onEdit, onFormula }: CellActions & { 
 
 function SectionActions({ section, onEnchant, onSpellCache, onConsume }: CellActions & { section: RuleSection }) {
     return <>
+                {section.effectApplication && onConsume && <ActivityEffectControl choice={section.effectApplication}/>}
                 {section.form && onConsume && <FormControl choice={section.form}/>}
                 {section.response && onConsume && <ActivityResponseControl choice={section.response}/>}
                 {section.enchantment && onEnchant && <button type="button" className="dnd-catalog-roll" onClick={() => onEnchant(section.enchantment!)}>Item enchantment</button>}

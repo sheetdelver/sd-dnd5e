@@ -2,6 +2,20 @@
 
 ## Current rules architecture
 
+Permanent activity effects use `activities/effect-application.ts` and the
+`activity/effects` route. The shared dialog previews an exact owned profile for a
+caller-owned character; origin and recipient formulas use independent contexts.
+Casting level is reviewed separately from resource spending. Source-copy identity
+matches native re-enabling, which retains earlier substituted changes. New copies
+store exact activity/profile origins without fabricating chat or clock context.
+
+The server rebuilds the plan, checks both owners and world/source revisions, and
+journals the SDK operation with exact acknowledgement/readback. Both characters
+refresh afterward. Source fingerprints retain compendium and duplicate-source
+identities. Timed/concentration effects, status/rider/dependent graphs, third-party
+hooks, external profiles and other-player requests remain unavailable. Applying an
+effect does not infer a hit/save result or consume a resource.
+
 Character level is derived from visible class records before initial Actor effects.
 `shared/level.ts` separates that base snapshot, the initial-adjusted level used by
 derived preparation, and the final level used by fresh formulas/activity gates.

@@ -6,6 +6,12 @@ world settings, returning `CharacterRulesModel`. The adapter publishes it as
 D&D Beyond-style desktop/mobile sheet. Selecting a stable model cell for a tile
 is layout, not another rule implementation.
 
+Permanent activity-effect application uses the same prepared contexts and
+one-time substitutions as forms and enchantments. `activities/effect-application.ts`
+builds recipient-specific choices and plans; `effects/permanent.ts` shares the
+bounded profile eligibility rules. Re-enabling a matching copy retains its changes.
+Server ownership, freshness, journaling and SDK writes stay outside the rules layer.
+
 ## Organization
 
 - `classes/<identifier>` and `species/<identifier>` share schema maps and supply

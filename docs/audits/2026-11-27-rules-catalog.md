@@ -19,6 +19,29 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — permanent activity effects on owned characters
+
+The [installed-method application oracle](evidence/2026-12-01-activity-effects.json)
+checks new copies, same-source re-enabling, different sources and ownership. The
+module now applies exact owned permanent base profiles to caller-owned characters,
+with independent origin/recipient contexts and optional casting-level selection.
+Re-enabling retains earlier substituted changes, matching native behavior. Source
+copy identity now participates in stale-preview detection; changing that link
+requires a fresh review rather than silently creating a different copy.
+
+Server rules rebuild the payload and recheck both owners, world/source state and
+exact receipts through the existing journal. Uncertain writes are not replayed.
+Resources, hit/save interpretation, another player's request, timed/concentration
+behavior, status/rider/dependency graphs and external profiles remain separate.
+E6/H1 stay partial; the rubric and its denominator are unchanged.
+
+Focused shared-rule and operation checks cover dual actors, self application,
+upcasting, re-enabling, stale identity/world data, ownership and lost receipts.
+The actual dialog passed isolated390/1440px visual/interaction checks, including
+recipient-specific previews, blocked timing, reader restrictions and Escape.
+Screenshots were inspected and the browser closed; no live native writes or
+operator acceptance are claimed. Full checkpoint results are in the ledger.
+
 ## December1 — character level and tier phases
 
 The [installed-method level oracle](evidence/2026-12-01-character-level.json)

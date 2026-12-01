@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "methods": [
+    "EffectApplicationElement._prepareEffectData",
+    "ActiveEffect5e.forApplication"
+  ],
+  "method": "Installed methods executed in an offline VM. Explicit owned Actor collections, scaled chat-associated activity, empty permanent duration changes, recursive merge and literal formula replacement are collaborators. getEffectStart is fixed, not authoritative time. No native browser or write acceptance.",
+  "cases": [
+    {
+      "scenario": "create",
+      "action": "create",
+      "data": {
+        "_id": "profile",
+        "name": "Enduring gift",
+        "type": "base",
+        "transfer": false,
+        "disabled": false,
+        "system": {
+          "changes": [
+            {
+              "key": "system.abilities.str.value",
+              "type": "add",
+              "value": "4",
+              "replacement": "origin",
+              "phase": "initial"
+            },
+            {
+              "key": "system.attributes.ac.bonus",
+              "type": "add",
+              "value": "1",
+              "replacement": "target",
+              "phase": "initial"
+            }
+          ],
+          "origin": {
+            "activity": "Actor.hero.Item.gift.Activity.give",
+            "message": "ChatMessage.review",
+            "profile": "profile"
+          }
+        },
+        "_stats": {
+          "duplicateSource": "Actor.hero.Item.gift.ActiveEffect.profile",
+          "compendiumSource": null
+        },
+        "flags": {
+          "dnd5e": {
+            "scaling": 0,
+            "spellLevel": 1
+          }
+        }
+      }
+    },
+    {
+      "scenario": "same-source",
+      "action": "update",
+      "data": {
+        "_id": "applied",
+        "disabled": false,
+        "duration": {
+          "expired": false
+        },
+        "start": {
+          "time": 123,
+          "combat": null
+        },
+        "flags": {
+          "dnd5e": {
+            "scaling": 0,
+            "spellLevel": 1
+          }
+        },
+        "system": {
+          "origin": {
+            "activity": "Actor.hero.Item.gift.Activity.give",
+            "message": "ChatMessage.review",
+            "profile": "profile"
+          }
+        }
+      }
+    },
+    {
+      "scenario": "different-source",
+      "action": "create",
+      "data": {
+        "_id": "profile",
+        "name": "Enduring gift",
+        "type": "base",
+        "transfer": false,
+        "disabled": false,
+        "system": {
+          "changes": [
+            {
+              "key": "system.abilities.str.value",
+              "type": "add",
+              "value": "4",
+              "replacement": "origin",
+              "phase": "initial"
+            },
+            {
+              "key": "system.attributes.ac.bonus",
+              "type": "add",
+              "value": "1",
+              "replacement": "target",
+              "phase": "initial"
+            }
+          ],
+          "origin": {
+            "activity": "Actor.hero.Item.gift.Activity.give",
+            "message": "ChatMessage.review",
+            "profile": "profile"
+          }
+        },
+        "_stats": {
+          "duplicateSource": "Actor.hero.Item.gift.ActiveEffect.profile",
+          "compendiumSource": null
+        },
+        "flags": {
+          "dnd5e": {
+            "scaling": 0,
+            "spellLevel": 1
+          }
+        }
+      }
+    },
+    {
+      "scenario": "unowned",
+      "error": "DND5E.EFFECT.Application.Warning.Ownership"
+    }
+  ],
+  "limits": "Module applies owned permanent base profiles to caller-owned characters. It does not invent a chat message or clock start, request another player, consume resources, infer a hit/save result, or apply timed/concentration/status/rider/dependent effects. Same-source application re-enables existing changes; new applications substitute origin and recipient data separately."
+}

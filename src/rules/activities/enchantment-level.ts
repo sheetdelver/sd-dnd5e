@@ -17,7 +17,7 @@ export function enchantmentLevelContext(context:RulesContext,item:Record<string,
     }
     levels=[...new Set([...(configurable?[current.level!]:[]),...levels])].filter(level=>Number.isInteger(level)&&level>=1&&level<=9).sort((a,b)=>a-b);
     const selected=requested||defaultLevel;
-    if(requested&&(!/^[1-9]$/.test(requested)||!levels.includes(Number(requested))))throw Error('Choose an available enchantment casting level.');
+    if(requested&&(!/^[1-9]$/.test(requested)||!levels.includes(Number(requested))))throw Error('Choose an available casting level.');
     if(!requested||requested===defaultLevel)return {context,item,levels,selected};
     const copy=structuredClone(item);
     copy.flags={...record(copy.flags),dnd5e:{...record(record(copy.flags).dnd5e),scaling:Number(selected)-base!}};

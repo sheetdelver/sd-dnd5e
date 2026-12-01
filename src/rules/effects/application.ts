@@ -19,8 +19,8 @@ const itemLeaves = ['quantity', 'level', 'levels', 'weight.value', 'price.value'
 /** Native6.1.2 ActiveEffect5e.forApplication + Foundry14 Roll.replaceFormulaData.
  * Substitute once before persistence, without rolling or re-evaluating later.
  * Unknown references stay unavailable rather than becoming zero. */
-export function enchantmentApplicationChanges(context:RulesContext, origin:Record<string,unknown>, target:Record<string,unknown>, changes:unknown, activity:Record<string,unknown>, targetIsActor=false):Record<string,unknown>[] {
-    if(!Array.isArray(changes) || changes.length>256)throw Error('The enchantment changes are unavailable or exceed review limits.');
+export function effectApplicationChanges(context:RulesContext, origin:Record<string,unknown>, target:Record<string,unknown>, changes:unknown, activity:Record<string,unknown>, targetActorContext?:RulesContext):Record<string,unknown>[] {
+    if(!Array.isArray(changes) || changes.length>256)throw Error('The effect changes are unavailable or exceed review limits.');
     const current=executionContext(context);
     const actorData=rollFormulaContext(current,{proficiencyBase:executionProficiency(context),coefficient:0});
     const bindingsFor=(item:Record<string,unknown>,isOrigin:boolean)=>{
@@ -47,17 +47,21 @@ export function enchantmentApplicationChanges(context:RulesContext, origin:Recor
         }
         return data;
     };
-    const originData=bindingsFor(origin,true), targetData=targetIsActor
-        ? Object.fromEntries([...Object.entries(actorData.bindings),...Object.entries(actorData.expressions)].filter(([key])=>actorReference.test(key)&& (key!=='prof'||!!context.options.proficiencyMode)))
+    const targetActorData=targetActorContext?rollFormulaContext(executionContext(targetActorContext),{proficiencyBase:executionProficiency(targetActorContext),coefficient:0}):null;
+    const originData=bindingsFor(origin,true), targetData=targetActorData
+        ? Object.fromEntries([...Object.entries(targetActorData.bindings),...Object.entries(targetActorData.expressions)].filter(([key])=>actorReference.test(key)&& (key!=='prof'||!!targetActorContext?.options.proficiencyMode)))
         : bindingsFor(target,false);
     return changes.map(raw=>{
         const change=structuredClone(record(raw));
-        if(change.replacement && !['origin','target'].includes(String(change.replacement)))throw Error('This enchantment uses an unsupported replacement context.');
+        if(change.replacement && !['origin','target'].includes(String(change.replacement)))throw Error('This effect uses an unsupported replacement context.');
         if(!change.replacement || typeof change.value!=='string' || !change.value.includes('@'))return change;
-        if(change.value.length>4096)throw Error('The enchantment formula exceeds review limits.');
+        if(change.value.length>4096)throw Error('The effect formula exceeds review limits.');
         const bindings=change.replacement==='origin'?originData:targetData;
         change.value=change.value.replace(/@([a-zA-Z][\w.-]*)/g,(match,key)=>Object.hasOwn(bindings,key)?String(bindings[key]):match);
-        if(String(change.value).includes('@'))throw Error('This enchantment needs an unmapped origin or target reference; apply it in Foundry.');
+        if(String(change.value).includes('@'))throw Error('This effect needs an unmapped origin or target reference; apply it in Foundry.');
         return change;
     });
 }
+
+/** Retained internal name for owned-item enchantment callers. */
+export const enchantmentApplicationChanges=effectApplicationChanges;

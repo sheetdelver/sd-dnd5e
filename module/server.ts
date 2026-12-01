@@ -1,3 +1,4 @@
+import {activityEffectRoutes} from '../src/server/routes/activity-effects';
 import {formRoutes} from '../src/server/routes/forms';
 import {activityResponseRoutes} from '../src/server/routes/activity-response';
 import {enchantmentRoutes} from '../src/server/routes/enchantment';
@@ -14,4 +15,4 @@ import { consumptionRoutes } from '../src/server/routes/consumption';
 import { recoveryRoutes } from '../src/server/routes/recovery';
 
 /** Caller-bound content, journal inspection and bounded reviewed health edits. */
-export const apiRoutes: ModuleRouteTable = { ...formRoutes, ...activityResponseRoutes, ...enchantmentRoutes, ...spellCacheRoutes, ...inventoryRoutes, ...contentRoutes, ...commandRoutes, ...healthRoutes, ...recoveryRoutes, ...consumptionRoutes, ...hitDieRoutes, ...deathSaveRoutes, ...damageRoutes };
+export const apiRoutes: ModuleRouteTable = { ...activityEffectRoutes, ...formRoutes, ...activityResponseRoutes, ...enchantmentRoutes, ...spellCacheRoutes, ...inventoryRoutes, ...contentRoutes, ...commandRoutes, ...healthRoutes, ...recoveryRoutes, ...consumptionRoutes, ...hitDieRoutes, ...deathSaveRoutes, ...damageRoutes };

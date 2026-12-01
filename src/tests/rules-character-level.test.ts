@@ -36,7 +36,7 @@ for(const row of evidence.rows){
     const a=actor();a.effects=[effect(11,17)];const prepared=prepareCharacterContext(a,options),c=prepared.context,form=c.owned.find(i=>i._id==='form-item')!;
     assert.equal(activityUnavailable(c,form,'form'),undefined,'Runtime activity visibility uses final level');
     assert.equal(formChoice(c,form,'form')!.profiles.length,1,'Runtime profile gates use final level');
-    const data=enchantmentApplicationChanges(c,form,c.actor,record(record((form.effects as any[])[0]).system).changes,record(record(record(form.system).activities).form),true);
+    const data=enchantmentApplicationChanges(c,form,c.actor,record(record((form.effects as any[])[0]).system).changes,record(record(record(form.system).activities).form),c);
     assert.equal(data[0].value,'17 + 3','One-time effect replacement uses fresh level and cached tier');
     const gated=structuredClone(form);record(record(record(gated.system).activities).form).visibility={identifier:'wizard',level:{min:17}};
     assert.ok(activityUnavailable(c,gated,'form'),'Class-level gate still uses the stored class level');

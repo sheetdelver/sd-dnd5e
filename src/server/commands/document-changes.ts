@@ -7,10 +7,10 @@ import { setProjectedValue } from '../../rules/effects/project';
 import type { CommandDriver, CommandPlan, CommandReceipt } from './journal';
 
 export function characterFingerprint(actor: unknown): string {
-    // Modification timestamps are receipt noise; compendiumSource is identity
-    // used by linked spells and resource targets and must invalidate a review.
+    // Modification timestamps are receipt noise. Source identities used by
+    // linked spells and applied effects must invalidate a review.
     const json = JSON.stringify(actor, (key, value) => key === '_stats' ?
-        (record(value).compendiumSource === undefined ? undefined : {compendiumSource: record(value).compendiumSource}) : value && typeof value === 'object' && !Array.isArray(value)
+        (record(value).compendiumSource === undefined && record(value).duplicateSource === undefined ? undefined : {compendiumSource: record(value).compendiumSource,duplicateSource: record(value).duplicateSource}) : value && typeof value === 'object' && !Array.isArray(value)
         ? Object.fromEntries(Object.keys(value).sort().map(k => [k, value[k]])) : value);
     if (!json || json.length > 8 * 1024 * 1024) throw new SdkError('not_ready', 'Character source exceeds operation bounds');
     return createHash('sha256').update(json).digest('hex');
@@ -101,4 +101,11 @@ export function documentChangesDriver(req: ModuleServerRequest, actorId: string,
             return characterFingerprint(await ownedCharacter(req, actorId)) === characterFingerprint(expected);
         },
     };
+}
+
+// Receipts may include native defaults; every reviewed payload leaf must remain.
+export function containsDocumentFields(actual:unknown,expected:unknown):boolean {
+    if(expected===null||typeof expected!=='object')return actual===expected;
+    if(Array.isArray(expected))return Array.isArray(actual)&&actual.length===expected.length&&expected.every((value,index)=>containsDocumentFields(actual[index],value));
+    return actual!==null&&typeof actual==='object'&&Object.entries(expected).every(([key,value])=>containsDocumentFields(record(actual)[key],value));
 }

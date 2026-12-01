@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict';
+import evidence from '../../docs/audits/evidence/2026-12-01-activity-effects.json';
+import {activityEffectChoice,activityEffectPlan} from '../rules/activities/effect-application';
+import {prepareCharacterContext,evaluateCharacter} from '../rules/evaluate';
+import {ActivityEffectCommands} from '../server/commands/activity-effects';
+import {activityEffectRoutes} from '../server/routes/activity-effects';
+import {CommandJournal} from '../server/commands/journal';
+import {characterFingerprint} from '../server/commands/document-changes';
+import {temporaryHpRuntime} from './fixtures/temporary-hp-runtime';
+import {record} from '../rules/shared/source';
+import {setProjectedValue} from '../rules/effects/project';
+
+const gift:any={_id:'gift',name:'Enduring gift',type:'feat',system:{activities:{give:{type:'utility',name:'Give blessing',duration:{units:'perm'},effects:[{_id:'profile',level:{min:1}},{_id:'late',level:{min:20}}]}}},effects:[
+    {_id:'profile',name:'Enduring gift',type:'base',transfer:false,disabled:true,system:{changes:[
+        {key:'system.abilities.str.value',type:'add',value:'@abilities.str.mod',replacement:'origin',phase:'initial'},
+        {key:'system.attributes.ac.bonus',type:'add',value:'@abilities.dex.mod',replacement:'target',phase:'initial'}
+    ]}},
+    {_id:'late',name:'Late gift',type:'base',system:{changes:[]}}
+]};
+function actor(id='hero'):any{const a:any=temporaryHpRuntime().actor();a._id=id;a.name=id;a.effects=[];a.system.abilities.str={value:id==='hero'?18:10};a.system.abilities.dex={value:id==='hero'?8:12};if(id==='hero')a.items.push(structuredClone(gift));return a;}
+const context=(a=actor())=>prepareCharacterContext(a,{proficiencyMode:'bonus'}).context;
+const origin=actor(),target=actor('friend'),ctx=context(origin),recipient=context(target);
+const choice=activityEffectChoice(ctx,recipient,'gift','give'),plan=activityEffectPlan(ctx,recipient,'gift','give','profile');
+assert.equal(choice.unavailable,undefined);assert.deepEqual(choice.profiles.map(p=>p.id),['profile']);
+assert.deepEqual((record(plan.payload.system).changes as any[]).map(c=>c.value),['4','1'],'Origin and target use different characters');
+const native=evidence.cases.find(c=>c.scenario==='create')! as any;
+assert.deepEqual(record(plan.payload.system).changes,native.data.system.changes);
+assert.deepEqual(plan.payload._stats,native.data._stats);assert.equal(plan.payload.transfer,native.data.transfer);assert.equal(plan.payload.disabled,native.data.disabled);
+assert.equal(record(record(plan.payload.system).origin).activity,native.data.system.origin.activity);
+assert.equal(record(record(plan.payload.system).origin).profile,native.data.system.origin.profile);
+assert.equal(record(record(plan.payload.system).origin).message,undefined,'No fabricated native chat message');
+assert.equal(plan.payload._id,undefined);
+assert.ok(evaluateCharacter(origin,{proficiencyMode:'bonus'}).groups.flatMap(g=>g.sections).some(s=>s.effectApplication?.itemId==='gift'));
+const applied=structuredClone(target);applied.effects=[{...plan.payload,_id:'applied'}];
+assert.equal(context(applied).bindings['abilities.str.value'],14,'Shared preparation consumes the applied effect');
+origin.system.abilities.str.value=20;target.system.abilities.dex.value=18;
+const again=activityEffectPlan(context(origin),context(applied),'gift','give','profile');
+assert.equal(again.existingId,'applied');assert.equal(again.payload['system.changes'],undefined,'Native re-enable keeps earlier substituted changes');
+assert.equal((evidence.cases.find(c=>c.scenario==='same-source')! as any).data.system.changes,undefined);
+assert.equal(activityEffectChoice(context(origin),context(applied),'gift','give').profiles[0].changes[0].endsWith('4'),true);
+assert.equal((evidence.cases.find(c=>c.scenario==='different-source')! as any).action,'create');
+assert.ok((evidence.cases.find(c=>c.scenario==='unowned')! as any).error);
+// Rule evaluation never edits the supplied actors.
+const immutable=actor(),immutableTarget=actor('friend'),saved=JSON.stringify([immutable,immutableTarget]);
+activityEffectPlan(context(immutable),context(immutableTarget),'gift','give','profile');assert.equal(JSON.stringify([immutable,immutableTarget]),saved);
+for(const mutate of [
+    (a:any)=>a.items.at(-1).effects[0].duration={rounds:10},
+    (a:any)=>a.items.at(-1).effects[0].system.isConcealed=true,
+    (a:any)=>a.items.at(-1).effects[0].statuses=['prone'],
+    (a:any)=>a.items.at(-1).effects[0].flags={dnd5e:{dependentOn:'Actor.other.ActiveEffect.parent'}},
+    (a:any)=>a.items.at(-1).system.activities.give.duration={units:'minute'},
+    (a:any)=>a.items.at(-1).system.activities.give.duration={concentration:true},
+    (a:any)=>a.items.at(-1).system.activities.give.effects[0].uuid='Compendium.other.effects.Item.source.ActiveEffect.profile',
+    (a:any)=>a.items.at(-1).system.activities.give.effects[0].riders={items:['other']},
+    (a:any)=>a.items.at(-1).effects[0].system.changes[1].value='@item.level',
+]){const a=actor();mutate(a);assert.throws(()=>activityEffectPlan(context(a),context(actor('friend')),'gift','give','profile'));}
+{
+    const invalid=structuredClone(applied);delete invalid.effects[0]._id;
+    assert.throws(()=>activityEffectPlan(context(actor()),context(invalid),'gift','give','profile'),/identity/);
+}
+{
+    const dependent=structuredClone(applied);dependent.effects.push({_id:'child',type:'base',flags:{dnd5e:{dependentOn:'Actor.friend.ActiveEffect.applied'}},system:{changes:[]}});
+    assert.throws(()=>activityEffectPlan(context(actor()),context(dependent),'gift','give','profile'),/dependent/);
+}
+{
+    const caster=actor(),spell=caster.items.at(-1);spell.type='spell';spell.system.level=1;spell.system.method='spell';spell.system.ability='int';spell.system.duration={units:'perm'};
+    caster.items=caster.items.filter((i:any)=>i.type!=='class');caster.items.push({_id:'wizard',type:'class',system:{identifier:'wizard',levels:3,spellcasting:{progression:'full',ability:'int'}}});
+    spell.effects[0].system.changes[0].value='@item.level + @scaling';
+    const upcast=activityEffectPlan(context(caster),context(actor('friend')),'gift','give','profile','2');
+    assert.equal((record(upcast.payload.system).changes as any[])[0].value,'2 + 2','Native @scaling stringifies to increase plus one');
+    assert.deepEqual(record(record(upcast.payload.flags).dnd5e),{spellLevel:2,scaling:1});
+    assert.throws(()=>activityEffectPlan(context(caster),context(actor('friend')),'gift','give','profile','9'),/casting level/);
+}
+function fixture(){
+    const f=temporaryHpRuntime(),actors=new Map([['hero',actor()],['friend',actor('friend')]]),owners=new Set(actors.keys());let writes=0,fault='';
+    f.req.runtime.documents.get=async(type,id,options)=>{assert.equal(type,'Actor');assert.equal(options?.minOwnership,'owner');return owners.has(id)?structuredClone(actors.get(id)??null):null;};
+    f.req.runtime.documents.effects={
+        create:async(parent,payload)=>{assert.equal(parent.type,'Actor');assert.ok(owners.has(parent.id));writes++;const effect={...structuredClone(payload),_id:`created${writes}`};actors.get(parent.id).effects.push(effect);if(fault==='source')actors.get('hero').name='Concurrent edit';if(fault==='lost')throw Error('Lost acknowledgement');return effect;},
+        update:async(parent,id,patch)=>{assert.equal(parent.type,'Actor');writes++;const effect=actors.get(parent.id).effects.find((e:any)=>e._id===id);for(const[path,value]of Object.entries(patch))setProjectedValue(effect,path,value);return structuredClone(effect);},
+        delete:async()=>{throw Error('Unexpected removal');}
+    };
+    return {...f,actors,owners,writes:()=>writes,fault:(value:string)=>{fault=value;}};
+}
+const selection={itemId:'gift',activityId:'give',targetId:'friend',level:''};
+{
+    const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),source=JSON.stringify(f.actors.get('hero'));
+    const preview=await commands.preview(f.req,'hero',selection);
+    assert.equal((await commands.apply(f.req,'hero','apply',selection,'profile',preview.token)).phase,'confirmed');
+    assert.equal(JSON.stringify(f.actors.get('hero')),source);assert.deepEqual(f.actors.get('friend').items,actor('friend').items);
+    assert.equal((await commands.apply(f.req,'hero','apply',selection,'profile',preview.token)).phase,'confirmed');assert.equal(f.writes(),1);
+    f.actors.get('hero').system.abilities.str.value=20;f.actors.get('friend').effects[0].disabled=true;
+    const fresh=await commands.preview(f.req,'hero',selection);
+    assert.equal((await commands.apply(f.req,'hero','enable',selection,'profile',fresh.token)).phase,'confirmed');assert.equal(f.writes(),2);
+    assert.deepEqual(f.actors.get('friend').effects[0].system.changes.map((c:any)=>c.value),['4','1']);
+    const self={...selection,targetId:'hero'},selfPreview=await commands.preview(f.req,'hero',self);
+    assert.equal((await commands.apply(f.req,'hero','self',self,'profile',selfPreview.token)).phase,'confirmed');assert.equal(f.writes(),3);
+    f.owners.delete('friend');await assert.rejects(commands.status(f.req,'hero','apply'),/ownership/);
+    await assert.rejects(commands.preview(f.req,'hero',selection),/ownership/);
+}
+for(const identity of ['hero','friend']){
+    const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),preview=await commands.preview(f.req,'hero',selection);
+    f.actors.get(identity).name='Changed';
+    assert.equal((await commands.apply(f.req,'hero','stale',selection,'profile',preview.token)).phase,'rejected-zero-write');assert.equal(f.writes(),0);
+}
+{
+    const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),preview=await commands.preview(f.req,'hero',selection);
+    Object.assign(f.world().identity,{contextRevision:f.world().identity.contextRevision+1});
+    assert.equal((await commands.apply(f.req,'hero','world-change',selection,'profile',preview.token)).phase,'rejected-zero-write');assert.equal(f.writes(),0);
+}
+{
+    const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal());f.actors.get('friend').effects=[{...plan.payload,_id:'applied'}];
+    const preview=await commands.preview(f.req,'hero',selection),old=characterFingerprint(f.actors.get('friend'));
+    f.actors.get('friend').effects[0]._stats.duplicateSource='Actor.other.Item.gift.ActiveEffect.profile';
+    assert.notEqual(characterFingerprint(f.actors.get('friend')),old,'Copy-source identity participates in stale review detection');
+    assert.equal((await commands.apply(f.req,'hero','changed-link',selection,'profile',preview.token)).phase,'rejected-zero-write');assert.equal(f.writes(),0);
+}
+for(const fault of ['lost','source']){
+    const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),preview=await commands.preview(f.req,'hero',selection);f.fault(fault);
+    assert.notEqual((await commands.apply(f.req,'hero',fault,selection,'profile',preview.token)).phase,'confirmed');
+    await commands.apply(f.req,'hero',fault,selection,'profile',preview.token);assert.equal(f.writes(),1,'Uncertain writes are not replayed');
+}
+{
+    const f=fixture();Object.assign(f.req,{method:'POST',json:async()=>({action:'apply',actorId:'hero',operationId:'injected',...selection,profileId:'profile',token:'x',payload:{}})});
+    const response=await activityEffectRoutes['activity/effects'](f.req,{params:Promise.resolve({systemId:'dnd5e',route:['activity','effects']})}) as {status:number};assert.equal(response.status,400);assert.equal(f.writes(),0);
+}
+console.log('Permanent activity effects: independent recipient data, native identity/re-enable, stale previews, ownership and no-replay PASS');
