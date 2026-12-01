@@ -117,7 +117,7 @@ console.log('Permanent enchantment application: profile levels, item restriction
     assert.equal((record(enchantmentPlan(context(a),'infusion','enchant','armor','profile','apply').payload!.system).changes as any[])[0].value,'3','Application sees current actor proficiency');
     const dice=prepareCharacterContext(a,{rulesVersion:'modern',proficiencyMode:'dice'}).context;
     assert.equal((record(enchantmentPlan(dice,'infusion','enchant','armor','profile','apply').payload!.system).changes as any[])[0].value,'1d6','Native proficiency object is substituted symbolically');
-    for(const reference of ['@activity.value','@consumed.spellSlots','@item.uses.max','@item.level','@mod','@__proto__','@scale.missing.value']) {
+    for(const reference of ['@activity.value','@consumed.spellSlots','@item.level','@__proto__','@scale.missing.value']) {
         a.items[1].effects[0].system.changes[0].value=reference;
         assert.throws(()=>enchantmentPlan(context(a),'infusion','enchant','armor','profile','apply'),/unmapped/,reference);
     }
@@ -243,3 +243,31 @@ for(const modify of [
  assert.equal(f.writes(),0);
 }
 console.log('Enchantment rider copies: disabled staging, exact remapping, source preservation, full removal and interrupted-copy fencing PASS');
+
+{
+ const a=structuredClone(actor);a.items[1].system.uses={max:'@prof + 2',spent:1};
+ a.items[2].system.uses={max:'6',spent:2};
+ a.items[1].flags={dnd5e:{scaling:2}};
+ a.items[1].system.activities.enchant.uses={max:'@item.uses.max + 1',spent:2};
+ a.items[1].effects[0].system.changes=[
+  {key:'name',type:'override',value:'Grant @item.uses.value / @activity.uses.max / @mod / @scaling / @scaling.increase',replacement:'origin'},
+  {key:'system.description.value',type:'override',value:'Target @item.uses.value / @item.uses.max / @scaling',replacement:'target'},
+ ];
+ const c=context(a),p=enchantmentPlan(c,'infusion','enchant','armor','profile','apply');
+ assert.deepEqual((record(p.payload!.system).changes as any[]).map(row=>row.value),['Grant 3 / 5 / 0 / 3 / 2','Target 4 / 6 / 1']);
+ // Current proficiency changes the fresh actor reference, not prepared maxima.
+ a.effects=[{type:'base',system:{changes:[{key:'system.attributes.prof',type:'override',value:5,phase:'final'}]}}];
+ a.items[1].effects[0].system.changes[0].value='@prof / @item.uses.max / @activity.uses.max';
+ const changed=enchantmentPlan(context(a),'infusion','enchant','armor','profile','apply');
+ assert.equal((record(changed.payload!.system).changes as any[])[0].value,'5 / 4 / 5');
+ a.items[1].effects[0].system.changes[1].value='@mod';
+ assert.throws(()=>enchantmentPlan(context(a),'infusion','enchant','armor','profile','apply'),/unmapped/,'Item target does not inherit the originating activity modifier');
+}
+{
+ const a=structuredClone(actor);a.system.abilities.cha={value:18};
+ a.items[1].type='spell';Object.assign(a.items[1].system,{level:0,ability:'cha'});a.items[0].system.levels=11;
+ a.items[1].system.activities.enchant.effects[0].level={min:0,max:20};
+ a.items[1].effects[0].system.changes=[{key:'name',type:'override',value:'@mod / @item.level / @scaling',replacement:'origin'}];
+ assert.equal((record(enchantmentPlan(context(a),'infusion','enchant','armor','profile','apply').payload!.system).changes as any[])[0].value,'4 / 0 / 3');
+}
+console.log('Enchantment formula context: activity modifier, item/activity prepared uses, default/cantrip scaling and origin/target isolation PASS');

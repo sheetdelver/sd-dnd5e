@@ -79,7 +79,7 @@ export function enchantmentChoice(context: RulesContext, item: Record<string, un
         const applications=profiles.map(profile=>{
             try {
                 if(profile.unavailable)return {...profile,changes:[]};
-                const changes=enchantmentApplicationChanges(context,item,target,record(effects(item).find(effect=>effect._id===profile.id)!.system).changes);
+                const changes=enchantmentApplicationChanges(context,item,target,record(effects(item).find(effect=>effect._id===profile.id)!.system).changes,activity);
                 const riders=enchantmentRiders(item,effects(item).find(effect=>effect._id===profile.id)!,refs.find(ref=>ref._id===profile.id)!);
                 return {id:profile.id,label:profile.label,changes:[...changes.map(changeSummary),
                     ...riders.activities.map(row=>`Grants activity: ${text(row.data.name)??row.sourceId}`),
@@ -118,6 +118,6 @@ export function enchantmentPlan(context: RulesContext, itemId: string, activityI
     delete payload._id; delete payload.id; delete payload.uuid; delete payload.origin;
     payload.disabled = false; payload.transfer = true;
     payload.flags = {...record(payload.flags), dnd5e: {...record(record(payload.flags).dnd5e), enchantmentProfile: profileId}};
-    payload.system = {...record(payload.system), changes:enchantmentApplicationChanges(context,item,context.owned.find(target=>target._id===targetId)!,record(payload.system).changes), origin: {activity: origin(context, itemId, activityId), profile: profileId}};
+    payload.system = {...record(payload.system), changes:enchantmentApplicationChanges(context,item,context.owned.find(target=>target._id===targetId)!,record(payload.system).changes,activity), origin: {activity: origin(context, itemId, activityId), profile: profileId}};
     return {action, targetId, payload, riders, label: `Apply ${profile.label} to ${target.label}`};
 }

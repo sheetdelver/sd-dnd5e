@@ -19,6 +19,21 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — enchantment activity formula context
+
+Native EnchantActivity.applyEnchantment passes the activity to forApplication;
+its modifier, owning-item counters and activity uses were previously omitted.
+Shared casting/resource/scaling mappings now supply those fields and preserve
+origin/target isolation. Non-spell enchant activities have modifier0; spell
+activities use their resolved casting ability. Item targets have no activity
+modifier. Capacities remain prepared while direct actor references use final values.
+
+The focused regression failed before implementation, then passed for item/activity
+uses, final proficiency, cantrip scaling and target isolation.478-file typing also
+passes. This adds formula context, not linked casting or consumption execution;
+unknown references still produce an explicit unavailable result. The preceding
+full71-suite/9-tooling checkpoint remains the full baseline.
+
 ## November30 — staged enchantment rider creation
 
 Same-item permanent rider activities and base effects now use the existing

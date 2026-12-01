@@ -2,6 +2,13 @@
 
 ## Current rules architecture
 
+Enchantment application uses the originating activity's casting modifier,
+prepared item/activity use counters and ordinary/cantrip scaling. The target
+retains its own item context, without an invented activity modifier. Current
+actor references can change with final effects while prepared resource capacities
+remain fixed; substitutions are stored once. Linked casting/consumption context
+is still unavailable here.
+
 Permanent enchantments can grant up to32 same-item activities/effects. The server
 stages the parent disabled, confirms copied effects and activities (including
 remapped effect and forward references), and enables it last. Native creation
@@ -2529,7 +2536,7 @@ leaves (quantity, class levels, weight, price and base armor) use the respective
 origin or target item. The dialog shows target-specific resolved changes; the
 server independently rebuilds them and accepts IDs, never a client effect payload.
 Stored substitutions do not drift after later level or item changes. Unmapped
-activity/modifier/consumption/scaling references remain explicit exceptions.
+activity internals, linked casting and consumption references remain explicit exceptions.
 
 This workflow supports permanent owned profiles only. External profile UUIDs,
 external/nested rider documents, timed/concentration effects and unresolved origin/target

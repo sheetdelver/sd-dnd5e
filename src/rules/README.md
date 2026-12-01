@@ -150,7 +150,8 @@ caller-readable source; same-source refresh updates casting adjustments while
 preserving content and resources. Source replacement and optional linked upcasting
 remain pending. `enchantment.ts` supplies profile/target choices and permanent application
 payloads. `effects/application.ts` substitutes qualified origin/target references
-once and feeds target-specific previews. Unknown runtime references remain
+once and feeds target-specific previews, including activity casting modifiers,
+prepared uses and ordinary/cantrip scaling. Unknown runtime references remain
 unavailable. UI selects IDs only; command handlers revalidate and apply through the
 SDK journal. Bounded same-item rider activities/effects are copied with remapped
 identities before enabling their enchantment. Timed, nested, linked-spell and
