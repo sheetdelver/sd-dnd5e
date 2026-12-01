@@ -428,3 +428,7 @@ formulas compose the requested operation. Unknown custom operations stay explici
 Save activity normalization also accepts native legacy scalar ability fields.
 Conversion happens once on the private source copy, before modifiers, target labels
 and response descriptors are built; invalid identifiers are not repaired by name.
+
+Cost inspection shares `scaledConsumptionFormula` and `activityFormulaBindings`
+with reviewed spending. Supported rolled costs show the unrolled expression;
+unknown references remain pending, and inspection does not sample or apply costs.

@@ -1,7 +1,7 @@
 import {hasApplicableEffectProfiles} from './effect-application';
 import {formChoice} from './forms';
 import {itemFormulaContext} from '../shared/item-proficiency';
-import {activityOriginAbility} from './context';
+import {activityFormulaBindings,activityOriginAbility} from './context';
 import {executionExpressions} from '../shared/phase-values';
 import {formulaAnnotationData} from '../shared/dice-expression';
 import {activityResponseCells} from './responses';
@@ -17,7 +17,7 @@ import { executionBindings, executionContext } from '../shared/phase-values';
 import {damageRuleBonuses, type DamageRuleBonus} from './damage-rules';
 import { ammunitionDamage } from './ammunition';
 import { weaponRollChoices, weaponDamageSource } from './weapon-modes';
-import { consumptionDescriptor } from './consumption';
+import { consumptionDescriptor,scaledConsumptionFormula } from './consumption';
 import { boundFormula, boundConstant, simpleRollFormula, scaledDamageFormula, criticalDamageFormula } from './formulas';
 import { resourceEdit } from '../shared/controls';
 import { attackCell, attackProfile } from './attack';
@@ -42,21 +42,26 @@ function resolveItem(target: string, context: RulesContext): Record<string, unkn
 function costCells(item: Record<string, unknown>, activity: Record<string, unknown>, context: RulesContext, bindings: Record<string, number>): RuleCell[] {
     const consumption = record(activity.consumption), targets = consumption.targets;
     if (targets !== undefined && !Array.isArray(targets)) return [{ id: 'costs', label: 'Resource costs', state: 'pending', value: null, note: 'Malformed consumption targets.' }];
-    return (Array.isArray(targets) ? targets : []).map((raw, index): RuleCell => {
-        const row = record(raw), type = text(row.type) ?? 'activityUses', target = text(row.target), amount = formula(row.value ?? '1', bindings);
-        const base: RuleCell = { id: `cost-${index}`, label: amount !== null && amount < 0 ? 'Resource recovery' : 'Resource cost', state: 'pending', value: null, note: NOTE };
-        if (amount === null) return { ...base, note: 'Resource cost formula is unresolved.' };
-        const quantity = Math.abs(amount);
-        if (type === 'activityUses') return { ...base, state: 'base', value: `${quantity} activity use(s)` };
+    if(!Array.isArray(targets)||!targets.length)return [];
+    bindings=activityFormulaBindings(context,item,activity,bindings);
+    return targets.map((raw, index): RuleCell => {
+        const row = record(raw), type = text(row.type) ?? 'activityUses', target = text(row.target);
+        const expression=scaledConsumptionFormula(row.value??'1','',0,bindings,executionExpressions(context));
+        const amount=expression===null?null:formula(expression,{}),rolled=expression!==null&&amount===null;
+        const base: RuleCell = { id: `cost-${index}`, label: rolled?'Resource change':amount !== null && amount < 0 ? 'Resource recovery' : 'Resource cost', state: 'pending', value: null,
+            note: rolled?'Roll and confirm this amount in resource review. Positive results spend resources; negative results restore them.':NOTE };
+        if (expression === null) return { ...base, note: 'Resource cost formula is unresolved.' };
+        const quantity = amount===null?expression:Math.abs(amount),state=rolled?'source':'base';
+        if (type === 'activityUses') return { ...base, state, value: `${quantity} activity use(s)` };
         if (type === 'itemUses' || type === 'material') {
             const owned = target ? resolveItem(target, context) : item;
             if (!owned) return { ...base, note: 'Referenced resource is missing, ambiguous or concealed. No content lookup or same-name substitution is performed.' };
             const count = type === 'itemUses' ? resourceSummary(record(owned.system).uses,preparedResourceBindings(context,owned),context.expressions).value : number(record(owned.system).quantity);
-            return { ...base, state: 'base', value: `${quantity} ${type === 'itemUses' ? 'use(s)' : 'item(s)'}: ${itemName(owned)}`, detail: count === null ? 'Pool amount unresolved' : `Pool: ${count}` };
+            return { ...base, state, value: `${quantity} ${type === 'itemUses' ? 'use(s)' : 'item(s)'}: ${itemName(owned)}`, detail: count === null ? 'Pool amount unresolved' : `Pool: ${count}` };
         }
         if (type === 'hitDice') return { ...base, state: 'source', value: `${quantity} hit dice (${target ?? 'no pool selected'})`, note: 'Review resource cost to check remaining hit dice.' };
         if (type === 'spellSlots') return { ...base, state: 'source', value: `${quantity} spell slot(s), level ${target ?? '?'}`, note: 'Review resource cost to check the selected pool.' };
-        if (type === 'attribute') return { ...base, state: 'source', value: `${quantity} ${amount < 0 ? 'to' : 'from'} ${target ?? 'no counter selected'}`, note: 'Supported source counters are validated when reviewing resource costs.' };
+        if (type === 'attribute') return { ...base, state: 'source', value: `${quantity} ${amount===null?'against':amount < 0 ? 'to' : 'from'} ${target ?? 'no counter selected'}`, note: 'Supported source counters are validated when reviewing resource costs.' };
         return { ...base, note: `Consumption type ${type} requires manual resolution.` };
     });
 }

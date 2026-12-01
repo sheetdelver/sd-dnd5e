@@ -2,6 +2,12 @@
 
 ## Current rules architecture
 
+Activity cost inspection reuses the consumption engine's bounded formula binding
+and fresh activity context. Deterministic costs show quantities; supported dice
+show an unrolled resource change for review, not a missing-rule placeholder.
+Unknown references stay unavailable. Inspection neither rolls nor spends, and
+resource review remains authoritative for scaling, affordability and writes.
+
 Private source normalization follows native Save activity migration: a nonempty
 scalar save ability becomes a one-element array, and an empty string becomes an
 empty array. Current arrays and malformed non-string inputs are preserved for

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Clarify rolled resource costs
+
 - Preserve granted creature activities
 
 - Restore legacy saving-throw responses

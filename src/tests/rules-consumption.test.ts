@@ -11,6 +11,26 @@ import { consumptionRoutes } from '../server/routes/consumption';
 import { CommandJournal } from '../server/commands/journal';
 import { temporaryHpRuntime } from './fixtures/temporary-hp-runtime';
 import { record } from '../rules/shared/source';
+
+// Inspection and spending must agree that bounded rolled costs are supported;
+// an unrolled formula is not an unavailable rule or a fabricated zero cost.
+{
+ const actor:any={_id:'hero',type:'character',system:{abilities:{str:{value:16}}},items:[
+  {_id:'bag',name:'Bag',type:'equipment',system:{uses:{max:'20',spent:15},activities:{refill:{type:'utility',
+   consumption:{spellSlot:false,targets:[{type:'itemUses',value:'-3d4'}]}}}}},
+ ]};
+ const before=structuredClone(actor),prepared=prepareCharacterContext(actor);
+ const model=evaluateCharacter(actor),row=model.groups.find(g=>g.id==='activities')!.sections.find(s=>s.itemId==='bag')!;
+ const cost=row.cells.find(c=>c.id==='cost-0')!;
+ assert.equal(cost.state,'source');assert.equal(cost.label,'Resource change');
+ assert.equal(cost.value,'-3d4 use(s): Bag');assert.match(cost.note!,/roll.*review/i);
+ const plan=planConsumption(prepared.context,prepared.sourceContext,'bag','refill','');
+ assert.deepEqual(plan.issues,[]);assert.equal(plan.rolls[0].formula,'-3d4');
+ assert.deepEqual(actor,before);
+ actor.items[0].system.activities.refill.consumption.targets[0].value='@unknown';
+ const unresolved=evaluateCharacter(actor).groups.find(g=>g.id==='activities')!.sections[0].cells.find(c=>c.id==='cost-0')!;
+ assert.equal(unresolved.state,'pending');assert.equal(unresolved.value,null);
+}
 import { setProjectedValue } from '../rules/effects/project';
 
 const source: any = { _id: 'hero', type: 'character', system: {

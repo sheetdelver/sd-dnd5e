@@ -19,6 +19,21 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — supported cost inspection
+
+The content sweep exposed another misleading pending state: eight item records
+have bounded rolled costs that execution already supports, but inspection used a
+deterministic-only parser. Cost cells now share the execution formula qualifier
+and activity context. They show the unrolled resource change and direct the player
+to review it. Unknown references remain pending; inspection never rolls or writes.
+
+The94f8f3f baseline failed the `-3d4` display regression. The corrected model and
+resource plan agree on the formula, preserve source and keep unresolved references
+unavailable. Existing native signed-resource/scaling evidence remains applicable;
+this is integration coverage, not an additional native rule or rubric increase.
+Full83 module suites plus9 tooling suites/62checks,533-file typing and738 relative
+Markdown links pass at this checkpoint; no live acceptance is claimed.
+
 ## December1 — creature definitions in item grants
 
 Ordinary granted items can retain Summon/Transform activity definitions. Copying
