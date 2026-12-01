@@ -404,6 +404,16 @@ console.log('Linked item formula context: source/target isolation, flag preceden
  assert.ok(choice.targets.find(t=>t.id==='armor')!.profiles[0].changes.some(change=>change.includes('5 + 3')),'Native explicit level and linked Scaling retain different precedence');
  assert.equal((record(enchantmentPlan(c,'infusion','enchant','armor','profile','apply','5').payload!.system).changes as any[])[0].value,'5 + 3');
  assert.throws(()=>enchantmentPlan(c,'infusion','enchant','armor','profile','apply','6'),/casting level/);
+ const alternate=structuredClone(linked);
+ alternate.items.at(-1).system.activities.alternate={type:'forward',name:'Alternate cast',activity:{id:'cast'},consumption:{scaling:{allowed:true,max:'6'}}};
+ alternate.items[1].system.activities.enchant.effects[0].level={min:6,max:6};
+ const forward=context(alternate),forwardChoice=enchantmentChoice(forward,forward.owned[1],'enchant','6')!;
+ assert.deepEqual(forwardChoice.levels?.map(row=>row.value),['1','2','3','4','5','6']);
+ assert.ok(forwardChoice.targets.find(t=>t.id==='armor')!.profiles[0].changes.some(change=>change.includes('6 + 3')));
+ alternate.items.at(-1).system.activities.alternate.visibility={level:{min:20}};
+ const hidden=context(alternate);
+ assert.throws(()=>enchantmentChoice(hidden,hidden.owned[1],'enchant','6'),/casting level/,'Unavailable Forward method cannot widen choices');
+
 }
 
 

@@ -277,7 +277,12 @@ formulas share that rule. The clone flag controls `@item.level`; zero usage
 increase preserves its existing value or linked fallback.
 
 Check/Save activities expose current-character rolls and an optional owned-character
-response action. Associated
+response action. `activities/activity-level.ts` supplies the same private selected
+spell context used by effect application; eligible Cast/Forward methods share
+`linkedRollLevels` with damage rolls. Prepared item/actor associations are retained,
+and original flags/slots remain unchanged. The response dialog offers valid levels;
+server preview, token and replay checks bind the selection. DC and origin activity
+bonuses use that selected level while responder checks remain independently prepared. Associated
 skills/tools use native default abilities unless the activity overrides them;
 training, conditional bonuses, modes and limits reuse the shared check evaluator.
 Origin activity bonuses and DCs are prepared separately from the responder's

@@ -39,6 +39,22 @@ assert.throws(()=>activityResponsePlan(concealed,target,options,'challenge','sav
 const unqualified=structuredClone(target);unqualified.effects=[{name:'Unknown',system:{changes:[{key:'system.unmapped',type:'override',value:1,phase:'initial'}]}}];
 assert.throws(()=>activityResponsePlan(origin,unqualified,options,'challenge','save'),/unresolved/);
 
+// The origin's selected spell level supplies its DC and activity bonus; the
+// responder retains its independently prepared saving throw and no slots spend.
+{
+    const caster=structuredClone(origin),spell=caster.items[1];
+    spell.type='spell';spell.system.level=1;spell.system.method='spell';spell.system.sourceItem='class:wizard';
+    spell.system.activities.save.save={ability:['dex'],bonus:'@item.level',dc:{calculation:'',formula:'10 + @item.level'}};
+    const before=structuredClone(caster);
+    const plan=activityResponsePlan(caster,target,options,'challenge','save','3');
+    assert.equal(plan.dc,13,'Selected origin level3 supplies the save DC');
+    assert.equal(rollFormula(plan.rolls[0]),'1d20+7','Responder save4 plus origin level3');
+    assert.deepEqual(plan.levels.map(row=>row.value),['1','2','3']);
+    assert.equal(plan.selectedLevel,'3');
+    assert.throws(()=>activityResponsePlan(caster,target,options,'challenge','save','4'),/casting level/);
+    assert.deepEqual(caster,before);
+}
+
 function runtime(){
     const f=temporaryHpRuntime();Object.assign(f.actor(),structuredClone(origin));
     const responder=structuredClone(target),requests:any[]=[];let owns=true,lost=false,reads=0,mutateAt=0;
@@ -100,5 +116,25 @@ console.log('Activity responses: independent source/recipient rules, two-owner a
     assert.equal((await route(request(body,'GET'))).status,405);
     assert.equal((await route(request({...body,formula:'1d20+99'}))).status,400);
     const response=await route(request(body));assert.equal(response.status,200);
-    assert.deepEqual(Object.keys((await response.json()).preview).sort(),['label','rolls','token']);
+    assert.deepEqual(Object.keys((await response.json()).preview).sort(),['label','levels','rolls','selectedLevel','token']);
 }
+
+// The selected level belongs to the preview token and journal identity; clients
+// cannot replay a lower-level preview at another level or repeat a confirmed roll.
+{
+    const f=runtime(),caster=f.actor() as any,spell=caster.items[1];
+    spell.type='spell';spell.system.level=1;spell.system.method='spell';spell.system.sourceItem='class:wizard';
+    spell.system.activities.save.save={ability:['dex'],bonus:'@item.level',dc:{calculation:'',formula:'10 + @item.level'}};
+    const commands=new ActivityResponseCommands(new CommandJournal()),selected={...selection,level:'3'};
+    const preview=await commands.preview(f.req,'origin',selected);
+    assert.equal(preview.dc,13);assert.equal(preview.selectedLevel,'3');
+    const mismatch=await commands.roll(f.req,'origin','wrong-level',{...selection,level:'2'},preview.token,preview.rolls[0].key,{});
+    assert.equal(mismatch.phase,'rejected-zero-write');assert.equal(f.requests.length,0);
+    const result=await commands.roll(f.req,'origin','scaled-response',selected,preview.token,preview.rolls[0].key,{});
+    assert.equal(result.phase,'confirmed');assert.match(result.message,/DC 13/);
+    assert.equal(f.requests[0].formula,'1d20+7');assert.equal(f.writes(),0);
+    await commands.roll(f.req,'origin','scaled-response',selected,preview.token,preview.rolls[0].key,{});assert.equal(f.requests.length,1);
+    await assert.rejects(commands.roll(f.req,'origin','scaled-response',{...selection,level:'2'},preview.token,preview.rolls[0].key,{}),/another response/);
+    await assert.rejects(commands.preview(f.req,'origin',{...selection,level:'03'}),/casting level/);
+}
+console.log('Scaled activity responses: qualified shared levels, independent recipient, source preservation and journal binding PASS');

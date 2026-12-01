@@ -8,7 +8,7 @@ import {record} from '../../rules/shared/source';
 import {ownedCharacter,characterFingerprint} from './document-changes';
 import {CommandJournal,commandJournal,type CommandRecord} from './journal';
 
-export interface ResponseSelection {itemId:string;activityId:string;targetId:string}
+export interface ResponseSelection {itemId:string;activityId:string;targetId:string;level?:string}
 function settings(req:ModuleServerRequest){
     const rules=resolveRulesContext(req.runtime.world?.snapshot());
     if(rules.status!=='supported')throw new SdkError('not_ready','World rules unavailable');
@@ -19,18 +19,18 @@ export class ActivityResponseCommands {
     async preview(req:ModuleServerRequest,actorId:string,selection:ResponseSelection){
         const rules=settings(req),source=await ownedCharacter(req,actorId),target=await ownedCharacter(req,selection.targetId);
         let plan:ReturnType<typeof activityResponsePlan>;
-        try{plan=activityResponsePlan(source,target,catalogOptions(rules),selection.itemId,selection.activityId);}
+        try{plan=activityResponsePlan(source,target,catalogOptions(rules),selection.itemId,selection.activityId,selection.level);}
         catch(cause){throw new SdkError('not_ready',(cause as Error).message);}
         req.runtime.world!.assertRevision(rules.identity!.contextRevision);
         const fingerprints={source:characterFingerprint(source),target:characterFingerprint(target)};
         return {...plan,targetName:String(target.name??'Character'),fingerprints,revision:rules.identity!.contextRevision,
-            token:characterFingerprint({...fingerprints,identity:rules.identity,...selection})};
+            token:characterFingerprint({...fingerprints,identity:rules.identity,...selection,level:selection.level??''})};
     }
     async roll(req:ModuleServerRequest,actorId:string,operationId:string,selection:ResponseSelection,token:string,key:string,options:Record<string,unknown>){
         const existing=await this.journal.inspect(req,actorId,operationId);
         if(existing){
             const intent=record(existing.plan.intent);
-            if(intent.targetId!==selection.targetId||intent.itemId!==selection.itemId||intent.activityId!==selection.activityId||intent.key!==key||intent.token!==token||characterFingerprint(intent.options)!==characterFingerprint(options))throw new SdkError('conflict','Operation belongs to another response.');
+            if(intent.targetId!==selection.targetId||intent.itemId!==selection.itemId||intent.activityId!==selection.activityId||(intent.level??'')!==(selection.level??'')||intent.key!==key||intent.token!==token||characterFingerprint(intent.options)!==characterFingerprint(options))throw new SdkError('conflict','Operation belongs to another response.');
             return this.view(req,existing);
         }
         if(Object.keys(options).some(key=>!['rollMode','advantage','situationalBonus'].includes(key)))throw new SdkError('validation','Unsupported response choices');

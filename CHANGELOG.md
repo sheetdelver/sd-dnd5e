@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Share casting-level response choices
+
 - Correct linked formula scaling
 
 - Unify item-effect actor predicates

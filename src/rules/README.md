@@ -257,7 +257,7 @@ Activity responses reuse `shared/rolls.ts` and `activities/responses.ts` for abi
 
 `shared/rest-expiry.ts` includes exact local Cast spell caches in effect-bundle closure. Cache identity requires the activity link and matching source UUID; ambiguous/concealed copies cannot be silently deleted.
 
-`activities/enchantment-level.ts` validates ordinary/linked casting-level choices and produces a private application context. Preview and server application reuse it; actor preparation is not repeated on already projected data.
+`activities/activity-level.ts` validates ordinary/linked/Forward casting-level choices and produces a private context shared by response rolls and effect application. Preview and server execution retain prepared associations without repeating actor effects. The selected level is part of response token/replay identity; original flags and resources stay unchanged.
 
 Leveled-condition status grants precede initial actor predicates; optional automation settings change penalties, not the condition’s prepared level or granted statuses.
 

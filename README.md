@@ -8,7 +8,7 @@ Support is still in development.
 - Themed character sheets, persistent statistics and mobile navigation.
 - Shared class/species progression, stats, equipment and spellcasting calculations.
 - Consistent sheet, dashboard and combat health summaries.
-- Activity checks, saves and permanent effect application for characters you own, including linked profiles.
+- Activity checks, saves and permanent effects for owned characters, with casting-level choices and linked profiles.
 - Skill/tool checks with ability, combined-training and travel-pace choices.
 - Ability checks, saves, attacks and damage/healing rolls with weapon, ammunition and cast-level/critical choices.
 - Damage/healing and maximum-HP adjustments, death saves, hit dice and spell-slot controls.

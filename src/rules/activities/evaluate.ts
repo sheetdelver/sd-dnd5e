@@ -10,7 +10,7 @@ import { actionContextCells } from '../shared/action-context';
 import {activityUnavailable} from './availability';
 import {enchantmentChoice} from './enchantment';
 import {spellCacheChoice} from './spell-cache';
-import {linkedResourceCauses,linkedSpell,itemRollLevel} from './linked-spell';
+import {linkedRollLevels,linkedSpell,itemRollLevel} from './linked-spell';
 import {activityScaling, formulaScaling, scalingBindings} from './scaling';
 import {resolveForward} from './forward';
 import { executionBindings, executionContext } from '../shared/phase-values';
@@ -71,8 +71,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             const unavailable = activityUnavailable(context, item, key);
             const forwarded=resolveForward(item,raw);
             const activity = forwarded.activity, type = text(activity.type) ?? 'unknown', isSpell = item.type === 'spell';
-            const alternateLevels=linkedResourceCauses(context,item,activity,linked).flatMap(cause=>cause.castLevels?.map(option=>Number(option.value))??(cause.defaultCastLevel?[Number(cause.defaultCastLevel)]:[]));
-            const rollLevels=alternateLevels.length?[...new Set([...(linked.levels??[defaultLevel]),...alternateLevels])].sort((a,b)=>a-b):linked.levels;
+            const rollLevels=linkedRollLevels(context,item,activity,linked,defaultLevel);
             const strength = activityScaling(context, item, activity);
             const castingAbility = isSpell ? casting.activityAbilities.get(item) ?? null : casting.defaultAbility;
             const save = record(type === 'check' ? activity.check : activity.save), dc = record(save.dc);

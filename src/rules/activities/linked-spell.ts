@@ -61,6 +61,13 @@ export function linkedResourceCauses(context:RulesContext,spell:Record<string,un
     });
 }
 
+/** Roll/application choices combine the canonical Cast and eligible Forward
+ * methods. Resource review still validates one selected method's own limits. */
+export function linkedRollLevels(context:RulesContext,spell:Record<string,unknown>,activity:Record<string,unknown>,linked=linkedSpell(context,spell),defaultLevel=itemRollLevel(context,spell,linked).level??0):number[]|undefined {
+    const alternatives=linkedResourceCauses(context,spell,activity,linked).flatMap(cause=>cause.castLevels?.map(option=>Number(option.value))??(cause.defaultCastLevel?[Number(cause.defaultCastLevel)]:[]));
+    return alternatives.length?[...new Set([...(linked.levels??[defaultLevel]),...alternatives])].sort((a,b)=>a-b):linked.levels;
+}
+
 /** Native6.1.2 SpellData.linkedActivity / CastActivity.cachedSpell.
  * Resolve an existing owned cache by identity, never by the spell's name or a
  * second source lookup. This does not create a cache or perform native use hooks.

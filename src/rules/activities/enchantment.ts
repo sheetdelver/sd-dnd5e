@@ -1,6 +1,6 @@
 import {executionLevel} from '../shared/level';
 import {CONDITION_STATUS_LABELS_606} from '../../logic/native/6.0.6/condition-identities';
-import {enchantmentLevelContext} from './enchantment-level';
+import {activityLevelContext} from './activity-level';
 import {enchantmentApplicationChanges} from '../effects/application';
 import {ownedEffectRemoval} from '../shared/rest-expiry';
 import {activityUnavailable} from './availability';
@@ -51,7 +51,7 @@ function permanentIssue(effect: Record<string, unknown>,removal=false): string |
  * Application is deliberately separate from use/resource spending, as native chat application is. */
 export function enchantmentChoice(context: RulesContext, item: Record<string, unknown>, activityId: string, requestedLevel='',sources:EnchantmentSources=new Map()): EnchantmentChoice | undefined {
     if(record(record(record(item.system).activities)[activityId]).type!=='enchant')return;
-    const selected=enchantmentLevelContext(context,item,requestedLevel);
+    const selected=activityLevelContext(context,item,requestedLevel,activityId);
     const choice=baseEnchantmentChoice(selected.context,selected.item,activityId,sources);
     return choice?{...choice,...(selected.levels.length>1?{levels:selected.levels.map(level=>({value:String(level),label:`Level ${level}`})),selectedLevel:selected.selected}:{})}:undefined;
 }
@@ -121,7 +121,7 @@ function baseEnchantmentChoice(context: RulesContext, item: Record<string, unkno
 export function enchantmentPlan(context: RulesContext, itemId: string, activityId: string, targetId: string, profileId: string, action: 'apply' | 'remove',requestedLevel='',sources:EnchantmentSources=new Map()) {
     let item=context.owned.find(item => item._id === itemId);
     if(action==='remove'&&requestedLevel)throw Error('Casting level does not apply to removal.');
-    if(item&&action==='apply')({context,item}=enchantmentLevelContext(context,item,requestedLevel));
+    if(item&&action==='apply')({context,item}=activityLevelContext(context,item,requestedLevel,activityId));
     const choice = item && baseEnchantmentChoice(context, item, activityId,sources);
     const target = choice?.targets.find(target => target.id === targetId);
     if (!item || !choice || !target) throw Error('Choose an owned enchantment activity and item target.');

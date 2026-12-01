@@ -3,7 +3,7 @@ import {executionLevel} from '../shared/level';
 import {record,text,number,itemName} from '../shared/source';
 import {activityUnavailable} from './availability';
 import {itemRollLevel} from './linked-spell';
-import {enchantmentLevelContext} from './enchantment-level';
+import {activityLevelContext} from './activity-level';
 import {effectApplicationChanges} from '../effects/application';
 import {permanentActivityIssue,permanentActorEffectIssue,effectHasContent} from '../effects/permanent';
 import {statusApplicationSummary} from '../effects/status-application';
@@ -38,7 +38,7 @@ function details(changes:unknown):string[]{return Array.isArray(changes)?changes
 export function activityEffectChoice(context:RulesContext,target:RulesContext,itemId:string,activityId:string,level='',sources:EnchantmentSources=new Map()):ActivityEffectChoice {
     let item=context.owned.find(row=>row._id===itemId);
     if(!item||![context.actor._id,target.actor._id,itemId,activityId].every(documentId)||!hasApplicableEffectProfiles(item,activityId)||context.owned.filter(row=>row._id===itemId).length!==1)throw Error('Choose an owned activity with effect profiles.');
-    const selected=enchantmentLevelContext(context,item,level);context=selected.context;item=selected.item;
+    const selected=activityLevelContext(context,item,level,activityId);context=selected.context;item=selected.item;
     const data=record(item.system),activity=record(record(data.activities)[activityId]),refs=(activity.effects as unknown[]).map(record),rollLevel=itemRollLevel(context,item);
     let unavailable=activityUnavailable(context,item,activityId)??rollLevel.reason??permanentActivityIssue(item,activity);
     if(context.itemIssues?.[itemId]?.length)unavailable='The granting item has unresolved effects.';
@@ -69,7 +69,7 @@ export function activityEffectChoice(context:RulesContext,target:RulesContext,it
 export function activityEffectPlan(context:RulesContext,target:RulesContext,itemId:string,activityId:string,profileId:string,level='',sources:EnchantmentSources=new Map()):{label:string;payload:Record<string,unknown>;existingId?:string}{
     const choice=activityEffectChoice(context,target,itemId,activityId,level,sources),profile=choice.profiles.find(row=>row.id===profileId);
     if(choice.unavailable||!profile||profile.unavailable)throw Error(choice.unavailable??profile?.unavailable??'Choose an available effect.');
-    const selected=enchantmentLevelContext(context,context.owned.find(row=>row._id===itemId)!,level);context=selected.context;const item=selected.item,activity=record(record(record(item.system).activities)[activityId]);
+    const selected=activityLevelContext(context,context.owned.find(row=>row._id===itemId)!,level,activityId);context=selected.context;const item=selected.item,activity=record(record(record(item.system).activities)[activityId]);
     const ref=(activity.effects as unknown[]).map(record).find(row=>row._id===profileId)!;
     const {source,uuid,key}=effectSource(context,item,ref,sources),roll=itemRollLevel(context,item),origin={activity:`Actor.${context.actor._id}.Item.${itemId}.Activity.${activityId}`,profile:profileId};
     const flags={...(item.type==='spell'&&roll.level!==null?{spellLevel:roll.level}:{}),...(roll.increase!==null?{scaling:roll.increase}:{})};

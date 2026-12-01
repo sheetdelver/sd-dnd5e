@@ -19,6 +19,23 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — shared casting-level workflows
+
+Check/save response previews now accept a qualified casting level and recompute
+the origin's DC/bonus before rolling the independent recipient. Effect application
+and damage share canonical/eligible Forward choices. The private item copy retains
+prepared associations; no actor effects are applied again and no slots are spent.
+Server preview tokens and replay identities include the selected level.
+
+The339160b baseline returned DC11 for a selected level3 expression that native
+preparation evaluates to13. [Installed method evidence](evidence/2026-12-01-response-level.json)
+records both levels. Focused response, linked spell, enchantment and effect suites
+pass, including hidden alternatives and mismatched-level/replay rejection. The
+real dialog was checked at390/1440px with intercepted mock SDK requests: changing
+to level3 refreshes the preview, passes the selection to the roll and preserves
+the responsive modal. Full83 module suites plus9 tooling suites/62checks and
+533-file typing pass. No live/native-use acceptance or new sheet layout is claimed.
+
 ## December1 — linked scaling contexts
 
 Selected damage strength and linked roll-data scaling now remain separate.
