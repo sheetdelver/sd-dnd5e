@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import native from '../../docs/audits/evidence/2026-12-01-activity-controls.json';
+import costNative from '../../docs/audits/evidence/2026-12-01-item-consumption.json';
 import {prepareCharacterContext} from '../rules/evaluate';
 import {activityUnavailable} from '../rules/activities/availability';
 import {consumptionDescriptor,planConsumption} from '../rules/activities/consumption';
@@ -61,3 +62,55 @@ for(const kind of ['class','container','loot'])assert.equal(itemActivityControl(
     assert.equal(itemActivityControl(s.items[1],'system.activities.use.visibility.level.min'),undefined);
 }
 console.log('Enchanted activity controls: native visibility, scaling and slot policy reach shared review; schemas/source preserved PASS');
+
+{
+    const s=structuredClone(source),power=s.items[1],cost=power.system.activities.use.consumption.targets[0];
+    cost.scaling.formula='2';power.effects[0].system.changes.push(
+        {key:'activities[utility].consumption.targets.0.value',type:'add',value:'2'},
+        {key:'activities[utility].consumption.targets.0.scaling.formula',type:'add',value:'1'}
+    );const saved=structuredClone(s),q=prepare(s);
+    assert.deepEqual(q.context.itemIssues?.power??[],[]);
+    const projected=(record(q.activity.consumption).targets as any[])[0];assert.equal(projected.value,costNative.value);assert.equal(projected.scaling.formula,costNative.scaling);
+    const plan=planConsumption(q.context,q.sourceContext,'power','use','',q.actorIssues,'',{},'','3');
+    assert.deepEqual(plan.issues,[]);assert.equal(plan.changes[0]?.after,9,'Base cost3 plus two steps of scaling formula3');
+    assert.deepEqual(s,saved,'Effects project into the private array row, never canonical targets');
+    const excessive=planConsumption(q.context,q.sourceContext,'power','use','',q.actorIssues,'',{},'','4');
+    assert.equal(excessive.changes.length,0);assert.ok(excessive.issues.length,'Projected scaled cost still enforces pool affordability');
+}
+{
+    const s=structuredClone(source);delete s.items[1].system.activities.use.consumption.targets[0].value;
+    s.items[1].effects[0].system.changes=[{key:'system.activities.use.consumption.targets.0.value',type:'add',value:'2'}];
+    const q=prepare(s);assert.equal(planConsumption(q.context,q.sourceContext,'power','use','').changes[0]?.after,3,'Missing source value begins at native FormulaField initial1');
+    s.items[1].effects[0].system.changes[0]={key:'system.activities.use.consumption.targets.0.value',type:'override',value:'1d4'};
+    const rolled=prepare(s),review=planConsumption(rolled.context,rolled.sourceContext,'power','use','');
+    assert.deepEqual(review.issues,[]);assert.equal(review.rolls[0]?.formula,'1d4');
+    assert.equal(planConsumption(rolled.context,rolled.sourceContext,'power','use','',[],'',{'cost-0':2}).changes[0]?.after,2,'Existing reviewed cost-roll path consumes the resolved amount');
+}
+for(const key of ['system.activities.use.consumption.targets.1.value','system.activities.use.consumption.targets.00.value','system.activities.use.consumption.targets.0.target']){
+    const s=structuredClone(source);s.items[1].effects[0].system.changes=[{key,type:'override',value:'2'}];
+    const q=prepare(s);assert.ok(q.context.itemIssues?.power?.length);assert.equal(record(q.activity.consumption).targets instanceof Array,true);
+    assert.equal((record(q.activity.consumption).targets as unknown[]).length,1,'No target creation or redirection');
+}
+for(const invalid of [null,[],false]){
+    const s=structuredClone(source);s.items[1].system.activities.use.consumption.targets[0].scaling=invalid;
+    s.items[1].effects[0].system.changes=[{key:'activities[utility].consumption.targets.0.scaling.formula',type:'add',value:'1'}];
+    assert.ok(prepare(s).context.itemIssues?.power?.some(reason=>reason.includes('parent')));
+}
+console.log('Enchanted consumption formulas: existing cost rows, native initial cost, scaling/dice review, affordability and immutable source PASS');
+
+{
+    const {planRecovery}=await import('../rules/shared/recovery');
+    const s=structuredClone(source),power=s.items[1];power.system.uses={max:'10',spent:8,recovery:[{period:'sr',type:'formula',formula:'1'}]};
+    power.system.activities.use.uses={max:'8',spent:6,recovery:[{period:'sr',type:'formula',formula:'2'}]};
+    power.effects[0].system.changes=[
+        {key:'system.uses.recovery.0.formula',type:'add',value:'2'},
+        {key:'activities[utility].uses.recovery.0.formula',type:'add',value:'1'}
+    ];const saved=structuredClone(s),q=prepare(s);assert.deepEqual(q.context.itemIssues?.power??[],[]);
+    const rest=planRecovery(s,{},'short',false);
+    assert.equal(rest.changes.find(c=>c.path==='system.uses.spent')?.after,costNative.recovery[0].updates.spent);
+    assert.equal(rest.changes.find(c=>c.path==='system.activities.use.uses.spent')?.after,costNative.recovery[1].updates.spent);
+    assert.deepEqual(s,saved,'Recovery consumes the private formula projection, leaving source profiles intact');
+    power.effects[0].system.changes[0].key='system.uses.recovery.1.formula';
+    assert.ok(prepare(s).context.itemIssues?.power?.length,'Recovery effects cannot create profiles');
+}
+console.log('Enchanted item/activity recovery formulas feed shared rest without changing periods or canonical profiles PASS');

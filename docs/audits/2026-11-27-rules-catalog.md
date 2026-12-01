@@ -19,6 +19,21 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — enchanted cost and recovery formulas
+
+The [installed schema/consumer evidence](evidence/2026-12-01-item-consumption.json)
+confirms formula operations within existing cost and recovery array entries.
+Consumption value/scaling and item/activity recovery formulas now feed the shared
+resource engines. Only existing native rows qualify; entries, resource targets,
+recovery periods and types remain unchanged.
+
+Against0721b2b, the same cost effect changes from unmapped/no plan to cost3. With
+scaling it reviews9 uses; an unaffordable larger selection is rejected. Dice costs
+retain the existing roll-and-review flow. Rest recovery matches the installed
+constant-formula oracle for both item and activity pools. Tests preserve source,
+reject absent/noncanonical rows and malformed parents, and exercise the existing
+spending/recovery paths. No UI/Core/SDK change or additional rubric credit is claimed.
+
 ## December1 — permanent static status application
 
 The [installed lifecycle oracle](evidence/2026-12-01-status-application.json)

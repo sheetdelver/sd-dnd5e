@@ -22,6 +22,8 @@ semantics. The initial/final phase evaluators retain their unknown-input gates.
 Item and activity UsesField contributions use a type-aware registry. Prepared
 counters/maxima feed shared resource displays, spending and recovery; journal
 before-values still come from authorized stored source. No UI-side resource rules.
+Existing native cost/scaling and recovery formula rows also accept enchantments;
+array entries and target/period identities are never fabricated or redirected.
 
 Activity availability and resource-scaling enchantments use the same native
 activity schema resolver as UsesField. Shared visibility, slot requirements and

@@ -27,6 +27,13 @@ follow native prepared-counter semantics while journal before-values use stored
 source; effects are not algebraically reversed or removed. Malformed pool parents,
 missing activities and unsupported item/custom-activity schemas stay unavailable.
 
+Existing native cost and recovery array entries accept formula enchantments through
+`effects/item-consumption.ts`: consumption value/scaling and item/activity recovery
+formulas. The projection never creates an entry, redirects a target or changes a
+recovery period/type. Cost and rest engines retain formula evaluation, dice review,
+affordability and journaled source writes. Missing/custom rows and malformed parents
+remain unavailable.
+
 Numeric actor, item and damage-part effects share `effects/numeric-operation.ts`.
 It implements D&D's wrapper around NumberField operations: bounded add/subtract
 preserve values already beyond the bound, and upgrades/downgrades from a qualified

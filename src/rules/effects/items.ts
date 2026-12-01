@@ -6,6 +6,7 @@ import {itemNumericTarget,itemNumericChange} from './item-numeric';
 import {itemStringTarget,itemStringChange} from './item-strings';
 import {legacyItemChange,applyLegacyItemDamage,itemSetChange} from './item-legacy';
 import {applyItemDamageField} from './item-damage';
+import {applyItemConsumptionFormula} from './item-consumption';
 import {needsOriginContext} from './replacement';
 import {collectRollRules,isRollRule,type CatalogRollRules} from './roll-rules';
 import type { RulesContext } from '../shared/context';
@@ -59,6 +60,8 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
                 ? Object.entries(record(record(item.system).activities)).filter(([, value]) => record(value).type === 'attack').map(([id]) => `system.activities.${id}.attack.abilities`)
                 : selector ? Object.entries(record(record(item.system).activities)).filter(([, value]) => record(value).type === selector[1]).map(([id]) => `system.activities.${id}.${selector[2]}`) : [change.key];
             for (const key of keys) {
+                const consumptionField=applyItemConsumptionFormula(item,key,change,issue);
+                if(consumptionField!==undefined){if(consumptionField)applied++;continue;}
                 const damageField=applyItemDamageField(item,key,change,context,issue);
                 if(damageField!==undefined){if(damageField)applied++;continue;}
                 const previous = pathValue(item, key),numeric=itemNumericTarget(String(item.type),key,item),booleanDefault=itemBooleanDefault(item,key); let value: unknown;
