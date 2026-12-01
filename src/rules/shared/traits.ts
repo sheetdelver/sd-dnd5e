@@ -1,3 +1,4 @@
+import {communicationTarget} from './communication';
 import {damageDefenses,HEALTH_TYPES} from './damage';
 import {setProjectedValue} from '../effects/project';
 import type { RuleCell, RuleSection } from '../model';
@@ -47,11 +48,15 @@ export function traitSections(context: RulesContext): RuleSection[] {
     const training = [trait('armor', 'Armor training', traits.armorProf, TRAINING_606.armor),
         trait('weapons', 'Weapon training', traits.weaponProf, TRAINING_606.weapons),
         trait('languages', 'Languages', traits.languages, languageLabels)];
+    for(const [path,result]of Object.entries(context.finalNumbers??{}))if(communicationTarget(path)==='value')setProjectedValue(traits,path.slice('system.traits.'.length),result.value);
     const communication = record(record(traits.languages).communication);
     for (const [key, source] of Object.entries(communication)) {
-        const data = record(source), distance = number(data.value), unit = text(data.units);
-        training.push({ id: `communication-${key}`, label: key === 'telepathy' ? 'Telepathy' : key, state: distance === null || distance < 0 ? 'pending' : 'source',
-            value: distance === null || distance < 0 ? null : unit ? `${distance} ${unit}` : distance, note: NOTE });
+        const data = record(source), distance = number(data.value), unit = text(data.units===undefined?context.options.distanceUnit??'ft':data.units);
+        const path=`system.traits.languages.communication.${key}`,finalRange=context.finalNumbers?.[`${path}.value`],finalUnit=context.finalTraits?.[`${path}.units`];
+        const reason=finalRange?.reason??finalUnit?.reason;
+        const valid=distance!==null&&distance>=0&&!reason&&(data.units===undefined||typeof data.units==='string');
+        training.push({ id: `communication-${key}`, label: key === 'telepathy' ? 'Telepathy' : key, state:valid?'calculated':'pending',
+            value:valid?unit?`${distance} ${unit}`:distance:null,note:reason??'Communication range and units, including mapped initial and final effects.' });
     }
     const prepared=damageDefenses(context);
     const defenses = [trait('dr', 'Damage resistances', prepared.traits.dr, HEALTH_TYPES, true),

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Resolve communication range effects
+
 - Grant source-linked enchantment items
 
 - Resolve local item dependencies

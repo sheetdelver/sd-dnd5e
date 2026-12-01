@@ -1,3 +1,4 @@
+import {communicationNumbers,communicationTarget} from '../shared/communication';
 import {evaluatePhysical} from '../shared/physical';
 import {exhaustionCondition} from '../shared/conditions';
 import {preparedAbilityCombat} from '../shared/ability-combat';
@@ -32,6 +33,7 @@ export const finalTrainingTarget = (key: string) => /^system\.(?:abilities\.(?:s
 
 export function finalNumericTarget(key: string, context?:RulesContext): NumericTarget | null {
     if(context&&(numericScale(context,key)||diceScale(context,key)))return numericTarget(key,context);
+    if(communicationTarget(key)==='value')return numericTarget(key);
     if(numericFlagTarget(key))return numericTarget(key);
     if (finalTrainingTarget(key) || rollBoundTarget(key)) return numericTarget(key);
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.(value|max)$/.test(key)) return numericTarget(key);
@@ -67,6 +69,10 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
         put(`system.spells.${pool.key}.max`,pool.maximum);
         put(`system.spells.${pool.key}.value`,pool.current);
         put(`system.spells.${pool.key}.level`,pool.level);
+    }
+    for(const [key,value]of Object.entries(communicationNumbers(context.actor))){
+        // Preserve malformed leaves: nullable arithmetic must not turn them into zero.
+        if(value===null&&pathValue(context.actor,key)!=null)phaseNumbers[key.slice(7)]=null;else put(key,value);
     }
     put('system.attributes.prof', context.proficiency);
     for(const field of ['value','max'])put(`system.attributes.attunement.${field}`,number(pathValue(context.actor,`system.attributes.attunement.${field}`)??(field==='max'?3:null)));

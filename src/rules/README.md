@@ -238,3 +238,6 @@ Initial/final numeric targets and formula references share that preparation;
 `effects/dependency.ts` also qualifies item-level parent references within this
 character. Actions, base transfers and rest use the same active/inactive/unknown
 result; item-local enchantments are not suppressed merely by item visibility.
+
+Communication range/unit pairs share initial/final effects and phase-entry formula
+snapshots through `shared/communication.ts`; rendering consumes the final pair.

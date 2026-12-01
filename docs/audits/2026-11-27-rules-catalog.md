@@ -19,6 +19,19 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — communication ranges and units
+
+Language communication pairs now share nullable, nonnegative range calculations
+and literal unit operations across initial/final effects, formula snapshots and
+sheet inspection. Fractional distances and declared world unit defaults are
+preserved; malformed data stays unavailable. An initial formula sees the range
+at phase entry, while fresh formulas see the final value. Source data is untouched.
+The focused regression failed before mapping and now passes with null, malformed
+parent and unit-operation boundaries. The [native field oracle](evidence/2026-11-30-communication.json)
+executes installed schema definitions and Foundry field operations offline.
+This closes another registered family within G1–G4, without changing the coverage
+score or claiming live native acceptance.
+
 ## November30 — source-linked enchantment item grants
 
 The module now creates bounded ordinary item/feature grants from exact

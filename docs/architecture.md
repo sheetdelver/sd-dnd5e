@@ -2832,3 +2832,9 @@ preparation. Its field value is distinct from active status levels and penalties
 disabling the condition does not erase its native actor reference, and late proxy
 changes do not activate a condition. Initial proxy values are replaced by the
 canonical effect during derived preparation.
+
+Communication ranges use one safe MappingField registry for initial/final numeric
+composition and formula bindings. Unit fields use native literal StringField
+operations with the declared distance-unit default. Shared trait inspection reads
+the final pair; malformed parents/values remain unavailable rather than becoming
+zero. Nullable overrides remove numeric formula bindings; fractions are retained.

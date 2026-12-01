@@ -136,7 +136,7 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
             if (Array.isArray(result)) setProjectedValue(projection.actor,change.key,[...new Set(result.map(value=>String(value).trim()))]);
         } else if(actorStringTarget(change.key)){
             if(!validProjectionParents(context.actor,change.key)){issue('String field parent data is malformed.');continue;}
-            const initial=initialActorString(change.key,previous);
+            const initial=initialActorString(change.key,previous,context.options.distanceUnit);
             const value=initial===null?null:applyActorString(change.key,initial,change.operation,change.value);
             if(value===null)issue('String field operation is unavailable.');else write(change.key,value);
         } else if (customTraitPath606(change.key)) {

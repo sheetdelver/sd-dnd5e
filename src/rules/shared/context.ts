@@ -1,3 +1,4 @@
+import {communicationNumbers} from './communication';
 import type {CatalogRollRules} from '../effects/roll-rules';
 import type { EffectModeState } from '../../logic/preparation/mode-effects';
 import type { CatalogOptions } from '../model';
@@ -122,6 +123,7 @@ export function buildRulesContext(source: unknown, options: CatalogOptions = {},
             context.bindings[`abilities.${key}.mod`] = Math.floor((value - 10) / 2);
         }
     }
+    for(const [key,value]of Object.entries(communicationNumbers(actor)))if(value!==null)context.bindings[key.slice(7)]=value;
     const parents = new Map<Record<string, unknown>, Set<Record<string, unknown>>>();
     for (const owner of visible) {
         const granted = new Set<Record<string, unknown>>();

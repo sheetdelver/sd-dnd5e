@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "8101978",
-  "implementationState": "Bounded source-linked ordinary item/feature grants share caller preflight, disabled staging and native dependency cleanup.",
+  "moduleBase": "9b63815",
+  "implementationState": "Communication range/unit effects share phase-entry and final snapshots; source-linked item-grant checkpoints retained.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -599,7 +599,7 @@
         "src/rules/effects/numeric-targets.ts"
       ],
       "native": "module/documents/actor/actor.mjs: applyActiveEffects",
-      "limit": "Initial numeric scale fields, including dice count/faces, and critical flags are composed. Registered targets are not whole native schema coverage."
+      "limit": "Initial numeric scale fields, including dice count/faces, and critical flags are composed. Registered targets are not whole native schema coverage. Communication ranges/units now share both phases and formula snapshots."
     },
     {
       "id": "G2",
@@ -611,7 +611,7 @@
         "src/rules/effects/project.ts"
       ],
       "native": "module/documents/active-effect.mjs: applyChange",
-      "limit": "Mapped initial formula/Set/Boolean families and literal scale metadata. Final Boolean and scale expressions preserve cached/live separation; arbitrary fields/scripts remain unsupported."
+      "limit": "Mapped initial formula/Set/Boolean families and literal scale metadata. Final Boolean and scale expressions preserve cached/live separation; arbitrary fields/scripts remain unsupported. Communication ranges/units now share both phases and formula snapshots."
     },
     {
       "id": "G3",
@@ -623,7 +623,7 @@
         "src/rules/effects/final.ts"
       ],
       "native": "module/documents/actor/actor.mjs: prepareDerivedData",
-      "limit": "Final numeric owned progression, dice fields and critical flags are composed with cached/live separation. Unregistered targets remain unresolved."
+      "limit": "Final numeric owned progression, dice fields and critical flags are composed with cached/live separation. Unregistered targets remain unresolved. Communication ranges/units now share both phases and formula snapshots."
     },
     {
       "id": "G4",
@@ -636,7 +636,7 @@
         "src/rules/shared/phase-values.ts"
       ],
       "native": "module/documents/active-effect.mjs: applyChange",
-      "limit": "Registered formulas, final AC arrays, literal string/dice-scale aliases and bounded dependencies. Not every native reference or executable formula."
+      "limit": "Registered formulas, final AC arrays, literal string/dice-scale aliases and bounded dependencies. Not every native reference or executable formula. Communication ranges/units now share both phases and formula snapshots."
     },
     {
       "id": "G5",
@@ -931,7 +931,7 @@
   },
   "implementationFiles": {
     "module/server.ts": "b256a8132e7b6c965b0c6a1aeed96a8f50de81cecb1a02cdeae13342bec7db6c",
-    "src/rules/README.md": "04f4c0c403d9bafe47d1b061b15e5d38522c752eb3e87f293fe0baabf5c70278",
+    "src/rules/README.md": "df28affd4dbc3bc0e8e26045baaaac7b9b76ff38d63d070de8724629a3bee689",
     "src/rules/activities/attack.ts": "e3d182808f2f607013bb9e7ebba23e3336879085bed51c18ae7754be6a586737",
     "src/rules/activities/consumption.ts": "076261c54d186c7609018eaff039d533de41759671b42e8a6dc99a405ef6c62a",
     "src/rules/activities/enchantment.ts": "83041f5dc6b15a96d293c8ee2eb746b8b433108c5addd59cf092aca232948174",
@@ -942,11 +942,11 @@
     "src/rules/activities/spell-cache.ts": "6850d6e52b92c895aa828e19df626fe1b7a9cad9dd8b9e2d6d36b529a6f8ad37",
     "src/rules/activities/weapon-modes.ts": "35c443b91226d16f29c51cef4ce0c35c8b2bcdbf58bce8c96b8e8fdc88fb299f",
     "src/rules/effects/final-flags.ts": "71a8963a50532e4d3b1c61554dc1bf9ae3ff436c9f4fbdf8245d2780ee51433e",
-    "src/rules/effects/final.ts": "90677d033ff964fc885878a180c78c86f44e73db6d8e4e6c8a370b080eb4e895",
+    "src/rules/effects/final.ts": "ef1b5038c5300cec780292c58b5f29f123c3bf809c02579212b4d6b74647fe6e",
     "src/rules/effects/items.ts": "840acf2c938bd8c1f422000c9723bf276fdec620c0d17336e5b7a1c033c22c6a",
     "src/rules/evaluate.ts": "ff86aea0f8e0190bee81ca53b8c46d730e47c823fc810780c4b6c5b4e90b3c95",
     "src/rules/model.ts": "f06826f3d022d29162a88d170fe332150a452c1d813def4d71829203faa863de",
-    "src/rules/shared/context.ts": "71996c52603b34546b219c3c7ca0ec472c74d0a84a9bd5a5e4ca59d77afe02c5",
+    "src/rules/shared/context.ts": "66cbd2e6446bdefaed02b1284d87247a7eaf607f5dcf92a6e59d9e1b26057ba8",
     "src/rules/shared/d20.ts": "b6d02001db32857ccb4ff06206d1bbc26c9cc9241aa50efb9f4c5b6a300c3225",
     "src/rules/shared/dice-expression.ts": "79c67d66aa15e8b10ab058c5d452d280150312e36add279454d5924c4a6f3f0b",
     "src/rules/shared/identifiers.ts": "249033aaa4d959be24ac87546fe182640194dfd5f3c1b25d263e20fd2caf99f4",
@@ -992,16 +992,16 @@
     "src/rules/effects/item-legacy.ts": "3148a9495e5666c20fc09ed77af74d64b1b387313bdd12e91fcc4214389804eb",
     "src/rules/shared/rest-expiry.ts": "ea1550c358e310f27f456afe8b6fdee2f0dddeeb12464dd636e7dcf07a3e0bfe",
     "src/logic/preparation/flag-effects.ts": "a92d42773c3a2380acd2a7f815737eb8bf2716504598aa07f3cdcd7cad23607e",
-    "src/rules/effects/final-traits.ts": "6d91d3863d5fd038102b66e8e27be1e70ce711f0aef6d969aee5228eab880d63",
-    "src/rules/effects/numeric-targets.ts": "0227c8e91e888a59d8e101c1881f6b0b802003042a1d0bd404f0e4c3e0643c90",
-    "src/rules/effects/numeric.ts": "492965851cd95556ade1033bd0061f05e57d43c79754b56dc8d0afe0ac7613f9",
-    "src/rules/effects/project.ts": "9a934a6f98b1e973c122c7cee1bf5d940c3ee9e765648c630d8ac351cf26afc1",
+    "src/rules/effects/final-traits.ts": "f9133bd59249647fc17284efeb5cff6853171c7e181e00e328d2b31f5f36b7db",
+    "src/rules/effects/numeric-targets.ts": "5ec5255a00dfdb1fc826e0c6956ff9632ac9a839b873f6b2aadc3fe05eadbe72",
+    "src/rules/effects/numeric.ts": "38c2190dea40a4e9542e5fda5a87b93651a2bf489f82f429f499ef730eacbe27",
+    "src/rules/effects/project.ts": "eec72ccd56d715651bfbda3bed3737606093c3eba0afb5d967166c50097eec99",
     "src/rules/shared/defenses.ts": "a920d9ffe66a13d5f5ad3a47afb74bb5b68a99899e375bacdfdc4b0d6427d391",
     "src/tests/rules-effect-scalars.test.ts": "926e33cbbc1d334721489a84e4489dc2d87b5207fdd8288d23e5eefbc0f9a782",
     "src/rules/shared/physical.ts": "b6e6fd68ffab02f39be461917a7975dd0d1a5489152b1fdfd3e105030e7392cd",
-    "src/rules/shared/traits.ts": "590c802aa88e82f257dbab22b4f5f325926438ba351cc66c9d37919e22ff5118",
+    "src/rules/shared/traits.ts": "ab56d0d4c50c057679fe6ce07768bb1531319d70dc9a8be8988b5617e29e5a54",
     "src/tests/rules-physical.test.ts": "29a5540036d3ccba9d8b77c62a7109a70b2f58181a1615d39f095db028b97179",
-    "src/rules/effects/actor-strings.ts": "5116e8dfff3b81e00ead876d6528d18221264dd4189a20841adb73315355fafc",
+    "src/rules/effects/actor-strings.ts": "a325dc2890ecaed97ef57e96a26f1456b306a0e2d706ee3acd2608dc665ec96b",
     "src/logic/preparation/damage-source.ts": "59c1e8218ac7c2f7d83799d1ff9a84d7ebd2796d6a09a159614248698b961e0d",
     "src/logic/preparation/deterministic-formula.ts": "919694e4f6ff784d4218302edbd443b0ac57d24f6e4da7e69206d7f6ac503419",
     "src/rules/shared/action-context.ts": "1ff56ea25178893457b70ab61c2dbe347081580f023872dbcf2213669e036f6d",
@@ -1049,15 +1049,16 @@
     "src/rules/effects/dependency.ts": "e98e6818d3fae777ab7e6b4f52a1f8bbc52a81c16e3dbf87f392c5db96110fd1",
     "src/rules/activities/availability.ts": "c76043bb820bd3673bc1b75328065da273f25cac1c9c81ab4a6afeb284f83955",
     "src/tests/rules-activity-availability.test.ts": "272b152daa1dd26c660a7b7c47cfa31c8fb4591951bcf2cff5fa737fc3a2ae7a",
-    "src/server/commands/enchantment-rider-documents.ts": "89c00c463d5f23362ec123229fc9ab181dff7c2da78ea525714ed5bfcd2ac962"
+    "src/server/commands/enchantment-rider-documents.ts": "89c00c463d5f23362ec123229fc9ab181dff7c2da78ea525714ed5bfcd2ac962",
+    "src/rules/shared/communication.ts": "c0dbb9b010eaf975366c972e82aaa7e324d20248bb1f0c74d5054d442c6de700"
   },
   "verification": {
     "moduleSuites": 71,
     "toolingFiles": 9,
     "toolingChecks": 62,
-    "typedFiles": 485,
-    "fullCheckpoint": "Item-grant checkpoint:71 module suites,9 tooling suites/62 checks and485-file typing passed. /tmp/sd-item-grants-final.log; native copy/dependency oracle passed. No native transport/operator acceptance.",
-    "followup": "Focused enchantment application, condition and recovery suites and offline native collectRiders qualification pass; typing pending.",
+    "typedFiles": 486,
+    "fullCheckpoint": "Communication checkpoint:71 module suites,9 tooling suites/62 checks and486-file typing passed. /tmp/sd-communication-checkpoint.log; native field oracle passed. No native transport/operator acceptance.",
+    "followup": "Focused trait and final-trait regressions passed; no pending checkpoint check.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

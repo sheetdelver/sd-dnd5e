@@ -1,12 +1,14 @@
+import {communicationTarget} from '../shared/communication';
 import { rollBoundTarget } from './roll-targets';
 import {diceScale,numericScale,type RulesContext} from '../shared/context';
 /** Native6.1.2 Common/Creature NumberField constraints for the initial phase.
  * Extend this registry as additional schema families and phases are mapped. */
 import { SKILL_LABELS, TOOL_LABELS_606 } from '../../logic/preparation/check-identities';
-export interface NumericTarget { label: string; initial: number | null; derivedInitial?: boolean; nullableFinal?: boolean; nullableArithmetic?: boolean; integer?: boolean; min: number; max?: number; step?: number; choices?: readonly number[] }
+export interface NumericTarget { label: string; initial: number | null; derivedInitial?: boolean; nullableFinal?: boolean; nullableArithmetic?: boolean; nullableOverride?: boolean; integer?: boolean; min: number; max?: number; step?: number; choices?: readonly number[] }
 const ABILITIES: Record<string, string> = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
 export function numericTarget(key: string, context?:RulesContext): NumericTarget | null {
     if (key.split('.').some(part => ['__proto__', 'constructor', 'prototype'].includes(part))) return null;
+    if(communicationTarget(key)==='value')return {label:`${key.split('.').at(-2)} range`,initial:null,min:0,nullableArithmetic:true,nullableFinal:true,nullableOverride:true};
     const dice=context&&diceScale(context,key);
     if(dice)return {label:dice.cell.label,initial:typeof dice.fields?.[key.split('.').at(-1)!]==='number'?dice.fields[key.split('.').at(-1)!] as number:null,
         derivedInitial:true,integer:true,min:-Infinity,nullableArithmetic:key.endsWith('.number'),nullableFinal:key.endsWith('.number')};

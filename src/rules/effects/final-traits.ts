@@ -1,3 +1,4 @@
+import {communicationParents,communicationTarget} from '../shared/communication';
 import {needsOriginContext} from './replacement';
 import {actorStringTarget,initialActorString,applyActorString} from './actor-strings';
 import type { RulesContext } from '../shared/context';
@@ -29,10 +30,11 @@ export function composeFinalTraits(context: RulesContext, plan: EffectPlan): Fin
     for (const { entry, change } of changes) {
         const set = finalTraitSetTarget(change.key);
         const result = results.get(change.key) ?? { key: change.key, applied: 0,
-            value: set ? initializeTraitSet606(pathValue(context.actor, change.key)) : actorStringTarget(change.key)?initialActorString(change.key,pathValue(context.actor,change.key)):initializeCustomString606(pathValue(context.actor, change.key)) };
+            value: set ? initializeTraitSet606(pathValue(context.actor, change.key)) : actorStringTarget(change.key)?initialActorString(change.key,pathValue(context.actor,change.key),context.options.distanceUnit):initializeCustomString606(pathValue(context.actor, change.key)) };
         results.set(change.key, result);
         const fail = (reason: string) => { result.value = null; result.reason = reason; };
         if (result.reason) continue;
+        if(communicationTarget(change.key)&&!communicationParents(context.actor,change.key)){fail('Communication parent data is malformed.');continue;}
         if (plan.issues.length || plan.entries.some(e => e.eligibility !== 'excluded' && e.changesIssue)) {
             fail('Some source changes are unavailable.'); continue;
         }

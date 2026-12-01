@@ -1,3 +1,4 @@
+import {communicationTarget} from '../shared/communication';
 import {applyCustomString606,initializeCustomString606} from '../../logic/preparation/trait-strings';
 
 export const SIZE_LABELS:Readonly<Record<string,string>>={tiny:'Tiny',sm:'Small',med:'Medium',lg:'Large',huge:'Huge',grg:'Gargantuan'};
@@ -9,8 +10,8 @@ export function actorSize(value:unknown):string|null {
     const key=aliases[value.trim()]??value.trim();
     return sizes.includes(key)?key:null;
 }
-export const actorStringTarget=(key:string)=>key==='system.traits.size'||/^system\.attributes\.(movement|senses)\.special$/.test(key);
-export const initialActorString=(key:string,value:unknown)=>key==='system.traits.size'?actorSize(value):initializeCustomString606(value);
+export const actorStringTarget=(key:string)=>communicationTarget(key)==='units'||key==='system.traits.size'||/^system\.attributes\.(movement|senses)\.special$/.test(key);
+export const initialActorString=(key:string,value:unknown,distanceUnit='ft')=>key==='system.traits.size'?actorSize(value):initializeCustomString606(communicationTarget(key)==='units'&&value===undefined?distanceUnit:value);
 
 /** Native6.1.2 ActorSizeField ordinal operations, not string concatenation.
  * Unknown/custom size configurations remain outside the standard-size registry. */

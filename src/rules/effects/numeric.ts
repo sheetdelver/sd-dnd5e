@@ -1,3 +1,4 @@
+import {communicationNumbers,communicationParents,communicationTarget} from '../shared/communication';
 import {needsOriginContext} from './replacement';
 import type { RuleSection } from '../model';
 import type { RulesContext } from '../shared/context';
@@ -50,6 +51,7 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
         const value=number(pathValue(context.actor,`system.attributes.attunement.${field}`)??(field==='max'?3:null));
         if(value!==null)bindings[`attributes.attunement.${field}`]=value;
     }
+    if(phase==='initial')for(const [key,value]of Object.entries(communicationNumbers(context.actor)))if(value!==null)bindings[key.slice(7)]=value;
     return [...byKey].map(([key, changes]) => {
         const target = targetFor(key), raw = pathValue(context.actor, key);
         // Character.prepareBaseData derives proficiency before initial effects; a
@@ -58,6 +60,7 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
             : (raw === undefined || raw === null && numericFlagTarget(key)) && target ? target.initial : number(raw);
         const result: NumericEffectResult = { key, label: target?.label ?? key, before, value: before, contributions: [] };
         const fail = (reason: string) => { result.value = null; result.reason = reason; return result; };
+        if(communicationTarget(key)&&!communicationParents(context.actor,key))return fail('Communication parent data is malformed.');
         if (!target) return fail(`This target schema is not mapped for ${phase} numeric composition.`);
         if (phase === 'final' && before === null && !target.nullableFinal) return fail('The prepared starting value is unavailable.');
         if (before === null && (target.initial !== null || raw != null)) return fail('The starting value is not a mapped source number.');
@@ -73,6 +76,9 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
             const operation = operationFor(change.operation);
             if (!operation) return fail('Custom or nonnumeric operation requires a separate rule.');
             const current = result.value;
+            if(change.operation==='override'&&change.value===null&&target.nullableOverride){
+                result.value=null;result.contributions.push({effect:entry.name,operation:change.operation,before:current,after:null});continue;
+            }
             if (current === null && change.operation !== 'override' && !target.nullableArithmetic) return fail('A nullable value requires an override before arithmetic.');
             let updated: number;
             // D&D bounded add/subtract never reduce/increase an already over-limit value.
