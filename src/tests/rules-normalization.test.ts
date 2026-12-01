@@ -1,3 +1,5 @@
+import scaleMigrationNative from '../../docs/audits/evidence/2026-12-01-scale-migration.json';
+import {resolveScales} from '../rules/shared/progression';
 import activityLevelNative from '../../docs/audits/evidence/2026-12-01-activity-class-level.json';
 import {activityRelevantLevel} from '../rules/activities/relevant-level';
 import {activityUnavailable} from '../rules/activities/availability';
@@ -148,3 +150,29 @@ console.log('Legacy activity selectors: native migration and multiclass creature
  }
  for(const identifier of [[],{},12,'__proto__'])assert.ok(activityRelevantLevel(context,{type:'feat',system:{}},{visibility:{identifier}}).reason);
 }
+
+// Native ScaleValueTypeDice migrates legacy n/die before progression inheritance.
+{
+ const source:any={type:'character',system:{},items:[
+  {_id:'rogue',type:'class',system:{identifier:'rogue',levels:5,advancement:[
+   {_id:'sneak',type:'ScaleValue',configuration:{identifier:'sneak-attack',type:'dice',scale:{1:{n:1,die:6},3:{n:2},5:{n:3}}}},
+   {_id:'uses',type:'ScaleValue',configuration:{identifier:'uses',type:'numeric',scale:{1:{value:2}}}}
+  ]}},
+  {_id:'feature',type:'feat',name:'Sneak Attack',system:{activities:{damage:{type:'damage',damage:{parts:[{custom:{enabled:true,formula:'@scale.rogue.sneak-attack'},types:['piercing']}]}}}}}
+ ]};
+ const before=structuredClone(source),context=prepareCharacterContext(source).context;
+ assert.equal(context.expressions['scale.rogue.sneak-attack'],'3d6');
+ assert.equal(context.bindings['scale.rogue.sneak-attack.number'],3);
+ const activity=evaluateCharacter(source).groups.flatMap(g=>g.sections).find(s=>s.itemId==='feature'&&s.activityId==='damage')!;
+ assert.ok(activity.cells.some(c=>c.formulaRoll?.formula.includes('3d6')),'Migrated class dice reach the action formula');
+ assert.deepEqual(source,before);
+}
+
+for(const row of scaleMigrationNative.cases){
+ const original={type:'class',system:{advancement:[{type:'ScaleValue',configuration:structuredClone(row.input)}]}};
+ const normalized:any=normalizeCharacterSource({items:[original]});
+ assert.deepEqual(normalized.items[0].system.advancement[0].configuration,row.output);
+ for(const expected of row.formulas)assert.equal(resolveScales(normalized.items[0],expected.level,true)[0].expression,expected.formula);
+ assert.deepEqual(original.system.advancement[0].configuration,row.input);
+}
+console.log('Legacy scale migrations: inherited dice, alias precedence, numeric type and shared action formulas PASS');

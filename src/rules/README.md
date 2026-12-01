@@ -473,3 +473,9 @@ class data remains unavailable. Native legacy activity selectors move from
 `enchant/summon/transform.identifier` to `visibility.identifier` on the private
 normalized copy. This fixes multiclass Wild Shape profile selection without
 implementing creature replacement or scene placement.
+
+Legacy ScaleValue data normalizes before progression lookup: numeric type becomes
+number, and truthy dice `n`/`die` values replace `number`/`faces` using native
+migration precedence. Inherited levels, formula aliases and class-feature damage
+therefore share the same conversion. Zero aliases do not erase current fields;
+source documents and unrelated advancement types remain unchanged.

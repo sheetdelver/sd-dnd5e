@@ -1,7 +1,7 @@
 {
   "date": "2026-12-01",
-  "moduleBase": "70cd382",
-  "implementationState": "Shared activity relevant-level selection and legacy Enchant/Summon/Transform selector migration now preserve class gates across visibility, forms, enchantments and creature previews. Advanced categories remain open; no category credit changed.",
+  "moduleBase": "e15a946",
+  "implementationState": "Native activity selector and legacy ScaleValue migrations feed shared profile selection, class tables and action formulas. Remaining advanced categories are open; no category credit changed.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",

@@ -87,6 +87,19 @@ export function normalizeCharacterSource(source: unknown): Record<string, unknow
                 delete data.sourceClass;
             }
         }
+        // ScaleValue migrations precede inherited level lookup. Native truthy
+        // n/die aliases overwrite the current fields and remain in source data.
+        const advances=Array.isArray(data.advancement)?data.advancement:Object.values(record(data.advancement));
+        for(const raw of advances){
+            const advancement=record(raw),config=record(advancement.configuration);
+            if(advancement.type!=='ScaleValue')continue;
+            if(config.type==='numeric')config.type='number';
+            if(config.type==='dice')for(const rawStep of Object.values(record(config.scale))){
+                const step=record(rawStep);
+                if(step.n)step.number=step.n;
+                if(step.die)step.faces=step.die;
+            }
+        }
         for (const raw of Object.values(record(data.activities))) {
             const activity = record(raw), save = record(activity.save);
             // Native Enchant/Summon/Transform migrations move truthy selectors,

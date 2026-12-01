@@ -19,6 +19,22 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — legacy dice progressions
+
+The native ScaleValue configuration/dice migrations still accept `numeric` and
+`n`/`die` aliases. Shared source normalization now follows those conversions before
+class progression is inherited. [Installed-method evidence](evidence/2026-12-01-scale-migration.json)
+records truthy alias precedence, zero aliases and partial level inheritance.
+The baselinee15a946 regression cannot resolve a legacy Rogue scale; the corrected
+class table and activity both resolve3d6 without modifying the source.
+
+Three affected normalization/scale/catalog suites pass. This is compatibility
+coverage for native-supported older sources: the seven copied current content
+packs contained no legacy dice aliases. It does not establish additional class
+feature acceptance or change the capability denominator.536-file typing and749
+Markdown links pass. The immediately preceding
+checkpoint passed all83 module and9 tooling suites; no layout or SDK change.
+
 ## December1 — shared activity level selection
 
 Installed legacy Wild Shape still stores `transform.identifier: druid`. The module

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Normalize legacy dice progressions.
+
 - Correct class-gated activity profiles.
 
 - Qualify absent class conditions.
