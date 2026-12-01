@@ -190,3 +190,6 @@ Activity responses reuse `shared/rolls.ts` and `activities/responses.ts` for cur
 `activities/enchantment-level.ts` validates ordinary/linked casting-level choices and produces a private application context. Preview and server application reuse it; actor preparation is not repeated on already projected data.
 
 Leveled-condition status grants precede initial actor predicates; optional automation settings change penalties, not the condition’s prepared level or granted statuses.
+
+Rest plans recover the canonical exhaustion condition through reviewed effect
+updates/removal; stale actor proxy values do not drive recovery.

@@ -19,6 +19,19 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — authoritative exhaustion recovery
+
+Rest recovery now updates the canonical native exhaustion Condition effect through
+public SDK effect operations. It removes the final level only after checking its
+stored dependency graph. Stale actor proxy values are not written or treated as
+condition authority; dehydration, malnourishment and unresolved effects retain
+explicit exclusions. HP recovery still uses the pre-rest maximum. Reviews show
+condition-level changes, and the shared journal checks ownership, source freshness,
+exact receipts and no replay after uncertain writes. The focused regression failed
+before this change. Native6.1.2 references: Actor.prepareExhaustionLevel,
+_getRestResult, _onUpdateExhaustion and ConditionData._applyDelta. No native/browser
+acceptance or general automatic condition lifecycle is claimed.
+
 ## November30 — leveled condition preparation
 
 Native6.1.2 ConditionData.prepareDerivedData grants level-based statuses before

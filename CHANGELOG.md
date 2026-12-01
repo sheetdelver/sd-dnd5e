@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Recover native exhaustion conditions
+
 - Correct leveled condition ordering
 
 - Select enchantment casting levels

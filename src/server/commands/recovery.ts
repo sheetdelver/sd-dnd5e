@@ -27,18 +27,18 @@ export class RecoveryCommands {
         const rules = settings(req), actor = await owned(req, actorId);
         req.runtime.world!.assertRevision(rules.identity!.contextRevision);
         const preview = planRecovery(actor, catalogOptions(rules), type, newDay);
-        if (!preview.changes.length && !preview.rolls?.length && !preview.deletions?.length && !preview.effectDeletions?.length && !preview.activityDeletions?.length) return { operationId: null, actorId, phase: 'nothing-to-recover', preview, completed: [] as string[] };
+        if (!preview.effectChanges?.length && !preview.changes.length && !preview.rolls?.length && !preview.deletions?.length && !preview.effectDeletions?.length && !preview.activityDeletions?.length) return { operationId: null, actorId, phase: 'nothing-to-recover', preview, completed: [] as string[] };
         const expiryItems=new Set(preview.expiryOrder?.filter(step=>step.kind==='delete-item').map(step=>step.summary)??[]);
         const targets = [...new Set([...preview.changes.map(change => change.itemId),...(preview.deletions??[]).map(row=>row.itemId), ...(preview.rolls ?? []).map(roll => roll.itemId)])].filter(target=>!target||!expiryItems.has(target));
         const plan: CommandPlan = { intent: { kind: 'rest', ...preview } as unknown as Json, fingerprints: { source: fingerprint(actor) },
             steps: [...(preview.rolls ?? []).map((roll, i) => ({id:`roll-${i}`, kind:'roll', summary:roll.label})),
-                ...targets.map((target, i) => ({ id: `recovery-${i}`, kind: target ? 'item' : 'actor', summary: target ?? actorId })),...(preview.expiryOrder??[]).map((step,i)=>({id:`expiry-${i}`,...step}))] };
+                ...targets.map((target, i) => ({ id: `recovery-${i}`, kind: target ? 'item' : 'actor', summary: target ?? actorId })),...[...new Set((preview.effectChanges??[]).map(row=>row.uuid))].map((uuid,i)=>({id:`effect-${i}`,kind:'effect',summary:uuid})),...(preview.expiryOrder??[]).map((step,i)=>({id:`expiry-${i}`,...step}))] };
         return this.view(await this.journal.review(req, actorId, randomUUID(), plan));
     }
     async execute(req: ModuleServerRequest, actorId: string, operationId: string) {
         return this.view(await this.journal.executeReviewed(req, actorId, operationId, plan => {
             const preview = recovery(plan);
-            const changes = {changes:structuredClone(preview.changes),deletions:structuredClone(preview.deletions??[]),effectDeletions:structuredClone(preview.effectDeletions??[]),activityDeletions:structuredClone(preview.activityDeletions??[])};
+            const changes = {effectChanges:structuredClone(preview.effectChanges??[]),changes:structuredClone(preview.changes),deletions:structuredClone(preview.deletions??[]),effectDeletions:structuredClone(preview.effectDeletions??[]),activityDeletions:structuredClone(preview.activityDeletions??[])};
             const driver = documentChangesDriver(req, actorId, plan, changes, () => { settings(req); });
             const totals = new Map<string, number>();
             const actualStep=(step:{id:string;kind:string;summary:string})=>step.kind==='item'&&changes.deletions.some(row=>row.itemId===step.summary)?{...step,kind:'delete-item'}:step;
@@ -53,7 +53,7 @@ export class RecoveryCommands {
                     totals.set(step.id, roll.total);
                     return {ids:[`Actor.${actorId}.Item.${profile.itemId}`], details:{total:roll.total}};
                 }
-                if(step.kind==='delete-item')return driver.dispatch(step);
+                if(step.kind==='effect'||step.kind==='delete-item')return driver.dispatch(step);
                 if(step.kind==='delete-effect'||step.kind==='delete-activity') {
                     const row=(step.kind==='delete-effect'?changes.effectDeletions:changes.activityDeletions).find(row=>row.uuid===step.summary);
                     if(row?.itemId && changes.deletions.some(item=>item.itemId===row.itemId))return {ids:[row.uuid],details:{skippedWithItem:true}};

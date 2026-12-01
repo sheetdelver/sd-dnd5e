@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "26e02c7",
-  "implementationState": "Native leveled condition statuses prepared before initial actor predicates.",
+  "moduleBase": "cd342bf",
+  "implementationState": "Native condition-effect exhaustion recovery with reviewed SDK updates and dependency-safe removal.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -931,7 +931,7 @@
   },
   "implementationFiles": {
     "module/server.ts": "b256a8132e7b6c965b0c6a1aeed96a8f50de81cecb1a02cdeae13342bec7db6c",
-    "src/rules/README.md": "29b777dcd2327fb0ce7e59b7d72cac88ea306ec1d2e8453b17d1db1f0aaabb79",
+    "src/rules/README.md": "61007552b2a5f1b8b42057a965cfe4cd80dd47686a689b2d10eae27fc04df818",
     "src/rules/activities/attack.ts": "e3d182808f2f607013bb9e7ebba23e3336879085bed51c18ae7754be6a586737",
     "src/rules/activities/consumption.ts": "3aa06ea39af32f8a54281bbda53bed466cc6e054a0b551979fbc6a6b2c6d4cbd",
     "src/rules/activities/enchantment.ts": "0e83bbf39eab6e991cde1056fa2bddb06cc6865482c175ed8c9c16f0dd9ea790",
@@ -955,7 +955,7 @@
     "src/rules/shared/progression.ts": "64bd05613914a0b197501f870206c68e82877c945a4c00410e5619ba513ecfb0",
     "src/rules/shared/rolls.ts": "bdff97759beff2189421d6b7943152f926b10b3337bb23826f34c6ee47fd959c",
     "src/rules/shared/session.ts": "700d1328788dd49926956496d342c480d03b14dc599388ec4aa2505180927e5f",
-    "src/server/commands/document-changes.ts": "88c6395e01371175ea63a83d32e5b09133412d63391135004ce7ee3f1a69d796",
+    "src/server/commands/document-changes.ts": "c8525ba9e10ad409ac36090d5fbac7ae5bda08b6042b2f47cb2abd5101d2ef16",
     "src/server/commands/enchantment.ts": "d1434de434c73f83c682eb6854ec2cdd66dd7c5f03424fdef04fdaa6a3a1d353",
     "src/server/commands/inventory-items.ts": "73235bb6b4577eab531334ecc2705d0150f719fbf3edcd245b6cf33d0e2e476c",
     "src/server/commands/inventory-transfer.ts": "ba665bc492b9973f3a46c4607cf7ec5f86f0c3070020352e0e309e22d6d75beb",
@@ -1010,7 +1010,7 @@
     "src/rules/activities/scaling.ts": "32a1a4cc9302415589a527276b63da81367568b3181df55b32307c598dd0973f",
     "src/rules/shared/controls.ts": "204a6c417c6fa581e3f0c20897d20f002fe060ed4619fd34bf0d61b19dafa551",
     "src/rules/shared/operations.ts": "85a9e73de62fe32350c293385f57efb99b4798026a9bc6c207422cbb1fc1c13d",
-    "src/rules/shared/recovery.ts": "71dc802ec0e127b061fb8ed6bc8b1fbc33bc8e254ce984bc03c8ed999ce8ca8b",
+    "src/rules/shared/recovery.ts": "5cc59b15c17908dfadb0b6bfd526bffb074cc3b5744fbcbe06bd83ee6e9c6c1d",
     "src/rules/shared/resources.ts": "4737377dbd0195c266ca29c1f77b64702f1a5b3931ec726afdb9318f1960e71e",
     "src/tests/rules-consumption.test.ts": "a3557fde579c91c7af48782e830c4fdcf5c25fe2ea5418607ad9495cf5d8596b",
     "src/logic/preparation/applied-rules.ts": "bb0ee2a39b9ff34326893c5f7ac9fc918ef924e17a95164da67797ef35b81194",
@@ -1035,15 +1035,19 @@
     "src/rules/shared/conditions.ts": "d8bc2c290a0ca8f8c64abc8cf2db2408dd8b56e416b3b80768396c4338cbd108",
     "src/tests/rules-conditions.test.ts": "ddd3fbb9055876e722417383679418180a3957dbbf5a01b9f5abab6870b5b60f",
     "src/rules/activities/enchantment-level.ts": "4c719e2e014d74cb31b05f86a49ac58cb11fb5af1deaf050d572beb561c43127",
-    "src/rules/effects/plan.ts": "9e966e6731481687cd14db0e682be6d00a7e82be402998cb2205d28d93ec7f17"
+    "src/rules/effects/plan.ts": "9e966e6731481687cd14db0e682be6d00a7e82be402998cb2205d28d93ec7f17",
+    "src/server/commands/recovery.ts": "5ce2d8f5d2e8dcf6f7f4e3f6a37e8e6213c4c2763f8181df4833701cd6aa4eae",
+    "src/tests/rules-recovery.test.ts": "5aa3ab0104939c53171cb407c44591954128eb0ee0295a44ac27992a3067fcbd",
+    "src/rules/shared/changes.ts": "e78779e405d681432039f020a4e42d71fa437dc5d183bdb503f57d2272166a3e",
+    "src/ui/components/modals/CatalogRecoveryModal.tsx": "ae1e7d831c4b292207e01aa335c563ab6c4df639854fe3f730ca4e7c921c5341"
   },
   "verification": {
     "moduleSuites": 71,
     "toolingFiles": 9,
     "toolingChecks": 62,
     "typedFiles": 482,
-    "fullCheckpoint": "26e02c7:71 module suites,9 tooling files/62 checks pass.",
-    "followup": "Condition/predicate regression and source-integrity checks pass; 482-file typecheck passes.",
+    "fullCheckpoint": "Current exhaustion recovery checkpoint:71 module suites,9 tooling files/62 checks pass.",
+    "followup": "Focused recovery regressions and482-file typecheck pass; no native acceptance.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

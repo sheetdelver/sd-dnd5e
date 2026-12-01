@@ -18,7 +18,7 @@ assert.ok(short.changes.some(c => c.itemId === 'wind' && c.after === 1));
 assert.ok(!short.changes.some(c => c.path.includes('.hp.') || c.path.includes('.hd.')));
 const long = planRecovery(source, options, 'long', true);
 assert.ok(long.changes.some(c => c.path === 'system.attributes.hp.value' && c.after === 30));
-assert.ok(long.changes.some(c => c.path === 'system.attributes.exhaustion' && c.after === 1));
+assert.ok(!long.changes.some(c => c.path === 'system.attributes.exhaustion'), 'A stale actor proxy is not exhaustion authority');
 assert.ok(long.changes.filter(c => c.path === 'system.hd.spent').every(c => c.after === 0));
 assert.equal(long.changes.find(c => c.itemId === 'wind')?.after, 0, 'Long-rest profile precedes short-rest formula');
 assert.equal(long.rolls?.[0].formula, '1d6+1');
@@ -50,7 +50,7 @@ function runtime() {
     };
     f.req.runtime.documents.patch = async (_type, _id, patch) => write(f.actor(), patch);
     f.req.runtime.documents.items = { update: async (_parent, id, patch) => write(record(f.actor().items!.find(item => item._id === id)), patch), create: async () => { throw Error('unexpected create'); }, delete: async (_parent,id) => {calls++;f.actor().items=f.actor().items!.filter(item=>item._id!==id);if(lose)throw Error('Lost deletion acknowledgement');} };
-    f.req.runtime.documents.effects={create:async()=>{throw Error('unexpected create');},update:async()=>{throw Error('unexpected update');},delete:async (parent,id)=>{
+    f.req.runtime.documents.effects={create:async()=>{throw Error('unexpected create');},update:async(parent,id,patch)=>{const target=parent.type==='Actor'?record(f.actor()):record(f.actor().items!.find(item=>item._id===parent.id));return write(record((target.effects as any[]).find(effect=>effect._id===id)),patch);},delete:async (parent,id)=>{
         calls++;
         const target=parent.type==='Actor'?record(f.actor()):record(f.actor().items!.find(item=>item._id===parent.id));
         target.effects=(target.effects as any[]).filter(e=>e._id!==id);
@@ -176,3 +176,54 @@ console.log('Rest expiry: reviewed native events, actor/item graphs, template pr
  f.lose();assert.equal((await c.execute(f.req,'hero',review.operationId!)).phase,'uncertain');
  await c.execute(f.req,'hero',review.operationId!);assert.equal(f.calls(),1,'Lost effect deletion acknowledgement is never replayed');
 }
+
+// Native6.1.2 prepares actor exhaustion from the canonical Condition effect;
+// an SDK actor patch does not run native _preUpdate to supply originalExhaustion.
+{
+ const actor:any=structuredClone(source);
+ actor.effects=[{_id:'dnd5eexhaustion00',name:'Exhaustion',type:'condition',statuses:['exhaustion'],system:{type:'exhaustion',level:2}}];
+ actor.system.attributes.exhaustion=5;
+ const original=JSON.stringify(actor);
+ const plan=planRecovery(actor,{...options,disableExhaustion:false},'long',false);
+ assert.ok(!plan.changes.some(row=>row.path==='system.attributes.exhaustion'));
+ assert.deepEqual((plan as any).effectChanges?.map((row:any)=>[row.effectId,row.path,row.before,row.after]),[['dnd5eexhaustion00','system.level',2,1]]);
+ assert.equal(JSON.stringify(actor),original);
+}
+
+{
+ const f=runtime(),c=new RecoveryCommands(new CommandJournal());
+ f.actor().effects=[{_id:'dnd5eexhaustion00',name:'Exhaustion',type:'condition',statuses:['exhaustion'],system:{type:'exhaustion',level:2}}] as any;
+ // Use the real request context's known exhaustion automation setting.
+ const review=await c.review(f.req,'hero','long',false);
+ assert.equal(review.preview.effectChanges?.[0]?.after,1);
+ const done=await c.execute(f.req,'hero',review.operationId!);
+ assert.equal(done.phase,'confirmed');
+ assert.equal(record(record(f.actor().effects![0]).system).level,1);
+ assert.equal(record(record(f.actor().system).attributes).exhaustion,2,'Never patch the actor proxy');
+ const calls=f.calls();await c.execute(f.req,'hero',review.operationId!);assert.equal(f.calls(),calls);
+ const final=await c.review(f.req,'hero','long',false);
+ assert.ok(final.preview.effectDeletions?.some(row=>row.effectId==='dnd5eexhaustion00'));
+ assert.equal((await c.execute(f.req,'hero',final.operationId!)).phase,'confirmed');
+ assert.equal(f.actor().effects!.length,0);
+}
+{
+ const actor:any=structuredClone(source);
+ actor.effects=[{_id:'dnd5eexhaustion00',name:'Exhaustion',type:'condition',statuses:['exhaustion'],system:{type:'exhaustion',level:1},flags:{dnd5e:{dependents:[{uuid:'Actor.other.ActiveEffect.external'}]}}}];
+ const plan=planRecovery(actor,{...options,disableExhaustion:false},'long',false);
+ assert.equal(plan.effectDeletions?.length,0);assert.match(plan.exclusions.join(' '),/outside this character/);
+ actor.effects[0].system.level=2;
+ actor.effects.push({_id:'dehydration',statuses:['dehydrated'],system:{changes:[]}});
+ assert.equal(planRecovery(actor,{...options,disableExhaustion:false},'long',false).effectChanges?.length,0);
+ assert.equal(planRecovery(actor,{...options,disableExhaustion:false},'short',false).effectChanges?.length,0);
+}
+{
+ const f=runtime(),c=new RecoveryCommands(new CommandJournal());
+ f.actor().effects=[{_id:'dnd5eexhaustion00',name:'Exhaustion',type:'condition',statuses:['exhaustion'],system:{type:'exhaustion',level:2}}] as any;
+ // Make only the condition need recovery to exercise its uncertain receipt.
+ const first=await c.review(f.req,'hero','long',false);await c.execute(f.req,'hero',first.operationId!);
+ record(record(f.actor().effects![0]).system).level=2;
+ const review=await c.review(f.req,'hero','long',false),calls=f.calls();f.lose();
+ assert.equal((await c.execute(f.req,'hero',review.operationId!)).phase,'uncertain');
+ await c.execute(f.req,'hero',review.operationId!);assert.equal(f.calls(),calls+1);
+}
+console.log('Native condition exhaustion recovery: exact effect updates, removal, blocked dependencies and no replay PASS');

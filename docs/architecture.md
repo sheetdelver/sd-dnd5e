@@ -2746,3 +2746,9 @@ method independently. Only its costs are applied, and journal rebuilds retain
 the selected method/level. Cantrip alternatives expose bounded resource amounts while keeping character-level
 cantrip formula scaling separate. Destination activities retain their own supported
 workflow boundaries.
+
+Rest recovery treats native exhaustion as the canonical actor-owned Condition
+ActiveEffect. Shared plans update its level or remove its last level with the
+stored dependency closure. The actor exhaustion proxy is never patched. The
+journal verifies effect acknowledgements and the refreshed owner-visible source;
+uncertain writes are not replayed. Review UI displays these shared effect changes.

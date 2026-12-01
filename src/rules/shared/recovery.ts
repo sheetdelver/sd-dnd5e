@@ -1,10 +1,11 @@
 import {preparedActivityContext} from '../activities/context';
 import {resourceFormulaBindings,resourceMaximum} from './resources';
 import {executionPeriods,executionExpressions} from './phase-values';
-import {restExpiry} from './rest-expiry';
+import {exhaustionLevel} from './conditions';
+import {ownedEffectRemoval,restExpiry} from './rest-expiry';
 import { executionBindings } from './phase-values';
 import {alterDiceExpression,diceExtreme} from './dice-expression';
-import type {DocumentDeletion,DocumentEffectDeletion,DocumentActivityDeletion} from './changes';
+import type {DocumentDeletion,DocumentEffectChange,DocumentEffectDeletion,DocumentActivityDeletion} from './changes';
 import type { CatalogOptions } from '../model';
 import { prepareCharacterContext } from '../evaluate';
 import { baseMaximumHP } from './health';
@@ -15,7 +16,7 @@ import {boundFormula, simpleRollFormula} from '../activities/formulas';
 
 export interface RecoveryChange { itemId: string | null; path: string; before: unknown; after: number; label: string }
 export interface RecoveryRoll { destroyOnDepletion?:boolean;itemId: string; path: string; before: unknown; spent: number; maximum: number; label: string; formula: string; total?: number}
-export interface RecoveryPlan { expiryOrder?: {kind:'delete-effect'|'delete-item'|'delete-activity';summary:string}[]; type: 'short' | 'long'; newDay: boolean; effectDeletions?:DocumentEffectDeletion[];activityDeletions?:DocumentActivityDeletion[]; deletions?:DocumentDeletion[]; changes: RecoveryChange[]; exclusions: string[]; rolls?: RecoveryRoll[] }
+export interface RecoveryPlan { effectChanges?:DocumentEffectChange[]; expiryOrder?: {kind:'delete-effect'|'delete-item'|'delete-activity';summary:string}[]; type: 'short' | 'long'; newDay: boolean; effectDeletions?:DocumentEffectDeletion[];activityDeletions?:DocumentActivityDeletion[]; deletions?:DocumentDeletion[]; changes: RecoveryChange[]; exclusions: string[]; rolls?: RecoveryRoll[] }
 const valid = (n: number | null): n is number => n !== null && Number.isSafeInteger(n) && n >= 0 && n <= 1e9;
 
 export function rolledRecoveryChange(roll: RecoveryRoll, total: number): RecoveryChange {
@@ -38,11 +39,26 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
     };
     const unresolved = actorIssues.length > 0;
     if (type === 'long') {
-        const exhaustion = number(attrs.exhaustion ?? 0);
         const blocked = ['malnourished', 'dehydrated'].some(status => context.conditions?.statuses.has(status));
         if (unresolved) excluded('Exhaustion', 'unmapped effects may change exhaustion recovery.');
-        else if (valid(exhaustion) && exhaustion > 0 && !blocked) add('Exhaustion', 'system.attributes.exhaustion', exhaustion - 1);
         else if (blocked) excluded('Exhaustion', 'malnourished or dehydrated.');
+        else {
+            // Native Actor.prepareExhaustionLevel and ConditionData._applyDelta use
+            // staticID("dnd5eexhaustion"), not the stored actor proxy or name.
+            const candidates=(Array.isArray(original.effects)?original.effects:[]).map(record).filter(effect=>effect._id==='dnd5eexhaustion00');
+            const effect=candidates.length===1?candidates[0]:null, level=effect?exhaustionLevel(effect):null;
+            if(candidates.length && (level===null || record(effect?.system).isConcealed===true)) excluded('Exhaustion','the exact condition level is unavailable.');
+            else if(effect && level!==null){
+                const uuid=`Actor.${original._id}.ActiveEffect.${effect._id}`;
+                if(level>1)result.effectChanges=[{itemId:null,effectId:String(effect._id),uuid,path:'system.level',before:record(effect.system).level??null,after:level-1,label:'Exhaustion'}];
+                else {
+                    const removal=ownedEffectRemoval(original,uuid);
+                    result.effectDeletions=removal.deletions;result.activityDeletions=removal.activityDeletions;
+                    result.deletions=removal.itemDeletions;result.expiryOrder=removal.order;
+                    result.exclusions.push(...removal.exclusions);
+                }
+            } else if(number(attrs.exhaustion)) excluded('Exhaustion','the stored actor value has no matching native condition effect.');
+        }
         if (unresolved) excluded('Hit points', 'unmapped effects may change the recovery maximum.');
         else {
             // Native computes HP recovery from the pre-rest actor, before exhaustion updates.
@@ -126,9 +142,10 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
     }
     const expiry=restExpiry(original,type);
     for(const row of expiry.itemDeletions)if(!result.deletions!.some(item=>item.itemId===row.itemId))result.deletions!.push(row);
-    result.activityDeletions=expiry.activityDeletions.filter(row=>!result.deletions!.some(item=>item.itemId===row.itemId));
-    result.effectDeletions=expiry.deletions.filter(row=>!result.deletions!.some(item=>item.itemId===row.itemId));
-    result.expiryOrder=expiry.order;
+    result.activityDeletions=[...(result.activityDeletions??[]),...expiry.activityDeletions].filter(row=>!result.deletions!.some(item=>item.itemId===row.itemId));
+    result.effectDeletions=[...(result.effectDeletions??[]),...expiry.deletions].filter(row=>!result.deletions!.some(item=>item.itemId===row.itemId));
+    result.expiryOrder=[...(result.expiryOrder??[]),...expiry.order].filter((step,index,all)=>all.findIndex(row=>row.kind===step.kind&&row.summary===step.summary)===index);
+    result.effectChanges=(result.effectChanges??[]).filter(change=>!result.effectDeletions?.some(row=>row.uuid===change.uuid));
     result.exclusions.push(...expiry.exclusions);
     result.changes=result.changes.filter(change=>!result.deletions!.some(row=>row.itemId===change.itemId));
     result.rolls=result.rolls?.filter(roll=>!result.deletions!.some(row=>row.itemId===roll.itemId));

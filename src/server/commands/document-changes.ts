@@ -35,6 +35,13 @@ export function documentChangesDriver(req: ModuleServerRequest, actorId: string,
             return null;
         },
         dispatch: async (step): Promise<CommandReceipt> => {
+            if(step.kind==='effect') {
+                const rows=preview.effectChanges?.filter(row=>row.uuid===step.summary)??[];
+                if(!rows.length)throw new SdkError('conflict','Effect update was not reviewed');
+                const row=rows[0];
+                const receipt=await req.runtime.documents.effects.update({type:row.itemId?`Actor.${actorId}.Item`:'Actor',id:row.itemId??actorId},row.effectId,Object.fromEntries(rows.map(change=>[change.path,change.after])));
+                return {ids:[row.uuid],details:{matches:receipt._id===row.effectId&&rows.every(change=>pathValue(receipt,change.path)===change.after)}};
+            }
             if(step.kind==='delete-activity') {
                 const row=preview.activityDeletions?.find(row=>row.uuid===step.summary);
                 if(!row)throw new SdkError('conflict','Activity removal was not reviewed');
@@ -63,7 +70,14 @@ export function documentChangesDriver(req: ModuleServerRequest, actorId: string,
         },
         confirm: async (step, receipt) => {
             if (!expected) return false;
-            if(step.kind==='delete-activity') {
+            if(step.kind==='effect') {
+                const rows=preview.effectChanges?.filter(row=>row.uuid===step.summary)??[];
+                if(!rows.length||record(receipt.details).matches!==true)return false;
+                const row=rows[0],owner=row.itemId?(Array.isArray(expected.items)?expected.items.map(record).find(item=>item._id===row.itemId):null):expected;
+                const target=Array.isArray(owner?.effects)?owner.effects.map(record).find(effect=>effect._id===row.effectId):null;
+                if(!target)return false;
+                for(const change of rows)setProjectedValue(target,change.path,change.after);
+            } else if(step.kind==='delete-activity') {
                 const row=preview.activityDeletions?.find(row=>row.uuid===step.summary);
                 if(!row || record(receipt.details).deletionAcknowledged!==true)return false;
                 const target=Array.isArray(expected.items)?expected.items.map(record).find(item=>item._id===row.itemId):null;
