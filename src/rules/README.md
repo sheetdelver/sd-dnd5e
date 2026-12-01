@@ -181,7 +181,7 @@ Plain native formula annotations are retained as descriptor metadata while their
 arithmetic is sent through the supported SDK dice grammar. Labels do not apply
 typed damage or change critical/scaling semantics.
 
-Activity responses reuse `shared/rolls.ts` and `activities/responses.ts` for ability, skill, tool and save rolls. `activities/response-plan.ts` independently prepares an origin and selected owned responder: DC/activity bonuses stay with the origin; checks and tool-bonus references use the responder. Native tool defaults live in `items/tools/abilities.ts`. The server owns both-document authorization, preview freshness and journaled SDK rolls; requests to other players and outcome application remain separate.
+Activity responses reuse `shared/rolls.ts` and `activities/responses.ts` for ability, skill, tool and save rolls. `activities/response-plan.ts` independently prepares an origin and selected owned responder: DC/activity bonuses stay with the origin; checks and tool-bonus references use the responder. Native tool defaults live in `items/tools/abilities.ts`. The server owns both-document authorization, preview freshness and journaled SDK rolls; non-blind confirmations use the shared total-versus-DC comparison. Requests to other players and damage/effect application remain separate.
 
 `activities/context.ts` and `shared/resources.ts` share prepared item/activity counters and native activity ability selection across limits, rolls, spending, recovery and permanent enchantment substitution. Capacities resolve against completed pre-final actor values, including HP and AC. Fresh actor inputs must not rederive cached capacities.
 

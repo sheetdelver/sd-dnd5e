@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {activityResponsePlan} from '../rules/activities/response-plan';
+import {activityResponsePlan,activityResponseOutcome} from '../rules/activities/response-plan';
 import {rollFormula} from '../rules/shared/rolls';
 import {ActivityResponseCommands} from '../server/commands/activity-response';
 import {CommandJournal} from '../server/commands/journal';
@@ -27,6 +27,13 @@ assert.equal(rollFormula(activityResponsePlan(origin,target,options,'challenge',
 assert.equal(rollFormula(activityResponsePlan(origin,target,options,'challenge','skill').rolls[0]),'1d20+5','Responder STR-1/training2 plus origin bonus4');
 assert.equal(rollFormula(activityResponsePlan(origin,target,options,'kit','check').rolls[0]),'1d20+2','Tool bonus resolves in responder roll data');
 assert.deepEqual({origin,target},before);
+assert.equal(activityResponseOutcome(15,15),'success');
+assert.equal(activityResponseOutcome(14,15),'failure');
+assert.equal(activityResponseOutcome(20-6,15),'failure','A natural20 with a negative modifier does not override the total');
+assert.equal(activityResponseOutcome(1+14,15),'success','A natural1 does not override a passing total');
+assert.equal(activityResponseOutcome(20,null),null);
+assert.equal(activityResponsePlan(origin,target,options,'kit','check').dc,null,'A Check with no configured DC is not an automatic success');
+assert.throws(()=>activityResponseOutcome(NaN,15),/Invalid/);
 const concealed=structuredClone(origin);concealed.items[1].system.identified=false;
 assert.throws(()=>activityResponsePlan(concealed,target,options,'challenge','save'),/unavailable/);
 const unqualified=structuredClone(target);unqualified.effects=[{name:'Unknown',system:{changes:[{key:'system.unmapped',type:'override',value:1,phase:'initial'}]}}];
@@ -48,11 +55,20 @@ function runtime(){
     const f=runtime(),commands=new ActivityResponseCommands(new CommandJournal()),preview=await commands.preview(f.req,'origin',selection);
     const key=preview.rolls[0].key,result=await commands.roll(f.req,'origin','roll1',selection,preview.token,key,{rollMode:'blindroll'});
     assert.equal(result.phase,'confirmed');assert.ok(!JSON.stringify(result).includes('18'));
+    assert.doesNotMatch(JSON.stringify(result),/succeeded|failed/,'Blind-roll outcome remains hidden');
+    assert.ok([...f.store.values()].every(value=>!JSON.stringify(value).includes('"outcome":"success"')),'Blind journal receipt contains no outcome');
     assert.equal(f.requests[0].config.speaker.actor,'target');assert.equal(f.requests[0].config.rollMode,'blindroll');
     assert.equal(f.requests[0].formula,rollFormula(save));assert.equal(f.writes(),0);
     await commands.roll(f.req,'origin','roll1',selection,preview.token,key,{rollMode:'blindroll'});assert.equal(f.requests.length,1);
     await assert.rejects(commands.roll(f.req,'origin','roll1',{...selection,targetId:'origin'},preview.token,key,{rollMode:'blindroll'}),/another response/);
     f.deny();await assert.rejects(commands.status(f.req,'origin','roll1'),/ownership/);
+}
+{
+    const f=runtime(),commands=new ActivityResponseCommands(new CommandJournal()),preview=await commands.preview(f.req,'origin',selection);
+    const result=await commands.roll(f.req,'origin','public',selection,preview.token,preview.rolls[0].key,{});
+    assert.match(result.message,/succeeded against DC 15/);
+    assert.match((await commands.status(f.req,'origin','public')).message,/succeeded against DC 15/);
+    assert.equal(f.writes(),0);
 }
 {
     const f=runtime(),commands=new ActivityResponseCommands(new CommandJournal()),preview=await commands.preview(f.req,'origin',selection);

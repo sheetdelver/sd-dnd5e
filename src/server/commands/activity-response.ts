@@ -2,7 +2,7 @@ import {SdkError,isSdkError,type RollMode} from '@sheet-delver/sdk';
 import type {ModuleServerRequest} from '@sheet-delver/sdk/server';
 import {resolveRulesContext} from '../../logic/rules-context';
 import {catalogOptions} from '../../rules/shared/options';
-import {activityResponsePlan} from '../../rules/activities/response-plan';
+import {activityResponsePlan,activityResponseOutcome} from '../../rules/activities/response-plan';
 import {rollFormula} from '../../rules/shared/rolls';
 import {record} from '../../rules/shared/source';
 import {ownedCharacter,characterFingerprint} from './document-changes';
@@ -46,7 +46,7 @@ export class ActivityResponseCommands {
         if(preview.token!==token)return rejected('The activity or responding character changed. Refresh the response preview.');
         const roll=preview.rolls.find(roll=>roll.key===key),formula=roll&&rollFormula(roll,options);
         if(!roll||!formula)return rejected('This response needs a supported roll. Refresh the response preview.');
-        const reviewed=await this.journal.review(req,actorId,operationId,{intent:{kind:'activity-response',...selection,key,token,options:options as Record<string,string>,mode},fingerprints:preview.fingerprints,steps:[{id:'roll',kind:'roll',summary:roll.label}]});
+        const reviewed=await this.journal.review(req,actorId,operationId,{intent:{kind:'activity-response',...selection,key,token,options:options as Record<string,string>,mode,dc:preview.dc},fingerprints:preview.fingerprints,steps:[{id:'roll',kind:'roll',summary:roll.label}]});
         if(reviewed.phase!=='reviewed')return this.view(req,reviewed);
         let acknowledged=false;
         return this.view(req,await this.journal.executeReviewed(req,actorId,operationId,()=>({
@@ -61,7 +61,7 @@ export class ActivityResponseCommands {
                 if(result.formula!==formula||!Number.isFinite(result.total))throw new SdkError('not_ready','Roll acknowledgement changed.');
                 acknowledged=true;
                 // Visibility belongs to Core chat. The command receipt never exposes the roll total.
-                return {ids:[`Actor.${selection.targetId}`]};
+                return {ids:[`Actor.${selection.targetId}`],details:{outcome:mode==='blindroll'?null:activityResponseOutcome(result.total,preview.dc)}};
             },
             confirm:async()=>acknowledged,
         })));
@@ -75,7 +75,9 @@ export class ActivityResponseCommands {
         const intent=record(row.plan.intent);
         if(intent.kind!=='activity-response')throw new SdkError('conflict','Not an activity response');
         await ownedCharacter(req,row.scope.actor);await ownedCharacter(req,String(intent.targetId));
-        return {actorId:row.scope.actor,operationId:row.scope.operation,phase:row.phase,message:row.phase==='confirmed'?'Response rolled. Compare against the activity DC; resources and effects are unchanged.':row.reason??'Check response status before rolling again.'};
+        const outcome=record(row.steps.find(step=>step.id==='roll')?.receipt?.details).outcome;
+        const result=intent.mode!=='blindroll'&&(outcome==='success'||outcome==='failure')?`Response ${outcome==='success'?'succeeded':'failed'} against DC ${intent.dc}.`:'Response rolled.';
+        return {actorId:row.scope.actor,operationId:row.scope.operation,phase:row.phase,message:row.phase==='confirmed'?`${result} Resources and effects are unchanged.`:row.reason??'Check response status before rolling again.'};
     }
 }
 export const activityResponseCommands=new ActivityResponseCommands();

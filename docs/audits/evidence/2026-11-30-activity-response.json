@@ -4,8 +4,40 @@
   "foundryVersion": "14.371",
   "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
   "rollSha256": "c5c067372dc4fc5140d0e870c142bb133e91d63155d12ea49f62378960e1fcd3",
-  "method": "Execute native CheckActivity.#rollCheck and SaveActivity.#rollSave with their names exposed for offline invocation; execute actual Foundry Roll.replaceFormulaData. Explicit target spies, CONFIG abilities, constructParts and chat collaborators capture routing without live writes.",
+  "method": "Execute native CheckActivity.#rollCheck and SaveActivity.#rollSave with their names exposed for offline invocation; execute actual Foundry Roll.replaceFormulaData and native BasicRoll success/failure getters. Explicit target spies, CONFIG abilities, constructParts and chat collaborators capture routing without live writes.",
   "checks": {
+    "outcomes": [
+      {
+        "total": 15,
+        "dc": 15,
+        "success": true,
+        "failure": false
+      },
+      {
+        "total": 14,
+        "dc": 15,
+        "success": false,
+        "failure": true
+      },
+      {
+        "total": 14,
+        "dc": 15,
+        "success": false,
+        "failure": true
+      },
+      {
+        "total": 15,
+        "dc": 15,
+        "success": true,
+        "failure": false
+      },
+      {
+        "total": 20,
+        "dc": null,
+        "success": false,
+        "failure": false
+      }
+    ],
     "originBonusSubstitutedBeforeResponse": true,
     "targetOwnsCheck": true,
     "dcCarriedFromActivity": true,

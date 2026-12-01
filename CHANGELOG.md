@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Interpret activity response outcomes
+
 - Roll owned-character activity responses
 
 - Resolve linked species types

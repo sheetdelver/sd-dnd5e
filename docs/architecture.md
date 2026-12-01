@@ -84,9 +84,11 @@ fingerprints/world identity and uses the command journal with the shared SDK rol
 service. Revalidation occurs before dispatch; uncertain receipts are never replayed.
 Definite pre-roll rejections clear the retained UI operation and offer Refresh
 preview; they are distinct from a lost roll acknowledgement.
-Core owns chat visibility and the responder is the speaker. Receipts omit totals,
-including blind rolls. No requests to other players, scene targeting, outcome
-application, resource spending or effect creation are implied.
+Core owns chat visibility and the responder is the speaker. Receipts omit totals. For non-blind rolls, the command confirmation reports
+success/failure against the prepared DC using the native total comparison; no DC
+means no outcome. Natural1/20 do not override ordinary check/save totals. Blind
+receipts and confirmations omit the outcome too. No requests to other players,
+scene targeting, damage application, resource spending or effect creation are implied.
 
 Permanent linked-spell enchantments use the existing exact cache resolver for
 origin and target item context. Configured casting level feeds visibility and

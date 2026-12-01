@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "c0be908",
-  "implementationState": "Owned-character Check/Save responses independently prepare origin and responder and execute through caller-bound SDK rolls with stale-preview and no-replay checks.",
+  "moduleBase": "6d2fa1e",
+  "implementationState": "Selected owned-character activity responses now interpret non-blind total-versus-DC outcomes without automatic natural-face overrides or target damage/effect writes.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -477,7 +477,7 @@
         "src/ui/components/shared/ActivityResponseControl.tsx"
       ],
       "native": "module/documents/activity/check.mjs; module/documents/activity/save.mjs",
-      "limit": "Current or selected caller-owned character check/skill/tool/save responses, DC metadata and damage are available. Requests to other players, scene selection, outcomes and application remain incomplete."
+      "limit": "Current or selected caller-owned character check/skill/tool/save responses and non-blind total-versus-DC outcomes are available. Requests to other players, scene selection and target damage/effect application remain incomplete."
     },
     {
       "id": "E7",
@@ -934,7 +934,7 @@
   },
   "implementationFiles": {
     "module/server.ts": "ae3cda849c04eb11ddc294c190d0d931409daed549cc55bc1246cc6f8a8fc45d",
-    "src/rules/README.md": "69a6f66609f499536f4ebce949b6a07633ccfd570a5e69b056881822bf0b5f92",
+    "src/rules/README.md": "5a8d9521c7063ac264727df29dc22d41a1f36d48de9feef90f5ac8c41f738a64",
     "src/rules/activities/attack.ts": "1b52a395da3c90ba6b6e2a03072df5205ede49644b10c5694103fb288e5fb965",
     "src/rules/activities/consumption.ts": "2cf28864c3f0da236197466819db70f31bc1ef60e42b89748990402047ca4bb7",
     "src/rules/activities/enchantment.ts": "83041f5dc6b15a96d293c8ee2eb746b8b433108c5addd59cf092aca232948174",
@@ -1060,10 +1060,10 @@
     "src/rules/shared/item-proficiency.ts": "10d252a53b82108bcb8177114fce537ec9d25f887debf5524a2ca644090db776",
     "src/rules/shared/currency.ts": "857675c4cbdad923da0f77b3e1f208fa95fd88b4777a904f81c562c63e9ee8bf",
     "src/rules/shared/creature-type.ts": "f57c12265a1119fa503294e98c037a6a34830a08936b684a1bd9920dd5720286",
-    "src/rules/activities/response-plan.ts": "1b4b7ff2afd409fba6759e3d9d3035724edf5f0e6d7836c21a1d90b8e7377549",
-    "src/server/commands/activity-response.ts": "8766c5579a8b2530e7158abfbf13613fa039b9e868152831309bc9dc62a2ac61",
+    "src/rules/activities/response-plan.ts": "72cf9cc73700303e6bd473a94afc089e4963392ef728667adc8da41e349c9b5f",
+    "src/server/commands/activity-response.ts": "71fe71ff77033187bbb1cb4d2bc235ff1f3355a4f95386e3ab9033b2b5b6ba22",
     "src/server/routes/activity-response.ts": "1e09b6be581d64023bebcec224cf319dd0dd7f3cd38213cf6cea876117ded64f",
-    "src/tests/rules-activity-response.test.ts": "dde7955e6e6b293c5776b83e546e29ae30995895276697afde2b412047d3227a",
+    "src/tests/rules-activity-response.test.ts": "e15aafef4d335e2eeb260b3ab48bcf09431f78dd744d214bcbe49bc6c355ff1a",
     "src/ui/components/shared/ActivityResponseControl.tsx": "69d7b6bbe5a6c7582431118cba6e105af9dbe680594615e165e2aef7114ed38d"
   },
   "verification": {
@@ -1072,7 +1072,7 @@
     "toolingChecks": 62,
     "typedFiles": 497,
     "fullCheckpoint": "Owned-response checkpoint:72 module suites,9 tooling suites/62 checks and497-file typing pass. /tmp/sd-response-checkpoint.log; native origin/target oracle and isolated390/1440 browser pass.",
-    "followup": "Focused API/epoch/preflight regression and final497-file typing pass. Isolated390/1440 browser verifies definite rejection clears pending state, Refresh preview and successful retry. No live acceptance.",
+    "followup": "Outcome extension: focused response suite and native BasicRoll getter oracle pass; final497-file typing passes.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

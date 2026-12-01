@@ -19,6 +19,18 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — response outcomes
+
+The selected-character response command reports success/failure for non-blind
+rolls against its prepared DC. Shared comparison follows native BasicRoll getters:
+total at least DC succeeds, with no automatic natural1 failure or natural20
+success for ordinary checks/saves. An unconfigured Check DC has no outcome.
+Blind command receipts omit outcomes as well as totals. No damage/effect is applied.
+The extended [native oracle](evidence/2026-11-30-activity-response.json) executes
+the actual getters; focused command/rule tests and497-file typing pass. The full
+72-suite checkpoint immediately precedes this bounded extension. E6 remains
+partial for other-player requests and target application; scores are unchanged.
+
 ## November30 — owned-character activity responses
 
 Check/Save activities now offer a selected owned character through the existing
