@@ -1,4 +1,5 @@
 import {classHitDiceScalars,CLASS_HD_NUMBERS} from '../shared/hit-dice-values';
+import {actorResourceValues} from '../shared/actor-resources';
 import {classCastingScalars,CLASS_CASTING_NUMBERS} from '../shared/class-casting';
 import {creatureTypePredicate} from '../shared/creature-type';
 import {itemProficiencyScalars} from '../shared/item-proficiency';
@@ -20,6 +21,8 @@ export function configuredPredicateData(context:RulesContext,item:Record<string,
     const scalar=(key:string,value:unknown):RuleFilterRead606|null=>
         typeof value==='number'&&Number.isFinite(value)?{key,value,origin:'source'}
         :value===null||typeof value==='boolean'||typeof value==='string'?{key,kind:'scalar',value,origin:'configured-roll'}:null;
+    const actorResources=phase==='prepared'?context.preparedActorResources??actorResourceValues(context.actor):actorResourceValues(context.actor);
+    for(const [key,value]of Object.entries(actorResources))result[key]=value===null?null:scalar(key,Object.hasOwn(bindings,key)?bindings[key]:value);
     const proficiency=item?itemProficiencyScalars(context,item):null;
     const casting=item?{...classCastingScalars(context,item),...classHitDiceScalars(context,item)}:{};
     for(const prefix of ['item.','roll.item.']) {

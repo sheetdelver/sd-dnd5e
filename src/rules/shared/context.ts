@@ -1,3 +1,4 @@
+import {actorResourceNumbers} from './actor-resources';
 import type {classHitDice} from './health';
 import type {ClassCasting} from './class-casting';
 import {bindExperience} from './experience';
@@ -19,6 +20,8 @@ export interface RulesContext {
     preparedItemProficiencies?: Map<Record<string,unknown>,ItemProficiency>;
     /** Earlier formula inputs retained when constructing fresh execution views. */
     preparedFormulaInputs?: {bindings:Record<string,number>; expressions:Record<string,string>};
+    /** Named counters and recovery flags before final effects, for prepared roll filters. */
+    preparedActorResources?: Record<string,number|boolean|string|null>;
     /** Species hover prepared once before initial effects. */
     speciesAttributesPrepared?: boolean;
     preparedHover?: boolean | null;
@@ -137,6 +140,7 @@ export function buildRulesContext(source: unknown, options: CatalogOptions = {},
     }
     for(const [key,value]of Object.entries(communicationNumbers(actor)))if(value!==null)context.bindings[key.slice(7)]=value;
     for(const [key,value]of Object.entries(currencyNumbers(actor)))if(value!==null)context.bindings[key]=value;
+    for(const [key,value]of Object.entries(actorResourceNumbers(actor)))if(value!==null)context.bindings[key]=value;
     bindExperience(context);
     const parents = new Map<Record<string, unknown>, Set<Record<string, unknown>>>();
     for (const owner of visible) {

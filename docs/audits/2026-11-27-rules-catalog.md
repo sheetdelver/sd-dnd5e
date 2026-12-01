@@ -19,6 +19,21 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — named character resource family
+
+The three native character resource pools now accept initial/final numeric,
+Boolean and label effects. Formula references, phase-entry predicates, prepared
+roll filters, one-time origin/recipient substitution, spending and rest recovery
+share those mapped values. Earlier item capacities remain cached; source counters
+remain the write comparison baseline. No arbitrary custom pool is inferred.
+
+[Installed resource schema and rest methods](evidence/2026-12-01-actor-resources.json)
+provide the independent oracle. The9bedb8e regression rejected nine mapped changes.
+The family regression covers cached/fresh values, conditions, recipient isolation,
+rest selection, nullable/signed integers, malformed parents and immutable source.
+The full checkpoint passes83 module suites and9 tooling suites/62checks, with
+532-file typing. These are offline checks, not live/native operator acceptance.
+
 ## December1 — legacy damage field operations
 
 Removed the blanket restriction on legacy damage subtraction, multiplication,

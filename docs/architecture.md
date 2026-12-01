@@ -2,6 +2,15 @@
 
 ## Current rules architecture
 
+Native character resources (`primary`, `secondary`, `tertiary`) share one schema
+registry for numeric counters, recovery flags and labels. Initial/final effects,
+formula aliases, predicates and origin/recipient substitutions use that registry.
+Earlier capacities and prepared roll filters keep their pre-final snapshots;
+current costs and rests use final fields while journal comparisons retain source.
+Nullable integers follow native field operations without an invented numeric cap.
+Malformed parents and unregistered pools remain unresolved; unrelated unknown
+effects prevent resource recovery from assuming an effective maximum.
+
 Permanent character effects and configured forms accept registered raw status sets
 whose native application creates no riders or concentration-end prompt. The shared
 `effects/status-application.ts` boundary checks every stored status, including

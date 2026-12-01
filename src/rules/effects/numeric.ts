@@ -1,3 +1,4 @@
+import {actorResourceField,actorResourceNumbers,actorResourceParents} from '../shared/actor-resources';
 import {levelTarget,levelParents} from '../shared/level';
 import {experienceNumbers,experienceTarget,experienceParents} from '../shared/experience';
 import {currencyNumbers,currencyTarget,currencyParents} from '../shared/currency';
@@ -58,6 +59,7 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
     if(phase==='initial')for(const [key,value]of Object.entries(communicationNumbers(context.actor)))if(value!==null)bindings[key.slice(7)]=value;
     if(phase==='initial')for(const [key,value]of Object.entries(experienceNumbers(context)))if(value!==null)bindings[key]=value;
     if(phase==='initial')for(const [key,value]of Object.entries(currencyNumbers(context.actor)))if(value!==null)bindings[key]=value;
+    if(phase==='initial')for(const [key,value]of Object.entries(actorResourceNumbers(context.actor)))if(value!==null)bindings[key]=value;
     return [...byKey].map(([key, changes]) => {
         const target = targetFor(key), raw = pathValue(context.actor, key);
         // Character.prepareBaseData derives proficiency before initial effects; a
@@ -69,11 +71,12 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
         if(levelTarget(key)&&!levelParents(context.actor))return fail('Character level parent data is malformed.');
         if(experienceTarget(key)&&!experienceParents(context.actor))return fail('Experience parent data is malformed.');
         if(experienceTarget(key)&&target?.derivedInitial&&target.initial===null)return fail('This prepared experience value is unavailable or unbounded.');
+        if(actorResourceField(key)&&!actorResourceParents(context.actor,key))return fail('Resource parent data is malformed.');
         if(currencyTarget(key)&&!currencyParents(context.actor))return fail('Currency parent data is malformed.');
         if(communicationTarget(key)&&!communicationParents(context.actor,key))return fail('Communication parent data is malformed.');
         if (!target) return fail(`This target schema is not mapped for ${phase} numeric composition.`);
         if (phase === 'final' && before === null && !target.nullableFinal) return fail('The prepared starting value is unavailable.');
-        if (before === null && (target.initial !== null || raw != null)) return fail('The starting value is not a mapped source number.');
+        if (before === null && (target.initial !== null && !target.nullableArithmetic || raw != null)) return fail('The starting value is not a mapped source number.');
         if (plan.issues.length || plan.entries.some(entry => entry.eligibility !== 'excluded' && entry.changesIssue))
             return fail('Some source changes are unavailable; this preview cannot establish their impact.');
         changes.sort((a, b) => effectPriority(a.change) - effectPriority(b.change));

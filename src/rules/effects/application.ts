@@ -13,7 +13,7 @@ import {itemRollLevel} from '../activities/linked-spell';
 
 // Only catalog-mapped actor references and schema-backed numeric item leaves.
 // Consumption/target-token state is deliberately not inferred.
-const actorReference = /^(?:prof|details\.(?:level|tier)|abilities\.(?:str|dex|con|int|wis|cha)\.(?:value|mod)|attributes\.[\w.]+|classes\.[\w-]+\.levels|scale\.[\w.-]+)$/;
+const actorReference = /^(?:prof|details\.(?:level|tier)|abilities\.(?:str|dex|con|int|wis|cha)\.(?:value|mod)|attributes\.[\w.]+|resources\.(?:primary|secondary|tertiary)\.(?:value|max)|classes\.[\w-]+\.levels|scale\.[\w.-]+)$/;
 const itemLeaves = ['quantity', 'level', 'levels', 'weight.value', 'price.value', 'armor.value'];
 
 /** Native6.1.2 ActiveEffect5e.forApplication + Foundry14 Roll.replaceFormulaData.

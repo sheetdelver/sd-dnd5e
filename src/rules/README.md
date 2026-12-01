@@ -15,6 +15,12 @@ Linked profiles enter through an explicit resolved-source map; the server owns
 read authorization and source receipts. Compendium and world copy identities
 remain distinct, while substitutions use the granting activity and recipient.
 
+Named Actor resources use `shared/actor-resources.ts` for the three native pools,
+including recovery flags and labels. Prepared filter/capacity snapshots stay
+separate from fresh formulas, cost/rest values and application substitutions.
+Source data remains the journal baseline; malformed/unknown resource schemas
+never become invented counters.
+
 Numeric field consumers share the D&D operation wrapper before schema cleaning;
 bounded add/subtract and schema-null upgrade/downgrade are not bare Foundry field
 semantics. The initial/final phase evaluators retain their unknown-input gates.

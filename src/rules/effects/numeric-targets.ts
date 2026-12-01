@@ -1,3 +1,4 @@
+import {actorResourceField} from '../shared/actor-resources';
 import {levelTarget} from '../shared/level';
 import {experienceTarget,experienceNumbers} from '../shared/experience';
 import {currencyTarget} from '../shared/currency';
@@ -11,6 +12,7 @@ export interface NumericTarget { label: string; initial: number | null; derivedI
 const ABILITIES: Record<string, string> = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
 export function numericTarget(key: string, context?:RulesContext): NumericTarget | null {
     if (key.split('.').some(part => ['__proto__', 'constructor', 'prototype'].includes(part))) return null;
+    if(actorResourceField(key)==='number')return {label:'Character resource',initial:0,integer:true,min:-Infinity,nullableArithmetic:true,nullableFinal:true,nullableOverride:true};
     if(levelTarget(key))return {label:'Character level',initial:context?.level??null,derivedInitial:true,integer:true,min:0};
     if(experienceTarget(key)){
         if(key.endsWith('.value'))return {label:'Experience',initial:0,min:0,integer:true};

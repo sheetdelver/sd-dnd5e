@@ -96,7 +96,10 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
     }
     for (const [key, raw] of Object.entries(record(system.resources))) {
         const resource = record(raw);
-        if (/^[a-zA-Z0-9_-]+$/.test(key) && resource[type === 'long' ? 'lr' : 'sr'] === true) add(text(resource.label) ?? key, `system.resources.${key}.value`, number(resource.max));
+        if (/^[a-zA-Z0-9_-]+$/.test(key) && resource[type === 'long' ? 'lr' : 'sr'] === true){
+            if(unresolved)excluded(text(resource.label)??key,'unmapped effects may change resource recovery.');
+            else add(text(resource.label) ?? key, `system.resources.${key}.value`, number(resource.max));
+        }
     }
     const periods = type === 'long' ? ['lr', 'sr'] : ['sr'];
     if (newDay && options.manualDailyRecovery === true) periods.unshift('day', 'dawn', 'dusk');

@@ -1,3 +1,4 @@
+import {actorResourceField} from '../shared/actor-resources';
 import {applyBooleanField} from '../../logic/preparation/boolean-field';
 import {composeScaleText,scaleTextTarget,type ScaleTextResult} from './scale-text';
 import {needsOriginContext} from './replacement';
@@ -113,6 +114,10 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
             const initial=initializeTraitSet606(previous);
             const value=initial&&applyTraitSet606(initial,change.operation,Array.isArray(change.value)?JSON.stringify(change.value):change.value,()=>true);
             if(value)write(change.key,value.value);else issue('Terrain exemptions require literal Set operations.');
+        } else if(actorResourceField(change.key)==='boolean'){
+            if(!validProjectionParents(context.actor,change.key)||previous!==undefined&&typeof previous!=='boolean'){issue('Resource recovery flag is unavailable.');continue;}
+            const value=applyBooleanField(previous===true,change.operation,change.value,context.bindings);
+            if('value' in value)write(change.key,value.value);else issue(value.reason);
         } else if(change.key==='system.attributes.movement.hover'){
             if(!validProjectionParents(context.actor,change.key)||typeof previous!=='boolean'){issue('Prepared hover is unavailable.');continue;}
             const value=applyBooleanField(previous,change.operation,change.value,context.bindings);

@@ -1,3 +1,4 @@
+import {actorResourceField,actorResourceNumbers,actorResourceParents,actorResourceValues} from '../shared/actor-resources';
 import {levelTarget,characterTier} from '../shared/level';
 import {prepareClassCasting,classPreparedAliases} from '../shared/class-casting';
 import {experienceTarget,experienceNumbers} from '../shared/experience';
@@ -46,6 +47,7 @@ export function finalNumericTarget(key: string, context?:RulesContext): NumericT
     if(levelTarget(key))return numericTarget(key,context);
     if(key==='system.details.tier')return {label:'Character tier',initial:null,min:-Infinity};
     if(experienceTarget(key))return numericTarget(key,context);
+    if(actorResourceField(key)==='number')return numericTarget(key);
     if(currencyTarget(key))return numericTarget(key);
     if(communicationTarget(key)==='value')return numericTarget(key);
     if(numericFlagTarget(key))return numericTarget(key);
@@ -83,6 +85,10 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
     put('system.details.level',context.level);put('system.details.tier',characterTier(context.level));
     for(const [key,value]of Object.entries(experienceNumbers(context)))put(`system.${key}`,value);
     for(const [key,value]of Object.entries(currencyNumbers(context.actor)))put(`system.${key}`,value);
+    for(const [key,value]of Object.entries(actorResourceNumbers(context.actor))){
+        if(value===null&&pathValue(context.actor,`system.${key}`)!=null)phaseNumbers[key]=null;
+        else if(actorResourceParents(context.actor,`system.${key}`))put(`system.${key}`,value);
+    }
     const putProficiency=(prefix:string,coefficient:number|null|undefined,roundUp=false)=>{
         const profile=preparedProficiencyValues(context.proficiency,coefficient,roundUp,context.options.proficiencyMode);
         if(validProjectionParents(actor,prefix))setProjectedValue(actor,prefix,profile??{});
@@ -194,6 +200,8 @@ export function projectFinalNumbers(context: RulesContext): {
     phaseContext: RulesContext; plan: EffectPlan; armor?:FinalArmorResult; numeric: NumericEffectResult[]; formulas: FinalFormulaResult[]; modes: FinalModeResult[]; traits: FinalTraitResult[]; flags: FinalFlagResult[]; issues: string[]; applied: number;
 } {
     const phaseContext = finalPhaseContext(context);
+    context.preparedActorResources=actorResourceValues(phaseContext.actor);
+    phaseContext.preparedActorResources=context.preparedActorResources;
     context.preparedFormulaInputs={bindings:{...phaseContext.bindings},expressions:{...phaseContext.expressions}};
     context.expressions={...phaseContext.expressions};
     phaseContext.preparedFormulaInputs=context.preparedFormulaInputs;
@@ -261,6 +269,10 @@ export function projectFinalNumbers(context: RulesContext): {
     // separate from sourceContext, used to compare and write authorized edits.
     for (const [key, result] of Object.entries(context.finalNumbers)) if (key.startsWith('system.attributes.hp.')||key.startsWith('system.attributes.death.'))
         setProjectedValue(context.actor, key, result.value);
+    // Named resources are live counters, not derived capacities. Rest and costs
+    // consume the final private fields; sourceContext remains the write baseline.
+    for(const [key,result]of Object.entries(context.finalNumbers))if(actorResourceField(key)==='number'&&actorResourceParents(context.actor,key))setProjectedValue(context.actor,key,result.value);
+    for(const result of [...flags,...traits])if(actorResourceField(result.key)&&actorResourceParents(context.actor,result.key))setProjectedValue(context.actor,result.key,result.reason?null:result.value);
     if (traits.some(result=>rollAbilityTarget(result.key)) || armor || flags.length || formulas.length || modes.length || numeric.some(result => finalTrainingTarget(result.key) || rollBoundTarget(result.key) || numericFlagTarget(result.key))) {
         context.executionActor = { ...context.actor, system: structuredClone(context.actor.system), flags: structuredClone(context.actor.flags ?? {}) };
         for(const result of traits)if(rollAbilityTarget(result.key))setProjectedValue(context.executionActor,result.key,result.reason?{unavailableAbility:result.reason}:result.value);
