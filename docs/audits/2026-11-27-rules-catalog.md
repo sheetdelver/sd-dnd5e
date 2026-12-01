@@ -19,6 +19,24 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — recursive rerolls and explosions
+
+The module rejected modifiers already supported by Core0.19.3 and current0.22.4.
+Admission now supports `rr`, `x` and `xo`, retaining count/comparison syntax and
+existing execution limits. Static extrema use individual deterministic results so
+newly added dice do not inherit earlier count modifiers. Scaling no longer depends
+on a terminating minimum; powerful criticals require a computable maximum.
+Unbounded recursive modifiers covering every die face remain unavailable.
+
+[Twenty-four native/Core/module comparisons](evidence/2026-12-01-recursive-dice.json)
+match for recursive/one-pass behavior, explicit budgets, modifier order, keep/drop,
+counts, margins and result-bound failures. The native method harness fixes physical
+faces; it does not sample live randomness. Core evaluator source hashes match the
+minimum-version tag. Ordinary criticals retain repeated modified terms. Nested pools
+and random unsupported math still fail the current host grammar; no Core change,
+compatibility bump or live acceptance is claimed. The earlier recursive-modifier
+deferral is superseded; C8 remains partial for other explicit syntax/reference gaps.
+
 ## December1 — enchanted attack/check/save inputs
 
 A shared native-schema table now supplies attack critical thresholds/classification,

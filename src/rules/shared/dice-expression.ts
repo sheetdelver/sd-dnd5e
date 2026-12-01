@@ -1,9 +1,9 @@
 import {deterministicFormula606 as arithmetic} from '../../logic/preparation/deterministic-formula';
 
-// Bounded native Die modifiers: keep/drop, one-pass rerolls, bounds and counters.
-// Recursive explosions, scripts and random dice counts stay explicit gaps.
-const DICE = /(?:\d*)d\d+(?:(?:cs|cf|df|sf)(?:(?:<=|>=|=|<|>)?\d+)?|ms(?:<=|>=|=|<|>)?\d+|even|odd|(?:k[hl]?|d[hl]?)\d*|r(?:\d+)?(?:(?:<=|>=|=|<|>)\d+)?|(?:min|max)\d+)*/gi;
-const MODIFIER = /^(?:(?:cs|cf|df|sf)(?:(?:<=|>=|=|<|>)?\d+)?|ms(?:<=|>=|=|<|>)?\d+|even|odd|(?:k[hl]?|d[hl]?)\d*|r(?:\d+)?(?:(?:<=|>=|=|<|>)\d+)?|(?:min|max)\d+)/i;
+// Bounded native Die syntax. The SDK executes randomness and enforces its result
+// budget; this module only binds/scales formulas and computes static extremes.
+const DICE = /(?:\d*)d\d+(?:(?:cs|cf|df|sf)(?:(?:<=|>=|=|<|>)?\d+)?|ms(?:<=|>=|=|<|>)?\d+|even|odd|(?:k[hl]?|d[hl]?)\d*|(?:rr?|xo?)(?:\d+)?(?:(?:<=|>=|=|<|>)\d+)?|(?:min|max)\d+)*/gi;
+const MODIFIER = /^(?:(?:cs|cf|df|sf)(?:(?:<=|>=|=|<|>)?\d+)?|ms(?:<=|>=|=|<|>)?\d+|even|odd|(?:k[hl]?|d[hl]?)\d*|(?:rr?|xo?)(?:\d+)?(?:(?:<=|>=|=|<|>)\d+)?|(?:min|max)\d+)/i;
 const POOL_MODIFIERS=/^(?:(?:k[hl]?|d[hl]?)\d*|(?:cs|cf)(?:<=|>=|=|<|>)?\d+)*/i;
 const compare=(face:number,operator:string,target:number)=>operator==='<'?face<target:operator==='<='?face<=target:operator==='>'?face>target:operator==='>='?face>=target:face===target;
 
@@ -95,13 +95,19 @@ function foldPools(source:string):string|null {
     return /[{}]/.test(result)?null:result;
 }
 export function diceLiteral(source:string):{count:number;sides:number;modifiers:string[]}|null {
-    const head=/^(\d*)d(\d+)/i.exec(source);if(!head||/rr/i.test(source))return null;
+    const head=/^(\d*)d(\d+)/i.exec(source);if(!head)return null;
     const count=Number(head[1]||1),sides=Number(head[2]);
     if(!Number.isSafeInteger(count)||count<1||count>100||!Number.isSafeInteger(sides)||sides<1||sides>1e6)return null;
     const modifiers:string[]=[];let rest=source.slice(head[0].length);
     while(rest){const match=MODIFIER.exec(rest);if(!match||modifiers.length>=16||/^(cs|cf)$/i.test(match[0]))return null;
         if([...match[0].matchAll(/\d+/g)].some(value=>Number(value[0])>1e6))return null;
         modifiers.push(match[0].toLowerCase());rest=rest.slice(match[0].length);
+    }
+    // Reject unbounded recursive modifiers matching every die face. Probabilistic
+    // recursive rolls remain bounded by the SDK's physical-result limit.
+    for(const modifier of modifiers){
+        const repeat=repeatModifier(modifier,sides);
+        if(repeat?.recursive&&repeat.limit===Infinity&&compare(1,repeat.comparison,repeat.target)&&compare(sides,repeat.comparison,repeat.target))return null;
     }
     return {count,sides,modifiers};
 }
@@ -120,7 +126,7 @@ export function boundedRollFormula(source:string):boolean {
     let count=0,valid=true;
     const numeric=source.replace(DICE,(term,offset:number)=>{
         const die=diceLiteral(term);if(!die||offset>0&&/[\w.]/.test(source[offset-1])){valid=false;return term;}
-        count+=die.count*(1+die.modifiers.filter(modifier=>modifier.startsWith('r')).length);return '1';
+        count+=die.count;return '1';
     });
     const tokens=numeric.match(/\d+(?:\.\d+)?|[a-zA-Z]+|[^\s]/g)??[];
     const folded=foldPools(numeric);
@@ -158,45 +164,76 @@ export function diceAtoms(input:string):DiceAtom[]|null {
     }
     return cursor===source.length?result:null;
 }
+function repeatModifier(modifier:string,sides:number){
+    const match=/^(rr?|xo?)(\d+)?(?:(<=|>=|=|<|>)(\d+))?$/.exec(modifier);if(!match)return;
+    const [,kind,amount,comparison,target]=match;
+    return {reroll:kind.startsWith('r'),recursive:kind==='rr'||kind==='x',
+        limit:amount&&comparison?Number(amount):Infinity,comparison:comparison??'=',
+        target:target?Number(target):amount?Number(amount):kind.startsWith('r')?1:sides};
+}
 /** Native minimize/maximize substitution, not a mathematical interval bound.
- * Modifiers inspect the rolled face; count overrides do not replace that face. */
+ * Keep individual deterministic results because newly rerolled/exploded dice
+ * have not received preceding count modifiers. Never sample randomness here. */
 export function diceExtreme(source:string,maximize:boolean):number|null {
     if(!boundedRollFormula(source))return null;
+    let used=0,valid=true;
     const expression=source.replace(DICE,term=>{
-        const die=diceLiteral(term)!;let active=die.count,value=maximize?die.sides:1;
-        const rolled=value;
-        let success:boolean|undefined,failure:boolean|undefined,marginSuccess:number|undefined,marginFailure:number|undefined;
+        const die=diceLiteral(term)!,face=maximize?die.sides:1;
+        type Row={result:number;active:boolean;count?:number;success?:boolean;failure?:boolean};
+        const rows:Row[]=[];
+        const append=()=>{if(++used>1000){valid=false;return false;}rows.push({result:face,active:true});return true;};
+        for(let i=0;i<die.count;i++)if(!append())return '0';
+        let marginSuccess:number|undefined,marginFailure:number|undefined;
         for(const modifier of die.modifiers){
-            const keep=/^k[hl]?(\d*)$/.exec(modifier),drop=/^d[hl]?(\d*)$/.exec(modifier),bound=/^(min|max)(\d+)$/.exec(modifier);
-            if(keep)active=Math.min(active,Number(keep[1]||1));
-            if(drop)active=Math.max(0,active-Number(drop[1]||1));
-            if(bound&&(bound[1]==='min'?rolled<Number(bound[2]):rolled>Number(bound[2])))value=Number(bound[2]);
-            const count=/^(cs|cf)(<=|>=|=|<|>)?(\d+)$/.exec(modifier);
-            if(count){
-                const match=compare(rolled,count[2]||'=',Number(count[3]));
-                if(count[1]==='cs'){success=match;if(match)failure=undefined;}
-                else {failure=match;if(match)success=undefined;}
-                value=match?1:0;
+            const repeat=repeatModifier(modifier,die.sides);
+            if(repeat){
+                const initial=rows.length;let remaining=repeat.limit;
+                for(let i=0;i<rows.length&&remaining>0;i++){
+                    if(!repeat.recursive&&i>=initial)break;
+                    const row=rows[i];if(!row.active||!compare(row.result,repeat.comparison,repeat.target))continue;
+                    if(repeat.reroll)row.active=false;
+                    if(!append())return '0';remaining--;
+                }
+                continue;
             }
-            if(modifier==='even'||modifier==='odd'){success=(rolled%2===0)===(modifier==='even');value=success?1:0;}
+            const keep=/^k[hl]?(\d*)$/.exec(modifier),drop=/^d[hl]?(\d*)$/.exec(modifier);
+            if(keep||drop){
+                // Every physical result has the same deterministic face. Native
+                // keep/drop removes the earliest tied active results first.
+                const active=rows.filter(row=>row.active),quantity=Number((keep??drop)![1]||1);
+                for(const row of active.slice(0,keep?Math.max(0,active.length-quantity):quantity))row.active=false;
+                continue;
+            }
+            const bound=/^(min|max)(\d+)$/.exec(modifier),count=/^(cs|cf)(<=|>=|=|<|>)?(\d+)$/.exec(modifier);
             const deduct=/^(df|sf)(?:(<=|>=|=|<|>)?(\d+))?$/.exec(modifier);
-            if(deduct){
-                const failed=deduct[3]!==undefined?compare(rolled,deduct[2]||'=',Number(deduct[3]))
-                    :success===false||success===undefined&&failure===undefined&&rolled===1;
-                if(failed){failure=true;success=undefined;}
-                if(failure)value=deduct[1]==='df'?-1:-rolled;
+            for(const row of rows){
+                if(bound&&(bound[1]==='min'?row.result<Number(bound[2]):row.result>Number(bound[2])))row.count=Number(bound[2]);
+                if(count){
+                    const match=compare(row.result,count[2]||'=',Number(count[3]));
+                    if(count[1]==='cs'){row.success=match;if(match)delete row.failure;}
+                    else {row.failure=match;if(match)delete row.success;}
+                    row.count=match?1:0;
+                }
+                if(modifier==='even'||modifier==='odd'){row.success=(row.result%2===0)===(modifier==='even');row.count=row.success?1:0;}
+                if(deduct){
+                    const failed=deduct[3]!==undefined?compare(row.result,deduct[2]||'=',Number(deduct[3]))
+                        :row.success===false||row.success===undefined&&row.failure===undefined&&row.result===1;
+                    if(failed){row.failure=true;delete row.success;}
+                    if(row.failure)row.count=deduct[1]==='df'?-1:-row.result;
+                }
             }
             const margin=/^ms(<=|>=|=|<|>)?(\d+)$/.exec(modifier);
             if(margin){if(margin[1]?.startsWith('<'))marginFailure=Number(margin[2]);else marginSuccess=Number(margin[2]);}
         }
-        const total=active*value;
+        const total=rows.reduce((sum,row)=>sum+(row.active?row.count??row.result:0),0);
         return String(marginSuccess?total-marginSuccess:marginFailure?marginFailure-total:total);
     });
+    if(!valid)return null;
     const folded=foldPools(expression);
     return folded===null?null:arithmetic(folded,{});
 }
 export function alterDiceExpression(source:string,multiplier:number):string|null {
-    if(!Number.isSafeInteger(multiplier)||multiplier<1||multiplier>1000||diceExtreme(source,false)===null)return null;
+    if(!Number.isSafeInteger(multiplier)||multiplier<1||multiplier>1000||!boundedRollFormula(source))return null;
     const atoms=diceAtoms(source);if(!atoms)return null;
     return atoms.map(atom=>atom.kind==='number'?String(Number(atom.source)*multiplier):atom.kind==='dice'
         ?atom.source.replace(/^(\d*)d/i,(_,count)=>`${Number(count||1)*multiplier}d`):atom.source).join('');

@@ -402,11 +402,17 @@ broader deterministic preparation evaluator. Unsupported arithmetic, oversized
 terms and excessive nesting remain unavailable before dispatch. Fractional native
 proficiency counts emit the equivalent ceiling number of dice; half proficiency
 retains its floor/ceil division. Ordered success/failure counts, odd/even counts,
-deductions and margins join the shared modifier mapping for rolls, criticals,
+deductions, margins, recursive rerolls and explosions join the shared modifier mapping for rolls, criticals,
 scales and recovery. Count modifiers require explicit targets, matching Core. Ordinary roll pools
 support ordered keep/drop and explicit success/failure counts. Criticals copy
 whole pools; scaling changes top-level terms rather than pool children. Nested
 pools remain unavailable because the current SDK evaluator rejects them.
+Static extrema preserve modifier ordering across newly added results and stop at
+the1000-result contract bound. A non-finite/unavailable maximum disables powerful
+critical construction rather than omitting its bonus. Scaling validates syntax
+without requiring a terminating minimum. Unbounded recursive modifiers matching
+every face are rejected before dispatch; actual randomness remains Core-owned.
+Core0.19.3 already supports these modifiers, so compatibility requirements stay unchanged.
 
 Class preparation formulas resolve mapped numeric and deterministic string-scale
 expressions through the shared binder. Narrative, random or missing inputs remain

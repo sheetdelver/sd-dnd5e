@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import recursiveNative from '../../docs/audits/evidence/2026-12-01-recursive-dice.json';
 import {boundedRollFormula,diceExtreme,alterDiceExpression,formulaAnnotationData} from '../rules/shared/dice-expression';
 import {boundFormula,criticalDamageFormula,scaledDamageFormula} from '../rules/activities/formulas';
 import {resolveScales} from '../rules/shared/progression';
 const options={criticalMultiplyNumeric:false,powerfulCritical:false};
 for(const value of ['4d6kh3','2d20kl1','4d6dl1','1d8r1=1','2d6min2','2d6max5','floor(1d6 / 2)+max(1,2)','2d6r<3'])assert.equal(boundedRollFormula(value),true,value);
-for(const value of ['1.5d6','1000d6','1001d6','999d6r1','1d6rr<7','1d6x','1d6+process.exit()','1d6+@unresolved','1d6min1000001'])assert.equal(boundedRollFormula(value),false,value);
+for(const value of ['1.5d6','1000d6','1001d6','999d6r1','1d6rr<7','1d6+process.exit()','1d6+@unresolved','1d6min1000001'])assert.equal(boundedRollFormula(value),false,value);
 assert.equal(diceExtreme('4d6kh3',true),18);assert.equal(diceExtreme('4d6dl1',false),3);
 assert.equal(diceExtreme('2d6min2',false),4);assert.equal(diceExtreme('2d6max5',true),10);
 assert.equal(criticalDamageFormula('2d6kh1+3',options),'(2d6kh1+2d6kh1)+3','Native duplicates modified terms rather than changing the keep/drop distribution');
@@ -105,3 +106,20 @@ assert.equal(boundFormula('pow(1d6,2)',{}),'pow(1d6,2)','Random function argumen
 for(const formula of ['1d6 + sqrt(-1)','1d6 + random()','1d6 + Math.sqrt(4)','1d6 + constructor(4)'])
  assert.equal(boundedRollFormula(boundFormula(formula,{})??''),false,formula);
 console.log('Static function folding feeds SDK dice grammar; random functions, unknown domains and scripts stay excluded PASS');
+
+for(const expression of ['1d6rr1','2d6rr2=1','1d6x','2d6xo','2d6x3=6','2d6cs>=4xo','2d6x2=6kh1'])assert.equal(boundedRollFormula(expression),true,expression);
+for(const expression of ['1d1rr','1d6rr<7','1d6x>=1','1d6xofoo','1d6rr='])assert.equal(boundedRollFormula(expression),false,expression);
+assert.equal(diceExtreme('2d6xo',true),24);assert.equal(diceExtreme('2d6xo',false),2);
+assert.equal(diceExtreme('2d6x3=6',true),30);assert.equal(diceExtreme('2d6rr2=1',false),2);
+assert.equal(diceExtreme('2d6cs>=4xo',true),14,'New explosion results do not inherit earlier count modifiers');
+assert.equal(diceExtreme('2d6x2=6cs>=4',true),4);
+assert.equal(diceExtreme('2d6x2=6kh1',true),6);
+assert.equal(diceExtreme('1d6x',true),null,'Unbounded exploding maximum never becomes a fabricated finite value');
+assert.equal(diceExtreme('1d6rr1',false),null,'A deterministic recursive reroll can exceed the result bound');
+assert.equal(criticalDamageFormula('1d6x',options),'(1d6x+1d6x)');
+assert.equal(criticalDamageFormula('1d6x',{...options,powerfulCritical:true}),null,'Unavailable maximum does not silently omit a powerful critical bonus');
+assert.equal(criticalDamageFormula('1d6xo',{...options,powerfulCritical:true}),'(1d6xo+12)');
+assert.equal(alterDiceExpression('1d6rr1+2',2),'2d6rr1+4','Scaling does not require a terminating deterministic minimum');
+console.log('Recursive reroll/explosion admission, bounded static extrema, modifier ordering, criticals and scaling PASS');
+
+for(const row of recursiveNative.rows){assert.equal(boundedRollFormula(row.expression),true);assert.equal(diceExtreme(row.expression,row.maximize),row.native,`${row.expression} maximize=${row.maximize}`);}

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Support recursive dice modifiers
+
 - Map enchanted activity rolls
 
 - Restore activity resource pools

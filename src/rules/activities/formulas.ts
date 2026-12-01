@@ -56,12 +56,14 @@ export function criticalDamageFormula(source: string, options: CatalogOptions, b
     if(!annotated||!bonus)return null;source=annotated.formula;bonusDamage=bonus.formula;
     if(!simpleRollFormula(source))return null;
     const terms=diceAtoms(source);if(!terms)return null;
+    let unavailableMaximum=false;
     const transformed=terms.map((term,index)=>{
         if(term.kind==='operator')return term.source;
         if(term.kind==='number')return String(Number(term.source)*(options.criticalMultiplyNumeric?2:1));
         const extra=index===0?bonusDice:0;
         if(options.powerfulCritical){
             const maximum=diceExtreme(term.source,true);
+            if(maximum===null)unavailableMaximum=true;
             return maximum!==null&&maximum>0?`(${term.source}+${maximum*(1+extra)})`:term.source;
         }
         if(term.kind==='dice'&&/^\d*d\d+$/i.test(term.source))return term.source.replace(/^(\d*)d/i,(_,count)=>`${Number(count||1)*2+extra}d`);
@@ -69,7 +71,7 @@ export function criticalDamageFormula(source: string, options: CatalogOptions, b
         return `(${Array.from({length:2+extra},()=>term.source).join('+')})`;
     }).join('').replace(/\+-/g,'-').replace(/--/g,'+');
     const result = bonusDamage ? `${transformed}+(${bonusDamage})` : transformed;
-    return simpleRollFormula(result) ? result : null;
+    return !unavailableMaximum&&simpleRollFormula(result) ? result : null;
 }
 /** Native DamageField scaling: mapped die-count increases, with explicit custom-scaling gaps. */
 export function scaledDamageFormula(source: DamageSource606 | null | undefined, increase: number | null): string | undefined {

@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "2e03d0a",
-  "implementationState": "Schema-qualified attack/check/save enchantment inputs feed shared rolls and independently prepared recipient responses; prepared-only DC bonus ignores stored caches.",
+  "moduleBase": "4713fd5",
+  "implementationState": "Recursive rerolls/explosions use existing SDK execution; bounded static extrema preserve per-result ordering and powerful criticals require a computed maximum.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -308,7 +308,7 @@
         "src/rules/shared/dice-expression.ts"
       ],
       "native": "module/documents/actor/actor.mjs: getRollData; module/documents/activity/mixin.mjs",
-      "limit": "SDK-bounded arithmetic, keep/drop, one-pass rerolls, min/max, explicit success/failure counts, parity, deductions and margins. Recursive explosions, arbitrary scripts and unqualified references remain gaps. Ordinary roll pools now support selection/count modifiers and whole-pool criticals; nested pools remain rejected by current SDK execution. Plain term annotations are separated from supported arithmetic and retained as metadata. Registered deterministic Math functions now share bounded evaluation, with static subterms folded in mixed dice formulas before SDK execution. Custom callbacks/random functions remain unqualified."
+      "limit": "SDK-bounded arithmetic, keep/drop, one-pass/recursive rerolls and explosions, min/max, explicit success/failure counts, parity, deductions and margins. Arbitrary scripts and unqualified references remain gaps. Ordinary roll pools now support selection/count modifiers and whole-pool criticals; nested pools remain rejected by current SDK execution. Plain term annotations are separated from supported arithmetic and retained as metadata. Registered deterministic Math functions now share bounded evaluation, with static subterms folded in mixed dice formulas before SDK execution. Custom callbacks/random functions remain unqualified. Static extrema retain individual new results and enforce the1000-result bound; unavailable maxima cannot silently omit powerful-critical bonuses. Core0.19.3 already supports this grammar; nested pools and random unsupported math remain host limitations."
     },
     {
       "id": "D1",
@@ -956,7 +956,7 @@
     "src/rules/activities/consumption.ts": "a9369fb7a8a8a31d7456aa19936ae5186213e77f24b858d188f9dba08668e6cb",
     "src/rules/activities/enchantment.ts": "4817ab204e89eb697004e25139515316295abc86907609765f570b167646cb54",
     "src/rules/activities/evaluate.ts": "43e25fecb9a320dfd8bc1eaeefed293329d3c5910a79fc4ca48b93c339e86364",
-    "src/rules/activities/formulas.ts": "76cc0abf8e8644a0ab9a1e9740eabf02a5d3bdd696b814f3a3dd37f1ffbc98cb",
+    "src/rules/activities/formulas.ts": "85ec2b6cc8691dc3670cdea7dfc19e2a45781f1d68203537ab7db8eeb95f5349",
     "src/rules/activities/forward.ts": "002f34277b4661f12859075bc6c98dcdf9c306da4f5c68614919b530943731fc",
     "src/rules/activities/linked-spell.ts": "4e3d8d801a833065f6c83cde18ff35cf921f1f290f4976da249f8dc92552e663",
     "src/rules/activities/spell-cache.ts": "6850d6e52b92c895aa828e19df626fe1b7a9cad9dd8b9e2d6d36b529a6f8ad37",
@@ -968,7 +968,7 @@
     "src/rules/model.ts": "76733afd0adb982e5b103e809aca43e620df19e5c01fc1ff676ce49aeb934360",
     "src/rules/shared/context.ts": "def9ad50a625035fe787922a287688f5d54ad1cde39482366daf21bc012f96eb",
     "src/rules/shared/d20.ts": "b6d02001db32857ccb4ff06206d1bbc26c9cc9241aa50efb9f4c5b6a300c3225",
-    "src/rules/shared/dice-expression.ts": "79c67d66aa15e8b10ab058c5d452d280150312e36add279454d5924c4a6f3f0b",
+    "src/rules/shared/dice-expression.ts": "98566d4e4623c5bbdbd116ac765a5f08f69b40809e3578bb70817448ecf69c4e",
     "src/rules/shared/identifiers.ts": "249033aaa4d959be24ac87546fe182640194dfd5f3c1b25d263e20fd2caf99f4",
     "src/rules/shared/inventory.ts": "c46cc8b6f34a600ad752243db54db9cd911b10ea3d9b8920d6fbc6392180ade4",
     "src/rules/shared/normalize.ts": "b4f0e9d4af6823ef01e15917d438d85124d416f950d23bb411576ecaae5e8470",
@@ -987,7 +987,7 @@
     "src/server/routes/spell-cache.ts": "e3eda01facdf102180c8e1ab3fd20f33aef04dac54f9138b4c90a0354769f0d9",
     "src/tests/rules-catalog.test.ts": "f0f9fb0241fe1bc03de6c0282f282ea2a78491eed7ef2f4ff1eb4a2dec04bf0c",
     "src/tests/rules-d20.test.ts": "35dec9d74e935e3dfe47a96fb44dd16a9c55de7a5e81cb92c4b981915edb6b3c",
-    "src/tests/rules-dice-expressions.test.ts": "78eb0d6544b7ff953b2dc4730facb3a384152bc31e64a6603a486a6a6a55264d",
+    "src/tests/rules-dice-expressions.test.ts": "c61e4c659978d1ef9d7ccf8dadba012a1f6b83fde010f16bfa3cb0486c282bb6",
     "src/tests/rules-enchantment-application.test.ts": "005197d583007a90311a4614cceee2535fbe62b079004eb5302c3a2bd07aaf2d",
     "src/tests/rules-final-flags.test.ts": "b1a04cb4c4d00bf41965a76b5e424f70cf0179873541bd8e52376f3bd90833b1",
     "src/tests/rules-forward.test.ts": "9299ba12a6b2be039b87d5e754b1f86e6baaa1993e8e3e08672e4902383381ff",
@@ -1125,8 +1125,8 @@
     "toolingFiles": 9,
     "toolingChecks": 62,
     "typedFiles": 529,
-    "fullCheckpoint": "Activity roll schema checkpoint:82 module suites and9 tooling suites/62 checks pass; runner exit0.",
-    "followup": "529-file typing; installed native schemas and final base-damage/save-DC consumers;2e03d0a regression; critical/damage/response integration, independent recipients, prepared cache rejection and immutable source. No UI or native live acceptance.",
+    "fullCheckpoint": "Recursive dice checkpoint:82 module suites and9 tooling suites/62 checks pass; runner exit0.",
+    "followup": "24 installed native/Core/module extreme comparisons; matching current/minimum host source hashes;4713fd5 failing admission regression; grammar, critical and scaling checks. No UI or native live acceptance.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

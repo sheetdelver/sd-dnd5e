@@ -38,6 +38,11 @@ rider/concentration behavior; source condition names never fabricate extra grant
 Existing copies retain their previous status set and immunity handling stays in
 shared condition preparation.
 
+Recursive rerolls and explosions use the existing SDK roll grammar. Static
+minimum/maximum compilation retains per-result modifier order with a1000-result
+bound; unavailable maxima cannot produce a misleading powerful critical. Formula
+scaling never samples dice or requires a terminating deterministic minimum.
+
 ## Organization
 
 - `classes/<identifier>` and `species/<identifier>` share schema maps and supply
