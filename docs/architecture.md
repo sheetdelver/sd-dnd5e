@@ -2,6 +2,12 @@
 
 ## Current rules architecture
 
+Native plain term annotations (for example minutes or radiant) are separated
+from arithmetic before SDK rolls. Utility units and damage formula labels remain
+in the shared descriptors; annotation labels do not apply typed damage or change
+critical/scaling arithmetic. Malformed/nested labels and unsupported SDK syntax
+remain unavailable.
+
 Fresh execution views retain their earlier formula inputs for cached resource
 predicates. Late proficiency/scale effects therefore cannot silently change an
 item-use condition while ordinary roll references remain current. The original

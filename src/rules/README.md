@@ -148,7 +148,7 @@ spend ordinary caster slots. Spell-detail JSON enchantments stay private to the
 item projection. `spell-cache.ts` builds missing caches from a server-resolved,
 caller-readable source; same-source refresh updates casting adjustments while
 preserving content and resources. Source replacement and optional linked upcasting
-remain pending. `enchantment.ts` supplies profile/target choices and permanent application
+use the same authorized resolver and command journal. `enchantment.ts` supplies profile/target choices and permanent application
 payloads. `effects/application.ts` substitutes qualified origin/target references
 once and feeds target-specific previews, including activity casting modifiers,
 prepared uses and ordinary/cantrip scaling. Unknown runtime references remain
@@ -171,3 +171,7 @@ zero-based increases, deterministic limits and shared formula/resource selection
 `activities/linked-spell.ts` supplies item-granted cast-level choices. Stored local
 rider eligibility lives in `effects/dependency.ts`; unknown runtime dependencies
 remain explicit. Server journals apply choices against current authorized source.
+
+Plain native formula annotations are retained as descriptor metadata while their
+arithmetic is sent through the supported SDK dice grammar. Labels do not apply
+typed damage or change critical/scaling semantics.

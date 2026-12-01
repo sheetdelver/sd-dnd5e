@@ -62,3 +62,18 @@ const shown=evaluateCharacter(enchanted).groups.find(group=>group.id==='effects'
 assert.ok(shown.list?.cells.includes('scope'));assert.ok(!shown.list?.cells.includes('eligibility'));
 assert.ok(shown.cells.some(cell=>cell.id==='eligibility'),'Full character eligibility remains inspectable');
 console.log('Contextual rows: named descriptors, inherited/overridden context, and enchantment scope PASS');
+
+const annotatedActor:any={type:'character',system:{abilities:{str:{value:16}}},items:[
+ {_id:'weather',name:'Control Weather',type:'spell',system:{level:8,activities:{time:{type:'utility',roll:{formula:'10 * 1d4[minutes]'}}}}},
+ {_id:'blade',name:'Life Stealing Sword',type:'weapon',system:{type:{value:'martialM'},damage:{base:{number:1,denomination:8}},activities:{attack:{type:'attack',damage:{includeBase:true,critical:{bonus:'15[necrotic]'}}}}}},
+]};
+const annotatedSource=structuredClone(annotatedActor);
+const annotatedModel=evaluateCharacter(annotatedActor,{criticalMultiplyNumeric:false,powerfulCritical:false});
+const annotatedCells=annotatedModel.groups.flatMap(g=>g.sections).flatMap(s=>s.cells);
+const timeRoll=annotatedCells.find(c=>c.formulaRoll?.key==='activity:weather:time:roll')!.formulaRoll!;
+assert.equal(timeRoll.formula,'10 * 1d4');assert.match(timeRoll.label,/minutes/);
+const swordRoll=annotatedCells.find(c=>c.formulaRoll?.key==='activity:blade:attack:damage-0')!.formulaRoll!;
+assert.equal(swordRoll.formula,'1d8+(3)');assert.equal(swordRoll.critical,'2d8+3+(15)');
+assert.match(swordRoll.label,/Formula labels: necrotic/,'Annotation remains metadata, not a claim that all sword damage is necrotic');
+assert.deepEqual(annotatedActor,annotatedSource);
+console.log('Annotated native activities: displayed units, executable critical bonus, preserved source PASS');

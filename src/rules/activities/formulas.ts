@@ -1,4 +1,4 @@
-import {diceAtoms,diceExtreme,boundedRollFormula,alterDiceExpression,resolveDiceOperands} from '../shared/dice-expression';
+import {diceAtoms,diceExtreme,boundedRollFormula,alterDiceExpression,resolveDiceOperands,formulaAnnotationData} from '../shared/dice-expression';
 import type { CharacterRulesModel, RuleFormula } from '../model';
 import type { CatalogOptions } from '../model';
 import type { DamageSource606 } from '../../logic/preparation/damage-source';
@@ -14,7 +14,8 @@ export function boundFormula(source: string, bindings: Record<string, number>, e
         return `(${bindings[key]})`;
     });
     if (!complete) return null;
-    const value=resolveDiceOperands(replaced);
+    const annotated=formulaAnnotationData(replaced);if(!annotated)return null;
+    const value=resolveDiceOperands(annotated.formula);
     if(value===null||/(?:^|[^\w.])0d\d+/i.test(value))return null;
     if (preserveTerms) return value;
     const total = constant(value, bindings);
@@ -42,6 +43,8 @@ export function findFormulaRoll(model: CharacterRulesModel | undefined, key: str
 /** Native6.1.2 DamageRoll term-wise critical scaling, preserving multiplication and groups. */
 export function criticalDamageFormula(source: string, options: CatalogOptions, bonusDice: number | null = 0, bonusDamage = ''): string | null {
     if (options.criticalMultiplyNumeric === undefined || options.powerfulCritical === undefined || bonusDice === null || !Number.isSafeInteger(bonusDice) || bonusDice < 0 || bonusDice > 1000) return null;
+    const annotated=formulaAnnotationData(source),bonus=formulaAnnotationData(bonusDamage);
+    if(!annotated||!bonus)return null;source=annotated.formula;bonusDamage=bonus.formula;
     if(!simpleRollFormula(source))return null;
     const terms=diceAtoms(source);if(!terms)return null;
     const transformed=terms.map((term,index)=>{
@@ -70,9 +73,10 @@ export function scaledDamageFormula(source: DamageSource606 | null | undefined, 
     let result = extra ? source.formula.replace(/^(\d+)d/, (_, count) => `${Number(count) + extra}d`) : source.formula;
     if (extra && !source.custom.enabled && !source.number && source.denomination) result = `${extra}d${source.denomination}${source.modifiers.join('')}${source.bonus ? ` + ${source.bonus}` : ''}`;
     if (source.scaling.formula) {
-        if (!simpleRollFormula(source.scaling.formula)) return;
+        const additionalSource=formulaAnnotationData(source.scaling.formula)?.formula;
+        if (!additionalSource||!simpleRollFormula(additionalSource)) return;
         // Native Roll.alter with multiplyNumeric changes each dice/numeric term.
-        const additional = alterDiceExpression(source.scaling.formula, steps);
+        const additional = alterDiceExpression(additionalSource, steps);
         if(additional===null)return;
         result = result ? `${result} + (${additional})` : additional;
     }

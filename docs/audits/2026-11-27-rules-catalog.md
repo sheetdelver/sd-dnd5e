@@ -19,6 +19,16 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — native formula annotations
+
+Native Control Weather/Wish duration labels and sword critical-damage labels now
+survive as metadata while executable formulas use the existing SDK grammar.
+Shared binding covers ordinary damage, critical extras and scaling formulas.
+Malformed/nested labels cannot merge operands or enable executable script syntax.
+Focused inspector/dice regressions,478-file typing and the full71-module-suite /
+9-tooling-file (62checks) checkpoint pass. This is offline regression evidence;
+no native/operator acceptance or capability-score promotion is claimed.
+
 ## November30 — prepared predicates across execution views
 
 An integration regression found that attack execution rebuilt item-use predicate

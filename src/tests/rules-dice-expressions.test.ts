@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {boundedRollFormula,diceExtreme,alterDiceExpression} from '../rules/shared/dice-expression';
+import {boundedRollFormula,diceExtreme,alterDiceExpression,formulaAnnotationData} from '../rules/shared/dice-expression';
 import {boundFormula,criticalDamageFormula,scaledDamageFormula} from '../rules/activities/formulas';
 import {resolveScales} from '../rules/shared/progression';
 const options={criticalMultiplyNumeric:false,powerfulCritical:false};
@@ -75,3 +75,18 @@ assert.equal(boundFormula('floor(1d6/2)+(@count)d8',{count:2}),'floor(1d6/2)+2d8
 assert.equal(boundFormula('15*pow(2,@increase)',{increase:3}),'120');
 assert.equal(boundFormula('pow(2,1000)',{}),'pow(2,1000)','Out-of-bound deterministic results are not folded');
 assert.equal(boundedRollFormula('pow(1d6,2)'),false,'Preparation pow does not expand SDK roll grammar');
+
+// Native term annotations are descriptive. Only arithmetic reaches the SDK;
+// preserve labels separately and never merge adjacent operands while stripping.
+assert.deepEqual(formulaAnnotationData('10 * 1d4[minutes]'),{formula:'10 * 1d4',labels:['minutes']});
+assert.equal(boundFormula('10 * 1d4[minutes]',{}),'10 * 1d4');
+assert.equal(boundFormula('2d4[days]',{}),'2d4');
+assert.equal(boundFormula('@bonus[radiant] + 1d6[radiant]',{bonus:2}),'(2)  + 1d6');
+assert.deepEqual(formulaAnnotationData('1d6[radiant]+2[radiant]')?.labels,['radiant']);
+assert.equal(criticalDamageFormula('1d8[slashing]+3',options,0,'15[necrotic]'),'2d8+3+(15)');
+assert.equal(scaledDamageFormula({formula:'1d8',custom:{enabled:false},scaling:{mode:'whole',number:0,formula:'1d6[radiant]+2'}} as any,2),'1d8 + (2d6+4)');
+for(const source of ['[radiant]1d6','1d6[]','1d6[radiant','1d6[[radiant]]','1d6[<script>]','1d6[process.exit()]'])
+ assert.equal(formulaAnnotationData(source),null,source);
+assert.equal(boundedRollFormula('1d4[minutes]'),false,'The SDK boundary still rejects raw annotation syntax');
+assert.equal(boundedRollFormula(boundFormula('1[radiant]2',{})!),false,'An annotation cannot silently concatenate numbers');
+console.log('Native formula annotations: separate labels, unchanged arithmetic, critical/scaling and SDK boundaries PASS');

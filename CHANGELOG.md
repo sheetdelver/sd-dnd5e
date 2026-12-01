@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Support annotated native formulas
+
 - Preserve prepared resource predicates
 
 - Complete enchantment formula context

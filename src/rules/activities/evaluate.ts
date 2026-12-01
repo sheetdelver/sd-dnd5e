@@ -1,4 +1,5 @@
 import {executionExpressions} from '../shared/phase-values';
+import {formulaAnnotationData} from '../shared/dice-expression';
 import {creatureProfileCells} from './creature-profiles';
 import { actionContextCells } from '../shared/action-context';
 import {activityUnavailable} from './availability';
@@ -143,6 +144,8 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             };
             for (const [index, part] of damageParts.entries()) {
                 const scaling = defaultScaling;
+                const annotations=new Set<string>();
+                const rememberAnnotations=(value:unknown)=>{if(typeof value==='string')for(const label of formulaAnnotationData(value)?.labels??[])annotations.add(label);};
                 const build = (increase: number | null, castLevel = defaultLevel, mode = modes[0]?.value ?? '', isCritical=false) => {
                     const choice=modes.find(choice=>choice.value===mode),attackMode=choice?.mode??mode;
                     const selectedProfile = profile ? attackProfile(context,item,activity,castingAbility,attackMode,choice?.ammunition) : null;
@@ -151,6 +154,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                     if(part.role==='ammunition'&&(!ammo.value?.formula||replace))return '0';
                     const base=replace&&ammo.value?.formula?ammo.value:part.fact.value;
                     const source = part.role === 'base' ? weaponDamageSource(item,base,attackMode) : part.role==='ammunition'?ammo.value:part.fact.value;
+                    rememberAnnotations(source?.scaling.formula);
                     let rawFormula = scaledDamageFormula(source, increase);
                     const ruleBonus=bonusesFor(castLevel,mode,isCritical,increase ?? undefined)[index];
                     if(ruleBonus.formula===null)return null;
@@ -171,6 +175,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                         }
                     }
                     const currentBindings = { ...executionBindings(context, bindings, selectedProfile?.ability ?? ability), ...selectedProfile?.bindings, ...(increase === null ? {} : scalingBindings(increase)) };
+                    rememberAnnotations(rawFormula);
                     return rawFormula === undefined ? null : boundFormula(rawFormula, { ...currentBindings, ...(isSpell ? { 'item.level': castLevel } : {}) }, executionExpressions(context));
                 };
                 const value = build(scaling);
@@ -215,7 +220,12 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                         const [mode,amount]=JSON.parse(key) as string[];
                         variant.critical=critical(variant.formula,defaultLevel,mode,Number(amount));
                     }
+                    rememberAnnotations(record(record(activity.damage).critical).bonus);
                     cell.note = 'Mapped damage and cast-level/critical choices. Rolling does not spend resources; target effects remain manual.';
+                }
+                if(annotations.size){
+                    const labels=[...annotations].join(', ');cell.note=`${cell.note??''} Formula annotations: ${labels}.`;
+                    if(cell.formulaRoll)cell.formulaRoll.label+=` · Formula labels: ${labels}`;
                 }
                 cells.push(cell);
             }
@@ -226,9 +236,10 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                         const increase = formulaScaling(context, item, strength ? amount - 1 : defaultLevel - (number(data.level) ?? 0));
                         return boundFormula(roll, {...executionBindings(context, bindings), ...(increase === null ? {} : scalingBindings(increase))}, executionExpressions(context));
                     };
-                    const cell = field('roll', 'Utility formula (base)', build(1));
+                    const labels=formulaAnnotationData(roll)?.labels??[];
+                    const cell = field('roll', `Utility formula${labels.length?` · ${labels.join(', ')}`:''} (base)`, build(1),labels.length?`Formula annotations: ${labels.join(', ')}.`:undefined);
                     if (strength && !scalingIssue && typeof cell.value === 'string' && simpleRollFormula(cell.value)) cell.formulaRoll = {
-                        key: `activity:${item._id}:${key}:roll`, label: `${itemName(item)} · Utility formula`, formula: cell.value,
+                        key: `activity:${item._id}:${key}:roll`, label: `${itemName(item)} · ${cell.label.replace(/ \(base\)/, '')}`, formula: cell.value,
                         choices: {key: 'scaling', label: 'Amount (roll only)', initialValue: '1', options: strength.values.map(amount => ({value: String(amount), label: String(amount), formula: build(amount)}))},
                     };
                     cells.push(cell);

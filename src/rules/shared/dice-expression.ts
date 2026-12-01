@@ -7,6 +7,19 @@ const MODIFIER = /^(?:(?:cs|cf|df|sf)(?:(?:<=|>=|=|<|>)?\d+)?|ms(?:<=|>=|=|<|>)?
 const POOL_MODIFIERS=/^(?:(?:k[hl]?|d[hl]?)\d*|(?:cs|cf)(?:<=|>=|=|<|>)?\d+)*/i;
 const compare=(face:number,operator:string,target:number)=>operator==='<'?face<target:operator==='<='?face<=target:operator==='>'?face>target:operator==='>='?face>=target:face===target;
 
+/** Native term flavor is descriptive, not arithmetic. Keep bounded plain labels
+ * separately for presentation; the SDK receives only its supported dice grammar.
+ * Spaces prevent invalid adjacent terms from merging when a label is removed. */
+export function formulaAnnotationData(input:string):{formula:string;labels:string[]}|null{
+    if(input.length>4096)return null;
+    const labels:string[]=[];let valid=true;
+    const formula=input.replace(/\[([^\[\]]*)\]/g,(match,label:string,offset:number)=>{
+        if(!/^[\p{L}\p{N}][\p{L}\p{N} _.,'’/-]{0,79}$/u.test(label)||!/[\w)}]$/.test(input.slice(0,offset).trimEnd())||labels.length>=32){valid=false;return match;}
+        labels.push(label);return ' ';
+    });
+    return !valid||/[\[\]]/.test(formula)?null:{formula:formula.trim(),labels:[...new Set(labels)]};
+}
+
 /** Flatten deterministic parenthetical counts/faces after reference binding.
  * Native DiceTerm accepts Roll operands; the SDK needs literal positive dice.
  * Never evaluate random operands here or change surrounding roll groups. */
