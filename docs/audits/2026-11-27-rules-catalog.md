@@ -19,6 +19,23 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — D&D numeric effect wrapper
+
+The [installed wrapper oracle](evidence/2026-12-01-numeric-wrapper.json) adds the
+D&D application method around Foundry's field primitives. It confirms bounded
+add/subtract behavior and null upgrade/downgrade conversion before schema cleaning.
+The earlier item-numeric primitive oracle omitted that wrapper; its null-upgrade
+result describes bare Foundry fields, not the enclosing D&D effect operation.
+Historical evidence remains intact, with that interpretation corrected here.
+
+One shared operation helper now serves actor effects, item numeric fields and
+existing damage parts. Against296e894, a20-foot range plus`10 <= 25` changes from
+unavailable to25; a null range upgraded by-2 changes from null to0 after cleaning.
+Actor ability maxima and damage counts follow the same wrapper. Source data remains
+unchanged; unknown references, malformed bounds and unavailable prepared inputs
+remain explicit. Focused regressions compare ten native-wrapper cases and existing
+phase/item consumers. No UI, Core/SDK or coverage-credit change is involved.
+
 ## December1 — permanent activity effects on owned characters
 
 The [installed-method application oracle](evidence/2026-12-01-activity-effects.json)

@@ -12,6 +12,10 @@ builds recipient-specific choices and plans; `effects/permanent.ts` shares the
 bounded profile eligibility rules. Re-enabling a matching copy retains its changes.
 Server ownership, freshness, journaling and SDK writes stay outside the rules layer.
 
+Numeric field consumers share the D&D operation wrapper before schema cleaning;
+bounded add/subtract and schema-null upgrade/downgrade are not bare Foundry field
+semantics. The initial/final phase evaluators retain their unknown-input gates.
+
 ## Organization
 
 - `classes/<identifier>` and `species/<identifier>` share schema maps and supply

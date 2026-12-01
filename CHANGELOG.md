@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Correct bounded numeric effects
+
 - Apply owned-character permanent effects
 
 - Preserve level-effect preparation phases

@@ -173,7 +173,7 @@ console.log('Enchanted damage fields: indexed parts, native cleaning, modifiers/
  assert.equal(p.damage.base.number,2,'Schema-default nullable count permits arithmetic');
  assert.equal(p.damage.base.denomination,6);assert.deepEqual(p.damage.base.types,['cold']);
  actor.items[0].effects[0].system.changes=[change('system.damage.base.number',-2,'upgrade')];
- assert.equal((prepareCharacterContext(actor,{}).context.owned[0].system as any).damage.base.number,null,'Negative upgrade retains a nullable native count');
+ assert.equal((prepareCharacterContext(actor,{}).context.owned[0].system as any).damage.base.number,0,'D&D overrides the empty count before NumberField clamps it');
 }
 
 // Native StringField operations apply across item names, descriptions and unit

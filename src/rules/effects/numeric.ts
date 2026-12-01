@@ -8,17 +8,17 @@ import type { RulesContext } from '../shared/context';
 import { number, pathValue } from '../shared/source';
 import type { EffectPlan, EffectEntry, EffectChange } from './plan';
 import { numericTarget, numericFlagTarget, cleanNumeric, type NumericTarget } from './numeric-targets';
-import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
+import {numericOperation} from './numeric-operation';
 import { initialPredicate } from './predicates';
 
 // Core14 default priorities, with stable source order when priorities tie.
-const OPERATIONS: Record<string, { priority: number; apply: (base: number, delta: number) => number }> = {
-    multiply: { priority: 10, apply: (a, b) => a * b },
-    add: { priority: 20, apply: (a, b) => a + b },
-    subtract: { priority: 20, apply: (a, b) => a - b },
-    downgrade: { priority: 30, apply: Math.min },
-    upgrade: { priority: 40, apply: Math.max },
-    override: { priority: 50, apply: (_, b) => b },
+const OPERATIONS: Record<string, { priority: number }> = {
+    multiply: { priority: 10 },
+    add: { priority: 20 },
+    subtract: { priority: 20 },
+    downgrade: { priority: 30 },
+    upgrade: { priority: 40 },
+    override: { priority: 50 },
 };
 const operationFor = (key: string) => Object.hasOwn(OPERATIONS, key) ? OPERATIONS[key] : undefined;
 export const effectPriority = (change: EffectChange) => change.priority ?? operationFor(change.operation)?.priority ?? 0;
@@ -90,25 +90,9 @@ export function composeNumericEffects(context: RulesContext, plan: EffectPlan, o
                 result.value=null;result.contributions.push({effect:entry.name,operation:change.operation,before:current,after:null});continue;
             }
             if (current === null && change.operation !== 'override' && !target.nullableArithmetic) return fail('A nullable value requires an override before arithmetic.');
-            let updated: number;
-            // D&D bounded add/subtract never reduce/increase an already over-limit value.
-            const limitSyntax = change.operation === 'add' ? '<=' : change.operation === 'subtract' ? '>=' : null;
-            if (limitSyntax && typeof change.value === 'string' && change.value.includes(limitSyntax)) {
-                const parts = change.value.split(limitSyntax), delta = formula(parts[0], bindings), limit = formula(parts[1], bindings);
-                if (parts.length !== 2 || delta === null || limit === null) return fail('Bounded change formula is unresolved.');
-                updated = change.operation === 'add' ? Math.max(current!, Math.min(current! + delta, limit)) : Math.min(current!, Math.max(current! - delta, limit));
-            } else {
-                if (change.value === null || change.value === undefined) return fail('The numeric change value is missing.');
-                const delta = formula(change.value, bindings);
-                if (delta === null) return fail('Change formula requires unavailable context or nondeterministic evaluation.');
-                // Foundry14 NumberField comparisons retain null when no upgrade/downgrade
-                // wins; arithmetic coerces it to zero. Null still allows species fallback.
-                if (current === null && target.nullableArithmetic && (change.operation === 'upgrade' && delta <= 0 || change.operation === 'downgrade' && delta >= 0)) {
-                    result.contributions.push({ effect: entry.name, operation: change.operation, before: current, after: null });
-                    continue;
-                }
-                updated = operation.apply(current ?? 0, delta);
-            }
+            if(change.value===null||change.value===undefined)return fail('The numeric change value is missing.');
+            const updated=numericOperation(current,change.operation,change.value,bindings);
+            if(updated===null)return fail('Change formula or bound requires unavailable context or nondeterministic evaluation.');
             const cleaned = cleanNumeric(updated, target);
             if (cleaned === null) return fail('Numeric change is outside the supported target schema.');
             result.value = cleaned;

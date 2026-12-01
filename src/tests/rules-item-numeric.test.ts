@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import native from '../../docs/audits/evidence/2026-11-30-item-numeric.json';
+import wrapper from '../../docs/audits/evidence/2026-12-01-numeric-wrapper.json';
 import {itemNumericTarget,itemNumericChange} from '../rules/effects/item-numeric';
 import {prepareCharacterContext} from '../rules/evaluate';
 import {record} from '../rules/shared/source';
@@ -13,7 +14,15 @@ for(const row of native.rows){
  const [type,path]=targets[row.field],target=itemNumericTarget(type,'system.'+path)!;
  assert.ok(target,row.field);
  const result=itemNumericChange(target,row.before,{operation:row.operation,value:row.delta} as EffectChange,context);
- assert.deepEqual(result,{value:row.value},row.field+' '+row.operation);
+ // The old fixture tests bare Foundry fields. D&D's enclosing method turns a
+ // null upgrade into override; the full wrapper oracle owns this expectation.
+ const expected=row.before===null&&row.operation==='upgrade'?wrapper.cases.find(c=>c.id==='empty-upgrade')!.value:row.value;
+ assert.deepEqual(result,{value:expected},row.field+' '+row.operation);
+}
+for(const row of wrapper.cases){
+ const target=row.field==='actor maximum'||row.field==='damage count'?{label:row.field,initial:null,integer:true,min:0,nullableOverride:true}:itemNumericTarget(...((): [string,string]=>{const [type,path]=targets[row.field];return [type,'system.'+path];})())!;
+ const result=itemNumericChange(target,row.before,{operation:row.operation,value:row.delta} as EffectChange,{...context,bindings:{...context.bindings,...row.bindings}});
+ assert.deepEqual(result,{value:row.value},row.id);
 }
 const armor:any={_id:'armor',name:'Armor',type:'equipment',system:{type:{value:'medium'},equipped:true,properties:[],quantity:1,weight:{value:5,units:'lb'},armor:{value:14,dex:2}},effects:[{
  _id:'enchant',type:'enchantment',transfer:true,system:{changes:[
@@ -35,4 +44,17 @@ assert.equal(itemNumericTarget('weapon','system.prepared'),null,'Numeric types a
 assert.ok('issue' in itemNumericChange(itemNumericTarget('weapon','system.quantity')!,1,{operation:'override',value:'@missing'} as EffectChange,context));
 assert.deepEqual(itemNumericChange(itemNumericTarget('weapon','system.quantity')!,1,{operation:'override',value:null} as EffectChange,context),{value:0},'Native nonnullable NumberField casts null to zero');
 assert.deepEqual(itemNumericChange(itemNumericTarget('weapon','system.quantity')!,1,{operation:'add',value:true} as EffectChange,context),{value:2});
+{
+ const a:any={_id:'hero',type:'character',system:{abilities:{str:{value:10,max:null}}},items:[{_id:'weapon',type:'weapon',system:{quantity:5,range:{value:20},damage:{base:{number:null,denomination:6}}},effects:[{_id:'enchant',type:'enchantment',transfer:true,system:{changes:[
+  {key:'system.quantity',type:'subtract',value:'4 >= 3'},
+  {key:'system.range.value',type:'add',value:'10 <= 25'},
+  {key:'system.damage.base.number',type:'downgrade',value:'3'},
+ ]}}]}],effects:[{_id:'ability',type:'base',system:{changes:[{key:'system.abilities.str.max',type:'upgrade',value:'-2',phase:'initial'}]}}]};
+ const before=JSON.stringify(a),prepared=prepareCharacterContext(a,{}).context,item:any=prepared.owned[0].system;
+ assert.equal(item.quantity,3);assert.equal(item.range.value,25);assert.equal(item.damage.base.number,3);
+ assert.equal((prepared.actor.system as any).abilities.str.max,0,'D&D turns a schema-null maximum upgrade into override before cleaning');
+ assert.equal(JSON.stringify(a),before,'Numeric wrappers do not change source controls');
+ a.items[0].effects[0].system.changes[1].value='@missing <= 25';
+ assert.ok(prepareCharacterContext(a,{}).context.itemIssues?.weapon?.some(s=>s.includes('deterministic')),'Unknown limits remain explicit');
+}
 console.log('Item numeric schemas: native oracle, rounding/clamping/steps/nulls, weapon ranges, AC consumers and unchanged source PASS');

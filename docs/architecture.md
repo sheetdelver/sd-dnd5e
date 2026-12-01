@@ -2,6 +2,13 @@
 
 ## Current rules architecture
 
+Numeric actor, item and damage-part effects share `effects/numeric-operation.ts`.
+It implements D&D's wrapper around NumberField operations: bounded add/subtract
+preserve values already beyond the bound, and upgrades/downgrades from a qualified
+schema-null input become overrides before field cleaning. Individual schemas still
+own rounding, limits and nullable overrides. Unknown prepared states do not become
+zero; unsupported formulas/bounds remain explicit. Source controls stay unchanged.
+
 Permanent activity effects use `activities/effect-application.ts` and the
 `activity/effects` route. The shared dialog previews an exact owned profile for a
 caller-owned character; origin and recipient formulas use independent contexts.

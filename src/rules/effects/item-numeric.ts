@@ -1,6 +1,6 @@
 import type {RulesContext} from '../shared/context';
 import {number} from '../shared/source';
-import {deterministicFormula606 as formula} from '../../logic/preparation/deterministic-formula';
+import {numericOperation} from './numeric-operation';
 import {cleanNumeric,type NumericTarget} from './numeric-targets';
 import type {EffectChange} from './plan';
 
@@ -32,14 +32,8 @@ export function itemNumericChange(target:NumericTarget,previous:unknown,change:E
     const before=previous===undefined?target.initial:previous===null?null:number(previous);
     if(before===null&&previous!=null||before===null&&!target.nullableOverride)return {issue:'The numeric starting value is unavailable.'};
     if(change.operation==='override'&&change.value===null&&target.nullableOverride)return {value:null};
-    const delta=change.value===null?0:typeof change.value==='boolean'?Number(change.value):formula(change.value,context.bindings);
-    if(change.value===undefined||delta===null)return {issue:'The numeric change needs a qualified deterministic value.'};
-    const current=Number(before);
-    const operations:Record<string,()=>number|null>={add:()=>current+delta,subtract:()=>current-delta,multiply:()=>current*delta,override:()=>delta,
-        upgrade:()=>delta>current?delta:before,downgrade:()=>delta<current?delta:before};
-    if(!Object.hasOwn(operations,change.operation))return {issue:'This numeric operation is not mapped.'};
-    const result=operations[change.operation]();
-    if(result===null)return {value:null};
+    const result=numericOperation(before,change.operation,change.value,context.bindings);
+    if(result===null)return {issue:'The numeric operation needs a qualified deterministic value and bound.'};
     const value=cleanNumeric(result,target);
     return value===null?{issue:'The numeric result is outside its field constraints.'}:{value};
 }

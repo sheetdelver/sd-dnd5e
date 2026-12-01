@@ -6,7 +6,7 @@ import {setProjectedValue} from './project';
 import {itemSetChange} from './item-legacy';
 import {prepareDamageSource606} from '../../logic/preparation/damage-source';
 import {composeFormulaEffect606} from '../../logic/preparation/formula-effects';
-import {deterministicFormula606 as formula} from '../../logic/preparation/deterministic-formula';
+import {numericOperation} from './numeric-operation';
 
 /** Native6.1.2 DamageData schema, shared by weapon bases, healing and existing
  * activity parts. Resolve the array element explicitly; never create an index. */
@@ -37,13 +37,9 @@ export function applyItemDamageField(item:Record<string,unknown>,key:string,chan
     else if(kind==='number'){
         if(change.operation==='override'&&change.value===null)value=null;
         else {
-            const delta=change.value==null?null:formula(change.value,context.bindings);
-            if(delta===null){issue(`${key}: numeric delta needs mapped deterministic inputs.`);return false;}
-            const current=typeof before==='number'?before:0;
-            const operations:Record<string,()=>number|null>={add:()=>current+delta,subtract:()=>current-delta,multiply:()=>current*delta,override:()=>delta,
-                upgrade:()=>delta>current?delta:before as number|null,downgrade:()=>delta<current?delta:before as number|null};
-            if(!Object.hasOwn(operations,change.operation)){issue(`${key}: numeric operation is not mapped.`);return false;}
-            const result=operations[change.operation]();value=result===null?null:Math.max(0,Math.round(result));
+            const result=numericOperation(typeof before==='number'?before:null,change.operation,change.value,context.bindings);
+            if(result===null){issue(`${key}: numeric operation needs mapped deterministic inputs and bounds.`);return false;}
+            value=Math.max(0,Math.round(result));
             if(value!==null&&(typeof value!=='number'||!Number.isSafeInteger(value)||value>1000)){issue(`${key}: damage number exceeds supported bounds.`);return false;}
         }
     } else if(kind==='boolean'){
