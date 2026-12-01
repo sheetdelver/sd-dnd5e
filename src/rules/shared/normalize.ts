@@ -68,6 +68,12 @@ export function normalizeCharacterSource(source: unknown): Record<string, unknow
         const data = record(item.system); movement(data.movement);
         const identifier=itemIdentifier(item);if(identifier&&!text(data.identifier))data.identifier=identifier;
         if (data.rarities === undefined && typeof data.rarity === 'string') data.rarities = data.rarity ? [data.rarity] : [];
+        for (const raw of Object.values(record(data.activities))) {
+            const activity = record(raw), save = record(activity.save);
+            // BaseSaveActivityData.migrateData: only Save uses a SetField here;
+            // Check/Attack abilities remain scalar. Invalid identifiers stay invalid.
+            if (activity.type === 'save' && typeof save.ability === 'string') save.ability = save.ability ? [save.ability] : [];
+        }
         if (item.type === 'container') {
             // Native ContainerData migration; normalize privately, never write migrations here.
             data.quantity = 1;

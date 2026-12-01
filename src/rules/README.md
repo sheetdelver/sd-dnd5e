@@ -422,3 +422,7 @@ level-up or advancement operation.
 Legacy damage enchantments share native array and FormulaField semantics: arithmetic
 operations do not multiply/remove damage parts by structural equality, while healing
 formulas compose the requested operation. Unknown custom operations stay explicit.
+
+Save activity normalization also accepts native legacy scalar ability fields.
+Conversion happens once on the private source copy, before modifiers, target labels
+and response descriptors are built; invalid identifiers are not repaired by name.

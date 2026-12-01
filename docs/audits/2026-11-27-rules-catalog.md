@@ -19,6 +19,20 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — legacy save activity normalization
+
+The offline sweep of613 feature records and976 equipment/spell records exposed
+243 Save activities with scalar ability fields. Native6.1.2 still migrates these
+fields to arrays. Shared source normalization now does the same before preparation,
+restoring target labels, origin modifiers and response controls without source writes.
+Check abilities retain their scalar shape; invalid identifiers remain unavailable.
+
+[Installed migration evidence](evidence/2026-12-01-save-ability-migration.json)
+records independent outputs and hashed pack snapshots. Baseline57a946a failed the
+scalar regression; normalization, activity and response suites now pass, including
+DC10/DEX+2 response preparation and source integrity. The sweep's zero evaluator
+errors did not imply complete mechanics, and this fix does not raise rubric credit.
+
 ## December1 — shared activity scaling limits
 
 Scaling limits now use the same activity bindings as resource costs. Ordinary

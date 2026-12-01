@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {findRoll, rollFormula} from '../rules/shared/rolls';
 import { evaluateCharacter } from '../rules/evaluate';
+import {normalizeCharacterSource} from '../rules/shared/normalize';
+import {activityResponsePlan} from '../rules/activities/response-plan';
 const actor: any = { type: 'character', system: { details:{race:'r'}, abilities: { str: { value: 16 }, dex: { value: 14 }, wis: { value: 14 } }, attributes: { ac: { calc: 'default', flat: null }, movement: { units: null } }, bonuses: { abilities: { check: '1' } } },
     items: [{ _id: 'f', type: 'class', system: { identifier: 'fighter', levels: 5 } }, { _id: 'r', type: 'race', system: { movement: { walk: '30', units: null } } },
         { _id: 's', name: 'Shield', type: 'equipment', system: { equipped: true, type: { value: 'shield' }, properties: [], armor: { value: 2 } }, effects: [{ type: 'enchantment', transfer: true, system: { changes: [
@@ -35,3 +37,24 @@ const cleanModel=evaluateCharacter(strayVehicle,{rulesVersion:'modern',proficien
 assert.equal(cleanModel.groups[0].sections.find(s=>s.ruleId==='character/defenses')!.cells.find(c=>c.id==='baseInitiative')!.value,6);
 assert.equal(rollFormula(findRoll(cleanModel,'initiative:initiative')!),'1d20+6','Vehicle-only quality cannot inflate character initiative');
 assert.equal(JSON.stringify(strayVehicle),vehicleBefore,'Normalization does not change source documents');
+
+// Native BaseSaveActivityData.migrateData wraps the older scalar ability. These
+// shapes still occur in installed6.1.2 packs (including Ball Bearings and Oil).
+{
+    const source:any={_id:'hero',type:'character',system:{abilities:{dex:{value:14}}},items:[
+        {_id:'bearings',name:'Ball Bearings',type:'consumable',system:{activities:{save:{type:'save',save:{ability:'dex',dc:{calculation:'',formula:'10'}}}}}},
+    ]};
+    const before=structuredClone(source),normalized=normalizeCharacterSource(source) as any;
+    assert.deepEqual(normalized.items[0].system.activities.save.save.ability,['dex']);
+    const plan=activityResponsePlan(source,source,{rulesVersion:'modern',proficiencyMode:'bonus'},'bearings','save');
+    assert.equal(plan.dc,10);assert.equal(rollFormula(plan.rolls[0]),'1d20+2');
+    assert.deepEqual(source,before,'Response preparation must not persist a source migration');
+    for(const [ability,expected]of [['',[]],[['dex','wis'],['dex','wis']],['unknown',['unknown']],[17,17]]){
+        source.items[0].system.activities.save.save.ability=ability;
+        assert.deepEqual((normalizeCharacterSource(source) as any).items[0].system.activities.save.save.ability,expected);
+        if(ability==='unknown'||ability===17)assert.throws(()=>activityResponsePlan(source,source,{},'bearings','save'),/unavailable|response|resolved/i);
+    }
+    source.items[0].system.activities.save.type='check';
+    source.items[0].system.activities.save.check={ability:'dex'};
+    assert.equal((normalizeCharacterSource(source) as any).items[0].system.activities.save.check.ability,'dex','Check abilities remain scalar');
+}

@@ -2,6 +2,12 @@
 
 ## Current rules architecture
 
+Private source normalization follows native Save activity migration: a nonempty
+scalar save ability becomes a one-element array, and an empty string becomes an
+empty array. Current arrays and malformed non-string inputs are preserved for
+validation. Check and Attack ability fields remain scalar. Every sheet/action
+consumer receives this same normalized copy; stored documents are unchanged.
+
 Actor and item effect conditions share `initialPredicateData`. Item-local leaves
 remain separately qualified, while Actor leaves use the same registered reader.
 This does not move item enchantments later in preparation: their conditions still

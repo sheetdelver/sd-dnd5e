@@ -1,7 +1,7 @@
 {
   "date": "2026-12-01",
-  "moduleBase": "6e6f0de",
-  "implementationState": "Activity costs and ordinary/Cast/Forward scaling limits share qualified activity contexts; advanced module categories remain open.",
+  "moduleBase": "57a946a",
+  "implementationState": "Shared legacy save normalization restores scalar-ability responses; activity contexts remain shared. Advanced module categories remain open.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",

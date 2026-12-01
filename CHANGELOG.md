@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Restore legacy saving-throw responses
+
 - Unify activity scaling limits
 
 - Share activity cost contexts
