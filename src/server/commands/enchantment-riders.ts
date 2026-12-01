@@ -1,4 +1,4 @@
-import type {RiderSpells} from './enchantment-rider-spells';
+import type {RiderDocuments} from './enchantment-rider-documents';
 import {randomBytes} from 'node:crypto';
 import {SdkError} from '@sheet-delver/sdk';
 import type {ModuleServerRequest} from '@sheet-delver/sdk/server';
@@ -7,11 +7,11 @@ import {record, text} from '../../rules/shared/source';
 import {characterFingerprint, ownedCharacter} from './document-changes';
 import type {CommandDriver, CommandPlan, CommandStep} from './journal';
 
-export function riderSteps(riders:EnchantmentRiders,label:string,spells?:RiderSpells):CommandStep[]{
+export function riderSteps(riders:EnchantmentRiders,label:string,documents?:RiderDocuments):CommandStep[]{
     return [{id:'stage',kind:'stage-enchantment',summary:label},
         ...riders.effects.map((row,index)=>({id:`effect-${index}`,kind:'create-rider-effect',summary:String(row.data.name??row.sourceId)})),
-        ...(spells?spells.copies.map((copy,index)=>({id:`spell-${index}`,kind:'create-rider-spell',summary:`Add linked spell: ${copy.data.name}`})):[]),
-        ...(spells?[{id:'link-spells',kind:'link-rider-spells',summary:'Attach spell cleanup references'}]:[]),
+        ...(documents?documents.copies.map((copy,index)=>({id:`copy-${index}`,kind:'create-rider-document',summary:`Add ${copy.kind==='spell'?'linked spell':'granted item'}: ${copy.data.name}`})):[]),
+        ...(documents?.copies.some(copy=>copy.kind==='spell')?[{id:'link-documents',kind:'link-rider-documents',summary:'Attach granted document cleanup references'}]:[]),
         ...(riders.activities.length?[{id:'activities',kind:'create-rider-activities',summary:'Attach granted activities'}]:[]),
         {id:'enable',kind:'enable-enchantment',summary:'Enable the complete enchantment'}];
 }
@@ -27,10 +27,10 @@ function contains(actual:unknown,expected:unknown):boolean{
  * also collect riders; enabling has no rider-creation hook in D&D6.1.2.
  * Every receipt must confirm before the next write; unknown outcomes never replay. */
 export function enchantmentRiderDriver(req:ModuleServerRequest,actorId:string,targetId:string,payload:Record<string,unknown>,riders:EnchantmentRiders,
-    plan:Readonly<CommandPlan>,validate:()=>void|string|null|Promise<void|string|null>,spells?:RiderSpells):CommandDriver{
+    plan:Readonly<CommandPlan>,validate:()=>void|string|null|Promise<void|string|null>,documents?:RiderDocuments):CommandDriver{
     let expected:Record<string,unknown>|undefined,rootId:string|undefined,pending:Record<string,unknown>|undefined;
-    const effectIds=new Map<string,string>(),activityIds=new Map<string,string>(spells?.activityIds);
-    const spellIds:string[]=[];
+    const effectIds=new Map<string,string>(),activityIds=new Map<string,string>(documents?.activityIds);
+    const cacheIds:string[]=[];
     const parent={type:`Actor.${actorId}.Item`,id:targetId};
     const target=(actor:Record<string,unknown>)=>(Array.isArray(actor.items)?actor.items:[]).map(record).find(item=>item._id===targetId);
     const effectRows=(item:Record<string,unknown>)=>(Array.isArray(item.effects)?item.effects:[]).map(record);
@@ -62,17 +62,22 @@ export function enchantmentRiderDriver(req:ModuleServerRequest,actorId:string,ta
                 return {ids:[`Actor.${actorId}.Item.${targetId}.ActiveEffect.${id}`]};
             }
             if(!rootId)return reject();
-            if(step.kind==='create-rider-spell'){
-                const copy=spells?.copies[Number(step.id.slice(6))];if(!copy)return reject();
-                const result=await req.runtime.documents.items.create({type:'Actor',id:actorId},structuredClone(copy.data)),id=text(result._id);
-                if(!id||(Array.isArray(expected.items)&&expected.items.some(row=>record(row)._id===id))||!contains(result,copy.data))return reject();
-                pending.items=[...(Array.isArray(pending.items)?pending.items:[]),structuredClone(result)];spellIds.push(id);
+            if(step.kind==='create-rider-document'){
+                const copy=documents?.copies[Number(step.id.slice(5))];if(!copy)return reject();
+                const data=structuredClone(copy.data);
+                if(copy.kind==='item'){
+                    const origin=`Actor.${actorId}.Item.${targetId}.ActiveEffect.${rootId}`;
+                    data.flags={...record(data.flags),dnd5e:{...record(record(data.flags).dnd5e),dependentOn:origin,enchantment:{...record(record(record(data.flags).dnd5e).enchantment),origin}}};
+                }
+                const result=await req.runtime.documents.items.create({type:'Actor',id:actorId},data),id=text(result._id);
+                if(!id||(Array.isArray(expected.items)&&expected.items.some(row=>record(row)._id===id))||!contains(result,data))return reject();
+                pending.items=[...(Array.isArray(pending.items)?pending.items:[]),structuredClone(result)];if(copy.kind==='spell')cacheIds.push(id);
                 return {ids:[`Actor.${actorId}.Item.${id}`]};
             }
-            if(step.id==='link-spells'){
+            if(step.id==='link-documents'){
                 const root=effectRows(item).find(effect=>effect._id===rootId);
-                if(!root||root.disabled!==true||spellIds.length!==spells?.copies.length)return reject();
-                const dependents=spellIds.map(id=>({uuid:`Actor.${actorId}.Item.${id}`}));
+                if(!root||root.disabled!==true||cacheIds.length!==documents?.copies.filter(copy=>copy.kind==='spell').length)return reject();
+                const dependents=cacheIds.map(id=>({uuid:`Actor.${actorId}.Item.${id}`}));
                 const result=await req.runtime.documents.effects.update(parent,rootId,{'flags.dnd5e.dependents':dependents});
                 const data={...root,flags:{...record(root.flags),dnd5e:{...record(record(root.flags).dnd5e),dependents}}};
                 if(result._id!==rootId||!contains(result,data))return reject();

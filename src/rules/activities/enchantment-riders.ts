@@ -1,6 +1,7 @@
 import {record, text} from '../shared/source';
 
 export interface EnchantmentRiders {
+    items:string[];
     activities: {sourceId:string; data:Record<string,unknown>}[];
     effects: {sourceId:string; data:Record<string,unknown>; template:boolean}[];
 }
@@ -30,11 +31,11 @@ const section=(value:unknown,allowed:string[]):Record<string,unknown>=>{
  * require a separate resolver; never substitute another document by name. */
 export function enchantmentRiders(item:Record<string,unknown>, profile:Record<string,unknown>, ref:Record<string,unknown>):EnchantmentRiders {
     const own=section(record(profile.system).rider,['activities','effects','items']), linked=section(ref.riders,['activity','effect','item']);
-    if(ids(own.items).length||ids(linked.item).length) throw Error('Granted item copies must still be created in Foundry.');
+    const itemUuids=[...new Set([...ids(own.items),...ids(linked.item)])];
     const activityIds=[...new Set([...ids(own.activities),...ids(linked.activity)])];
     const effectIds=[...new Set([...ids(own.effects),...ids(linked.effect)])];
     const sourceActivities=record(record(item.system).activities), sourceEffects=(Array.isArray(item.effects)?item.effects:[]).map(record);
-    const result:EnchantmentRiders={activities:[],effects:[]};
+    const result:EnchantmentRiders={activities:[],effects:[],items:itemUuids};
     const effect=(reference:string,template:boolean) => {
         const id=reference.startsWith('.ActiveEffect.')?reference.slice(14):reference;
         const matches=sourceEffects.filter(row=>row._id===id);
@@ -68,6 +69,36 @@ export function enchantmentRiders(item:Record<string,unknown>, profile:Record<st
         result.activities.push({sourceId:id,data:structuredClone(source)});
     }
     for(const id of effectIds)effect(id,false);
-    if(result.activities.length+result.effects.length>32)throw Error('The enchantment has too many attached documents for one operation.');
+    if(result.activities.length+result.effects.length+result.items.length>32)throw Error('The enchantment has too many attached documents for one operation.');
     return result;
+}
+
+
+/** Native EnchantmentData.collectRiders/createWithContents for a single
+ * non-container item. Additional documents/advancement need a separate workflow. */
+export function enchantmentItemCopy(source:Record<string,unknown>):Record<string,unknown>{
+    const data=record(source.system),flags=record(record(source.flags).dnd5e);
+    if(!['weapon','equipment','consumable','tool','loot','feat'].includes(String(source.type))||data.identified===false)
+        throw Error('Choose a readable ordinary item or feature; containers and other grant types need Foundry.');
+    if(data.advancement!==undefined&&(Array.isArray(data.advancement)?data.advancement.length:Object.keys(record(data.advancement)).length)
+        ||flags.dependentOn||hasValues(flags.dependents)||flags.cachedFor||hasValues(flags.riders))
+        throw Error('This granted item has advancement choices or existing dependencies; create it in Foundry.');
+    if(data.activities!==undefined&&(typeof data.activities!=='object'||data.activities===null||Array.isArray(data.activities))
+        ||data.advancement!==undefined&&(typeof data.advancement!=='object'||data.advancement===null))
+        throw Error('The granted item activities or advancements are malformed.');
+    const activities=record(data.activities);
+    if(Object.values(activities).some(raw=>['cast','enchant','summon','transform'].includes(String(record(raw).type))))
+        throw Error('This granted item has nested spell or item grants; create it in Foundry.');
+    if(source.effects!==undefined&&!Array.isArray(source.effects))throw Error('The granted item effects are malformed.');
+    const effects=(Array.isArray(source.effects)?source.effects:[]).map(record);
+    if(effects.some(effect=>text(effect.origin)||hasValues(record(effect.system).origin)))
+        throw Error('The granted item effects have an existing application origin; create it in Foundry.');
+    const templates=new Set(Object.values(activities).flatMap(raw=>Array.isArray(record(raw).effects)?(record(raw).effects as unknown[]).map(ref=>String(record(ref)._id)):[]));
+    // Reuse permanent same-item effect/activity qualification without changing
+    // the source's direct-transfer or activity-template identities.
+    enchantmentRiders(source,{system:{rider:{activities:Object.keys(activities),effects:effects.filter(effect=>!templates.has(String(effect._id))).map(effect=>String(effect._id))}}},{});
+    const copy=structuredClone(source);
+    for(const key of ['_id','id','uuid','folder','ownership'])delete copy[key];
+    if(source.type!=='feat')copy.system={...record(copy.system),container:null};
+    return copy;
 }

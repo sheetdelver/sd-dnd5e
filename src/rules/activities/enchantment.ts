@@ -93,6 +93,7 @@ function baseEnchantmentChoice(context: RulesContext, item: Record<string, unkno
                 const changes=enchantmentApplicationChanges(context,item,target,record(effects(item).find(effect=>effect._id===profile.id)!.system).changes,activity);
                 const riders=enchantmentRiders(item,effects(item).find(effect=>effect._id===profile.id)!,refs.find(ref=>ref._id===profile.id)!);
                 return {id:profile.id,label:profile.label,changes:[...changes.map(changeSummary),
+                    ...(riders.items.length?[`Grants ${riders.items.length} attached item${riders.items.length===1?'':'s'}`]:[]),
                     ...riders.activities.map(row=>`Grants activity: ${text(row.data.name)??row.sourceId}`),
                     ...riders.effects.map(row=>{
                         const statuses=Array.isArray(row.data.statuses)?row.data.statuses.map(status=>CONDITION_STATUS_LABELS_606[String(status)]??String(status)):[];

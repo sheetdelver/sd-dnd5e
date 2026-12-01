@@ -109,7 +109,7 @@ actor references can change with final effects while prepared resource capacitie
 remain fixed; substitutions are stored once. Linked casting uses the exact configured cache; consumption context
 is still unavailable here.
 
-Permanent enchantments can grant up to32 same-item activities/effects. The server
+Permanent enchantments can grant up to32 same-item activities/effects and source-linked items. The server
 stages the parent disabled, confirms copied effects and activities (including
 remapped effect and forward references), and enables it last. Native creation
 hooks therefore cannot collect a second bundle. Every SDK write uses the existing
@@ -117,9 +117,9 @@ owner/world/source checks and journal; an unknown result leaves the partial
 bundle disabled for inspection/removal, never automatic replay. Source templates
 stay unchanged. Qualified static binary status grants and activity templates retain
 their statuses; templates stay inactive and direct grants follow parent/equipment
-suppression. Their removal uses the same exact dependency graph. External item
-grants and timed/nested or lifecycle-bearing status riders remain outside this
-bounded workflow. Unconscious requires a separate Prone
+suppression. Their removal uses the same exact dependency graph. Container bundles,
+advancement-bearing/nested grants and timed or lifecycle-bearing status riders
+remain outside this bounded workflow. Unconscious requires a separate Prone
 document; exhaustion/concentration/custom statuses are not admitted as static grants.
 
 Cast riders resolve exact caller-readable spell sources before any writes. Fresh
@@ -132,12 +132,22 @@ stored dependencies or nested Cast copies remain excluded. The parent stays
 disabled through staging and uncertain outcomes are never replayed. Offline native
 method verification does not establish live transport or operator acceptance.
 
+Source-linked ordinary items/features share caller-bound preflight and staged
+creation with linked spells. Copies preserve their content, quantities, equipped
+state and effect/template identities; old container links are cleared. Native
+`dependentOn` and enchantment-origin flags point to the receiving enchantment.
+Those reverse links provide cleanup without duplicating them in the parent’s
+legacy dependent list. Only Cast caches need explicit forward cleanup links.
+Containers, advancement choices, source dependencies/application origins, nested
+creation activities and unqualified effect lifecycles are rejected before writes.
+No inventory quantity is removed from the source, and no resources are spent.
+
 Existing items granted by an exact permanent enchantment on another item of the
 same character use one shared dependency resolver. Active parents allow actions,
 transferred effects and resource recovery. Inactive parents suppress those paths;
 item-local enchantments still prepare, matching native behavior. Unknown, nested,
-external or time-dependent parents remain unavailable. This reads existing grants;
-it does not yet create arbitrary external item bundles or concentration effects.
+external or time-dependent parents remain unavailable. This also governs supported newly created grants; arbitrary container bundles
+and concentration effects remain separate.
 
 Configured roll predicates receive qualified selected-item scalars/Sets and
 prepared uses, plus scaling value/increase for the current variant. D20 and

@@ -19,6 +19,24 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — source-linked enchantment item grants
+
+The module now creates bounded ordinary item/feature grants from exact
+caller-readable sources, preserving mechanics and source documents. Creation is
+staged under a disabled parent; native dependency/origin flags enable shared
+suppression and removal. Source/context revisions and receipt identity/content
+are checked before activation. Uncertain writes never replay. Parent forward
+links remain only for Cast caches, avoiding duplicate native dependency entries.
+
+Containers, advancement choices, existing dependencies/application origins,
+nested creation activities and unqualified effect lifecycles remain excluded.
+This supersedes the blanket item-grant creation gap for the supported path.
+The regression failed with the original guard and now covers source permission,
+source preservation, suppression, removal, rejected source types and uncertain
+receipts. The [native copy oracle](evidence/2026-11-30-item-grants.json) independently
+confirms new identities, retained mechanics, cleared containers and native parent
+flags. Full live transport/operator acceptance remains outstanding.
+
 ## November30 — existing granted-item dependencies
 
 Exact permanent parent enchantments on another owned item now qualify transferred

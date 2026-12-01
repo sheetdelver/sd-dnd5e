@@ -44,7 +44,6 @@ const low=structuredClone(actor);low.items[0].system.levels=1;assert.equal(encha
 const restricted=structuredClone(actor);restricted.items[1].system.activities.enchant.restrictions.properties=['lgt'];assert.throws(()=>enchantmentPlan(context(restricted),'infusion','enchant','armor','profile','apply'),/property/);
 for (const modify of [
     (a:any)=>{a.items[1].system.activities.enchant.duration={units:'hour',value:'1'};},
-    (a:any)=>{a.items[1].effects[0].system.rider={items:['Item.extra']};},
     (a:any)=>{a.items[1].effects[0].system.changes[0].replacement='origin';a.items[1].effects[0].system.changes[0].value='@activity.unmapped';},
     (a:any)=>{a.items[1].effects[0].system.isConcealed=true;},
 ]) {const a=structuredClone(actor);modify(a);assert.throws(()=>enchantmentPlan(context(a),'infusion','enchant','armor','profile','apply'));}
@@ -491,3 +490,52 @@ for(const unsafe of ['transferred','nested']){
  else f.spell.system.activities.nested={type:'cast',spell:{uuid:'Item.other'}};
  await assert.rejects(commands.apply(f.req,'hero',unsafe,'infusion','enchant','armor','profile','apply'),/automatic grants|nested/);assert.equal(f.events.length,0);
 }
+
+function itemRiderFixture(){
+ const f=fixture();(f.actor().system as any).abilities.str={value:16};
+ const grant=f.actor().items![1] as any,target=f.actor().items![2] as any;
+ grant.system.activities.enchant.effects[0].riders={item:['Item.gift']};
+ f.req.runtime.documents.items={create:async()=>{throw Error('Unexpected create');},update:async()=>{throw Error('Unexpected update');},delete:async()=>{throw Error('Unexpected delete');}};
+ const gift:any={_id:'gift',uuid:'Item.gift',type:'weapon',name:'Granted blade',system:{identifier:'gift',type:{value:'simpleM'},quantity:2,container:null,equipped:true,properties:['mgc'],attunement:'',attuned:false,
+  uses:{max:'3',spent:1,recovery:[{period:'lr',type:'recoverAll'}]},activities:{strike:{type:'attack',attack:{type:{classification:'weapon',value:'melee'}},damage:{parts:[]}}}},
+  effects:[{_id:'bonus',type:'base',transfer:true,system:{changes:[{key:'system.abilities.str.value',type:'add',value:'2'}]}}]};
+ let deny=false,lose=false;const events:string[]=[],get=f.req.runtime.documents.get;
+ f.req.runtime.access={canReadPack:()=>false,packs:()=>[]};
+ f.req.runtime.documents.get=async(type,id,options)=>type==='Item'?(assert.equal(id,'gift'),assert.equal(options?.minOwnership,'observer'),deny?null:structuredClone(gift)):get(type,id,options);
+ f.req.runtime.documents.items.create=async(parent,data)=>{
+  assert.deepEqual(parent,{type:'Actor',id:'hero'});assert.equal(target.effects[0].disabled,true);
+  events.push('item');const copy:Record<string,unknown>={...structuredClone(data),_id:'giftcopy'};f.actor().items!.push(copy as any);
+  assert.equal(record(record(copy.flags).dnd5e).dependentOn,'Actor.hero.Item.armor.ActiveEffect.effect1');
+  assert.equal(context(f.actor()).bindings['abilities.str.value'],16,'Staged item transfers stay inactive');
+  if(lose)throw Error('Lost item acknowledgement');return copy;
+ };
+ f.req.runtime.documents.items.delete=async(parent,id)=>{assert.equal(id,'giftcopy');events.push('remove-item');f.actor().items=f.actor().items!.filter(i=>i._id!==id);};
+ f.req.runtime.documents.effects.update=async(parent,id,patch)=>{
+  const root=target.effects.find((e:any)=>e._id===id);
+  if(patch.disabled===false){events.push('enable');root.disabled=false;}
+  else {events.push('link');root.flags??={};root.flags.dnd5e??={};root.flags.dnd5e.dependents=structuredClone(patch['flags.dnd5e.dependents']);}
+  return structuredClone(root);
+ };
+ return {...f,target,grant,gift,events,deny:()=>{deny=true;},loseItem:()=>{lose=true;}};
+}
+{
+ const f=itemRiderFixture(),commands=new EnchantmentCommands(new CommandJournal()),before=JSON.stringify([f.grant,f.gift]);
+ assert.equal((await commands.apply(f.req,'hero','item-grant','infusion','enchant','armor','profile','apply')).phase,'confirmed');
+ assert.equal(context(f.actor()).bindings['abilities.str.value'],18);
+ assert.deepEqual(f.events,['item','enable']);
+ const copy=f.actor().items!.find(i=>i._id==='giftcopy')!;
+ assert.equal(record(copy.system).quantity,2);assert.equal(record(copy.system).container,null);
+ assert.equal(record(record(record(copy.flags).dnd5e).enchantment).origin,'Actor.hero.Item.armor.ActiveEffect.effect1');
+ assert.equal(JSON.stringify([f.grant,f.gift]),before);
+ await commands.apply(f.req,'hero','item-grant','infusion','enchant','armor','profile','apply');assert.equal(f.events.length,2);
+ assert.equal((await commands.apply(f.req,'hero','item-remove','infusion','enchant','armor','profile','remove')).phase,'confirmed');
+ assert.ok(!f.actor().items!.some(i=>i._id==='giftcopy'));assert.equal(context(f.actor()).bindings['abilities.str.value'],16);
+}
+for(const fault of ['denied','lost','container','advancement','effect-origin']){
+ const f=itemRiderFixture(),commands=new EnchantmentCommands(new CommandJournal());
+ if(fault==='denied')f.deny();else if(fault==='lost')f.loseItem();else if(fault==='container')f.gift.type='container';else if(fault==='effect-origin')f.gift.effects[0].origin='Actor.other';else f.gift.system.advancement=[{type:'ItemGrant'}];
+ if(fault!=='lost'){await assert.rejects(commands.apply(f.req,'hero',fault,'infusion','enchant','armor','profile','apply'));assert.equal(f.writes(),0);}
+ else{assert.equal((await commands.apply(f.req,'hero',fault,'infusion','enchant','armor','profile','apply')).phase,'partial');assert.equal(f.target.effects[0].disabled,true);
+  await commands.apply(f.req,'hero',fault,'infusion','enchant','armor','profile','apply');assert.equal(f.events.length,1);}
+}
+console.log('Enchantment item grants: caller-readable source, preserved item mechanics, disabled staging, exact dependencies/removal and no replay PASS');
