@@ -2,6 +2,15 @@
 
 ## Current rules architecture
 
+Spell inspectors consume shared component/material cells from `rules/spells/details.ts`.
+Only spells with the material property expose material description, GP cost,
+supply and consumed status. Empty component sets differ from unavailable data;
+unknown/custom properties do not invent native components. Ritual and concentration
+requirements remain descriptive, separate from execution. Spell level, school and
+material enchantment leaves use native typed schema registration before casting,
+grouping and inspection; source documents are unchanged. This does not automatically
+spend material supply or coins, or create concentration effects.
+
 Dependency visibility is distinct from lifecycle cleanup. An Actor-owned effect
 has no native `dependentOrigin` for suppression, so a stored dependency UUID alone
 does not remove its bonus. Item effects/activities look up an exact local effect

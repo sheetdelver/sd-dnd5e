@@ -1,3 +1,6 @@
+import spellNative from '../../docs/audits/evidence/2026-12-01-spell-details.json';
+import {spellDetailCells} from '../rules/spells/details';
+import {itemSchemaField} from '../rules/effects/item-activity';
 import contextPreparation from '../../docs/audits/evidence/2026-12-01-context-preparation.json';
 import assert from 'node:assert/strict';
 import { evaluateCharacter } from '../rules/evaluate';
@@ -104,3 +107,53 @@ console.log('Annotated native activities: displayed units, executable critical b
     assert.deepEqual(source,saved);
 }
 console.log('Context formula qualification: non-scalar values ignored, valid counts computed, invalid/random formulas pending PASS');
+
+{
+    const source:any={_id:'hero',type:'character',system:{},items:[{_id:'spell',type:'spell',name:'Material spell',system:{
+        level:1,school:'abj',properties:['vocal','somatic','material','ritual'],materials:{value:'A pearl',cost:100,supply:2,consumed:false},
+        activities:{use:{type:'utility'}}},effects:[{_id:'alter',type:'enchantment',transfer:true,system:{changes:[
+            {key:'system.level',type:'override',value:3},
+            {key:'system.school',type:'override',value:'div'},
+            {key:'system.materials.value',type:'override',value:'A diamond'},
+            {key:'system.materials.cost',type:'multiply',value:3},
+            {key:'system.materials.supply',type:'add',value:0.5},
+            {key:'system.materials.consumed',type:'override',value:true}
+        ]}}]}]};
+    const before=structuredClone(source),spell=()=>evaluateCharacter(source).groups.find(g=>g.id==='spells')!.sections[0];
+    const section=spell(),cell=(id:string)=>section.cells.find(c=>c.id===id);
+    assert.equal(cell('components')?.value,'Verbal, Somatic, Material');
+    assert.equal(cell('ritual')?.value,true);
+    assert.equal(cell('materials')?.value,'A diamond');
+    assert.equal(cell('materialCost')?.value,300);
+    assert.equal(cell('materialSupply')?.value,2.5);
+    assert.equal(cell('materialConsumed')?.value,true);
+    assert.equal(cell('school')?.value,'div');assert.equal(cell('school')?.displayValue,'Divination');
+    assert.equal(cell('level')?.value,3);assert.equal(section.list?.group,'Level 3');
+    assert.deepEqual(source,before,'Prepared metadata does not rewrite persisted spell source');
+    source.items[0].effects=[];source.items[0].system.properties=['vocal'];
+    assert.ok(!spell().cells.some(c=>c.id==='materials'),'Stale materials are hidden without the material property');
+    source.items[0].system.properties=[];
+    assert.equal(spell().cells.find(c=>c.id==='components')?.value,'None');
+    source.items[0].system.properties=['material'];source.items[0].system.materials.cost=-1;
+    assert.equal(spell().cells.find(c=>c.id==='materialCost')?.state,'pending','Malformed cost must not appear usable');
+    source.items[0].system.properties={material:true};
+    assert.equal(spell().cells.find(c=>c.id==='components')?.state,'pending','Malformed component sets are not no-components spells');
+}
+console.log('Spell inspection: components, material requirements, enchantment projection and source preservation PASS');
+
+for(const row of spellNative.cases){
+    const cells=spellDetailCells({type:'spell',system:{properties:row.properties,materials:{value:'A pearl',cost:100,supply:2,consumed:false}}});
+    assert.equal(cells.find(c=>c.id==='materials')?.value??null,row.materials,row.id);
+    assert.equal(cells.find(c=>c.id==='concentrationRequired')?.value,row.concentration,row.id);
+    const keys={vocal:'Verbal',somatic:'Somatic',material:'Material'};
+    const expected=row.vsm.split(', ').filter(Boolean).map(key=>({'DND5E.ComponentVerbalAbbr':keys.vocal,'DND5E.ComponentSomaticAbbr':keys.somatic,'DND5E.ComponentMaterialAbbr':keys.material} as Record<string,string>)[key]).join(', ')||'None';
+    assert.equal(cells.find(c=>c.id==='components')?.value,expected,row.id);
+}
+for(const key of ['level','school','materials.value','materials.cost','materials.supply','materials.consumed']){
+    const field=itemSchemaField({type:'spell'},`system.${key}`)!;
+    const native=spellNative.schema[key as keyof typeof spellNative.schema] as {kind:string;options:{min?:number;integer?:boolean}};
+    assert.equal(field.kind,native.kind,key);
+    if(field.kind==='number')assert.deepEqual(field.numeric,{min:native.options.min,integer:native.options.integer??false},key);
+    assert.equal(itemSchemaField({type:'weapon'},`system.${key}`),undefined,'Spell schema is not applied to weapons');
+}
+console.log('Spell details match installed native property preparation and declared field constraints PASS');

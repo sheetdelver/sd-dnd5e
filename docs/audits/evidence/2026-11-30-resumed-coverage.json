@@ -1,7 +1,7 @@
 {
   "date": "2026-12-01",
-  "moduleBase": "19e2842",
-  "implementationState": "Dependency calculation now follows Actor versus item lookup scope without discarding valid bonuses or activities. Shared context fixes remain implemented; advanced categories stay open.",
+  "moduleBase": "17107fd",
+  "implementationState": "Shared spell requirement inspection and typed spell metadata enchantments added; dependency and context corrections retained. Advanced capability categories remain open.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -189,10 +189,11 @@
       "status": "partial",
       "credit": 0.5,
       "module": [
-        "src/rules/shared/casting.ts"
+        "src/rules/shared/casting.ts",
+        "src/rules/spells/details.ts"
       ],
       "native": "module/data/item/spell.mjs",
-      "limit": "Five built-in methods recognized; ordinary owned links, overrides and preparation counts work. Remaining prepared references and cached Cast-origin interactions are not comprehensively qualified. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Prepared class/subclass casting fields now share cached aliases, scoped item filters and application substitution; Later/self preparation dependencies remain unavailable. Prepared class pool/die aliases and class/subclass preparation counts now share the completed snapshot; capacities cannot read their own completed aliases. Native Cast level/ability/components/challenges now accept enchantments and feed existing cache freshness/conversion; no source redirection. Earlier class casting fields and preparation counts now follow native item order; current maximum/levels precede attack formulas. Later/self preparation dependencies remain unavailable. Shared ordered class preparation now resolves pool formulas after casting and allows completed earlier pools; aggregate/capacity snapshots feed health/rest/consumption without rebuilding earlier Actor values. Later/self capacities remain unqualified. Legacy preparation and sourceClass fields now share native normalization across class counts, casting and spending; invalid identifiers remain unavailable."
+      "limit": "Five built-in methods recognized; ordinary owned links, overrides and preparation counts work. Remaining prepared references and cached Cast-origin interactions are not comprehensively qualified. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Prepared class/subclass casting fields now share cached aliases, scoped item filters and application substitution; Later/self preparation dependencies remain unavailable. Prepared class pool/die aliases and class/subclass preparation counts now share the completed snapshot; capacities cannot read their own completed aliases. Native Cast level/ability/components/challenges now accept enchantments and feed existing cache freshness/conversion; no source redirection. Earlier class casting fields and preparation counts now follow native item order; current maximum/levels precede attack formulas. Later/self preparation dependencies remain unavailable. Shared ordered class preparation now resolves pool formulas after casting and allows completed earlier pools; aggregate/capacity snapshots feed health/rest/consumption without rebuilding earlier Actor values. Later/self capacities remain unqualified. Legacy preparation and sourceClass fields now share native normalization across class counts, casting and spending; invalid identifiers remain unavailable. Shared components/material requirements and typed spell level/school/material enchantments now feed existing inspection and casting; no implicit material or coin spending."
     },
     {
       "id": "B8",

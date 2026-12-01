@@ -71,9 +71,18 @@ const contextFields:Record<string,ItemSchemaField>={
     'target.template.height':{kind:'formula',initial:''},'target.template.contiguous':{kind:'boolean',initial:false},
     'target.template.stationary':{kind:'boolean',initial:false}
 };
+/** SpellData leaves use their native kinds, separate from physical item schemas. */
+const spellFields:Record<string,ItemSchemaField>={
+    level:{kind:'number',initial:1,numeric:{min:0,integer:true}},
+    school:{kind:'string',initial:''},
+    'materials.value':{kind:'string',initial:''},
+    'materials.cost':{kind:'number',initial:0,numeric:{min:0,integer:false}},
+    'materials.supply':{kind:'number',initial:0,numeric:{min:0,integer:false}},
+    'materials.consumed':{kind:'boolean',initial:false}
+};
 export function itemSchemaField(item:Record<string,unknown>,key:string):ItemSchemaField|undefined {
     const path=itemActivityPath(item,key);
-    if(!path)return item.type==='spell'&&key.startsWith('system.')?contextFields[key.slice(7)]:undefined;
+    if(!path)return item.type==='spell'&&key.startsWith('system.')?(contextFields[key.slice(7)]??spellFields[key.slice(7)]):undefined;
     if(contextFields[path])return contextFields[path];
     if(['activation.override','duration.override','duration.concentration','range.override','target.override','target.prompt'].includes(path))
         return {kind:'boolean',initial:path==='target.prompt'};

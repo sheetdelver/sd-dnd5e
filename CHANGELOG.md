@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Show spell component requirements.
+
 - Correct dependency visibility scope.
 
 - Qualified action context formulas.

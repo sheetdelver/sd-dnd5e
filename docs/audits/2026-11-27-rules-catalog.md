@@ -19,6 +19,23 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — spell requirements and enchantment metadata
+
+Spell details now show components, ritual/concentration requirements and conditional
+material description, cost, supply and consumption. Spell level, school and material
+leaves participate in shared typed enchantment projection; the existing inspector
+and level grouping consume those values without UI calculations or source writes.
+Missing or malformed data stays explicit, and stale materials are omitted when the
+material component is absent. Material metadata does not imply automatic spending.
+
+[Installed spell preparation and schema evidence](evidence/2026-12-01-spell-details.json)
+executes native `SpellData` methods with documented offline stubs. The native item
+template confirms conditional material fields and GP cost units. Baseline17107fd
+failed the missing-component regression. Inspector, casting and activity-control
+suites cover native property cases, effect propagation, source integrity and schema
+constraints.534-file typing,744 relative Markdown links and whitespace checks
+pass; this does not establish live enchantment acceptance.
+
 ## December1 — dependency calculation versus lifecycle
 
 Corrected two preparation mismatches: Actor effects were hidden by dependency

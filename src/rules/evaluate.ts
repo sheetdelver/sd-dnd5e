@@ -22,6 +22,7 @@ import subclassTable from './subclasses';
 import backgroundTable from './backgrounds';
 import featureTable from './feats';
 import spellTable from './spells';
+import {spellDetailCells,spellSchools} from './spells/details';
 import effectTable from './effects';
 import activityTable from './activities';
 import resourceTable from './resources';
@@ -148,7 +149,9 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             groups[2].sections.push(section(table, item, context, id, title));
         } else if (item.type === 'spell') {
             const spell = section(spellTable, item, context, id, title, activities.byItem.get(item));
-            spell.cells.push(...(casting.spells.get(item) ?? []), ...actionContextCells(item, undefined, context));
+            spell.cells.push(...(casting.spells.get(item) ?? []), ...actionContextCells(item, undefined, context), ...spellDetailCells(item));
+            const school=spell.cells.find(cell=>cell.id==='school');
+            if(school&&typeof school.value==='string')school.displayValue=spellSchools[school.value]??school.value;
             groups[4].sections.push(spell);
         } else if (item.type === 'background' || item.type === 'feat') {
             const result = section(item.type === 'background' ? backgroundTable : featureTable, item, context, id, title, activities.byItem.get(item));

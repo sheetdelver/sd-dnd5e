@@ -2,7 +2,7 @@ import type { RuleTable } from '../model';
 
 const table: RuleTable = {
     id: 'spells/shared', label: 'Spell', identifiers: [],
-    evidence: ['dnd5e 6.1.2 source inventory; interpretation pending'],
+    evidence: ['dnd5e 6.1.2 SpellData, shared casting and component/material preparation'],
     fields: [
         { id: 'edition', label: 'Rules edition', path: 'system.source.rules' },
         { id: 'level', label: 'Spell level', path: 'system.level', kind: 'number' },
