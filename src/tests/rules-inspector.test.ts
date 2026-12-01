@@ -1,3 +1,4 @@
+import contextPreparation from '../../docs/audits/evidence/2026-12-01-context-preparation.json';
 import assert from 'node:assert/strict';
 import { evaluateCharacter } from '../rules/evaluate';
 import { sheetHealthPresentation } from '../rules/shared/presentation';
@@ -77,3 +78,29 @@ assert.equal(swordRoll.formula,'1d8+(3)');assert.equal(swordRoll.critical,'2d8+3
 assert.match(swordRoll.label,/Formula labels: necrotic/,'Annotation remains metadata, not a claim that all sword damage is necrotic');
 assert.deepEqual(annotatedActor,annotatedSource);
 console.log('Annotated native activities: displayed units, executable critical bonus, preserved source PASS');
+
+{
+    const source={type:'spell',system:{level:1,range:{value:'@missing',units:'self'},duration:{value:'99',units:'perm'},target:{affects:{count:'@missing',type:'self'},template:{size:'@missing'}}}};
+    const saved=structuredClone(source),cells=actionContextCells(source);
+    assert.equal(cells.find(c=>c.id==='range')?.value,'Self','Non-scalar ranges discard unused numeric inputs');
+    assert.equal(cells.find(c=>c.id==='duration')?.value,'Permanent');
+    assert.equal(cells.find(c=>c.id==='target')?.value,'Self','Self and absent templates do not evaluate unused counts');
+    for(const value of ['unknown(2)','1d4','1/0']){
+        const invalid=structuredClone(source);invalid.system.range={value,units:'ft'};
+        const range=actionContextCells(invalid).find(c=>c.id==='range')!;
+        assert.equal(range.state,'pending',value);assert.equal(range.value,null,value);
+    }
+    for(const units of contextPreparation.scalar.range){
+        const input={type:'spell',system:{range:{units,value:'@missing'}}};
+        assert.equal(actionContextCells(input).find(c=>c.id==='range')?.state,'pending',units);
+    }
+    for(const units of contextPreparation.scalar.duration){
+        const input={type:'spell',system:{duration:{units,value:'@missing'}}};
+        assert.equal(actionContextCells(input).find(c=>c.id==='duration')?.state,'pending',units);
+    }
+    const counted=structuredClone(source);counted.system.range={value:'15 * 2',units:'ft'};counted.system.duration={value:'2 + 1',units:'round'};
+    assert.equal(actionContextCells(counted).find(c=>c.id==='range')?.value,'30 ft');
+    assert.equal(actionContextCells(counted).find(c=>c.id==='duration')?.value,'3 round');
+    assert.deepEqual(source,saved);
+}
+console.log('Context formula qualification: non-scalar values ignored, valid counts computed, invalid/random formulas pending PASS');

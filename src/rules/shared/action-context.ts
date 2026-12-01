@@ -1,14 +1,18 @@
-import { deterministicFormula606 } from '../../logic/preparation/deterministic-formula';
 import type { RulesContext } from './context';
 import type { RuleCell } from '../model';
 import { record, text } from './source';
 import {executionBindings,executionExpressions} from './phase-values';
 import {formulaScaling,scalingBindings} from '../activities/scaling';
-import {boundFormula} from '../activities/formulas';
+import {boundConstant} from '../activities/formulas';
 
 const WORDS: Record<string,string> = {action:'Action',bonus:'Bonus action',reaction:'Reaction',inst:'Instantaneous',spec:'Special',perm:'Permanent',disp:'Until dispelled',dstr:'Until destroyed',self:'Self',touch:'Touch',any:'Any',ft:'ft',mi:'mi',m:'m',km:'km',creatureOrObject:'creature or object',spell:'Spellcasting',pact:'Pact magic',innate:'Innate',atwill:'At will',ritual:'Ritual'};
 export const contextLabel = (value: string) => WORDS[value] ?? value;
 const join = (values: unknown[]) => values.filter(value => typeof value === 'string' && value.trim() || typeof value === 'number' && Number.isFinite(value)).map(value => contextLabel(String(value))).join(' ');
+// Native6.1.2 RangeField/DurationField preparation ignores numeric input for
+// non-scalar units. scalarTimePeriods excludes second/week (option:false).
+const distanceUnits = new Set(['ft','mi','m','km']);
+const durationUnits = new Set(['turn','round','minute','hour','day','month','year']);
+const activationUnits = new Set(['minute','hour','day','legendary','mythic','crew']);
 
 /** Play context with native Spell field inheritance and the shared deterministic
  * formula evaluator. Missing references remain pending; cast-level choices stay
@@ -22,20 +26,32 @@ export function actionContextCells(item: Record<string,unknown>, activity?: Reco
     const affects = record(target.affects), template = record(target.template);
     const increase=context?formulaScaling(context,item,0):item.type==='spell'&&data.level===0?null:0;
     const bindings = {...(context?executionBindings(context):{}), ...(typeof data.level === 'number' ? {'item.level':data.level} : {}),...(increase===null?{}:scalingBindings(increase)),...configuredBindings};
-    const resolve = (value: unknown) => {
-        if(typeof value!=='string'||!value.trim())return value;
-        const bound=boundFormula(value,bindings,context?executionExpressions(context):{});
-        return bound===null?value:deterministicFormula606(bound,{})??value;
+    type Resolve = (value:unknown)=>number|null;
+    const row = (id:string,label:string,render:(resolve:Resolve)=>string):RuleCell[] => {
+        const unresolved:string[]=[];
+        const resolve:Resolve = value => {
+            if(value==null||value==='')return null;
+            const result=boundConstant(value,bindings,context?executionExpressions(context):{});
+            if(result===null)unresolved.push(typeof value==='string'?value:'Malformed numeric value');
+            return result;
+        };
+        const value=render(resolve);
+        if(!value&&!unresolved.length)return [];
+        return [{id,label,value:unresolved.length?null:value,state:unresolved.length?'pending':'source',note:[
+            unresolved.length?`Unresolved configured context: ${unresolved.join('; ')}.`:undefined,
+            id==='time'?text(activation.condition):undefined
+        ].filter(Boolean).join(' ')}];
     };
-    const count=resolve(affects.count), size=resolve(template.size);
-    const targetName=affects.type === 'willing' ? 'willing creature' : affects.type;
-    const targetText=join([count,targetName && typeof count === 'number' && count !== 1 && targetName === 'creature' ? 'creatures' : targetName,
-        template.type ? size : undefined,template.type ? template.units : undefined,template.type]);
-    const values: [string,string,string][] = [
-        ['time','Time',join([['minute','hour','day'].includes(String(activation.type)) ? resolve(activation.value) : undefined,activation.type])],
-        ['range','Range',join([resolve(range.value),range.long ? `/ ${resolve(range.long)}` : undefined,range.units])],
-        ['target','Target',targetText],
-        ['duration','Duration',join([resolve(duration.value),duration.units])],
+    return [
+        ...row('time','Time',resolve=>join([activationUnits.has(String(activation.type))?resolve(activation.value):undefined,activation.type])),
+        ...row('range','Range',resolve=>join([distanceUnits.has(String(range.units))?resolve(range.value):undefined,
+            distanceUnits.has(String(range.units))&&range.long?`/ ${resolve(range.long)}`:undefined,range.units])),
+        ...row('target','Target',resolve=>{
+            const count=affects.type&&affects.type!=='self'?resolve(affects.count):null;
+            const targetName=affects.type==='willing'?'willing creature':affects.type;
+            return join([count,targetName&&count!==null&&count!==1&&targetName==='creature'?'creatures':targetName,
+                template.type?resolve(template.size):undefined,template.type?template.units:undefined,template.type]);
+        }),
+        ...row('duration','Duration',resolve=>join([durationUnits.has(String(duration.units))?resolve(duration.value):undefined,duration.units]))
     ];
-    return values.filter(([, , value]) => !!value).map(([id,label,value]) => ({id,label,value: value.includes('@') ? null : value,state: value.includes('@') ? 'pending' : 'source',note:[value.includes('@') ? `Unresolved configured context: ${value}.` : undefined,id === 'time' ? text(activation.condition) : undefined].filter(Boolean).join(' ')}));
 }

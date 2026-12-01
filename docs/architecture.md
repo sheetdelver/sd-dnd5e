@@ -2,6 +2,12 @@
 
 ## Current rules architecture
 
+Shared action context follows native scalar eligibility before resolving numeric
+formulas: Self/Touch ranges, permanent durations and Self target counts ignore
+unused values. Selected scalar inputs use the bounded deterministic compiler;
+invalid, random or unresolved expressions remain pending even without an `@`
+reference. This inspection path never executes a roll or starts a timer.
+
 Spell/activity context enchantments use the shared item schema registry for
 activation, range, duration and target-count/template leaves. Spell inheritance
 and explicit activity overrides consume the projected fields; concentration and

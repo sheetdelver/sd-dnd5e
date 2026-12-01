@@ -19,6 +19,21 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — scalar action-context preparation
+
+Context rows now discard unused numeric inputs for non-scalar range, duration and
+Self targets. Selected numeric fields use the shared bounded deterministic compiler;
+invalid expressions without references no longer appear as ordinary resolved text.
+The existing spell/weapon inheritance and preparation snapshots remain unchanged.
+
+[Installed preparation evidence](evidence/2026-12-01-context-preparation.json)
+executes native field methods and config assignments with a formula-call recorder;
+it does not substitute a mock roll for native arithmetic. Baseline92b56b8 failed
+Self with a stale unresolved range. Inspector/context-control tests verify all
+native scalar units, valid formulas, invalid/random inputs and preserved source.
+No scene, timer or target application is implied. Full83 module+9 tooling
+suites/62checks,533-file typing and742 relative Markdown links pass.
+
 ## December1 — shared spell/activity context fields
 
 Registered native Activation/Duration/Range/Target field families with the existing
