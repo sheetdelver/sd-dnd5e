@@ -40,6 +40,10 @@ one prepared physical calculation. Final numeric effects change those individual
 fields without recomputing earlier percentages or thresholds; sheet rows read the
 same values as formulas. Weight uncertainty does not erase known capacity.
 
+Exhaustion recovery checks native `dehydration` and `malnutrition` status IDs,
+not the condition-property names used internally by Foundry. Disabled providers
+do not block rest recovery.
+
 Class hit-die pools share one class-context calculation across display, counter
 editing, healing, activity costs and rest. Additional-dice formulas resolve class
 level/scales and completed pre-final actor inputs; later actor bonuses affect

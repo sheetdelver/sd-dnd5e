@@ -212,8 +212,13 @@ console.log('Rest expiry: reviewed native events, actor/item graphs, template pr
  const plan=planRecovery(actor,{...options,disableExhaustion:false},'long',false);
  assert.equal(plan.effectDeletions?.length,0);assert.match(plan.exclusions.join(' '),/outside this character/);
  actor.effects[0].system.level=2;
- actor.effects.push({_id:'dehydration',statuses:['dehydrated'],system:{changes:[]}});
- assert.equal(planRecovery(actor,{...options,disableExhaustion:false},'long',false).effectChanges?.length,0);
+ actor.effects.push({_id:'blocked',statuses:['dehydration'],system:{changes:[]}});
+ for(const status of ['dehydration','malnutrition']){
+  actor.effects[1].statuses=[status];
+  assert.equal(planRecovery(actor,{...options,disableExhaustion:false},'long',false).effectChanges?.length,0,status);
+ }
+ actor.effects[1].disabled=true;
+ assert.equal(planRecovery(actor,{...options,disableExhaustion:false},'long',false).effectChanges?.length,1,'Disabled deprivation no longer blocks recovery');
  assert.equal(planRecovery(actor,{...options,disableExhaustion:false},'short',false).effectChanges?.length,0);
 }
 {

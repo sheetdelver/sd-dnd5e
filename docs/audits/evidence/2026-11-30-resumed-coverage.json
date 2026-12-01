@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "9ac0ed5",
-  "implementationState": "Prepared physical fields and final numeric contributions share display/formula values; nullable concentration capacity matches native behavior.",
+  "moduleBase": "8a2e132",
+  "implementationState": "Exhaustion rest gating uses actual native deprivation status IDs; prior synthetic fixture corrected against source.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -1010,7 +1010,7 @@
     "src/rules/activities/scaling.ts": "8ef8bd8712dd404806e40b5f206c7807e83bfa8c282e4f0c678a50610d069b93",
     "src/rules/shared/controls.ts": "ccabb577675ebeb17382ca02290b37b4db7ca41c9f6cd83d933e2aa452c2469d",
     "src/rules/shared/operations.ts": "2a0b5e5978c7c08961463f10a1db6e8ec32a523dd217985807516516b975ac7b",
-    "src/rules/shared/recovery.ts": "95230a8b23089a229b7c9e273b32bc892314f47d24ca9903db59a3883747993f",
+    "src/rules/shared/recovery.ts": "3c3dce6712449790298acbb6b95e14fc86acf332d51ba8ab0f7096f00244c796",
     "src/rules/shared/resources.ts": "af4a30020c59a1c7905abc54393676afcc462f484f0ec5cbcb81f5575e5359ae",
     "src/tests/rules-consumption.test.ts": "c3e28a2bcaf6eaad323bc14ad804aa64285a086be18c3fe7cc67bdccefe1207c",
     "src/logic/preparation/applied-rules.ts": "bb0ee2a39b9ff34326893c5f7ac9fc918ef924e17a95164da67797ef35b81194",
@@ -1037,7 +1037,7 @@
     "src/rules/activities/enchantment-level.ts": "4c719e2e014d74cb31b05f86a49ac58cb11fb5af1deaf050d572beb561c43127",
     "src/rules/effects/plan.ts": "9e966e6731481687cd14db0e682be6d00a7e82be402998cb2205d28d93ec7f17",
     "src/server/commands/recovery.ts": "5ce2d8f5d2e8dcf6f7f4e3f6a37e8e6213c4c2763f8181df4833701cd6aa4eae",
-    "src/tests/rules-recovery.test.ts": "5aa3ab0104939c53171cb407c44591954128eb0ee0295a44ac27992a3067fcbd",
+    "src/tests/rules-recovery.test.ts": "6236bdf9c1718a7a9b9d84851f7da24e29d9abe4a6da7c30eaad22b924ea65bb",
     "src/rules/shared/changes.ts": "e78779e405d681432039f020a4e42d71fa437dc5d183bdb503f57d2272166a3e",
     "src/ui/components/modals/CatalogRecoveryModal.tsx": "ae1e7d831c4b292207e01aa335c563ab6c4df639854fe3f730ca4e7c921c5341",
     "src/tests/rules-health-effects.test.ts": "f9f4dfc72144516c39d9722a7d09c674ebc3f3a5b05edd0bed182f38f3481ee5",
@@ -1051,8 +1051,8 @@
     "toolingFiles": 9,
     "toolingChecks": 62,
     "typedFiles": 483,
-    "fullCheckpoint": "Current physical preparation checkpoint:71 module suites,9 tooling files/62 checks pass.",
-    "followup": "Focused physical, final-input, scalar and condition suites plus483-file typing pass.",
+    "fullCheckpoint": "Physical preparation checkpoint8a2e132:71 module suites,9 tooling files/62 checks pass.",
+    "followup": "Focused recovery and condition suites pass for native deprivation IDs; no type-shape changes.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

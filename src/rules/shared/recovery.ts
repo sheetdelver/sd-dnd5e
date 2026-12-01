@@ -39,7 +39,9 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
     };
     const unresolved = actorIssues.length > 0;
     if (type === 'long') {
-        const blocked = ['malnourished', 'dehydrated'].some(status => context.conditions?.statuses.has(status));
+        // Native conditionEffects maps these properties to status IDs; the property
+        // names themselves are not stored statuses.
+        const blocked = ['malnutrition', 'dehydration'].some(status => context.conditions?.statuses.has(status));
         if (unresolved) excluded('Exhaustion', 'unmapped effects may change exhaustion recovery.');
         else if (blocked) excluded('Exhaustion', 'malnourished or dehydrated.');
         else {

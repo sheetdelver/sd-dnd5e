@@ -19,6 +19,15 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — native deprivation recovery gates
+
+The rest gate incorrectly used native condition-property names as status IDs.
+It now checks the actual `dehydration` and `malnutrition` statuses. Correcting the
+older synthetic fixture to the native ID reproduced unwanted exhaustion recovery;
+both blockers now prevent it, while a disabled provider does not. The native
+reference is conditionEffects plus Actor._getRestResult. No additional status
+creation or lifecycle automation is implied.
+
 ## November30 — shared prepared physical fields
 
 Carried weight, capacity, thresholds, capacity multiplier and percentages now
