@@ -1,5 +1,6 @@
 import {executionExpressions} from '../shared/phase-values';
 import {formulaAnnotationData} from '../shared/dice-expression';
+import {activityResponseCells} from './responses';
 import {creatureProfileCells} from './creature-profiles';
 import { actionContextCells } from '../shared/action-context';
 import {activityUnavailable} from './availability';
@@ -13,7 +14,7 @@ import {damageRuleBonuses, type DamageRuleBonus} from './damage-rules';
 import { ammunitionDamage } from './ammunition';
 import { weaponRollChoices, weaponDamageSource } from './weapon-modes';
 import { consumptionDescriptor } from './consumption';
-import { boundFormula, simpleRollFormula, scaledDamageFormula, criticalDamageFormula } from './formulas';
+import { boundFormula, boundConstant, simpleRollFormula, scaledDamageFormula, criticalDamageFormula } from './formulas';
 import { resourceEdit } from '../shared/controls';
 import { attackCell, attackProfile } from './attack';
 import type { RuleCell, RuleSection } from '../model';
@@ -96,16 +97,17 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             if (isSpell) cells.push(field('spellSlot', 'Spell-slot consumption enabled', record(activity.consumption).spellSlot !== false, 'Casting method and spell level determine whether a slot is required. Use Review resources to inspect and apply the changes.', 'source'));
             if (type === 'save' || type === 'check') {
                 let value: number | null;
-                if (!calculation) value = formula(dc.formula ?? '', bindings);
+                if (!calculation) value = boundConstant(dc.formula ?? '', bindings,context.expressions);
                 else if (ABILITIES.includes(calculation) || calculation === 'spellcasting') {
                     const mod = ability ? bindings[`abilities.${ability}.mod`] : 0;
-                    const bonus = ability ? formula(record(record(record(context.actor.system).bonuses).spell).dc ?? '', bindings) : 0;
+                    const bonus = ability ? boundConstant(record(record(record(context.actor.system).bonuses).spell).dc ?? '', bindings,context.expressions) : 0;
                     value = mod === undefined || context.proficiency === null || bonus === null || calculation === 'spellcasting' && !castingAbility ? null : 8 + mod + context.proficiency + bonus;
                 } else value = null;
-                const extra = type === 'save' ? formula(dc.bonus ?? '', bindings) : 0;
+                const extra = type === 'save' ? boundConstant(dc.bonus ?? '', bindings,context.expressions) : 0;
                 const total = value === null || extra === null ? null : value + extra;
                 cells.push(field('dc', `${type === 'save' ? 'Save' : 'Check'} DC (base)`, type === 'check' && total === 0 ? 'No DC configured' : total));
                 cells.push(field('targets', 'Target abilities (source)', type === 'save' ? targets.join(', ').toUpperCase() || 'Not configured' : text(save.ability)?.toUpperCase() ?? 'Not configured', 'Configured target; no roll is executed.', 'source'));
+                cells.push(...activityResponseCells(context,item,activity,key,executionBindings(context,bindings,ability),casting.defaultAbility,type==='check'&&total===0?null:total));
             }
             if (type === 'attack') cells.push(attackCell(context, item, activity, key, castingAbility));
             const damage = prepareActivityDamageSource606(activity, item);

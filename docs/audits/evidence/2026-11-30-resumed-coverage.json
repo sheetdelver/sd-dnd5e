@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "4914cc1",
-  "implementationState": "Resumed checkpoints through configured linked permanent enchantment application and level gates.",
+  "moduleBase": "106ac42",
+  "implementationState": "Resumed checkpoints through current-character native Check/Save activity responses.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -469,10 +469,12 @@
       "status": "partial",
       "credit": 0.5,
       "module": [
-        "src/rules/activities/evaluate.ts"
+        "src/rules/activities/evaluate.ts",
+        "src/rules/activities/responses.ts",
+        "src/rules/items/tools/abilities.ts"
       ],
       "native": "module/documents/activity/check.mjs; module/documents/activity/save.mjs",
-      "limit": "DC/target metadata and damage readable; target actor roll requests, outcomes and application not implemented."
+      "limit": "Current-character check/skill/tool/save responses, DC metadata and damage are available. Other target roll requests, outcomes and application remain incomplete."
     },
     {
       "id": "E7",
@@ -929,12 +931,12 @@
   },
   "implementationFiles": {
     "module/server.ts": "b256a8132e7b6c965b0c6a1aeed96a8f50de81cecb1a02cdeae13342bec7db6c",
-    "src/rules/README.md": "08affd5121a89d4c1662de59c23bf33110d3995d1bdaa195aed3692fecfdef08",
+    "src/rules/README.md": "6d980c25c9ba98edaf834e20870e93043de919ca7d0159be49b6c1c768f67fdc",
     "src/rules/activities/attack.ts": "410afda7db526eb42dc8baf230ad046fc9a544bfdd56eba6ccb48e5b1531d1a2",
     "src/rules/activities/consumption.ts": "a5defbd65e596371d48acc9f1fdedde44c7ec92c61597e63b60da336ec0221ee",
     "src/rules/activities/enchantment.ts": "dc3b97696931fcc09a72532ebbd2b4eeddc21960fd26492e1b8f5ca869e189dc",
-    "src/rules/activities/evaluate.ts": "a21562537d6081d782959f5a55f804aca868bbcdc41d2f2b495a6cb3715c7e3b",
-    "src/rules/activities/formulas.ts": "1e4a6aeb6544031c508b81ae901103543c2502d84c53e95eb722689abf87ac3f",
+    "src/rules/activities/evaluate.ts": "b7d5e8b56870ef1078f9592bbb64ef574b0b398dec3bd8f9fecd9f4c2be19987",
+    "src/rules/activities/formulas.ts": "a06baa82d8829c93c78705e815bda7a2b871495c942da9ebcb7ace2c4a280777",
     "src/rules/activities/forward.ts": "002f34277b4661f12859075bc6c98dcdf9c306da4f5c68614919b530943731fc",
     "src/rules/activities/linked-spell.ts": "4e3d8d801a833065f6c83cde18ff35cf921f1f290f4976da249f8dc92552e663",
     "src/rules/activities/spell-cache.ts": "6850d6e52b92c895aa828e19df626fe1b7a9cad9dd8b9e2d6d36b529a6f8ad37",
@@ -951,7 +953,7 @@
     "src/rules/shared/inventory.ts": "c46cc8b6f34a600ad752243db54db9cd911b10ea3d9b8920d6fbc6392180ade4",
     "src/rules/shared/normalize.ts": "b4f0e9d4af6823ef01e15917d438d85124d416f950d23bb411576ecaae5e8470",
     "src/rules/shared/progression.ts": "64bd05613914a0b197501f870206c68e82877c945a4c00410e5619ba513ecfb0",
-    "src/rules/shared/rolls.ts": "8bb620b97e1c0ff81a3a2a629dcab33b1382b3f31396ac6811576a0e4023fdc6",
+    "src/rules/shared/rolls.ts": "bdff97759beff2189421d6b7943152f926b10b3337bb23826f34c6ee47fd959c",
     "src/rules/shared/session.ts": "700d1328788dd49926956496d342c480d03b14dc599388ec4aa2505180927e5f",
     "src/server/commands/document-changes.ts": "88c6395e01371175ea63a83d32e5b09133412d63391135004ce7ee3f1a69d796",
     "src/server/commands/enchantment.ts": "97b6050b7a459b8ac5f58eee573aad19e0591d88c709430679c79b8f0a798243",
@@ -1024,15 +1026,18 @@
     "src/rules/effects/application.ts": "e7f92c2acca965cd78e851169f7ab28e3cd1ba1842dda84df7f9718488a17adc",
     "src/rules/shared/phase-values.ts": "c89a166caea8c994f70aa1c22b71ce0abb0e5cf094acbdbe39784fe1faf62eea",
     "src/rules/shared/casting.ts": "07fdb32553b83e88671971bec5df2b097c90a7c97efd805f34375a09038830f4",
-    "src/tests/rules-casting.test.ts": "afdabff6b1c166a8442b2a23b2cd26004d056682e451558291019a87b1e0ffd4"
+    "src/tests/rules-casting.test.ts": "afdabff6b1c166a8442b2a23b2cd26004d056682e451558291019a87b1e0ffd4",
+    "src/rules/activities/responses.ts": "11fcd059d2419686a016130bf8d49b3adbf2219100710d818fa544461f781679",
+    "src/rules/items/tools/abilities.ts": "e8a1dca5058f6eda631d8643969db25badd5fcb1518e16f026f05b88e59bdc49",
+    "src/rules/shared/checks.ts": "a46660ed093d52f1983d72224cd690cef01d0f0743574dd2168093cb15c4d179"
   },
   "verification": {
     "moduleSuites": 71,
     "toolingFiles": 9,
     "toolingChecks": 62,
-    "typedFiles": 478,
-    "fullCheckpoint": "Linked permanent enchantments after4914cc1:71 module suites,9 tooling files/62 checks pass.",
-    "followup": "Configured-level regression failed before fix; source/target, flag/cantrip, stale/attunement and command replay regressions plus478-file typing pass.",
+    "typedFiles": 480,
+    "fullCheckpoint": "Activity responses after106ac42:71 module suites,9 tooling files/62 checks pass.",
+    "followup": "Native-default/override/bonus/visibility and caller-bound adapter cases pass; isolated390/1440 real sheet-to-roll-dialog dispatch passes, phone inspected.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

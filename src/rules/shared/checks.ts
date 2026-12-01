@@ -10,7 +10,7 @@ import { conditionCheckModes } from './conditions';
 import { cachedCheckPath, finalCell, executionContext, executionProficiency } from './phase-values';
 
 // Native6.1.2 CONFIG skill defaults. Owned source can select a different ability.
-const SKILL_ABILITIES: Record<string, string> = {
+export const SKILL_ABILITIES: Readonly<Record<string, string>> = {
     acr: 'dex', ani: 'wis', arc: 'int', ath: 'str', dec: 'cha', his: 'int',
     ins: 'wis', itm: 'cha', inv: 'int', med: 'wis', nat: 'int', prc: 'wis',
     prf: 'cha', per: 'cha', rel: 'int', slt: 'dex', ste: 'dex', sur: 'wis',

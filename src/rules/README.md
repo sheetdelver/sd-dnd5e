@@ -176,3 +176,5 @@ remain explicit. Server journals apply choices against current authorized source
 Plain native formula annotations are retained as descriptor metadata while their
 arithmetic is sent through the supported SDK dice grammar. Labels do not apply
 typed damage or change critical/scaling semantics.
+
+Activity responses reuse `shared/rolls.ts` and `activities/responses.ts` for current-character ability, skill, tool and save rolls. Native tool defaults live in `items/tools/abilities.ts`; target requests and outcome application remain separate.

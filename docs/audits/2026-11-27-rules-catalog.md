@@ -19,6 +19,20 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — current-character activity responses
+
+Check/Save activities now expose current-character ability, skill, tool and saving
+throw rolls through the existing sheet controls and caller-bound adapter. Native
+associated defaults, explicit ability overrides, origin bonuses, Reliable Talent,
+visibility and exact roll identities are covered. Deterministic string-scale DCs
+use the same binder. Responses never spend resources or apply outcomes/effects.
+
+The full71-module-suite /9-tooling-file (62checks) run and480-file typing pass.
+An isolated browser check exercises the real sheet and roll dialog at390/1440px,
+including both check and save dispatch; all network requests were intercepted.
+The phone dialog was visually inspected. This is not native/operator acceptance.
+E6 remains partial: requests for other targets and outcome application are open.
+
 ## November30 — linked permanent enchantment context
 
 The blanket cached-spell application block is replaced with exact linked-source

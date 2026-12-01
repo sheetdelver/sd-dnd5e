@@ -2,6 +2,13 @@
 
 ## Current rules architecture
 
+Check/Save activities expose explicit current-character roll descriptors. Associated
+skills/tools use native default abilities unless the activity overrides them;
+training, conditional bonuses, modes and limits reuse the shared check evaluator.
+Origin activity bonuses are bound before the response, and deterministic DCs use
+the shared expression binder. The existing roll dialog and caller-bound adapter
+handle execution. No target selection, outcomes, resources or effects are applied.
+
 Permanent linked-spell enchantments use the existing exact cache resolver for
 origin and target item context. Configured casting level feeds visibility and
 profile gates, formula substitutions and prepared uses. Native explicit-level

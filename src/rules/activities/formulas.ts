@@ -22,6 +22,14 @@ export function boundFormula(source: string, bindings: Record<string, number>, e
     return total === null ? value : String(total);
 }
 
+/** Deterministic prepared value with the same scale/reference bindings as rolls.
+ * Random expressions and missing data remain unresolved, never sampled here. */
+export function boundConstant(source:unknown,bindings:Record<string,number>,expressions:Record<string,string>={}):number|null{
+    if(typeof source!=='string'&&typeof source!=='number')return null;
+    const bound=boundFormula(String(source),bindings,expressions);
+    return bound===null?null:constant(bound,{});
+}
+
 /** Bounded native dice terms and ordinary arithmetic functions. */
 export const simpleRollFormula = boundedRollFormula;
 export function formulaRoll(roll: RuleFormula, options: Record<string, unknown> = {}): string | null {

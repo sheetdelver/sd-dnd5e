@@ -96,3 +96,54 @@ console.log('D&D activities: shared feature/spell contexts, resource links, form
     assert.equal(unknown.cells.find(c=>c.id==='creature-none'),undefined,'Unknown eligibility is not an empty list');
 }
 console.log('Creature profiles: class gates, count/CR/bonus formulas, transform exclusions and unknown target context PASS');
+
+// Current-character responses reuse checks; a requested DC never changes who
+// is rolled or spends the activity's uses. Native associated abilities use the
+// CONFIG default unless the activity explicitly selects another ability.
+const responseActor:any={_id:'hero',type:'character',name:'Responder',system:{
+ abilities:{str:{value:16},dex:{value:12},con:{value:14},int:{value:18},wis:{value:14,proficient:1}},
+ skills:{ath:{value:1,ability:'dex'}},tools:{thief:{value:1,ability:'dex'}},
+},flags:{dnd5e:{reliableTalent:true}},items:[
+ {_id:'class',type:'class',system:{identifier:'wizard',levels:5,spellcasting:{progression:'full',ability:'int'}}},
+ {_id:'challenge',name:'Challenge',type:'feat',system:{uses:{max:'3',spent:0},activities:{
+  save:{type:'save',save:{ability:['dex','wis'],bonus:'@mod + 1d4',dc:{calculation:'int'}}},
+  climb:{type:'check',check:{associated:['ath'],bonus:'1',dc:{formula:'15'}}},
+  endurance:{type:'check',check:{ability:'con',associated:['ath'],bonus:'@mod',dc:{calculation:'int'}}},
+  magic:{type:'check',check:{ability:'spellcasting',bonus:'1',dc:{formula:'0'}}},
+ }}},
+ {_id:'kit',name:'Kit',type:'tool',system:{type:{baseItem:'thief'},ability:'str',bonus:'2',activities:{check:{type:'check',check:{}}}}},
+]};
+const responseBefore=structuredClone(responseActor),responseOptions={rulesVersion:'modern' as const,proficiencyMode:'bonus' as const};
+const {findRoll,rollFormula,rollLabel}=await import('../rules/shared/rolls');
+const responseModel=evaluateCharacter(responseActor,responseOptions);
+const response=(item:string,id:string,kind:string,key:string)=>findRoll(responseModel,`response:${item}:${id}:${kind}:${key}`)!;
+assert.equal(rollFormula(response('challenge','climb','skill','ath')),'1d20min10+7','STR3 + training3 + activity1; native skill default overrides recorded DEX for this activity');
+assert.equal(rollFormula(response('challenge','endurance','skill','ath')),'1d20min10+9','CON2 + training3 + origin activity INT4 bonus');
+assert.equal(rollFormula(response('challenge','magic','ability','spellcasting')),'1d20+5');
+assert.equal(rollFormula(response('challenge','save','save','dex')),'1d20+1+(((4) + 1d4))');
+assert.equal(rollFormula(response('challenge','save','save','wis')),'1d20+5+(((4) + 1d4))');
+assert.equal(rollFormula(response('kit','check','tool','thief')),'1d20min10+8');
+assert.match(rollLabel(response('challenge','climb','skill','ath')),/Challenge.*this character.*DC 15/);
+assert.deepEqual(responseActor,responseBefore,'Preparing responses never spends resources or changes source');
+responseActor.items[1].system.activities.climb.check.bonus='@missing';
+assert.equal(rollFormula(findRoll(evaluateCharacter(responseActor,responseOptions),'response:challenge:climb:skill:ath')!),null);
+responseActor.items[1].system.activities.save.visibility={level:{min:10}};
+assert.equal(findRoll(evaluateCharacter(responseActor,responseOptions),'response:challenge:save:save:dex'),undefined,'Unavailable activities cannot expose response rolls');
+responseActor.items[1].system.identified=false;
+assert.equal(findRoll(evaluateCharacter(responseActor,responseOptions),'response:challenge:magic:ability:spellcasting'),undefined,'Concealed source cannot expose responses');
+console.log('Activity responses: current character, save/check/skill/tool rules, DC context, bonuses, source integrity and availability PASS');
+{
+ const scaled=structuredClone(responseBefore);
+ scaled.items[0].system.advancement=[{type:'ScaleValue',configuration:{identifier:'dc',type:'string',scale:{1:{value:'12 + 2'}}}}];
+ scaled.items[1].system.activities.climb.check.dc.formula='@scale.wizard.dc';
+ const model=evaluateCharacter(scaled,responseOptions);
+ assert.match(findRoll(model,'response:challenge:climb:skill:ath')!.label,/DC 14/,'DCs share deterministic string-scale binding');
+ const {DnD5eAdapter}=await import('../logic/adapter');
+ const adapter=new DnD5eAdapter(),prepared:any={...scaled,derived:{catalogCharacter:model,lifecycle:{status:'supported'}}};
+ const key='response:challenge:climb:skill:ath';
+ assert.equal(adapter.getRollData(prepared,'catalog-check',key)?.formula,'1d20min10+7');
+ assert.match(adapter.getRollData(prepared,'catalog-check',key)?.label??'',/this character/);
+ assert.equal(adapter.getRollData(prepared,'catalog-check','response:other:climb:skill:ath'),null);
+ prepared.derived.lifecycle.status='unsupported';
+ assert.equal(adapter.getRollData(prepared,'catalog-check',key),null,'The generic host entry keeps lifecycle admission');
+}

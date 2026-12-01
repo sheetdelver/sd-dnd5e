@@ -12,7 +12,7 @@ const ABILITY_LABELS: Record<string, string> = { str: 'Strength', dex: 'Dexterit
 
 /** One builder serves the default and alternate-ability skill/tool profiles.
  * It reevaluates training, formulas, predicates, modes and bounds together. */
-function buildCheckRoll(context: RulesContext, cell: RuleCell, type: string, ability: string, selection: {partner?:string;pace?:string} = {}): RuleRoll {
+export function buildCheckRoll(context: RulesContext, cell: RuleCell, type: string, ability: string, selection: {partner?:string;pace?:string} = {}): RuleRoll {
     const executionSystem = record(executionContext(context).actor.system);
     const system = record(context.actor.system), flags = record(record((context.executionActor??context.actor).flags).dnd5e);
     const initiative = type === 'initiative';
