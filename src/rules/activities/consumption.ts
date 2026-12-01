@@ -123,7 +123,13 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     };
     const original = (id: string | null) => id ? source.owned.find(item => item._id === id) : source.actor;
     const prepared = (id: string | null) => id ? context.owned.find(item => item._id === id) : context.actor;
-    const current = (id: string | null, path: string, fallback?: number) => result.changes.find(change => change.itemId === id && change.path === path)?.after ?? number(pathValue(prepared(id), path) ?? fallback);
+    const current = (id: string | null, path: string, fallback?: number) => {
+        const changed=result.changes.find(change => change.itemId === id && change.path === path);
+        if(changed)return changed.after;
+        const slot=id===null?/^system\.spells\.(spell[1-9]|pact)\.value$/.exec(path):null;
+        if(slot)return casting.slots.find(pool=>pool.key===slot[1])?.current??null;
+        return number(pathValue(prepared(id), path) ?? fallback);
+    };
     const write = (id: string | null, path: string, after: number, label: string) => {
         touch(id);
         if (!valid(after)) { issue(`${label}: invalid resulting counter.`); return; }

@@ -28,6 +28,9 @@ export function numericTarget(key: string, context?:RulesContext): NumericTarget
         'system.attributes.concentration.limit': {label:'Concentration limit',initial:1,integer:true,min:0},
     };
     if (Object.hasOwn(scalar,key)) return scalar[key];
+    const slot=/^system\.spells\.(?:spell[1-9]|pact)\.(value|override)$/.exec(key);
+    if(slot)return {label:slot[1]==='value'?'Current spell slots':'Spell slot override',initial:slot[1]==='value'?0:null,integer:true,min:0,
+        ...(slot[1]==='override'?{nullableArithmetic:true,nullableFinal:true}:{})};
     const sense = /^system\.attributes\.senses\.ranges\.(blindsight|darkvision|tremorsense|truesight)$/.exec(key);
     if (sense) return {label:`${sense[1]} range`,initial:null,nullableArithmetic:true,integer:true,min:0};
     if (rollBoundTarget(key)) return {label:key.endsWith('.min') ? 'Minimum d20 result' : 'Maximum d20 result',initial:null,nullableFinal:true,integer:true,min:1,max:20};

@@ -1,3 +1,4 @@
+import {evaluateCasting} from '../shared/casting';
 import {composeFinalArmor,finalArmorTarget,type FinalArmorResult} from './final-armor';
 import {composeScaleText,scaleTextTarget,applyScaleText} from './scale-text';
 import {composeFinalFlags,finalFlagTarget,type FinalFlagResult} from './final-flags';
@@ -32,6 +33,8 @@ export function finalNumericTarget(key: string, context?:RulesContext): NumericT
     if (finalTrainingTarget(key) || rollBoundTarget(key)) return numericTarget(key);
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.(value|max)$/.test(key)) return numericTarget(key);
     if (/^system\.attributes\.(?:ac\.(?:flat|override|cover)|movement\.multiplier|attunement\.max|concentration\.limit|senses\.ranges\.(?:blindsight|darkvision|tremorsense|truesight))$/.test(key)) return numericTarget(key);
+    if(/^system\.spells\.(?:spell[1-9]|pact)\.(?:value|override)$/.test(key))return numericTarget(key);
+    if(/^system\.spells\.(?:spell[1-9]|pact)\.max$/.test(key))return {label:'Prepared spell slot maximum',initial:null,min:-Infinity};
     if (key === 'system.attributes.prof') return numericTarget(key);
     if(key==='system.attributes.spell.mod')return {label:'Prepared spellcasting modifier',initial:null,min:-Infinity};
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.mod$/.test(key))
@@ -55,6 +58,11 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
         phaseNumbers[key.slice(7)] = value;
         setProjectedValue(actor, key, value);
     };
+    for(const pool of evaluateCasting(context).slots){
+        put(`system.spells.${pool.key}.max`,pool.maximum);
+        put(`system.spells.${pool.key}.value`,pool.current);
+        put(`system.spells.${pool.key}.level`,pool.level);
+    }
     put('system.attributes.prof', context.proficiency);
     put('system.attributes.spell.mod',context.bindings['attributes.spell.mod']??null);
     for (const kind of ['check', 'save', 'skill', 'tool']) put(`system.rolls.ability.${kind}.proficiency`, number(pathValue(context.actor, `system.rolls.ability.${kind}.proficiency`) ?? 0));

@@ -2,6 +2,12 @@
 
 ## Current rules architecture
 
+Spell pools share initial current/override effects and final current/maximum/override
+composition. Final overrides do not repeat progression, and later maxima do not
+repeat Pact clamping. Display, roll references, spending and rest read the same
+prepared pools; write preconditions retain the original source counter. Unsupported
+fields and unresolved maxima remain unavailable.
+
 Configured roll predicates distinguish active, absent and unresolved current-character
 statuses. Active binary statuses bind to1; exhaustion binds to its actual level,
 independent of optional penalties. Known absent statuses remain undefined for

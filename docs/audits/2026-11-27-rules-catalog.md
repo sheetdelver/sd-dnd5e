@@ -19,6 +19,21 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — shared spell-pool effects
+
+The slot-effect regression returned4 instead of8 for an initial override6 plus
+final maximum2. Initial current/override and final current/maximum/override fields
+now compose through the shared registries. Final override9 does not rederive that
+maximum; Pact source8 clamps to2 before final current+1. Spending uses prepared3
+and retains source8 as its write precondition, while rest restores the final limit.
+Formula references use the same pools. Unresolved maxima remain unavailable.
+
+Native6.1.2 CreatureTemplate schema, MultiLevel/SingleLevelSpellcasting.prepareSlots
+and ConsumptionTargetData.consumeSpellSlots supply the source oracle. Casting,
+consumption, recovery and final-field regressions pass. The full71-module-suite /
+9-tooling-file (62checks) run and481-file typing pass.
+No live changes or native/operator acceptance; category scores remain unchanged.
+
 ## November30 — current-character status roll context
 
 A poisoned-status conditional bonus previously made an otherwise known check

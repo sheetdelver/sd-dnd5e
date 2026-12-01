@@ -182,3 +182,5 @@ Activity responses reuse `shared/rolls.ts` and `activities/responses.ts` for cur
 `activities/context.ts` and `shared/resources.ts` share prepared item/activity counters and native activity ability selection across limits, rolls, spending, recovery and permanent enchantment substitution. Fresh actor inputs must not rederive cached capacities.
 
 `shared/conditions.ts` supplies qualified current-character status values to configured roll predicates and formulas. Absence is distinct from unknown applicability; exhaustion levels stay separate from automation settings.
+
+`shared/casting.ts` supplies one slot-pool view for display, formula references, spending and recovery. Initial override/current changes precede progression; final maxima/current changes preserve that prepared ordering. Source counters remain separate write preconditions.

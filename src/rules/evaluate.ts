@@ -223,6 +223,10 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     const spellAbility=text(record(record(context.actor.system).attributes).spellcasting);
     const spellModifier=spellAbility?context.bindings[`abilities.${spellAbility}.mod`]:0;
     if(spellModifier!==undefined)context.bindings['attributes.spell.mod']=spellModifier;
+    for(const pool of evaluateCasting(context).slots){
+        for(const [field,value]of [['max',pool.maximum],['value',pool.current],['level',pool.level]] as const)
+            if(value!==null)context.bindings[`spells.${pool.key}.${field}`]=value;
+    }
     context.finalCachedFormulas = retainedFormulas(context.actor);
     projection.issues.push(...context.conditions.issues);
     actorIssues.push(...context.conditions.issues);

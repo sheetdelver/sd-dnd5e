@@ -49,15 +49,21 @@ function slotOverride(source: Record<string, unknown>): { value: number | null; 
     const n = typeof raw === 'string' && raw.trim() ? Number(raw) : number(raw);
     return n !== null && Number.isFinite(n) ? { value: Math.max(0, Math.trunc(n)), invalid: false } : { value: null, invalid: true };
 }
-function slotCell(key: string, label: string, source: unknown, maximum: number | null, pact = false): RuleCell {
+function slotCell(context:RulesContext,key: string, label: string, source: unknown, maximum: number | null, pact = false): RuleCell {
     const data = record(source), override = slotOverride(data);
-    const max = override.invalid ? null : override.value ?? maximum;
+    const preparedMax = override.invalid ? null : override.value ?? maximum;
     const stored = data.value === undefined ? 0 : integer(data.value);
-    const value = max === null || stored === null ? null : `${pact ? Math.min(stored, max) : stored} / ${max}`;
+    const preparedCurrent=stored===null||preparedMax===null?null:pact?Math.min(stored,preparedMax):stored;
+    const final=(field:string,base:number|null)=>{
+        const result=context.finalNumbers?.[`system.spells.${key}.${field}`];
+        return result?result.reason?null:integer(result.value):base;
+    };
+    const max=final('max',preparedMax),current=final('value',preparedCurrent);
+    const value = max === null || current === null ? null : `${current} / ${max}`;
     return { id: key, label, value, state: value === null ? 'pending' : 'base',
-        ...(max !== null && stored !== null ? { edit: { label, path: `system.spells.${key}.value`, kind: 'number' as const, value: stored, min: 0, max } } : {}), note: value === null
-        ? 'Slot progression, override or current counter needs valid source data.'
-        : `Current slots / base maximum${override.value !== null ? ' (stored override)' : ''}. ${NOTE}` };
+        ...(max !== null && current !== null ? { edit: { label, path: `system.spells.${key}.value`, kind: 'number' as const, value: current, min: 0, max } } : {}), note: value === null
+        ? 'Slot progression, override, counter or effect needs valid data.'
+        : `Current slots / maximum${override.value !== null ? ' (prepared override)' : ''}. ${NOTE}` };
 }
 
 function castingValues(context: RulesContext, ability: string | null, bindings = context.bindings) {
@@ -105,9 +111,9 @@ export function evaluateCasting(context: RulesContext): CastingResult {
     const spells = record(record(context.actor.system).spells);
     const slots = spellLevel === null ? null : SPELL_SLOTS[Math.min(spellLevel, 20) - 1] ?? [];
     const pact = pactLevel === null ? null : [...PACT_SLOTS].reverse().find(row => row.level <= Math.min(pactLevel, 20));
-    const rows = Array.from({ length: 9 }, (_, i) => slotCell(`spell${i + 1}`, `Level ${i + 1} slots`, spells[`spell${i + 1}`], slots === null ? null : slots[i] ?? 0));
+    const rows = Array.from({ length: 9 }, (_, i) => slotCell(context,`spell${i + 1}`, `Level ${i + 1} slots`, spells[`spell${i + 1}`], slots === null ? null : slots[i] ?? 0));
     const pactData = record(spells.pact), pactMax = slotOverride(pactData).value ?? pact?.slots ?? 0;
-    rows.push(slotCell('pact', `Pact slots${pactLevel === null ? '' : pactMax ? ` · level ${pact?.tier ?? 1}` : ''}`, pactData, pactLevel === null ? null : pact?.slots ?? 0, true));
+    rows.push(slotCell(context,'pact', `Pact slots${pactLevel === null ? '' : pactMax ? ` · level ${pact?.tier ?? 1}` : ''}`, pactData, pactLevel === null ? null : pact?.slots ?? 0, true));
     const pool: RuleSection = { id: 'casting-slots', title: 'Spell slots (base)', ruleId: 'character/casting-slots', cells: rows };
     const mapped = spellContexts(context, all);
     const classes = all.filter(c => c.reason || c.progression !== 'none').map((caster, index) => {

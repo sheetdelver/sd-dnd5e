@@ -84,3 +84,32 @@ console.log('Preparation formulas: mapped scale expressions and explicit unresol
  assert.equal(value(sections(blessed)[1],'rangedAttack'),null,'Unknown bonuses must not silently become zero');
 }
 console.log('Casting previews: deterministic scale bonuses, random roll bonuses and explicit unknown inputs PASS');
+
+// Native slot preparation precedes final effects: late max/override changes do
+// not repeat Pact clamping or progression. Spending/rest share the same pools.
+{
+ const {prepareCharacterContext}=await import('../rules/evaluate');
+ const {evaluateCasting}=await import('../rules/shared/casting');
+ const {planConsumption}=await import('../rules/activities/consumption');
+ const {planRecovery}=await import('../rules/shared/recovery');
+ const {findFormulaRoll,formulaRoll}=await import('../rules/activities/formulas');
+ const s:any=structuredClone(actor);s._id='hero';s.type='character';
+ s.items.push({_id:'spell',type:'spell',system:{level:1,method:'spell',sourceItem:'class:wizard',activities:{cast:{type:'utility',consumption:{spellSlot:true},roll:{formula:'@spells.spell1.max + @spells.pact.value'}}}}});
+ const change=(key:string,value:unknown,type='add',phase='initial')=>({key:`system.spells.${key}`,value,type,phase});
+ s.effects=[{system:{changes:[change('spell1.override',6),change('spell1.override',9,'override','final'),change('spell1.max',2,'add','final'),change('pact.max',3,'add','final'),change('pact.value',1,'add','final')]}}];
+ const options={rulesVersion:'modern' as const},before=structuredClone(s),p=prepareCharacterContext(s,options),pools=evaluateCasting(p.context).slots;
+ assert.equal(pools.find(p=>p.key==='spell1')?.maximum,8,'Initial nullable override6 plus final max2; final override9 does not rederive max');
+ assert.equal(pools.find(p=>p.key==='pact')?.current,3,'Stored8 clamps to2 before final current+1');
+ assert.equal(pools.find(p=>p.key==='pact')?.maximum,5);
+ assert.deepEqual(p.actorIssues,[]);
+ const spend=planConsumption(p.context,p.sourceContext,'spell','cast','pact',p.actorIssues);
+ assert.deepEqual(spend.issues,[]);
+ assert.equal(spend.changes.find(c=>c.path==='system.spells.pact.value')?.before,8);
+ assert.equal(spend.changes.find(c=>c.path==='system.spells.pact.value')?.after,2,'Native spending subtracts from prepared current, with source retained for the write precondition');
+ assert.equal(planRecovery(s,options,'long',false).changes.find(c=>c.path==='system.spells.spell1.value')?.after,8);
+ const roll=findFormulaRoll(evaluateCharacter(s,options),'activity:spell:cast:roll')!;
+ assert.equal(formulaRoll(roll),'11');
+ assert.deepEqual(s,before);
+ s.effects[0].system.changes=[change('spell1.max','@unknown','add','final')];
+ assert.equal(evaluateCasting(prepareCharacterContext(s,options).context).slots.find(p=>p.key==='spell1')?.maximum,null,'Unresolved final maximum cannot reuse a stale base');
+}
