@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Resolve prepared proficiency references
+
 - Resolve effect-driven roll abilities
 
 - Complete shared enchantment text operations

@@ -2857,3 +2857,10 @@ choices; cached skill/passive totals remain fixed. Initiative retains the prepar
 modifier/proficiency, using the current ability for rule scopes and tie-breaking.
 An unresolved selector does not silently choose a fallback roll. No UI rules or
 host contract is introduced.
+
+Prepared check/save/skill/tool/initiative proficiency references share one
+snapshot registry for flat values, multipliers and term/dice expressions. These
+capture their original base while fresh skill/tool rolls may use later actor
+proficiency. Half-value rounding and the existing bounded dice representation
+are reused; saved cache objects are ignored. Earlier/self-dependent reads and
+arbitrary writes to native proficiency objects remain outside this mapping.

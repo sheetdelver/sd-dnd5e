@@ -250,3 +250,6 @@ scalar interpolation across names, descriptions and labels.
 
 Shared roll-ability selectors feed fresh descriptors through the execution
 projection; earlier skill totals and initiative modifier/proficiency stay cached.
+
+`shared/proficiency-values.ts` maps captured proficiency objects into numeric and
+dice-expression references without replacing fresh roll proficiency rules.

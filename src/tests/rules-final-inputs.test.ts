@@ -175,3 +175,40 @@ assert.ok(noClass.actorIssues.length);
     assert.equal(rollFormula(findRoll(model,'initiative:initiative')!),null,'Unknown effect selection must not silently revert to Dexterity');
 }
 console.log('Roll ability selectors: both phases, fresh defaults, cached totals and unavailable references PASS');
+
+// Native prepared Proficiency objects remain cached even when final actor
+// proficiency changes fresh skill/tool rolls. Explicit flat/term/dice references
+// share one registry, independent of persisted object-shaped caches.
+{
+    const {executionBindings,executionExpressions}=await import('../rules/shared/phase-values');
+    const source:any=structuredClone(actor);
+    source.items[0].system.levels=5;
+    source.flags={dnd5e:{remarkableAthlete:true}};
+    source.system.skills={acr:{ability:'dex',value:1,prof:{flat:999,multiplier:9}}};
+    source.system.tools={smith:{ability:'int',value:1}};
+    source.system.abilities.wis.proficient=1;
+    source.effects=[{system:{changes:[
+        {key:'system.attributes.prof',type:'add',value:2,phase:'final'},
+        {key:'system.attributes.hp.temp',type:'override',value:'@skills.acr.prof.flat + @abilities.wis.save.prof.flat',phase:'final'},
+    ]}}];
+    const configured={...options,rulesVersion:'legacy' as const},prepared=prepareCharacterContext(source,configured);
+    assert.deepEqual(prepared.actorIssues,[]);
+    const bindings=executionBindings(prepared.context),expressions=executionExpressions(prepared.context);
+    assert.equal(bindings['skills.acr.prof.flat'],3);
+    assert.equal(bindings['skills.acr.prof.multiplier'],1);
+    assert.equal(bindings['skills.acr.prof'],3);
+    assert.equal(bindings['abilities.str.check.prof.flat'],2,'Remarkable Athlete rounds half proficiency up');
+    assert.equal(bindings['abilities.wis.save.prof.flat'],3);
+    assert.equal(bindings['tools.smith.prof.flat'],3);
+    assert.equal(bindings['attributes.init.prof.flat'],2);
+    assert.equal(bindings['attributes.hp.temp'],6);
+    assert.equal(rollFormula(findRoll(evaluateCharacter(source,configured),'skill:acr')!),'1d20+7','Fresh skill proficiency changes while its prepared object stays cached');
+    assert.equal(expressions['skills.acr.prof.dice'],'1d6');
+    const dice=prepareCharacterContext(source,{...configured,proficiencyMode:'dice'});
+    assert.deepEqual(dice.actorIssues,[]);
+    assert.equal(executionExpressions(dice.context)['abilities.str.check.prof'],'ceil(1d6 / 2)');
+    assert.equal(executionExpressions(dice.context)['skills.acr.prof.term'],'1d6');
+    assert.equal(executionBindings(dice.context)['skills.acr.prof'],undefined,'Dice proficiency is not a deterministic flat alias');
+    assert.equal(executionBindings(dice.context)['skills.acr.prof.flat'],3);
+    assert.equal((source.system.skills.acr.prof as any).flat,999,'Source cache is untouched');
+}

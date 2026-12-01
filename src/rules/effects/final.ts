@@ -1,3 +1,4 @@
+import {preparedProficiencyValues} from '../shared/proficiency-values';
 import {rollAbilityTarget} from './actor-strings';
 import {preparedHitDiceNumbers} from '../shared/hit-dice-values';
 import {communicationNumbers,communicationTarget} from '../shared/communication';
@@ -61,11 +62,24 @@ export function finalNumericTarget(key: string, context?:RulesContext): NumericT
 /** Only current, privately calculated fields enter this snapshot. Persisted cached
  * numbers are never promoted to prepared values. No new source or world reads. */
 export function finalPhaseContext(context: RulesContext): RulesContext {
-    const actor = structuredClone(context.actor), phaseNumbers: Record<string, number | null> = Object.create(null);
+    const actor = structuredClone(context.actor), phaseNumbers: Record<string, number | null> = Object.create(null),expressions={...context.expressions};
     const put = (key: string, value: number | null) => {
         if (!validProjectionParents(actor, key)) { phaseNumbers[key.slice(7)] = null; return; }
         phaseNumbers[key.slice(7)] = value;
         setProjectedValue(actor, key, value);
+    };
+    const putProficiency=(prefix:string,coefficient:number|null|undefined,roundUp=false)=>{
+        const profile=preparedProficiencyValues(context.proficiency,coefficient,roundUp,context.options.proficiencyMode);
+        if(validProjectionParents(actor,prefix))setProjectedValue(actor,prefix,profile??{});
+        for(const key of ['flat','multiplier'] as const)put(`${prefix}.${key}`,profile?.[key]??null);
+        // Native object/string getters stringify to a term. Keep aliases out of
+        // the object projection so an alias never erases its own child fields.
+        for(const [suffix,value]of [['',profile?.term],['.term',profile?.term],['.dice',profile?.dice]] as const){
+            const key=prefix.slice(7)+suffix;
+            const numeric=value==null||value.trim()===''?NaN:Number(value);
+            phaseNumbers[key]=Number.isFinite(numeric)?numeric:null;
+            if(value==null)delete expressions[key];else expressions[key]=value;
+        }
     };
     for(const pool of evaluateCasting(context).slots){
         put(`system.spells.${pool.key}.max`,pool.maximum);
@@ -111,11 +125,17 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
     setProjectedValue(actor,'system.attributes.movement.hover',movement.hover);
     for (const [key,value] of Object.entries(movement.values)) put(`system.attributes.movement.speeds.${key}`,value);
     put('system.attributes.movement.max',Object.values(movement.values).some(v=>v===null)?null:Math.max(0,...Object.values(movement.values) as number[]));
-    const initiative = number(initiativeCell(context).value);
+    const initiativeRow=initiativeCell(context),initiative = number(initiativeRow.value);
+    putProficiency('system.attributes.init.prof',initiativeRow.checkContext?.training,initiativeRow.checkContext?.roundUp);
     const mode = initiativeMode(context, String(pathValue(context.actor, 'system.attributes.init.ability') || 'dex'), true);
     put('system.attributes.init.total', initiative);
     put('system.attributes.init.score', initiative === null || mode === null ? null : 10 + initiative + mode * 5);
     for (const section of checkSections(context)) for (const cell of section.cells) {
+        const profPath=section.ruleId==='character/ability-checks'?`system.abilities.${cell.id}.check.prof`
+            :section.ruleId==='character/saves'?`system.abilities.${cell.id}.save.prof`
+            :section.ruleId==='character/skills'?`system.skills.${cell.id}.prof`
+            :section.ruleId==='character/tools'?`system.tools.${cell.id}.prof`:null;
+        if(profPath)putProficiency(profPath,cell.checkContext?.training,cell.checkContext?.roundUp);
         const key = cachedCheckPath(section.ruleId, cell.id);
         if (key) put(key, number(cell.value));
         const training = section.ruleId === 'character/saves' ? `system.abilities.${cell.id}.proficient`
@@ -138,14 +158,15 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
         [...new Set([...(Array.isArray(ci) ? ci : []), ...(context.conditions?.statuses.has('petrified') ? ['poisoned', 'diseased'] : [])])]);
     const bindings = { ...context.bindings };
     for (const [key, value] of Object.entries(phaseNumbers)) {if(value===null)delete bindings[key];else bindings[key]=value;}
-    return { ...context, actor, phaseNumbers, bindings };
+    return { ...context, actor, phaseNumbers, bindings,expressions };
 }
 
 export function projectFinalNumbers(context: RulesContext): {
     phaseContext: RulesContext; plan: EffectPlan; armor?:FinalArmorResult; numeric: NumericEffectResult[]; formulas: FinalFormulaResult[]; modes: FinalModeResult[]; traits: FinalTraitResult[]; flags: FinalFlagResult[]; issues: string[]; applied: number;
 } {
     const phaseContext = finalPhaseContext(context);
-    context.preparedFormulaInputs={bindings:{...phaseContext.bindings},expressions:{...context.expressions}};
+    context.preparedFormulaInputs={bindings:{...phaseContext.bindings},expressions:{...phaseContext.expressions}};
+    context.expressions={...phaseContext.expressions};
     phaseContext.preparedFormulaInputs=context.preparedFormulaInputs;
     // Class capacities use the completed pre-final actor snapshot above. Native
     // HitDice getters become available afterward; never feed them back into a

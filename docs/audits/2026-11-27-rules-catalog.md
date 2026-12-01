@@ -19,6 +19,20 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — prepared proficiency reference family
+
+Prepared ability-check/save, skill, tool and initiative proficiency objects now
+publish flat bonuses, multipliers, root aliases and flat/dice terms through one
+shared snapshot registry. Later actor proficiency changes can affect fresh
+skill/tool rolls without changing these captured objects. Half proficiency keeps
+its native rounding; dice-mode aliases remain expressions, not invented flat
+numbers. Persisted object-shaped caches do not supply these values.
+The focused regression failed before implementation and includes a final formula
+consuming the prepared values. The [native Proficiency oracle](evidence/2026-11-30-proficiency-values.json)
+executes the installed class offline. Earlier/self-dependent reads, item-specific
+proficiency objects and arbitrary object mutation remain unqualified. G4 remains
+partial; no coverage-score or native-acceptance increase is inferred.
+
 ## November30 — shared roll-ability effect selectors
 
 Initial/final StringField selectors now cover skill, tool, initiative and
