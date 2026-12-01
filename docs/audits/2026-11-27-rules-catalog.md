@@ -19,6 +19,21 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — enchanted activity availability and scaling
+
+The [installed schema/consumer oracle](evidence/2026-12-01-activity-controls.json)
+checks native field declarations, level/attunement/magic visibility and ordinary
+resource-scaling selection. One schema resolver now qualifies existing native
+activities for resource counters and control changes: level bounds, availability
+requirements, slot consumption, scaling permission and maximum formulas.
+
+Against f3cdfd5, the same fixture changes from four unmapped contributions and no
+scaling choices to no issues and amounts1–4. Shared resource review accepts4,
+rejects5 and respects the projected level gates. Slot-free spell use retains other
+item costs. Tests cover native integer/nullable/Boolean behavior, source integrity,
+malformed parents and missing/custom/unsupported schemas. No UI, Core/SDK, native
+live acceptance or rubric-credit change is involved.
+
 ## December1 — enchanted item and activity resources
 
 The [installed resource oracle](evidence/2026-12-01-item-resources.json) checks

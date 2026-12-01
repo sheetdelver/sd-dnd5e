@@ -1,6 +1,7 @@
 import {applyBooleanField} from '../../logic/preparation/boolean-field';
 import {itemBooleanDefault} from './item-boolean';
 import {itemResourceField} from './item-resources';
+import {itemActivityControl} from './item-activity';
 import {itemNumericTarget,itemNumericChange} from './item-numeric';
 import {itemStringTarget,itemStringChange} from './item-strings';
 import {legacyItemChange,applyLegacyItemDamage,itemSetChange} from './item-legacy';
@@ -72,7 +73,7 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
                     const result=itemNumericChange(numeric,previous,change,context);
                     if('issue' in result){issue(`${key}: ${result.issue}`);continue;}
                     value=result.value;
-                } else if (itemResourceField(item,key)==='formula'||['system.armor.magicalBonus', 'system.magicalBonus', 'system.damage.bonus', 'system.range.value'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.(?:attack\.bonus|damage\.critical\.bonus|(?:save|check)\.dc\.formula|flat\.(?:attack|save))$/.test(key)) {
+                } else if (itemResourceField(item,key)==='formula'||itemActivityControl(item,key)==='formula'||['system.armor.magicalBonus', 'system.magicalBonus', 'system.damage.bonus', 'system.range.value'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.(?:attack\.bonus|damage\.critical\.bonus|(?:save|check)\.dc\.formula|flat\.(?:attack|save))$/.test(key)) {
                     if(!validProjectionParents(item,key)){issue(`${key}: formula parent data is malformed.`);continue;}
                     value = composeFormulaEffect606(previous, change.value, change.operation);
                     if (value === null) { issue(`${key}: formula operation needs context.`); continue; }

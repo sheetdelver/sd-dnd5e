@@ -1,6 +1,6 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "99a2fb7",
+  "moduleBase": "f3cdfd5",
   "implementationState": "Native-schema item/activity spent counters and maximum formulas feed shared prepared resources, spending and recovery with canonical journal before-values.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
@@ -949,7 +949,7 @@
   },
   "implementationFiles": {
     "module/server.ts": "5032f964b006fede88137e180135bc3b3fefd6ed16549570cfe8ea7fac7f385d",
-    "src/rules/README.md": "044fa04890bb4671930fe20ed3801e8d0b4526c65d086b5dc6954d7ebfd86925",
+    "src/rules/README.md": "1222f11e21ab711acad017edb7ebf82fcaf78d43d950a442ddf1781a14ef0cfc",
     "src/rules/activities/attack.ts": "1b52a395da3c90ba6b6e2a03072df5205ede49644b10c5694103fb288e5fb965",
     "src/rules/activities/consumption.ts": "2cf28864c3f0da236197466819db70f31bc1ef60e42b89748990402047ca4bb7",
     "src/rules/activities/enchantment.ts": "4817ab204e89eb697004e25139515316295abc86907609765f570b167646cb54",
@@ -961,7 +961,7 @@
     "src/rules/activities/weapon-modes.ts": "35c443b91226d16f29c51cef4ce0c35c8b2bcdbf58bce8c96b8e8fdc88fb299f",
     "src/rules/effects/final-flags.ts": "1944ba82b071a853c54ff0360f83b7b9bd4c24f898cb445c5c12132005bf677c",
     "src/rules/effects/final.ts": "0db135234e5e7ae7dcb71679d2a567b4bac4e4c116a1c383e7a7a00310025560",
-    "src/rules/effects/items.ts": "6ba6b842ecb8d54f27f631e51f4caa49cb7eca035bcca3e20fa3f514ac7811db",
+    "src/rules/effects/items.ts": "8a2d413aa1134c5f86336e2e87e7398ecdf73fb6e5b47e026f5ea10af6f929f1",
     "src/rules/evaluate.ts": "2d3cf35dd54756900e63a89114b8886e0cebf407b0a388befd01b97de50d94bb",
     "src/rules/model.ts": "76733afd0adb982e5b103e809aca43e620df19e5c01fc1ff676ce49aeb934360",
     "src/rules/shared/context.ts": "def9ad50a625035fe787922a287688f5d54ad1cde39482366daf21bc012f96eb",
@@ -1085,7 +1085,7 @@
     "src/tests/rules-experience.test.ts": "e11981ede023ab9b5f42781154e9ea145243276b7f91723bc5985cd4b87d5104",
     "src/rules/effects/predicates.ts": "7e5d23c15cd69b7b840d65d9062565d03ccd9037aad8f26455fb630b150ac9c6",
     "src/server/commands/enchantment-sources.ts": "4be0f7bcc7da5a772449269d45d2e199cef9c552da3be4ae9747552009710d71",
-    "src/rules/effects/item-numeric.ts": "0d226051bc88e029cf4126e174d6428f14b31bf847d40d156d6b6bf46a17cbac",
+    "src/rules/effects/item-numeric.ts": "e8d6badb27aa52689a37236ea2c84409cea8fc3618944af63d239d29996fc437",
     "src/tests/rules-item-numeric.test.ts": "5b2be1376ffab1e0a39b1666a96c2c5bc5cf2793765a6ee6f43d6bdc319fe7d3",
     "src/tests/deterministic-formula.test.ts": "eca838bdb820b980e3e3eb2afeea9f2d3393e35c85e3357462648c7dcf9f9d85",
     "src/rules/shared/species-attributes.ts": "716bb8999e12db61d7380dfa71ce483636fcc0c2d1420791b917f46bb08e9202",
@@ -1093,7 +1093,7 @@
     "src/rules/shared/class-casting.ts": "f795f56ccc13b5274e7a32fde3847b57d1464dfb82e19f84f77cd676e98dadf2",
     "src/tests/rules-class-casting.test.ts": "3509860114d5434395f22aa593aa8f114035f1194f6adea63dd0de2fcc135633",
     "src/logic/preparation/boolean-field.ts": "3837a733519d56dcadb1bcb2f4c4109c6c0e5053456607f98b80458b50fbd60b",
-    "src/rules/effects/item-boolean.ts": "e6018659b38eef4aca69b857b34ab5b4e26e6c87835edf534ce7df2a21c62dee",
+    "src/rules/effects/item-boolean.ts": "f5172dd40de7e05fe6901a7450cdac903a604ca2b08da5ff37285296568c6193",
     "src/tests/rules-boolean-fields.test.ts": "0fc01e6370388e8a6d7e4e1065dc2ae598295431a20f4d826ef33151d59b7ab1",
     "src/rules/activities/forms.ts": "bae00c8badb5a47bf78120160ace4e386ec6a8f0e5ac3f63502666c80252ea33",
     "src/server/commands/forms.ts": "cae24236f1eb241b33f134389294eff48470dbd82c0fbd477a863d316a1f12a8",
@@ -1111,16 +1111,18 @@
     "src/ui/components/shared/ActivityEffectControl.tsx": "d4e464b1a5cbc6ae66a7848734a795bacfcff88bbe5e1f8fb06625ae44d33941",
     "src/tests/rules-activity-effects.test.ts": "7589520af468f18193d89da674a0c0bb878309345e32218c66d16f1fbaa5012f",
     "src/rules/effects/numeric-operation.ts": "6ee054ec2c518e510ff4e27b1773236bd3bb71ba380d0203972b8342e9698209",
-    "src/rules/effects/item-resources.ts": "4ef9a2a206d9d41cbfa40cdc3a6142d8aef6377aac90b8b1028dde2dd50df73c",
-    "src/tests/rules-item-resources.test.ts": "514b1c09b93198fa8864f6366eacabc78aa1044048aca1616a367ca5ade86fa8"
+    "src/rules/effects/item-resources.ts": "c0a07538554bf4e71c0db011af38f87fc2f4217b463a77471d2805383609e73f",
+    "src/tests/rules-item-resources.test.ts": "514b1c09b93198fa8864f6366eacabc78aa1044048aca1616a367ca5ade86fa8",
+    "src/rules/effects/item-activity.ts": "fde8d219c991e4d20accfde3f8e8219ca23025b262d286b3dbe4ace52cb64870",
+    "src/tests/rules-activity-controls.test.ts": "d610ff1ae2d5715fcb9d103c7795cccf56a75497c14eb6933fccc44dfe2d12b2"
   },
   "verification": {
-    "moduleSuites": 81,
+    "moduleSuites": 82,
     "toolingFiles": 9,
     "toolingChecks": 62,
-    "typedFiles": 525,
-    "fullCheckpoint": "Item resources:81 module suites and9 tooling suites/62 checks pass; runner exit0.",
-    "followup": "525-file typing; three installed-method resource cases; prepared/display/source distinctions, spending/recovery, schema boundaries and journal no-replay;99a2fb7/current comparison. No UI or live native acceptance.",
+    "typedFiles": 527,
+    "fullCheckpoint": "Activity controls:82 module suites and9 tooling suites/62 checks pass; runner exit0.",
+    "followup": "527-file typing; installed BaseActivityData schema, five visibility and three scaling cases; f3cdfd5/current comparison. Shared availability/resource review, source integrity and malformed-schema checks. No UI or live native acceptance.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

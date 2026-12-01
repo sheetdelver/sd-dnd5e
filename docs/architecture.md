@@ -2,6 +2,14 @@
 
 ## Current rules architecture
 
+Activity enchantment controls share `effects/item-activity.ts` with the resource
+registry. Existing native activities accept minimum/maximum level, attunement,
+identification and magic requirements, spell-slot policy and scaling permission/
+maximum. Numeric, Boolean and formula helpers retain native field semantics.
+Availability and resource review consume the same projection; no UI-specific
+calculation or creation of missing activities is involved. Custom schemas and
+malformed parents remain unavailable. Timing and scene behavior are separate.
+
 Item resource fields are registered by native schema in `effects/item-resources.ts`:
 ActivitiesTemplate item types and existing native activities support numeric spent
 counters and maximum-use formulas. The private projection feeds the established
