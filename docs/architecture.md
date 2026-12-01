@@ -2,6 +2,15 @@
 
 ## Current rules architecture
 
+Permanent character effects and configured forms accept registered raw status sets
+whose native application creates no riders or concentration-end prompt. The shared
+`effects/status-application.ts` boundary checks every stored status, including
+secondary statuses, and supplies a readable condition preview. Existing copies
+retain their status set on re-enable. No conditions are inferred from names;
+ConditionData presets, exhaustion/concentration, Incapacitated/Dead, Unconscious,
+custom statuses and attached rider metadata remain separate. Existing condition
+and immunity preparation consumes the resulting effect after application.
+
 Activity enchantment controls share `effects/item-activity.ts` with the resource
 registry. Existing native activities accept minimum/maximum level, attunement,
 identification and magic requirements, spell-slot policy and scaling permission/
@@ -32,7 +41,7 @@ Items only. The source receipt participates in the preview token and is read aga
 before dispatch. Native compendiumSource/duplicateSource identity decides whether
 to create or re-enable; the granting activity retains its own origin/profile ID.
 Source data stays detached and hidden/denied source errors remain generic.
- The shared dialog previews an exact owned profile for a
+The shared dialog previews an exact resolved profile for a
 caller-owned character; origin and recipient formulas use independent contexts.
 Casting level is reviewed separately from resource spending. Source-copy identity
 matches native re-enabling, which retains earlier substituted changes. New copies
@@ -41,8 +50,8 @@ store exact activity/profile origins without fabricating chat or clock context.
 The server rebuilds the plan, checks both owners and world/source revisions, and
 journals the SDK operation with exact acknowledgement/readback. Both characters
 refresh afterward. Source fingerprints retain compendium and duplicate-source
-identities. Timed/concentration effects, status/rider/dependent graphs, third-party
-hooks, external profiles and other-player requests remain unavailable. Applying an
+identities. Timed/concentration effects, lifecycle-bearing statuses, rider/dependent
+graphs, third-party hooks and other-player requests remain unavailable. Applying an
 effect does not infer a hit/save result or consume a resource.
 
 Character level is derived from visible class records before initial Actor effects.
@@ -66,7 +75,7 @@ Existing forms retain their previously substituted changes when re-enabled.
 
 Form application targets the current character only. Formula replacement separates
 origin activity data from target Actor data, which has no owning-item aliases.
-Timed/concentration forms, statuses/riders, dependent graphs, external form sources,
+Timed/concentration forms, lifecycle-bearing statuses/riders, dependent graphs, external form sources,
 third-party hooks and creature replacement remain explicitly unavailable. Permanent
 re-enabling does not invent an authoritative world/combat start timestamp.
 

@@ -6,6 +6,7 @@ import {itemRollLevel} from './linked-spell';
 import {enchantmentLevelContext} from './enchantment-level';
 import {effectApplicationChanges} from '../effects/application';
 import {permanentActivityIssue,permanentActorEffectIssue,effectHasContent} from '../effects/permanent';
+import {statusApplicationSummary} from '../effects/status-application';
 import type {EnchantmentSources} from './enchantment';
 import {ownedEffectRemoval} from '../shared/rest-expiry';
 
@@ -61,7 +62,7 @@ export function activityEffectChoice(context:RulesContext,target:RulesContext,it
         }
         let changes:unknown=[];
         if(!issue&&source)try{changes=existing[0]?record(existing[0].system).changes:effectApplicationChanges(context,item,target.actor,record(source.system).changes,activity,target);}catch(error){issue=(error as Error).message;}
-        return [{id:String(ref._id),label:source&&!record(source.system).isConcealed?text(source.name)??'Unnamed effect':'Unavailable effect',changes:details(changes),...(existing[0]?{existingId:String(existing[0]._id)}:{}),...(issue?{unavailable:issue}:{})}];
+        return [{id:String(ref._id),label:source&&!record(source.system).isConcealed?text(source.name)??'Unnamed effect':'Unavailable effect',changes:[...details(changes),...(!issue&&source?statusApplicationSummary(existing[0]??source):[])],...(existing[0]?{existingId:String(existing[0]._id)}:{}),...(issue?{unavailable:issue}:{})}];
     });
     return {itemId,activityId,label:text(activity.name)??itemName(item),targetId:String(target.actor._id),levels:selected.levels.map(value=>({value:String(value),label:`Level ${value}`})),selectedLevel:selected.selected,profiles,...(unavailable?{unavailable}:{})};
 }

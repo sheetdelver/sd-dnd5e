@@ -286,3 +286,9 @@ Permanent enchantment application substitutes mapped origin/target references
 once, with target-specific previews and independent server rebuilding. Do not
 rebind stored origin literals after levelling or add arbitrary runtime properties
 to resolve unknown references. These updates preserve the accepted UI layout.
+
+Permanent profile application also supports registered static raw status sets.
+Keep `effects/status-application.ts` shared by forms and character-effect previews.
+Validate secondary statuses; Incapacitated/Dead concentration handling, Unconscious
+riders, leveled/runtime/custom conditions and explicit rider graphs remain separate.
+Do not infer ConditionData presets or missing statuses from condition names.

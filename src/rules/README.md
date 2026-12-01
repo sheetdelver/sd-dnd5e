@@ -27,6 +27,12 @@ Activity availability and resource-scaling enchantments use the same native
 activity schema resolver as UsesField. Shared visibility, slot requirements and
 cost reviews consume the projected inputs without changing source settings.
 
+Static status application shares one qualification/summary helper across character
+effects and configured forms. Every stored secondary status is checked for native
+rider/concentration behavior; source condition names never fabricate extra grants.
+Existing copies retain their previous status set and immunity handling stays in
+shared condition preparation.
+
 ## Organization
 
 - `classes/<identifier>` and `species/<identifier>` share schema maps and supply

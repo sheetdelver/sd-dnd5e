@@ -46,7 +46,7 @@ activityEffectPlan(context(immutable),context(immutableTarget),'gift','give','pr
 for(const mutate of [
     (a:any)=>a.items.at(-1).effects[0].duration={rounds:10},
     (a:any)=>a.items.at(-1).effects[0].system.isConcealed=true,
-    (a:any)=>a.items.at(-1).effects[0].statuses=['prone'],
+    (a:any)=>a.items.at(-1).effects[0].statuses=['unconscious'],
     (a:any)=>a.items.at(-1).effects[0].flags={dnd5e:{dependentOn:'Actor.other.ActiveEffect.parent'}},
     (a:any)=>a.items.at(-1).system.activities.give.duration={units:'minute'},
     (a:any)=>a.items.at(-1).system.activities.give.duration={concentration:true},
@@ -170,3 +170,25 @@ for(const fault of ['changed','denied','during-apply','concealed','duplicate','u
     assert.equal((await commands.apply(f.req,'hero','pack-denied',selection,'ref',preview.token)).phase,'rejected-zero-write');assert.equal(f.writes(),0);
 }
 console.log('Linked character effects: exact readable sources, native compendium/world copy identity, target preview, freshness and no replay PASS');
+
+const {staticStatusApplicationIssue}=await import('../rules/effects/status-application');
+const statusNative=(await import('../../docs/audits/evidence/2026-12-01-status-application.json')).default;
+for(const row of statusNative.cases)assert.equal(!!staticStatusApplicationIssue([row.status]),row.promptsConcentration||row.riders.length>0,row.status);
+for(const value of [null,'prone',['exhaustion'],['concentrating'],['custom'],['paralyzed','incapacitated']])assert.ok(staticStatusApplicationIssue(value));
+{
+    const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),grant=f.actors.get('hero').items.at(-1);
+    grant.effects[0].statuses=['poisoned'];grant.effects[0].system.changes=[];
+    const sourceBefore=JSON.stringify(f.actors.get('hero')),preview=await commands.preview(f.req,'hero',selection);
+    assert.deepEqual(preview.choice.profiles[0].changes,['Conditions: Poisoned']);
+    assert.equal((await commands.apply(f.req,'hero','poison',selection,'profile',preview.token)).phase,'confirmed');
+    const friend=f.actors.get('friend'),after=prepareCharacterContext(friend,{rulesVersion:'modern',proficiencyMode:'bonus'}).context;
+    assert.equal(after.conditions?.checkDisadvantage,true);assert.deepEqual(friend.effects[0].statuses,['poisoned']);
+    assert.equal(friend.effects.length,1);assert.equal(JSON.stringify(f.actors.get('hero')),sourceBefore);
+    grant.effects[0].statuses=['prone'];friend.effects[0].disabled=true;
+    const again=await commands.preview(f.req,'hero',selection);assert.deepEqual(again.choice.profiles[0].changes,['Conditions: Poisoned'],'Re-enable previews the stored copy, not a newly edited template');
+    assert.equal((await commands.apply(f.req,'hero','poison-enable',selection,'profile',again.token)).phase,'confirmed');
+    assert.deepEqual(friend.effects[0].statuses,['poisoned']);
+    friend.system.traits={ci:{value:['poisoned']}};
+    assert.equal(prepareCharacterContext(friend,{rulesVersion:'modern'}).context.conditions?.checkDisadvantage,false,'Existing immunity preparation suppresses the applied status');
+}
+console.log('Permanent status application: native lifecycle boundary, visible preview, prepared conditions, immunity and re-enable preservation PASS');

@@ -19,6 +19,28 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — permanent static status application
+
+The [installed lifecycle oracle](evidence/2026-12-01-status-application.json)
+compares raw base-effect statuses against native rider collection and concentration
+prompts. Fourteen registered status IDs have neither behavior. These raw sets can
+now accompany permanent character effects and configured forms; every stored
+secondary status is validated. Incapacitated/Dead, Unconscious, leveled/runtime and
+custom statuses remain blocked. No ConditionData preset is inferred from a name.
+
+The same Poisoned profile is blocked on9fb49ba and produces an explicit condition
+preview and preserved status payload after this change. Shared condition rules
+then apply disadvantage and immunity normally. Re-enabling keeps the existing
+copy's status set even if its template changed. Focused source-preservation,
+condition/immunity, lifecycle and form checks pass. The existing dialog's condition
+summary was rendered and inspected at390/1440px in isolation; browser closed.
+No native live acceptance or additional rubric credit is claimed.
+
+A separate native-source check confirmed TransformActivity's form executor uses
+`item.effects.get(profile._id)` rather than resolving external profile UUIDs.
+Keeping configured forms local matches that native path; creature replacement and
+its original-actor context remain a separate coverage gap.
+
 ## December1 — linked character-effect profiles
 
 The character application flow now reuses the caller-bound Item profile resolver

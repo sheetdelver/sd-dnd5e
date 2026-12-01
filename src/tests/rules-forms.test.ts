@@ -95,3 +95,15 @@ for(const fault of ['lost','concurrent']){
     const response=await formRoutes.forms(f.req,{params:Promise.resolve({systemId:'dnd5e',route:['forms']})}) as {status:number};assert.equal(response.status,400);assert.equal(f.writes(),0);
 }
 console.log('Configured permanent forms: shared values, native origins, level gates, replacement, removal, ownership and interrupted journal PASS');
+
+{
+    const a=actor();a.items.at(-1).effects[0].statuses=['prone'];
+    const preview=choice(a);assert.ok(preview.profiles[0].changes.includes('Conditions: Prone'));
+    const created=formPlan(context(a),'stances','form','strong').create!;assert.deepEqual(created.statuses,['prone']);
+    a.effects=[{...created,_id:'active',disabled:true,statuses:['poisoned']}];
+    assert.ok(choice(a).profiles[0].changes.includes('Conditions: Poisoned'),'Native re-enable retains the applied status set');
+    assert.equal(formPlan(context(a),'stances','form','strong').enableId,'active');
+    a.items.at(-1).effects[0].statuses=['paralyzed','incapacitated'];
+    assert.ok(choice(a).profiles[0].unavailable,'Secondary concentration-bearing statuses remain blocked');
+}
+console.log('Configured forms preserve static status sets and preview existing-copy conditions PASS');
