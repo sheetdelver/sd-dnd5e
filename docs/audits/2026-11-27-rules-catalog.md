@@ -19,6 +19,22 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — linked species creature type
+
+Character creature type now comes from the exact native species link before actor
+effects. Registered value/subtype/custom strings feed initial/final conditions,
+fresh roll rules and shared identity inspection. A persisted actor type or a
+same-name species cannot replace that link. No link uses the native Humanoid
+default; nonempty dangling/duplicate/concealed links remain unknown because caller
+visibility does not prove absence. Sources stay unchanged.
+The predicate regression failed before implementation. The [native link oracle](evidence/2026-11-30-creature-type.json)
+executes installed LocalDocumentField and CharacterData methods offline with
+explicit collaborators. Initial/final phases remain distinct; arbitrary getters,
+external target types and original-actor transformation merging are not qualified.
+All71 module/9 tooling suites and492-file typing pass; an additional focused
+regression verifies cached skill totals versus fresh type-dependent bonuses.
+B8/G2/G8 remain partial; this is not complete species-feature acceptance.
+
 ## November30 — currency effect family
 
 The five standard denominations now support shared initial/final numeric effects,

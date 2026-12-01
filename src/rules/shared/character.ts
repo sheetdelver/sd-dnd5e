@@ -8,6 +8,7 @@ const table = (id: string, label: string, fields: RuleTable['fields']): RuleTabl
 export const characterTables: RuleTable[] = [
     table('identity', 'Character', [
         { id: 'level', label: 'Total class levels (base)', operation: 'class-level-total', note: 'Sum of stored class levels; no feature or effect grants reapplied.' },
+        { id: 'creature-type', label: 'Creature type', path: 'system.details.type.value' },
         { id: 'alignment', label: 'Alignment', path: 'system.details.alignment' },
         { id: 'xp', label: 'Experience', path: 'system.details.xp.value', kind: 'number' },
         { id: 'inspiration', label: 'Inspiration', path: 'system.attributes.inspiration', kind: 'boolean' },

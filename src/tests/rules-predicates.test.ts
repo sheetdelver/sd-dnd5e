@@ -37,3 +37,30 @@ console.log('Initial predicates: shared scalar/Set/class snapshot, phase orderin
  assert.ok(unknown.actorIssues.some(issue=>issue.includes('Origin replacement')));
  assert.equal(unknown.context.bindings['abilities.str.value'],10);
 }
+
+{
+ const source:any={type:'character',system:{details:{race:'fae',type:{value:'undead'}},abilities:{str:{value:10},con:{value:10}},attributes:{hp:{value:10,max:10}}},items:[
+  {_id:'class',type:'class',system:{identifier:'fighter',levels:3}},
+  {_id:'fae',name:'Custom species',type:'race',system:{type:{value:'fey',subtype:'wood',custom:''}}},
+ ],effects:[
+  {system:{conditions:JSON.stringify({k:'details.type.value',v:'fey'}),changes:[{key:'system.abilities.str.value',type:'add',value:2}]}},
+  {system:{changes:[{key:'system.details.type.value',type:'override',value:'celestial',phase:'final'},
+   {key:'save',type:'dnd5e.bonus',value:3,conditions:JSON.stringify({k:'details.type.value',v:'celestial'})}]}},
+ ]};
+ source.system.skills={ath:{value:0}};
+ source.effects[1].system.changes.push({key:'check',type:'dnd5e.bonus',value:4,conditions:JSON.stringify({k:'details.type.value',v:'fey'})});
+ const before=structuredClone(source),settings={proficiencyMode:'bonus' as const},prepared=prepareCharacterContext(source,settings);
+ assert.equal(prepared.context.bindings['abilities.str.value'],12,'Exact linked species replaces persisted actor type');
+ const {findRoll,rollFormula}=await import('../rules/shared/rolls');
+ assert.equal(rollFormula(findRoll(evaluateCharacter(source,settings),'save:con')!),'1d20+3','Fresh roll conditions read final creature type');
+ assert.equal(rollFormula(findRoll(evaluateCharacter(source,settings),'skill:ath')!),'1d20+1','Final type retires an earlier Fey-only bonus for a fresh roll');
+ assert.equal(evaluateCharacter(source,settings).groups[0].sections.find(s=>s.ruleId==='character/skills')!.cells.find(c=>c.id==='ath')?.value,5,'Prepared skill total retains earlier Fey-only bonus');
+ assert.equal(evaluateCharacter(source,settings).groups[0].sections.find(s=>s.ruleId==='character/identity')!.cells.find(c=>c.id==='creature-type')?.value,'celestial');
+ assert.deepEqual(source,before);
+ source.system.details.race=undefined;source.effects=[];
+ assert.equal((prepareCharacterContext(source,settings).context.actor as any).system.details.type.value,'humanoid','No name or unique-item inference when native link is absent');
+ source.system.details.race='fae';source.items[1].system.identified=false;
+ source.effects=[{system:{conditions:JSON.stringify({k:'details.type.value',v:'fey'}),changes:[{key:'system.abilities.str.value',type:'add',value:2}]}}];
+ assert.ok(prepareCharacterContext(source,settings).actorIssues.length,'Concealed linked species cannot supply a guessed type');
+}
+console.log('Creature type: exact species link, initial/final predicates, visibility and immutable source PASS');

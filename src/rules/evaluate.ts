@@ -1,3 +1,4 @@
+import {prepareCreatureType} from './shared/creature-type';
 import {prepareCurrency} from './shared/currency';
 import {prepareAttunement} from './shared/attunement';
 import {applyScaleText} from './effects/scale-text';
@@ -199,17 +200,22 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
 
 /** Same preparation stages for read models and reviewed operations. */
 export function prepareCharacterContext(source: unknown, options: CatalogOptions = {}) {
-    const sourceContext = buildRulesContext(normalizeCharacterSource(source), options);
+    const normalized=normalizeCharacterSource(source),creatureTypePrepared=prepareCreatureType(normalized);
+    const sourceContext = buildRulesContext(normalized, options);
+    sourceContext.creatureTypePrepared=creatureTypePrepared;
     const sourceEffectsPlan = planEffects(sourceContext);
     const enchanted = projectItemEnchantments(sourceContext, sourceEffectsPlan);
     prepareAttunement(enchanted.actor,enchanted.unresolvedItems);
+    const initialTypePrepared=prepareCreatureType(enchanted.actor);
     const initialContext = buildRulesContext(enchanted.actor, options);
+    initialContext.creatureTypePrepared=initialTypePrepared;
     const effects = planEffects(initialContext), projection = projectEffects(initialContext, effects);
     const actorIssues = [...projection.issues];
     projection.applied += enchanted.applied; projection.issues.push(...enchanted.issues);
     prepareCurrency(projection.actor);
     const preparedProficiency = projection.numeric.find(result => result.key === 'system.attributes.prof');
     const context = buildRulesContext(projection.actor, options, preparedProficiency?.value);
+    context.creatureTypePrepared=initialTypePrepared;
     context.preparedHover = pathValue(projection.actor,'system.attributes.movement.hover') === true ? true
         : pathValue(projection.actor,'system.attributes.movement.hover') === false ? false : null;
     const specialSenses=pathValue(projection.actor,'system.attributes.senses.special');

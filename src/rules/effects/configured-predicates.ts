@@ -1,3 +1,4 @@
+import {creatureTypePredicate} from '../shared/creature-type';
 import {itemProficiencyScalars} from '../shared/item-proficiency';
 import {conditionRollValues} from '../shared/conditions';
 import type {RuleFilterRead606} from '../../logic/preparation/constant-filters';
@@ -9,8 +10,9 @@ import {ITEM_PREDICATE_SCALARS,ITEM_PREDICATE_SETS} from './item-predicates';
 /** Native Item5e.getRollData aliases the selected item and Scaling into roll.
  * Only qualified schema leaves and prepared resource counters enter filters;
  * no arbitrary source traversal, flags, target actors or implicit zero values. */
-export function configuredPredicateData(context:RulesContext,item:Record<string,unknown>|undefined,bindings:Record<string,number>) {
+export function configuredPredicateData(context:RulesContext,item:Record<string,unknown>|undefined,bindings:Record<string,number>,phase:'prepared'|'execution'='execution') {
     const result:Record<string,RuleFilterRead606|null>=Object.create(null);
+    for(const field of ['value','subtype','custom']){const key=`details.type.${field}`;result[key]=creatureTypePredicate(context,key,phase)??null;}
     for(const [key,value]of Object.entries(conditionRollValues(context)))result[key]=value===null?null:typeof value==='number'?{key,value,origin:'source'}:{key,kind:'scalar',value:undefined,origin:'configured-roll'};
     const data=record(item?.system),resources=item?preparedResourceBindings(context,item):{};
     const scalar=(key:string,value:unknown):RuleFilterRead606|null=>

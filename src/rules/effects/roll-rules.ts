@@ -34,7 +34,7 @@ export function collectRollRules(plan:EffectPlan,finalPlan:EffectPlan=plan):Cata
 /** Shared numeric bonuses/mode counts/bounds. Unknown predicates affect their category only. */
 export function rollRules(context:RulesContext,category:'check'|'save'|'attack',roll:RuleRoll606,bindings:Record<string,number>|undefined=undefined, skipBonus=false,item?:Record<string,unknown>,phase:'prepared'|'execution'='execution', bonusContext?: Pick<RulesContext,'bindings'|'expressions'>) {
     bindings ??= phase === 'execution' ? executionBindings(context) : context.bindings;
-    roll={...roll,predicateData:configuredPredicateData(context,item,bindings)};
+    roll={...roll,predicateData:configuredPredicateData(context,item,bindings,phase)};
     const rules=rulesForItem(context,item);
     const snapshot=rules?.snapshot??{prepared:[],execution:[]};
     const selected={prepared:snapshot.prepared.filter(row=>row.type!=='dnd5e.bonus'),execution:snapshot.execution.filter(row=>row.type!=='dnd5e.bonus')};

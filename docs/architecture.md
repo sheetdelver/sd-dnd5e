@@ -2892,3 +2892,11 @@ weight/encumbrance stays cached after final effects. Sheet balances use the fina
 projection while edit descriptors retain original stored values. Malformed parent
 data remains unavailable. Custom denominations/fractional-digit configuration
 are outside this standard-currency mapping.
+
+Character creature type is prepared from the exact species document referenced by
+`details.race`, before actor effects. An absent native link defaults to Humanoid;
+nonempty missing, duplicate or concealed links remain unresolved. Persisted actor
+type caches and name matches are not evidence. Registered value/subtype/custom
+strings support initial/final composition, phase-specific conditions and shared
+identity inspection. Final changes affect fresh roll predicates without rebuilding
+earlier prepared checks. External targets and transformation merges stay separate.

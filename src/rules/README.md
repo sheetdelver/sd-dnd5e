@@ -267,3 +267,7 @@ proficiency scalars; no persisted object traversal or initial-phase inference.
 `shared/currency.ts` shares standard-denomination inputs, post-initial rounding
 and malformed-parent checks across effects, formula bindings and carrying weight.
 Final balances do not recompute earlier weight; controls still edit source values.
+
+`shared/creature-type.ts` resolves the exact linked species before actor effects.
+Its registered strings feed phase-specific conditions and identity inspection;
+missing/concealed links never resolve through a name or stale actor cache.

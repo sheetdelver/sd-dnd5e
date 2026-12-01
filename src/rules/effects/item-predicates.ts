@@ -1,3 +1,4 @@
+import {creatureTypePredicate} from '../shared/creature-type';
 import {ruleFilter606,type RuleFilterRead606} from '../../logic/preparation/constant-filters';
 import {initialFilterData606} from '../../logic/preparation/initial-filter-data';
 import type {RulesContext} from '../shared/context';
@@ -11,7 +12,7 @@ export function itemPredicate(context:RulesContext,item:Record<string,unknown>,d
     const readActor=initialFilterData606(context.actor);
     return ruleFilter606(definition,key=>{
         const prefix=['item.','sourceItem.'].find(prefix=>key.startsWith(prefix));
-        if(!prefix)return readActor(key);
+        if(!prefix){const creature=creatureTypePredicate(context,key);return creature===undefined?readActor(key):creature;}
         if(record(record(item.flags).dnd5e).cachedFor)return null;
         const path=key.slice(prefix.length),value=path==='name'?item.name:pathValue(record(item.system),path);
         if(ITEM_PREDICATE_SETS.has(path)&&Array.isArray(value)&&value.every(v=>typeof v==='string'))return {key,kind:'set',value,sourceValue:value,origin:'schema-initialized-source'};

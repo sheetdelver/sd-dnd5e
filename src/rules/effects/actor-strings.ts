@@ -1,3 +1,4 @@
+import {creatureTypeTarget} from '../shared/creature-type';
 import {SKILL_ABILITIES} from '../shared/checks';
 import {communicationTarget} from '../shared/communication';
 import {applyCustomString606,initializeCustomString606} from '../../logic/preparation/trait-strings';
@@ -20,7 +21,7 @@ export function rollAbilityTarget(key:string):boolean {
 function initialRollAbility(key:string):string {
     const parts=key.split('.');return parts[1]==='skills'?SKILL_ABILITIES[parts[2]]:parts[1]==='tools'?'int':'';
 }
-export const actorStringTarget=(key:string)=>rollAbilityTarget(key)||communicationTarget(key)==='units'||key==='system.traits.size'||/^system\.attributes\.(movement|senses)\.special$/.test(key);
+export const actorStringTarget=(key:string)=>creatureTypeTarget(key)||rollAbilityTarget(key)||communicationTarget(key)==='units'||key==='system.traits.size'||/^system\.attributes\.(movement|senses)\.special$/.test(key);
 export function initialActorString(key:string,value:unknown,distanceUnit='ft'):string|null {
     if(key==='system.traits.size')return actorSize(value);
     if(value===undefined){

@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "78b35ac",
-  "implementationState": "Standard currencies share numeric effect phases, rounding, final references/display and cached-weight ordering.",
+  "moduleBase": "e67f2e2",
+  "implementationState": "Exact linked-species creature types now feed shared initial/final string effects, phase-specific predicates and identity inspection.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -206,7 +206,7 @@
         "src/rules/activities/evaluate.ts"
       ],
       "native": "module/data/item/feat.mjs; module/documents/activity/mixin.mjs",
-      "limit": "Common native feature families now include initiative/senses, numeric progression, AC formulas, class/status predicates, critical flags/mastery and resource recovery. Offline613-item probe is not feature-by-feature acceptance; rider bundles, durations and special workflows remain incomplete."
+      "limit": "Common native feature families now include initiative/senses, numeric progression, AC formulas, class/status predicates, critical flags/mastery and resource recovery. Offline613-item probe is not feature-by-feature acceptance; rider bundles, durations and special workflows remain incomplete. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown."
     },
     {
       "id": "C1",
@@ -611,7 +611,7 @@
         "src/rules/effects/project.ts"
       ],
       "native": "module/documents/active-effect.mjs: applyChange",
-      "limit": "Mapped initial formula/Set/Boolean families and literal scale metadata. Final Boolean and scale expressions preserve cached/live separation; arbitrary fields/scripts remain unsupported. Communication ranges/units now share both phases and formula snapshots. RollConfigField ability selectors now feed prepared/fresh phases without rebuilding cached totals."
+      "limit": "Mapped initial formula/Set/Boolean families and literal scale metadata. Final Boolean and scale expressions preserve cached/live separation; arbitrary fields/scripts remain unsupported. Communication ranges/units now share both phases and formula snapshots. RollConfigField ability selectors now feed prepared/fresh phases without rebuilding cached totals. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown."
     },
     {
       "id": "G3",
@@ -689,7 +689,7 @@
         "src/rules/effects/replacement.ts"
       ],
       "native": "module/documents/active-effect.mjs: getReplacementData, getRuleConditionData, forApplication",
-      "limit": "Self/owning-item/selected-item/roll, prepared item resources, variant scaling and substituted origin values. Target/cross-actor inputs and unregistered derived item fields remain incomplete. Registered completed item proficiency scalars now feed configured filters and substitution; arbitrary runtime/internal properties remain unavailable."
+      "limit": "Self/owning-item/selected-item/roll, prepared item resources, variant scaling and substituted origin values. Target/cross-actor inputs and unregistered derived item fields remain incomplete. Registered completed item proficiency scalars now feed configured filters and substitution; arbitrary runtime/internal properties remain unavailable. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown."
     },
     {
       "id": "G9",
@@ -931,7 +931,7 @@
   },
   "implementationFiles": {
     "module/server.ts": "b256a8132e7b6c965b0c6a1aeed96a8f50de81cecb1a02cdeae13342bec7db6c",
-    "src/rules/README.md": "7690d2e842c36dff4b38802fb72f1e5d0cfdf023c449d8c183e7dde9b15a5d5f",
+    "src/rules/README.md": "f003ae5a443585308a451feede25890996781da1cb3224d93a3358058bf754ad",
     "src/rules/activities/attack.ts": "1b52a395da3c90ba6b6e2a03072df5205ede49644b10c5694103fb288e5fb965",
     "src/rules/activities/consumption.ts": "2cf28864c3f0da236197466819db70f31bc1ef60e42b89748990402047ca4bb7",
     "src/rules/activities/enchantment.ts": "83041f5dc6b15a96d293c8ee2eb746b8b433108c5addd59cf092aca232948174",
@@ -944,9 +944,9 @@
     "src/rules/effects/final-flags.ts": "71a8963a50532e4d3b1c61554dc1bf9ae3ff436c9f4fbdf8245d2780ee51433e",
     "src/rules/effects/final.ts": "f3e88448ca6a2f1e55c87b755e5cfa773791b5c0f3f5969f80f38e88e2231aa4",
     "src/rules/effects/items.ts": "17871d02187f31c84ff55dbb7869875404a107fabba068c3152d1f76f619c4a2",
-    "src/rules/evaluate.ts": "a4df0d46db2aa6c0aa0c82bb89dd45e19d4b34c1e0aa55f6d618223df02b0084",
+    "src/rules/evaluate.ts": "bc3c5f7600315a5aab0dc1626f843c5346f32f1792da30aee8711c0f2cc12fd2",
     "src/rules/model.ts": "f06826f3d022d29162a88d170fe332150a452c1d813def4d71829203faa863de",
-    "src/rules/shared/context.ts": "a552371ac6d717b4ecbb4812e09677990c6ca35e43a560e534bd736710e5d15e",
+    "src/rules/shared/context.ts": "a4adad6785e065ae82e5cce4b5a70fa47bf53de05237fc5720a99eb7fcc6f03c",
     "src/rules/shared/d20.ts": "b6d02001db32857ccb4ff06206d1bbc26c9cc9241aa50efb9f4c5b6a300c3225",
     "src/rules/shared/dice-expression.ts": "79c67d66aa15e8b10ab058c5d452d280150312e36add279454d5924c4a6f3f0b",
     "src/rules/shared/identifiers.ts": "249033aaa4d959be24ac87546fe182640194dfd5f3c1b25d263e20fd2caf99f4",
@@ -992,7 +992,7 @@
     "src/rules/effects/item-legacy.ts": "3148a9495e5666c20fc09ed77af74d64b1b387313bdd12e91fcc4214389804eb",
     "src/rules/shared/rest-expiry.ts": "ea1550c358e310f27f456afe8b6fdee2f0dddeeb12464dd636e7dcf07a3e0bfe",
     "src/logic/preparation/flag-effects.ts": "a92d42773c3a2380acd2a7f815737eb8bf2716504598aa07f3cdcd7cad23607e",
-    "src/rules/effects/final-traits.ts": "120a1179b38e25d3bda08690b61f79d5c8c3751826e10d84ff808533531ef14b",
+    "src/rules/effects/final-traits.ts": "0775cb9e30b45394d859bdf374130e35a933c200ba8dfae0e20fe131a4c32979",
     "src/rules/effects/numeric-targets.ts": "6afb7c12a494075d6d05f5df2f38b4eeb7b884140bf7747b4ecb234ff356d0d6",
     "src/rules/effects/numeric.ts": "8bf90c87523e791662c2ed868b842558cb67531ac636127e764c58fe731ff5ff",
     "src/rules/effects/project.ts": "eec72ccd56d715651bfbda3bed3737606093c3eba0afb5d967166c50097eec99",
@@ -1001,7 +1001,7 @@
     "src/rules/shared/physical.ts": "3fdb70662928747deefb88f67d5f4fcc6452bca4ad675314ece785a73d49bae2",
     "src/rules/shared/traits.ts": "ab56d0d4c50c057679fe6ce07768bb1531319d70dc9a8be8988b5617e29e5a54",
     "src/tests/rules-physical.test.ts": "29a5540036d3ccba9d8b77c62a7109a70b2f58181a1615d39f095db028b97179",
-    "src/rules/effects/actor-strings.ts": "dbba8fdbcb4146bdb79bc182c17041dfa7e9811109978c65fb7e1ccc83d94e6f",
+    "src/rules/effects/actor-strings.ts": "8b65847677f72cfceb73a807ed198f42512fddb715515e685c66d41d0bb8a8ff",
     "src/logic/preparation/damage-source.ts": "59c1e8218ac7c2f7d83799d1ff9a84d7ebd2796d6a09a159614248698b961e0d",
     "src/logic/preparation/deterministic-formula.ts": "919694e4f6ff784d4218302edbd443b0ac57d24f6e4da7e69206d7f6ac503419",
     "src/rules/shared/action-context.ts": "1ff56ea25178893457b70ab61c2dbe347081580f023872dbcf2213669e036f6d",
@@ -1009,18 +1009,18 @@
     "src/tests/rules-weapon-modes.test.ts": "34adcdee5e4e8b255fd063079aeb5343aef19c67a94e2ee37e6522498d717ade",
     "src/rules/activities/scaling.ts": "4ea973dddf83ce39cebe8227c322990f3ebf2b3b0352212196e5d560e97af507",
     "src/rules/shared/controls.ts": "799e36be4ee5a62d4fcc81e674ce40eb2643f8eaa54dcbd03079441d7bd40b3c",
-    "src/rules/shared/operations.ts": "3b60477eb165f9f31cf98077da5f3953da66137a8bd006c2a8f08b4c65ed82b2",
+    "src/rules/shared/operations.ts": "69ecaca14f76d5bb935c956757a2eb2be0551485920527776776a61da1fb841e",
     "src/rules/shared/recovery.ts": "aeb0c73d670bd4006f61cc9087086569b6e5e4c373ac38c74f91351953913938",
     "src/rules/shared/resources.ts": "a60f7cc48fdd205759040008a25afac202216801d0bfabbe030d52aaa121fc06",
     "src/tests/rules-consumption.test.ts": "c3e28a2bcaf6eaad323bc14ad804aa64285a086be18c3fe7cc67bdccefe1207c",
     "src/logic/preparation/applied-rules.ts": "bb0ee2a39b9ff34326893c5f7ac9fc918ef924e17a95164da67797ef35b81194",
     "src/rules/activities/damage-rules.ts": "01a34fafbf59049cb27ec8603b9df20b9b6ad62868e824d8b0e344740eb1683a",
-    "src/rules/effects/item-predicates.ts": "23840be36723664dabdaed64981b7ed1d226a3ebaf2c024249df88d10b85047c",
-    "src/rules/effects/roll-rules.ts": "286e44a062d71230704f72410726fbbf271976a1489d01c1980e3533c9e9ea4f",
+    "src/rules/effects/item-predicates.ts": "833d5534f329da322912899f9f61a9a9524a253f95ef682cab32f233fc408781",
+    "src/rules/effects/roll-rules.ts": "7ddb838f446e633ceb3e71e0e8c43027ff255fc44ce97540dc5f770290e5483e",
     "src/tests/rules-ammunition.test.ts": "d01d1ee79be5ffdaba7ff3500eb2e31a309a30080ea08d79fdd0b38a08b80bf2",
     "src/tests/rules-damage-rules.test.ts": "f05efcca9ae12d19f23f73ec36b98edb742ecda48e68c507bdf223553393f458",
     "src/tests/rules-roll-rules.test.ts": "849489d78d5216c53d3b6b2483fd6dae3f77f231464b99a52601fe874454e460",
-    "src/rules/effects/configured-predicates.ts": "c0f728c7dfa9b48d5fbedde9562dfd8d9618dc875fab26c84019c23323e0ea38",
+    "src/rules/effects/configured-predicates.ts": "ca379eabb8b8201dfac77daf0a830b6b396b975d8b5129a6dba68cd8e2673a6c",
     "src/rules/activities/enchantment-riders.ts": "ba8bdeb1f87fac69724c6e3d634cf52d46061ed9345f3461c908ecfa2124644c",
     "src/server/commands/enchantment-riders.ts": "5dc6d0fb6c963e8b5f1d56df310b5f754ebaf2176b844eb7714551786010c6c2",
     "src/rules/effects/application.ts": "203c6b68a74b63da73d1d40b73b6cd9ee8da2df81760a17f9ded7dffed1778b2",
@@ -1055,15 +1055,16 @@
     "src/rules/effects/item-strings.ts": "b4e00ba9ca35e191bb226096f21d9da33260d6d010633a7f5aed97dd6fe05580",
     "src/rules/shared/proficiency-values.ts": "d99b4f3d500da378fee78f5130412a7ea962df139bfd61a16f05f1efbe282230",
     "src/rules/shared/item-proficiency.ts": "10d252a53b82108bcb8177114fce537ec9d25f887debf5524a2ca644090db776",
-    "src/rules/shared/currency.ts": "857675c4cbdad923da0f77b3e1f208fa95fd88b4777a904f81c562c63e9ee8bf"
+    "src/rules/shared/currency.ts": "857675c4cbdad923da0f77b3e1f208fa95fd88b4777a904f81c562c63e9ee8bf",
+    "src/rules/shared/creature-type.ts": "f57c12265a1119fa503294e98c037a6a34830a08936b684a1bd9920dd5720286"
   },
   "verification": {
     "moduleSuites": 71,
     "toolingFiles": 9,
     "toolingChecks": 62,
-    "typedFiles": 491,
-    "fullCheckpoint": "Currency checkpoint:71 module suites,9 tooling suites/62 checks and491-file typing pass. /tmp/sd-currency-checkpoint.log; native currency schema/preparation oracle passes. No live acceptance.",
-    "followup": "No pending checkpoint checks.",
+    "typedFiles": 492,
+    "fullCheckpoint": "Creature-type checkpoint:71 module suites,9 tooling suites/62 checks and492-file typing pass. /tmp/sd-creature-type-checkpoint.log; native link/preparation oracle passes. No live acceptance.",
+    "followup": "Additional focused prepared-skill versus fresh-roll phase regression passes. No pending check.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

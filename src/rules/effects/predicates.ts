@@ -1,3 +1,4 @@
+import {creatureTypePredicate} from '../shared/creature-type';
 import {ruleFilter606} from '../../logic/preparation/constant-filters';
 import {CONDITION_STATUS_LABELS_606} from '../../logic/native/6.0.6/condition-identities';
 import {initialFilterData606} from '../../logic/preparation/initial-filter-data';
@@ -10,6 +11,7 @@ import type {RulesContext} from '../shared/context';
 export function initialPredicate(context: RulesContext, definition: unknown) {
     const initial = initialFilterData606(context.actor);
     return ruleFilter606(definition, key => {
+        const creature=creatureTypePredicate(context,key);if(creature!==undefined)return creature;
         if(key.startsWith('statuses.')){
             const status=key.slice(9);
             if(!context.predicateStatuses||['exhaustion','concentrating'].includes(status)||!Object.hasOwn(CONDITION_STATUS_LABELS_606,status))return null;
