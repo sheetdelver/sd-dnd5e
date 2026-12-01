@@ -78,3 +78,22 @@ for(const phase of ['initial','final']){
  a.effects[0].system.changes=[change('max','-3','override',phase)];
  assert.equal(prepareCharacterContext(a,{}).context.finalNumbers?.['system.resources.primary.max'].value,-3,'Native named resource schema has no minimum');
 }
+
+// Item enchantments read the same qualified Actor schema, at their earlier
+// phase entry. They must not see the Actor's later initial/final resource changes.
+{
+ const a=structuredClone(actor);
+ a.items[1].effects=[{_id:'conditional-pool',type:'enchantment',system:{
+  conditions:JSON.stringify({o:'AND',v:[{k:'resources.primary.value',v:2},{k:'resources.primary.sr',v:false}]}),
+  changes:[{key:'system.uses.max',type:'add',value:'1'}]
+ }}];
+ const before=structuredClone(a),q=prepareCharacterContext(a,{});
+ assert.deepEqual(q.context.itemIssues?.power??[],[],'Item effects share qualified actor-resource predicates');
+ assert.equal(preparedResourceBindings(q.context,q.context.owned[1])['item.uses.max'],7,'Earlier item predicate is true before later Actor changes');
+ assert.deepEqual(a,before);
+ a.system.resources.primary.value=4;
+ const excluded=prepareCharacterContext(a,{});assert.deepEqual(excluded.context.itemIssues?.power??[],[]);
+ assert.equal(preparedResourceBindings(excluded.context,excluded.context.owned[1])['item.uses.max'],6,'A false predicate excludes rather than invalidating the item');
+ a.items[1].effects[0].system.conditions=JSON.stringify({k:'resources.custom.value',v:0});
+ assert.ok(prepareCharacterContext(a,{}).context.itemIssues?.power?.length,'Unknown resource predicates remain unresolved');
+}

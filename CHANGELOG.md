@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Unify item-effect actor predicates
+
 - Map enchanted Cast configuration
 
 - Map enchanted creature profiles

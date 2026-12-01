@@ -19,6 +19,18 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — shared item-effect Actor predicates
+
+Item effects now reuse the registered Actor predicate reader instead of maintaining
+an older parallel field list. The item phase remains earlier than initial Actor
+effects. A composed resource regression proves the condition sees stored value2
+and recovery flagfalse, while later preparation produces value5 and a changed flag;
+false conditions exclude, unknown resources remain unresolved and source is intact.
+Thee5a83cb baseline rejected this already-qualified resource condition. Shared
+predicate, item-field and resource tests pass; no new native field semantics or
+UI are introduced by this consolidation. Full83 module suites plus9 tooling
+suites/62checks and533-file typing pass.
+
 ## December1 — enchanted Cast configuration
 
 The native level, ability, ignored components and challenge fields now accept

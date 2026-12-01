@@ -2,6 +2,12 @@
 
 ## Current rules architecture
 
+Actor and item effect conditions share `initialPredicateData`. Item-local leaves
+remain separately qualified, while Actor leaves use the same registered reader.
+This does not move item enchantments later in preparation: their conditions still
+see the earlier snapshot, before initial Actor effects. Unknown keys stay unresolved
+and false conditions exclude the contribution without invalidating the item.
+
 Native character resources (`primary`, `secondary`, `tertiary`) share one schema
 registry for numeric counters, recovery flags and labels. Initial/final effects,
 formula aliases, predicates and origin/recipient substitutions use that registry.

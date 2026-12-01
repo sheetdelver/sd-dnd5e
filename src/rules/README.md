@@ -15,6 +15,10 @@ Linked profiles enter through an explicit resolved-source map; the server owns
 read authorization and source receipts. Compendium and world copy identities
 remain distinct, while substitutions use the granting activity and recipient.
 
+Actor leaves in item-effect predicates reuse the initial Actor reader. Item leaves
+keep their own source qualification and both retain their preparation snapshots;
+there is no parallel list of Actor fields to keep synchronized.
+
 Named Actor resources use `shared/actor-resources.ts` for the three native pools,
 including recovery flags and labels. Prepared filter/capacity snapshots stay
 separate from fresh formulas, cost/rest values and application substitutions.

@@ -1,6 +1,5 @@
-import {creatureTypePredicate} from '../shared/creature-type';
+import {initialPredicateData} from './predicates';
 import {ruleFilter606,type RuleFilterRead606} from '../../logic/preparation/constant-filters';
-import {initialFilterData606} from '../../logic/preparation/initial-filter-data';
 import type {RulesContext} from '../shared/context';
 import {pathValue,record} from '../shared/source';
 
@@ -9,10 +8,10 @@ import {pathValue,record} from '../shared/source';
 export const ITEM_PREDICATE_SCALARS=new Set(['name','identifier','type.value','type.subtype','equipped','attuned','attunement','identified','level','levels','quantity','rarity','method']);
 export const ITEM_PREDICATE_SETS=new Set(['properties','damage.base.types']);
 export function itemPredicate(context:RulesContext,item:Record<string,unknown>,definition:unknown){
-    const readActor=initialFilterData606(context.actor);
+    const readActor=initialPredicateData(context);
     return ruleFilter606(definition,key=>{
         const prefix=['item.','sourceItem.'].find(prefix=>key.startsWith(prefix));
-        if(!prefix){const creature=creatureTypePredicate(context,key);return creature===undefined?readActor(key):creature;}
+        if(!prefix)return readActor(key);
         if(record(record(item.flags).dnd5e).cachedFor)return null;
         const path=key.slice(prefix.length),value=path==='name'?item.name:pathValue(record(item.system),path);
         if(ITEM_PREDICATE_SETS.has(path)&&Array.isArray(value)&&value.every(v=>typeof v==='string'))return {key,kind:'set',value,sourceValue:value,origin:'schema-initialized-source'};
