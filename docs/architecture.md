@@ -2,6 +2,14 @@
 
 ## Current rules architecture
 
+Prepared item/activity use counters are shared formula inputs. Item limits are
+resolved first, then activity limits with their original ability modifier; fresh
+rolls retain these counters while reading current actor bonuses. Spending, rest
+limits and enchantment substitution reuse that context. Unknown capacities remain
+unavailable. Rest recovery formulas still use native item context rather than
+inventing an activity modifier. Source counters are changed only by reviewed SDK
+operations, not preparation.
+
 Activity previews and attack profiles share native item-level/scaling resolution
 with enchantment application. Stored increases reach damage, criticals, utility
 formulas and default amount selections; cantrips retain character-derived Scaling

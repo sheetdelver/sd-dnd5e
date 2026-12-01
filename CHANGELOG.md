@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Share prepared activity resources
+
 - Unify activity scaling context
 
 - Roll activity check/save responses

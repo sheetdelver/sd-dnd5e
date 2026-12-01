@@ -1,5 +1,6 @@
 import {boundFormula} from '../activities/formulas';
 import type { RuleCell } from '../model';
+import type { RulesContext } from './context';
 import { number, record, text } from './source';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 
@@ -19,8 +20,9 @@ export function resourceFormulaBindings(item:Record<string,unknown>,base:Record<
         const value=number(data[key]);if(value!==null)bindings[`item.${key}`]=value;
     }
     for(const key of ['max','spent','value'])delete bindings[`item.uses.${key}`];
-    const spent=number(uses.spent??0),maximum=resourceMaximum(uses,bindings,expressions);
+    const spent=number(uses.spent??0);
     if(spent!==null&&Number.isSafeInteger(spent)&&spent>=0)bindings['item.uses.spent']=spent;
+    const maximum=resourceMaximum(uses,bindings,expressions);
     if(maximum!==null&&Number.isSafeInteger(maximum)&&maximum>=0){
         bindings['item.uses.max']=maximum;
         if(Object.hasOwn(bindings,'item.uses.spent'))bindings['item.uses.value']=Math.max(0,maximum-spent!);
@@ -30,6 +32,28 @@ export function resourceFormulaBindings(item:Record<string,unknown>,base:Record<
         if(pool.current!==null)bindings[`spells.${pool.key}.value`]=pool.current;
     }
     return bindings;
+}
+
+/** Native item uses precede activity uses, before final actor effects. Return
+ * only item/activity leaves so fresh actor roll inputs cannot be overwritten.
+ * The activity's original ability supplies its prepared capacity modifier. */
+export function preparedActivityResourceBindings(context:RulesContext,item:Record<string,unknown>,activity:Record<string,unknown>,local:Record<string,number>,ability?:string|null):Record<string,number>{
+    const inputs=context.preparedFormulaInputs??context;
+    const itemContext=Object.fromEntries(Object.entries(local).filter(([key])=>['item.level','item.levels','scaling','scaling.value','scaling.increase'].includes(key)));
+    const prepared=resourceFormulaBindings(item,{...inputs.bindings,...itemContext},[],inputs.expressions);
+    // Activity.getRollData supplies zero when it has no ability. Unknown named
+    // abilities stay unresolved instead of borrowing a previous activity's mod.
+    delete prepared.mod;
+    if(!ability)prepared.mod=0;
+    else if(inputs.bindings[`abilities.${ability}.mod`]!==undefined)prepared.mod=inputs.bindings[`abilities.${ability}.mod`];
+    const spent=number(record(activity.uses).spent??0);
+    if(spent!==null&&Number.isSafeInteger(spent)&&spent>=0)prepared['activity.uses.spent']=spent;
+    const maximum=resourceMaximum(activity.uses,prepared,inputs.expressions);
+    if(maximum!==null&&Number.isSafeInteger(maximum)&&maximum>=0){
+        prepared['activity.uses.max']=maximum;
+        if(Object.hasOwn(prepared,'activity.uses.spent'))prepared['activity.uses.value']=Math.max(0,maximum-spent!);
+    }
+    return Object.fromEntries(Object.entries(prepared).filter(([key])=>key.startsWith('item.')||key.startsWith('activity.uses.')));
 }
 
 type Summary = Pick<RuleCell, 'state' | 'value' | 'note'>;

@@ -19,6 +19,21 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — prepared activity resource references
+
+Fresh attack/damage/utility formulas now read prepared item and activity use
+counters. The failing case combines an item capacity12, an ability-based activity
+capacity14 and later actor modifiers: its current attack is+22 while the activity
+still has11 uses remaining. The same capacity feeds spending, rest and enchantment
+substitution. This also removes duplicate enchantment-specific counter preparation.
+Unknown capacities remain unavailable; source data is unchanged by evaluation.
+
+The full71-module-suite /9-tooling-file (62checks) run and481-file typing pass.
+The composed regression covers rolling, spending and long-rest limit selection,
+including cached/current separation and source integrity. No live actor changes
+or native/operator acceptance. General formula and use-workflow categories remain
+partial; these checks do not increase the capability score.
+
 ## November30 — shared default activity scaling
 
 An ordinary scaled spell preview produced1d6+1 where the native level/Scaling

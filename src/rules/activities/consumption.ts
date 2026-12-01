@@ -1,3 +1,4 @@
+import {preparedActivityContext} from './context';
 import {executionPeriods,executionExpressions} from '../shared/phase-values';
 import {resourceScaling, formulaScaling, scalingBindings} from './scaling';
 import {resourceFormulaBindings,resourceMaximum} from '../shared/resources';
@@ -153,9 +154,9 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
         if(!cost)return;
         const id = String(target._id), pool = record(pathValue(target, path)), targetData = record(target.system), poolBindings = resourceFormulaBindings(target,context.bindings,casting.slots,context.expressions);
         for (const key of ['level', 'levels']) if (number(targetData[key]) !== null) poolBindings[`item.${key}`] = Number(targetData[key]);
-        const targetAbility = casting.activityAbilities.get(target);
-        if (targetAbility && poolBindings[`abilities.${targetAbility}.mod`] !== undefined) poolBindings.mod = poolBindings[`abilities.${targetAbility}.mod`];
-        const max = resourceMaximum(pool, poolBindings,context.expressions), spent = current(id, `${path}.spent`, 0);
+        const activityId=/^system\.activities\.([^.]+)\.uses$/.exec(path)?.[1];
+        const prepared=activityId?preparedActivityContext(context,target,record(record(targetData.activities)[activityId]),casting):null;
+        const max = prepared?prepared.reason?null:prepared.bindings['activity.uses.max']??null:resourceMaximum(pool,poolBindings,context.expressions), spent = current(id, `${path}.spent`, 0);
         if (result.deletions!.some(row => row.itemId === id)) { issue('Multiple costs attempt to consume the same depleted item.'); return; }
         const recovery = Array.isArray(pool.recovery) ? pool.recovery.map(record) : [];
         const periods = recovery.map(row => String(row.period ?? 'lr')).map(period => period.startsWith('@') ? executionPeriods(context)[period.slice(1)] : period);

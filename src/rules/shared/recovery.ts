@@ -1,3 +1,4 @@
+import {preparedActivityContext} from '../activities/context';
 import {resourceFormulaBindings,resourceMaximum} from './resources';
 import {executionPeriods,executionExpressions} from './phase-values';
 import {restExpiry} from './rest-expiry';
@@ -82,11 +83,12 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
     if (newDay && options.manualDailyRecovery === true) periods.unshift('day', 'dawn', 'dusk');
     if (newDay && options.manualDailyRecovery === undefined) excluded('Daily recovery', 'calendar recovery settings are unavailable.');
     else if (newDay && options.manualDailyRecovery === false) excluded('Daily recovery', 'managed by the Foundry calendar.');
+    const casting=evaluateCasting(context);
     for (const item of context.owned) {
         const data = record(item.system), id = text(item._id);
         if (!id || data.identified === false) continue;
         const bindings = resourceFormulaBindings(item,context.bindings,[],context.expressions);
-        const pools = [{ name: itemName(item), path: 'system.uses', uses: record(data.uses) }, ...Object.entries(record(data.activities)).map(([key, value]) => ({ name: `${itemName(item)} · ${text(record(value).name) ?? key}`, path: `system.activities.${key}.uses`, uses: record(record(value).uses) }))];
+        const pools = [{ name: itemName(item), path: 'system.uses', uses: record(data.uses), activity:undefined as Record<string,unknown>|undefined }, ...Object.entries(record(data.activities)).map(([key, value]) => ({ name: `${itemName(item)} · ${text(record(value).name) ?? key}`, path: `system.activities.${key}.uses`, uses: record(record(value).uses), activity:record(value) }))];
         for (const pool of pools) {
             const rows = Array.isArray(pool.uses.recovery) ? pool.uses.recovery.map(record) : [];
             const periodOf = (row: Record<string, unknown>) => { const p = text(row.period) ?? 'lr'; return p.startsWith('@scale.') ? executionPeriods(context)[p.slice(1)] : p; };
@@ -94,7 +96,8 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
             const period = periods.find(p => rows.some(row => periodOf(row) === p));
             const row = rows.find(row => periodOf(row) === period);
             if (!period || !row || !/^[\w.-]+$/.test(pool.path)) continue;
-            const maximum = resourceMaximum(pool.uses, bindings,context.expressions), spent = number(pool.uses.spent ?? 0);
+            const prepared=pool.activity?preparedActivityContext(context,item,pool.activity,casting):null;
+            const maximum = prepared?prepared.reason?null:prepared.bindings['activity.uses.max']??null:resourceMaximum(pool.uses, bindings,context.expressions), spent = number(pool.uses.spent ?? 0);
             if (unresolved || context.itemIssues?.[id]?.length || !valid(maximum) || !valid(spent)) { excluded(pool.name, 'use limits or effects need interpretation.'); continue; }
             const recoveryType = text(row.type) ?? 'recoverAll';
             const destroys=pool.path==='system.uses'&&pool.uses.autoDestroy===true&&rows.some(row=>row.type==='loseAll');

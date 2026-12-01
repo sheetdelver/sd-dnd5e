@@ -109,3 +109,28 @@ reference.items = [];
 const noClass = prepareCharacterContext(reference, options);
 assert.equal(noClass.context.proficiency, null, 'Missing class context never promotes persisted prof99');
 assert.ok(noClass.actorIssues.length);
+
+// Native UsesField prepares item counters before activity counters, before final
+// actor effects. Fresh formulas may read both counters without rebuilding them.
+{
+ const source=structuredClone(actor),feature=source.items[1];
+ feature.system.activities.attack.uses={max:'@item.uses.max + @mod',spent:3,recovery:[{period:'lr',type:'loseAll'}]};
+ feature.system.activities.attack.consumption={targets:[{type:'activityUses',value:'2'}]};
+ feature.system.activities.attack.attack.bonus='@item.uses.value + @activity.uses.value';
+ feature.system.activities.attack.damage.parts[0].custom.formula='1d6 + @activity.uses.value + @prof + @mod';
+ feature.system.activities.utility={type:'utility',uses:{max:'@item.uses.max + 1',spent:2},roll:{formula:'@activity.uses.value + @item.uses.value + @prof'}};
+ const before=structuredClone(source),model=evaluateCharacter(source,options);
+ assert.equal(rollFormula(findRoll(model,'attack:focus:attack')!),'1d20+22','Prepared item4/activity11, current modifier5, cached item proficiency2');
+ const {findFormulaRoll,formulaRoll}=await import('../rules/activities/formulas');
+ assert.equal(formulaRoll(findFormulaRoll(model,'activity:focus:attack:damage-0')!),'1d6 + (11) + (4) + (5)');
+ assert.equal(formulaRoll(findFormulaRoll(model,'activity:focus:utility:roll')!),'19');
+ const prepared=prepareCharacterContext(source,options);
+ const spend=planConsumption(prepared.context,prepared.sourceContext,'focus','attack','',prepared.actorIssues);
+ assert.deepEqual(spend.issues,[]);
+ assert.equal(spend.changes.find(c=>c.path==='system.activities.attack.uses.spent')?.after,5);
+ const rest=planRecovery(source,options,'long',true);
+ assert.equal(rest.changes.find(c=>c.path==='system.activities.attack.uses.spent')?.after,14,'Rest uses the same prepared activity limit');
+ assert.deepEqual(source,before);
+ feature.system.activities.attack.uses.max='@unknown';
+ assert.equal(rollFormula(findRoll(evaluateCharacter(source,options),'attack:focus:attack')!),null,'Unmapped capacity never falls back to a persisted counter');
+}

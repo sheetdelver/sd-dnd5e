@@ -1,3 +1,4 @@
+import {preparedActivityResourceBindings} from '../shared/resources';
 import {scalingBindings} from './scaling';
 import {itemRollLevel} from './linked-spell';
 import { executionBindings, executionContext } from '../shared/phase-values';
@@ -17,7 +18,7 @@ const TYPES: Record<string, string> = { simpleM: 'melee', simpleR: 'ranged', mar
 const PROFICIENCIES: Record<string, string> = { simpleM: 'sim', simpleR: 'sim', martialM: 'mar', martialR: 'mar' };
 const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
 export function attackProfile(context: RulesContext, item: Record<string, unknown>, activity: Record<string, unknown>, spellAbility: string | null, mode = '', ammunition?:Record<string,unknown>, phase: 'prepared' | 'execution' = 'execution') {
-    if (phase === 'execution') context = { ...context, bindings: executionBindings(context) };
+    if (phase === 'execution') context = { ...context, preparedFormulaInputs:context.preparedFormulaInputs??{bindings:{...context.bindings},expressions:{...context.expressions}}, bindings: executionBindings(context) };
     const system = record(context.actor.system), data = record(item.system), attack = record(activity.attack), weaponType = text(record(data.type).value) ?? '';
     const attackType = mode.includes('thrown') || mode === 'ranged' ? 'ranged' : text(record(attack.type).value) ?? TYPES[weaponType] ?? 'melee';
     const classification = text(record(attack.type).classification) ?? (item.type === 'spell' ? 'spell' : 'weapon');
@@ -29,12 +30,15 @@ export function attackProfile(context: RulesContext, item: Record<string, unknow
             ? properties.includes('fin') || weaponType === 'natural' ? ['str', 'dex'] : [TYPES[weaponType] === 'ranged' ? 'dex' : 'str']
             : classification === 'spell' ? [spellAbility] : [attackType === 'ranged' ? 'dex' : 'str'];
     const seeded = Array.isArray(attack.abilities) ? attack.abilities : [];
-    const ability = [...new Set([...seeded, ...candidates])].filter((key): key is string => !!key && ABILITIES.includes(key)).sort((a, b) => (context.bindings[`abilities.${b}.mod`] ?? -Infinity) - (context.bindings[`abilities.${a}.mod`] ?? -Infinity))[0] ?? null;
+    const eligible = [...new Set([...seeded, ...candidates])].filter((key): key is string => !!key && ABILITIES.includes(key));
+    const bestAbility=(values:Record<string,number>)=>[...eligible].sort((a,b)=>(values[`abilities.${b}.mod`]??-Infinity)-(values[`abilities.${a}.mod`]??-Infinity))[0]??null;
+    const ability=bestAbility(context.bindings),preparedAbility=bestAbility((context.preparedFormulaInputs??context).bindings);
     const bindings: Record<string, number> = { ...context.bindings, ...(ability && context.bindings[`abilities.${ability}.mod`] !== undefined ? { mod: context.bindings[`abilities.${ability}.mod`] } : selected === 'none' ? { mod: 0 } : {}) };
     const magic = properties.includes('mgc') && (data.attunement !== 'required' || data.attuned === true) && !context.conditions?.statuses.has('antimagic');
     const rollLevel=itemRollLevel(context,item);
     if(item.type==='spell'&&rollLevel.level!==null)bindings['item.level']=rollLevel.level;
     if(rollLevel.increase!==null)Object.assign(bindings,scalingBindings(rollLevel.increase));
+    Object.assign(bindings,preparedActivityResourceBindings(context,item,activity,bindings,preparedAbility));
     const weaponBonus = magic ? formula(data.magicalBonus ?? '', bindings) : 0,ammoBonus=ammunitionMagic(context,ammunition,bindings);
     const magicalBonus=weaponBonus===null||ammoBonus===null?null:weaponBonus+ammoBonus;
     const explicit = number(data.proficient), traits = record(record(system.traits).weaponProf).value;

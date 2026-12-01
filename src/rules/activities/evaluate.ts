@@ -1,3 +1,4 @@
+import {activityOriginAbility} from './context';
 import {executionExpressions} from '../shared/phase-values';
 import {formulaAnnotationData} from '../shared/dice-expression';
 import {activityResponseCells} from './responses';
@@ -21,7 +22,7 @@ import type { RuleCell, RuleSection } from '../model';
 import type { RulesContext } from '../shared/context';
 import type { CastingResult } from '../shared/casting';
 import { record, text, number, itemName } from '../shared/source';
-import { resourceFormulaBindings, resourceSummary, recoverySummary } from '../shared/resources';
+import { preparedActivityResourceBindings, resourceFormulaBindings, resourceSummary, recoverySummary } from '../shared/resources';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 import { prepareActivityDamageSource606,prepareDamageSource606,type DamageSourceFact606 } from '../../logic/preparation/damage-source';
 
@@ -73,8 +74,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             let calculation = dc.calculation===''?'':text(dc.calculation) ?? (type === 'save' ? 'initial' : '');
             if (calculation === 'initial') calculation = isSpell ? 'spellcasting' : '';
             const targets = Array.isArray(save.ability) ? save.ability.filter((v): v is string => typeof v === 'string') : [];
-            const ability = ['save', 'check'].includes(type) ? ABILITIES.includes(calculation) ? calculation : calculation === 'spellcasting' ? castingAbility
-                : type === 'check' ? text(save.ability) : targets[0] ?? null : isSpell ? castingAbility : null;
+            const ability = activityOriginAbility(item,activity,castingAbility);
             const profile = type === 'attack' ? attackProfile(context, item, activity, castingAbility) : null;
             const preparedProfile = type === 'attack' ? attackProfile(context, item, activity, castingAbility, '', undefined, 'prepared') : null;
             const bindings: Record<string, number> = { ...context.bindings, ...preparedProfile?.bindings };
@@ -84,7 +84,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             else if (!ability && !profile && !(isSpell || calculation === 'spellcasting')) bindings.mod = 0;
             if (isSpell && number(data.level) !== null) bindings['item.level'] = defaultLevel;
             const level = number(data.levels); if (level !== null) bindings['item.levels'] = level;
-            Object.assign(bindings,resourceFormulaBindings(item,bindings,casting.slots,context.expressions));
+            Object.assign(bindings,resourceFormulaBindings(item,bindings,casting.slots,context.expressions),preparedActivityResourceBindings(context,item,activity,bindings,preparedProfile?.ability??ability));
             const field = (id: string, label: string, value: RuleCell['value'], note = NOTE, state: RuleCell['state'] = 'base'): RuleCell => ({ id, label, value, state: value === null ? 'pending' : state, note });
             const cells: RuleCell[] = [field('type', 'Activity type', record(raw).type==='forward'?`Forward → ${type}`:type, 'Recorded activity definition.', 'source')];
             if (linked.linked) cells.push(field('linked-source', 'Cast from', linked.reason ? null : itemName(linked.item!), linked.reason ?? `Configured cast level ${defaultLevel}. Review resources to spend the granting item’s costs; no automatic caster slot.`));
