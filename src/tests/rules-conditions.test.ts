@@ -57,3 +57,27 @@ delete danger.effects[1].duration;
 danger.effects[1].system.conditions=JSON.stringify({k:'statuses.poisoned',v:1});
 assert.ok(evaluateCharacter(danger,options).calculation?.issues.some(issue=>issue.includes('Effect condition')),'Circular/status-dependent providers stay explicit');
 console.log('D&D conditions: edition-aware exhaustion, settings, checks, cover, movement and mode cancellation PASS');
+
+// Native getRollData supplies active status values to configured roll rules;
+// absent known statuses are undefined, and exhaustion reports its level even
+// when its automatic penalties are disabled.
+{
+ const source:any={type:'character',system:{abilities:{str:{value:16},con:{value:14}}},items:[
+  {_id:'fighter',type:'class',system:{identifier:'fighter',levels:5}},
+  {_id:'feature',type:'feat',name:'Condition formula',system:{activities:{utility:{type:'utility',roll:{formula:'@statuses.exhaustion'}}}}},
+ ],effects:[condition('poisoned'),condition('exhaustion',2),{system:{changes:[
+  {key:'check',type:'dnd5e.bonus',value:'2',conditions:JSON.stringify({k:'statuses.poisoned',v:1})},
+  {key:'check',type:'dnd5e.bonus',value:'3',conditions:JSON.stringify({o:'NOT',v:{k:'statuses.poisoned',v:1}})},
+ ]}}]};
+ const options={rulesVersion:'modern' as const,proficiencyMode:'bonus' as const,disableExhaustion:true};
+ const {findRoll,rollFormula}=await import('../rules/shared/rolls');
+ const {findFormulaRoll,formulaRoll}=await import('../rules/activities/formulas');
+ const before=structuredClone(source),model=evaluateCharacter(source,options);
+ assert.equal(rollFormula(findRoll(model,'ability:str')!),'2d20kl1+5');
+ assert.equal(formulaRoll(findFormulaRoll(model,'activity:feature:utility:roll')!),'2');
+ assert.deepEqual(source,before);
+ source.effects[0].disabled=true;
+ assert.equal(rollFormula(findRoll(evaluateCharacter(source,options),'ability:str')!),'1d20+6','Absent status uses native undefined rather than an unknown predicate');
+ source.effects[0].disabled=false;source.effects[0].duration={seconds:60};
+ assert.equal(rollFormula(findRoll(evaluateCharacter(source,options),'ability:str')!),null,'Unresolved timed providers cannot prove a status present or absent');
+}

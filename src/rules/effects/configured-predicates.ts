@@ -1,3 +1,4 @@
+import {conditionRollValues} from '../shared/conditions';
 import type {RuleFilterRead606} from '../../logic/preparation/constant-filters';
 import type {RulesContext} from '../shared/context';
 import {record,pathValue} from '../shared/source';
@@ -9,6 +10,7 @@ import {ITEM_PREDICATE_SCALARS,ITEM_PREDICATE_SETS} from './item-predicates';
  * no arbitrary source traversal, flags, target actors or implicit zero values. */
 export function configuredPredicateData(context:RulesContext,item:Record<string,unknown>|undefined,bindings:Record<string,number>) {
     const result:Record<string,RuleFilterRead606|null>=Object.create(null);
+    for(const [key,value]of Object.entries(conditionRollValues(context)))result[key]=value===null?null:typeof value==='number'?{key,value,origin:'source'}:{key,kind:'scalar',value:undefined,origin:'configured-roll'};
     const prepared=context.preparedFormulaInputs??context;
     const data=record(item?.system),resources=item?resourceFormulaBindings(item,prepared.bindings,[],prepared.expressions):{};
     const scalar=(key:string,value:unknown):RuleFilterRead606|null=>

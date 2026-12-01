@@ -19,6 +19,16 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — current-character status roll context
+
+A poisoned-status conditional bonus previously made an otherwise known check
+unavailable. Shared configured-roll predicates now resolve active/absent statuses,
+and roll formulas can read an active exhaustion level even when penalties are
+disabled. The regression covers both branches, unknown timed providers and
+source integrity; condition, roll-rule and damage-rule suites pass. Initial-effect
+status dependencies and concentration runtime counts remain separate gaps.
+No native/operator acceptance or capability-score promotion.
+
 ## November30 — prepared activity resource references
 
 Fresh attack/damage/utility formulas now read prepared item and activity use

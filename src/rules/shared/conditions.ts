@@ -1,3 +1,4 @@
+import {CONDITION_STATUS_LABELS_606} from '../../logic/native/6.0.6/condition-identities';
 import type { EffectPlan } from '../effects/plan';
 import type { RulesContext } from './context';
 import { number, record } from './source';
@@ -5,7 +6,7 @@ import { number, record } from './source';
 /** Native6.1.2 condition families. The legacy edition adds graded exhaustion. */
 const NO_MOVEMENT = ['grappled', 'paralyzed', 'petrified', 'restrained', 'unconscious'];
 export interface ConditionState {
-    statuses: Set<string>; exhaustion: number; rollReduction: number; speedReduction: number;
+    statuses: Set<string>; levels:Record<string,number>; exhaustion: number; rollReduction: number; speedReduction: number;
     noMovement: boolean; crawl: boolean; halfMovement: boolean; halfHealth: boolean; cover: number;
     checkDisadvantage: boolean; saveDisadvantage: boolean; physicalDisadvantage: boolean;
     dexSaveAdvantage: boolean; dexSaveDisadvantage: boolean; initiativeAdvantage: boolean; initiativeDisadvantage: boolean;
@@ -35,7 +36,7 @@ export function prepareConditions(context: RulesContext, plan: EffectPlan): Cond
     const exhaustion = exhaustionPresent && context.options.disableExhaustion === false && context.options.rulesVersion ? level : 0;
     if (exhaustion === 6) statuses.add('dead');
     const noMovement = NO_MOVEMENT.some(status => statuses.has(status)) || legacy && (statuses.has('stunned') || exhaustion >= 5);
-    return { statuses, exhaustion, issues, noMovement, crawl: statuses.has('prone') || statuses.has('exceedingCarryingCapacity'),
+    return { statuses, levels:level?{exhaustion:level}:{}, exhaustion, issues, noMovement, crawl: statuses.has('prone') || statuses.has('exceedingCarryingCapacity'),
         rollReduction: legacy ? 0 : -2 * exhaustion, speedReduction: legacy ? 0 : 5 * exhaustion,
         halfMovement: legacy && exhaustion >= 2, halfHealth: legacy && exhaustion >= 4,
         cover: statuses.has('coverThreeQuarters') ? 5 : statuses.has('coverHalf') ? 2 : 0,
@@ -59,4 +60,23 @@ export function conditionCheckModes(context: RulesContext, kind: 'check' | 'save
     return kind === 'save'
         ? [state.saveDisadvantage || physical && state.physicalDisadvantage || ability === 'dex' && state.dexSaveDisadvantage ? -1 : 0, ability === 'dex' && state.dexSaveAdvantage ? 1 : 0]
         : [state.checkDisadvantage || physical && state.physicalDisadvantage ? -1 : 0];
+}
+
+/** Native Actor.getRollData status values. Absence is an undefined property,
+ * not a fabricated zero. Unknown/timed providers and concentration counts need
+ * qualified context; registered binary statuses and exhaustion are local. */
+const ROLL_STATUS_IDS=[...new Set([...Object.keys(CONDITION_STATUS_LABELS_606),
+    'antimagic','burrowing','concentrating','coverHalf','coverThreeQuarters','coverTotal',
+    'ethereal','flying','hiding','hovering','marked','sleeping','stable','bloodied',
+    'encumbered','heavilyEncumbered','exceedingCarryingCapacity'])];
+export function conditionRollValues(context:RulesContext):Record<string,number|undefined|null>{
+    const state=context.conditions;
+    return Object.fromEntries(ROLL_STATUS_IDS.map(status=>{
+        const key=`statuses.${status}`;
+        if(!state||state.issues.length||status==='concentrating')return [key,null];
+        return [key,!state.statuses.has(status)?undefined:status==='exhaustion'?state.levels.exhaustion??null:1];
+    }));
+}
+export function conditionFormulaBindings(context:RulesContext):Record<string,number>{
+    return Object.fromEntries(Object.entries(conditionRollValues(context)).filter((row):row is [string,number]=>typeof row[1]==='number'));
 }

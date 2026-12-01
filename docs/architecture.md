@@ -2,6 +2,13 @@
 
 ## Current rules architecture
 
+Configured roll predicates distinguish active, absent and unresolved current-character
+statuses. Active binary statuses bind to1; exhaustion binds to its actual level,
+independent of optional penalties. Known absent statuses remain undefined for
+predicates, not invented numeric zeroes. Timed/unknown status providers and runtime
+concentration counts remain unavailable. This roll snapshot does not expand the
+initial-effect predicate phase.
+
 Prepared item/activity use counters are shared formula inputs. Item limits are
 resolved first, then activity limits with their original ability modifier; fresh
 rolls retain these counters while reading current actor bonuses. Spending, rest

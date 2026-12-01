@@ -35,7 +35,7 @@ import { projectEffects } from './effects/project';
 import { effectiveMaximumHP, hitDicePools } from './shared/health';
 import { attachSourceControls, itemControls } from './shared/controls';
 import { attachCheckRolls } from './shared/rolls';
-import { prepareConditions } from './shared/conditions';
+import { prepareConditions, conditionFormulaBindings } from './shared/conditions';
 import { cachedFormulaTarget, retainedFormulas } from './effects/final-formulas';
 import { projectFinalNumbers } from './effects/final';
 import { finalCell } from './shared/phase-values';
@@ -217,6 +217,7 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     context.itemIssues = enchanted.unresolvedItems;
     context.modeStates = projection.modeStates;
     context.conditions = prepareConditions(context, effects);
+    Object.assign(context.bindings,conditionFormulaBindings(context));
     // Native prepareSpellcastingAbility caches the configured actor ability
     // modifier before final effects. Do not recalculate it after a late score change.
     const spellAbility=text(record(record(context.actor.system).attributes).spellcasting);
