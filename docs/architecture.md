@@ -34,7 +34,8 @@ concentration counts remain unavailable. This roll snapshot does not expand the
 initial-effect predicate phase.
 
 Prepared item/activity use counters are shared formula inputs. Item limits are
-resolved first, then activity limits with their original ability modifier; fresh
+resolved against the completed actor snapshot before final actor effects, then
+activity limits with their original ability modifier; fresh
 rolls retain these counters while reading current actor bonuses. Spending, rest
 limits and enchantment substitution reuse that context. Unknown capacities remain
 unavailable. Rest recovery formulas still use native item context rather than

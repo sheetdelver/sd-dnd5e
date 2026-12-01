@@ -1,7 +1,7 @@
 import type { RuleCell, RuleEdit, RuleGroup, RuleSection } from '../model';
 import type { RulesContext } from './context';
 import { number, pathValue, record, text } from './source';
-import {resourceMaximum,resourceFormulaBindings} from './resources';
+import {resourceMaximum,preparedResourceBindings} from './resources';
 
 /** Deliberate source edits, not calculated-stat persistence or automatic consumption. */
 export function editValue(edit: RuleEdit, value: unknown): string | number | boolean | null {
@@ -36,7 +36,7 @@ export function attachSourceControls(context: RulesContext, groups: RuleGroup[])
 export function itemControls(item: Record<string, unknown>, section: RuleSection, context: RulesContext): void {
     const itemId = text(item._id); if (!itemId || record(item.system).identified === false) return;
     for (const cell of section.cells) {
-        if (cell.id === 'uses') cell.edit = resourceEdit(item, 'system.uses', record(item.system).uses, resourceFormulaBindings(item,context.bindings,[],context.expressions), 'Uses remaining',context.expressions);
+        if (cell.id === 'uses') cell.edit = resourceEdit(item, 'system.uses', record(item.system).uses, preparedResourceBindings(context,item), 'Uses remaining',context.expressions);
         const fields: Record<string, [string, RuleEdit['kind']]> = { equipped: ['system.equipped', 'boolean'], attuned: ['system.attuned', 'boolean'], quantity: ['system.quantity', 'number'], prepared: ['system.prepared', 'number'] };
         const field = fields[cell.id];
         if (field && (typeof cell.value === 'number' || typeof cell.value === 'boolean')) cell.edit = { label: cell.label, itemId, path: field[0], kind: field[1], value: cell.value, min: 0, ...(cell.id === 'prepared' ? { max: 2 } : {}) };

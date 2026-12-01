@@ -19,6 +19,17 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — completed resource capacity inputs
+
+Item and activity maxima now share the completed actor snapshot before final
+actor effects. Formula-based HP, AC and ability references resolve consistently
+for item rows, activity rows, edit limits, spending, scaling, recovery, predicates
+and enchantment substitution. Fresh action formulas still see later actor changes;
+those changes do not rebuild prepared capacities. A composed regression failed
+before the correction and now checks both pools, spending, recovery and source
+integrity. Native6.1.2 Actor.applyActiveEffects(final) and
+ActivitiesTemplate.prepareFinalActivityData establish this preparation boundary.
+
 ## November30 — canonical exhaustion references
 
 The native actor exhaustion field now comes from the same exact Condition identity

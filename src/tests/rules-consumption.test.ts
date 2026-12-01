@@ -321,3 +321,24 @@ console.log('Variable activity strength: native scaling value, remaining pool li
  assert.equal(evaluateCharacter(s,{rulesVersion:'modern'}).groups.find(g=>g.id==='features')!.sections.find(section=>section.itemId==='power')!.cells.find(cell=>cell.id==='uses')?.value,null,'A random maximum is not invented during preparation');
  assert.ok(plan(s).issues.some(issue=>issue.includes('unresolved uses')));
 }
+
+// Native final item/activity preparation sees completed actor fields, but not
+// subsequent final actor effects. All resource consumers must share that snapshot.
+{
+ const {planRecovery}=await import('../rules/shared/recovery');
+ const {findFormulaRoll,formulaRoll}=await import('../rules/activities/formulas');
+ const s:any={_id:'hero',type:'character',system:{abilities:{int:{value:18}},attributes:{hp:{max:20,value:20},ac:{override:15}}},items:[
+  {_id:'wizard',type:'class',system:{identifier:'wizard',levels:5}},
+  {_id:'pool',name:'Prepared pool',type:'feat',system:{uses:{max:'@attributes.hp.max + @abilities.int.mod',spent:2,recovery:[{period:'lr',type:'recoverAll'}]},activities:{use:{type:'utility',uses:{max:'@item.uses.max + @attributes.ac.value',spent:1,recovery:[{period:'lr',type:'recoverAll'}]},consumption:{targets:[{type:'itemUses',value:'1'},{type:'activityUses',value:'1'}]},roll:{formula:'@item.uses.max + @activity.uses.max + @attributes.hp.max'}}}}}
+ ],effects:[{system:{changes:[{key:'system.attributes.hp.max',type:'add',phase:'final',value:'10'},{key:'system.abilities.int.mod',type:'add',phase:'final',value:'2'}]}}]};
+ const options={rulesVersion:'modern' as const},original=JSON.stringify(s),p=prepareCharacterContext(s,options);
+ const model=evaluateCharacter(s,options),row=model.groups.flatMap(group=>group.sections).find(row=>row.itemId==='pool')!;
+ assert.equal(row.cells.find(cell=>cell.id==='uses')?.value,'22 / 24');
+ const roll=findFormulaRoll(model,'activity:pool:use:roll');assert.equal(roll?formulaRoll(roll):null,'93','24 item maximum +39 activity maximum +30 current actor max');
+ const spend=planConsumption(p.context,p.sourceContext,'pool','use','',p.actorIssues);
+ assert.deepEqual(spend.issues,[]);
+ assert.deepEqual(spend.changes.filter(row=>row.itemId==='pool').map(row=>[row.path,row.after]),[['system.uses.spent',3],['system.activities.use.uses.spent',2]]);
+ const rest=planRecovery(s,options,'long',false);
+ assert.deepEqual(rest.changes.filter(row=>row.itemId==='pool').map(row=>[row.path,row.after]),[['system.uses.spent',0],['system.activities.use.uses.spent',0]]);
+ assert.equal(JSON.stringify(s),original);
+}

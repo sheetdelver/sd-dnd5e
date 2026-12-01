@@ -34,6 +34,13 @@ export function resourceFormulaBindings(item:Record<string,unknown>,base:Record<
     return bindings;
 }
 
+/** Item capacities use completed actor preparation before final actor effects.
+ * Explicit item/scaling choices may be supplied by a cloned activity context. */
+export function preparedResourceBindings(context:RulesContext,item:Record<string,unknown>,local:Record<string,number>={},slots:{key:string;maximum:number|null;current:number|null}[]=[]):Record<string,number>{
+    const inputs=context.preparedFormulaInputs??context;
+    return resourceFormulaBindings(item,{...inputs.bindings,...local},slots,inputs.expressions);
+}
+
 /** Native item uses precede activity uses, before final actor effects. Return
  * only item/activity leaves so fresh actor roll inputs cannot be overwritten.
  * The activity's original ability supplies its prepared capacity modifier. */

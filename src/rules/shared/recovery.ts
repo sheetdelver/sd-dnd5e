@@ -1,5 +1,5 @@
 import {preparedActivityContext} from '../activities/context';
-import {resourceFormulaBindings,resourceMaximum} from './resources';
+import {preparedResourceBindings,resourceMaximum} from './resources';
 import {executionPeriods,executionExpressions} from './phase-values';
 import {exhaustionCondition} from './conditions';
 import {ownedEffectRemoval,restExpiry} from './rest-expiry';
@@ -102,7 +102,7 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
     for (const item of context.owned) {
         const data = record(item.system), id = text(item._id);
         if (!id || data.identified === false) continue;
-        const bindings = resourceFormulaBindings(item,context.bindings,[],context.expressions);
+        const bindings = preparedResourceBindings(context,item);
         const pools = [{ name: itemName(item), path: 'system.uses', uses: record(data.uses), activity:undefined as Record<string,unknown>|undefined }, ...Object.entries(record(data.activities)).map(([key, value]) => ({ name: `${itemName(item)} · ${text(record(value).name) ?? key}`, path: `system.activities.${key}.uses`, uses: record(record(value).uses), activity:record(value) }))];
         for (const pool of pools) {
             const rows = Array.isArray(pool.uses.recovery) ? pool.uses.recovery.map(record) : [];

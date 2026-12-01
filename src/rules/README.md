@@ -179,7 +179,7 @@ typed damage or change critical/scaling semantics.
 
 Activity responses reuse `shared/rolls.ts` and `activities/responses.ts` for current-character ability, skill, tool and save rolls. Native tool defaults live in `items/tools/abilities.ts`; target requests and outcome application remain separate.
 
-`activities/context.ts` and `shared/resources.ts` share prepared item/activity counters and native activity ability selection across limits, rolls, spending, recovery and permanent enchantment substitution. Fresh actor inputs must not rederive cached capacities.
+`activities/context.ts` and `shared/resources.ts` share prepared item/activity counters and native activity ability selection across limits, rolls, spending, recovery and permanent enchantment substitution. Capacities resolve against completed pre-final actor values, including HP and AC. Fresh actor inputs must not rederive cached capacities.
 
 `shared/conditions.ts` supplies qualified current-character status values to configured roll predicates and formulas. Absence is distinct from unknown applicability; exhaustion levels stay separate from automation settings.
 

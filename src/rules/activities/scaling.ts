@@ -4,7 +4,7 @@ import {executionBindings} from '../shared/phase-values';
 import {number, record} from '../shared/source';
 import {boundFormula} from './formulas';
 import {deterministicFormula606 as formula} from '../../logic/preparation/deterministic-formula';
-import {resourceFormulaBindings} from '../shared/resources';
+import {preparedResourceBindings} from '../shared/resources';
 
 /** Native6.1.2 Scaling: formulas stringify to increase + 1, not increase. */
 export function scalingBindings(increase: number) {
@@ -28,7 +28,7 @@ export function activityScalingMaximum(context: RulesContext, item: Record<strin
     if (level !== undefined) base['item.level'] = level;
     // Item capacities are prepared before final actor effects; the limit's own
     // actor/scale references are fresh, while @item.uses remains cached.
-    const bindings = {...resourceFormulaBindings(item,context.bindings,[],context.expressions),...base};
+    const bindings = {...preparedResourceBindings(context,item),...base};
     const expression = typeof raw === 'number' ? String(raw) : typeof raw === 'string' ? boundFormula(raw, bindings, executionExpressions(context)) : null;
     return expression === null ? null : formula(expression, {});
 }

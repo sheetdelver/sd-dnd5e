@@ -6,7 +6,7 @@ import { advancements } from './progression';
 import { itemName, record, sourceCell, text } from './source';
 import { baseMaximumHP, baseHitDice } from './health';
 
-import { resourceSummary, recoverySummary, resourceFormulaBindings } from './resources';
+import { resourceSummary, recoverySummary, preparedResourceBindings } from './resources';
 interface Result { value: RuleCell['value']; state?: RuleCell['state']; note?: string }
 type Operation = (source: Record<string, unknown>, context: RulesContext, activities?: readonly RuleSection[]) => Result;
 const wait = (note: string): Result => ({ value: null, state: 'pending', note });
@@ -46,7 +46,7 @@ const operations: Partial<Record<NonNullable<FieldMap['operation']>, Operation>>
         return root === null ? wait('The feature’s recorded origin is missing or ambiguous.')
             : { value: root && root !== source ? itemName(root) : 'Independent feature', state: 'source' };
     },
-    'resource-uses': (source, context) => resourceSummary(record(source.system).uses, resourceFormulaBindings(source,context.bindings,[],context.expressions),context.expressions),
+    'resource-uses': (source, context) => resourceSummary(record(source.system).uses, preparedResourceBindings(context,source),context.expressions),
     'grant-resources': (source, context) => {
         const children = (context.grants.get(source) ?? []).filter(item => text(record(record(item.system).uses).max));
         if (!children.length) return { value: 'No linked resource pools', state: 'source' };

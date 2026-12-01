@@ -22,7 +22,7 @@ import type { RuleCell, RuleSection } from '../model';
 import type { RulesContext } from '../shared/context';
 import type { CastingResult } from '../shared/casting';
 import { record, text, number, itemName } from '../shared/source';
-import { preparedActivityResourceBindings, resourceFormulaBindings, resourceSummary, recoverySummary } from '../shared/resources';
+import { preparedActivityResourceBindings, preparedResourceBindings, resourceSummary, recoverySummary } from '../shared/resources';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 import { prepareActivityDamageSource606,prepareDamageSource606,type DamageSourceFact606 } from '../../logic/preparation/damage-source';
 
@@ -48,7 +48,7 @@ function costCells(item: Record<string, unknown>, activity: Record<string, unkno
         if (type === 'itemUses' || type === 'material') {
             const owned = target ? resolveItem(target, context) : item;
             if (!owned) return { ...base, note: 'Referenced resource is missing, ambiguous or concealed. No content lookup or same-name substitution is performed.' };
-            const count = type === 'itemUses' ? resourceSummary(record(owned.system).uses,resourceFormulaBindings(owned,context.bindings,[],context.expressions),context.expressions).value : number(record(owned.system).quantity);
+            const count = type === 'itemUses' ? resourceSummary(record(owned.system).uses,preparedResourceBindings(context,owned),context.expressions).value : number(record(owned.system).quantity);
             return { ...base, state: 'base', value: `${quantity} ${type === 'itemUses' ? 'use(s)' : 'item(s)'}: ${itemName(owned)}`, detail: count === null ? 'Pool amount unresolved' : `Pool: ${count}` };
         }
         if (type === 'hitDice') return { ...base, state: 'source', value: `${quantity} hit dice (${target ?? 'no pool selected'})`, note: 'Review resource cost to check remaining hit dice.' };
@@ -84,7 +84,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             else if (!ability && !profile && !(isSpell || calculation === 'spellcasting')) bindings.mod = 0;
             if (isSpell && number(data.level) !== null) bindings['item.level'] = defaultLevel;
             const level = number(data.levels); if (level !== null) bindings['item.levels'] = level;
-            Object.assign(bindings,resourceFormulaBindings(item,bindings,casting.slots,context.expressions),preparedActivityResourceBindings(context,item,activity,bindings,preparedProfile?.ability??ability));
+            Object.assign(bindings,preparedResourceBindings(context,item,Object.fromEntries(Object.entries(bindings).filter(([key])=>key.startsWith('item.')||key.startsWith('scaling'))),casting.slots),preparedActivityResourceBindings(context,item,activity,bindings,preparedProfile?.ability??ability));
             const field = (id: string, label: string, value: RuleCell['value'], note = NOTE, state: RuleCell['state'] = 'base'): RuleCell => ({ id, label, value, state: value === null ? 'pending' : state, note });
             const cells: RuleCell[] = [field('type', 'Activity type', record(raw).type==='forward'?`Forward → ${type}`:type, 'Recorded activity definition.', 'source')];
             if (linked.linked) cells.push(field('linked-source', 'Cast from', linked.reason ? null : itemName(linked.item!), linked.reason ?? `Configured cast level ${defaultLevel}. Review resources to spend the granting item’s costs; no automatic caster slot.`));

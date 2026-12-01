@@ -125,14 +125,17 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
     if (ci === undefined || Array.isArray(ci)) setProjectedValue(actor, 'system.traits.ci.value',
         [...new Set([...(Array.isArray(ci) ? ci : []), ...(context.conditions?.statuses.has('petrified') ? ['poisoned', 'diseased'] : [])])]);
     const bindings = { ...context.bindings };
-    for (const [key, value] of Object.entries(phaseNumbers)) if (value !== null) bindings[key] = value;
+    for (const [key, value] of Object.entries(phaseNumbers)) {if(value===null)delete bindings[key];else bindings[key]=value;}
     return { ...context, actor, phaseNumbers, bindings };
 }
 
 export function projectFinalNumbers(context: RulesContext): {
     phaseContext: RulesContext; plan: EffectPlan; armor?:FinalArmorResult; numeric: NumericEffectResult[]; formulas: FinalFormulaResult[]; modes: FinalModeResult[]; traits: FinalTraitResult[]; flags: FinalFlagResult[]; issues: string[]; applied: number;
 } {
-    const phaseContext = finalPhaseContext(context), plan = planEffects(phaseContext), issues = [...plan.issues];
+    const phaseContext = finalPhaseContext(context);
+    context.preparedFormulaInputs={bindings:{...phaseContext.bindings},expressions:{...context.expressions}};
+    phaseContext.preparedFormulaInputs=context.preparedFormulaInputs;
+    const plan = planEffects(phaseContext), issues = [...plan.issues];
     const numericPlan: EffectPlan = { ...plan, entries: plan.entries.map(entry => ({ ...entry,
         changes: entry.changes.map(change => ({ ...change, key: normalizedTarget(change.key) }))
             .filter(change => change.phase === 'final' && finalNumericTarget(change.key,phaseContext)),
