@@ -270,6 +270,11 @@ with enchantment application. Stored increases reach damage, criticals, utility
 formulas and default amount selections; cantrips retain character-derived Scaling
 while explicit item-level flags keep their native precedence. Invalid or
 out-of-bounds defaults remain unavailable instead of silently using base values.
+Explicit damage increases remain separate from roll-data references: linked spells
+prefer the configured Cast delta for `@scaling`, even when selected damage dice
+use a higher cast level. Bonuses, critical extras, damage predicates and resource
+formulas share that rule. The clone flag controls `@item.level`; zero usage
+increase preserves its existing value or linked fallback.
 
 Check/Save activities expose current-character rolls and an optional owned-character
 response action. Associated
@@ -904,8 +909,10 @@ Rest and spending share the document-change driver and scoped review lifecycle.
 Reopening an unexecuted review checks status before enabling confirmation again.
 Neither operation promises cross-client atomicity. Upcast costs support additive
 numeric amount/slot-level scaling and deterministic additive scaling formulas,
-following native per-term arithmetic. Complex scaling, random/negative costs,
-cast/forward activities and combat-only pools require manual handling.
+following native per-term arithmetic. Bounded dice costs and signed restoration
+use the shared roll receipt and journal. Existing linked Cast/Forward methods
+retain their source-owned costs and explicit selected increases. Unqualified
+formulas and combat-only pools require manual handling.
 Spending does not perform native use hooks, action economy, targeting or effects.
 
 Rolling does not spend resources or apply target effects. Weapon setup choices share

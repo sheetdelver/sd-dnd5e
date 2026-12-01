@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed usage scaling, SpellData scaling/getRollData, Item5e scaling/getRollData, Scaling and DamageData.scaledFormula methods executed offline. Base roll data, grant lookup, clone flag update and empty final preparation are explicit collaborators. Explicit damage strength models _processDamagePart rollConfig.scaling precedence; reference values remain Item roll data. No native use lifecycle, browser or dice roll.",
+  "rows": [
+    {
+      "id": "linked-upcast",
+      "base": 1,
+      "configured": 2,
+      "selected": 3,
+      "usageIncrease": 3,
+      "rollLevel": 4,
+      "formulaIncrease": 1,
+      "formulaValue": 2,
+      "explicitDamage": "5d6 + @scaling",
+      "defaultDamage": "3d6 + @scaling"
+    },
+    {
+      "id": "linked-baseline",
+      "base": 1,
+      "configured": 1,
+      "selected": 3,
+      "usageIncrease": 3,
+      "rollLevel": 4,
+      "formulaIncrease": 3,
+      "formulaValue": 4,
+      "explicitDamage": "5d6 + @scaling",
+      "defaultDamage": "5d6 + @scaling"
+    },
+    {
+      "id": "linked-configured",
+      "base": 1,
+      "configured": 4,
+      "selected": 0,
+      "usageIncrease": 0,
+      "rollLevel": 4,
+      "formulaIncrease": 3,
+      "formulaValue": 4,
+      "explicitDamage": "2d6 + @scaling",
+      "defaultDamage": "5d6 + @scaling"
+    }
+  ]
+}

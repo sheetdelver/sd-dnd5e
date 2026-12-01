@@ -110,6 +110,37 @@ assert.equal(JSON.stringify(actor), before, 'Calculations and review preserve al
     assert.deepEqual(plan(changed).changes, []);
 }
 
+// Installed native oracle: selected damage strength and Item roll-data scaling
+// are separate. A configured linked level outranks the selected clone flag only
+// for formula references; ordinary upcast dice still use the selected strength.
+{
+    const a=structuredClone(actor),grant=a.items[1],spell=a.items[2];
+    grant.system.uses.max='20';
+    grant.system.activities.cast.consumption.scaling={allowed:true,max:'4'};
+    spell.system.damage={bonus:'@scaling'};
+    spell.system.activities.attack.damage.critical={bonus:'@scaling.increase'};
+    spell.system.activities.attack.consumption.targets=[{type:'itemUses',target:'wand',value:'@scaling'}];
+    const original=JSON.stringify(a);
+    const profile=findFormulaRoll(evaluateCharacter(a,options),'activity:cache:attack:damage-0')!;
+    assert.equal(formulaRoll(profile,{castLevel:'4'}),'5d6+((2))','Selected three-step damage, configured one-step formula scaling');
+    assert.equal(plan(a,{},'4').changes[0].after,6,'Own formula2 plus grant cost4');
+    assert.equal(formulaRoll(profile,{castLevel:'4',damageMode:'critical'}),'10d6+2+(1)','Critical extra formula uses the configured increase');
+    const filtered=structuredClone(a);
+    filtered.effects=[{system:{changes:[{key:'damage',type:'dnd5e.bonus',value:'7',conditions:JSON.stringify({k:'roll.scaling.increase',v:1})}]}}];
+    assert.equal(formulaRoll(findFormulaRoll(evaluateCharacter(filtered,options),'activity:cache:attack:damage-0')!,{castLevel:'4'}),'5d6 + (7)+((2))','Damage predicates use the same roll-data scaling');
+    assert.equal(JSON.stringify(a),original);
+    grant.system.activities.cast.spell.level=1;
+    const ordinary=findFormulaRoll(evaluateCharacter(a,options),'activity:cache:attack:damage-0')!;
+    assert.equal(formulaRoll(ordinary,{castLevel:'4'}),'5d6+((4))','Without a higher configured level, selected scaling supplies formulas');
+    assert.equal(plan(a,{},'4').changes[0].after,8);
+    // Zero usage scaling retains an existing item-level flag.
+    spell.system.activities.attack.consumption.spellSlot=false;
+    spell.system.activities.attack.consumption.targets=[{type:'itemUses',target:'wand',value:'@item.level'}];
+    grant.system.activities.cast.spell.level=1;
+    spell.flags.dnd5e.scaling=2;
+    assert.equal(plan(a).changes[0].after,3,'Zero usage increase retains preset item level');
+}
+
 for (const mutate of [
     (a: any) => {a.items[1].system.uses.spent = 6;},
     (a: any) => {a.items[1].system.activities.cast.spell.uuid = 'Compendium.test.spells.Item.changed';},

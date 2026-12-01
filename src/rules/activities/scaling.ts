@@ -15,14 +15,28 @@ export function scalingBindings(increase: number) {
 }
 
 /** Native6.1.2 SpellData.scalingIncrease / CharacterData.cantripLevel.
- * Cantrip roll data scales with total character level, independently of the
- * selected resource-cost increase. NPC and unknown character levels stay unknown.
+ * Roll-data references are separate from explicit damage/cost scaling steps.
+ * Linked leveled spells prefer the configured Cast delta; cantrips use character
+ * level. Full source/copy eligibility remains in linkedSpell, outside this
+ * low-level lookup (which also participates in resource-limit preparation).
  */
 export function formulaScaling(context: RulesContext, item: Record<string, unknown>, increase: number): number | null {
-    if (item.type !== 'spell' || number(record(item.system).level) !== 0) return increase;
-    const level=executionLevel(context);
-    return context.actor.type === 'character' && level !== null
-        ? Math.floor((level + 1) / 6) : null;
+    if (item.type !== 'spell') return increase;
+    const base=number(record(item.system).level);
+    if (base === 0) {
+        const level=executionLevel(context);
+        return context.actor.type === 'character' && level !== null
+            ? Math.floor((level + 1) / 6) : null;
+    }
+    const flag=record(record(item.flags).dnd5e).cachedFor;
+    if (flag == null || flag === '') return increase;
+    const match=typeof flag==='string'?/^\.Item\.([A-Za-z0-9_-]+)\.Activity\.([A-Za-z0-9_-]+)$/.exec(flag):null;
+    const sources=match?context.owned.filter(source=>source._id===match[1]):[];
+    if (base===null || sources.length!==1) return null;
+    const activity=record(record(record(sources[0].system).activities)[match![2]]);
+    if (activity.type!=='cast') return null;
+    const configured=number(record(activity.spell).level);
+    return configured!==null && configured>base ? configured-base : increase;
 }
 
 /** Deterministic activity-limit context. Unknown/runtime references stay unresolved. */

@@ -63,6 +63,11 @@ minimum/maximum compilation retains per-result modifier order with a1000-result
 bound; unavailable maxima cannot produce a misleading powerful critical. Formula
 scaling never samples dice or requires a terminating deterministic minimum.
 
+Linked spell formula scaling is resolved centrally in `activities/scaling.ts`.
+The configured Cast delta takes precedence for formula references; explicit
+selected damage/cost increases remain separate. Damage bonuses, critical extras,
+roll predicates and resource reviews consume the same qualified context.
+
 ## Organization
 
 - `classes/<identifier>` and `species/<identifier>` share schema maps and supply

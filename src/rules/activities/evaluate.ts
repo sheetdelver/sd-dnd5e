@@ -131,7 +131,8 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                 const choice=modes.find(choice=>choice.value===mode),attackMode=choice?.mode??mode;
                 const selected=profile?attackProfile(context,item,activity,castingAbility,attackMode,choice?.ammunition):null;
                 const ammo=ammunitionDamage(context,choice?.ammunition),replace=record(record(choice?.ammunition?.system).damage).replace===true&&baseIndex!==-1;
-                const ruleBindings={...executionBindings(context, bindings, selected?.ability ?? ability),...selected?.bindings,...scalingBindings(increase),...(isSpell?{'item.level':castLevel}:{})};
+                const formulaIncrease=formulaScaling(context,item,increase);
+                const ruleBindings={...executionBindings(context, bindings, selected?.ability ?? ability),...selected?.bindings,...(formulaIncrease===null?{}:scalingBindings(formulaIncrease)),...(isSpell?{'item.level':castLevel}:{})};
                 const parts=damageParts.map((part,index)=>{
                     const base=replace&&ammo.value?.formula?ammo.value:part.fact.value;
                     const source=part.role==='base'?weaponDamageSource(item,base,attackMode):part.role==='ammunition'?ammo.value:part.fact.value;
@@ -182,7 +183,8 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                             rawFormula += `+(${value})`;
                         }
                     }
-                    const currentBindings = { ...executionBindings(context, bindings, selectedProfile?.ability ?? ability), ...selectedProfile?.bindings, ...(increase === null ? {} : scalingBindings(increase)) };
+                    const formulaIncrease=increase===null?null:formulaScaling(context,item,increase);
+                    const currentBindings = { ...executionBindings(context, bindings, selectedProfile?.ability ?? ability), ...selectedProfile?.bindings, ...(formulaIncrease === null ? {} : scalingBindings(formulaIncrease)) };
                     rememberAnnotations(rawFormula);
                     return rawFormula === undefined ? null : boundFormula(rawFormula, { ...currentBindings, ...(isSpell ? { 'item.level': castLevel } : {}) }, executionExpressions(context));
                 };
@@ -219,7 +221,8 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
                         if(part.role==='ammunition'&&(!ammo.value?.formula||replace))return '0';
                         const firstIndex=baseIndex!==-1||hasAmmunition&&ammo.value?.formula&&!replace?0:hasAmmunition?1:0;
                         const criticalBonus=index===firstIndex?text(record(record(activity.damage).critical).bonus):null;
-                        const bonusDamage = criticalBonus ? boundFormula(criticalBonus, { ...bindings, ...(increase === null ? {} : scalingBindings(increase)), ...(isSpell ? { 'item.level': castLevel } : {}) }, executionExpressions(context)) : '';
+                        const formulaIncrease=increase===null?null:formulaScaling(context,item,increase);
+                        const bonusDamage = criticalBonus ? boundFormula(criticalBonus, { ...bindings, ...(formulaIncrease === null ? {} : scalingBindings(formulaIncrease)), ...(isSpell ? { 'item.level': castLevel } : {}) }, executionExpressions(context)) : '';
                         return value && bonusDamage !== null ? criticalDamageFormula(value, context.options, bonusDice, bonusDamage) : null;
                     };
                     cell.formulaRoll.critical = critical(cell.formulaRoll.formula);

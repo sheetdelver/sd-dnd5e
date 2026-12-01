@@ -115,7 +115,7 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     const formulaIncrease = formulaScaling(context, item, formulaFlag || increase);
     if (formulaIncrease !== null) Object.assign(bindings, scalingBindings(formulaIncrease));
     if (allowedLevels) result.castLevel = String(castLevel);
-    bindings['item.level'] = fixed?.level ?? (item.type === 'spell' ? baseLevel + formulaFlag : castLevel);
+    bindings['item.level'] = fixed?.level ?? (item.type === 'spell' ? (increase ? baseLevel + increase : storedLevel.level ?? baseLevel) : castLevel);
     if (number(data.levels) !== null) bindings['item.levels'] = Number(data.levels);
     const ability = casting.activityAbilities.get(item);
     if (ability && bindings[`abilities.${ability}.mod`] !== undefined) bindings.mod = bindings[`abilities.${ability}.mod`];

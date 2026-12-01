@@ -19,6 +19,22 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — linked scaling contexts
+
+Selected damage strength and linked roll-data scaling now remain separate.
+At base level1/configured level2/selected level4, damage is five dice while
+`@scaling` remains2; ordinary unconfigured upcasts still use4. Critical extras,
+damage predicates and own-resource formulas share this distinction. Granting-item
+cost formulas retain their independent context.
+
+The [installed native method comparison](evidence/2026-12-01-linked-scaling.json)
+covers configured, baseline and zero-usage cases. The5cf94d8 regression incorrectly
+used4 for the linked bonus. Linked-spell, consumption and damage-rule suites pass;
+source remains unchanged. Native full-use hooks and target application are not
+claimed. Architecture's older resource paragraph was reconciled with the existing
+signed/dice and linked-Cast implementations. Full83 module suites plus9 tooling
+suites/62checks and533-file typing pass.
+
 ## December1 — shared item-effect Actor predicates
 
 Item effects now reuse the registered Actor predicate reader instead of maintaining
