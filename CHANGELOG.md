@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Respect item numeric schemas
+
 - Resolve linked enchantment profiles
 
 - Map prepared XP progression

@@ -19,6 +19,23 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — item numeric field family
+
+The former generic numeric projection could retain fractional armor values and
+exceed native training limits. A type-aware registry now covers physical item
+quantity/weight/price, armor/Dexterity/strength, equipment/weapon/tool training,
+container capacities, weapon ranges and spell preparation. Shared native cleaning
+preserves integer rounding, fractional tool increments, limits and nullable
+operations. Spell range keeps its distinct FormulaField behavior.
+
+The [native field oracle](evidence/2026-11-30-item-numeric.json) runs installed
+NumberField operations and cleaning. The previous committed projection reproduced
+15.7 armor and an unmapped quantity change; the same inputs now yield16 and3.
+Focused tests cover the shared AC consumer and source preservation. Full74 module
+suites plus9 tooling suites pass;502-file typing passes. No UI layout, SDK contract
+or compatibility change. G7 remains partial for unregistered fields and full
+rider lifecycle; these tests do not establish live native acceptance.
+
 ## November30 — external enchantment profiles
 
 Caller-authorized Item sources now supply exact external enchantment templates.

@@ -1,3 +1,4 @@
+import {itemNumericTarget,itemNumericChange} from './item-numeric';
 import {itemStringTarget,itemStringChange} from './item-strings';
 import {legacyItemChange,applyLegacyItemDamage,itemSetChange} from './item-legacy';
 import {applyItemDamageField} from './item-damage';
@@ -10,7 +11,6 @@ import { effectPriority } from './numeric';
 import { setProjectedValue } from './project';
 import {itemPredicate,bindItemPredicate} from './item-predicates';
 import { composeFormulaEffect606 } from '../../logic/preparation/formula-effects';
-import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 
 /** Permanent item enchantment contributions, separate from Actor transfer effects.
  * Native Item5e applies all declared initial/final changes in one priority pass.
@@ -57,22 +57,20 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
             for (const key of keys) {
                 const damageField=applyItemDamageField(item,key,change,context,issue);
                 if(damageField!==undefined){if(damageField)applied++;continue;}
-                const previous = pathValue(item, key); let value: unknown;
+                const previous = pathValue(item, key),numeric=itemNumericTarget(String(item.type),key); let value: unknown;
                 if (key === 'system.properties' || /^system\.activities\.[a-zA-Z0-9_-]+\.attack\.abilities$/.test(key)) {
                     value=itemSetChange(previous,change);
                     if(value===null){issue(`${key}: invalid set or unsupported operation.`);continue;}
                 } else if (itemStringTarget(key)) {
                     value=itemStringChange(context,entry.item!,previous,change.operation,change.value);
                     if(value===null){issue(`${key}: text operation or explicit reference is unavailable.`);continue;}
+                } else if(numeric){
+                    const result=itemNumericChange(numeric,previous,change,context);
+                    if('issue' in result){issue(`${key}: ${result.issue}`);continue;}
+                    value=result.value;
                 } else if (['system.armor.magicalBonus', 'system.magicalBonus', 'system.uses.max', 'system.damage.bonus', 'system.range.value'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.(?:attack\.bonus|damage\.critical\.bonus|(?:save|check)\.dc\.formula|flat\.(?:attack|save))$/.test(key)) {
                     value = composeFormulaEffect606(previous, change.value, change.operation);
                     if (value === null) { issue(`${key}: formula operation needs context.`); continue; }
-                } else if (['system.price.value', 'system.armor.value', 'system.weight.value', 'system.proficient', 'system.prepared', 'system.strength'].includes(key)) {
-                    const before = formula(previous ?? 0, context.bindings), delta = formula(change.value, context.bindings);
-                    if (before === null || delta === null) { issue(`${key}: numeric input needs context.`); continue; }
-                    const operations: Record<string, () => number> = { add: () => before + delta, subtract: () => before - delta, multiply: () => before * delta, override: () => delta, upgrade: () => Math.max(before, delta), downgrade: () => Math.min(before, delta) };
-                    if (!Object.hasOwn(operations, change.operation)) { issue(`${key}: numeric operation is not mapped.`); continue; }
-                    value = Math.max(0, operations[change.operation]());
                 } else if (/^system\.activities\.[a-zA-Z0-9_-]+\.attack\.flat$/.test(key)) {
                     if(change.value!==null&&!['boolean','string','number'].includes(typeof change.value)){issue(`${key}: invalid Boolean delta.`);continue;}
                     const before=Boolean(previous),delta=change.value==='false'?false:Boolean(change.value);

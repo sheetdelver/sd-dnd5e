@@ -2,6 +2,14 @@
 
 ## Current rules architecture
 
+Item numeric enchantments use `effects/item-numeric.ts`, a type-aware native
+schema registry shared with the existing actor numeric cleaner. Quantity, armor,
+Dexterity caps, training, physical weight/price, container capacities, weapon
+ranges and spell preparation retain their individual rounding, limits and null
+semantics. Weapon range fields are numeric; spell range remains a formula.
+Changes feed the existing private projection and consumers, preserving stored
+source controls. Unregistered fields and unresolved formulas remain explicit.
+
 External permanent enchantment profiles resolve exact Item ActiveEffect UUIDs
 through caller-readable world/owned Items or declared, allowed compendiums.
 Resolution stays server-only; the shared evaluator consumes a detached map.

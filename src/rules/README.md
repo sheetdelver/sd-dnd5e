@@ -283,3 +283,9 @@ exact-UUID source map resolved by server commands. The evaluator performs no I/O
 and does not insert remote templates into an owned Item. Application references
 and relative riders use the granting activity; remote source identity and preview
 freshness remain server responsibilities.
+
+`effects/item-numeric.ts` selects native NumberField constraints by item type.
+All supported numeric enchantments share the actor numeric cleaner for integer
+rounding, limits and increments; nullable comparisons preserve null where native
+upgrade/downgrade makes no change. Weapon ranges and spell range formulas remain
+different field types. Source quantities and item documents are never overwritten.
