@@ -4,7 +4,7 @@ import {numericOperation} from './numeric-operation';
 import {cleanNumeric,type NumericTarget} from './numeric-targets';
 import type {EffectChange} from './plan';
 import {itemResourceField} from './item-resources';
-import {itemActivityControl,itemActivityRollField} from './item-activity';
+import {itemActivityControl,itemSchemaField} from './item-activity';
 
 const physical=new Set(['weapon','equipment','consumable','tool','loot','container']);
 /** Native6.1.2 PhysicalItemTemplate, EquipmentData, WeaponData, ToolData,
@@ -13,7 +13,7 @@ const physical=new Set(['weapon','equipment','consumable','tool','loot','contain
 export function itemNumericTarget(type:string,key:string,item?:Record<string,unknown>):NumericTarget|null{
     const target=(initial:number|null,min=0,extra:Partial<NumericTarget>={}):NumericTarget=>({label:key,initial,min,nullableOverride:initial===null,...extra});
     if(itemResourceField(item??{type},key)==='number')return target(0,0,{integer:true});
-    const activity=item&&itemActivityRollField(item,key);
+    const activity=item&&itemSchemaField(item,key);
     if(activity?.kind==='number')return target(activity.initial as number|null,activity.numeric?.min??1,{integer:activity.numeric?.integer??true});
     if(item&&itemActivityControl(item,key)==='number')return target(null,0,{integer:true});
     if(physical.has(type)){

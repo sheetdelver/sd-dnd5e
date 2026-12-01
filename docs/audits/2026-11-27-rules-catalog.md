@@ -19,6 +19,27 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — shared spell/activity context fields
+
+Registered native Activation/Duration/Range/Target field families with the existing
+item effect pipeline. Formula, numeric, Boolean and string operations now feed
+shared context rows and effect qualification without mutating source documents.
+Spell inheritance remains authoritative unless an activity overrides it. Unsupported
+schemas, malformed parents, dynamic default template units and expiry stay explicit.
+
+[Installed schema capture](evidence/2026-12-01-context-field-schemas.json) records
+constructor types/options independently. Baseline93f5974 rejected the context
+changes. Three affected suites cover projected range/target counts, numeric cleanup,
+spell inheritance, concentration gating, source integrity and retained rejection.
+533-file typing passes; no scene/timer behavior or live acceptance is claimed.
+
+The rider investigation also found a specific host boundary: native14.371
+ServerDatabaseBackend creation replaces supplied IDs unless the operation has
+`keepId`. D&D condition riders use canonical static IDs; the current SDK effects
+creation contract forwards data without a keepId option. No generic replacement
+ID or private host transport was introduced. Concentration and other independent
+module work remain open; this is not a blanket SDK blocker.
+
 ## December1 — recipient-aware status admission
 
 Permanent raw Incapacitated/Dead profiles now use the recipient's qualified

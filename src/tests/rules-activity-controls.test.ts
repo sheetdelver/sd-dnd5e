@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import native from '../../docs/audits/evidence/2026-12-01-activity-controls.json';
 import costNative from '../../docs/audits/evidence/2026-12-01-item-consumption.json';
 import combatNative from '../../docs/audits/evidence/2026-12-01-activity-combat-fields.json';
+import contextNative from '../../docs/audits/evidence/2026-12-01-context-field-schemas.json';
 import {prepareCharacterContext} from '../rules/evaluate';
 import {activityUnavailable} from '../rules/activities/availability';
 import {consumptionDescriptor,planConsumption} from '../rules/activities/consumption';
-import {itemActivityControl} from '../rules/effects/item-activity';
+import {itemActivityControl,itemSchemaField} from '../rules/effects/item-activity';
 import {record} from '../rules/shared/source';
 import {setProjectedValue} from '../rules/effects/project';
 
@@ -158,3 +159,56 @@ console.log('Enchanted item/activity recovery formulas feed shared rest without 
     }
 }
 console.log('Activity combat enchantments: critical/base damage, save/check targets and bonuses, prepared DC reset, independent responder and source preservation PASS');
+
+// Shared Activation/Duration/Range/Target fields are native effect inputs too.
+// Their projection must reach inherited spell context and lifecycle qualification.
+{
+    const {actionContextCells}=await import('../rules/shared/action-context');
+    const {permanentActivityIssue}=await import('../rules/effects/permanent');
+    const s=structuredClone(source),power=s.items[1];power.type='spell';
+    Object.assign(power.system,{level:1,method:'spell',ability:'int',activation:{type:'action'},duration:{units:'perm'},range:{value:'30',units:'ft'},target:{affects:{type:'creature',count:'1'},template:{}}});
+    power.system.activities.use.range={override:false,value:'10',units:'ft'};
+    power.effects[0].system.changes=[
+        {key:'system.range.value',type:'multiply',value:'2'},
+        {key:'system.target.affects.count',type:'add',value:'2'},
+        {key:'system.activation.type',type:'override',value:'bonus'},
+        {key:'activities[utility].range.override',type:'override',value:true},
+        {key:'activities[utility].range.value',type:'add',value:'5'},
+        {key:'activities[utility].duration.override',type:'override',value:true},
+        {key:'activities[utility].duration.units',type:'override',value:'perm'},
+        {key:'activities[utility].duration.concentration',type:'override',value:true}
+    ];
+    const saved=structuredClone(s),q=prepare(s);
+    for(const [scope,fields] of Object.entries(contextNative).filter(([scope])=>['spell','activity'].includes(scope))){
+        for(const [path,native] of Object.entries(fields as Record<string,any>)){
+            const field=itemSchemaField(power,scope==='spell'?`system.${path}`:`system.activities.use.${path}`);
+            if(!field)continue; // Dynamic template units and expiry are deliberately not registered.
+            assert.equal(field.kind,native.kind,path);
+            if('initial' in native.options)assert.equal(field.initial,native.options.initial,path);
+            if(field.numeric)assert.deepEqual(field.numeric,{min:native.options.min,integer:native.options.integer},path);
+        }
+    }
+    assert.deepEqual(q.context.itemIssues?.power??[],[],'Common spell/activity fields use native schemas');
+    const cells=actionContextCells(q.item,q.activity,q.context);
+    assert.equal(cells.find(c=>c.id==='range')?.value,'15 ft');
+    assert.equal(cells.find(c=>c.id==='target')?.value,'3 creatures');
+    assert.equal(cells.find(c=>c.id==='time')?.value,'Bonus action');
+    assert.match(permanentActivityIssue(q.item,q.activity)??'',/Concentration/,'Enchanted lifecycle input must reach the existing effect gate');
+    assert.deepEqual(s,saved,'Projection leaves stored spell and activity fields unchanged');
+    power.effects[0].system.changes=power.effects[0].system.changes.filter((c:any)=>!c.key.endsWith('range.override'));
+    const inherited=prepare(s);assert.equal(actionContextCells(inherited.item,inherited.activity,inherited.context).find(c=>c.id==='range')?.value,'60 ft','Spell inheritance still wins when activity override is false');
+    const timed=structuredClone(saved);timed.items[1].effects[0].system.changes=[
+        {key:'system.activation.type',type:'override',value:'minute'},
+        {key:'system.activation.value',type:'override',value:2.6}
+    ];const time=prepare(timed);assert.equal(actionContextCells(time.item,time.activity,time.context).find(c=>c.id==='time')?.value,'3 minute');
+    for(const invalid of [null,[],false]){
+        const malformed=structuredClone(saved);malformed.items[1].system.target.affects=invalid;
+        assert.ok(prepare(malformed).context.itemIssues?.power?.some(reason=>reason.includes('parent')));
+    }
+    for(const key of ['system.activities.missing.range.value','system.activities.use.target.missing','system.target.affects.count']){
+        const wrong=structuredClone(saved);if(key==='system.target.affects.count')wrong.items[1].type='feat';
+        wrong.items[1].effects[0].system.changes=[{key,type:'add',value:'2'}];
+        assert.ok(prepare(wrong).context.itemIssues?.power?.length,'Never manufacture absent activities or use a spell-only field on another item schema');
+    }
+}
+console.log('Common context enchantments: inherited spell fields, explicit activity overrides, lifecycle gating and source preservation PASS');

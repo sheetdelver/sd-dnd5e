@@ -441,3 +441,8 @@ Raw Incapacitated/Dead profiles can apply through permanent effects/forms when t
 recipient's qualified concentration count is zero. Active/unknown concentration
 remains unavailable; shared preview freshness prevents applying a stale exemption.
 This does not implement concentration cleanup or Unconscious's Prone rider.
+
+Spell/activity context fields share the item schema registry: activation, range,
+duration, target counts and template metadata. Context inspection and permanent-
+effect qualification read this projection, retaining spell inheritance and explicit
+activity overrides. Scene placement, target selection and timers remain separate.

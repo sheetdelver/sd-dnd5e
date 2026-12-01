@@ -2,6 +2,14 @@
 
 ## Current rules architecture
 
+Spell/activity context enchantments use the shared item schema registry for
+activation, range, duration and target-count/template leaves. Spell inheritance
+and explicit activity overrides consume the projected fields; concentration and
+duration qualification use the same values before effect application. Native
+Number, Boolean, String and Formula operations retain their existing semantics.
+Dynamic default template units and expiry changes remain unregistered. Registering
+these fields does not create scene templates, select targets or execute timers.
+
 Activity cost inspection reuses the consumption engine's bounded formula binding
 and fresh activity context. Deterministic costs show quantities; supported dice
 show an unrolled resource change for review, not a missing-rule placeholder.

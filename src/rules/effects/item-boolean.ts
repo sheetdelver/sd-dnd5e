@@ -1,10 +1,10 @@
-import {itemActivityControl,itemActivityRollField} from './item-activity';
+import {itemActivityControl,itemSchemaField} from './item-activity';
 const equippable=new Set(['weapon','equipment','consumable','tool','container']);
 const identifiable=new Set([...equippable,'loot']);
 /** Native item-template BooleanField defaults. Return undefined for a different
  * item schema, never create arbitrary Boolean leaves from an effect key. */
 export function itemBooleanDefault(item:Record<string,unknown>,key:string):boolean|undefined{
-    const type=String(item.type),activity=itemActivityRollField(item,key);
+    const type=String(item.type),activity=itemSchemaField(item,key);
     if(activity?.kind==='boolean')return activity.initial as boolean;
     if(itemActivityControl(item,key)==='boolean')return key.endsWith('.spellSlot');
     if(identifiable.has(type)&&key==='system.identified')return true;

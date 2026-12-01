@@ -25,10 +25,10 @@ export function itemActivityControl(item:Record<string,unknown>,key:string):'num
         'visibility.requireIdentification','visibility.requireMagic'].includes(path))return 'boolean';
 }
 
-interface ActivityRollField {kind:'formula'|'string'|'set'|'boolean'|'number';initial:string|number|null|boolean|string[];numeric?:{min:number;integer:boolean}}
+export interface ItemSchemaField {kind:'formula'|'string'|'set'|'boolean'|'number';initial:string|number|null|boolean|string[];numeric?:{min:number;integer:boolean}}
 /** Native attack/check/save schema inputs consumed by shared roll preparation.
  * Chat visibility, scene targets and response automation are separate contracts. */
-const rollFields:Record<string,Record<string,ActivityRollField>>={
+const rollFields:Record<string,Record<string,ItemSchemaField>>={
     cast:{
         'spell.level':{kind:'number',initial:null,numeric:{min:-Infinity,integer:false}},
         'spell.ability':{kind:'string',initial:''},
@@ -54,8 +54,29 @@ const rollFields:Record<string,Record<string,ActivityRollField>>={
         'save.dc.bonus':{kind:'formula',initial:''}
     }
 };
-export function itemActivityRollField(item:Record<string,unknown>,key:string):ActivityRollField|undefined {
-    const path=itemActivityPath(item,key);if(!path)return;
+/** Native Activation/Duration/Range/Target leaves shared by spells and activities.
+ * These change prepared context, not timers, templates or target selection. */
+const contextFields:Record<string,ItemSchemaField>={
+    'activation.type':{kind:'string',initial:'action'},
+    'activation.value':{kind:'number',initial:null,numeric:{min:0,integer:true}},
+    'activation.condition':{kind:'string',initial:''},
+    'duration.value':{kind:'formula',initial:''},'duration.units':{kind:'string',initial:'inst'},
+    'duration.special':{kind:'string',initial:''},
+    'range.value':{kind:'formula',initial:''},'range.units':{kind:'string',initial:'self'},
+    'range.special':{kind:'string',initial:''},
+    'target.affects.count':{kind:'formula',initial:''},'target.affects.type':{kind:'string',initial:''},
+    'target.affects.special':{kind:'string',initial:''},'target.affects.choice':{kind:'boolean',initial:false},
+    'target.template.count':{kind:'formula',initial:''},'target.template.type':{kind:'string',initial:''},
+    'target.template.size':{kind:'formula',initial:''},'target.template.width':{kind:'formula',initial:''},
+    'target.template.height':{kind:'formula',initial:''},'target.template.contiguous':{kind:'boolean',initial:false},
+    'target.template.stationary':{kind:'boolean',initial:false}
+};
+export function itemSchemaField(item:Record<string,unknown>,key:string):ItemSchemaField|undefined {
+    const path=itemActivityPath(item,key);
+    if(!path)return item.type==='spell'&&key.startsWith('system.')?contextFields[key.slice(7)]:undefined;
+    if(contextFields[path])return contextFields[path];
+    if(['activation.override','duration.override','duration.concentration','range.override','target.override','target.prompt'].includes(path))
+        return {kind:'boolean',initial:path==='target.prompt'};
     const id=key.split('.')[2],activity=record(record(record(item.system).activities)[id]);
     return rollFields[String(activity.type)]?.[path];
 }

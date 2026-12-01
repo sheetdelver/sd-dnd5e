@@ -1,7 +1,7 @@
 {
   "date": "2026-12-01",
-  "moduleBase": "1593607",
-  "implementationState": "Permanent raw Incapacitated/Dead profiles use qualified recipient concentration state; normalization and shared activity contexts remain implemented. Advanced module categories remain open.",
+  "moduleBase": "93f5974",
+  "implementationState": "Shared spell/activity context field families now feed existing context and lifecycle consumers; remaining advanced categories stay open.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -620,7 +620,7 @@
         "src/rules/shared/experience.ts"
       ],
       "native": "module/documents/active-effect.mjs: applyChange",
-      "limit": "Mapped initial formula/Set/Boolean families and literal scale metadata. Final Boolean and scale expressions preserve cached/live separation; arbitrary fields/scripts remain unsupported. Communication ranges/units now share both phases and formula snapshots. RollConfigField ability selectors now feed prepared/fresh phases without rebuilding cached totals. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown. Native XP fields now preserve base/final snapshots; at-cap Infinity and custom CONFIG progression remain unqualified. Schema Boolean string coercion now differs correctly from character flags; a type-aware item Boolean registry covers equipment, attunement, identification and consumable/spell settings. Three named Actor resources now share typed effects, phase-aware predicates/formulas, origin/recipient substitution and cost/rest consumers."
+      "limit": "Mapped initial formula/Set/Boolean families and literal scale metadata. Final Boolean and scale expressions preserve cached/live separation; arbitrary fields/scripts remain unsupported. Communication ranges/units now share both phases and formula snapshots. RollConfigField ability selectors now feed prepared/fresh phases without rebuilding cached totals. Exact species-linked creature type now feeds initial/final conditions; dangling/concealed links and transformation context remain unknown. Native XP fields now preserve base/final snapshots; at-cap Infinity and custom CONFIG progression remain unqualified. Schema Boolean string coercion now differs correctly from character flags; a type-aware item Boolean registry covers equipment, attunement, identification and consumable/spell settings. Three named Actor resources now share typed effects, phase-aware predicates/formulas, origin/recipient substitution and cost/rest consumers. Activation/Duration/Range/Target field families now share native scalar operations and inherited activity context; dynamic unit defaults, expiry and scene execution remain separate."
     },
     {
       "id": "G3",

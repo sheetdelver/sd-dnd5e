@@ -1,7 +1,7 @@
 import {applyBooleanField} from '../../logic/preparation/boolean-field';
 import {itemBooleanDefault} from './item-boolean';
 import {itemResourceField} from './item-resources';
-import {itemActivityControl,itemActivityRollField} from './item-activity';
+import {itemActivityControl,itemSchemaField} from './item-activity';
 import {itemNumericTarget,itemNumericChange} from './item-numeric';
 import {itemStringTarget,itemStringChange} from './item-strings';
 import {legacyItemChange,applyLegacyItemDamage,itemSetChange} from './item-legacy';
@@ -70,7 +70,7 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
                 if(consumptionField!==undefined){if(consumptionField)applied++;continue;}
                 const damageField=applyItemDamageField(item,key,change,context,issue);
                 if(damageField!==undefined){if(damageField)applied++;continue;}
-                const activityField=itemActivityRollField(item,key);
+                const activityField=itemSchemaField(item,key);
                 if(activityField&&!validProjectionParents(item,key)){issue(`${key}: activity field parent is malformed.`);continue;}
                 const stored=pathValue(item,key),previous=stored===undefined?activityField?.initial:stored,numeric=itemNumericTarget(String(item.type),key,item),booleanDefault=itemBooleanDefault(item,key); let value: unknown;
                 if (key === 'system.properties' || activityField?.kind==='set') {
