@@ -16,6 +16,10 @@ Numeric field consumers share the D&D operation wrapper before schema cleaning;
 bounded add/subtract and schema-null upgrade/downgrade are not bare Foundry field
 semantics. The initial/final phase evaluators retain their unknown-input gates.
 
+Item and activity UsesField contributions use a type-aware registry. Prepared
+counters/maxima feed shared resource displays, spending and recovery; journal
+before-values still come from authorized stored source. No UI-side resource rules.
+
 ## Organization
 
 - `classes/<identifier>` and `species/<identifier>` share schema maps and supply

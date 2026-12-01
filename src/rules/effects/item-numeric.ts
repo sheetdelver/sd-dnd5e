@@ -3,13 +3,15 @@ import {number} from '../shared/source';
 import {numericOperation} from './numeric-operation';
 import {cleanNumeric,type NumericTarget} from './numeric-targets';
 import type {EffectChange} from './plan';
+import {itemResourceField} from './item-resources';
 
 const physical=new Set(['weapon','equipment','consumable','tool','loot','container']);
 /** Native6.1.2 PhysicalItemTemplate, EquipmentData, WeaponData, ToolData,
  * ContainerData and SpellData NumberFields. Nullable is not a zero override;
  * weapon ranges are numbers, whereas Spell RangeField.value is a formula. */
-export function itemNumericTarget(type:string,key:string):NumericTarget|null{
+export function itemNumericTarget(type:string,key:string,item?:Record<string,unknown>):NumericTarget|null{
     const target=(initial:number|null,min=0,extra:Partial<NumericTarget>={}):NumericTarget=>({label:key,initial,min,nullableOverride:initial===null,...extra});
+    if(itemResourceField(item??{type},key)==='number')return target(0,0,{integer:true});
     if(physical.has(type)){
         if(key==='system.quantity')return type==='container'?target(null,1,{max:1}):target(1,0,{integer:true});
         if(key==='system.price.value'||key==='system.weight.value')return target(0);

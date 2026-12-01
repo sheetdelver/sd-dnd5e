@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Map enchanted resource counters
+
 - Correct bounded numeric effects
 
 - Apply owned-character permanent effects

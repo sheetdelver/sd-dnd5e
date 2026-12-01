@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "296e894",
-  "implementationState": "Numeric actor, item and damage effects share the D&D bounded-operation and schema-null upgrade/downgrade wrapper before native field cleaning.",
+  "moduleBase": "99a2fb7",
+  "implementationState": "Native-schema item/activity spent counters and maximum formulas feed shared prepared resources, spending and recovery with canonical journal before-values.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -684,10 +684,11 @@
         "src/rules/effects/item-damage.ts",
         "src/rules/effects/item-numeric.ts",
         "src/tests/rules-item-numeric.test.ts",
-        "src/rules/effects/numeric-operation.ts"
+        "src/rules/effects/numeric-operation.ts",
+        "src/rules/effects/item-resources.ts"
       ],
       "native": "module/data/active-effect/enchantment.mjs",
-      "limit": "Bounded same-item permanent activities/effects are copied and removed through staged journaled SDK writes. Container/advancement grants, timed/nested or lifecycle-bearing status riders remain incomplete; native/operator acceptance pending. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Qualified static binary status grants now preserve template isolation and parent suppression. Bounded Cast riders now precreate exact caller-readable caches; transferring source effects, nested copies and dependency-bearing sources remain excluded. Existing same-character item grants now resolve parent suppression across transfers/actions/rest; container/advancement/nested item bundles stay incomplete. Ordinary source-linked item/feature copies now use staged creation and exact native parent links. Registered item text fields now support native literal operations and qualified scalar interpolation. Item numeric enchantments now select native constraints by item type, including nullable armor caps, ranged weapon distances, quantity and container capacities. Generic numeric field cleaning defects are corrected; other unregistered schemas remain open. Schema Boolean string coercion now differs correctly from character flags; a type-aware item Boolean registry covers equipment, attunement, identification and consumable/spell settings. Qualified numeric effects now use D&D bounded add/subtract and null upgrade/downgrade semantics before field cleaning; bare Foundry primitive behavior is not the full D&D operation."
+      "limit": "Bounded same-item permanent activities/effects are copied and removed through staged journaled SDK writes. Container/advancement grants, timed/nested or lifecycle-bearing status riders remain incomplete; native/operator acceptance pending. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Qualified static binary status grants now preserve template isolation and parent suppression. Bounded Cast riders now precreate exact caller-readable caches; transferring source effects, nested copies and dependency-bearing sources remain excluded. Existing same-character item grants now resolve parent suppression across transfers/actions/rest; container/advancement/nested item bundles stay incomplete. Ordinary source-linked item/feature copies now use staged creation and exact native parent links. Registered item text fields now support native literal operations and qualified scalar interpolation. Item numeric enchantments now select native constraints by item type, including nullable armor caps, ranged weapon distances, quantity and container capacities. Generic numeric field cleaning defects are corrected; other unregistered schemas remain open. Schema Boolean string coercion now differs correctly from character flags; a type-aware item Boolean registry covers equipment, attunement, identification and consumable/spell settings. Qualified numeric effects now use D&D bounded add/subtract and null upgrade/downgrade semantics before field cleaning; bare Foundry primitive behavior is not the full D&D operation. Native ActivitiesTemplate item/activity spent counters and maximum-use formulas now share schema-qualified projection, display, spending and recovery. Missing/custom activities and malformed pool parents remain unavailable."
     },
     {
       "id": "G8",
@@ -948,7 +949,7 @@
   },
   "implementationFiles": {
     "module/server.ts": "5032f964b006fede88137e180135bc3b3fefd6ed16549570cfe8ea7fac7f385d",
-    "src/rules/README.md": "8d69a4b7813b3b1dbeaca9dbbe787631d6ff03e2b0c47e6c066c410a972559d8",
+    "src/rules/README.md": "044fa04890bb4671930fe20ed3801e8d0b4526c65d086b5dc6954d7ebfd86925",
     "src/rules/activities/attack.ts": "1b52a395da3c90ba6b6e2a03072df5205ede49644b10c5694103fb288e5fb965",
     "src/rules/activities/consumption.ts": "2cf28864c3f0da236197466819db70f31bc1ef60e42b89748990402047ca4bb7",
     "src/rules/activities/enchantment.ts": "4817ab204e89eb697004e25139515316295abc86907609765f570b167646cb54",
@@ -960,7 +961,7 @@
     "src/rules/activities/weapon-modes.ts": "35c443b91226d16f29c51cef4ce0c35c8b2bcdbf58bce8c96b8e8fdc88fb299f",
     "src/rules/effects/final-flags.ts": "1944ba82b071a853c54ff0360f83b7b9bd4c24f898cb445c5c12132005bf677c",
     "src/rules/effects/final.ts": "0db135234e5e7ae7dcb71679d2a567b4bac4e4c116a1c383e7a7a00310025560",
-    "src/rules/effects/items.ts": "a0ae04318d804cf698d72768b06aed7167d0e04fcc3923449375a75de07e2db2",
+    "src/rules/effects/items.ts": "6ba6b842ecb8d54f27f631e51f4caa49cb7eca035bcca3e20fa3f514ac7811db",
     "src/rules/evaluate.ts": "2d3cf35dd54756900e63a89114b8886e0cebf407b0a388befd01b97de50d94bb",
     "src/rules/model.ts": "76733afd0adb982e5b103e809aca43e620df19e5c01fc1ff676ce49aeb934360",
     "src/rules/shared/context.ts": "def9ad50a625035fe787922a287688f5d54ad1cde39482366daf21bc012f96eb",
@@ -1084,7 +1085,7 @@
     "src/tests/rules-experience.test.ts": "e11981ede023ab9b5f42781154e9ea145243276b7f91723bc5985cd4b87d5104",
     "src/rules/effects/predicates.ts": "7e5d23c15cd69b7b840d65d9062565d03ccd9037aad8f26455fb630b150ac9c6",
     "src/server/commands/enchantment-sources.ts": "4be0f7bcc7da5a772449269d45d2e199cef9c552da3be4ae9747552009710d71",
-    "src/rules/effects/item-numeric.ts": "fe48f37a189de000425c50c73cf972b653ae4a60455eda91c4c7a546c3deb625",
+    "src/rules/effects/item-numeric.ts": "0d226051bc88e029cf4126e174d6428f14b31bf847d40d156d6b6bf46a17cbac",
     "src/tests/rules-item-numeric.test.ts": "5b2be1376ffab1e0a39b1666a96c2c5bc5cf2793765a6ee6f43d6bdc319fe7d3",
     "src/tests/deterministic-formula.test.ts": "eca838bdb820b980e3e3eb2afeea9f2d3393e35c85e3357462648c7dcf9f9d85",
     "src/rules/shared/species-attributes.ts": "716bb8999e12db61d7380dfa71ce483636fcc0c2d1420791b917f46bb08e9202",
@@ -1109,15 +1110,17 @@
     "src/server/routes/activity-effects.ts": "50a41110481b4e7dc869d7a0858c190c253f03767f5714e6dfa6306dce77a2e9",
     "src/ui/components/shared/ActivityEffectControl.tsx": "d4e464b1a5cbc6ae66a7848734a795bacfcff88bbe5e1f8fb06625ae44d33941",
     "src/tests/rules-activity-effects.test.ts": "7589520af468f18193d89da674a0c0bb878309345e32218c66d16f1fbaa5012f",
-    "src/rules/effects/numeric-operation.ts": "6ee054ec2c518e510ff4e27b1773236bd3bb71ba380d0203972b8342e9698209"
+    "src/rules/effects/numeric-operation.ts": "6ee054ec2c518e510ff4e27b1773236bd3bb71ba380d0203972b8342e9698209",
+    "src/rules/effects/item-resources.ts": "4ef9a2a206d9d41cbfa40cdc3a6142d8aef6377aac90b8b1028dde2dd50df73c",
+    "src/tests/rules-item-resources.test.ts": "514b1c09b93198fa8864f6366eacabc78aa1044048aca1616a367ca5ade86fa8"
   },
   "verification": {
-    "moduleSuites": 80,
+    "moduleSuites": 81,
     "toolingFiles": 9,
     "toolingChecks": 62,
-    "typedFiles": 523,
-    "fullCheckpoint": "Numeric wrapper:80 module suites and9 tooling suites/62 checks pass; runner exit0.",
-    "followup": "523-file typing; ten installed-wrapper/field cases; actor/item/damage consumers and source integrity;296e894/current before/after comparison. No UI or live native acceptance.",
+    "typedFiles": 525,
+    "fullCheckpoint": "Item resources:81 module suites and9 tooling suites/62 checks pass; runner exit0.",
+    "followup": "525-file typing; three installed-method resource cases; prepared/display/source distinctions, spending/recovery, schema boundaries and journal no-replay;99a2fb7/current comparison. No UI or live native acceptance.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

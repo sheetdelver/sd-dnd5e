@@ -1,5 +1,6 @@
 import {applyBooleanField} from '../../logic/preparation/boolean-field';
 import {itemBooleanDefault} from './item-boolean';
+import {itemResourceField} from './item-resources';
 import {itemNumericTarget,itemNumericChange} from './item-numeric';
 import {itemStringTarget,itemStringChange} from './item-strings';
 import {legacyItemChange,applyLegacyItemDamage,itemSetChange} from './item-legacy';
@@ -59,7 +60,7 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
             for (const key of keys) {
                 const damageField=applyItemDamageField(item,key,change,context,issue);
                 if(damageField!==undefined){if(damageField)applied++;continue;}
-                const previous = pathValue(item, key),numeric=itemNumericTarget(String(item.type),key),booleanDefault=itemBooleanDefault(item,key); let value: unknown;
+                const previous = pathValue(item, key),numeric=itemNumericTarget(String(item.type),key,item),booleanDefault=itemBooleanDefault(item,key); let value: unknown;
                 if (key === 'system.properties' || /^system\.activities\.[a-zA-Z0-9_-]+\.attack\.abilities$/.test(key)) {
                     value=itemSetChange(previous,change);
                     if(value===null){issue(`${key}: invalid set or unsupported operation.`);continue;}
@@ -67,10 +68,12 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
                     value=itemStringChange(context,entry.item!,previous,change.operation,change.value);
                     if(value===null){issue(`${key}: text operation or explicit reference is unavailable.`);continue;}
                 } else if(numeric){
+                    if(!validProjectionParents(item,key)){issue(`${key}: numeric parent data is malformed.`);continue;}
                     const result=itemNumericChange(numeric,previous,change,context);
                     if('issue' in result){issue(`${key}: ${result.issue}`);continue;}
                     value=result.value;
-                } else if (['system.armor.magicalBonus', 'system.magicalBonus', 'system.uses.max', 'system.damage.bonus', 'system.range.value'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.(?:attack\.bonus|damage\.critical\.bonus|(?:save|check)\.dc\.formula|flat\.(?:attack|save))$/.test(key)) {
+                } else if (itemResourceField(item,key)==='formula'||['system.armor.magicalBonus', 'system.magicalBonus', 'system.damage.bonus', 'system.range.value'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.(?:attack\.bonus|damage\.critical\.bonus|(?:save|check)\.dc\.formula|flat\.(?:attack|save))$/.test(key)) {
+                    if(!validProjectionParents(item,key)){issue(`${key}: formula parent data is malformed.`);continue;}
                     value = composeFormulaEffect606(previous, change.value, change.operation);
                     if (value === null) { issue(`${key}: formula operation needs context.`); continue; }
                 } else if (booleanDefault!==undefined) {

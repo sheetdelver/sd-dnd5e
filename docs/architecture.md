@@ -2,6 +2,14 @@
 
 ## Current rules architecture
 
+Item resource fields are registered by native schema in `effects/item-resources.ts`:
+ActivitiesTemplate item types and existing native activities support numeric spent
+counters and maximum-use formulas. The private projection feeds the established
+remaining-use display, formula references, cost review and rest recovery. Writes
+follow native prepared-counter semantics while journal before-values use stored
+source; effects are not algebraically reversed or removed. Malformed pool parents,
+missing activities and unsupported item/custom-activity schemas stay unavailable.
+
 Numeric actor, item and damage-part effects share `effects/numeric-operation.ts`.
 It implements D&D's wrapper around NumberField operations: bounded add/subtract
 preserve values already beyond the bound, and upgrades/downgrades from a qualified

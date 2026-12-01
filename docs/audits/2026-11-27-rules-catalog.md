@@ -19,6 +19,23 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — enchanted item and activity resources
+
+The [installed resource oracle](evidence/2026-12-01-item-resources.json) checks
+prepared counters, spending, recovery and depletion. Native ActivitiesTemplate
+items and their existing native activities now accept spent-counter effects and
+maximum-use formulas through a shared schema registry. Remaining-use controls,
+formula references, reviewed costs and rest recovery consume the same projection.
+
+The prior99a2fb7 source reports three unmapped contributions and an incomplete
+remaining-use value5; the current same source has no such issues and yields4.
+Spending follows native prepared-counter semantics: a prepared spent3 costs one
+and writes4, while the journal retains the stored before-value2. No inverse-effect
+formula is invented. Focused tests check item/activity pools, original source,
+unknown/malformed schemas, insufficient costs and the existing journal's no-replay
+behavior. Resource clocks and custom schemas remain outside this registration.
+No layout, SDK/Core or rubric-credit change is involved.
+
 ## December1 — D&D numeric effect wrapper
 
 The [installed wrapper oracle](evidence/2026-12-01-numeric-wrapper.json) adds the
