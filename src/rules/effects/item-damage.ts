@@ -1,3 +1,4 @@
+import {applyBooleanField} from '../../logic/preparation/boolean-field';
 import type {EffectChange} from './plan';
 import type {RulesContext} from '../shared/context';
 import {pathValue,record} from '../shared/source';
@@ -46,11 +47,9 @@ export function applyItemDamageField(item:Record<string,unknown>,key:string,chan
             if(value!==null&&(typeof value!=='number'||!Number.isSafeInteger(value)||value>1000)){issue(`${key}: damage number exceeds supported bounds.`);return false;}
         }
     } else if(kind==='boolean'){
-        if(change.value!==null&&!['boolean','string','number'].includes(typeof change.value)){issue(`${key}: invalid Boolean delta.`);return false;}
-        const current=Boolean(before),delta=change.value==='false'?false:Boolean(change.value);
-        const operations:Record<string,()=>boolean>={add:()=>current||delta,subtract:()=>current!==delta,multiply:()=>current&&delta,override:()=>delta,upgrade:()=>current||delta,downgrade:()=>current&&delta};
-        if(!Object.hasOwn(operations,change.operation)){issue(`${key}: Boolean operation is not mapped.`);return false;}
-        value=operations[change.operation]();
+        const result=applyBooleanField(Boolean(before),change.operation,change.value,context.bindings);
+        if(!('value' in result)){issue(`${key}: ${result.reason}`);return false;}
+        value=result.value;
     } else if(typeof change.value==='string'&&['add','override'].includes(change.operation)){
         value=change.operation==='add'?String(before??'')+change.value:change.value.replace('{}',String(before??''));
     }

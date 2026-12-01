@@ -1,3 +1,4 @@
+import {applyBooleanField} from '../../logic/preparation/boolean-field';
 import {composeScaleText,scaleTextTarget,type ScaleTextResult} from './scale-text';
 import {needsOriginContext} from './replacement';
 import {composeArmorFormulas} from '../items/armor/calculations';
@@ -6,7 +7,7 @@ import {isRollRule} from './roll-rules';
 import { initializedModeState, applyEffectMode, type EffectModeState } from '../../logic/preparation/mode-effects';
 import { deterministicFormula606 } from '../../logic/preparation/deterministic-formula';
 import { normalizedTarget } from '../shared/normalize';
-import { applyBooleanFlag606, applyBooleanValue606, BOOLEAN_FLAG_KEYS_606 } from '../../logic/preparation/flag-effects';
+import { applyBooleanFlag606, BOOLEAN_FLAG_KEYS_606 } from '../../logic/preparation/flag-effects';
 import {initializeTraitSet606,applyTraitSet606} from '../../logic/preparation/trait-fields';
 import {preparedMovement} from '../shared/defenses';
 import {preparedSpecialSenses} from '../shared/traits';
@@ -114,7 +115,7 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
             if(value)write(change.key,value.value);else issue('Terrain exemptions require literal Set operations.');
         } else if(change.key==='system.attributes.movement.hover'){
             if(!validProjectionParents(context.actor,change.key)||typeof previous!=='boolean'){issue('Prepared hover is unavailable.');continue;}
-            const value=applyBooleanValue606(previous,change.operation,change.value);
+            const value=applyBooleanField(previous,change.operation,change.value,context.bindings);
             if('value' in value)write(change.key,value.value);else issue(value.reason);
         } else if (setTarget(change.key)) {
             const initial = previous ?? (change.key === 'system.attributes.ac.calcs' ? ['unarmored', 'armored'] : []);

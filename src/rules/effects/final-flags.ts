@@ -1,3 +1,4 @@
+import {applyBooleanField} from '../../logic/preparation/boolean-field';
 import {applyBooleanValue606,BOOLEAN_FLAG_KEYS_606} from '../../logic/preparation/flag-effects';
 import type {RulesContext} from '../shared/context';
 import {pathValue} from '../shared/source';
@@ -21,7 +22,7 @@ export function composeFinalFlags(context:RulesContext,plan:EffectPlan):FinalFla
         const reason=entry.changesIssue??(entry.eligibility==='pending'?entry.reason:undefined)??(predicate.status!=='ready'?'Prepared flag predicate is unavailable.':undefined)??(needsOriginContext(change)?'Origin replacement context is unavailable.':undefined);
         if(reason){result.value=null;result.reason=reason;continue;}
         if(predicate.status!=='ready'||!predicate.matches)continue;
-        const applied=applyBooleanValue606(result.value===true,change.operation,change.value);
+        const applied=change.key==='system.attributes.movement.hover'?applyBooleanField(result.value===true,change.operation,change.value,context.bindings):applyBooleanValue606(result.value===true,change.operation,change.value);
         if('value' in applied){result.value=applied.value;result.applied++;}else{result.value=null;result.reason=applied.reason;}
     }
     return [...results.values()];

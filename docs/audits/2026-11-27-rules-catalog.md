@@ -19,6 +19,21 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — Boolean fields and item settings
+
+The [native BooleanField oracle](evidence/2026-12-01-boolean-fields.json) revealed
+that schema fields had reused D&D character-flag coercion. Text `0` or `1` could
+incorrectly enable hover, flat attacks and custom damage. The prior committed
+projection reproduces all three; the corrected shared schema path leaves them
+false. Character flags retain the native earlier `_prepareFlagChange` behavior.
+
+The item schema registry now also covers equipping, attunement, identification,
+consumable auto-destruction/replacement and spell material consumption. Existing
+AC, roll and consumption reviews use those prepared values. Native18-case
+primitive evidence and focused consumer checks preserve stored source, malformed
+parent handling, concealed-item restrictions and both Actor effect phases.
+No automatic inventory write, UI layout or Core contract changes were added.
+
 ## December1 — class/subclass casting snapshots
 
 The [installed SpellcastingField oracle](evidence/2026-12-01-class-casting.json)

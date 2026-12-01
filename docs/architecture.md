@@ -2,6 +2,16 @@
 
 ## Current rules architecture
 
+Schema Boolean effects and registered D&D character flags use separate native
+coercion rules. Shared `logic/preparation/boolean-field.ts` handles supported
+primitive deltas and exact string `true`, rejecting unresolved references;
+character flags retain native `_prepareFlagChange` preprocessing. Actor hover,
+item flat attacks and custom damage reuse the schema path. The type-aware item
+registry additionally covers equipment/attunement/identification, consumable
+replacement/auto-destruction and spell material consumption. Prepared values feed
+existing consumers; source controls and reviewed writes remain separate. A
+concealed source cannot be revealed by its own projected identification change.
+
 Class/subclass spellcasting snapshots are prepared from completed Actor values
 before final Actor effects. `shared/class-casting.ts` owns preparation maximum,
 levels, combined attack and save DC. Scoped item and unique class/subclass aliases

@@ -1,3 +1,4 @@
+import {applyBooleanField} from './boolean-field';
 import type {SourceRuleFlags606} from './rule-flags';
 import type {EffectChange} from './effects';
 export const BOOLEAN_FLAG_KEYS_606=['jackOfAllTrades','initiativeAlert','diamondSoul','toolExpertise','observantFeat','remarkableAthlete','powerfulBuild','tavernBrawlerFeat','halflingLucky','reliableTalent','elvenAccuracy','halflingNimbleness','ignoreArmorSpeedReduction','enhancedDualWielding'] as const;
@@ -10,10 +11,9 @@ export function applyBooleanFlag606(state:SourceRuleFlags606,change:EffectChange
  if('value' in result)(state as unknown as Record<string,unknown>)[key]=result.value;
  return result;
 }
-/** BooleanField operations shared by schema fields and registered system flags. */
+/** Registered character-flag preprocessing, distinct from schema Boolean fields. */
 export function applyBooleanValue606(before:boolean,type:string,raw:unknown):{before:boolean;value:boolean;reason?:undefined}|{reason:string} {
  if(raw!=null&&!['boolean','number','string'].includes(typeof raw)||typeof raw==='number'&&!Number.isFinite(raw)||typeof raw==='string'&&raw.length>1024)return {reason:'Effect Boolean flag delta outside qualified primitive profile'};
- const delta=raw==='false'?false:Boolean(raw);let value:boolean;
- switch(type){case'add':value=before||delta;break;case'subtract':value=before!==delta;break;case'multiply':value=before&&delta;break;case'override':value=delta;break;case'upgrade':value=before||delta;break;case'downgrade':value=before&&delta;break;default:return {reason:'Effect Boolean flag operation requires qualification'};}
- return {before,value};
+ // D&D ActiveEffect5e._prepareFlagChange runs before BooleanField coercion.
+ return applyBooleanField(before,type,raw==='false'?false:Boolean(raw));
 }

@@ -1,3 +1,5 @@
+import {applyBooleanField} from '../../logic/preparation/boolean-field';
+import {itemBooleanDefault} from './item-boolean';
 import {itemNumericTarget,itemNumericChange} from './item-numeric';
 import {itemStringTarget,itemStringChange} from './item-strings';
 import {legacyItemChange,applyLegacyItemDamage,itemSetChange} from './item-legacy';
@@ -8,7 +10,7 @@ import type { RulesContext } from '../shared/context';
 import type { EffectPlan,EffectEntry,EffectChange } from './plan';
 import { record, pathValue } from '../shared/source';
 import { effectPriority } from './numeric';
-import { setProjectedValue } from './project';
+import { setProjectedValue,validProjectionParents } from './project';
 import {itemPredicate,bindItemPredicate} from './item-predicates';
 import { composeFormulaEffect606 } from '../../logic/preparation/formula-effects';
 
@@ -57,7 +59,7 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
             for (const key of keys) {
                 const damageField=applyItemDamageField(item,key,change,context,issue);
                 if(damageField!==undefined){if(damageField)applied++;continue;}
-                const previous = pathValue(item, key),numeric=itemNumericTarget(String(item.type),key); let value: unknown;
+                const previous = pathValue(item, key),numeric=itemNumericTarget(String(item.type),key),booleanDefault=itemBooleanDefault(item,key); let value: unknown;
                 if (key === 'system.properties' || /^system\.activities\.[a-zA-Z0-9_-]+\.attack\.abilities$/.test(key)) {
                     value=itemSetChange(previous,change);
                     if(value===null){issue(`${key}: invalid set or unsupported operation.`);continue;}
@@ -71,12 +73,13 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
                 } else if (['system.armor.magicalBonus', 'system.magicalBonus', 'system.uses.max', 'system.damage.bonus', 'system.range.value'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.(?:attack\.bonus|damage\.critical\.bonus|(?:save|check)\.dc\.formula|flat\.(?:attack|save))$/.test(key)) {
                     value = composeFormulaEffect606(previous, change.value, change.operation);
                     if (value === null) { issue(`${key}: formula operation needs context.`); continue; }
-                } else if (/^system\.activities\.[a-zA-Z0-9_-]+\.attack\.flat$/.test(key)) {
-                    if(change.value!==null&&!['boolean','string','number'].includes(typeof change.value)){issue(`${key}: invalid Boolean delta.`);continue;}
-                    const before=Boolean(previous),delta=change.value==='false'?false:Boolean(change.value);
-                    const operations:Record<string,()=>boolean>={add:()=>before||delta,subtract:()=>before!==delta,multiply:()=>before&&delta,override:()=>delta,upgrade:()=>before||delta,downgrade:()=>before&&delta};
-                    if(!Object.hasOwn(operations,change.operation)){issue(`${key}: Boolean operation is not mapped.`);continue;}
-                    value=operations[change.operation]();
+                } else if (booleanDefault!==undefined) {
+                    if(!validProjectionParents(item,key)||previous!==undefined&&typeof previous!=='boolean'){
+                        issue(`${key}: Boolean starting value is unavailable.`);continue;
+                    }
+                    const result=applyBooleanField(previous===undefined?booleanDefault:previous as boolean,change.operation,change.value,context.bindings);
+                    if(!('value' in result)){issue(`${key}: ${result.reason}`);continue;}
+                    value=result.value;
                 } else if (['system.activation', 'system.duration', 'system.range', 'system.target'].includes(key) && change.operation === 'override') {
                     // Native CastActivity serializes these schema overrides as
                     // JSON. They describe the spell; they do not run a timer,

@@ -307,3 +307,8 @@ snapshots. Numeric `item.spellcasting.*`, `classes.<id>.spellcasting.*` and uniq
 `classes.<id>.subclass.spellcasting.*` aliases are registered explicitly. Filters
 and application substitutions use the same completed item leaves. No persisted
 preparation/attack/DC caches or cross-item preparation cycles are trusted.
+
+Schema Boolean changes share `logic/preparation/boolean-field.ts`; registered
+character flags retain D&D's distinct preprocessing. Item Boolean targets are
+selected by actual item type in `effects/item-boolean.ts`. Unsupported objects,
+unknown references and malformed parents remain explicit; no source writes occur.
