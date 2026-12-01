@@ -5,7 +5,7 @@ import type { RuleCell } from '../model';
 /** Cached outputs are changed in place by native final effects, never rederived. */
 export function finalCell(context: RulesContext, path: string, cell: RuleCell): RuleCell {
     const result = context.finalNumbers?.[path];
-    return result ? { ...cell, value: result.value, state: result.value === null ? 'pending' : 'calculated',
+    return result && (result.value !== cell.value || result.reason) ? { ...cell, value: result.value, state: result.value === null ? 'pending' : 'calculated',
         note: result.reason ?? cell.note } : cell;
 }
 
@@ -26,9 +26,6 @@ export function cachedCheckPath(section: string, id: string): string | null {
  */
 export function executionBindings(context: RulesContext, base = context.bindings, ability?: string | null): Record<string, number> {
     const bindings = { ...base };
-    for(const [key,value] of Object.entries(context.preparedReferences??{})){
-        if(value===null)delete bindings[key];else bindings[key]=value;
-    }
     for (const [path, result] of Object.entries(context.finalNumbers ?? {})) {
         const key = path.slice(7);
         if (result.value === null) delete bindings[key];

@@ -39,7 +39,7 @@ export function finalNumericTarget(key: string, context?:RulesContext): NumericT
     if(key==='system.attributes.spell.mod')return {label:'Prepared spellcasting modifier',initial:null,min:-Infinity};
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.mod$/.test(key))
         return { label: key.slice(7), initial: null, min: -Infinity };
-    if (/^system\.attributes\.hp\.(max|tempmax|dt)$/.test(key)) return numericTarget(key);
+    if (/^system\.attributes\.(?:hp\.(max|tempmax|dt)|death\.(success|failure))$/.test(key)) return numericTarget(key);
     if (/^system\.attributes\.hp\.(value|temp)$/.test(key))
         return { label: key.endsWith('.value') ? 'Current HP' : 'Temporary HP', initial: null, integer: true, min: 0 };
     if (/^system\.abilities\.(str|dex|con|int|wis|cha)\.(check|save)\.value$/.test(key))
@@ -69,11 +69,13 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
     for (const ability of ['str', 'dex', 'con', 'int', 'wis', 'cha']) for (const field of ['value', 'mod', 'max'])
         put(`system.abilities.${ability}.${field}`, context.bindings[`abilities.${ability}.${field}`] ?? null);
     const hp = 'system.attributes.hp.', maximum = baseMaximumHP(context), effective = effectiveMaximumHP(context);
-    const current = number(pathValue(context.actor, hp + 'value'));
-    const prepared = current === null || effective.value === null ? null : Math.min(current, effective.value);
+    const rawCurrent=pathValue(context.actor,hp+'value');
+    const current = rawCurrent===null?0:number(rawCurrent);
+    const prepared = current === 0 ? 0 : current === null || effective.value === null ? null : Math.min(current, effective.value);
     put(hp + 'max', maximum.value); put(hp + 'effectiveMax', effective.value); put(hp + 'value', prepared);
     put(hp + 'damage', prepared === null || effective.value === null ? null : effective.value - prepared);
     put(hp + 'pct', prepared === null || effective.value === null ? null : Math.max(0, Math.min(100, effective.value ? prepared / effective.value * 100 : 0)));
+    for(const key of ['success','failure'])put(`system.attributes.death.${key}`,number(pathValue(context.actor,`system.attributes.death.${key}`)??0));
     for (const key of ['temp', 'tempmax', 'dt']) put(hp + key, number(pathValue(context.actor, hp + key) ?? 0));
     const armorSnapshot:Record<string,number|null> = {};
     put('system.attributes.ac.value', number(armorClassCell(context,armorSnapshot).value));
@@ -147,7 +149,6 @@ export function projectFinalNumbers(context: RulesContext): {
     }
     // Freeze the completed fields together: changing max must not recalculate
     // effectiveMax/damage; changing a check total must not recalculate passives.
-    if (!numeric.length && !formulas.length && !modes.length && !flags.length && !scaleText.length && !armor) return { phaseContext, plan, armor, numeric, formulas, modes, traits, flags, issues: [...new Set(issues)], applied: scaleText.filter(result=>!result.reason).reduce((sum,result)=>sum+result.applied,0) + flags.filter(result=>!result.reason).reduce((sum,result)=>sum+result.applied,0) + traits.filter(result => !result.reason).reduce((sum, result) => sum + result.applied, 0) };
     context.finalNumbers = Object.fromEntries(Object.entries(phaseContext.phaseNumbers!).map(([key, value]) =>
         [`system.${key}`, { value, ...(value === null ? { reason: 'Prepared field is unavailable.' } : {}) }]));
     for (const result of numeric) {
@@ -157,7 +158,7 @@ export function projectFinalNumbers(context: RulesContext): {
     applyScaleText(context,scaleText,'final');
     // Health workflows read these current fields. Keep private prepared fields
     // separate from sourceContext, used to compare and write authorized edits.
-    for (const [key, result] of Object.entries(context.finalNumbers)) if (key.startsWith('system.attributes.hp.'))
+    for (const [key, result] of Object.entries(context.finalNumbers)) if (key.startsWith('system.attributes.hp.')||key.startsWith('system.attributes.death.'))
         setProjectedValue(context.actor, key, result.value);
     if (armor || flags.length || formulas.length || modes.length || numeric.some(result => finalTrainingTarget(result.key) || rollBoundTarget(result.key) || numericFlagTarget(result.key))) {
         context.executionActor = { ...context.actor, system: structuredClone(context.actor.system), flags: structuredClone(context.actor.flags ?? {}) };

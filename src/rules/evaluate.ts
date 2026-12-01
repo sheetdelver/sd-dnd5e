@@ -37,7 +37,7 @@ import { attachSourceControls, itemControls } from './shared/controls';
 import { attachCheckRolls } from './shared/rolls';
 import { prepareConditions, conditionFormulaBindings } from './shared/conditions';
 import { cachedFormulaTarget, retainedFormulas } from './effects/final-formulas';
-import { finalPhaseContext, projectFinalNumbers } from './effects/final';
+import { projectFinalNumbers } from './effects/final';
 import { finalCell } from './shared/phase-values';
 
 function section(table: RuleTable, source: unknown, context: RulesContext, id = table.id, title = table.label, activities?: readonly RuleSection[]): RuleSection {
@@ -230,7 +230,7 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     context.finalCachedFormulas = retainedFormulas(context.actor);
     projection.issues.push(...context.conditions.issues);
     actorIssues.push(...context.conditions.issues);
-    const final = effects.entries.some(entry => entry.changes.some(change => change.phase === 'final')) ? projectFinalNumbers(context) : undefined;
+    const final = projectFinalNumbers(context);
     context.rollRules = collectRollRules(effects, final?.plan ?? planEffects(context));
     if (final) {
         const dice=new Map<ScaleResult,{path:string;changes:typeof final.numeric}>();
@@ -262,9 +262,6 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
         projection.paths.push(...final.numeric.filter(result => !result.reason && result.contributions.length).map(result => result.key));
         projection.issues.push(...final.issues); actorIssues.push(...final.issues);
     }
-    // A native actor has prepared roll data even when it has no final effects.
-    // Reuse the final-entry snapshot, retaining cached fields before late changes.
-    context.preparedReferences=(final?.phaseContext??finalPhaseContext(context)).phaseNumbers;
     projection.applied += context.rollRules.snapshot.execution.length;
     const rollIssues = Object.entries(context.rollRules.issues).flatMap(([category,reasons])=>reasons.map(reason=>`${category}: ${reason}`));
     projection.issues.push(...rollIssues); actorIssues.push(...rollIssues);

@@ -19,6 +19,19 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — shared health preparation and counters
+
+Initial effects now compose current HP, temporary HP and death counters using
+native NumberField bounds. Final death counters feed the same shared health state
+used by eligibility and execution. The completed numeric preparation snapshot now
+runs for every character, including those without final effects; it supplies both
+fresh references and health workflows. This replaces the temporary separate
+reference-only snapshot from the preceding checkpoint. Native nullable current HP
+prepares as zero and over-maximum HP clamps before damage/death-save processing.
+A composed regression failed on the missing initial mappings before this change;
+focused health, death-save, recovery and final-input suites pass. Native automatic
+condition creation and concentration cleanup remain separate open work.
+
 ## November30 — shared prepared formula references
 
 Fresh rolls now receive the completed registered actor reference snapshot even

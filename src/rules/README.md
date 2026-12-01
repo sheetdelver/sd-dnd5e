@@ -196,3 +196,7 @@ updates/removal; stale actor proxy values do not drive recovery.
 
 Prepared actor formula references are shared even without final effects; late
 changes override references without recalculating earlier totals.
+
+The completed numeric snapshot is unconditional and supplies health operations
+as well as formulas. Initial HP/temp/death and final death-counter effects compose
+through the shared field registries.

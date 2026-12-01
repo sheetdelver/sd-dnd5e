@@ -6,8 +6,6 @@ import { number, record, text } from './source';
 import type { ConditionState } from './conditions';
 
 export interface RulesContext {
-    /** Completed actor references for fresh rolls; never inputs to earlier preparation. */
-    preparedReferences?: Record<string,number|null>;
     /** Earlier formula inputs retained when constructing fresh execution views. */
     preparedFormulaInputs?: {bindings:Record<string,number>; expressions:Record<string,string>};
     /** Species hover prepared once before initial effects. */

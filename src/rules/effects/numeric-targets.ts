@@ -17,6 +17,10 @@ export function numericTarget(key: string, context?:RulesContext): NumericTarget
     if(numericFlagTarget(key))return {label:key.slice(12),initial:key.endsWith('meleeCriticalDamageDice')?0:20,min:-Infinity};
     const scalar: Record<string, NumericTarget> = {
         'system.attributes.prof': {label:'Proficiency bonus',initial:null,min:-Infinity},
+        'system.attributes.hp.value': {label:'Current HP',initial:null,integer:true,min:0,nullableArithmetic:true},
+        'system.attributes.hp.temp': {label:'Temporary HP',initial:0,integer:true,min:0},
+        'system.attributes.death.success': {label:'Death successes',initial:0,integer:true,min:0},
+        'system.attributes.death.failure': {label:'Death failures',initial:0,integer:true,min:0},
         'system.attributes.hp.max': {label:'HP maximum override',initial:null,integer:true,min:0},
         'system.attributes.hp.tempmax': {label:'Temporary HP maximum adjustment',initial:0,integer:true,min:-Infinity},
         'system.attributes.hp.dt': {label:'Damage threshold',initial:0,integer:true,min:0},

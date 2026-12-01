@@ -2757,3 +2757,9 @@ Fresh formula consumers always receive the shared completed numeric reference
 snapshot, regardless of whether a final effect exists. Earlier calculations keep
 their original inputs; execution merges prepared references before final numeric
 changes, deleting unresolved bindings instead of falling back to source values.
+
+Completed numeric preparation runs for every character, with final effects applied
+afterward. There is no separate formula-only reference projection. Current HP,
+temporary HP and death counters support initial effects; final death counters
+share the private health state used by displays and operations. Nullable current
+HP follows native zero coercion, and initial HP clamps before final changes.
