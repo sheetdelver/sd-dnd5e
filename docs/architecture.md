@@ -2,6 +2,13 @@
 
 ## Current rules architecture
 
+Permanent linked-spell enchantments use the existing exact cache resolver for
+origin and target item context. Configured casting level feeds visibility and
+profile gates, formula substitutions and prepared uses. Native explicit-level
+flag precedence stays distinct from linked/cantrip Scaling. Stale source/settings,
+missing magic/attunement and unknown context remain unavailable. Application
+still uses the owner-bound journal and does not spend resources or run timers.
+
 Casting summaries use the shared bonus evaluator: deterministic scale expressions
 contribute to displayed totals, random bonuses stay in executable rolls, and
 unresolved references remain unavailable. A Bless-style attack bonus no longer
@@ -22,7 +29,7 @@ Enchantment application uses the originating activity's casting modifier,
 prepared item/activity use counters and ordinary/cantrip scaling. The target
 retains its own item context, without an invented activity modifier. Current
 actor references can change with final effects while prepared resource capacities
-remain fixed; substitutions are stored once. Linked casting/consumption context
+remain fixed; substitutions are stored once. Linked casting uses the exact configured cache; consumption context
 is still unavailable here.
 
 Permanent enchantments can grant up to32 same-item activities/effects. The server

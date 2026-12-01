@@ -5,7 +5,7 @@ import {activityUnavailable} from './availability';
 import {INVENTORY_TYPES} from '../shared/inventory';
 import type {RulesContext} from '../shared/context';
 import {number, record, text} from '../shared/source';
-import {resourceScaling,activityScalingMaximum} from './scaling';
+import {resourceScaling,activityScalingMaximum,formulaScaling} from './scaling';
 
 export interface LinkedSpell {
     linked: boolean;
@@ -15,6 +15,20 @@ export interface LinkedSpell {
     level?: number;
     levels?: number[];
     reason?: string;
+}
+
+/** Native Item5e/SpellData roll data: an explicit scaling flag controls the
+ * substituted item level, while linked and cantrip scaling retain their own
+ * native precedence. The cache must resolve before any value is advertised. */
+export function itemRollLevel(context:RulesContext,item:Record<string,unknown>,linked=linkedSpell(context,item)):{level:number|null;increase:number|null;reason?:string}{
+    if(linked.reason)return {level:null,increase:null,reason:linked.reason};
+    const base=number(record(item.system).level),raw=record(record(item.flags).dnd5e).scaling;
+    const flag=raw==null?null:number(raw);
+    if(raw!=null&&(flag===null||!Number.isSafeInteger(flag)||flag<0||flag>1000))return {level:null,increase:null,reason:'The item scaling flag is invalid.'};
+    if(item.type==='spell'&&(base===null||!Number.isInteger(base)||base<0||base>9))return {level:null,increase:null,reason:'The spell level is invalid.'};
+    const linkedIncrease=base!==null&&linked.level!==undefined&&linked.level>base?linked.level-base:null;
+    const increase=formulaScaling(context,item,linkedIncrease??flag??0);
+    return {level:base===null?null:base+(item.type==='spell'?(flag??(base>0?increase??0:0)):0),increase};
 }
 
 /** Native ForwardActivity cause replaces the spell and Cast resource paths.

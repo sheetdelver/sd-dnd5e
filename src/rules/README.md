@@ -151,7 +151,8 @@ preserving content and resources. Source replacement and optional linked upcasti
 use the same authorized resolver and command journal. `enchantment.ts` supplies profile/target choices and permanent application
 payloads. `effects/application.ts` substitutes qualified origin/target references
 once and feeds target-specific previews, including activity casting modifiers,
-prepared uses and ordinary/cantrip scaling. Unknown runtime references remain
+prepared uses and ordinary/cantrip scaling, including exact linked spell caches.
+Configured cast levels feed profile and visibility gates. Unknown runtime references remain
 unavailable. UI selects IDs only; command handlers revalidate and apply through the
 SDK journal. Bounded same-item rider activities/effects are copied with remapped
 identities before enabling their enchantment. Timed, nested, linked-spell and

@@ -19,6 +19,20 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — linked permanent enchantment context
+
+The blanket cached-spell application block is replaced with exact linked-source
+validation. Native relevantLevel now supplies configured casting level to activity
+visibility and enchantment profiles; origin/target formulas and prepared counters
+use the same qualified context. Explicit scaling flags and cantrip Scaling retain
+their separate native precedence. The new level3 cached-spell case failed before
+the fix and now passes through the journaled SDK command, including duplicate
+request protection. Source replacement and unattuned granting items still block.
+
+The full71-module-suite /9-tooling-file (62checks) run and478-file typing pass.
+No live mutation or native/operator acceptance occurred. Timed/concentration
+applications, external grants and optional application-level selection remain open.
+
 ## November30 — casting summary bonuses
 
 Native simplifyBonus excludes random terms from static totals, but the casting

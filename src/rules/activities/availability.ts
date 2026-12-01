@@ -1,6 +1,7 @@
 import type {RulesContext} from '../shared/context';
 import {number, record, text} from '../shared/source';
 import {localEffectDependency} from '../effects/dependency';
+import {itemRollLevel} from './linked-spell';
 
 const isObject = (value: unknown) => value !== null && typeof value === 'object' && !Array.isArray(value);
 function malformedConsumptionTarget(value: unknown): boolean {
@@ -45,7 +46,11 @@ export function activityUnavailable(context: RulesContext, item: Record<string, 
     const bounds = record(visibility.level), min = number(bounds.min), max = number(bounds.max);
 
     const identifier = text(visibility.identifier), spellLevel = number(data.level);
-    const level = item.type === 'spell' && spellLevel !== null && spellLevel > 0 ? spellLevel
+    // Linked resolver checks its non-spell granting activity, so it cannot
+    // recurse into the spell's own visibility gate.
+    const spellContext=item.type === 'spell' && spellLevel !== null && spellLevel > 0?itemRollLevel(context,item):null;
+    if(spellContext?.reason)return spellContext.reason;
+    const level = spellContext ? spellContext.level
         : identifier ? context.bindings[`classes.${identifier}.levels`] : context.level;
     if ((min !== null || max !== null) && (level == null || min !== null && level < min || max !== null && level > max)) return 'This activity is unavailable at the current class, character or spell level.';
     if (activity.type === 'forward') return activityUnavailable(context, item, text(record(activity.activity).id) ?? '', seen);

@@ -6,6 +6,8 @@ import {CommandJournal} from '../server/commands/journal';
 import {temporaryHpRuntime} from './fixtures/temporary-hp-runtime';
 import {record} from '../rules/shared/source';
 import {enchantmentRoutes} from '../server/routes/enchantment';
+import {itemRollLevel} from '../rules/activities/linked-spell';
+import {createSpellCache} from '../rules/activities/spell-cache';
 import {armorClassCell} from '../rules/shared/defenses';
 
 const source: any = {_id:'infusion',type:'feat',name:'Infusion',system:{activities:{enchant:{type:'enchant',name:'Enhanced Defense',effects:[{_id:'profile',level:{min:2,max:20}}],
@@ -271,3 +273,60 @@ console.log('Enchantment rider copies: disabled staging, exact remapping, source
  assert.equal((record(enchantmentPlan(context(a),'infusion','enchant','armor','profile','apply').payload!.system).changes as any[])[0].value,'4 / 0 / 3');
 }
 console.log('Enchantment formula context: activity modifier, item/activity prepared uses, default/cantrip scaling and origin/target isolation PASS');
+
+// Native linked casting supplies the configured cast level to relevantLevel and
+// forApplication. Reuse the exact cache resolver; never match a spell by name.
+function linkedEnchantment(){
+ const a=structuredClone(actor);a.system.abilities.int={value:16};
+ const wand:any={_id:'wand',type:'equipment',name:'Wand',system:{identifier:'wand',properties:['mgc'],activities:{cast:{type:'cast',spell:{uuid:'Compendium.test.spells.Item.enchantment',level:3}}}}};
+ const spell=structuredClone(source);spell.type='spell';Object.assign(spell.system,{level:1,ability:'int',uses:{max:'@item.level + @prof',spent:1}});
+ spell.system.activities.enchant.effects[0].level={min:3,max:3};
+ spell.system.activities.enchant.visibility={level:{min:3,max:3}};
+ spell.effects[0].system.changes=[{key:'name',type:'override',replacement:'origin',value:'@mod / @item.level / @scaling / @item.uses.value'}];
+ a.items[1]={...createSpellCache('hero',wand,'cast',spell),_id:'infusion'};a.items.push(wand);return a;
+}
+{
+ const a=linkedEnchantment(),before=structuredClone(a),p=context(a);
+ const selected=enchantmentChoice(p,p.owned[1],'enchant')!;
+ assert.equal(selected.unavailable,undefined);
+ assert.equal(selected.profiles.length,1,'Configured cast level3 selects its level3 profile');
+ const plan=enchantmentPlan(p,'infusion','enchant','armor','profile','apply');
+ assert.equal((record(plan.payload!.system).changes as any[])[0].value,'3 / 3 / 3 / 4');
+ assert.deepEqual(a,before);
+ a.items[3].system.activities.cast.spell.level=2;
+ assert.throws(()=>enchantmentPlan(context(a),'infusion','enchant','armor','profile','apply'),/level|profile/);
+ a.items[3].system.activities.cast.spell.level=3;
+ a.items[3].system.activities.cast.spell.uuid='Compendium.test.spells.Item.changed';
+ assert.throws(()=>enchantmentPlan(context(a),'infusion','enchant','armor','profile','apply'),/copy|source|matching|replac/i);
+}
+{
+ const f=fixture(),commands=new EnchantmentCommands(new CommandJournal());Object.assign(f.actor(),linkedEnchantment());
+ assert.equal((await commands.apply(f.req,'hero','linked-enchantment','infusion','enchant','armor','profile','apply')).phase,'confirmed');
+ assert.equal(f.writes(),1);
+ await commands.apply(f.req,'hero','linked-enchantment','infusion','enchant','armor','profile','apply');assert.equal(f.writes(),1);
+}
+console.log('Linked permanent enchantments: configured level, activity visibility, prepared uses, exact source and journal PASS');
+
+{
+ const a=linkedEnchantment();
+ // Native SpellData.level adds the explicit flag, while scalingIncrease still
+ // uses the configured linked level. Cantrip Scaling uses character level.
+ a.items[1].flags.dnd5e.scaling=1;
+ let p=context(a);assert.deepEqual(itemRollLevel(p,p.owned[1]),{level:2,increase:2});
+ a.items[1].system.level=0;a.items[0].system.levels=11;
+ p=context(a);assert.deepEqual(itemRollLevel(p,p.owned[1]),{level:1,increase:2});
+ a.items[1].flags.dnd5e.scaling=-1;
+ p=context(a);assert.match(itemRollLevel(p,p.owned[1]).reason!,/scaling flag/);
+}
+{
+ const a=linkedEnchantment();
+ // An ordinary grant can read a linked spell target's prepared resource and
+ // level context, but cannot inherit the origin activity modifier.
+ const grant=structuredClone(source);grant._id='other';grant.system.activities.enchant.restrictions={type:'spell',allowMagical:true};
+ grant.effects[0].system.changes=[{key:'name',type:'override',replacement:'target',value:'@item.level / @scaling / @item.uses.value'}];a.items.push(grant);
+ const result=enchantmentPlan(context(a),'other','enchant','infusion','profile','apply');
+ assert.equal((record(result.payload!.system).changes as any[])[0].value,'3 / 3 / 4');
+ a.items[3].system.attunement='required';a.items[3].system.attuned=false;
+ assert.throws(()=>enchantmentPlan(context(a),'other','enchant','infusion','profile','apply'),/attunement|magic/);
+}
+console.log('Linked item formula context: source/target isolation, flag precedence, cantrip level and magic restrictions PASS');

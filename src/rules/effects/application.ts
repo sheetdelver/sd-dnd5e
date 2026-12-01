@@ -4,7 +4,8 @@ import { rollFormulaContext } from '../shared/roll-context';
 import { number, pathValue, record } from '../shared/source';
 import {resourceFormulaBindings, resourceMaximum} from '../shared/resources';
 import {evaluateCasting} from '../shared/casting';
-import {formulaScaling, scalingBindings} from '../activities/scaling';
+import {scalingBindings} from '../activities/scaling';
+import {itemRollLevel} from '../activities/linked-spell';
 
 // Only catalog-mapped actor references and schema-backed numeric item leaves.
 // Consumption/target-token state is deliberately not inferred.
@@ -24,18 +25,14 @@ export function enchantmentApplicationChanges(context:RulesContext, origin:Recor
         for(const [key,value] of Object.entries(actorData.expressions))if(actorReference.test(key))data[key]=value;
         if(!context.options.proficiencyMode)delete data.prof;
         for(const key of itemLeaves){const value=number(pathValue(item.system,key));if(value!==null)data[`item.${key}`]=value;}
-        const flags=record(record(item.flags).dnd5e),source=record(item.system);
-        const increase=number(flags.scaling??0),level=number(source.level);
-        // Ordinary owned items have no Cast cache. Its configured level/context
-        // needs the linked-spell resolver and remains outside this application.
-        if(!flags.cachedFor&&increase!==null){
-            const scaling=formulaScaling(context,item,increase);
-            if(scaling!==null)Object.assign(data,scalingBindings(scaling));
-            if(item.type==='spell'&&level!==null)data['item.level']=level+increase;
-        }else if(item.type==='spell')delete data['item.level'];
+        const scaling=itemRollLevel(context,item);
+        if(scaling.reason)throw Error(scaling.reason);
+        if(scaling.increase!==null)Object.assign(data,scalingBindings(scaling.increase));
+        if(item.type==='spell'&&scaling.level!==null)data['item.level']=scaling.level;
         const numeric=Object.fromEntries(Object.entries(data).filter((row):row is [string,number]=>typeof row[1]==='number'));
-        const prepared=resourceFormulaBindings(item,{...context.bindings,...Object.fromEntries(Object.entries(numeric).filter(([key])=>key.startsWith('item.')||key.startsWith('scaling')))},[],context.expressions);
-        for(const key of ['max','spent','value'])if((!flags.cachedFor||key==='spent')&&Object.hasOwn(prepared,`item.uses.${key}`))data[`item.uses.${key}`]=prepared[`item.uses.${key}`];
+        const preparedInputs=context.preparedFormulaInputs??context;
+        const prepared=resourceFormulaBindings(item,{...preparedInputs.bindings,...Object.fromEntries(Object.entries(numeric).filter(([key])=>key.startsWith('item.')||key.startsWith('scaling')))},[],preparedInputs.expressions);
+        for(const key of ['max','spent','value'])if(Object.hasOwn(prepared,`item.uses.${key}`))data[`item.uses.${key}`]=prepared[`item.uses.${key}`];
         if(isOrigin){
             const ability=item.type==='spell'?evaluateCasting(current).activityAbilities.get(item):null;
             const modifier=item.type==='spell'?ability?current.bindings[`abilities.${ability}.mod`]:undefined:0;

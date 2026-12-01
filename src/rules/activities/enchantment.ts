@@ -4,6 +4,7 @@ import {activityUnavailable} from './availability';
 import type {RulesContext} from '../shared/context';
 import {itemName, number, record, text} from '../shared/source';
 import {enchantmentRiders} from './enchantment-riders';
+import {itemRollLevel} from './linked-spell';
 
 export interface EnchantmentChoice {
     itemId: string; activityId: string; label: string;
@@ -42,7 +43,8 @@ export function enchantmentChoice(context: RulesContext, item: Record<string, un
     const data = record(item.system), activity = record(record(data.activities)[activityId]), itemId = text(item._id);
     if (!itemId || activity.type !== 'enchant' || data.identified === false) return;
     const identifier = text(record(activity.visibility).identifier), spellLevel = number(data.level);
-    const level = item.type === 'spell' && spellLevel !== null && spellLevel > 0 ? spellLevel
+    const rollLevel=itemRollLevel(context,item);
+    const level = item.type === 'spell' && spellLevel !== null && spellLevel > 0 ? rollLevel.level??undefined
         : identifier ? context.bindings[`classes.${identifier}.levels`] : context.bindings['details.level'];
     const refs = Array.isArray(activity.effects) ? activity.effects.map(record) : [];
     const profiles = refs.flatMap(ref => {
@@ -90,7 +92,7 @@ export function enchantmentChoice(context: RulesContext, item: Record<string, un
     });
     const duration = record(activity.duration), itemDuration = record(data.duration);
     const unavailable = activityUnavailable(context, item, activityId) ?? (context.itemIssues?.[itemId]?.length ? 'The granting item has unresolved effects.'
-        : record(record(item.flags).dnd5e).cachedFor ? 'Linked spell enchantment application needs its configured casting context.'
+        : rollLevel.reason ? rollLevel.reason
             : duration.concentration || (!duration.override && itemDuration.concentration) || list(data.properties).includes('concentration') ? 'Concentration-linked enchantments must be applied in Foundry.'
                 : [duration, ...(item.type === 'spell' && !duration.override ? [itemDuration] : [])].some(d => text(d.units) && !['inst', 'perm'].includes(String(d.units))) ? 'This activity has a duration; apply it in Foundry until duration tracking is supported.' : undefined);
     return {itemId, activityId, label: text(activity.name) ?? itemName(item), profiles, targets, ...(unavailable ? {unavailable} : {})};
