@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import presetNative from '../../docs/audits/evidence/2026-12-01-preset-scaling.json';
 import restorationNative from '../../docs/audits/evidence/2026-12-01-resource-restoration.json';
 import { evaluateCharacter, prepareCharacterContext } from '../rules/evaluate';
 import { planConsumption, consumptionDescriptor, scaledConsumptionValue } from '../rules/activities/consumption';
@@ -398,3 +399,32 @@ for(const kind of ['itemUses','hitDice','material'] as const){
     assert.equal(done.phase,'unaffordable');assert.equal(f.calls(),0,'An unaffordable rolled bill also prevents the rolled restoration');
 }
 console.log('Rolled resource restoration: SDK signed totals, fixed target scope, native counters, combined affordability and no duplicate rolls/writes PASS');
+
+// Persisted formula scaling and selected consumption steps are separate native inputs.
+for (const row of presetNative.rows) {
+ const actor=structuredClone(source),item=actor.items[4],native=row.result;
+ actor.items[2].system.uses={max:'100',spent:0};
+ item.type=row.type;item.flags={dnd5e:{scaling:row.flag}};
+ if(row.base===null)delete item.system.level;else item.system.level=row.base;
+ item.system.activities.cast={type:'utility',consumption:{scaling:{allowed:true,max:'5'},targets:[
+  {type:'itemUses',target:'power',value:'@scaling'},
+  ...(row.base===null?[]:[{type:'itemUses',target:'power',value:'@item.level'}]),
+  {type:'itemUses',target:'power',value:'1',scaling:{mode:'amount'}},
+ ]}};
+ const before=structuredClone(actor),p=prepareCharacterContext(actor,{});
+ const slot=row.type==='spell'&&(row.base??0)>0?`spell${'slot' in row?row.slot:1}`:'';
+ const result=planConsumption(p.context,p.sourceContext,'spell','cast',slot,p.actorIssues,'',{},'',row.type==='feat'?String(row.selected+1):'');
+ assert.deepEqual(result.issues,[],row.id);
+ assert.equal(result.changes.find(c=>c.itemId==='power')?.after,native.formulaScaling+(native.itemLevel??0)+1+native.costSteps,row.id);
+ assert.deepEqual(actor,before);
+}
+{
+ const actor=structuredClone(source),item=actor.items[4];item.type='feat';
+ item.system.activities.cast={type:'utility',consumption:{targets:[{type:'itemUses',target:'power',value:'1'}]}};
+ for(const scaling of [-1,1.5,1001,'invalid']){
+  item.flags={dnd5e:{scaling}};
+  assert.equal(plan(actor,'').changes.length,0,'Invalid preset cannot spend resources');
+  assert.ok(plan(actor,'').issues.length);
+ }
+}
+console.log('Preset scaling: native stored formula context, selected cost steps, spell slots, cantrips and source preservation PASS');

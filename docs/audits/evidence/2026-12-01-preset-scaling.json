@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed _prepareUsageScaling, SpellData.scalingIncrease and resolveCost executed offline. Explicit clone/source and slot collaborators; final roll-data arithmetic follows SpellData.getRollData/Item5e.getRollData. No browser, transport, dice or live mutation.",
+  "rows": [
+    {
+      "id": "feature-retained",
+      "type": "feat",
+      "base": null,
+      "flag": 2,
+      "selected": 0,
+      "result": {
+        "usageIncrease": 0,
+        "storedFlag": 2,
+        "formulaScaling": 3,
+        "itemLevel": null,
+        "costSteps": 0
+      }
+    },
+    {
+      "id": "feature-replaced",
+      "type": "feat",
+      "base": null,
+      "flag": 2,
+      "selected": 1,
+      "result": {
+        "usageIncrease": 1,
+        "storedFlag": 1,
+        "formulaScaling": 2,
+        "itemLevel": null,
+        "costSteps": 1
+      }
+    },
+    {
+      "id": "spell-retained",
+      "type": "spell",
+      "base": 1,
+      "flag": 2,
+      "selected": 0,
+      "slot": 1,
+      "result": {
+        "usageIncrease": 0,
+        "storedFlag": 2,
+        "formulaScaling": 3,
+        "itemLevel": 3,
+        "costSteps": 0
+      }
+    },
+    {
+      "id": "spell-replaced",
+      "type": "spell",
+      "base": 1,
+      "flag": 2,
+      "selected": 1,
+      "slot": 2,
+      "result": {
+        "usageIncrease": 1,
+        "storedFlag": 1,
+        "formulaScaling": 2,
+        "itemLevel": 2,
+        "costSteps": 1
+      }
+    },
+    {
+      "id": "cantrip-retained",
+      "type": "spell",
+      "base": 0,
+      "flag": 3,
+      "selected": 0,
+      "characterLevel": 6,
+      "result": {
+        "usageIncrease": 0,
+        "storedFlag": 3,
+        "formulaScaling": 2,
+        "itemLevel": 3,
+        "costSteps": 0
+      }
+    }
+  ]
+}

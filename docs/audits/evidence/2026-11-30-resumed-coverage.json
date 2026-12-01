@@ -1,6 +1,6 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "5ae129a",
+  "moduleBase": "1617359",
   "implementationState": "Recursive rerolls/explosions use existing SDK execution; bounded static extrema preserve per-result ordering and powerful criticals require a computed maximum.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
@@ -951,9 +951,9 @@
   },
   "implementationFiles": {
     "module/server.ts": "5032f964b006fede88137e180135bc3b3fefd6ed16549570cfe8ea7fac7f385d",
-    "src/rules/README.md": "dc77a504b603bae386b3f940c025050a3f8f7db6854b7f10e343cb3ed22a2a00",
+    "src/rules/README.md": "f08f85deac4f936b47d3cf0e6413a1748cb73550ae25e714007c4ff99c70447d",
     "src/rules/activities/attack.ts": "1b52a395da3c90ba6b6e2a03072df5205ede49644b10c5694103fb288e5fb965",
-    "src/rules/activities/consumption.ts": "d76e72545ce01dfd78fe0a5a23779a807333cac27e7dfb7551fc56307fd3d4af",
+    "src/rules/activities/consumption.ts": "d84fba4916d756adc7543d571675d39b5ed20d01a0226d8e2d74d33b01035afa",
     "src/rules/activities/enchantment.ts": "4817ab204e89eb697004e25139515316295abc86907609765f570b167646cb54",
     "src/rules/activities/evaluate.ts": "43e25fecb9a320dfd8bc1eaeefed293329d3c5910a79fc4ca48b93c339e86364",
     "src/rules/activities/formulas.ts": "85ec2b6cc8691dc3670cdea7dfc19e2a45781f1d68203537ab7db8eeb95f5349",
@@ -1032,7 +1032,7 @@
     "src/rules/shared/operations.ts": "f73afd37406817c31354d68d6e532375e293fecf1a3cdd0e8c00e4765b7aad63",
     "src/rules/shared/recovery.ts": "aeb0c73d670bd4006f61cc9087086569b6e5e4c373ac38c74f91351953913938",
     "src/rules/shared/resources.ts": "a60f7cc48fdd205759040008a25afac202216801d0bfabbe030d52aaa121fc06",
-    "src/tests/rules-consumption.test.ts": "bfc98f2a47abe017405fba024a7234a369d54f03222153e93c1021e2cffc9c0e",
+    "src/tests/rules-consumption.test.ts": "0e01e6ada5325cf4ccaaad499dcce2e22cbd64e966390f83922cf1fcfed29eb6",
     "src/logic/preparation/applied-rules.ts": "bb0ee2a39b9ff34326893c5f7ac9fc918ef924e17a95164da67797ef35b81194",
     "src/rules/activities/damage-rules.ts": "01a34fafbf59049cb27ec8603b9df20b9b6ad62868e824d8b0e344740eb1683a",
     "src/rules/effects/item-predicates.ts": "833d5534f329da322912899f9f61a9a9524a253f95ef682cab32f233fc408781",
@@ -1126,7 +1126,7 @@
     "toolingChecks": 62,
     "typedFiles": 529,
     "fullCheckpoint": "Rolled restoration checkpoint:82 module suites and9 tooling suites/62 checks pass; runner exit0.",
-    "followup": "Installed native consumers with actual Core signed dice total;5ae129a failing regression; item/HD/material review, aggregate affordability and no-replay checks. No UI or native live acceptance.",
+    "followup": "Preset scaling: installed methods5cases;1617359 failing regression; affected consumption/linked-casting suites and529-file typing pass. Full82module+9tooling checkpoint precedes this bounded follow-up. No UI or native live acceptance.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

@@ -102,7 +102,8 @@ to native spent values. SDK document operations retain authorization/lifecycle.
 
 Rolling is separate from consuming a resource. `activities/consumption.ts` plans
 configured fixed/random costs together, including ammunition/thrown quantities and
-native top-level term scaling. Signed fixed or SDK-rolled costs also restore spent class
+native top-level term scaling. Preset formula flags remain distinct from selected
+consumption scaling steps. Signed fixed or SDK-rolled costs also restore spent class
 hit dice and increase exact existing material stacks, with no document creation.
 `shared/recovery.ts` plans short/long rest
 recovery, including bounded dice formulas, gritty multi-day recovery and configured

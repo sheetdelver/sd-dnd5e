@@ -457,6 +457,10 @@ floors at zero; generic counters follow native subtraction without an invented u
 All costs and recovery are reviewed together through the existing command journal;
 an unpaid requirement prevents the whole operation. Signed dice totals use the same
 roll-once receipt and journal as positive costs; missing material documents are not created.
+Preset item scaling now feeds resource formulas. Native usage scaling replaces that
+formula flag only for a nonzero selected increase; the stored flag does not add
+consumption scaling steps. Cantrip formula scaling remains character-derived.
+Fixed scroll-level flags remain a separate qualification path.
 The shared dialog uses “Review resources” and shows before/after changes.
 
 Effect predicates use unique owned class levels and a complete pre-collected binary

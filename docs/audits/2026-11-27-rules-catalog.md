@@ -19,6 +19,16 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — preset resource formula scaling
+
+Consumption now accepts qualified stored scaling flags instead of blanket blocking
+the item. [Five installed-method comparisons](evidence/2026-12-01-preset-scaling.json)
+distinguish retained formula flags from nonzero usage replacements and independent
+cost-scaling steps. Spell slots and cantrip character-level scaling keep their own
+contexts; invalid flags prevent writes. The previous1617359 regression rejected
+all these valid flags. Shared consumption and linked-casting tests pass, with no
+new UI, transport or native acceptance. Fixed scroll-level flags remain separate.
+
 ## December1 — rolled resource restoration
 
 Removed the blanket rejection of negative resource-roll receipts. Fixed and rolled
