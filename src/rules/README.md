@@ -436,3 +436,8 @@ unknown references remain pending, and inspection does not sample or apply costs
 Legacy spell preparation/sourceClass fields and scalar Check associated skills
 normalize at the same boundary. Current method/prepared fields take precedence;
 class-origin/count calculations and spending receive the canonical private copy.
+
+Raw Incapacitated/Dead profiles can apply through permanent effects/forms when the
+recipient's qualified concentration count is zero. Active/unknown concentration
+remains unavailable; shared preview freshness prevents applying a stale exemption.
+This does not implement concentration cleanup or Unconscious's Prone rider.

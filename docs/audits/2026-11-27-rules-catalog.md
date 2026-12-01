@@ -19,6 +19,23 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — recipient-aware status admission
+
+Permanent raw Incapacitated/Dead profiles now use the recipient's qualified
+concentration count. At zero, native application creates no rider and prompts no
+cleanup, so effects/forms can proceed. Active or unknown concentration remains
+blocked with guidance. A new concentration effect invalidates the reviewed token;
+source documents and unrelated recipient state retain the existing protections.
+
+[Installed lifecycle evidence](evidence/2026-12-01-conditional-status-application.json)
+checks zero/one concentration for both statuses and confirms that Unconscious still
+creates Prone independently. Baseline1593607 rejected the zero-count case. Focused
+public-command/form/condition tests cover creation, readable previews, secondary
+statuses, changed recipients, unknown context and retained rider restrictions.
+This does not implement concentration-end or general condition-rider workflows.
+The integration checkpoint passes83 module suites,9 tooling suites/62checks and
+533-file typing;740 relative Markdown links resolve. No live acceptance is claimed.
+
 ## December1 — spell source and check association normalization
 
 Native preparation/sourceClass migrations now run at the shared source boundary.

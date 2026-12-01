@@ -104,6 +104,8 @@ console.log('Configured permanent forms: shared values, native origins, level ga
     assert.ok(choice(a).profiles[0].changes.includes('Conditions: Poisoned'),'Native re-enable retains the applied status set');
     assert.equal(formPlan(context(a),'stances','form','strong').enableId,'active');
     a.items.at(-1).effects[0].statuses=['paralyzed','incapacitated'];
-    assert.ok(choice(a).profiles[0].unavailable,'Secondary concentration-bearing statuses remain blocked');
+    assert.equal(choice(a).profiles[0].unavailable,undefined,'No concentration lifecycle is present');
+    a.effects.push({_id:'focus',type:'base',statuses:['concentrating'],system:{changes:[]}});
+    assert.match(choice(a).profiles[0].unavailable!,/concentration/i,'Secondary statuses remain gated while concentrating');
 }
 console.log('Configured forms preserve static status sets and preview existing-copy conditions PASS');

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Qualify status concentration requirements
+
 - Normalize legacy spell sources
 
 - Clarify rolled resource costs

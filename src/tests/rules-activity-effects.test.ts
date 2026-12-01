@@ -241,3 +241,22 @@ for(const value of [null,'prone',['exhaustion'],['concentrating'],['custom'],['p
     assert.equal(prepareCharacterContext(friend,{rulesVersion:'modern'}).context.conditions?.checkDisadvantage,false,'Existing immunity preparation suppresses the applied status');
 }
 console.log('Permanent status application: native lifecycle boundary, visible preview, prepared conditions, immunity and re-enable preservation PASS');
+
+// Incapacitation/death have no implicit rider. Native concentration prompting is
+// conditional on an existing concentration effect, not just the incoming status.
+for(const status of ['incapacitated','dead']){
+ const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),grant=f.actors.get('hero').items.at(-1),friend=f.actors.get('friend');
+ grant.effects[0].statuses=[status];grant.effects[0].system.changes=[];
+ const before=JSON.stringify(f.actors.get('hero')),preview=await commands.preview(f.req,'hero',selection);
+ assert.equal(preview.choice.profiles[0].unavailable,undefined);
+ assert.ok(preview.choice.profiles[0].changes.some(row=>row.startsWith('Conditions:')));
+ friend.effects.push({_id:'concentration',type:'base',statuses:['concentrating'],system:{changes:[]}});
+ assert.equal((await commands.apply(f.req,'hero','stale-condition',selection,'profile',preview.token)).phase,'rejected-zero-write');
+ const blocked=await commands.preview(f.req,'hero',selection);assert.match(blocked.choice.profiles[0].unavailable!,/concentration/i);
+ assert.equal(f.writes(),0);friend.effects=[];
+ const fresh=await commands.preview(f.req,'hero',selection);
+ assert.equal((await commands.apply(f.req,'hero','condition',selection,'profile',fresh.token)).phase,'confirmed');
+ assert.deepEqual(friend.effects[0].statuses,[status]);assert.equal(JSON.stringify(f.actors.get('hero')),before);
+}
+assert.ok(staticStatusApplicationIssue(['incapacitated'],null),'Unknown concentration state cannot skip lifecycle work');
+assert.ok(staticStatusApplicationIssue(['unconscious'],0),'Prone creation remains a separate rider workflow');

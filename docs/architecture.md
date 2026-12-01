@@ -41,8 +41,11 @@ whose native application creates no riders or concentration-end prompt. The shar
 `effects/status-application.ts` boundary checks every stored status, including
 secondary statuses, and supplies a readable condition preview. Existing copies
 retain their status set on re-enable. No conditions are inferred from names;
-ConditionData presets, exhaustion/concentration, Incapacitated/Dead, Unconscious,
-custom statuses and attached rider metadata remain separate. Existing condition
+Incapacitated/Dead are admitted only when the recipient's qualified concentration
+count is zero; active or unknown concentration retains a targeted recovery message.
+Previews and writes share the recipient snapshot, so newly started concentration
+invalidates an earlier review. ConditionData presets, exhaustion/concentration,
+Unconscious riders, custom statuses and attached rider metadata remain separate. Existing condition
 and immunity preparation consumes the resulting effect after application.
 
 Activity enchantment controls share `effects/item-activity.ts` with the resource

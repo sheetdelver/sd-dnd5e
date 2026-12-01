@@ -23,7 +23,7 @@ const identity=(value:unknown):value is string=>typeof value==='string'&&/^[\w-]
 const relative=(itemId:string,activityId:string)=>`.Item.${itemId}.Activity.${activityId}`;
 const formOrigin=(context:RulesContext,itemId:string,activityId:string)=>[`Actor.${context.actor._id}${relative(itemId,activityId)}`,relative(itemId,activityId)];
 function appliedIssue(context:RulesContext,effect:Record<string,unknown>):string|undefined {
-    const issue=profileIssue(effect,true);if(issue)return issue;
+    const issue=profileIssue(effect,true,context.conditions?.concentration);if(issue)return issue;
     const removal=ownedEffectRemoval(context.actor,`Actor.${context.actor._id}.ActiveEffect.${effect._id}`);
     if(removal.exclusions.length||removal.order.length!==1)return removal.exclusions[0]??'This form has dependent documents; manage it in Foundry.';
 }
@@ -47,12 +47,12 @@ export function formChoice(context:RulesContext,item:Record<string,unknown>,acti
         let issue=['min','max'].some(key=>bounds[key]!=null&&bounds[key]!==''&&number(bounds[key])===null)?'The form level bounds are malformed.':level==null?'The form’s relevant level is unavailable.':undefined;
         if(!issue&&level!=null&&(min!==null&&level<min||max!==null&&level>max))return [];
         const matches=effects(item).filter(effect=>effect._id===ref._id),source=matches.length===1?matches[0]:undefined;
-        issue??=text(ref.uuid)?'Use an effect on this item for configured forms.':!source?'The exact owned form effect is unavailable.':profileIssue(source);
+        issue??=text(ref.uuid)?'Use an effect on this item for configured forms.':!source?'The exact owned form effect is unavailable.':profileIssue(source,false,context.conditions?.concentration);
         if(hasContent(ref.riders))issue='This form has attached documents; manage it in Foundry.';
         let changes:Record<string,unknown>[]=[];
         if(!issue&&source)try{changes=effectApplicationChanges(context,item,context.actor,record(source.system).changes,activity,context);}catch(error){issue=(error as Error).message;}
         const current=effects(context.actor).find(effect=>formOrigin(context,itemId,activityId).includes(String(record(record(effect.system).origin).activity))&&record(record(effect.system).origin).profile===ref._id);
-        return [{id:String(ref._id),label:source&&!record(source.system).isConcealed?text(source.name)??'Unnamed form':'Unavailable form',changes:[...changes.map(change=>`${String(change.key??'').replace(/^system\./,'')}: ${change.type??'add'} ${change.value??''}`),...(!issue&&source?statusApplicationSummary(current??source):[])],...(issue?{unavailable:issue}:{})}];
+        return [{id:String(ref._id),label:source&&!record(source.system).isConcealed?text(source.name)??'Unnamed form':'Unavailable form',changes:[...changes.map(change=>`${String(change.key??'').replace(/^system\./,'')}: ${change.type??'add'} ${change.value??''}`),...(!issue&&source?statusApplicationSummary(current??source,context.conditions?.concentration):[])],...(issue?{unavailable:issue}:{})}];
     });
     const origins=formOrigin(context,itemId,activityId),applied=effects(context.actor).filter(effect=>origins.includes(String(record(record(effect.system).origin).activity)));
     if(applied.some(effect=>!identity(effect._id)||!refs.some(ref=>ref._id===record(record(effect.system).origin).profile))||new Set(applied.map(effect=>record(record(effect.system).origin).profile)).size!==applied.length)unavailable='The applied forms have ambiguous identities; reconcile them in Foundry.';
