@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Correct applied activity modifiers
+
 - Calculate summoner matching values
 
 - Prepare ordered class hit-die pools

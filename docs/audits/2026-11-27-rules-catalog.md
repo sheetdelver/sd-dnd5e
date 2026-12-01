@@ -19,6 +19,19 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — activity-bound effect origin modifiers
+
+Non-spell effect origins previously substituted zero for `@mod`. Shared activity
+ability rules now provide the fresh modifier, including check/save DC overrides,
+attack selection and summon configuration. Explicit no-ability spell attacks also
+keep zero in prepared capacity formulas. Unqualified abilities remain unavailable.
+
+[Installed activity and effect methods](evidence/2026-12-01-origin-activity-modifier.json)
+provide six independent cases. The529896c baseline returned0 where native returned5.
+Effect application, enchantment, form and resource suites plus533-file typing pass;
+source templates, distinct recipient data and existing saved substitutions are
+preserved. Summon substitution is verified as a calculation, not creature execution.
+
 ## December1 — summoner matching calculations
 
 Summon inspection now computes matching proficiency, save DC and separate melee/

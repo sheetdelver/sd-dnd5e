@@ -40,6 +40,10 @@ Enchanted abilities, ignored components and challenges trigger the ordinary stal
 copy/refresh flow. Numeric field semantics stay separate from casting-level validity;
 source spell identity is never redirected by these effects.
 
+Effect application shares fresh activity modifiers through
+`activities/context.ts`, including non-spell check/save/attack origins. Prepared
+capacities and saved replacement values retain their original timing.
+
 Summon matching shares activity ability selection with resource contexts. Its
 read-only descriptors expose proficiency, prepared save DC and melee/ranged spell
 attack formulas, preserving late inputs, dice and unavailable target references.

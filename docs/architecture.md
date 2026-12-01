@@ -3007,6 +3007,15 @@ that a bundle has no children. Bounded stored same-character copies are removed
 child-first through the journal; unknown external children require Foundry.
 This guard does not replace the native runtime registry or its lifecycle hooks.
 
+### Applied activity modifiers
+
+Effect origin replacement obtains `@mod` from the originating activity's shared
+ability rules, including checks, saves, attacks and summon configuration. It uses
+fresh final modifiers; prepared item/activity capacities remain cached. Explicit
+no-ability attacks supply zero, while unresolved abilities reject replacement.
+Actor/item target data never inherits the origin activity modifier. Saved effects
+retain their substituted values when re-enabled; source templates stay unchanged.
+
 ### Creature activity profiles
 
 Summon and transform details share a read-only profile evaluator. Owned source

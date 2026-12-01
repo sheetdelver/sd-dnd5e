@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import {effectApplicationChanges} from '../rules/effects/application';
+import {preparedActivityContext} from '../rules/activities/context';
+import originModifier from '../../docs/audits/evidence/2026-12-01-origin-activity-modifier.json';
 import evidence from '../../docs/audits/evidence/2026-12-01-activity-effects.json';
 import {activityEffectChoice,activityEffectPlan} from '../rules/activities/effect-application';
 import {prepareCharacterContext,evaluateCharacter} from '../rules/evaluate';
@@ -19,6 +22,31 @@ const gift:any={_id:'gift',name:'Enduring gift',type:'feat',system:{activities:{
 ]};
 function actor(id='hero'):any{const a:any=temporaryHpRuntime().actor();a._id=id;a.name=id;a.effects=[];a.system.abilities.str={value:id==='hero'?18:10};a.system.abilities.dex={value:id==='hero'?8:12};if(id==='hero')a.items.push(structuredClone(gift));return a;}
 const context=(a=actor())=>prepareCharacterContext(a,{proficiencyMode:'bonus'}).context;
+// Applied origin modifiers belong to the activity, including non-spell abilities.
+for(const row of originModifier.rows){
+    const a=actor(),item=a.items.at(-1),input=row.input as any;
+    const activity=item.system.activities.give;
+    Object.assign(activity,{type:input.type,check:{ability:input.ability,dc:{calculation:input.dc}},save:{ability:[input.ability],dc:{calculation:input.dc}},attack:{ability:input.ability},match:{ability:input.ability}});
+    item.effects[0].system.changes=[{key:'system.attributes.ac.bonus',type:'add',value:'@mod',replacement:'origin'}];
+    a.effects=[{type:'base',system:{changes:[{key:'system.abilities.str.mod',type:'add',value:1,phase:'final'}]}}];
+    const saved=JSON.stringify(a),c=context(a),prepared=c.owned.find(i=>i._id==='gift')!;
+    const changes=input.type==='summon'?effectApplicationChanges(c,prepared,actor('friend'),item.effects[0].system.changes,record(record(prepared.system).activities).give as any,context(actor('friend')))
+        :record(activityEffectPlan(c,context(actor('friend')),'gift','give','profile').payload.system).changes;
+    assert.deepEqual(changes,row.changes,`Native ${input.type}/${input.ability??'none'} origin modifier`);
+    assert.equal(JSON.stringify(a),saved);
+}
+{
+    const a=actor(),item=a.items.at(-1);item.type='spell';item.system.level=1;item.system.ability='str';
+    Object.assign(item.system.activities.give,{type:'attack',attack:{ability:'none'},uses:{max:'@mod + 1',spent:0}});
+    const c=context(a),prepared=c.owned.find(i=>i._id==='gift')!,activity=record(record(prepared.system).activities).give as any;
+    assert.equal(preparedActivityContext(c,prepared,activity).bindings['activity.uses.max'],1,'An explicit no-ability spell attack does not inherit its casting modifier');
+    item.effects[0].system.changes=[{key:'system.attributes.ac.bonus',type:'add',value:'@mod',replacement:'origin'}];
+    assert.equal((record(activityEffectPlan(context(a),context(actor('friend')),'gift','give','profile').payload.system).changes as any[])[0].value,'0');
+    item.system.activities.give.attack.ability='unmapped';
+    assert.throws(()=>activityEffectPlan(context(a),context(actor('friend')),'gift','give','profile'),/unmapped/,'An unqualified activity ability cannot silently substitute zero');
+    item.type='feat';
+    assert.throws(()=>activityEffectPlan(context(a),context(actor('friend')),'gift','give','profile'),/unmapped/,'Non-spell attacks also reject unqualified abilities');
+}
 const origin=actor(),target=actor('friend'),ctx=context(origin),recipient=context(target);
 const choice=activityEffectChoice(ctx,recipient,'gift','give'),plan=activityEffectPlan(ctx,recipient,'gift','give','profile');
 assert.equal(choice.unavailable,undefined);assert.deepEqual(choice.profiles.map(p=>p.id),['profile']);

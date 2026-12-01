@@ -1,13 +1,12 @@
 import {classHitDiceScalars} from '../shared/hit-dice-values';
 import {classCastingScalars} from '../shared/class-casting';
 import {itemProficiencyScalars} from '../shared/item-proficiency';
-import {preparedActivityContext} from '../activities/context';
+import {activityExecutionModifier,preparedActivityContext} from '../activities/context';
 import type { RulesContext } from '../shared/context';
 import { executionContext, executionProficiency } from '../shared/phase-values';
 import { rollFormulaContext } from '../shared/roll-context';
 import { number, pathValue, record } from '../shared/source';
 import {preparedResourceBindings} from '../shared/resources';
-import {evaluateCasting} from '../shared/casting';
 import {scalingBindings} from '../activities/scaling';
 import {itemRollLevel} from '../activities/linked-spell';
 
@@ -40,9 +39,8 @@ export function effectApplicationChanges(context:RulesContext, origin:Record<str
         const prepared=isOrigin?preparedActivityContext(context,item,activity).bindings:preparedResourceBindings(context,item,Object.fromEntries(Object.entries(numeric).filter(([key])=>key.startsWith('item.')||key.startsWith('scaling'))));
         for(const key of ['max','spent','value'])if(Object.hasOwn(prepared,`item.uses.${key}`))data[`item.uses.${key}`]=prepared[`item.uses.${key}`];
         if(isOrigin){
-            const ability=item.type==='spell'?evaluateCasting(current).activityAbilities.get(item):null;
-            const modifier=item.type==='spell'?ability?current.bindings[`abilities.${ability}.mod`]:undefined:0;
-            if(modifier!==undefined)data.mod=modifier;
+            const modifier=activityExecutionModifier(context,item,activity);
+            if(modifier!==null)data.mod=modifier;
             for(const key of ['max','spent','value'])if(Object.hasOwn(prepared,`activity.uses.${key}`))data[`activity.uses.${key}`]=prepared[`activity.uses.${key}`];
         }
         return data;
