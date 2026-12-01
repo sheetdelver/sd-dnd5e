@@ -244,3 +244,6 @@ snapshots through `shared/communication.ts`; rendering consumes the final pair.
 
 `shared/hit-dice-values.ts` publishes completed pool aggregates for late formulas;
 class capacities retain the earlier snapshot to prevent circular recalculation.
+
+`effects/item-strings.ts` shares item text operations and qualified phase-entry
+scalar interpolation across names, descriptions and labels.

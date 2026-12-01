@@ -19,6 +19,18 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — shared enchantment text operations
+
+Registered item names, descriptions, unit labels and activity text now share
+native add/subtract/override and unchanged comparison/multiply operations.
+Interpolation reads qualified scalars from the phase-entry owning item/actor;
+a preceding rename does not change that input. Rich-text link tokens remain
+literal, while unresolved explicit placeholders and bounded recursion stay
+unavailable. This replaces separate field-specific concatenation.
+The focused regression failed before implementation. The [native StringField oracle](evidence/2026-11-30-item-strings.json)
+executes installed field operations and Roll replacement code offline. Dynamic
+choice validation and arbitrary runtime inputs are not claimed; G7 remains partial.
+
 ## November30 — aggregate hit-die formula references
 
 Completed class pools now supply numeric total, maximum, percentage, die-size and

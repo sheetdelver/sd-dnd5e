@@ -2844,3 +2844,9 @@ are captured, using the same class pools as sheet/rest/spending. The total,
 remaining root alias, percentage and per-size counts ignore persisted caches.
 They are read-only formula inputs, not effect targets; earlier/cyclic references
 and ambiguous class identities remain unavailable.
+
+Registered enchantment text fields share native literal operations and bounded
+scalar interpolation. Owning-item references use phase-entry data, including the
+original name. Rich-text link tokens and ordinary unbraced text survive; unresolved
+explicit placeholders stay unavailable. No arbitrary flag or runtime-object read
+is added. This changes shared preparation, not the accepted sheet layout.

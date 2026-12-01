@@ -175,3 +175,37 @@ console.log('Enchanted damage fields: indexed parts, native cleaning, modifiers/
  actor.items[0].effects[0].system.changes=[change('system.damage.base.number',-2,'upgrade')];
  assert.equal((prepareCharacterContext(actor,{}).context.owned[0].system as any).damage.base.number,null,'Negative upgrade retains a nullable native count');
 }
+
+// Native StringField operations apply across item names, descriptions and unit
+// labels. Interpolation reads the phase-entry item, not a preceding rename.
+{
+    const source:any=structuredClone(actor),item=source.items.find((item:any)=>item._id==='w');
+    item.name='Old Blade';item.system.description={value:'Old instructions. Keep these.'};
+    item.system.quantity=2;
+    item.effects[0].system.changes=[
+        change('name','Old ','subtract'),
+        change('system.description.value','Old instructions. ','subtract'),
+        change('system.description.value',' Count: @{item.quantity}; owner item: @{item.name}.','add'),
+        change('system.weight.units','kilograms','upgrade'),
+        change('system.activities.hit.description.chatFlavor','{} @UUID[Item.reference] @{item.quantity}','override'),
+    ];
+    const original=structuredClone(source),prepared=prepareCharacterContext(source),result:any=prepared.context.owned.find(item=>item._id==='w');
+    assert.deepEqual(prepared.context.itemIssues,{});
+    assert.equal(result.name,'Blade');
+    assert.equal(result.system.description.value,'Keep these. Count: 2; owner item: Old Blade.');
+    assert.equal(result.system.weight.units,'lb','String upgrade is a native no-op');
+    assert.equal(result.system.activities.hit.description.chatFlavor,'@UUID[Item.reference] 2');
+    assert.deepEqual(source,original);
+    item.effects[0].system.changes=[change('name','@{target.name}')];
+    assert.ok(prepareCharacterContext(source).context.itemIssues?.w?.length,'Unavailable explicit interpolation does not become a literal item name');
+}
+
+{
+    const {itemStringChange}=await import('../rules/effects/item-strings');
+    const source:any={name:'@{item.name}',system:{quantity:2}},context=prepareCharacterContext(actor).context;
+    assert.equal(itemStringChange(context,source,'Blade','override','@{item.name}'),null,'Recursive explicit placeholders stay unresolved after the native recursion bound');
+    assert.equal(itemStringChange(context,source,'Blade','override','@{constructor.name}'),null);
+    assert.equal(itemStringChange(context,source,'Blade','add','@{item.quantity}'.repeat(300)),null,'Interpolation work is bounded');
+    assert.equal(itemStringChange(context,source,'Blade','override','@flavor'), '@flavor','Unresolved unbraced text is retained natively');
+}
+console.log('Enchanted text fields: native operations, phase-entry interpolation, links and bounded unknowns PASS');

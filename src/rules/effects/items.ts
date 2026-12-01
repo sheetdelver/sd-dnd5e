@@ -1,3 +1,4 @@
+import {itemStringTarget,itemStringChange} from './item-strings';
 import {legacyItemChange,applyLegacyItemDamage,itemSetChange} from './item-legacy';
 import {applyItemDamageField} from './item-damage';
 import {needsOriginContext} from './replacement';
@@ -60,10 +61,9 @@ export function projectItemEnchantments(context: RulesContext, plan: EffectPlan)
                 if (key === 'system.properties' || /^system\.activities\.[a-zA-Z0-9_-]+\.attack\.abilities$/.test(key)) {
                     value=itemSetChange(previous,change);
                     if(value===null){issue(`${key}: invalid set or unsupported operation.`);continue;}
-                } else if (['name', 'img', 'system.rarity', 'system.description.value', 'system.unidentified.name', 'system.unidentified.description', 'system.method', 'system.ability', 'system.attunement', 'system.price.denomination', 'system.weight.units'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.(?:description\.(?:chatFlavor|value)|attack\.ability|save\.dc\.calculation|check\.dc\.calculation)$/.test(key)) {
-                    if (typeof change.value !== 'string' || !['add', 'override'].includes(change.operation)) { issue(`${key}: text operation is not mapped.`); continue; }
-                    const delta = change.operation==='override'?change.value.replace('{}',String(previous??'')):change.value;
-                    value = change.operation === 'add' ? String(previous ?? '') + delta : delta;
+                } else if (itemStringTarget(key)) {
+                    value=itemStringChange(context,entry.item!,previous,change.operation,change.value);
+                    if(value===null){issue(`${key}: text operation or explicit reference is unavailable.`);continue;}
                 } else if (['system.armor.magicalBonus', 'system.magicalBonus', 'system.uses.max', 'system.damage.bonus', 'system.range.value'].includes(key) || /^system\.activities\.[a-zA-Z0-9_-]+\.(?:attack\.bonus|damage\.critical\.bonus|(?:save|check)\.dc\.formula|flat\.(?:attack|save))$/.test(key)) {
                     value = composeFormulaEffect606(previous, change.value, change.operation);
                     if (value === null) { issue(`${key}: formula operation needs context.`); continue; }
