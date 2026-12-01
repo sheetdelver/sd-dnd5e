@@ -110,9 +110,19 @@ bundle disabled for inspection/removal, never automatic replay. Source templates
 stay unchanged. Qualified static binary status grants and activity templates retain
 their statuses; templates stay inactive and direct grants follow parent/equipment
 suppression. Their removal uses the same exact dependency graph. External item
-grants, timed/nested or lifecycle-bearing status riders and linked-spell copies
-remain outside this bounded workflow. Unconscious requires a separate Prone
+grants and timed/nested or lifecycle-bearing status riders remain outside this
+bounded workflow. Unconscious requires a separate Prone
 document; exhaustion/concentration/custom statuses are not admitted as static grants.
+
+Cast riders resolve exact caller-readable spell sources before any writes. Fresh
+cache identities are allocated for the receiving item; caches are created and
+confirmed before attaching their Cast activities. Native update hooks find those
+copies and only refresh casting adjustments. Explicit native parent cleanup
+references cover an interrupted attachment as well as completed grants. Source
+revisions are checked between steps. Source spells with transferred effects,
+stored dependencies or nested Cast copies remain excluded. The parent stays
+disabled through staging and uncertain outcomes are never replayed. Offline native
+method verification does not establish live transport or operator acceptance.
 
 Configured roll predicates receive qualified selected-item scalars/Sets and
 prepared uses, plus scaling value/increase for the current variant. D20 and

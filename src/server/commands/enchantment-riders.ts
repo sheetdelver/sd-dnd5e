@@ -1,3 +1,4 @@
+import type {RiderSpells} from './enchantment-rider-spells';
 import {randomBytes} from 'node:crypto';
 import {SdkError} from '@sheet-delver/sdk';
 import type {ModuleServerRequest} from '@sheet-delver/sdk/server';
@@ -6,9 +7,11 @@ import {record, text} from '../../rules/shared/source';
 import {characterFingerprint, ownedCharacter} from './document-changes';
 import type {CommandDriver, CommandPlan, CommandStep} from './journal';
 
-export function riderSteps(riders:EnchantmentRiders,label:string):CommandStep[]{
+export function riderSteps(riders:EnchantmentRiders,label:string,spells?:RiderSpells):CommandStep[]{
     return [{id:'stage',kind:'stage-enchantment',summary:label},
         ...riders.effects.map((row,index)=>({id:`effect-${index}`,kind:'create-rider-effect',summary:String(row.data.name??row.sourceId)})),
+        ...(spells?spells.copies.map((copy,index)=>({id:`spell-${index}`,kind:'create-rider-spell',summary:`Add linked spell: ${copy.data.name}`})):[]),
+        ...(spells?[{id:'link-spells',kind:'link-rider-spells',summary:'Attach spell cleanup references'}]:[]),
         ...(riders.activities.length?[{id:'activities',kind:'create-rider-activities',summary:'Attach granted activities'}]:[]),
         {id:'enable',kind:'enable-enchantment',summary:'Enable the complete enchantment'}];
 }
@@ -24,9 +27,10 @@ function contains(actual:unknown,expected:unknown):boolean{
  * also collect riders; enabling has no rider-creation hook in D&D6.1.2.
  * Every receipt must confirm before the next write; unknown outcomes never replay. */
 export function enchantmentRiderDriver(req:ModuleServerRequest,actorId:string,targetId:string,payload:Record<string,unknown>,riders:EnchantmentRiders,
-    plan:Readonly<CommandPlan>,validate:()=>void):CommandDriver{
+    plan:Readonly<CommandPlan>,validate:()=>void|string|null|Promise<void|string|null>,spells?:RiderSpells):CommandDriver{
     let expected:Record<string,unknown>|undefined,rootId:string|undefined,pending:Record<string,unknown>|undefined;
-    const effectIds=new Map<string,string>(),activityIds=new Map<string,string>();
+    const effectIds=new Map<string,string>(),activityIds=new Map<string,string>(spells?.activityIds);
+    const spellIds:string[]=[];
     const parent={type:`Actor.${actorId}.Item`,id:targetId};
     const target=(actor:Record<string,unknown>)=>(Array.isArray(actor.items)?actor.items:[]).map(record).find(item=>item._id===targetId);
     const effectRows=(item:Record<string,unknown>)=>(Array.isArray(item.effects)?item.effects:[]).map(record);
@@ -34,7 +38,7 @@ export function enchantmentRiderDriver(req:ModuleServerRequest,actorId:string,ta
     const reject=()=>{throw new SdkError('not_ready','Exact rider acknowledgement unavailable; inspect the disabled enchantment.');};
     return {
         revalidate:async()=>{
-            validate();const current=await ownedCharacter(req,actorId);
+            const issue=await validate();if(issue)return issue;const current=await ownedCharacter(req,actorId);
             if(characterFingerprint(current)!==(expected?characterFingerprint(expected):plan.fingerprints.source))return 'Character changed; inspect the enchantment before continuing.';
             expected??=structuredClone(current);return null;
         },
@@ -58,9 +62,26 @@ export function enchantmentRiderDriver(req:ModuleServerRequest,actorId:string,ta
                 return {ids:[`Actor.${actorId}.Item.${targetId}.ActiveEffect.${id}`]};
             }
             if(!rootId)return reject();
+            if(step.kind==='create-rider-spell'){
+                const copy=spells?.copies[Number(step.id.slice(6))];if(!copy)return reject();
+                const result=await req.runtime.documents.items.create({type:'Actor',id:actorId},structuredClone(copy.data)),id=text(result._id);
+                if(!id||(Array.isArray(expected.items)&&expected.items.some(row=>record(row)._id===id))||!contains(result,copy.data))return reject();
+                pending.items=[...(Array.isArray(pending.items)?pending.items:[]),structuredClone(result)];spellIds.push(id);
+                return {ids:[`Actor.${actorId}.Item.${id}`]};
+            }
+            if(step.id==='link-spells'){
+                const root=effectRows(item).find(effect=>effect._id===rootId);
+                if(!root||root.disabled!==true||spellIds.length!==spells?.copies.length)return reject();
+                const dependents=spellIds.map(id=>({uuid:`Actor.${actorId}.Item.${id}`}));
+                const result=await req.runtime.documents.effects.update(parent,rootId,{'flags.dnd5e.dependents':dependents});
+                const data={...root,flags:{...record(root.flags),dnd5e:{...record(record(root.flags).dnd5e),dependents}}};
+                if(result._id!==rootId||!contains(result,data))return reject();
+                next.effects=effectRows(next).map(effect=>effect._id===rootId?structuredClone(result):effect);
+                return {ids:[`Actor.${actorId}.Item.${targetId}.ActiveEffect.${rootId}`]};
+            }
             if(step.id==='activities'){
                 const existing=record(record(item.system).activities),used=new Set(Object.keys(existing));
-                for(const row of riders.activities){let id:string;do{id=randomBytes(8).toString('hex');}while(used.has(id));used.add(id);activityIds.set(row.sourceId,id);}
+                for(const row of riders.activities){if(activityIds.has(row.sourceId))continue;let id:string;do{id=randomBytes(8).toString('hex');}while(used.has(id));used.add(id);activityIds.set(row.sourceId,id);}
                 const additions=Object.fromEntries(riders.activities.map(row=>{
                     const id=activityIds.get(row.sourceId)!,data=attach(structuredClone(row.data));data._id=id;
                     if(Array.isArray(data.effects))data.effects=data.effects.map(raw=>{const ref=record(raw),mapped=effectIds.get(String(ref._id));if(!mapped)return reject();return {...ref,_id:mapped};});

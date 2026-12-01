@@ -155,8 +155,10 @@ prepared uses and ordinary/cantrip scaling, including exact linked spell caches.
 Configured cast levels feed profile and visibility gates. Unknown runtime references remain
 unavailable. UI selects IDs only; command handlers revalidate and apply through the
 SDK journal. Bounded same-item rider activities/effects are copied with remapped
-identities before enabling their enchantment. Timed, nested, linked-spell and
-external item grants remain explicit gaps.
+identities before enabling their enchantment. Cast riders use caller-readable
+sources and precreated exact caches through `server/commands/enchantment-rider-spells.ts`;
+source effects that may transfer, nested copies and stored dependencies stay excluded.
+Timed, nested and external item grants remain explicit gaps.
 The item-effect projector also handles seeded attack ability sets and the mapped
 healing/damage/custom-weapon/preparation/range fields used by native class profiles.
 

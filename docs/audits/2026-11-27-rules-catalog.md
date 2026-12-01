@@ -19,6 +19,23 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## November30 — linked-spell enchantment riders
+
+Permanent Cast riders now preflight exact caller-readable spell sources, create
+fresh caches before attaching activities, and enable the parent only after all
+receipts match. Native parent cleanup links cover an interrupted attachment.
+Sources with transferring effects, nested Cast copies or stored dependencies
+remain excluded. The prior blanket linked-spell-rider exclusion is superseded
+for this bounded path; other rider and native acceptance gaps remain.
+
+The integrated regression failed before implementation, then passed creation,
+reuse prevention, active/disabled grant behavior, exact removal, partial cleanup,
+source permissions/freshness and lost-acknowledgement handling. The separate
+[native method oracle](evidence/2026-11-30-cast-riders.json) executes installed6.1.2
+cache lookup/update/dependent methods offline: an exact precreated cache prevents
+a second native copy. This is not live transport ordering or operator acceptance.
+The accepted UI and Core/SDK contracts are unchanged.
+
 ## November30 — permanent status-bearing enchantment grants
 
 Qualified static binary statuses can now be preserved in copied base-effect

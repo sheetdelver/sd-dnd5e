@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "4f72f11",
-  "implementationState": "Qualified permanent status-bearing enchantment riders share staged application, suppression and exact removal.",
+  "moduleBase": "d89fb6c",
+  "implementationState": "Permanent Cast riders create exact authorized spell caches before activity attachment, with parent cleanup and receipt checks.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
   "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
@@ -674,7 +674,7 @@
         "src/rules/effects/item-damage.ts"
       ],
       "native": "module/data/active-effect/enchantment.mjs",
-      "limit": "Bounded same-item permanent activities/effects are copied and removed through staged journaled SDK writes. External item grants, timed/nested or lifecycle-bearing status riders and linked-spell rider copies remain incomplete; native/operator acceptance pending. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Qualified static binary status grants now preserve template isolation and parent suppression."
+      "limit": "Bounded same-item permanent activities/effects are copied and removed through staged journaled SDK writes. External item grants, timed/nested or lifecycle-bearing status riders remain incomplete; native/operator acceptance pending. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Qualified static binary status grants now preserve template isolation and parent suppression. Bounded Cast riders now precreate exact caller-readable caches; transferring source effects, nested copies and dependency-bearing sources remain excluded."
     },
     {
       "id": "G8",
@@ -744,7 +744,7 @@
         "src/tests/rules-enchantment-application.test.ts"
       ],
       "native": "module/documents/activity/enchant.mjs",
-      "limit": "Bounded same-item permanent activities/effects are copied and removed through staged journaled SDK writes. External item grants, timed/nested or lifecycle-bearing status riders and linked-spell rider copies remain incomplete; native/operator acceptance pending. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Qualified static binary status grants now preserve template isolation and parent suppression."
+      "limit": "Bounded same-item permanent activities/effects are copied and removed through staged journaled SDK writes. External item grants, timed/nested or lifecycle-bearing status riders remain incomplete; native/operator acceptance pending. Configured linked-spell permanent applications now use exact cache context; optional application-level selection now uses shared qualified choices and server rebuilding. Qualified static binary status grants now preserve template isolation and parent suppression. Bounded Cast riders now precreate exact caller-readable caches; transferring source effects, nested copies and dependency-bearing sources remain excluded."
     },
     {
       "id": "H3",
@@ -931,7 +931,7 @@
   },
   "implementationFiles": {
     "module/server.ts": "b256a8132e7b6c965b0c6a1aeed96a8f50de81cecb1a02cdeae13342bec7db6c",
-    "src/rules/README.md": "2dd51a3eba62a2af91a468f2fc5fae59ef20e18a6695ea5eede83fe3997eb1d3",
+    "src/rules/README.md": "9eb385f8918cdd386f24ff743647e5ed50de63ec20a7dc82aa8d0274049d04ab",
     "src/rules/activities/attack.ts": "e3d182808f2f607013bb9e7ebba23e3336879085bed51c18ae7754be6a586737",
     "src/rules/activities/consumption.ts": "076261c54d186c7609018eaff039d533de41759671b42e8a6dc99a405ef6c62a",
     "src/rules/activities/enchantment.ts": "bd44b4d5b49e3661c7fce904c0ac384fc6e4512cee5e09c227dcf281ad0f3210",
@@ -956,7 +956,7 @@
     "src/rules/shared/rolls.ts": "bdff97759beff2189421d6b7943152f926b10b3337bb23826f34c6ee47fd959c",
     "src/rules/shared/session.ts": "7ef1b1d7538bb6206ed82f5d893aea88c8bcce4ba06686fad7ee0c6e04f0dacf",
     "src/server/commands/document-changes.ts": "c8525ba9e10ad409ac36090d5fbac7ae5bda08b6042b2f47cb2abd5101d2ef16",
-    "src/server/commands/enchantment.ts": "d1434de434c73f83c682eb6854ec2cdd66dd7c5f03424fdef04fdaa6a3a1d353",
+    "src/server/commands/enchantment.ts": "008026879a8cc24e918052cbb43b0c1f0d7828a5b9eb4fa09c4cea5c06a243cb",
     "src/server/commands/inventory-items.ts": "73235bb6b4577eab531334ecc2705d0150f719fbf3edcd245b6cf33d0e2e476c",
     "src/server/commands/inventory-transfer.ts": "ba665bc492b9973f3a46c4607cf7ec5f86f0c3070020352e0e309e22d6d75beb",
     "src/server/commands/spell-cache.ts": "1bf474bd2b70072a87d55b684305ed07116c0b5db8495bf601416630d833fb6d",
@@ -968,7 +968,7 @@
     "src/tests/rules-catalog.test.ts": "3eda6c428d8d922c1d4c3e9cb9c9ddef3ceab149084eded8075800ce58f930dd",
     "src/tests/rules-d20.test.ts": "35dec9d74e935e3dfe47a96fb44dd16a9c55de7a5e81cb92c4b981915edb6b3c",
     "src/tests/rules-dice-expressions.test.ts": "521456c10aa73ffd7551839b79c5e7d04718bc73ef6cb765337f675a483898c9",
-    "src/tests/rules-enchantment-application.test.ts": "164e26e08e10af410d46bccfb6f9fa71fb09c8f7c3ae0c111651a86317535fd1",
+    "src/tests/rules-enchantment-application.test.ts": "c2919acd8cf1adf5ef28b7f780b37f26bd0020a0b9c506c46e554e892b984105",
     "src/tests/rules-final-flags.test.ts": "b1a04cb4c4d00bf41965a76b5e424f70cf0179873541bd8e52376f3bd90833b1",
     "src/tests/rules-forward.test.ts": "9299ba12a6b2be039b87d5e754b1f86e6baaa1993e8e3e08672e4902383381ff",
     "src/tests/rules-inventory-items.test.ts": "58ec89291855075880e5b15d200ec65b99ada4e15cb54b6fbd7af5bc74349440",
@@ -1021,8 +1021,8 @@
     "src/tests/rules-damage-rules.test.ts": "f05efcca9ae12d19f23f73ec36b98edb742ecda48e68c507bdf223553393f458",
     "src/tests/rules-roll-rules.test.ts": "937808332b27b7180ad3bc2e3fb117fb4732db101fe8fc3d9839d250cae7fc3c",
     "src/rules/effects/configured-predicates.ts": "551e7eb9d497cea3829705225fc71043ff84a4300c72ec2fef3bf3f713ebd478",
-    "src/rules/activities/enchantment-riders.ts": "795283524d272b687eeefea6d7b47047779d04c71f014752de7a7877ad230813",
-    "src/server/commands/enchantment-riders.ts": "875fca65f716217563c6f7235908700ee8ca671928dcd99743b518b5369c7a5b",
+    "src/rules/activities/enchantment-riders.ts": "5a97de157d90165511a44100547111419e0a9eb67addc95be8aea73afd3f2380",
+    "src/server/commands/enchantment-riders.ts": "417f6841f14a11d192996c20b5b3b7823721f6adf3a4927e3d3f70f2f5b36448",
     "src/rules/effects/application.ts": "a5c9f0cb7dfa24263faa4f6e937bc9ece62a6e16a64988c44b756c63e3860ce0",
     "src/rules/shared/phase-values.ts": "3d9eb351000ebf06a7806a4dd59a05bd06c2fb400c7eb060d48c3dfa62beadb4",
     "src/rules/shared/casting.ts": "719b7d6b94de53d803515639b55b00a6ed5a0ae28c9a3769d8b140cce258b019",
@@ -1044,14 +1044,15 @@
     "src/rules/shared/ability-combat.ts": "90ff46f10ab2596230aa21982bd46a0b4c12477b9b460d48bbfafe1fcd3ca0a2",
     "src/rules/shared/health.ts": "23ad7e0667d903f5dd1208c5588e63d1d40167434da05ab80759f90ba1b90772",
     "src/rules/shared/hit-die.ts": "b0c16bcf346955aa2017dd6eaa870ac1fa6783d664782ce46293ba445f59aef7",
-    "src/tests/rules-hit-die.test.ts": "6403ac11282dda49072eec4e16c9659fda69599a8a20f991aa03ff9efc86d156"
+    "src/tests/rules-hit-die.test.ts": "6403ac11282dda49072eec4e16c9659fda69599a8a20f991aa03ff9efc86d156",
+    "src/server/commands/enchantment-rider-spells.ts": "778f4b05efd94a3cf7789b00862ef5d502ccf829639f269f5264d92770a9424b"
   },
   "verification": {
     "moduleSuites": 71,
     "toolingFiles": 9,
     "toolingChecks": 62,
-    "typedFiles": 483,
-    "fullCheckpoint": "Static-status enchantment checkpoint:71 module suites,9 tooling suites/62 checks and483-file typing passed. /tmp/sd-static-status-riders-tests.log; offline native rider methods qualified separately. No native transport/operator acceptance.",
+    "typedFiles": 484,
+    "fullCheckpoint": "Cast-rider checkpoint:71 module suites,9 tooling suites/62 checks and484-file typing passed. /tmp/sd-cast-rider-checkpoint.log. Offline native cache/update/dependency oracle passed; no native transport/operator acceptance.",
     "followup": "Focused enchantment application, condition and recovery suites and offline native collectRiders qualification pass; typing pending.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"

@@ -6,7 +6,7 @@ import {CommandJournal} from '../server/commands/journal';
 import {temporaryHpRuntime} from './fixtures/temporary-hp-runtime';
 import {record} from '../rules/shared/source';
 import {enchantmentRoutes} from '../server/routes/enchantment';
-import {itemRollLevel} from '../rules/activities/linked-spell';
+import {itemRollLevel,linkedSpell} from '../rules/activities/linked-spell';
 import {createSpellCache} from '../rules/activities/spell-cache';
 import {armorClassCell} from '../rules/shared/defenses';
 
@@ -405,4 +405,89 @@ console.log('Linked item formula context: source/target isolation, flag preceden
  assert.ok(choice.targets.find(t=>t.id==='armor')!.profiles[0].changes.some(change=>change.includes('5 + 3')),'Native explicit level and linked Scaling retain different precedence');
  assert.equal((record(enchantmentPlan(c,'infusion','enchant','armor','profile','apply','5').payload!.system).changes as any[])[0].value,'5 + 3');
  assert.throws(()=>enchantmentPlan(c,'infusion','enchant','armor','profile','apply','6'),/casting level/);
+}
+
+
+// A Cast rider's cache must exist before the activity update: native6.1.2
+// onUpdateActivities creates a second copy when cachedSpell cannot find one.
+function castRiderFixture(){
+ const f=riderFixture();
+ f.target.system.identifier='chain-mail';
+ f.source.system.activities.enchant.effects[0].riders.activity=['strike','cast'];
+ f.source.system.activities.cast={_id:'cast',type:'cast',name:'Granted bolt',spell:{uuid:'Item.bolt',level:1,ability:'int',properties:[]},consumption:{targets:[]}};
+ const spell:any={_id:'bolt',uuid:'Item.bolt',type:'spell',name:'Bolt',system:{level:1,properties:[],activities:{attack:{type:'attack',attack:{type:{value:'ranged',classification:'spell'}},damage:{parts:[{number:1,denomination:6}]}}}},effects:[]};
+ let denied=false,changed=false,reads=0,lost=false;
+ const get=f.req.runtime.documents.get,update=f.req.runtime.documents.items.update,updateEffect=f.req.runtime.documents.effects.update;
+ f.req.runtime.documents.effects.update=async(parent,id,patch)=>{
+  if(!Object.hasOwn(patch,'flags.dnd5e.dependents'))return updateEffect(parent,id,patch);
+  f.events.push('link-spells');const root=f.target.effects.find((e:any)=>e._id===id);
+  assert.equal(root.disabled,true);root.flags??={};root.flags.dnd5e??={};root.flags.dnd5e.dependents=structuredClone(patch['flags.dnd5e.dependents']);return structuredClone(root);
+ };
+ f.req.runtime.access={canReadPack:()=>false,packs:()=>[]};
+ f.req.runtime.documents.get=async(type,id,options)=>{
+  if(type!=='Item')return get(type,id,options);
+  assert.equal(id,'bolt');assert.equal(options?.minOwnership,'observer');reads++;
+  return denied?null:{...structuredClone(spell),...(changed&&reads>1?{name:'Changed spell'}:{})};
+ };
+ f.req.runtime.documents.items.create=async(parent,data)=>{
+  assert.deepEqual(parent,{type:'Actor',id:'hero'});f.events.push('cache');
+  assert.equal(f.target.effects[0].disabled,true);
+  assert.equal(Object.keys(f.target.system.activities??{}).length,0);
+  const copy={...structuredClone(data),_id:'newcache'};f.actor().items!.push(copy as any);
+  if(lost)throw Error('Lost cache acknowledgement');return copy;
+ };
+ f.req.runtime.documents.items.update=async(parent,id,patch)=>{
+  for(const activity of Object.values(patch).map(record).filter(a=>a.type==='cast')){
+   const caches=f.actor().items!.filter(i=>record(record(i.flags).dnd5e).cachedFor===`.Item.armor.Activity.${activity._id}`);
+   assert.equal(caches.length,1,'Native update hook must find one exact precreated cache');
+   assert.equal(record(caches[0]._stats).compendiumSource,'Item.bolt');
+  }
+  return update(parent,id,patch);
+ };
+ f.req.runtime.documents.items.delete=async(parent,id)=>{
+  assert.deepEqual(parent,{type:'Actor',id:'hero'});assert.equal(id,'newcache');f.events.push('delete-cache');
+  f.actor().items=f.actor().items!.filter(i=>i._id!==id);
+ };
+ return {...f,spell,deny:()=>{denied=true;},changeSource:()=>{changed=true;},loseCache:()=>{lost=true;}};
+}
+{
+ const f=castRiderFixture(),commands=new EnchantmentCommands(new CommandJournal()),before=JSON.stringify([f.source,f.spell]);
+ assert.equal((await commands.apply(f.req,'hero','cast-grant','infusion','enchant','armor','profile','apply')).phase,'confirmed');
+ assert.deepEqual(f.events,['create:enchantment:disabled','create:base:child','create:base:child','cache','link-spells','activities','enable']);
+ const cast=Object.values(f.target.system.activities).map(record).find(a=>a.type==='cast')!;
+ const cache=f.actor().items!.find(i=>i._id==='newcache')!;
+ assert.equal(record(record(cache.flags).dnd5e).cachedFor,`.Item.armor.Activity.${cast._id}`);
+ assert.equal(record(cache.system).sourceItem,'equipment:chain-mail');
+ const prepared=context(f.actor());assert.equal(linkedSpell(prepared,prepared.owned.find(i=>i._id==='newcache')!).reason,undefined);
+ f.target.effects[0].disabled=true;const disabled=context(f.actor());
+ assert.match(linkedSpell(disabled,disabled.owned.find(i=>i._id==='newcache')!).reason!,/inactive/);f.target.effects[0].disabled=false;
+ assert.equal(JSON.stringify([f.source,f.spell]),before);
+ assert.equal((await commands.apply(f.req,'hero','cast-grant','infusion','enchant','armor','profile','apply')).phase,'confirmed');assert.equal(f.events.length,7);
+ assert.equal((await commands.apply(f.req,'hero','cast-remove','infusion','enchant','armor','profile','remove')).phase,'confirmed');
+ assert.ok(!f.actor().items!.some(i=>i._id==='newcache'));assert.equal(Object.keys(f.target.system.activities).length,0);
+}
+for(const fault of ['denied','changed','lost']){
+ const f=castRiderFixture(),commands=new EnchantmentCommands(new CommandJournal());
+ if(fault==='denied')f.deny();else if(fault==='changed')f.changeSource();else f.loseCache();
+ if(fault==='denied')await assert.rejects(commands.apply(f.req,'hero',fault,'infusion','enchant','armor','profile','apply'));
+ else assert.equal((await commands.apply(f.req,'hero',fault,'infusion','enchant','armor','profile','apply')).phase,fault==='changed'?'rejected-zero-write':'partial');
+ if(fault!=='lost')assert.equal(f.events.length,0);
+ else {assert.equal(f.target.effects[0].disabled,true);assert.ok(!f.events.includes('activities'));const count=f.events.length;
+  await commands.apply(f.req,'hero',fault,'infusion','enchant','armor','profile','apply');assert.equal(f.events.length,count);}
+}
+console.log('Cast enchantment riders: exact authorized cache before activity, source freshness, disabled staging, cleanup and no replay PASS');
+
+{
+ const f=castRiderFixture(),commands=new EnchantmentCommands(new CommandJournal());
+ f.req.runtime.documents.items.update=async()=>{throw Error('Activity update unavailable');};
+ assert.equal((await commands.apply(f.req,'hero','failed-attach','infusion','enchant','armor','profile','apply')).phase,'partial');
+ assert.equal(Object.keys(f.target.system.activities??{}).length,0);
+ assert.equal((await commands.apply(f.req,'hero','cleanup-partial','infusion','enchant','armor','profile','remove')).phase,'confirmed');
+ assert.ok(!f.actor().items!.some(i=>i._id==='newcache'),'Explicit parent references clean up the cache before its activity exists');
+}
+for(const unsafe of ['transferred','nested']){
+ const f=castRiderFixture(),commands=new EnchantmentCommands(new CommandJournal());
+ if(unsafe==='transferred')f.spell.effects=[{type:'base',transfer:true,system:{changes:[]}}];
+ else f.spell.system.activities.nested={type:'cast',spell:{uuid:'Item.other'}};
+ await assert.rejects(commands.apply(f.req,'hero',unsafe,'infusion','enchant','armor','profile','apply'),/automatic grants|nested/);assert.equal(f.events.length,0);
 }

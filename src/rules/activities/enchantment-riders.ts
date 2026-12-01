@@ -56,8 +56,9 @@ export function enchantmentRiders(item:Record<string,unknown>, profile:Record<st
             throw Error('An attached activity is missing or has an additional enchantment dependency.');
         if(source.type==='forward'&&!activityIds.includes(String(record(source.activity).id)))
             throw Error('A forwarded rider must refer to another activity in this same grant.');
-        // Cached spells belong to the original activity identity, not the copy.
-        if(source.type==='cast')throw Error('Linked-spell rider copies must still be created in Foundry.');
+        // Server application resolves the exact source and creates a fresh cache
+        // for the copied activity, never reuses the original activity's cache.
+        if(source.type==='cast'&&!text(record(source.spell).uuid))throw Error('The granted Cast activity needs an exact source spell.');
         if(source.effects!==undefined&&!Array.isArray(source.effects))throw Error('The attached activity effect references are malformed.');
         for(const raw of Array.isArray(source.effects)?source.effects:[]){
             const entry=record(raw);
