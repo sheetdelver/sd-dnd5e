@@ -449,14 +449,14 @@ native6.1.2. Invalid payloads and unimplemented damage-part removal/arithmetic
 remain explicit. All work uses the private item projection, never source migration.
 
 Activity resource formulas derive owning-item remaining uses from source maximum
-and spent counters, and slot values from shared casting. Deterministic signed costs
+and spent counters, and slot values from shared casting. Signed fixed or SDK-rolled costs
 can restore item/activity uses, hit dice, existing material stacks or mapped
 actor/slot counters. Hit dice restore in configured denomination/size order, capped
 by each class’s spent count. A matching class/stack must already exist. Uses spent
 floors at zero; generic counters follow native subtraction without an invented upper cap.
 All costs and recovery are reviewed together through the existing command journal;
-an unpaid requirement prevents the whole operation. Negative random totals and
-creation of missing material documents remain unsupported.
+an unpaid requirement prevents the whole operation. Signed dice totals use the same
+roll-once receipt and journal as positive costs; missing material documents are not created.
 The shared dialog uses “Review resources” and shows before/after changes.
 
 Effect predicates use unique owned class levels and a complete pre-collected binary

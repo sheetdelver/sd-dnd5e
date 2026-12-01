@@ -19,6 +19,20 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+## December1 — rolled resource restoration
+
+Removed the blanket rejection of negative resource-roll receipts. Fixed and rolled
+costs now share native signed counter semantics for uses, hit dice and existing
+material stacks. Exact target selection, finite integer limits, aggregate
+affordability and journal replay protections remain unchanged.
+
+[The offline consumer comparison](evidence/2026-12-01-rolled-restoration.json)
+uses the actual local Core evaluator for `-2d1` and installed native consumers for
+all three pool kinds. Independent server tests prove zero writes during review,
+one roll per execution, no partial restoration when another cost is unaffordable,
+and no repeated rolls or writes on replay. The previous HEAD regression rejected
+these supported results. This is not native live acceptance or a new SDK contract.
+
 ## December1 — recursive rerolls and explosions
 
 The module rejected modifiers already supported by Core0.19.3 and current0.22.4.

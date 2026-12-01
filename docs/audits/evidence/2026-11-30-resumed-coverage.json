@@ -1,6 +1,6 @@
 {
   "date": "2026-11-30",
-  "moduleBase": "4713fd5",
+  "moduleBase": "5ae129a",
   "implementationState": "Recursive rerolls/explosions use existing SDK execution; bounded static extrema preserve per-result ordering and powerful criticals require a computed maximum.",
   "nativeVersion": "6.1.2",
   "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
@@ -543,7 +543,7 @@
         "src/server/commands/consumption.ts"
       ],
       "native": "module/documents/activity/mixin.mjs",
-      "limit": "Common character activity/item/material/attribute/slot/hit-die costs; not vehicle/legendary/crew or custom types. Deterministic negative costs also restore existing class hit dice and material stacks; random negative costs remain unavailable."
+      "limit": "Common character activity/item/material/attribute/slot/hit-die costs; not vehicle/legendary/crew or custom types. Signed fixed and SDK-rolled costs restore existing class hit dice and material stacks; shared target, affordability and replay checks apply."
     },
     {
       "id": "F4",
@@ -951,9 +951,9 @@
   },
   "implementationFiles": {
     "module/server.ts": "5032f964b006fede88137e180135bc3b3fefd6ed16549570cfe8ea7fac7f385d",
-    "src/rules/README.md": "123fcbdaca91c56e33776e5c07fe826e125bcc53d55efa284ebeb0120183f631",
+    "src/rules/README.md": "dc77a504b603bae386b3f940c025050a3f8f7db6854b7f10e343cb3ed22a2a00",
     "src/rules/activities/attack.ts": "1b52a395da3c90ba6b6e2a03072df5205ede49644b10c5694103fb288e5fb965",
-    "src/rules/activities/consumption.ts": "a9369fb7a8a8a31d7456aa19936ae5186213e77f24b858d188f9dba08668e6cb",
+    "src/rules/activities/consumption.ts": "d76e72545ce01dfd78fe0a5a23779a807333cac27e7dfb7551fc56307fd3d4af",
     "src/rules/activities/enchantment.ts": "4817ab204e89eb697004e25139515316295abc86907609765f570b167646cb54",
     "src/rules/activities/evaluate.ts": "43e25fecb9a320dfd8bc1eaeefed293329d3c5910a79fc4ca48b93c339e86364",
     "src/rules/activities/formulas.ts": "85ec2b6cc8691dc3670cdea7dfc19e2a45781f1d68203537ab7db8eeb95f5349",
@@ -1032,7 +1032,7 @@
     "src/rules/shared/operations.ts": "f73afd37406817c31354d68d6e532375e293fecf1a3cdd0e8c00e4765b7aad63",
     "src/rules/shared/recovery.ts": "aeb0c73d670bd4006f61cc9087086569b6e5e4c373ac38c74f91351953913938",
     "src/rules/shared/resources.ts": "a60f7cc48fdd205759040008a25afac202216801d0bfabbe030d52aaa121fc06",
-    "src/tests/rules-consumption.test.ts": "05cdd122766e08bfc1ca7773ee50aec4d6f339c6237cb0b4a4f661aef933febc",
+    "src/tests/rules-consumption.test.ts": "bfc98f2a47abe017405fba024a7234a369d54f03222153e93c1021e2cffc9c0e",
     "src/logic/preparation/applied-rules.ts": "bb0ee2a39b9ff34326893c5f7ac9fc918ef924e17a95164da67797ef35b81194",
     "src/rules/activities/damage-rules.ts": "01a34fafbf59049cb27ec8603b9df20b9b6ad62868e824d8b0e344740eb1683a",
     "src/rules/effects/item-predicates.ts": "833d5534f329da322912899f9f61a9a9524a253f95ef682cab32f233fc408781",
@@ -1125,8 +1125,8 @@
     "toolingFiles": 9,
     "toolingChecks": 62,
     "typedFiles": 529,
-    "fullCheckpoint": "Recursive dice checkpoint:82 module suites and9 tooling suites/62 checks pass; runner exit0.",
-    "followup": "24 installed native/Core/module extreme comparisons; matching current/minimum host source hashes;4713fd5 failing admission regression; grammar, critical and scaling checks. No UI or native live acceptance.",
+    "fullCheckpoint": "Rolled restoration checkpoint:82 module suites and9 tooling suites/62 checks pass; runner exit0.",
+    "followup": "Installed native consumers with actual Core signed dice total;5ae129a failing regression; item/HD/material review, aggregate affordability and no-replay checks. No UI or native live acceptance.",
     "nativeAcceptance": false,
     "featureProbe": "2026-11-30-native-feature-grants.json"
   }

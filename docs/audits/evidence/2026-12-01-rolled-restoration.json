@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "coreVersion": "0.22.4",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Actual local Core Roll evaluates -2d1 to a signed total. Installed native ConsumptionTargetData methods consume that receipt with explicit prepared pools. No SDK transport, browser, character mutation or chat. Existing independent tests cover target scope, resolved bills and journals.",
+  "formula": "-2d1",
+  "total": -2,
+  "rows": [
+    {
+      "kind": "itemUses",
+      "updates": {
+        "actor": {},
+        "activity": {},
+        "item": [
+          {
+            "_id": "power",
+            "system.uses.spent": 1
+          }
+        ],
+        "delete": [],
+        "rolls": []
+      }
+    },
+    {
+      "kind": "hitDice",
+      "updates": {
+        "actor": {},
+        "activity": {},
+        "item": [
+          {
+            "_id": "wizard",
+            "system.hd.spent": 0
+          }
+        ],
+        "delete": [],
+        "rolls": []
+      }
+    },
+    {
+      "kind": "material",
+      "updates": {
+        "actor": {},
+        "activity": {},
+        "item": [
+          {
+            "_id": "gem",
+            "system.quantity": 3
+          }
+        ],
+        "delete": [],
+        "rolls": []
+      }
+    }
+  ]
+}

@@ -164,7 +164,7 @@ function runtime() {
 console.log('Shared consumption: combined costs, slots, linked resources, depletion, ownership, stale reviews and replay protection PASS');
 
 // Random costs are rolled once, then the combined bill is checked before any write.
-for(const total of [2,4,-1]){
+for(const total of [2,4]){
     const f=runtime(),c=new ConsumptionCommands(new CommandJournal());let rolls=0;
     (f.actor().items![4].system as any).activities.cast.consumption.targets[0].value='1d4';
     f.req.runtime.rolls={roll:async(formula:string)=>{rolls++;return {formula,total};}} as any;
@@ -374,3 +374,27 @@ for(const raw of restorationNative.rows){
     assert.equal(failed.phase,'unavailable');assert.deepEqual(failed.preview.changes,[],'An unpaid feature cost prevents every restoration');assert.equal(f.calls(),calls);
 }
 console.log('Signed resource restoration: native HD order/caps, exact material stacks, combined affordability and no replay PASS');
+
+// Signed SDK totals use the same native resource rules as deterministic costs.
+for(const kind of ['itemUses','hitDice','material'] as const){
+    const f=runtime(),s=f.actor() as any,c=new ConsumptionCommands(new CommandJournal());let rolls=0;
+    s.items[2].system.uses.spent=3;
+    s.items[2].system.activities={cast:{type:'utility',consumption:{targets:[
+        {type:kind,target:kind==='hitDice'?'smallest':kind==='material'?'gem':'',value:'-1d4'}
+    ]}}};
+    f.req.runtime.rolls={roll:async(formula:string)=>{rolls++;assert.equal(formula,'-1d4');return {formula,total:-2};}} as any;
+    const review=await c.review(f.req,'hero','power','cast','');assert.equal(review.phase,'reviewed');assert.equal(rolls,0);assert.equal(f.calls(),0);
+    const result=await c.execute(f.req,'hero',review.operationId!);assert.equal(result.phase,'confirmed',kind);assert.equal(rolls,1);
+    if(kind==='itemUses')assert.equal(s.items[2].system.uses.spent,1);
+    if(kind==='hitDice')assert.equal(s.items[0].system.hd.spent,0);
+    if(kind==='material')assert.equal(s.items[3].system.quantity,3);
+    const writes=f.calls();await c.execute(f.req,'hero',review.operationId!);assert.equal(f.calls(),writes);assert.equal(rolls,1,'Restoration does not roll twice');
+}
+{
+    const f=runtime(),s=f.actor() as any,c=new ConsumptionCommands(new CommandJournal());
+    s.items[2].system.activities={cast:{type:'utility',consumption:{targets:[{type:'material',target:'gem',value:'-1d4'},{type:'itemUses',value:'1d8'}]}}};
+    f.req.runtime.rolls={roll:async(formula:string)=>({formula,total:formula==='-1d4'?-2:8})} as any;
+    const r=await c.review(f.req,'hero','power','cast',''),done=await c.execute(f.req,'hero',r.operationId!);
+    assert.equal(done.phase,'unaffordable');assert.equal(f.calls(),0,'An unaffordable rolled bill also prevents the rolled restoration');
+}
+console.log('Rolled resource restoration: SDK signed totals, fixed target scope, native counters, combined affordability and no duplicate rolls/writes PASS');

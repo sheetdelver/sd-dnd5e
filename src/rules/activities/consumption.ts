@@ -204,7 +204,6 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
             if (increase && mode && !['amount', 'level'].includes(mode)) { issue('This resource scaling mode is not mapped.'); continue; }
             const costKey=`${group.prefix}cost-${index}`,cost=resolveCost(costKey,row.value??'1',scaling.formula,mode==='amount'?increase:0,group.bindings);
             if (cost===null||!Number.isSafeInteger(cost)||Math.abs(cost)>1e9) { issue('Fractional or unresolved costs require manual resolution.'); continue; }
-            if(cost<0&&result.rolls.some(roll=>roll.key===costKey)){issue('Rolled resource recovery requires manual resolution.');continue;}
             if (!cost&&(!result.rolls.some(roll=>roll.key===costKey)||Object.hasOwn(resolvedCosts,costKey))) continue;
             if (type === 'activityUses') uses(group.item, `system.activities.${group.activityId}.uses`, cost, itemName(group.item));
             else if (type === 'itemUses' || type === 'material') {
