@@ -9,10 +9,10 @@
         "server": "module/server"
     },
     "compatibility": {
-        "coreVersion": ">=0.19.3",
+        "coreVersion": ">=0.24.0",
         "apiContracts": {
-            "module-api": ">=1.5.0 <2.0.0",
-            "ui-extension-api": ">=3.1.0 <4.0.0",
+            "module-api": ">=1.8.0 <2.0.0",
+            "ui-extension-api": ">=3.7.0 <4.0.0",
             "roll-engine-api": ">=1.0.0 <2.0.0"
         }
     },
@@ -22,97 +22,486 @@
                 "id": "dnd5e.items",
                 "type": "Item",
                 "hydrate": true,
-                "description": "Bundled SRD 5.1"
+                "description": "Bundled SRD 5.1",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.tradegoods",
                 "type": "Item",
                 "hydrate": true,
-                "description": "Bundled SRD 5.1"
+                "description": "Bundled SRD 5.1",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.spells",
                 "type": "Item",
                 "hydrate": true,
-                "description": "Bundled SRD 5.1"
+                "description": "Bundled SRD 5.1",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.backgrounds",
                 "type": "Item",
                 "hydrate": true,
-                "description": "Bundled SRD 5.1"
+                "description": "Bundled SRD 5.1",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.classes",
                 "type": "Item",
                 "hydrate": true,
-                "description": "Bundled SRD 5.1"
+                "description": "Bundled SRD 5.1",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.subclasses",
                 "type": "Item",
                 "hydrate": true,
-                "description": "Bundled SRD 5.1"
+                "description": "Bundled SRD 5.1",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.classfeatures",
                 "type": "Item",
                 "hydrate": true,
-                "description": "Bundled SRD 5.1"
+                "description": "Bundled SRD 5.1",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.races",
                 "type": "Item",
                 "hydrate": true,
-                "description": "Bundled SRD 5.1"
+                "description": "Bundled SRD 5.1",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.tables",
                 "type": "RollTable",
                 "hydrate": true,
-                "description": "Bundled SRD 5.1"
+                "description": "Bundled SRD 5.1",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.classes24",
                 "type": "Item",
                 "hydrate": true,
-                "description": "Bundled SRD 5.2"
+                "description": "Bundled SRD 5.2",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.origins24",
                 "type": "Item",
                 "hydrate": true,
-                "description": "Bundled SRD 5.2"
+                "description": "Bundled SRD 5.2",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.feats24",
                 "type": "Item",
                 "hydrate": true,
-                "description": "Bundled SRD 5.2"
+                "description": "Bundled SRD 5.2",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.spells24",
                 "type": "Item",
                 "hydrate": true,
-                "description": "Bundled SRD 5.2"
+                "description": "Bundled SRD 5.2",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.equipment24",
                 "type": "Item",
                 "hydrate": true,
-                "description": "Bundled SRD 5.2"
+                "description": "Bundled SRD 5.2",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.tables24",
                 "type": "RollTable",
                 "hydrate": true,
-                "description": "Bundled SRD 5.2"
+                "description": "Bundled SRD 5.2",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.monsterfeatures24",
                 "type": "Item",
                 "hydrate": false,
-                "description": "Bundled SRD 5.2"
+                "description": "Bundled SRD 5.2",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
+            },
+            {
+                "id": "dnd-players-handbook.classes",
+                "type": "Item",
+                "hydrate": true,
+                "provider": {
+                    "kind": "module",
+                    "id": "dnd-players-handbook"
+                },
+                "availability": "supplemental",
+                "purpose": "Player’s Handbook: classes"
+            },
+            {
+                "id": "dnd-players-handbook.origins",
+                "type": "Item",
+                "hydrate": true,
+                "provider": {
+                    "kind": "module",
+                    "id": "dnd-players-handbook"
+                },
+                "availability": "supplemental",
+                "purpose": "Player’s Handbook: origins"
+            },
+            {
+                "id": "dnd-players-handbook.feats",
+                "type": "Item",
+                "hydrate": true,
+                "provider": {
+                    "kind": "module",
+                    "id": "dnd-players-handbook"
+                },
+                "availability": "supplemental",
+                "purpose": "Player’s Handbook: feats"
+            },
+            {
+                "id": "dnd-players-handbook.spells",
+                "type": "Item",
+                "hydrate": true,
+                "provider": {
+                    "kind": "module",
+                    "id": "dnd-players-handbook"
+                },
+                "availability": "supplemental",
+                "purpose": "Player’s Handbook: spells"
+            },
+            {
+                "id": "dnd-players-handbook.equipment",
+                "type": "Item",
+                "hydrate": true,
+                "provider": {
+                    "kind": "module",
+                    "id": "dnd-players-handbook"
+                },
+                "availability": "supplemental",
+                "purpose": "Player’s Handbook: equipment"
+            },
+            {
+                "id": "dnd-dungeon-masters-guide.equipment",
+                "type": "Item",
+                "hydrate": true,
+                "provider": {
+                    "kind": "module",
+                    "id": "dnd-dungeon-masters-guide"
+                },
+                "availability": "supplemental",
+                "purpose": "Dungeon Master’s Guide: equipment"
+            },
+            {
+                "id": "dnd-dungeon-masters-guide.features",
+                "type": "Item",
+                "hydrate": true,
+                "provider": {
+                    "kind": "module",
+                    "id": "dnd-dungeon-masters-guide"
+                },
+                "availability": "supplemental",
+                "purpose": "Dungeon Master’s Guide: features"
+            },
+            {
+                "id": "dnd-monster-manual.features",
+                "type": "Item",
+                "hydrate": true,
+                "provider": {
+                    "kind": "module",
+                    "id": "dnd-monster-manual"
+                },
+                "availability": "supplemental",
+                "purpose": "Monster Manual: features"
+            }
+        ],
+        "categories": [
+            {
+                "id": "players-handbook-classes",
+                "label": "Player’s Handbook — Classes",
+                "type": "Item",
+                "mode": "additional",
+                "packs": [
+                    "dnd-players-handbook.classes"
+                ],
+                "defaults": [],
+                "schema": {
+                    "documentTypes": [
+                        "spell",
+                        "feat",
+                        "class",
+                        "subclass",
+                        "weapon"
+                    ],
+                    "requiredFields": [
+                        {
+                            "path": "name",
+                            "type": "string"
+                        },
+                        {
+                            "path": "system",
+                            "type": "object"
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "players-handbook-origins",
+                "label": "Player’s Handbook — Origins",
+                "type": "Item",
+                "mode": "additional",
+                "packs": [
+                    "dnd-players-handbook.origins"
+                ],
+                "defaults": [],
+                "schema": {
+                    "documentTypes": [
+                        "background",
+                        "race",
+                        "feat"
+                    ],
+                    "requiredFields": [
+                        {
+                            "path": "name",
+                            "type": "string"
+                        },
+                        {
+                            "path": "system",
+                            "type": "object"
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "players-handbook-feats",
+                "label": "Player’s Handbook — Feats",
+                "type": "Item",
+                "mode": "additional",
+                "packs": [
+                    "dnd-players-handbook.feats"
+                ],
+                "defaults": [],
+                "schema": {
+                    "documentTypes": [
+                        "feat"
+                    ],
+                    "requiredFields": [
+                        {
+                            "path": "name",
+                            "type": "string"
+                        },
+                        {
+                            "path": "system",
+                            "type": "object"
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "players-handbook-spells",
+                "label": "Player’s Handbook — Spells",
+                "type": "Item",
+                "mode": "additional",
+                "packs": [
+                    "dnd-players-handbook.spells"
+                ],
+                "defaults": [],
+                "schema": {
+                    "documentTypes": [
+                        "spell",
+                        "consumable"
+                    ],
+                    "requiredFields": [
+                        {
+                            "path": "name",
+                            "type": "string"
+                        },
+                        {
+                            "path": "system",
+                            "type": "object"
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "players-handbook-equipment",
+                "label": "Player’s Handbook — Equipment",
+                "type": "Item",
+                "mode": "additional",
+                "packs": [
+                    "dnd-players-handbook.equipment"
+                ],
+                "defaults": [],
+                "schema": {
+                    "documentTypes": [
+                        "loot",
+                        "consumable",
+                        "equipment",
+                        "container",
+                        "weapon",
+                        "tool"
+                    ],
+                    "requiredFields": [
+                        {
+                            "path": "name",
+                            "type": "string"
+                        },
+                        {
+                            "path": "system",
+                            "type": "object"
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "dungeon-masters-guide-equipment",
+                "label": "Dungeon Master’s Guide — Equipment",
+                "type": "Item",
+                "mode": "additional",
+                "packs": [
+                    "dnd-dungeon-masters-guide.equipment"
+                ],
+                "defaults": [],
+                "schema": {
+                    "documentTypes": [
+                        "equipment",
+                        "consumable",
+                        "weapon",
+                        "container",
+                        "feat",
+                        "loot",
+                        "tool"
+                    ],
+                    "requiredFields": [
+                        {
+                            "path": "name",
+                            "type": "string"
+                        },
+                        {
+                            "path": "system",
+                            "type": "object"
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "dungeon-masters-guide-features",
+                "label": "Dungeon Master’s Guide — Features",
+                "type": "Item",
+                "mode": "additional",
+                "packs": [
+                    "dnd-dungeon-masters-guide.features"
+                ],
+                "defaults": [],
+                "schema": {
+                    "documentTypes": [
+                        "feat"
+                    ],
+                    "requiredFields": [
+                        {
+                            "path": "name",
+                            "type": "string"
+                        },
+                        {
+                            "path": "system",
+                            "type": "object"
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "monster-manual-features",
+                "label": "Monster Manual — Features",
+                "type": "Item",
+                "mode": "additional",
+                "packs": [
+                    "dnd-monster-manual.features"
+                ],
+                "defaults": [],
+                "schema": {
+                    "documentTypes": [
+                        "feat",
+                        "weapon"
+                    ],
+                    "requiredFields": [
+                        {
+                            "path": "name",
+                            "type": "string"
+                        },
+                        {
+                            "path": "system",
+                            "type": "object"
+                        }
+                    ]
+                }
             }
         ]
     },
@@ -664,5 +1053,31 @@
                 ]
             }
         ]
+    },
+    "kind": "system",
+    "dashboardStatus": true,
+    "foundry": {
+        "systems": [
+            {
+                "id": "dnd5e",
+                "minimumVersion": "6.0.6"
+            }
+        ],
+        "modules": {
+            "optional": [
+                {
+                    "id": "dnd-players-handbook",
+                    "purpose": "Optional Player’s Handbook item sources"
+                },
+                {
+                    "id": "dnd-dungeon-masters-guide",
+                    "purpose": "Optional Dungeon Master’s Guide item sources"
+                },
+                {
+                    "id": "dnd-monster-manual",
+                    "purpose": "Optional Monster Manual item sources"
+                }
+            ]
+        }
     }
 }

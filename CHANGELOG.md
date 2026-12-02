@@ -4,6 +4,13 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Adopt native system prerequisites
+- Core 0.19.3 → 0.24.0; module API 1.5.0 → 1.8.0
+- UI API 3.1.0 → 3.7.0
+- Select optional book content
+- Open narrative editing directly
+- Show qualified condition badges
+
 - Respect stored event-effect expiry.
 
 - Normalize legacy dice progressions.
@@ -449,7 +456,6 @@ Historical entries are reconstructed from [published releases](https://github.co
 - Handle empty temporary HP
 
 - Remove native version ceilings
-
 
 - Review and manually replace or clear qualified temporary HP,with ownership checks,readback and recovery without replay.
 

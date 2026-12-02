@@ -64,3 +64,5 @@ C11 supersedes C09's selected-check refusal for the qualified numeric source
 profile. Effects and full acceptance remain open; see its portable evidence.
 
 Current compatibility correction: [ADR-0002](../adr/0002-native-version-compatibility.md). Offline checks and operator acceptance remain distinct.
+
+System contract adoption is tracked separately in [ADR-0006](../adr/0006-system-contract-adoption.md). Existing rules audits and deferrals retain their scope.

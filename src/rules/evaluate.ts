@@ -200,7 +200,8 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
         hp: typeof hpValue === 'number' && typeof hpMaximum === 'number' ? { value: hpValue, max: hpMaximum } : null,
         hitDice: pools ? [...pools.values()].reduce((total, pool) => ({ value: total.value + pool.remaining, max: total.max + pool.max }), { value: 0, max: 0 }) : null,
     };
-    return { schema: 1, narrative: characterNarrative(sourceContext.actor), combatStats, inventory:inventoryChoices(sourceContext.actor), name: text(actor.name) ?? 'Unnamed character', img: text(actor.img) ?? '', groups,
+    return { schema: 1, statusIds: context.conditions && !context.conditions.issues.length && !effects.issues.length
+        ? [...context.conditions.statuses] : undefined, narrative: characterNarrative(sourceContext.actor), combatStats, inventory:inventoryChoices(sourceContext.actor), name: text(actor.name) ?? 'Unnamed character', img: text(actor.img) ?? '', groups,
         calculation: { appliedEffects: projection.applied, appliedConditions: (context.conditions?.statuses.size ?? 0), issues: [...new Set(projection.issues)] } };
 }
 

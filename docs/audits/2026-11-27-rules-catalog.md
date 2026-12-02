@@ -3963,3 +3963,14 @@ this is evaluator evidence, not native browser acceptance. Source reference:
 Foundry14.371 client/dice/terms/die.mjs and dice.mjs; D&D6.1.2 BasicRoll/DamageRoll.
 All71module suites and9tooling suites pass;473-file typing passes. C8/E4 remain
 partial: pools, recursive explosions and unqualified references remain open.
+
+## Host contract adoption — December 2
+
+ADR-0006 adopts Core0.24/module API1.8/UI3.7 requirements and direct narrative
+editing, qualified dashboard conditions and opt-in declared book catalogs.
+This does not change the rules-coverage percentage or claim paid-book automation.
+The previous blanket SDK keep-ID/time absence is superseded by public effect
+create keepId and read-only stored clock support. D&D's Prone rider and numeric
+expiry remain module-owned follow-ups with their own rules/acceptance needs.
+The public dependency graph is still incomplete for scene/synthetic/external
+concentration cleanup. No automatic cleanup or native-client runtime is added.

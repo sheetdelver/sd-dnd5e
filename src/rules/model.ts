@@ -56,6 +56,8 @@ export interface RuleSection {
 export interface RuleGroup { id: string; title: string; sections: RuleSection[] }
 export interface RuleNarrative { id: string; title: string; path: string; group: 'background' | 'characteristics' | 'notes'; value: string; richText: boolean }
 export interface CharacterRulesModel {
+    /** Qualified prepared conditions only; absence is not a healthy-state claim. */
+    statusIds?: string[];
     narrative?: RuleNarrative[];
     combatStats?: { hp: { value: number; max: number } | null; hitDice: { value: number; max: number } | null };
     inventory?: import('./shared/inventory').InventoryChoice[];

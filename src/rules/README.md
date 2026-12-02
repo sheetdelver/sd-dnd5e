@@ -487,3 +487,12 @@ event expiries retain the stored expired bit; genuinely permanent effects ignore
 a stale expired bit. Disabled, hidden, malformed and conditional states retain
 their separate checks. Reading this state does not run expiry events, remove
 dependents or broaden the permanent-application workflows.
+
+## Core contract availability after ADR-0006
+
+Core0.24 provides effect-create keepId and a revisioned stored world clock.
+Historical E04/ID gap notes describe the prior host. The module still gates
+numeric duration and Unconscious rider execution until their shared rules and
+write workflow adopt those inputs with native acceptance. Concentration graph
+completeness remains a separate unresolved boundary. Dashboard condition badges
+reuse qualified model status IDs and do not interpret zero HP as death.

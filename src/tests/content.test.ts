@@ -19,7 +19,7 @@ const modern = item('firstCopy', 'dnd5e.spells24'), legacy = item('secondCopy', 
 const denied = item('deniedCopy', 'secret.book'), dynamic = item('optionalCopy', 'unfamiliar.homebrew');
 let snapshot = world(), revoked = false, reads = 0;
 const runtime: CallerContentRuntime = {
-    world: { snapshot: () => snapshot, settings: { get: key => snapshot.settings[key] }, assertRevision: revision => {
+    world: { snapshot: () => snapshot, clock: { snapshot: () => ({ status: 'unavailable', reason: 'not-observed' }), assertRevision: () => { throw new SdkError('conflict', 'Clock unavailable'); } }, settings: { get: key => snapshot.settings[key] }, assertRevision: revision => {
         if (revision !== snapshot.identity.contextRevision) throw new SdkError('conflict', 'stale');
     } },
     access: { canReadPack: id => !revoked && ['dnd5e.spells24', 'unfamiliar.homebrew'].includes(id),
@@ -80,3 +80,22 @@ const req = { method: 'POST', url: '/api/modules/dnd5e/content', runtime } as Mo
 const response = await contentRoutes.content(req, { params: Promise.resolve({ systemId: 'dnd5e', route: ['content'] }) }) as { status: number };
 assert.equal(response.status, 405);
 console.log('R: caller-bound content identity/policy/privacy/stale response contracts: PASS (mock host, not I/N)');
+
+// Optional book sources use the same caller and native-policy gates. The host
+// omits deselected/excluded packs from this access projection and its scoped reader.
+const bookPack = 'dnd-players-handbook.spells';
+const bookSpell = item('bookCopy', bookPack);
+let bookVisible = true;
+const bookRuntime: CallerContentRuntime = { ...runtime,
+    access: { canReadPack: id => bookVisible && id === bookPack,
+        packs: () => bookVisible ? [{ id: bookPack, label: 'Optional book', type: 'Item' }] : [] },
+    compendium: { ...runtime.compendium, findAll: async () => bookVisible ? [bookSpell] : [],
+        getById: async () => bookVisible ? bookSpell : null },
+};
+revoked = false; snapshot = world();
+assert.deepEqual((await callerCatalog(bookRuntime)).catalog.rows.map(row => row.id), ['bookCopy']);
+snapshot.settings['dnd5e.packSourceConfiguration'] = { status: 'world', value: { [bookPack]: false } };
+assert.deepEqual((await callerCatalog(bookRuntime)).catalog.rows, []);
+snapshot = world(); bookVisible = false;
+assert.deepEqual((await callerCatalog(bookRuntime)).catalog.rows, []);
+await assert.rejects(callerCatalog(bookRuntime, { packId: bookPack }), /unavailable/);

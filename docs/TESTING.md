@@ -50,3 +50,11 @@ probes require their own isolated host configuration; they are not ordinary CI.
 The [modernization audit](audits/2026-11-30-test-modernization.md) records each
 retired test and its representative replacement. Old results remain dated history.
 Outstanding feature coverage belongs to the [rules audit](audits/2026-11-27-rules-catalog.md).
+
+## Shared editor adoption
+
+`SD_PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs SD_CHROME=/path/to/chrome node scripts/test-editor-adoption.mjs --core /path/to/core`
+(Bash environment syntax) mounts the actual narrative modal with Core's actual
+rich-text editor at phone/desktop widths. Network is blocked. It verifies direct
+editing, pending protection, rejected-save draft retention, retry and close.
+Playwright stays external to runtime dependencies; no running Foundry is required.

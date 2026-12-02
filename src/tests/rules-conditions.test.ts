@@ -149,3 +149,13 @@ console.log('D&D conditions: edition-aware exhaustion, settings, checks, cover, 
  s.effects=[{_id:'one',type:'base',statuses:['concentrating'],system:{}},{system:{changes:[{key:'system.attributes.concentration.limit',type:'override',value:'0'}]}}];
  assert.equal(conditionRollValues(prepareCharacterContext(s,options).context)['statuses.concentrating'],null,'Lazy cache order with changing concentration capacity remains unqualified');
 }
+
+// Dashboard consumes the qualified rule model, not raw effects or HP guesses.
+const { catalogActorCard } = await import('../logic/catalog-presentation');
+const cardSource = { ...actor, effects: [{ _id: 'poison', name: 'Poisoned', type: 'base', statuses: ['poisoned'], changes: [] }] };
+const badges = (source: unknown) => catalogActorCard(evaluateCharacter(source, { rulesVersion: 'modern', disableExhaustion: false })).statuses ?? [];
+assert.deepEqual(badges(cardSource).map(status => status.id), ['poisoned']);
+assert.deepEqual(badges({ ...cardSource, effects: [{ ...cardSource.effects[0], disabled: true }] }), []);
+assert.deepEqual(badges({ ...cardSource, effects: [{ ...cardSource.effects[0], duration: { value: 3, units: 'minute' } }] }), []);
+assert.deepEqual(badges({ ...cardSource, effects: [], system: { ...actor.system, attributes: { hp: { value: 0, max: 41 } } } }), []);
+assert.deepEqual(badges({ ...cardSource, system: { ...actor.system, traits: { ci: { value: ['poisoned'] } } } }), []);

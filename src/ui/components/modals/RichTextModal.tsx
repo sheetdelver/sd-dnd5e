@@ -43,9 +43,9 @@ export default function RichTextModal({
     const [busy, setBusy] = useState(false), [error, setError] = useState('');
     const handleSave = async (next = content) => {
         if (busy) return;
-        setBusy(true); setError(''); setContent(next);
+        setBusy(true); setError('');
         try { await onApply(next); onClose(); }
-        catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not save. Your changes are still here.'); }
+        catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not save. Your changes are still here.'); throw cause; }
         finally { setBusy(false); }
     };
 
@@ -66,8 +66,9 @@ export default function RichTextModal({
                     <RichTextEditor
                         theme={EDITOR_THEME}
                         content={content}
-                        onSave={(next: string) => { void handleSave(next); }}
-                        editButtonText="Edit text"
+                        initialEditing
+                        onCancel={onClose}
+                        onSave={handleSave}
                     />
                 ) : (
                     <textarea
@@ -79,11 +80,13 @@ export default function RichTextModal({
                 )}
             </div>
 
+            {(!RichTextEditor || plainText) && <>
             {error && <p role="alert">{error}</p>}
             <div style={{ display: 'flex', gap: 'var(--space-sm)', justifyContent: 'flex-end' }}>
                 <button type="button" disabled={busy} onClick={onClose} style={cancelButtonStyle}>Cancel</button>
-                {(!RichTextEditor || plainText) && <button type="button" disabled={busy} onClick={() => void handleSave()} style={confirmButtonStyle}>{busy ? 'Saving…' : 'Save'}</button>}
+                <button type="button" disabled={busy} onClick={() => { void handleSave().catch(() => undefined); }} style={confirmButtonStyle}>{busy ? 'Saving…' : 'Save'}</button>
             </div>
+            </>}
         </BaseModal>
     );
 }

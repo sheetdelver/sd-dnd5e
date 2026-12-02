@@ -24,7 +24,7 @@ Support is still in development.
 - Critical feature bonuses and weapon mastery choices in item details.
 - Explicit explanations for unfinished rule mappings.
 
-Requires **SheetDelver Core 0.19.3 or later** (native world context and caller-safe content contracts).
+Requires **SheetDelver Core 0.24.0 or later** (native world context and caller-safe content contracts).
 
 See the [releases](https://github.com/sheetdelver/sd-dnd5e/releases),
 [changelog](CHANGELOG.md), [module architecture](docs/architecture.md) and
@@ -47,3 +47,5 @@ before publication. See [module release instructions](docs/RELEASING.md).
 
 Native system minimum: **6.0.6**. Newer versions are admitted subject to data
 validation; tested baselines are recorded in the module documentation.
+
+The unreleased system-contract update targets Core 0.24.0; see [adoption notes](docs/adr/0006-system-contract-adoption.md) for compatibility and publication order.

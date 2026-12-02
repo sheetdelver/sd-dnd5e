@@ -78,7 +78,9 @@ The user deferred SDK extensions on November28: leave authoritative time/combat
 context gaps explicit while completing module-owned rules. On November29 the user
 selected visual recovery after confirming the alternate-ability controls. Compare
 main read-only and restore sheet/dialog presentation while retaining shared
-models and operations; visual work does not close outstanding rule coverage. Core contracts and extensions require a separately selected scope.
+models and operations; visual work does not close outstanding rule coverage. Core contracts and extensions require a separately selected scope. December 2
+ADR-0006 adopts the selected new editor/content/status contracts and records
+available keepId/clock inputs; the remaining timed-effect and rider rules stay open.
 
 The user deferred simplifying resource prompts until after coverage work. Continue
 module-owned landmarks with local commits; do not stop after each checkpoint for
@@ -295,3 +297,11 @@ Validate secondary statuses. Incapacitated/Dead may apply at qualified recipient
 concentration count zero; active or unknown concentration remains blocked. Unconscious
 riders, leveled/runtime/custom conditions and explicit rider graphs remain separate.
 Do not infer ConditionData presets or missing statuses from condition names.
+
+## System contract adoption — December 2, 2026
+
+[ADR-0006](docs/adr/0006-system-contract-adoption.md) owns this coordinated adoption. Minimum Core
+0.19.3 → 0.24.0; module API 1.5.0 → 1.8.0; UI API 3.1.0 → 3.7.0;
+roll API 1.0 unchanged. CI/release toolchains target Core 0.24.0, pending publication.
+Do not lower requirements to run on an older host or pre-bump module versions.
+Core must publish first. Preserve historical decisions and unrelated module work.

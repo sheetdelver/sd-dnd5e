@@ -3271,3 +3271,13 @@ type caches and name matches are not evidence. Registered value/subtype/custom
 strings support initial/final composition, phase-specific conditions and shared
 identity inspection. Final changes affect fresh roll predicates without rebuilding
 earlier prepared checks. External targets and transformation merges stay separate.
+
+## Current system contract adoption
+
+[ADR-0006](adr/0006-system-contract-adoption.md) supersedes older compatibility/identity guidance:
+Core >=0.24.0, module API >=1.8.0, UI API >=3.7.0, roll API >=1.0.0.
+These are coordinated unreleased requirements; the module release version is unchanged.
+Native matching comes from info.json foundry.systems, not a directory or alias guess.
+Core owns provider availability, optional selections, exclusions and refresh.
+Existing caller reads and context invalidation consume that scope; no new cache,
+transport, settings owner or browser runtime is introduced.

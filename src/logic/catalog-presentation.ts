@@ -1,3 +1,4 @@
+import { CONDITION_STATUS_LABELS_606 } from './native/6.0.6/condition-identities';
 import { resolveImage, type ActorCardData } from '@sheet-delver/sdk';
 import type { CharacterRulesModel, RuleCell } from '../rules/model';
 
@@ -36,5 +37,9 @@ export function catalogActorCard(model: CharacterRulesModel): ActorCardData {
             subValue: cells.some(cell => available(cell) === null) ? 'Some entries are not mapped yet; see the sheet.' : undefined });
     }
     return { name: model.name, img: resolveImage(model.img),
+        statuses: model.statusIds?.filter(id => Object.hasOwn(CONDITION_STATUS_LABELS_606, id)).map(id => ({
+            id, label: CONDITION_STATUS_LABELS_606[id], display: 'badge',
+            icon: id === 'dead' ? 'skull' : 'circle', tone: id === 'dead' ? 'danger' : 'neutral',
+        })),
         subtext: [typeof available(level) === 'number' ? `Level ${available(level)}` : 'Level unavailable', ...species, classes.join(' / ')].filter(Boolean).join(' • '), blocks };
 }
