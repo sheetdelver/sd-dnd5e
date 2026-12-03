@@ -506,14 +506,16 @@ Prone with its native canonical16-character ID using SDK keepId, after confirmin
 the parent write. Existing canonical Prone effects are preserved even if disabled;
 Prone survives parent/form removal. Each write has an exact receipt and refreshed
 source check; partial or uncertain operations are never automatically replayed.
-An explicit `system.rider.statuses` list containing only Prone uses the same
-path; implicit and explicit requests are deduplicated. Other explicit/custom
-riders and timed/concentration lifecycle work remain outside this bounded path. Raw status sets are not expanded into guessed condition presets.
+Explicit `system.rider.statuses` lists use the shared independent preset table;
+implicit and explicit requests are deduplicated. Other explicit/custom riders and
+timed/concentration lifecycle work remain outside this bounded path. Raw parent
+status sets are not expanded into guessed condition presets.
 
 Ordinary binary condition riders share `effects/condition-presets.ts` and the
-existing rider planner in forms/activity applications. Eleven verified presets
-feed independent canonical conditions and shared calculations; numeric, secondary
-status, custom and conditional presets retain explicit unavailable states.
+existing rider planner in forms/activity applications. Eleven binary presets and native initial-level Exhaustion
+feed independent canonical conditions and shared calculations. Existing Exhaustion
+is never incremented by a rider; its canonical identity is shared with recovery and
+formula reads. Secondary-status, custom and conditional presets remain unavailable.
 
 Concentration count qualification parses native serialized constant filters with
 the existing shared filter reader. Empty/default and constant-true filters retain

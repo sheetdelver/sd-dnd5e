@@ -181,18 +181,18 @@ console.log('Rest expiry: reviewed native events, actor/item graphs, template pr
 // an SDK actor patch does not run native _preUpdate to supply originalExhaustion.
 {
  const actor:any=structuredClone(source);
- actor.effects=[{_id:'dnd5eexhaustion00',name:'Exhaustion',type:'condition',statuses:['exhaustion'],system:{type:'exhaustion',level:2}}];
+ actor.effects=[{_id:'dnd5eexhaustion0',name:'Exhaustion',type:'condition',statuses:['exhaustion'],system:{type:'exhaustion',level:2}}];
  actor.system.attributes.exhaustion=5;
  const original=JSON.stringify(actor);
  const plan=planRecovery(actor,{...options,disableExhaustion:false},'long',false);
  assert.ok(!plan.changes.some(row=>row.path==='system.attributes.exhaustion'));
- assert.deepEqual((plan as any).effectChanges?.map((row:any)=>[row.effectId,row.path,row.before,row.after]),[['dnd5eexhaustion00','system.level',2,1]]);
+ assert.deepEqual((plan as any).effectChanges?.map((row:any)=>[row.effectId,row.path,row.before,row.after]),[['dnd5eexhaustion0','system.level',2,1]]);
  assert.equal(JSON.stringify(actor),original);
 }
 
 {
  const f=runtime(),c=new RecoveryCommands(new CommandJournal());
- f.actor().effects=[{_id:'dnd5eexhaustion00',name:'Exhaustion',type:'condition',statuses:['exhaustion'],system:{type:'exhaustion',level:2}}] as any;
+ f.actor().effects=[{_id:'dnd5eexhaustion0',name:'Exhaustion',type:'condition',statuses:['exhaustion'],system:{type:'exhaustion',level:2}}] as any;
  // Use the real request context's known exhaustion automation setting.
  const review=await c.review(f.req,'hero','long',false);
  assert.equal(review.preview.effectChanges?.[0]?.after,1);
@@ -202,13 +202,13 @@ console.log('Rest expiry: reviewed native events, actor/item graphs, template pr
  assert.equal(record(record(f.actor().system).attributes).exhaustion,2,'Never patch the actor proxy');
  const calls=f.calls();await c.execute(f.req,'hero',review.operationId!);assert.equal(f.calls(),calls);
  const final=await c.review(f.req,'hero','long',false);
- assert.ok(final.preview.effectDeletions?.some(row=>row.effectId==='dnd5eexhaustion00'));
+ assert.ok(final.preview.effectDeletions?.some(row=>row.effectId==='dnd5eexhaustion0'));
  assert.equal((await c.execute(f.req,'hero',final.operationId!)).phase,'confirmed');
  assert.equal(f.actor().effects!.length,0);
 }
 {
  const actor:any=structuredClone(source);
- actor.effects=[{_id:'dnd5eexhaustion00',name:'Exhaustion',type:'condition',statuses:['exhaustion'],system:{type:'exhaustion',level:1},flags:{dnd5e:{dependents:[{uuid:'Actor.other.ActiveEffect.external'}]}}}];
+ actor.effects=[{_id:'dnd5eexhaustion0',name:'Exhaustion',type:'condition',statuses:['exhaustion'],system:{type:'exhaustion',level:1},flags:{dnd5e:{dependents:[{uuid:'Actor.other.ActiveEffect.external'}]}}}];
  const plan=planRecovery(actor,{...options,disableExhaustion:false},'long',false);
  assert.equal(plan.effectDeletions?.length,0);assert.match(plan.exclusions.join(' '),/outside this character/);
  actor.effects[0].system.level=2;
@@ -223,7 +223,7 @@ console.log('Rest expiry: reviewed native events, actor/item graphs, template pr
 }
 {
  const f=runtime(),c=new RecoveryCommands(new CommandJournal());
- f.actor().effects=[{_id:'dnd5eexhaustion00',name:'Exhaustion',type:'condition',statuses:['exhaustion'],system:{type:'exhaustion',level:2}}] as any;
+ f.actor().effects=[{_id:'dnd5eexhaustion0',name:'Exhaustion',type:'condition',statuses:['exhaustion'],system:{type:'exhaustion',level:2}}] as any;
  // Make only the condition need recovery to exercise its uncertain receipt.
  const first=await c.review(f.req,'hero','long',false);await c.execute(f.req,'hero',first.operationId!);
  record(record(f.actor().effects![0]).system).level=2;

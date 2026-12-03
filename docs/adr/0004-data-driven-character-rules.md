@@ -302,3 +302,9 @@ December3 follow-up: explicit ordinary binary riders now share one eleven-entry
 preset table across activity effects and configured forms. Canonical identities,
 independence, deduplication and journal boundaries are retained. Numeric/secondary
 status/custom presets remain separate; the current rules audit records evidence.
+
+Exhaustion follow-up initializes a missing rider at native level1 and preserves
+existing canonical levels. Shared native ID generation also corrects the prior
+17-character lookup defect affecting formula and long-rest recovery. This is
+source interpretation/application coverage; broader concentration/clock/target
+lifecycles and UI refinement remain separate.

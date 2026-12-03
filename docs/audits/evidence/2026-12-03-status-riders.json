@@ -79,6 +79,30 @@
         "dnd5eprone000000"
       ],
       "keepId": true
+    },
+    {
+      "id": "exhaustion-new",
+      "statuses": [],
+      "explicit": [
+        "exhaustion"
+      ],
+      "existingIds": [],
+      "createdIds": [
+        "dnd5eexhaustion0"
+      ],
+      "keepId": true
+    },
+    {
+      "id": "exhaustion-existing",
+      "statuses": [],
+      "explicit": [
+        "exhaustion"
+      ],
+      "existingIds": [
+        "dnd5eexhaustion0"
+      ],
+      "createdIds": [],
+      "keepId": null
     }
   ]
 }

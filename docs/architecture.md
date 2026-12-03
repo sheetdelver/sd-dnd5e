@@ -3315,15 +3315,20 @@ below; implicit and explicit requests are deduplicated. Other explicit/custom
 riders and timed/concentration lifecycle work remain outside this bounded path.
 Raw parent status sets are not expanded into guessed condition presets.
 
-### Ordinary binary rider presets
+### Independent condition rider presets
 
-`effects/condition-presets.ts` owns the bounded native binary-condition table;
+`effects/condition-presets.ts` owns the bounded native condition table;
 `status-riders.ts` selects and deduplicates its canonical payloads. Both activity
 application and configured forms consume that plan and show the actual condition
 name in the existing preview. Independent conditions survive parent removal.
 Existing canonical effects, including disabled ones, are preserved. Every create
 uses keepId with source/ownership/readback validation; uncertainty stops the next
-write. Presets with secondary statuses, levels or additional riders remain gated.
+write. Alongside eleven ordinary binary presets, Exhaustion starts at native
+prepared level1 from its null source level. Existing Exhaustion is never raised or
+re-enabled by a rider. Its canonical ID is derived with native staticID semantics
+(`dnd5eexhaustion0`) and shared by formula lookup and long-rest recovery. Presets
+with secondary statuses or additional riders remain gated. Arbitrary level changes
+are not inferred from a rider ID.
 Reference descriptions depend on edition/content and are not synthesized.
 See the current rules audit for installed6.1.2 configuration evidence and limits.
 

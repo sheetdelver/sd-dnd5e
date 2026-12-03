@@ -6,6 +6,7 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 - Apply independent condition riders
 - Qualify constant concentration filters
+- Correct native Exhaustion recovery
 
 - Clarify release workflow titles
 

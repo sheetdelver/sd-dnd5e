@@ -102,7 +102,7 @@ console.log('D&D conditions: edition-aware exhaustion, settings, checks, cover, 
 // disabled; active status levels and automated penalties are separate concepts.
 {
  const {findFormulaRoll,formulaRoll}=await import('../rules/activities/formulas');
- const source:any={type:'character',system:{attributes:{exhaustion:5}},items:[{_id:'feature',type:'feat',system:{activities:{read:{type:'utility',roll:{formula:'@attributes.exhaustion'}}}}}],effects:[{...condition('exhaustion',2),_id:'dnd5eexhaustion00',disabled:true}]};
+ const source:any={type:'character',system:{attributes:{exhaustion:5}},items:[{_id:'feature',type:'feat',system:{activities:{read:{type:'utility',roll:{formula:'@attributes.exhaustion'}}}}}],effects:[{...condition('exhaustion',2),_id:'dnd5eexhaustion0',disabled:true}]};
  const options={rulesVersion:'modern' as const,disableExhaustion:false};
  const result=()=>{const roll=findFormulaRoll(evaluateCharacter(source,options),'activity:feature:read:roll');return roll?formulaRoll(roll):null;};
  const original=structuredClone(source);

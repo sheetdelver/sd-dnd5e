@@ -14,3 +14,7 @@ export const CONDITION_STATUS_IMAGES:Readonly<Record<string,string>>=Object.from
     'invisible','paralyzed','petrified','poisoned','prone','restrained','stunned',
     'unconscious','surprised','dodging','dead',
 ].map(id=>[id,`systems/dnd5e/icons/svg/statuses/${id}.svg`]));
+
+/** Native utils.staticID used by condition configuration (verified6.1.2).
+ * Call only with registered status IDs; names are never document identities. */
+export const conditionEffectId=(status:string):string=>`dnd5e${status}`.padEnd(16,'0').slice(0,16);

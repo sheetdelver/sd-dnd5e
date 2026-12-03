@@ -1,5 +1,5 @@
 import {constantFilter606} from '../../logic/preparation/constant-filters';
-import {CONDITION_STATUS_LABELS_606} from '../../logic/native/6.0.6/condition-identities';
+import {conditionEffectId,CONDITION_STATUS_LABELS_606} from '../../logic/native/6.0.6/condition-identities';
 import type { EffectPlan } from '../effects/plan';
 import type { RulesContext } from './context';
 import { number, record } from './source';
@@ -23,7 +23,7 @@ export function exhaustionLevel(effect:Record<string,unknown>):number|null {
 /** Native Actor.prepareExhaustionLevel reads this exact condition identity,
  * independently of its active status or the automation setting. */
 export function exhaustionCondition(actor:Record<string,unknown>):{effect:Record<string,unknown>|null;level:number|null}{
-    const candidates=(Array.isArray(actor.effects)?actor.effects:[]).map(record).filter(effect=>effect._id==='dnd5eexhaustion00');
+    const candidates=(Array.isArray(actor.effects)?actor.effects:[]).map(record).filter(effect=>effect._id===conditionEffectId('exhaustion'));
     if(!candidates.length)return {effect:null,level:0};
     if(candidates.length!==1)return {effect:null,level:null};
     const effect=candidates[0];

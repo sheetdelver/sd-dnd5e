@@ -15,7 +15,8 @@ canonical IDs remain untouched, including disabled entries. Duplicate requests
 produce one write; uncertainty stops subsequent riders without replay.
 
 [Native configuration evidence](evidence/2026-12-03-binary-condition-presets.json)
-qualifies this complete bounded table. Numeric Exhaustion, presets carrying
+qualifies this complete bounded table. At that checkpoint, numeric Exhaustion
+(now covered by the follow-up below), presets carrying
 secondary Incapacitated, explicit Unconscious cascades, Dead, custom conditions
 and conditional riders remain unavailable. Raw parent Unconscious retains the
 previous independent Prone behavior. Edition-specific reference descriptions are
@@ -38,6 +39,31 @@ filter parser now admits qualified true/false expressions and preserves unknown
 state for nonconstant/hidden/timed/limit-changing providers. Conditions and both
 application suites pass. This narrows G8/A8 qualification; it does not perform
 concentration cleanup or increase family-level coverage credit.
+
+### December3 — Exhaustion rider and canonical identity
+
+The same planner now admits native Exhaustion initialization: a null source level
+prepares as level1, with edition-aware existing condition rules. An existing
+canonical effect, including disabled or higher-level Exhaustion, is preserved;
+rider collection does not increment it. Activity/form previews show level1.
+The installed collectRiders/staticID [method evidence](evidence/2026-12-03-status-riders.json)
+now includes new/existing Exhaustion; native ConditionData.defineSchema and
+prepareDerivedData were inspected for null→1 behavior. Full native factory/write
+acceptance is still separate.
+
+This exposed an existing defect: exhaustionCondition used the17-character string
+`dnd5eexhaustion00`; native staticID("dnd5eexhaustion") yields the16-character
+`dnd5eexhaustion0`. Earlier condition/rest fixtures repeated that wrong identity.
+With the real ID, the old formula reader returned0 instead of2. Creation, canonical
+lookup and recovery now share native ID generation, and corrected fixtures verify
+level recovery/removal, interrupted writes and dependency guards. No migration of
+stored effects, name matching or rewriting of noncanonical IDs is performed.
+The former unsupported-Exhaustion rejection fixture now uses Concentrating, which
+still needs its separate lifecycle. No Core change, UI layout or metadata bump.
+Validation: all84 module/9 tooling suites,540-file explicit typing and176 local
+documentation links pass; diff whitespace is clean. Isolated contract checking
+and packaging pass (archive sha2568976db3e5520a9397bf552d430d323015c7f598e5ebd63c72bd13d31ed75b6ec).
+These are regression/contract checks, not native write acceptance.
 
 ## Current coverage reconciliation — December1
 

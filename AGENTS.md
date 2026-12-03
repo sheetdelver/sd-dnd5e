@@ -298,7 +298,10 @@ concentration count zero; active or unknown concentration remains blocked. The D
 through the shared status-rider planner in activities/forms. Keep canonical Prone
 independent, preserve existing disabled IDs and journal each keepId write.
 Explicit ordinary binary status-rider lists share the verified eleven-entry
-preset table and deduplicate against implicit riders. Conditional riders, other leveled/runtime/custom condition
+preset table and deduplicate against implicit riders. Exhaustion riders initialize
+level1 only when absent; existing levels and disabled conditions are preserved.
+Use the shared native condition ID function for creation, lookup and recovery.
+Conditional riders, arbitrary leveled/runtime/custom condition
 creation and explicit document rider graphs remain separate.
 Do not infer ConditionData presets or missing statuses from condition names.
 

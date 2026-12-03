@@ -41,7 +41,7 @@ for(const mutate of [
 for(const mutate of [
     (a:any)=>a.items.at(-1).effects[0].duration={rounds:10},
     (a:any)=>a.items.at(-1).effects[0].system.isConcealed=true,
-    (a:any)=>a.items.at(-1).effects[0].system.rider={statuses:['exhaustion']},
+    (a:any)=>a.items.at(-1).effects[0].system.rider={statuses:['concentrating']},
     (a:any)=>a.items.at(-1).effects[0].flags={dnd5e:{dependentOn:'Actor.other.ActiveEffect.parent'}},
     (a:any)=>a.items.at(-1).effects[0].flags={otherModule:{hook:true}},
     (a:any)=>a.items.at(-1).system.activities.form.duration={units:'minute'},
@@ -121,10 +121,11 @@ for(const explicit of [false,true]){
 }
 
 {
- const f=runtime(),a:any=f.actor();a.items.at(-1).effects[0].system.rider={statuses:['poisoned','grappled']};
+ const f=runtime(),a:any=f.actor();a.items.at(-1).effects[0].system.rider={statuses:['poisoned','grappled','exhaustion']};
  const commands=new FormCommands(new CommandJournal()),preview=choice(a);
  assert.ok(preview.profiles[0].changes.includes('Also applies Grappled as a separate condition.'));
  assert.equal((await commands.apply(f.req,'hero','binary-form','stances','form','strong')).phase,'confirmed');
  assert.equal(context(f.actor()).conditions?.checkDisadvantage,true);
  assert.equal(context(f.actor()).conditions?.noMovement,true);
+ assert.equal(context(f.actor()).conditions?.levels.exhaustion,1);
 }

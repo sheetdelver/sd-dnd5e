@@ -317,7 +317,7 @@ for(const fault of ['lost','source','rider-lost','rider-id']){
  assert.equal(f.writes(),2);
  assert.equal(f.actors.get('friend').effects.filter((effect:any)=>effect._id==='dnd5eprone000000').length,1);
  const blocked=fixture(),blockedCommands=new ActivityEffectCommands(new CommandJournal());
- blocked.actors.get('hero').items.at(-1).effects[0].system.rider={statuses:['exhaustion']};
+ blocked.actors.get('hero').items.at(-1).effects[0].system.rider={statuses:['concentrating']};
  assert.match((await blockedCommands.preview(blocked.req,'hero',selection)).choice.profiles[0].unavailable!,/unmapped/);
  assert.equal(blocked.writes(),0);
 }
@@ -348,7 +348,7 @@ for(const row of conditionPresets.rows){
  assert.equal(preset.description,undefined,'Do not synthesize edition-specific reference descriptions');
  assert.deepEqual(statusRiderPlan(effect,{effects:[{_id:row.canonicalId,disabled:true}]}),[]);
 }
-for(const status of ['paralyzed','petrified','stunned','unconscious','incapacitated','dead','exhaustion','custom','__proto__'])
+for(const status of ['paralyzed','petrified','stunned','unconscious','incapacitated','dead','concentrating','custom','__proto__'])
  assert.throws(()=>statusRiderPlan({system:{rider:{statuses:[status]}}},{effects:[]}),/unmapped/);
 {
  const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),grant=f.actors.get('hero').items.at(-1);
@@ -357,4 +357,25 @@ for(const status of ['paralyzed','petrified','stunned','unconscious','incapacita
  const result=await commands.apply(f.req,'hero','binary-rider-lost',selection,'profile',preview.token);
  assert.notEqual(result.phase,'confirmed');assert.equal(f.writes(),2,'Uncertain first rider prevents the next rider');
  await commands.apply(f.req,'hero','binary-rider-lost',selection,'profile',preview.token);assert.equal(f.writes(),2);
+}
+
+// Native rider creation initializes Exhaustion once; it does not increment an
+// existing canonical leveled condition, including an inactive one.
+for(const existing of [false,true]){
+ const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),grant=f.actors.get('hero').items.at(-1),recipient=f.actors.get('friend');
+ grant.effects[0].system.rider={statuses:['exhaustion']};
+ if(existing)recipient.effects.push({_id:'dnd5eexhaustion0',name:'Exhaustion',type:'condition',disabled:true,statuses:['exhaustion'],system:{type:'exhaustion',level:3,changes:[]}});
+ const before=structuredClone(recipient.effects),preview=await commands.preview(f.req,'hero',selection);
+ assert.equal(preview.choice.profiles[0].unavailable,undefined);
+ if(!existing)assert.ok(preview.choice.profiles[0].changes.includes('Also applies Exhaustion (level 1) as a separate condition.'));
+ assert.equal((await commands.apply(f.req,'hero','exhaustion-rider',selection,'profile',preview.token)).phase,'confirmed');
+ const effect=recipient.effects.find((row:any)=>row._id==='dnd5eexhaustion0');
+ assert.equal(f.writes(),existing?1:2);
+ if(existing)assert.deepEqual(effect,before[0],'Existing exhaustion is neither raised nor re-enabled');
+ else {
+  const current=prepareCharacterContext(recipient,{rulesVersion:'modern',disableExhaustion:false}).context;
+  assert.equal(current.conditions?.levels.exhaustion,1);assert.equal(current.conditions?.rollReduction,-2);
+  const legacy=prepareCharacterContext(recipient,{rulesVersion:'legacy',disableExhaustion:false}).context;
+  assert.equal(legacy.conditions?.checkDisadvantage,true);assert.equal(legacy.conditions?.rollReduction,0);
+ }
 }
