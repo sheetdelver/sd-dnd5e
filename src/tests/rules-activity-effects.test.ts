@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import cascadingPresets from '../../docs/audits/evidence/2026-12-03-cascading-condition-presets.json';
 import secondaryPresets from '../../docs/audits/evidence/2026-12-03-secondary-condition-presets.json';
 import conditionPresets from '../../docs/audits/evidence/2026-12-03-binary-condition-presets.json';
 import riderEvidence from '../../docs/audits/evidence/2026-12-03-status-riders.json';
@@ -349,7 +350,7 @@ for(const row of conditionPresets.rows){
  assert.equal(preset.description,undefined,'Do not synthesize edition-specific reference descriptions');
  assert.deepEqual(statusRiderPlan(effect,{effects:[{_id:row.canonicalId,disabled:true}]}),[]);
 }
-for(const status of ['unconscious','dead','concentrating','custom','__proto__'])
+for(const status of ['concentrating','custom','__proto__'])
  assert.throws(()=>statusRiderPlan({system:{rider:{statuses:[status]}}},{effects:[]}),/unmapped/);
 {
  const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),grant=f.actors.get('hero').items.at(-1);
@@ -418,4 +419,36 @@ for(const rider of [false,true]){
  assert.match(preview.choice.profiles[0].unavailable!,/concentration capacity/i);
  assert.equal((await commands.apply(f.req,'hero','capacity-change',selection,'profile',preview.token)).phase,'rejected-zero-write');
  assert.equal(f.writes(),0);
+}
+
+// Nested native preset creation: Unconscious -> Incapacitated in the same
+// condition, plus an independent Prone document. Existing IDs run no hook.
+for(const existing of ['none','unconscious','prone']){
+ const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),grant=f.actors.get('hero').items.at(-1),recipient=f.actors.get('friend');
+ grant.effects[0].system.changes=[];grant.effects[0].system.rider={statuses:['unconscious','prone','unconscious']};
+ if(existing!=='none')recipient.effects.push({_id:existing==='prone'?'dnd5eprone000000':'dnd5eunconscious',disabled:true,system:{changes:[]}});
+ const before=structuredClone(recipient.effects),preview=await commands.preview(f.req,'hero',selection);
+ assert.equal(preview.choice.profiles[0].unavailable,undefined);
+ assert.equal((await commands.apply(f.req,'hero','nested-riders',selection,'profile',preview.token)).phase,'confirmed');
+ assert.equal(f.writes(),existing==='none'?3:2,'Canonical conditions are created at most once');
+ if(existing!=='unconscious')assert.deepEqual(recipient.effects.find((e:any)=>e._id==='dnd5eunconscious').statuses,['unconscious','incapacitated']);
+ if(before.length)assert.deepEqual(recipient.effects[0],before[0]);
+}
+{
+ const effect={system:{rider:{statuses:['unconscious']}}};
+ assert.deepEqual(statusRiderPlan(effect,{effects:[]},0).map(e=>e._id),['dnd5eunconscious','dnd5eprone000000']);
+ assert.deepEqual(statusRiderPlan(effect,{effects:[{_id:'dnd5eunconscious',disabled:true}]},0),[],'Skipped Unconscious does not recreate Prone');
+ for(const status of ['unconscious','dead']){
+  const source={system:{rider:{statuses:[status]}}};
+  for(const count of [1,null,undefined])assert.throws(()=>statusRiderPlan(source,{effects:[]},count),/concentration/i);
+ }
+ const [dead]=statusRiderPlan({system:{rider:{statuses:['dead']}}},{effects:[]},0);
+ assert.deepEqual(dead.statuses,['dead']);assert.equal(dead._id,'dnd5edead0000000');
+}
+
+for(const row of cascadingPresets.rows){
+ const planned=statusRiderPlan({system:{rider:{statuses:[row.id]}}},{effects:[]},0),preset=planned[0];
+ assert.equal(preset._id,row.canonicalId);assert.equal(preset.img,row.img);assert.equal(preset.name,row.label);
+ assert.deepEqual(preset.statuses,[row.id,...row.secondaryStatuses]);
+ assert.deepEqual(planned.slice(1).map(e=>(e.system as any).type),row.riders);
 }

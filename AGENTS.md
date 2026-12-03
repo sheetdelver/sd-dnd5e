@@ -319,3 +319,8 @@ Do not infer ConditionData presets or missing statuses from condition names.
 roll API 1.0 unchanged. CI/release toolchains target published Core 0.24.0.
 Do not lower requirements to run on an older host or pre-bump module versions.
 Core must publish first. Preserve historical decisions and unrelated module work.
+
+The December3 condition checkpoint includes explicit Unconscious/Dead presets and
+Unconscious's independent Prone descendant. Existing canonical presets never rerun
+creation. Active/unknown concentration stays gated; no clock/combat/HP lifecycle
+or external dependent cleanup is implied. Preserve the shared planner and journal.

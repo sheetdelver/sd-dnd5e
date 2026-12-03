@@ -525,3 +525,17 @@ an active provider; constant-false filters contribute none. Nonconstant predicat
 timed/hidden providers and changing concentration limits remain unqualified. This
 corrects an unknown-count result for normal stored defaults without running any
 concentration cleanup or changing lazy preparation order.
+
+### Cascading standard condition presets (December 3)
+
+The shared permanent-effect/form rider planner now includes explicit Unconscious
+and Dead presets. Unconscious retains secondary Incapacitated in its own document
+and creates an independent Prone condition. Direct requested conditions precede
+new preset descendants; canonical IDs deduplicate both. An already-present preset,
+including a disabled one, is preserved and does not rerun its creation hook.
+All newly incapacitating/dead presets require qualified zero concentration; runtime
+dependency cleanup remains separate. Removing the granting form retains these
+independent conditions. No HP, death counters, combatant state or timed lifecycle
+is inferred or changed by the module. Native literal configuration and creation
+hook flow were inspected in installed D&D6.1.2; isolated journal tests are not live
+native acceptance. See the [preset evidence](../../docs/audits/evidence/2026-12-03-cascading-condition-presets.json).

@@ -136,3 +136,14 @@ for(const explicit of [false,true]){
  assert.equal((await commands.apply(f.req,'hero','stunned-form','stances','form','strong')).phase,'confirmed');
  assert.deepEqual(a.effects.find((e:any)=>e._id==='dnd5estunned0000').statuses,['stunned','incapacitated']);
 }
+
+{
+ const f=runtime(),a:any=f.actor(),commands=new FormCommands(new CommandJournal());
+ a.items.at(-1).effects[0].system.rider={statuses:['unconscious']};
+ assert.equal((await commands.apply(f.req,'hero','cascade-form','stances','form','strong')).phase,'confirmed');
+ assert.equal(f.writes(),3);
+ const conditions=structuredClone(a.effects.slice(1));
+ assert.deepEqual(conditions.map((e:any)=>e.system.type),['unconscious','prone']);
+ assert.equal((await commands.apply(f.req,'hero','end-cascade-form','stances','form','')).phase,'confirmed');
+ assert.deepEqual(a.effects,conditions,'Removing the granting form retains both independent conditions');
+}
