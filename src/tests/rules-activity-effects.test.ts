@@ -452,3 +452,29 @@ for(const row of cascadingPresets.rows){
  assert.deepEqual(preset.statuses,[row.id,...row.secondaryStatuses]);
  assert.deepEqual(planned.slice(1).map(e=>(e.system as any).type),row.riders);
 }
+
+// Native ConditionData suppression prevents the newly created Unconscious
+// preset from running its Prone creation hook, including with active focus.
+{
+ const effect={system:{rider:{statuses:['unconscious']}}};
+ const target={system:{traits:{ci:{value:['unconscious']}}},effects:[]};
+ assert.deepEqual(statusRiderPlan(effect,target,1).map(e=>e._id),['dnd5eunconscious']);
+ assert.deepEqual(statusRiderPlan(effect,{...target,system:{traits:{ci:{value:['prone']}}}},0).map(e=>e._id),['dnd5eunconscious','dnd5eprone000000'],'An immune child is still created, but not active');
+ const f=fixture(),grant=f.actors.get('hero').items.at(-1),recipient=f.actors.get('friend'),commands=new ActivityEffectCommands(new CommandJournal());
+ grant.effects[0].system.changes=[];grant.effects[0].system.rider={statuses:['unconscious']};
+ recipient.system.traits={...recipient.system.traits,ci:{value:['unconscious']}};
+ const preview=await commands.preview(f.req,'hero',selection);
+ assert.equal((await commands.apply(f.req,'hero','immune-cascade',selection,'profile',preview.token)).phase,'confirmed');
+ assert.equal(f.writes(),2,'No independent Prone is created from a suppressed preset');
+ assert.equal(context(recipient).conditions?.statuses.has('prone'),false);
+}
+
+{
+ const source={system:{rider:{statuses:['unconscious']}}};
+ for(const target of [
+  {system:{traits:{ci:{value:'unconscious'}}}},
+  {effects:[{system:{changes:[{key:'system.traits.ci.value',type:'add',value:'unconscious'}]}}]},
+  {items:[{effects:[{changes:[{key:'system.traits.ci.value',mode:2,value:'unconscious'}]}]}]},
+ ])assert.throws(()=>statusRiderPlan(source,target,0),/immunity/);
+ assert.throws(()=>statusRiderPlan({system:{...source.system,changes:[{key:'system.traits.ci.value',type:'override',value:'unconscious'}]}},{},0),/immunity/);
+}

@@ -3356,3 +3356,12 @@ independent conditions. No HP, death counters, combatant state or timed lifecycl
 is inferred or changed by the module. Native literal configuration and creation
 hook flow were inspected in installed D&D6.1.2; isolated journal tests are not live
 native acceptance. See the [preset evidence](audits/evidence/2026-12-03-cascading-condition-presets.json).
+
+New preset creation also qualifies condition immunity before its active-only
+hooks. A stored immune Unconscious condition is created but does not create Prone
+or prompt concentration cleanup; an immune Prone child is still created and remains
+suppressed. Changing/malformed immunity requires prospective preparation and stays
+unavailable. This distinction follows native ConditionData.isSuppressed and
+ActiveEffect5e._onCreateOperation; it does not suppress unrelated raw base statuses.
+Focused command tests cover immunity, independent child creation and zero-write
+rejection of unresolved immunity. No live/native hook acceptance is claimed.
