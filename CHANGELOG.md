@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Clarify release workflow titles
+
 - Preserve dashboard condition levels
 
 - Display native condition artwork
