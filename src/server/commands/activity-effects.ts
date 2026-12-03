@@ -34,34 +34,37 @@ export class ActivityEffectCommands {
             if(prepared.token!==token)return rejected('The source or recipient changed; refresh the effect preview.');
             change=activityEffectPlan(prepared.origin,prepared.recipient,selection.itemId,selection.activityId,profileId,selection.level,prepared.linked?.sources);
         }catch(cause){if(isSdkError(cause)&&!['validation','not_ready','conflict'].includes(cause.code))throw cause;return rejected((cause as Error).message);}
-        const reviewed=await this.journal.review(req,actorId,operationId,{intent:{kind:'activity-effect',targetId:selection.targetId,message:`${change.label} on ${text(prepared.target.name)??'character'}. Resources are unchanged.`},fingerprints:prepared.fingerprints,steps:[{id:'effect',kind:change.existingId?'update':'create',summary:change.label}]});
+        const reviewed=await this.journal.review(req,actorId,operationId,{intent:{kind:'activity-effect',targetId:selection.targetId,message:`${change.label} on ${text(prepared.target.name)??'character'}. Resources are unchanged.`},fingerprints:prepared.fingerprints,steps:[{id:'effect',kind:change.existingId?'update':'create',summary:change.label},...change.riders.map((rider,index)=>({id:`rider-${index}`,kind:'rider',summary:`Apply ${rider.name}`}))]});
         if(reviewed.phase!=='reviewed')return this.view(req,reviewed);
         let acknowledged:Record<string,unknown>|undefined;
+        const expected=structuredClone(prepared.target);
         return this.view(req,await this.journal.executeReviewed(req,actorId,operationId,()=>({
             revalidate:async()=>{
                 req.runtime.world!.assertRevision(prepared.revision);
                 if(prepared.linked&&!await enchantmentSourcesCurrent(req,prepared.linked.receipts))return 'Linked effect source changed; refresh the preview.';
                 req.runtime.world!.assertRevision(prepared.revision);
                 const source=await ownedCharacter(req,actorId),target=selection.targetId===actorId?source:await ownedCharacter(req,selection.targetId);
-                return characterFingerprint(source)===prepared.fingerprints.source&&characterFingerprint(target)===prepared.fingerprints.target?null:'The source or recipient changed; refresh the effect preview.';
+                return characterFingerprint(source)===(selection.targetId===actorId?characterFingerprint(expected):prepared.fingerprints.source)&&characterFingerprint(target)===characterFingerprint(expected)?null:'The source or recipient changed; refresh the effect preview.';
             },
-            dispatch:async()=>{
-                const parent={type:'Actor',id:selection.targetId};let required=change.payload;
-                if(change.existingId){
+            dispatch:async step=>{
+                acknowledged=undefined;
+                const rider=step.kind==='rider'?change.riders[Number(step.id.slice(6))]:undefined;
+                const parent={type:'Actor',id:selection.targetId};let required=rider??change.payload;
+                if(!rider&&change.existingId){
                     const existing=(Array.isArray(prepared.target.effects)?prepared.target.effects:[]).map(record).find(row=>row._id===change.existingId)!;
                     required=structuredClone(existing);delete required._stats;
                     for(const [path,value]of Object.entries(change.payload))setProjectedValue(required,path,value);
                 }
-                const result=change.existingId?await req.runtime.documents.effects.update(parent,change.existingId,change.payload):await req.runtime.documents.effects.create(parent,change.payload);
+                const result=rider?await req.runtime.documents.effects.create(parent,rider,{keepId:true}):change.existingId?await req.runtime.documents.effects.update(parent,change.existingId,change.payload):await req.runtime.documents.effects.create(parent,change.payload);
                 const id=text(result._id);if(!id)throw new SdkError('not_ready','Exact effect acknowledgement unavailable');
                 acknowledged=structuredClone(result);
-                return {ids:[`Actor.${selection.targetId}.ActiveEffect.${id}`],details:{effectId:id,matches:(!change.existingId||id===change.existingId)&&containsDocumentFields(result,required)}};
+                return {ids:[`Actor.${selection.targetId}.ActiveEffect.${id}`],details:{effectId:id,matches:(rider?id===rider._id:!change.existingId||id===change.existingId)&&containsDocumentFields(result,required)}};
             },
-            confirm:async(_step,receipt)=>{
+            confirm:async(step,receipt)=>{
                 if(!acknowledged||record(receipt.details).matches!==true)return false;
-                const expected=structuredClone(prepared.target),rows=(Array.isArray(expected.effects)?expected.effects:[]).map(record);
-                if(!change.existingId&&rows.some(row=>row._id===acknowledged!._id))return false;
-                expected.effects=change.existingId?rows.map(row=>row._id===change.existingId?acknowledged!:row):[...rows,acknowledged];
+                const updating=step.kind!=='rider'&&!!change.existingId,rows=(Array.isArray(expected.effects)?expected.effects:[]).map(record);
+                if(!updating&&rows.some(row=>row._id===acknowledged!._id))return false;
+                expected.effects=updating?rows.map(row=>row._id===change.existingId?acknowledged!:row):[...rows,acknowledged];
                 if(selection.targetId!==actorId&&characterFingerprint(await ownedCharacter(req,actorId))!==prepared.fingerprints.source)return false;
                 return characterFingerprint(await ownedCharacter(req,selection.targetId))===characterFingerprint(expected);
             }

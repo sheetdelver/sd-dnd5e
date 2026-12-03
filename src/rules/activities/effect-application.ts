@@ -6,6 +6,7 @@ import {itemRollLevel} from './linked-spell';
 import {activityLevelContext} from './activity-level';
 import {effectApplicationChanges} from '../effects/application';
 import {permanentActivityIssue,permanentActorEffectIssue,effectHasContent} from '../effects/permanent';
+import {statusRiderPlan} from '../effects/status-riders';
 import {statusApplicationSummary} from '../effects/status-application';
 import type {EnchantmentSources} from './enchantment';
 import {ownedEffectRemoval} from '../shared/rest-expiry';
@@ -50,23 +51,23 @@ export function activityEffectChoice(context:RulesContext,target:RulesContext,it
         let issue=relevant==null?'The profile’s relevant level is unavailable.':['min','max'].some(key=>bounds[key]!=null&&bounds[key]!==''&&number(bounds[key])===null)?'The profile level bounds are malformed.':undefined;
         if(!issue&&relevant!=null&&(min!==null&&relevant<min||max!==null&&relevant>max))return [];
         const resolved=effectSource(context,item,ref,sources),{source,uuid,key}=resolved;
-        issue??=resolved.unavailable??(source?permanentActorEffectIssue(source,false,target.conditions?.concentration):undefined);
+        issue??=resolved.unavailable??(source?permanentActorEffectIssue(source,false,target.conditions?.concentration,target.actor):undefined);
         if(effectHasContent(ref.riders))issue='This profile has attached documents; apply it in Foundry.';
         const existing=existingEffect(target,uuid,key);
         if(existing.length>1)issue='Multiple copies match this source effect; reconcile them in Foundry.';
         if(existing[0]&&!documentId(existing[0]._id))issue='The existing effect identity is unavailable.';
-        if(existing[0])issue??=permanentActorEffectIssue(existing[0],true,target.conditions?.concentration);
+        if(existing[0])issue??=permanentActorEffectIssue(existing[0],true,target.conditions?.concentration,target.actor);
         if(existing[0]&&!issue){
             const graph=ownedEffectRemoval(target.actor,`Actor.${target.actor._id}.ActiveEffect.${existing[0]._id}`);
             if(graph.exclusions.length||graph.order.length!==1)issue='This effect has dependent documents; manage it in Foundry.';
         }
         let changes:unknown=[];
         if(!issue&&source)try{changes=existing[0]?record(existing[0].system).changes:effectApplicationChanges(context,item,target.actor,record(source.system).changes,activity,target);}catch(error){issue=(error as Error).message;}
-        return [{id:String(ref._id),label:source&&!record(source.system).isConcealed?text(source.name)??'Unnamed effect':'Unavailable effect',changes:[...details(changes),...(!issue&&source?statusApplicationSummary(existing[0]??source,target.conditions?.concentration):[])],...(existing[0]?{existingId:String(existing[0]._id)}:{}),...(issue?{unavailable:issue}:{})}];
+        return [{id:String(ref._id),label:source&&!record(source.system).isConcealed?text(source.name)??'Unnamed effect':'Unavailable effect',changes:[...details(changes),...(!issue&&source?[...statusApplicationSummary(existing[0]??source,target.conditions?.concentration,true),...statusRiderPlan(existing[0]??source,target.actor).map(()=> 'Also applies Prone as a separate condition.')]:[])],...(existing[0]?{existingId:String(existing[0]._id)}:{}),...(issue?{unavailable:issue}:{})}];
     });
     return {itemId,activityId,label:text(activity.name)??itemName(item),targetId:String(target.actor._id),levels:selected.levels.map(value=>({value:String(value),label:`Level ${value}`})),selectedLevel:selected.selected,profiles,...(unavailable?{unavailable}:{})};
 }
-export function activityEffectPlan(context:RulesContext,target:RulesContext,itemId:string,activityId:string,profileId:string,level='',sources:EnchantmentSources=new Map()):{label:string;payload:Record<string,unknown>;existingId?:string}{
+export function activityEffectPlan(context:RulesContext,target:RulesContext,itemId:string,activityId:string,profileId:string,level='',sources:EnchantmentSources=new Map()):{label:string;payload:Record<string,unknown>;existingId?:string;riders:Record<string,unknown>[]}{
     const choice=activityEffectChoice(context,target,itemId,activityId,level,sources),profile=choice.profiles.find(row=>row.id===profileId);
     if(choice.unavailable||!profile||profile.unavailable)throw Error(choice.unavailable??profile?.unavailable??'Choose an available effect.');
     const selected=activityLevelContext(context,context.owned.find(row=>row._id===itemId)!,level,activityId);context=selected.context;const item=selected.item,activity=record(record(record(item.system).activities)[activityId]);
@@ -75,12 +76,12 @@ export function activityEffectPlan(context:RulesContext,target:RulesContext,item
     const flags={...(item.type==='spell'&&roll.level!==null?{spellLevel:roll.level}:{}),...(roll.increase!==null?{scaling:roll.increase}:{})};
     if(profile.existingId){
         const existing=effects(target.actor).find(effect=>effect._id===profile.existingId)!;
-        return {label:`Re-enable ${profile.label}`,existingId:profile.existingId,payload:{disabled:false,'duration.expired':false,'system.origin':origin,'flags.dnd5e':{...record(record(existing.flags).dnd5e),...flags}}};
+        return {label:`Re-enable ${profile.label}`,existingId:profile.existingId,riders:statusRiderPlan(existing,target.actor),payload:{disabled:false,'duration.expired':false,'system.origin':origin,'flags.dnd5e':{...record(record(existing.flags).dnd5e),...flags}}};
     }
     const payload=structuredClone(source!);delete payload._id;delete payload.id;delete payload.uuid;delete payload.origin;
     payload.disabled=false;payload.transfer=false;
     payload._stats={compendiumSource:null,duplicateSource:null,[key]:uuid};
     payload.system={...record(payload.system),origin,changes:effectApplicationChanges(context,item,target.actor,record(source!.system).changes,activity,target)};
     payload.flags={...record(payload.flags),dnd5e:{...record(record(payload.flags).dnd5e),...flags}};
-    return {label:`Apply ${profile.label}`,payload};
+    return {label:`Apply ${profile.label}`,payload,riders:statusRiderPlan(payload,target.actor)};
 }

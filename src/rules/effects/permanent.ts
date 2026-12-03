@@ -1,12 +1,14 @@
 import {record,text} from '../shared/source';
 import {staticStatusApplicationIssue} from './status-application';
+import {statusRiderPlan} from './status-riders';
 export const effectHasContent=(value:unknown):boolean=>Array.isArray(value)?value.length>0:value!==null&&typeof value==='object'?Object.values(value).some(effectHasContent):!!value;
 /** Base effects whose application needs no clock or dependent lifecycle. */
-export function permanentActorEffectIssue(effect:Record<string,unknown>,applied=false,concentration?:number|null):string|undefined {
+export function permanentActorEffectIssue(effect:Record<string,unknown>,applied=false,concentration?:number|null,riderTarget?:Record<string,unknown>):string|undefined {
     const system=record(effect.system),flags=record(record(effect.flags).dnd5e),duration=record(effect.duration);
     if(effect.type!=='base'||system.isConcealed)return 'A visible base-effect profile is required.';
     if(['value','seconds','rounds','turns'].some(key=>duration[key]!=null)||text(duration.expiry)||flags.isTemporary)return 'Timed effects must be managed in Foundry.';
-    const statusIssue=staticStatusApplicationIssue(effect.statuses,concentration);if(statusIssue)return statusIssue;
+    const statusIssue=staticStatusApplicationIssue(effect.statuses,concentration,!!riderTarget);if(statusIssue)return statusIssue;
+    if(riderTarget)try{statusRiderPlan(effect,riderTarget);}catch(error){return (error as Error).message;}
     if(effectHasContent(flags.dependentOn)||effectHasContent(flags.dependents)||effectHasContent(system.rider)||!applied&&effectHasContent(system.origin)||applied&&(effectHasContent(record(system.origin).effect)||effectHasContent(record(system.origin).behavior)))
         return 'This effect has riders or dependent effects; manage it in Foundry.';
     if(!Array.isArray(system.changes))return 'The effect changes are unavailable.';

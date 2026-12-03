@@ -491,8 +491,20 @@ dependents or broaden the permanent-application workflows.
 ## Core contract availability after ADR-0006
 
 Core0.24 provides effect-create keepId and a revisioned stored world clock.
-Historical E04/ID gap notes describe the prior host. The module still gates
-numeric duration and Unconscious rider execution until their shared rules and
-write workflow adopt those inputs with native acceptance. Concentration graph
+Historical E04/ID gap notes describe the prior host. Permanent unconditional Unconscious profiles now use the shared status-rider
+planner and journaled keepId creation across activities/forms. Numeric durations
+remain gated pending consistent preparation/cache clock integration; native
+rider acceptance remains separate from isolated verification. Concentration graph
 completeness remains a separate unresolved boundary. Dashboard condition badges
 reuse qualified model status IDs and do not interpret zero HP as death.
+
+### Independent status riders
+
+Permanent unconditional Unconscious base profiles share a rider plan across
+activity effect application and configured forms. The command journal creates
+Prone with its native canonical16-character ID using SDK keepId, after confirming
+the parent write. Existing canonical Prone effects are preserved even if disabled;
+Prone survives parent/form removal. Each write has an exact receipt and refreshed
+source check; partial or uncertain operations are never automatically replayed.
+Conditional/custom riders and timed/concentration lifecycle work remain outside
+this bounded path. Raw status sets are not expanded into guessed condition presets.

@@ -288,3 +288,12 @@ Native6.1.2 installed pack inventories identify class profiles and their remaini
 riders, duration and workflow dependencies. Optional linked upcasting, cache
 refresh and native use hooks remain separate. No Core contract is introduced;
 ADR0004 remains Accepted pending remaining mappings and operator acceptance.
+
+## December3 — resume after Core0.24
+
+The user selected resumption of module rules work. The first checkpoint uses the
+existing public effect-create keepId contract for Unconscious's independent Prone
+rider in activity applications and configured forms. Shared source rules feed
+previews and journal execution; existing IDs and uncertain writes are preserved.
+See the rules audit's December3 checkpoint for evidence and remaining boundaries.
+No new SDK contract, version bump, timer service or native-browser dependency.

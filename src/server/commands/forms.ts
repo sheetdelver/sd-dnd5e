@@ -20,6 +20,7 @@ export class FormCommands {
         catch(error){return {actorId,operationId,phase:'rejected-zero-write' as const,message:(error as Error).message};}
         const steps=[...(change.create?[{id:'create',kind:'create',summary:change.label}]:[]),
             ...(change.enableId?[{id:'enable',kind:'enable',summary:change.enableId}]:[]),
+            ...(change.riders??[]).map((rider,index)=>({id:`rider-${index}`,kind:'rider',summary:`Apply ${rider.name}`})),
             ...change.removeIds.map(id=>({id:`remove-${id}`,kind:'remove',summary:id}))];
         if(!steps.length)steps.push({id:'unchanged',kind:'unchanged',summary:'Already in No form'});
         const reviewed=await this.journal.review(req,actorId,operationId,{intent:{kind:'form',message:`${change.label}. Resources are unchanged.`},fingerprints:{source:characterFingerprint(actor)},steps});
@@ -29,11 +30,12 @@ export class FormCommands {
         return this.view(await this.journal.executeReviewed(req,actorId,operationId,()=>({
             revalidate:async()=>{req.runtime.world!.assertRevision(rules.identity!.contextRevision);return characterFingerprint(await ownedCharacter(req,actorId))===characterFingerprint(expected)?null:'Character changed; review the forms again.';},
             dispatch:async (step):Promise<CommandReceipt>=>{
-                if(step.kind==='create'){
-                    const result=await req.runtime.documents.effects.create(parent,change.create!),id=text(result._id);
+                if(step.kind==='create'||step.kind==='rider'){
+                    const rider=step.kind==='rider'?change.riders![Number(step.id.slice(6))]:undefined,data=rider??change.create!;
+                    const result=await req.runtime.documents.effects.create(parent,data,rider?{keepId:true}:undefined),id=text(result._id);
                     if(!id)throw new SdkError('not_ready','Form acknowledgement unavailable');
                     acknowledged.set(step.id,structuredClone(result));
-                    return {ids:[`Actor.${actorId}.ActiveEffect.${id}`],details:{effectId:id,matches:containsDocumentFields(result,change.create)}};
+                    return {ids:[`Actor.${actorId}.ActiveEffect.${id}`],details:{effectId:id,matches:(!rider||id===rider._id)&&containsDocumentFields(result,data)}};
                 }
                 if(step.kind==='enable'){
                     const previous=(Array.isArray(expected.effects)?expected.effects:[]).map(record).find(row=>row._id===step.summary);
@@ -49,7 +51,7 @@ export class FormCommands {
             confirm:async(step,receipt)=>{
                 const details=record(receipt.details);if(details.matches!==true)return false;
                 const rows=(Array.isArray(expected.effects)?expected.effects:[]).map(record);
-                if(step.kind==='create'){
+                if(step.kind==='create'||step.kind==='rider'){
                     const effect=acknowledged.get(step.id);if(!effect||effect._id!==details.effectId)return false;if(rows.some(row=>row._id===effect._id))return false;
                     expected.effects=[...rows,effect];
                 }else if(step.kind==='enable'){

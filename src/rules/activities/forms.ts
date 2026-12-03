@@ -1,4 +1,5 @@
 import {permanentActorEffectIssue as profileIssue,permanentActivityIssue,effectHasContent as hasContent} from '../effects/permanent';
+import {statusRiderPlan} from '../effects/status-riders';
 import {statusApplicationSummary} from '../effects/status-application';
 import {activityRelevantLevel} from './relevant-level';
 import type {RulesContext} from '../shared/context';
@@ -15,14 +16,14 @@ export interface FormChoice {
 }
 export interface FormPlan {
     label:string; removeIds:string[];
-    create?:Record<string,unknown>; enableId?:string;
+    create?:Record<string,unknown>; enableId?:string; riders?:Record<string,unknown>[];
 }
 const effects=(document:Record<string,unknown>)=>(Array.isArray(document.effects)?document.effects:[]).map(record);
 const identity=(value:unknown):value is string=>typeof value==='string'&&/^[\w-]{1,128}$/.test(value)&&!['constructor','prototype','__proto__'].includes(value);
 const relative=(itemId:string,activityId:string)=>`.Item.${itemId}.Activity.${activityId}`;
 const formOrigin=(context:RulesContext,itemId:string,activityId:string)=>[`Actor.${context.actor._id}${relative(itemId,activityId)}`,relative(itemId,activityId)];
 function appliedIssue(context:RulesContext,effect:Record<string,unknown>):string|undefined {
-    const issue=profileIssue(effect,true,context.conditions?.concentration);if(issue)return issue;
+    const issue=profileIssue(effect,true,context.conditions?.concentration,context.actor);if(issue)return issue;
     const removal=ownedEffectRemoval(context.actor,`Actor.${context.actor._id}.ActiveEffect.${effect._id}`);
     if(removal.exclusions.length||removal.order.length!==1)return removal.exclusions[0]??'This form has dependent documents; manage it in Foundry.';
 }
@@ -45,12 +46,13 @@ export function formChoice(context:RulesContext,item:Record<string,unknown>,acti
         let issue=['min','max'].some(key=>bounds[key]!=null&&bounds[key]!==''&&number(bounds[key])===null)?'The form level bounds are malformed.':level==null?'The form’s relevant level is unavailable.':undefined;
         if(!issue&&level!=null&&(min!==null&&level<min||max!==null&&level>max))return [];
         const matches=effects(item).filter(effect=>effect._id===ref._id),source=matches.length===1?matches[0]:undefined;
-        issue??=text(ref.uuid)?'Use an effect on this item for configured forms.':!source?'The exact owned form effect is unavailable.':profileIssue(source,false,context.conditions?.concentration);
+        issue??=text(ref.uuid)?'Use an effect on this item for configured forms.':!source?'The exact owned form effect is unavailable.':profileIssue(source,false,context.conditions?.concentration,context.actor);
         if(hasContent(ref.riders))issue='This form has attached documents; manage it in Foundry.';
         let changes:Record<string,unknown>[]=[];
         if(!issue&&source)try{changes=effectApplicationChanges(context,item,context.actor,record(source.system).changes,activity,context);}catch(error){issue=(error as Error).message;}
         const current=effects(context.actor).find(effect=>formOrigin(context,itemId,activityId).includes(String(record(record(effect.system).origin).activity))&&record(record(effect.system).origin).profile===ref._id);
-        return [{id:String(ref._id),label:source&&!record(source.system).isConcealed?text(source.name)??'Unnamed form':'Unavailable form',changes:[...changes.map(change=>`${String(change.key??'').replace(/^system\./,'')}: ${change.type??'add'} ${change.value??''}`),...(!issue&&source?statusApplicationSummary(current??source,context.conditions?.concentration):[])],...(issue?{unavailable:issue}:{})}];
+        if(current)issue??=profileIssue(current,true,context.conditions?.concentration,context.actor);
+        return [{id:String(ref._id),label:source&&!record(source.system).isConcealed?text(source.name)??'Unnamed form':'Unavailable form',changes:[...changes.map(change=>`${String(change.key??'').replace(/^system\./,'')}: ${change.type??'add'} ${change.value??''}`),...(!issue&&source?[...statusApplicationSummary(current??source,context.conditions?.concentration,true),...statusRiderPlan(current??source,context.actor).map(()=> 'Also applies Prone as a separate condition.')]:[])],...(issue?{unavailable:issue}:{})}];
     });
     const origins=formOrigin(context,itemId,activityId),applied=effects(context.actor).filter(effect=>origins.includes(String(record(record(effect.system).origin).activity)));
     if(applied.some(effect=>!identity(effect._id)||!refs.some(ref=>ref._id===record(record(effect.system).origin).profile))||new Set(applied.map(effect=>record(record(effect.system).origin).profile)).size!==applied.length)unavailable='The applied forms have ambiguous identities; reconcile them in Foundry.';
@@ -67,7 +69,7 @@ export function formPlan(context:RulesContext,itemId:string,activityId:string,pr
     if(profileId&&(!profile||profile.unavailable))throw Error(profile?.unavailable??'Choose an available form.');
     const existing=choice.current.find(row=>row.profileId===profileId),removeIds=choice.current.filter(row=>row.profileId!==profileId).map(row=>row.id);
     const label=profile?`Change form to ${profile.label}`:'Return to No form';
-    if(existing)return {label,removeIds,enableId:existing.id};
+    if(existing)return {label,removeIds,enableId:existing.id,riders:statusRiderPlan(effects(context.actor).find(effect=>effect._id===existing.id)!,context.actor)};
     if(!profile)return {label,removeIds};
     const activity=record(record(record(item.system).activities)[activityId]),source=effects(item).find(effect=>effect._id===profileId)!,payload=structuredClone(source);
     delete payload._id;delete payload.id;delete payload.uuid;delete payload.origin;
@@ -76,5 +78,5 @@ export function formPlan(context:RulesContext,itemId:string,activityId:string,pr
     payload.system={...record(payload.system),origin:{activity:relative(itemId,activityId),profile:profileId},changes:effectApplicationChanges(context,item,context.actor,record(source.system).changes,activity,context)};
     const spellLevel=number(record(item.system).level),scaling=number(record(record(item.flags).dnd5e).scaling);
     payload.flags={...record(payload.flags),dnd5e:{...record(record(payload.flags).dnd5e),...(spellLevel!==null?{spellLevel}:{}),...(scaling!==null?{scaling}:{})}};
-    return {label,removeIds,create:payload};
+    return {label,removeIds,create:payload,riders:statusRiderPlan(payload,context.actor)};
 }

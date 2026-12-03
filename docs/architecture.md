@@ -3301,3 +3301,14 @@ Qualified condition levels accompany status IDs in the shared character model.
 The dashboard formats exhaustion with its level, independently of whether native
 automatic penalties are enabled; it never re-reads raw effects or invents a missing
 level. Disabled/removed or unqualified conditions remain omitted.
+
+### Independent status riders
+
+Permanent unconditional Unconscious base profiles share a rider plan across
+activity effect application and configured forms. The command journal creates
+Prone with its native canonical16-character ID using SDK keepId, after confirming
+the parent write. Existing canonical Prone effects are preserved even if disabled;
+Prone survives parent/form removal. Each write has an exact receipt and refreshed
+source check; partial or uncertain operations are never automatically replayed.
+Conditional/custom riders and timed/concentration lifecycle work remain outside
+this bounded path. Raw status sets are not expanded into guessed condition presets.

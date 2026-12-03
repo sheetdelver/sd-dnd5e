@@ -19,6 +19,41 @@ calculations/workflows. Original-actor delivery, authoritative clock/combat/scen
 and previously deferred lifecycle creation/advancement remain separate. None of
 those external boundaries is a reason to stop independent module work.
 
+
+## December3 — independent Unconscious status riders
+
+Permanent, unconditional base profiles containing Unconscious now use a shared
+status-rider plan in both activity effect application and configured forms. The
+module creates the canonical Prone condition through SDK `keepId`, after the
+parent write is acknowledged and its refreshed source verified. Existing canonical
+Prone IDs, including disabled conditions, remain untouched. Prone is independent:
+removing the parent/form does not remove it, and re-enabling a parent can recreate
+a missing Prone condition. Raw status sets are preserved without adding implicit
+Incapacitated; explicit secondary statuses still require the concentration gate.
+
+[Installed6.1.2 method evidence](evidence/2026-12-03-status-riders.json) records
+actual collectRiders/staticID execution against isolated collection/factory seams.
+It proves selection/ID behavior, not full native factory defaults or live writes.
+A regression first showed only the parent being created; both workflows now use
+the existing journal with distinct write receipts, source/context/ownership checks
+between steps, exact ID acknowledgement, and no replay after uncertainty. Lost
+parent/rider acknowledgements, concurrent edits and wrong returned IDs are covered.
+
+Conditional status riders, explicit arbitrary rider presets, timed profiles,
+concentration cleanup and scene/synthetic dependencies remain separate. Core0.24
+stored clock is available to request runtimes but absent from ActorPreparationContext;
+numeric-expiry integration must also establish prepared-cache invalidation before
+actions and sheet values can share it. No wall clock or secondary timer is added.
+The59-family coverage denominator is unchanged; no blanket parity claim.
+
+Validation: all84 maintained source suites and9 tooling suites (62checks) pass;
+explicit539-file typing and the full module contract/archive checks pass. The
+final empty-filter/existing-form admission refinements pass the affected suites.
+174 local documentation links and whitespace checked. No live Foundry writes,
+service changes, new UI layout, Core changes or version bump. Public architecture,
+rules guide, agent guidance, ADR0004 and changelog updated; README/CONTRIBUTING,
+RELEASING and Core API/UI/manifest/authoring guides remain unaffected.
+
 ## December1 — indefinite effect applicability
 
 The module previously treated a D&D `isTemporary` display flag as a timer and

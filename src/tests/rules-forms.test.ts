@@ -41,7 +41,6 @@ for(const mutate of [
 for(const mutate of [
     (a:any)=>a.items.at(-1).effects[0].duration={rounds:10},
     (a:any)=>a.items.at(-1).effects[0].system.isConcealed=true,
-    (a:any)=>a.items.at(-1).effects[0].statuses=['unconscious'],
     (a:any)=>a.items.at(-1).effects[0].system.rider={statuses:['prone']},
     (a:any)=>a.items.at(-1).effects[0].flags={dnd5e:{dependentOn:'Actor.other.ActiveEffect.parent'}},
     (a:any)=>a.items.at(-1).effects[0].flags={otherModule:{hook:true}},
@@ -64,7 +63,7 @@ for(const mutate of [
 }
 function runtime(){
     const f=temporaryHpRuntime();Object.assign(f.actor(),actor());let writes=0,lose=false,changed=false;
-    f.req.runtime.documents.effects={create:async(parent,data)=>{assert.deepEqual(parent,{type:'Actor',id:'hero'});writes++;const effect={...structuredClone(data),_id:`created${writes}`};f.actor().effects!.push(effect);if(lose)throw Error('Lost acknowledgement');if(changed)f.actor().name='Concurrent edit';return effect;},
+    f.req.runtime.documents.effects={create:async(parent,data,options)=>{assert.deepEqual(parent,{type:'Actor',id:'hero'});writes++;const effect={...structuredClone(data),_id:options?.keepId?String(data._id):`created${writes}`};f.actor().effects!.push(effect);if(lose)throw Error('Lost acknowledgement');if(changed)f.actor().name='Concurrent edit';return effect;},
         update:async(parent,id,patch)=>{assert.deepEqual(parent,{type:'Actor',id:'hero'});writes++;const effect:any=f.actor().effects!.map(record).find(e=>e._id===id);Object.assign(effect,{disabled:patch.disabled,duration:{...record(effect.duration),expired:patch['duration.expired']}});return structuredClone(effect);},
         delete:async(parent,id)=>{assert.deepEqual(parent,{type:'Actor',id:'hero'});writes++;f.actor().effects=f.actor().effects!.filter(e=>record(e)._id!==id);if(lose)throw Error('Lost deletion acknowledgement');}};
     return {...f,writes:()=>writes,lose:()=>{lose=true;},changeDuringCreate:()=>{changed=true;}};
@@ -109,3 +108,13 @@ console.log('Configured permanent forms: shared values, native origins, level ga
     assert.match(choice(a).profiles[0].unavailable!,/concentration/i,'Secondary statuses remain gated while concentrating');
 }
 console.log('Configured forms preserve static status sets and preview existing-copy conditions PASS');
+
+{
+ const f=runtime(),commands=new FormCommands(new CommandJournal()),source:any=f.actor().items!.at(-1);
+ source.effects[0].statuses=['unconscious','incapacitated'];source.effects[0].system.changes=[];source.effects[0].system.conditions='{}';
+ assert.equal((await commands.apply(f.req,'hero','unconscious-form','stances','form','strong')).phase,'confirmed');
+ assert.equal(f.writes(),2);
+ const prone=structuredClone(f.actor().effects!.find(e=>record(e)._id==='dnd5eprone000000'));assert.ok(prone);
+ assert.equal((await commands.apply(f.req,'hero','remove-form','stances','form','')).phase,'confirmed');
+ assert.deepEqual(f.actor().effects,[prone],'Ending the form leaves independent Prone in place');
+}

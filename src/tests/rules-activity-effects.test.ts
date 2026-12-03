@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import riderEvidence from '../../docs/audits/evidence/2026-12-03-status-riders.json';
+import {statusRiderPlan} from '../rules/effects/status-riders';
 import {effectApplicationChanges} from '../rules/effects/application';
 import {preparedActivityContext} from '../rules/activities/context';
 import qualifiedReferences from '../../docs/audits/evidence/2026-12-01-qualified-application-references.json';
@@ -95,7 +97,6 @@ activityEffectPlan(context(immutable),context(immutableTarget),'gift','give','pr
 for(const mutate of [
     (a:any)=>a.items.at(-1).effects[0].duration={rounds:10},
     (a:any)=>a.items.at(-1).effects[0].system.isConcealed=true,
-    (a:any)=>a.items.at(-1).effects[0].statuses=['unconscious'],
     (a:any)=>a.items.at(-1).effects[0].flags={dnd5e:{dependentOn:'Actor.other.ActiveEffect.parent'}},
     (a:any)=>a.items.at(-1).system.activities.give.duration={units:'minute'},
     (a:any)=>a.items.at(-1).system.activities.give.duration={concentration:true},
@@ -124,7 +125,7 @@ function fixture(){
     const f=temporaryHpRuntime(),actors=new Map([['hero',actor()],['friend',actor('friend')]]),owners=new Set(actors.keys());let writes=0,fault='';
     f.req.runtime.documents.get=async(type,id,options)=>{assert.equal(type,'Actor');assert.equal(options?.minOwnership,'owner');return owners.has(id)?structuredClone(actors.get(id)??null):null;};
     f.req.runtime.documents.effects={
-        create:async(parent,payload)=>{assert.equal(parent.type,'Actor');assert.ok(owners.has(parent.id));writes++;const effect={...structuredClone(payload),_id:`created${writes}`};actors.get(parent.id).effects.push(effect);if(fault==='source')actors.get('hero').name='Concurrent edit';if(fault==='lost')throw Error('Lost acknowledgement');return effect;},
+        create:async(parent,payload,options)=>{assert.equal(parent.type,'Actor');assert.ok(owners.has(parent.id));writes++;const effect={...structuredClone(payload),_id:options?.keepId&&fault!=='rider-id'?String(payload._id):`created${writes}`};actors.get(parent.id).effects.push(effect);if(fault==='source')actors.get('hero').name='Concurrent edit';if(fault==='lost'||fault==='rider-lost'&&options?.keepId)throw Error('Lost acknowledgement');return effect;},
         update:async(parent,id,patch)=>{assert.equal(parent.type,'Actor');writes++;const effect=actors.get(parent.id).effects.find((e:any)=>e._id===id);for(const[path,value]of Object.entries(patch))setProjectedValue(effect,path,value);return structuredClone(effect);},
         delete:async()=>{throw Error('Unexpected removal');}
     };
@@ -260,3 +261,48 @@ for(const status of ['incapacitated','dead']){
 }
 assert.ok(staticStatusApplicationIssue(['incapacitated'],null),'Unknown concentration state cannot skip lifecycle work');
 assert.ok(staticStatusApplicationIssue(['unconscious'],0),'Prone creation remains a separate rider workflow');
+
+// A native Unconscious status creates independent Prone with a canonical ID.
+for(const existing of [false,true]){
+ const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),grant=f.actors.get('hero').items.at(-1),friend=f.actors.get('friend');
+ grant.effects[0].statuses=['unconscious','incapacitated'];grant.effects[0].system.changes=[];grant.effects[0].system.conditions='{}';
+ if(existing)friend.effects.push({_id:'dnd5eprone000000',name:'Custom Prone',type:'condition',disabled:true,statuses:['prone'],system:{type:'prone',changes:[]}});
+ const original=JSON.stringify(f.actors.get('hero')),before=structuredClone(friend.effects),preview=await commands.preview(f.req,'hero',selection);
+ assert.equal(preview.choice.profiles[0].unavailable,undefined);
+ assert.equal((await commands.apply(f.req,'hero','unconscious',selection,'profile',preview.token)).phase,'confirmed');
+ assert.equal(f.writes(),existing?1:2);
+ const prone=friend.effects.find((e:any)=>e._id==='dnd5eprone000000');assert.ok(prone);
+ if(existing)assert.deepEqual(prone,before[0],'Existing canonical Prone is never re-enabled or replaced');
+ else {assert.equal(prone.system.type,'prone');assert.equal(prone.flags?.dnd5e?.dependentOn,undefined);assert.equal(prone.disabled,false);}
+ assert.equal(JSON.stringify(f.actors.get('hero')),original);
+ await commands.apply(f.req,'hero','unconscious',selection,'profile',preview.token);assert.equal(f.writes(),existing?1:2);
+}
+
+for(const row of riderEvidence.cases){
+ const target={effects:row.existingIds.map(_id=>({_id,disabled:true}))};
+ const planned=statusRiderPlan({statuses:row.statuses},target);
+ assert.deepEqual(planned.map(effect=>effect._id),row.createdIds,row.id);
+}
+for(const fault of ['lost','source','rider-lost','rider-id']){
+ const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),grant=f.actors.get('hero').items.at(-1);
+ grant.effects[0].statuses=['unconscious','incapacitated'];grant.effects[0].system.changes=[];grant.effects[0].system.conditions='{}';
+ const preview=await commands.preview(f.req,'hero',selection);f.fault(fault);
+ const result=await commands.apply(f.req,'hero','rider-fault',selection,'profile',preview.token);
+ assert.notEqual(result.phase,'confirmed',fault);
+ const writes=f.writes();assert.equal(writes,fault.startsWith('rider-')?2:1,fault);
+ await commands.apply(f.req,'hero','rider-fault',selection,'profile',preview.token);assert.equal(f.writes(),writes,'No replay of parent or rider');
+}
+{
+ const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),grant=f.actors.get('hero').items.at(-1);
+ grant.effects[0].statuses=['unconscious','incapacitated'];grant.effects[0].system.changes=[];grant.effects[0].system.conditions='{}';
+ const self={...selection,targetId:'hero'},preview=await commands.preview(f.req,'hero',self);
+ assert.equal((await commands.apply(f.req,'hero','self-rider',self,'profile',preview.token)).phase,'confirmed');
+ assert.equal(f.writes(),2);
+ f.actors.get('hero').effects=f.actors.get('hero').effects.filter((e:any)=>e._id!=='dnd5eprone000000');
+ f.actors.get('hero').effects[0].disabled=true;
+ const again=await commands.preview(f.req,'hero',self);
+ assert.equal((await commands.apply(f.req,'hero','reenable-rider',self,'profile',again.token)).phase,'confirmed');
+ assert.equal(f.writes(),4,'Re-enabling recreates a missing independent Prone condition');
+ grant.effects[0].system.conditions={filters:[{k:'unknown'}]};
+ assert.match((await commands.preview(f.req,'hero',selection)).choice.profiles[0].unavailable!,/applicability/);
+}
