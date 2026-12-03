@@ -3281,3 +3281,14 @@ Native matching comes from info.json foundry.systems, not a directory or alias g
 Core owns provider availability, optional selections, exclusions and refresh.
 Existing caller reads and context invalidation consume that scope; no new cache,
 transport, settings owner or browser runtime is introduced.
+
+
+### Catalog permission work and recovery
+
+Catalog pages snapshot caller-readable Item packs per synchronous phase and renew
+the snapshot after each asynchronous read. They never enumerate the full native
+pack inventory per Item or retain access decisions across requests. Final pack
+revocation removes rows, counts and diagnostics before responding. Native source
+policy, declared packs and observer-level world Item checks remain authoritative.
+Shared native dialogs hide during SDK disconnection while retaining drafts for
+same-world recovery; owning-sheet retirement still discards them.

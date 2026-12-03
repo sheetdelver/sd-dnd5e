@@ -8,6 +8,12 @@ import BaseModal from '../shared/BaseModal';
 import {useSheet} from '../shared/SheetContext';
 type Mode='move'|'add'|'create'|'edit'|'remove'|'transfer';
 type Source={uuid:string;name:string;type:string;identified:boolean};
+async function readSources(response:Response){
+    // Proxy/network recovery responses may be plain text, not module JSON.
+    const data=await response.json().catch(()=>null);
+    if(!response.ok||!data)throw Error(typeof data?.error==='string'?data.error:'Items are unavailable. Try again when the world reconnects.');
+    return data;
+}
 export default function CatalogInventoryModal({items,onClose}:{items:InventoryChoice[];onClose:()=>void}){
     const {actor}=useSheet();
     const [recipients,setRecipients]=useState<{id:string;name:string}[]>([]),[recipientId,setRecipient]=useState('');
@@ -21,14 +27,14 @@ export default function CatalogInventoryModal({items,onClose}:{items:InventoryCh
     const command=move.operation?move:edit.operation?edit:transfer.operation?transfer:mode==='move'?move:mode==='transfer'?transfer:edit;
     useEffect(()=>{
         if(mode!=='transfer'||!sdk?.isConnected)return;let active=true;setError('');setRecipients([]);setRecipient('');
-        void sdk.fetchWithAuth('/api/modules/dnd5e/inventory/recipients').then(async response=>{const data=await response.json();if(!response.ok)throw Error(data.error??'Characters unavailable');if(active)setRecipients((data.actors??[]).filter((row:{id:string})=>row.id!==actor?._id));}).catch(cause=>{if(active)setError(cause instanceof Error?cause.message:'Characters unavailable');});
+        void sdk.fetchWithAuth('/api/modules/dnd5e/inventory/recipients').then(async response=>{const data=await readSources(response);if(active)setRecipients((data.actors??[]).filter((row:{id:string})=>row.id!==actor?._id));}).catch(cause=>{if(active)setError(cause instanceof Error?cause.message:'Characters unavailable');});
         return ()=>{active=false;};
     },[sdk,mode,actor?._id]);
     useEffect(()=>{
         if(mode!=='add'||!sdk?.isConnected)return;
         let active=true;setLoading(true);setError('');setSources([]);setUuid('');
         void sdk.fetchWithAuth(`/api/modules/dnd5e/content?page=${page}&pageSize=100&inventoryOnly=true`).then(async response=>{
-            const data=await response.json();if(!response.ok)throw Error(data.error??'Sources unavailable');
+            const data=await readSources(response);
             if(!active)return;
             const rows=[...(data.catalog?.rows??[]),...(data.world?.rows??[])].filter((row:Source)=>row.identified&&INVENTORY_TYPES.has(row.type));
             setSources(rows);setUuid(rows[0]?.uuid??'');setMore(Math.max(data.catalog?.total??0,data.world?.total??0)>page*100);

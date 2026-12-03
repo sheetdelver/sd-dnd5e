@@ -80,3 +80,26 @@ to AGENTS. Local Markdown links and whitespace checks pass. Core public SDK/API,
 UI, manifest and authoring guides already describe these contracts; this adoption
 does not introduce further host exports. No remote CI, installed archive or live
 Admin acceptance is claimed. Publication remains a separate authorized step.
+
+
+## Inventory recovery correction — December 3, 2026
+
+Operator review found Add existing item timing out alongside Admin and socket
+requests. The catalog repeatedly enumerated all readable packs per Item, causing
+synchronous event-loop starvation rather than an observed process crash. It now
+uses request-local pack access snapshots before and after asynchronous reads, with
+a final authorization pass after world Item reads. No cross-request cache,
+permission relaxation, extra transport or background lifecycle was introduced.
+
+A synthetic 1,500-item/200-pack reproduction using actual Core permission services
+took 73,372 ms before and 255 ms after. These are isolated fixture measurements,
+not a live-world performance guarantee. The maintained regression reduces full
+pack enumerations from 4,503 to three, checks page totals and late revocation, and
+retains native source policy, declared scope and detail-level world Item access.
+
+Plain-text proxy failures now show a readable unavailable message. Shared native
+dialogs close while SDK readiness is false, retaining their drafts for same-world
+recovery; this prevents top-layer dialogs escaping Core's inert recovery screen.
+World replacement still unmounts the owning sheet. The actual inventory browser
+fixture verifies error, reconnect, retained quantity and optional DMG source label
+at390/1280 without native access. No Actor or inventory writes were performed.

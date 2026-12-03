@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Bound catalog permission checks
+- Preserve dialogs during recovery
+
 - Adopt native system prerequisites
 - Core 0.19.3 → 0.24.0; module API 1.5.0 → 1.8.0
 - UI API 3.1.0 → 3.7.0

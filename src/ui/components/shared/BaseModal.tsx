@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useLayoutEffect, useRef, useId } from 'react';
+import React, { useContext, useEffect, useLayoutEffect, useRef, useId } from 'react';
+import { SDKContext } from '@sheet-delver/sdk/react';
 
 /**
  * BaseModal — theme-aware wrapper around the native <dialog> element.
@@ -24,6 +25,10 @@ interface Props {
 }
 
 export default function BaseModal({ open, onClose, title, children, maxWidth = 480, labelledBy }: Props) {
+    const sdk = useContext(SDKContext);
+    // A native top-layer dialog escapes its ancestor's inert state. Close its
+    // presentation during host recovery, retaining the draft for same-world return.
+    const visible = open && sdk?.isConnected !== false;
     const generatedId = useId();
     const titleId = labelledBy ?? (title ? generatedId : undefined);
     const ref = useRef<HTMLDialogElement | null>(null);
@@ -31,10 +36,10 @@ export default function BaseModal({ open, onClose, title, children, maxWidth = 4
     useLayoutEffect(() => {
         const dialog = ref.current;
         if (!dialog) return;
-        const returnFocus = open && document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        if (open && !dialog.open) {
+        const returnFocus = visible && document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        if (visible && !dialog.open) {
             dialog.showModal();
-        } else if (!open && dialog.open) {
+        } else if (!visible && dialog.open) {
             dialog.close();
         }
         return () => {
@@ -43,7 +48,7 @@ export default function BaseModal({ open, onClose, title, children, maxWidth = 4
             // Keep nested inspection and keyboard navigation at their invoking control.
             if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
         };
-    }, [open]);
+    }, [visible]);
 
     // Native `cancel` event fires on Esc; mirror it into onClose.
     useEffect(() => {

@@ -99,3 +99,27 @@ assert.deepEqual((await callerCatalog(bookRuntime)).catalog.rows, []);
 snapshot = world(); bookVisible = false;
 assert.deepEqual((await callerCatalog(bookRuntime)).catalog.rows, []);
 await assert.rejects(callerCatalog(bookRuntime, { packId: bookPack }), /unavailable/);
+
+// Real host packs() projects native permissions for every pack. Its cost must
+// not multiply by Item count; permissions still refresh after asynchronous reads.
+let packLists = 0;
+const equipmentPack = 'dnd-dungeon-masters-guide.equipment';
+const equipment = Array.from({ length: 1500 }, (_, i) => ({ ...item(`gear${i}`, equipmentPack), type: 'equipment' }));
+const unrelated = Array.from({ length: 80 }, (_, i) => ({ id: `fixture.pack${i}`, label: 'Other pack', type: 'Item' }));
+let available = true;
+const largeRuntime: CallerContentRuntime = { ...runtime,
+    access: { canReadPack: id => available && id === equipmentPack,
+        packs: () => { packLists++; return available ? [{ id: equipmentPack, label: 'Equipment', type: 'Item' }, ...unrelated] : []; } },
+    compendium: { ...runtime.compendium, findAll: async () => equipment },
+};
+snapshot = world();
+const pageTwo = await callerCatalog(largeRuntime, { inventoryOnly: true, page: 2, pageSize: 100 });
+assert.equal(pageTwo.catalog.total, 1500);
+assert.equal(pageTwo.catalog.rows.length, 100);
+assert(packLists <= 3, `Pack enumeration must be bounded across awaits, got ${packLists} for one page`);
+largeRuntime.documents = { ...runtime.documents, list: async () => { available = false; return { rows: [], total: 0 }; } };
+const lostAccess = await callerCatalog(largeRuntime, { inventoryOnly: true });
+assert.deepEqual(lostAccess.catalog.rows, [], 'pack revocation during world Item read must win');
+assert.equal(lostAccess.catalog.total, 0);
+assert.deepEqual(lostAccess.packs, []);
+console.log('R: large inventory catalog bounded enumeration and late revocation: PASS');
