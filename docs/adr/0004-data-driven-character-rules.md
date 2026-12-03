@@ -352,3 +352,20 @@ unavailable. This distinction follows native ConditionData.isSuppressed and
 ActiveEffect5e._onCreateOperation; it does not suppress unrelated raw base statuses.
 Focused command tests cover immunity, independent child creation and zero-write
 rejection of unresolved immunity. No live/native hook acceptance is claimed.
+
+### Inactive enchantment activity templates (December 3)
+
+Enchantment grants now preserve explicitly non-transferred base-effect templates
+with use-time durations and status riders. The native6.1.2
+EnchantmentData.collectRiders activity branch copies these definitions; it does
+not apply them to the actor. The existing disabled-root journal stages each effect,
+remaps activity references, and enables only after confirmed attachment. Templates
+remain excluded from actor preparation, and later activity use retains its timing,
+concentration and rider guards. Direct transferred grants, hidden sources and
+existing dependency graphs retain their restrictions. Ending the enchantment
+removes the copied template and activity together. This also applies to ordinary
+granted-item copies through their existing shared qualification. No new execution
+engine, Core contract, UI layout or inferred elapsed-time support is introduced.
+Regression reproduced the old whole-grant rejection; copy, source preservation,
+non-application, use-time rejection, removal and transfer-ambiguity checks pass.
+Native copy logic was inspected; live/native client hooks remain unverified.

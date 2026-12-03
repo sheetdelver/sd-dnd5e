@@ -670,3 +670,28 @@ console.log('External enchantment profiles: exact authorized sources, origin ide
  const denied=await commands.apply(f.req,'hero','pack-revoked','infusion','enchant','armor','profile','apply','',catalog.sourceToken);
  assert.equal(denied.phase,'rejected-zero-write');assert.equal(f.writes(),0);
 }
+
+// Retaining an inactive use-time template is distinct from applying its rules.
+{
+ const f=riderFixture(),commands=new EnchantmentCommands(new CommandJournal()),template=f.source.effects[1];
+ Object.assign(template,{duration:{seconds:60},statuses:['unconscious','incapacitated']});
+ f.source.effects[2].statuses=['poisoned'];template.system.rider={statuses:['poisoned']};template.system.conditions='{"and":[]}';
+ const before=JSON.stringify(f.source);
+ const outcome=await commands.apply(f.req,'hero','inert-template','infusion','enchant','armor','profile','apply');
+ assert.equal(outcome.phase,'confirmed',String(outcome.message));
+ const copy=f.target.effects.find((e:any)=>e.name===template.name),strike=Object.values(f.target.system.activities).find((a:any)=>a.type==='attack') as any;
+ assert.equal(copy.transfer,false);assert.deepEqual(copy.duration,template.duration);assert.deepEqual(copy.system.rider,template.system.rider);
+ assert.equal(strike.effects[0]._id,copy._id);assert.equal(JSON.stringify(f.source),before);
+ const prepared=context(f.actor());
+ assert.equal(prepared.conditions?.statuses.has('unconscious'),false);
+ assert.equal(prepared.conditions?.statuses.has('poisoned'),true,'Only the distinct permanent direct rider transfers');
+ const {activityEffectChoice}=await import('../rules/activities/effect-application');
+ assert.match(activityEffectChoice(prepared,prepared,'armor',strike._id).profiles[0].unavailable!,/Timed effects/,'Later use still requires its timed workflow');
+ assert.equal((await commands.apply(f.req,'hero','remove-inert-template','infusion','enchant','armor','profile','remove')).phase,'confirmed');
+ assert.equal(f.target.effects.length,0);assert.equal(Object.keys(f.target.system.activities).length,0);
+}
+
+for(const transfer of [true,undefined]){
+ const f=riderFixture();f.source.effects[1].transfer=transfer;f.source.effects[1].duration={seconds:60};
+ assert.throws(()=>enchantmentPlan(context(f.actor()),'infusion','enchant','armor','profile','apply'),/duration/,'Only explicitly non-transferred activity templates get inert copy admission');
+}

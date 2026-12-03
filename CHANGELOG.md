@@ -4,6 +4,7 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Preserve granted activity templates
 - Apply independent condition riders
 - Qualify constant concentration filters
 - Correct native Exhaustion recovery
