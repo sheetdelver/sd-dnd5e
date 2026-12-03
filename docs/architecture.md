@@ -3382,3 +3382,7 @@ engine, Core contract, UI layout or inferred elapsed-time support is introduced.
 Regression reproduced the old whole-grant rejection; copy, source preservation,
 non-application, use-time rejection, removal and transfer-ambiguity checks pass.
 Native copy logic was inspected; live/native client hooks remain unverified.
+
+Recovery inspection now recognizes native `loseAll` schedules, including
+Overchannel's long-rest reset, consistently with the existing shared rest plan.
+Unknown types remain unresolved; inspection performs no write or recovery.

@@ -88,6 +88,7 @@ export function recoverySummary(source: unknown, bindings: Record<string, number
         if (resolved === 'recharge') { rows.push(`Recharge roll: ${text(row.formula) ?? '6'}`); continue; }
         const type = text(row.type) ?? 'recoverAll', label = PERIODS[resolved] ?? resolved;
         if (type === 'recoverAll') rows.push(`${label}: all uses`);
+        else if (type === 'loseAll') rows.push(`${label}: lose all uses`);
         else if (type === 'formula') {
             const value = formula(row.formula, bindings);
             rows.push(`${label}: ${value ?? text(row.formula) ?? 'unresolved formula'} use(s)`);

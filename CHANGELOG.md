@@ -4,6 +4,7 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Clarify native recovery schedules
 - Preserve granted activity templates
 - Apply independent condition riders
 - Qualify constant concentration filters

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {recoverySummary} from '../rules/shared/resources';
 import { planRecovery } from '../rules/shared/recovery';
 import { RecoveryCommands } from '../server/commands/recovery';
 import { CommandJournal } from '../server/commands/journal';
@@ -232,3 +233,15 @@ console.log('Rest expiry: reviewed native events, actor/item graphs, template pr
  await c.execute(f.req,'hero',review.operationId!);assert.equal(f.calls(),calls+1);
 }
 console.log('Native condition exhaustion recovery: exact effect updates, removal, blocked dependencies and no replay PASS');
+
+// The installed Overchannel feature clears its accumulated counter on a long
+// rest. Inspection must describe the same native loseAll mode we already execute.
+{
+ const actor=structuredClone(source),item=actor.items[2];
+ item.system.uses={max:'20',spent:15,recovery:[{period:'lr',type:'loseAll'}]};
+ const before=JSON.stringify(actor),summary=recoverySummary(item.system.uses,{},{});
+ assert.equal(summary.state,'source');assert.equal(summary.value,'Long rest: lose all uses');
+ assert.equal(planRecovery(actor,options,'long',false).changes.find(c=>c.itemId===item._id&&c.path==='system.uses.spent')?.after,20);
+ assert.equal(JSON.stringify(actor),before);
+ assert.equal(recoverySummary({recovery:[{period:'lr',type:'unmapped'}]},{},{}).state,'pending');
+}

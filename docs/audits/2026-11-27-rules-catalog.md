@@ -4154,3 +4154,38 @@ engine, Core contract, UI layout or inferred elapsed-time support is introduced.
 Regression reproduced the old whole-grant rejection; copy, source preservation,
 non-application, use-time rejection, removal and transfer-ambiguity checks pass.
 Native copy logic was inspected; live/native client hooks remain unverified.
+
+## December 3 — fresh content recheck and recovery inspection
+
+[Fresh offline content evidence](evidence/2026-12-03-content-recheck.json) records
+613 feature and976 equipment/spell records with no exceptions or Actor/Item
+projection errors at89f5e5e. The older saved probes still contained invalid save
+ability messages; the fresh runs confirm the existing normalization has removed
+those. No duplicate migration was introduced. Generic manual-action notes do not
+count as distinct missing calculations, and empty pools, isolated class references
+and absent container contents are not demonstrated defects.
+
+The installed Overchannel entry uses long-rest `loseAll`. Rest execution already
+supports it, but the inspection summary called it unresolved. The summary now
+reports loss of all uses, with a failed-before regression comparing it to the
+actual spent=max recovery plan. Unknown recovery types remain pending. Arcane
+Lock's numeric material cost is null in the copied source; its descriptive25+GP
+text is retained without inventing a numeric input.
+
+All84 maintained module suites and9 tooling suites pass at the preceding
+implementation boundary; the recovery-summary follow-up passes its affected suite.
+These are isolated regressions, not live native acceptance. The current local
+Foundry world is CoC7, so it has not been changed or used for D&D writes. A switch
+to D&D and a free test account were requested for the next native check.
+
+The existing broad-family percentage is historical and is not increased by this
+sweep. Conditional/prospective effect execution, concentration/external graphs,
+creature transformation/summoning and host-dependent time/combat remain distinct
+limits; Bastions and the earlier native-runtime experiment remain explicitly
+parked. UI refinement has not started.
+
+Final follow-up validation:540-file explicit typing, isolated contract/boundary/
+CSS checks and archive compilation pass.191 local documentation links, current
+JSON evidence and diff whitespace pass. Package is an unpublished test artifact:
+sha256043534353f1102733672f3bf3c3d64c6fdf521bce269384d0da5c5d8b8db5775.
+No application/contract version, public compatibility floor or screenshot changed.
