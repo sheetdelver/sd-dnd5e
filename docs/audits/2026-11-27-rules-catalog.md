@@ -85,20 +85,30 @@ All three affected suites,540-file typing,177 local guide/audit links and diff
 whitespace pass. The preceding Exhaustion checkpoint owns the full-suite/package
 result; this bounded follow-up does not claim new live/native acceptance.
 
-## Current coverage reconciliation — December1
+## Current coverage reconciliation — December3
 
-The [refreshed capability ledger](evidence/2026-11-30-resumed-coverage.json)
-retains the59 active-capability denominator:39 implemented,19 partial,1 missing
-(82.2% midpoint;54 routine families85.2%). The concrete checkpoints below close
-paths within partial categories. They do not establish full native acceptance or
-justify an upper-90s claim.
+The [condition/recovery reassessment](evidence/2026-12-03-coverage-delta.json)
+records the four new checkpoints and their exact remaining boundaries. The
+[December1 capability ledger](evidence/2026-11-30-resumed-coverage.json) remains
+historical:39 implemented,19 partial,1 missing across59 active families (82.2%
+midpoint;54 routine families85.2%). These figures are a planning rubric, not
+measured native parity, confidence or completion. No category credit is promoted
+for the new subfeatures or passing test totals.
 
-The remaining active work includes advanced predicate/formula and effect fields,
-complete rider application, external dependency removal, target
-save/application workflows, concentration and module-owned summon/transform
-calculations/workflows. Original-actor delivery, authoritative clock/combat/scene
-and previously deferred lifecycle creation/advancement remain separate. None of
-those external boundaries is a reason to stop independent module work.
+**Scope correction:** H4 was incorrectly described as token/companion control.
+Installed6.1.2 OrderActivity manages Bastion facilities: build, craft/harvest,
+enlarge, trade and progress/cost configuration. Bastion management is unimplemented,
+and its placement in this pass versus a later feature is awaiting user direction.
+Do not reuse the VTT-only justification. Including it makes60 active families,
+with2 missing and an80.8% midpoint; excluding it requires an explicit feature-scope
+decision. This is an audit correction, not a code regression or completed feature.
+
+Remaining active work includes advanced predicate/formula and effect fields,
+complete rider application, external dependency removal, target save/application
+workflows, concentration and module-owned summon/transform calculations/workflows.
+Original-actor delivery, authoritative clock/combat/scene context and previously
+deferred creation/advancement remain separate. New condition support does not
+close those gaps or establish table acceptance. UI refinement remains later.
 
 
 ## December3 — independent Unconscious status riders
