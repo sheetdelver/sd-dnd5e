@@ -301,7 +301,9 @@ Explicit ordinary binary status-rider lists share the verified eleven-entry
 preset table and deduplicate against implicit riders. Exhaustion riders initialize
 level1 only when absent; existing levels and disabled conditions are preserved.
 Use the shared native condition ID function for creation, lookup and recovery.
-Conditional riders, arbitrary leveled/runtime/custom condition
+Native Incapacitated/Paralyzed/Petrified/Stunned presets require a known-zero
+recipient concentration count. Preserve their explicit secondary statuses; reject
+capacity-changing applications before writes. Conditional riders, arbitrary leveled/runtime/custom condition
 creation and explicit document rider graphs remain separate.
 Do not infer ConditionData presets or missing statuses from condition names.
 

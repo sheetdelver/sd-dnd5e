@@ -3327,8 +3327,12 @@ write. Alongside eleven ordinary binary presets, Exhaustion starts at native
 prepared level1 from its null source level. Existing Exhaustion is never raised or
 re-enabled by a rider. Its canonical ID is derived with native staticID semantics
 (`dnd5eexhaustion0`) and shared by formula lookup and long-rest recovery. Presets
-with secondary statuses or additional riders remain gated. Arbitrary level changes
-are not inferred from a rider ID.
+with additional riders remain gated. Incapacitated, Paralyzed, Petrified and
+Stunned preserve native secondary statuses and require a verified zero recipient
+concentration count before new creation. Existing canonical entries remain
+untouched. Effects changing concentration capacity during an incapacitating
+application are rejected before writes. Arbitrary level changes are not inferred
+from a rider ID.
 Reference descriptions depend on edition/content and are not synthesized.
 See the current rules audit for installed6.1.2 configuration evidence and limits.
 

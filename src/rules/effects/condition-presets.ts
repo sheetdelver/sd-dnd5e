@@ -1,15 +1,19 @@
 import {conditionEffectId,CONDITION_STATUS_IMAGES,CONDITION_STATUS_LABELS_606} from '../../logic/native/6.0.6/condition-identities';
 
-/** Native6.1.2 independent presets: no secondary statuses or riders on creation.
+/** Native6.1.2 independent presets. Secondary statuses are explicit native data,
+ * never inferred from a raw parent status set; their concentration gate is separate.
  * Exhaustion initializes through its native null source level (prepared level1);
  * rider collection never increments or re-enables an existing condition.
  * Edition/content-dependent reference descriptions are deliberately not synthesized.
  * Do not expand this table by name inference or add lifecycle presets here. */
 const INDEPENDENT_PRESETS=new Set(['blinded','charmed','deafened','frightened','grappled',
     'invisible','poisoned','prone','restrained','surprised','dodging','exhaustion']);
+const SECONDARY_STATUSES:Readonly<Record<string,readonly string[]>>={
+    incapacitated:[],paralyzed:['incapacitated'],petrified:['incapacitated'],stunned:['incapacitated'],
+};
 export function independentConditionPreset(status:string):Record<string,unknown>|undefined {
-    if(!INDEPENDENT_PRESETS.has(status))return;
+    if(!INDEPENDENT_PRESETS.has(status)&&!Object.hasOwn(SECONDARY_STATUSES,status))return;
     return {_id:conditionEffectId(status),name:CONDITION_STATUS_LABELS_606[status],
-        type:'condition',img:CONDITION_STATUS_IMAGES[status],statuses:[status],disabled:false,transfer:false,showIcon:2,
+        type:'condition',img:CONDITION_STATUS_IMAGES[status],statuses:[status,...(SECONDARY_STATUSES[status]??[])],disabled:false,transfer:false,showIcon:2,
         system:{type:status,level:null,changes:[]}};
 }

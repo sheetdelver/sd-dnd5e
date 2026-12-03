@@ -515,7 +515,9 @@ Ordinary binary condition riders share `effects/condition-presets.ts` and the
 existing rider planner in forms/activity applications. Eleven binary presets and native initial-level Exhaustion
 feed independent canonical conditions and shared calculations. Existing Exhaustion
 is never incremented by a rider; its canonical identity is shared with recovery and
-formula reads. Secondary-status, custom and conditional presets remain unavailable.
+formula reads. Native Incapacitated/Paralyzed/Petrified/Stunned presets preserve
+secondary statuses and require known-zero concentration. Capacity-changing
+applications, extra rider cascades, custom and conditional presets remain gated.
 
 Concentration count qualification parses native serialized constant filters with
 the existing shared filter reader. Empty/default and constant-true filters retain

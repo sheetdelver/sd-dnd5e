@@ -308,3 +308,8 @@ existing canonical levels. Shared native ID generation also corrects the prior
 17-character lookup defect affecting formula and long-rest recovery. This is
 source interpretation/application coverage; broader concentration/clock/target
 lifecycles and UI refinement remain separate.
+
+Standard Incapacitated/Paralyzed/Petrified/Stunned rider presets now preserve their
+native secondary statuses through the same table. New creation requires verified
+zero concentration; capacity changes during application stay gated. This extends
+existing activity/form workflows without adding a cleanup decision or UI flow.

@@ -8,7 +8,12 @@ export function permanentActorEffectIssue(effect:Record<string,unknown>,applied=
     if(effect.type!=='base'||system.isConcealed)return 'A visible base-effect profile is required.';
     if(['value','seconds','rounds','turns'].some(key=>duration[key]!=null)||text(duration.expiry)||flags.isTemporary)return 'Timed effects must be managed in Foundry.';
     const statusIssue=staticStatusApplicationIssue(effect.statuses,concentration,!!riderTarget);if(statusIssue)return statusIssue;
-    if(riderTarget)try{statusRiderPlan(effect,riderTarget);}catch(error){return (error as Error).message;}
+    let riders:Record<string,unknown>[]=[];
+    if(riderTarget)try{riders=statusRiderPlan(effect,riderTarget,concentration);}catch(error){return (error as Error).message;}
+    const statuses=[...(Array.isArray(effect.statuses)?effect.statuses:[]),...riders.flatMap(rider=>Array.isArray(rider.statuses)?rider.statuses:[])];
+    if(statuses.some(status=>status==='incapacitated'||status==='dead')&&Array.isArray(system.changes)
+        &&system.changes.some(change=>record(change).key==='system.attributes.concentration.limit'))
+        return 'Changing concentration capacity during this application requires Foundry.';
     if(effectHasContent(flags.dependentOn)||effectHasContent(flags.dependents)||!riderTarget&&effectHasContent(system.rider)||!applied&&effectHasContent(system.origin)||applied&&(effectHasContent(record(system.origin).effect)||effectHasContent(record(system.origin).behavior)))
         return 'This effect has riders or dependent effects; manage it in Foundry.';
     if(!Array.isArray(system.changes))return 'The effect changes are unavailable.';

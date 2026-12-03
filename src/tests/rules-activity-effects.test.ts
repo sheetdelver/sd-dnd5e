@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import secondaryPresets from '../../docs/audits/evidence/2026-12-03-secondary-condition-presets.json';
 import conditionPresets from '../../docs/audits/evidence/2026-12-03-binary-condition-presets.json';
 import riderEvidence from '../../docs/audits/evidence/2026-12-03-status-riders.json';
 import {statusRiderPlan} from '../rules/effects/status-riders';
@@ -348,7 +349,7 @@ for(const row of conditionPresets.rows){
  assert.equal(preset.description,undefined,'Do not synthesize edition-specific reference descriptions');
  assert.deepEqual(statusRiderPlan(effect,{effects:[{_id:row.canonicalId,disabled:true}]}),[]);
 }
-for(const status of ['paralyzed','petrified','stunned','unconscious','incapacitated','dead','concentrating','custom','__proto__'])
+for(const status of ['unconscious','dead','concentrating','custom','__proto__'])
  assert.throws(()=>statusRiderPlan({system:{rider:{statuses:[status]}}},{effects:[]}),/unmapped/);
 {
  const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),grant=f.actors.get('hero').items.at(-1);
@@ -378,4 +379,43 @@ for(const existing of [false,true]){
   const legacy=prepareCharacterContext(recipient,{rulesVersion:'legacy',disableExhaustion:false}).context;
   assert.equal(legacy.conditions?.checkDisadvantage,true);assert.equal(legacy.conditions?.rollReduction,0);
  }
+}
+
+// Native condition presets preserve secondary Incapacitated; raw parent status
+// sets still do not infer it. New lifecycle-bearing riders need known zero count.
+for(const concentrating of [false,true]){
+ const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),grant=f.actors.get('hero').items.at(-1),recipient=f.actors.get('friend');
+ grant.effects[0].system.rider={statuses:['paralyzed']};
+ if(concentrating)recipient.effects.push({_id:'focus',type:'base',statuses:['concentrating'],system:{conditions:'{}',changes:[]}});
+ const preview=await commands.preview(f.req,'hero',selection);
+ if(concentrating){
+  assert.match(preview.choice.profiles[0].unavailable!,/concentration/i);
+  assert.equal((await commands.apply(f.req,'hero','secondary-rider',selection,'profile',preview.token)).phase,'rejected-zero-write');
+  assert.equal(f.writes(),0);
+ }else{
+  assert.equal(preview.choice.profiles[0].unavailable,undefined);
+  assert.equal((await commands.apply(f.req,'hero','secondary-rider',selection,'profile',preview.token)).phase,'confirmed');
+  const created=recipient.effects.find((e:any)=>e._id==='dnd5eparalyzed00');
+  assert.deepEqual(created.statuses,['paralyzed','incapacitated']);
+  const c=prepareCharacterContext(recipient,{rulesVersion:'modern'}).context;
+  assert.equal(c.conditions?.noMovement,true);assert.equal(c.conditions?.initiativeDisadvantage,true);
+ }
+}
+
+for(const row of secondaryPresets.rows){
+ const source={system:{rider:{statuses:[row.id]}}};
+ const [preset]=statusRiderPlan(source,{effects:[]},0);
+ assert.equal(preset._id,row.canonicalId);assert.equal(preset.name,row.label);assert.equal(preset.img,row.img);
+ assert.deepEqual(preset.statuses,[row.id,...row.secondaryStatuses]);
+ for(const count of [1,null,undefined])assert.throws(()=>statusRiderPlan(source,{effects:[]},count),/concentration/i);
+ assert.deepEqual(statusRiderPlan(source,{effects:[{_id:row.canonicalId,disabled:true}]},1),[],'Existing canonical conditions do not run creation hooks again');
+}
+for(const rider of [false,true]){
+ const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),source=f.actors.get('hero').items.at(-1).effects[0];
+ if(rider)source.system.rider={statuses:['incapacitated']};else source.statuses=['incapacitated'];
+ source.system.changes=[{key:'system.attributes.concentration.limit',type:'override',value:'1'}];
+ const preview=await commands.preview(f.req,'hero',selection);
+ assert.match(preview.choice.profiles[0].unavailable!,/concentration capacity/i);
+ assert.equal((await commands.apply(f.req,'hero','capacity-change',selection,'profile',preview.token)).phase,'rejected-zero-write');
+ assert.equal(f.writes(),0);
 }

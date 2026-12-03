@@ -52,7 +52,7 @@ export function formChoice(context:RulesContext,item:Record<string,unknown>,acti
         if(!issue&&source)try{changes=effectApplicationChanges(context,item,context.actor,record(source.system).changes,activity,context);}catch(error){issue=(error as Error).message;}
         const current=effects(context.actor).find(effect=>formOrigin(context,itemId,activityId).includes(String(record(record(effect.system).origin).activity))&&record(record(effect.system).origin).profile===ref._id);
         if(current)issue??=profileIssue(current,true,context.conditions?.concentration,context.actor);
-        return [{id:String(ref._id),label:source&&!record(source.system).isConcealed?text(source.name)??'Unnamed form':'Unavailable form',changes:[...changes.map(change=>`${String(change.key??'').replace(/^system\./,'')}: ${change.type??'add'} ${change.value??''}`),...(!issue&&source?[...statusApplicationSummary(current??source,context.conditions?.concentration,true),...statusRiderPlan(current??source,context.actor).map(statusRiderSummary)]:[])],...(issue?{unavailable:issue}:{})}];
+        return [{id:String(ref._id),label:source&&!record(source.system).isConcealed?text(source.name)??'Unnamed form':'Unavailable form',changes:[...changes.map(change=>`${String(change.key??'').replace(/^system\./,'')}: ${change.type??'add'} ${change.value??''}`),...(!issue&&source?[...statusApplicationSummary(current??source,context.conditions?.concentration,true),...statusRiderPlan(current??source,context.actor,context.conditions?.concentration).map(statusRiderSummary)]:[])],...(issue?{unavailable:issue}:{})}];
     });
     const origins=formOrigin(context,itemId,activityId),applied=effects(context.actor).filter(effect=>origins.includes(String(record(record(effect.system).origin).activity)));
     if(applied.some(effect=>!identity(effect._id)||!refs.some(ref=>ref._id===record(record(effect.system).origin).profile))||new Set(applied.map(effect=>record(record(effect.system).origin).profile)).size!==applied.length)unavailable='The applied forms have ambiguous identities; reconcile them in Foundry.';
@@ -69,7 +69,7 @@ export function formPlan(context:RulesContext,itemId:string,activityId:string,pr
     if(profileId&&(!profile||profile.unavailable))throw Error(profile?.unavailable??'Choose an available form.');
     const existing=choice.current.find(row=>row.profileId===profileId),removeIds=choice.current.filter(row=>row.profileId!==profileId).map(row=>row.id);
     const label=profile?`Change form to ${profile.label}`:'Return to No form';
-    if(existing)return {label,removeIds,enableId:existing.id,riders:statusRiderPlan(effects(context.actor).find(effect=>effect._id===existing.id)!,context.actor)};
+    if(existing)return {label,removeIds,enableId:existing.id,riders:statusRiderPlan(effects(context.actor).find(effect=>effect._id===existing.id)!,context.actor,context.conditions?.concentration)};
     if(!profile)return {label,removeIds};
     const activity=record(record(record(item.system).activities)[activityId]),source=effects(item).find(effect=>effect._id===profileId)!,payload=structuredClone(source);
     delete payload._id;delete payload.id;delete payload.uuid;delete payload.origin;
@@ -78,5 +78,5 @@ export function formPlan(context:RulesContext,itemId:string,activityId:string,pr
     payload.system={...record(payload.system),origin:{activity:relative(itemId,activityId),profile:profileId},changes:effectApplicationChanges(context,item,context.actor,record(source.system).changes,activity,context)};
     const spellLevel=number(record(item.system).level),scaling=number(record(record(item.flags).dnd5e).scaling);
     payload.flags={...record(payload.flags),dnd5e:{...record(record(payload.flags).dnd5e),...(spellLevel!==null?{spellLevel}:{}),...(scaling!==null?{scaling}:{})}};
-    return {label,removeIds,create:payload,riders:statusRiderPlan(payload,context.actor)};
+    return {label,removeIds,create:payload,riders:statusRiderPlan(payload,context.actor,context.conditions?.concentration)};
 }

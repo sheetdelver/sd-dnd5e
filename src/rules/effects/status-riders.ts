@@ -1,5 +1,6 @@
 import {constantFilter606} from '../../logic/preparation/constant-filters';
 import {record} from '../shared/source';
+import {staticStatusApplicationIssue} from './status-application';
 import {independentConditionPreset} from './condition-presets';
 
 export const statusRiderSummary=(rider:Record<string,unknown>):string=>
@@ -7,7 +8,7 @@ export const statusRiderSummary=(rider:Record<string,unknown>):string=>
 /** Native6.1.2 collectRiders creates independent canonical conditions, not
  * dependents of the granting effect. Existing canonical IDs (even disabled) are untouched.
  * Only unconditional permanent base profiles are admitted by the caller. */
-export function statusRiderPlan(effect:Record<string,unknown>,target:Record<string,unknown>):Record<string,unknown>[] {
+export function statusRiderPlan(effect:Record<string,unknown>,target:Record<string,unknown>,concentration?:number|null):Record<string,unknown>[] {
     const system=record(effect.system),raw=system.rider,rider=record(raw),explicit=rider.statuses;
     if(raw!=null&&(typeof raw!=='object'||Array.isArray(raw)||Object.keys(rider).some(key=>key!=='statuses'))
         ||explicit!==undefined&&(!Array.isArray(explicit)||explicit.some(status=>typeof status!=='string'||!independentConditionPreset(status))))
@@ -23,6 +24,12 @@ export function statusRiderPlan(effect:Record<string,unknown>,target:Record<stri
         const preset=independentConditionPreset(status)!;
         const existing=(Array.isArray(target.effects)?target.effects:[]).filter(raw=>record(raw)._id===preset._id);
         if(existing.length>1)throw Error(`The canonical ${preset.name} condition is ambiguous.`);
-        return existing.length?[]:[preset];
+        if(existing.length)return [];
+        // The preset's initial Exhaustion level1 has no secondary status. Raw
+        // Exhaustion sets remain unsupported by the base-effect status guard.
+        if(record(preset.system).type!=='exhaustion'){
+            const issue=staticStatusApplicationIssue(preset.statuses,concentration);if(issue)throw Error(issue);
+        }
+        return [preset];
     });
 }

@@ -65,6 +65,26 @@ documentation links pass; diff whitespace is clean. Isolated contract checking
 and packaging pass (archive sha2568976db3e5520a9397bf552d430d323015c7f598e5ebd63c72bd13d31ed75b6ec).
 These are regression/contract checks, not native write acceptance.
 
+### December3 — qualified secondary condition presets
+
+The same table now includes Incapacitated, Paralyzed, Petrified and Stunned.
+[Installed native configuration](evidence/2026-12-03-secondary-condition-presets.json)
+qualifies exact IDs and secondary statuses; raw parent status sets remain separate
+and are never expanded by name inference. New presets require known-zero recipient
+concentration. Existing canonical effects, including disabled ones, are preserved
+without re-running creation. A profile that also changes concentration capacity is
+rejected before writes, including the existing raw incapacitation/death path.
+Initial-level Exhaustion retains its separately qualified numeric handling.
+
+Focused tests cover the full bounded table against native configuration, shared
+Paralyzed consequences, configured Stunned forms, nonzero/unknown concentration,
+existing canonical effects and capacity-change zero-write rejection. Unconscious
+preset cascades, Dead presets, custom/conditional riders, active-concentration
+cleanup and timed/dependent graphs remain separate. No new UI, Core or SDK path.
+All three affected suites,540-file typing,177 local guide/audit links and diff
+whitespace pass. The preceding Exhaustion checkpoint owns the full-suite/package
+result; this bounded follow-up does not claim new live/native acceptance.
+
 ## Current coverage reconciliation — December1
 
 The [refreshed capability ledger](evidence/2026-11-30-resumed-coverage.json)

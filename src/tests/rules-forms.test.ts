@@ -129,3 +129,10 @@ for(const explicit of [false,true]){
  assert.equal(context(f.actor()).conditions?.noMovement,true);
  assert.equal(context(f.actor()).conditions?.levels.exhaustion,1);
 }
+
+{
+ const f=runtime(),a:any=f.actor(),commands=new FormCommands(new CommandJournal());
+ a.items.at(-1).effects[0].system.rider={statuses:['stunned']};
+ assert.equal((await commands.apply(f.req,'hero','stunned-form','stances','form','strong')).phase,'confirmed');
+ assert.deepEqual(a.effects.find((e:any)=>e._id==='dnd5estunned0000').statuses,['stunned','incapacitated']);
+}
