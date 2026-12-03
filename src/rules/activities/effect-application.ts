@@ -63,7 +63,7 @@ export function activityEffectChoice(context:RulesContext,target:RulesContext,it
         }
         let changes:unknown=[];
         if(!issue&&source)try{changes=existing[0]?record(existing[0].system).changes:effectApplicationChanges(context,item,target.actor,record(source.system).changes,activity,target);}catch(error){issue=(error as Error).message;}
-        return [{id:String(ref._id),label:source&&!record(source.system).isConcealed?text(source.name)??'Unnamed effect':'Unavailable effect',changes:[...details(changes),...(!issue&&source?[...statusApplicationSummary(existing[0]??source,target.conditions?.concentration,true),...statusRiderPlan(existing[0]??source,target.actor).map(()=> 'Also applies Prone as a separate condition.')]:[])],...(existing[0]?{existingId:String(existing[0]._id)}:{}),...(issue?{unavailable:issue}:{})}];
+        return [{id:String(ref._id),label:source&&!record(source.system).isConcealed?text(source.name)??'Unnamed effect':'Unavailable effect',changes:[...details(changes),...(!issue&&source?[...statusApplicationSummary(existing[0]??source,target.conditions?.concentration,true),...statusRiderPlan(existing[0]??source,target.actor).map(rider=> `Also applies ${rider.name} as a separate condition.`)]:[])],...(existing[0]?{existingId:String(existing[0]._id)}:{}),...(issue?{unavailable:issue}:{})}];
     });
     return {itemId,activityId,label:text(activity.name)??itemName(item),targetId:String(target.actor._id),levels:selected.levels.map(value=>({value:String(value),label:`Level ${value}`})),selectedLevel:selected.selected,profiles,...(unavailable?{unavailable}:{})};
 }

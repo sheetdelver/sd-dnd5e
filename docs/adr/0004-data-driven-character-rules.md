@@ -297,3 +297,8 @@ rider in activity applications and configured forms. Shared source rules feed
 previews and journal execution; existing IDs and uncertain writes are preserved.
 See the rules audit's December3 checkpoint for evidence and remaining boundaries.
 No new SDK contract, version bump, timer service or native-browser dependency.
+
+December3 follow-up: explicit ordinary binary riders now share one eleven-entry
+preset table across activity effects and configured forms. Canonical identities,
+independence, deduplication and journal boundaries are retained. Numeric/secondary
+status/custom presets remain separate; the current rules audit records evidence.

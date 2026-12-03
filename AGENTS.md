@@ -297,8 +297,8 @@ Validate secondary statuses. Incapacitated/Dead may apply at qualified recipient
 concentration count zero; active or unknown concentration remains blocked. The December3 checkpoint admits unconditional permanent Unconscious profiles
 through the shared status-rider planner in activities/forms. Keep canonical Prone
 independent, preserve existing disabled IDs and journal each keepId write.
-Explicit Prone-only status-rider lists share that planner and deduplicate against
-implicit riders. Conditional riders, other leveled/runtime/custom condition
+Explicit ordinary binary status-rider lists share the verified eleven-entry
+preset table and deduplicate against implicit riders. Conditional riders, other leveled/runtime/custom condition
 creation and explicit document rider graphs remain separate.
 Do not infer ConditionData presets or missing statuses from condition names.
 

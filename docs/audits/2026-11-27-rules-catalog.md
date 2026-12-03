@@ -4,6 +4,30 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+### December3 — ordinary binary condition riders
+
+The shared preset table now supports explicit Blinded, Charmed, Deafened,
+Frightened, Grappled, Invisible, Poisoned, Prone, Restrained, Surprised and Dodging
+riders for permanent activity effects and configured forms. Canonical IDs,
+artwork and status sets follow installed6.1.2 configuration; each independent
+condition uses the existing journal and survives removal of its parent. Existing
+canonical IDs remain untouched, including disabled entries. Duplicate requests
+produce one write; uncertainty stops subsequent riders without replay.
+
+[Native configuration evidence](evidence/2026-12-03-binary-condition-presets.json)
+qualifies this complete bounded table. Numeric Exhaustion, presets carrying
+secondary Incapacitated, explicit Unconscious cascades, Dead, custom conditions
+and conditional riders remain unavailable. Raw parent Unconscious retains the
+previous independent Prone behavior. Edition-specific reference descriptions are
+not synthesized; native factory defaults/hooks and live writes remain unverified.
+The prior blanket rejection was reproduced before the fix. Focused workflow
+checks cover prepared Poisoned/Grappled consequences, forms, IDs, duplicate and
+existing-condition preservation, and interrupted multi-rider writes.
+No UI layout, Core contract, configuration or version changes. Category-level
+coverage scores remain unchanged; this narrows E6/H7/A8/B8 gaps rather than
+claiming complete condition lifecycle coverage.
+
+
 ## Current coverage reconciliation — December1
 
 The [refreshed capability ledger](evidence/2026-11-30-resumed-coverage.json)

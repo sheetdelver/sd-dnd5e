@@ -509,3 +509,8 @@ source check; partial or uncertain operations are never automatically replayed.
 An explicit `system.rider.statuses` list containing only Prone uses the same
 path; implicit and explicit requests are deduplicated. Other explicit/custom
 riders and timed/concentration lifecycle work remain outside this bounded path. Raw status sets are not expanded into guessed condition presets.
+
+Ordinary binary condition riders share `effects/condition-presets.ts` and the
+existing rider planner in forms/activity applications. Eleven verified presets
+feed independent canonical conditions and shared calculations; numeric, secondary
+status, custom and conditional presets retain explicit unavailable states.

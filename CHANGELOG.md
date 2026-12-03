@@ -4,7 +4,7 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
-- Apply independent Prone riders
+- Apply independent condition riders
 
 - Clarify release workflow titles
 

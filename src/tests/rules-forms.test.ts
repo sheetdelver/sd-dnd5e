@@ -119,3 +119,12 @@ for(const explicit of [false,true]){
  assert.equal((await commands.apply(f.req,'hero','remove-form','stances','form','')).phase,'confirmed');
  assert.deepEqual(f.actor().effects,[prone],'Ending the form leaves independent Prone in place');
 }
+
+{
+ const f=runtime(),a:any=f.actor();a.items.at(-1).effects[0].system.rider={statuses:['poisoned','grappled']};
+ const commands=new FormCommands(new CommandJournal()),preview=choice(a);
+ assert.ok(preview.profiles[0].changes.includes('Also applies Grappled as a separate condition.'));
+ assert.equal((await commands.apply(f.req,'hero','binary-form','stances','form','strong')).phase,'confirmed');
+ assert.equal(context(f.actor()).conditions?.checkDisadvantage,true);
+ assert.equal(context(f.actor()).conditions?.noMovement,true);
+}

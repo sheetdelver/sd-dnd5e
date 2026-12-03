@@ -3310,6 +3310,19 @@ Prone with its native canonical16-character ID using SDK keepId, after confirmin
 the parent write. Existing canonical Prone effects are preserved even if disabled;
 Prone survives parent/form removal. Each write has an exact receipt and refreshed
 source check; partial or uncertain operations are never automatically replayed.
-An explicit `system.rider.statuses` list containing only Prone uses the same
-path; implicit and explicit requests are deduplicated. Other explicit/custom
-riders and timed/concentration lifecycle work remain outside this bounded path. Raw status sets are not expanded into guessed condition presets.
+Explicit `system.rider.statuses` lists use the ordinary binary preset table
+below; implicit and explicit requests are deduplicated. Other explicit/custom
+riders and timed/concentration lifecycle work remain outside this bounded path.
+Raw parent status sets are not expanded into guessed condition presets.
+
+### Ordinary binary rider presets
+
+`effects/condition-presets.ts` owns the bounded native binary-condition table;
+`status-riders.ts` selects and deduplicates its canonical payloads. Both activity
+application and configured forms consume that plan and show the actual condition
+name in the existing preview. Independent conditions survive parent removal.
+Existing canonical effects, including disabled ones, are preserved. Every create
+uses keepId with source/ownership/readback validation; uncertainty stops the next
+write. Presets with secondary statuses, levels or additional riders remain gated.
+Reference descriptions depend on edition/content and are not synthesized.
+See the current rules audit for installed6.1.2 configuration evidence and limits.

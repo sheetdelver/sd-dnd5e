@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import conditionPresets from '../../docs/audits/evidence/2026-12-03-binary-condition-presets.json';
 import riderEvidence from '../../docs/audits/evidence/2026-12-03-status-riders.json';
 import {statusRiderPlan} from '../rules/effects/status-riders';
 import {effectApplicationChanges} from '../rules/effects/application';
@@ -319,4 +320,41 @@ for(const fault of ['lost','source','rider-lost','rider-id']){
  blocked.actors.get('hero').items.at(-1).effects[0].system.rider={statuses:['exhaustion']};
  assert.match((await blockedCommands.preview(blocked.req,'hero',selection)).choice.profiles[0].unavailable!,/unmapped/);
  assert.equal(blocked.writes(),0);
+}
+
+// Declared ordinary binary conditions use canonical independent presets.
+{
+ const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),grant=f.actors.get('hero').items.at(-1);
+ grant.effects[0].system.rider={statuses:['poisoned','grappled','poisoned']};
+ const preview=await commands.preview(f.req,'hero',selection);
+ assert.equal(preview.choice.profiles[0].unavailable,undefined);
+ assert.ok(preview.choice.profiles[0].changes.includes('Also applies Poisoned as a separate condition.'));
+ assert.equal((await commands.apply(f.req,'hero','binary-riders',selection,'profile',preview.token)).phase,'confirmed');
+ assert.equal(f.writes(),3,'One parent and two distinct canonical riders');
+ const recipient=context(f.actors.get('friend'));
+ assert.equal(recipient.conditions?.checkDisadvantage,true);
+ assert.equal(recipient.conditions?.noMovement,true);
+ assert.deepEqual(f.actors.get('friend').effects.slice(1).map((e:any)=>e._id),['dnd5epoisoned000','dnd5egrappled000']);
+}
+
+// The entire preset table is checked against installed native configuration,
+// separately from the journal workflow; no per-control rule implementation.
+for(const row of conditionPresets.rows){
+ const effect={system:{rider:{statuses:[row.id,row.id]}}};
+ const [preset]=statusRiderPlan(effect,{effects:[]});
+ assert.equal(preset._id,row.canonicalId);assert.equal(preset.name,row.label);assert.equal(preset.img,row.img);
+ assert.deepEqual(preset.statuses,[row.id,...row.secondaryStatuses]);assert.equal((preset.system as any).level,row.levels);
+ assert.deepEqual(row.riders,[]);assert.equal(preset.type,'condition');
+ assert.equal(preset.description,undefined,'Do not synthesize edition-specific reference descriptions');
+ assert.deepEqual(statusRiderPlan(effect,{effects:[{_id:row.canonicalId,disabled:true}]}),[]);
+}
+for(const status of ['paralyzed','petrified','stunned','unconscious','incapacitated','dead','exhaustion','custom','__proto__'])
+ assert.throws(()=>statusRiderPlan({system:{rider:{statuses:[status]}}},{effects:[]}),/unmapped/);
+{
+ const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),grant=f.actors.get('hero').items.at(-1);
+ grant.effects[0].system.rider={statuses:['poisoned','grappled']};
+ const preview=await commands.preview(f.req,'hero',selection);f.fault('rider-lost');
+ const result=await commands.apply(f.req,'hero','binary-rider-lost',selection,'profile',preview.token);
+ assert.notEqual(result.phase,'confirmed');assert.equal(f.writes(),2,'Uncertain first rider prevents the next rider');
+ await commands.apply(f.req,'hero','binary-rider-lost',selection,'profile',preview.token);assert.equal(f.writes(),2);
 }
