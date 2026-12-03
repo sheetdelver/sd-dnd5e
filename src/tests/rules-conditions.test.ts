@@ -130,6 +130,15 @@ console.log('D&D conditions: edition-aware exhaustion, settings, checks, cover, 
  assert.equal(conditionRollValues(prepareCharacterContext(s,options).context)['statuses.concentrating'],2);
  assert.equal(formulaRoll(findFormulaRoll(evaluateCharacter(s,options),'activity:power:use:roll')!), '2');
  assert.equal(JSON.stringify(s),before);
+ for(const filter of ['{}','[]',JSON.stringify({o:'AND',v:[]})]){
+  s.effects[0].system.conditions=filter;
+  assert.equal(prepareCharacterContext(s,options).context.conditions?.concentration,2,'Serialized constant filters do not make concentration unknown');
+ }
+ s.effects[0].system.conditions=JSON.stringify({o:'OR',v:[]});
+ assert.equal(prepareCharacterContext(s,options).context.conditions?.concentration,1,'A constant-false concentration provider is inactive');
+ s.effects[0].system.conditions=JSON.stringify({k:'abilities.str.value',v:10});
+ assert.equal(prepareCharacterContext(s,options).context.conditions?.concentration,null,'Nonconstant concentration applicability remains phase-dependent');
+ delete s.effects[0].system.conditions;
  s.effects[1].disabled=true;
  assert.equal(conditionRollValues(prepareCharacterContext(s,options).context)['statuses.concentrating'],1);
  s.system.attributes.concentration.limit=0;

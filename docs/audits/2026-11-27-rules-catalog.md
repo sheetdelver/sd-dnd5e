@@ -28,6 +28,17 @@ coverage scores remain unchanged; this narrows E6/H7/A8/B8 gaps rather than
 claiming complete condition lifecycle coverage.
 
 
+### December3 — constant concentration applicability
+
+Native6.1.2 Actor.concentration counts active Actor-owned concentrating effects
+when the capacity is nonzero. The shared reader incorrectly treated any stored
+condition string, including the native empty filter "{}", as unresolved. A focused
+regression reproduced null instead of2 before the fix. The existing constant
+filter parser now admits qualified true/false expressions and preserves unknown
+state for nonconstant/hidden/timed/limit-changing providers. Conditions and both
+application suites pass. This narrows G8/A8 qualification; it does not perform
+concentration cleanup or increase family-level coverage credit.
+
 ## Current coverage reconciliation — December1
 
 The [refreshed capability ledger](evidence/2026-11-30-resumed-coverage.json)

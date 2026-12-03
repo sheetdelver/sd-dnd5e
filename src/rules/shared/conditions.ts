@@ -1,3 +1,4 @@
+import {constantFilter606} from '../../logic/preparation/constant-filters';
 import {CONDITION_STATUS_LABELS_606} from '../../logic/native/6.0.6/condition-identities';
 import type { EffectPlan } from '../effects/plan';
 import type { RulesContext } from './context';
@@ -40,7 +41,7 @@ function concentrationCount(context:RulesContext,plan:EffectPlan):number|null {
     const entries=plan.entries.filter(entry=>entry.source.disabled!==true);
     if(entries.some(entry=>entry.eligibility!=='excluded'&&entry.changes.some(change=>change.key==='system.attributes.concentration.limit')))return null;
     const providers=entries.filter(entry=>!entry.item&&entry.statuses.includes('concentrating'));
-    if(providers.some(entry=>entry.eligibility==='pending'||!!record(entry.source.system).conditions))return null;
+    if(providers.some(entry=>entry.eligibility==='pending'||constantFilter606(record(entry.source.system).conditions).status!=='ready'))return null;
     const raw=record(record(record(context.actor.system).attributes).concentration).limit;
     const limit=number(raw===undefined?1:raw===null?0:raw);
     if(limit===null||!Number.isInteger(limit)||limit<0)return null;

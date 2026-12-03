@@ -514,3 +514,10 @@ Ordinary binary condition riders share `effects/condition-presets.ts` and the
 existing rider planner in forms/activity applications. Eleven verified presets
 feed independent canonical conditions and shared calculations; numeric, secondary
 status, custom and conditional presets retain explicit unavailable states.
+
+Concentration count qualification parses native serialized constant filters with
+the existing shared filter reader. Empty/default and constant-true filters retain
+an active provider; constant-false filters contribute none. Nonconstant predicates,
+timed/hidden providers and changing concentration limits remain unqualified. This
+corrects an unknown-count result for normal stored defaults without running any
+concentration cleanup or changing lazy preparation order.

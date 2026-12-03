@@ -3326,3 +3326,10 @@ uses keepId with source/ownership/readback validation; uncertainty stops the nex
 write. Presets with secondary statuses, levels or additional riders remain gated.
 Reference descriptions depend on edition/content and are not synthesized.
 See the current rules audit for installed6.1.2 configuration evidence and limits.
+
+Concentration count qualification parses native serialized constant filters with
+the existing shared filter reader. Empty/default and constant-true filters retain
+an active provider; constant-false filters contribute none. Nonconstant predicates,
+timed/hidden providers and changing concentration limits remain unqualified. This
+corrects an unknown-count result for normal stored defaults without running any
+concentration cleanup or changing lazy preparation order.

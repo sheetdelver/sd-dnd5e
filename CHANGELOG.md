@@ -5,6 +5,7 @@ Historical entries are reconstructed from [published releases](https://github.co
 ## Unreleased
 
 - Apply independent condition riders
+- Qualify constant concentration filters
 
 - Clarify release workflow titles
 
