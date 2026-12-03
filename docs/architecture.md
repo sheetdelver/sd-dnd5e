@@ -3292,3 +3292,7 @@ revocation removes rows, counts and diagnostics before responding. Native source
 policy, declared packs and observer-level world Item checks remain authoritative.
 Shared native dialogs hide during SDK disconnection while retaining drafts for
 same-world recovery; owning-sheet retirement still discards them.
+
+Dashboard condition artwork uses the explicit native path map beside condition
+identities. The same qualified rule model selects statuses; Core owns optional
+image validation/resolution and named-icon fallback. No native client is required.

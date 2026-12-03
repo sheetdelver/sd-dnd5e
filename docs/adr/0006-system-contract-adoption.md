@@ -103,3 +103,14 @@ recovery; this prevents top-layer dialogs escaping Core's inert recovery screen.
 World replacement still unmounts the owning sheet. The actual inventory browser
 fixture verifies error, reconnect, retained quantity and optional DMG source label
 at390/1280 without native access. No Actor or inventory writes were performed.
+
+
+### Native dashboard condition artwork
+
+D&D supplies explicit paths for supported native condition/status icons, verified
+against installed D&D6.1.2 conditionTypes/statusEffects and its asset files. Core's
+optional ActorCardStatus.img extension (SDK3.9/UI3.7, targeted Core0.24.0) validates
+and resolves these paths; missing assets retain the named icon and label. No image
+bytes or native client scripts are bundled, and no new statuses are inferred.
+Existing Core0.24.0/module API1.8/UI3.7 requirements and module version are unchanged.
+This is presentation adoption, not additional condition-rules coverage.

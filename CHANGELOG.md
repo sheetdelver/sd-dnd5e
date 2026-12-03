@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Display native condition artwork
+
 - Bound catalog permission checks
 - Preserve dialogs during recovery
 

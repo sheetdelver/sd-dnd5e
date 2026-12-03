@@ -155,6 +155,7 @@ const { catalogActorCard } = await import('../logic/catalog-presentation');
 const cardSource = { ...actor, effects: [{ _id: 'poison', name: 'Poisoned', type: 'base', statuses: ['poisoned'], changes: [] }] };
 const badges = (source: unknown) => catalogActorCard(evaluateCharacter(source, { rulesVersion: 'modern', disableExhaustion: false })).statuses ?? [];
 assert.deepEqual(badges(cardSource).map(status => status.id), ['poisoned']);
+assert.equal(badges(cardSource)[0].img, 'systems/dnd5e/icons/svg/statuses/poisoned.svg');
 assert.deepEqual(badges({ ...cardSource, effects: [{ ...cardSource.effects[0], disabled: true }] }), []);
 assert.deepEqual(badges({ ...cardSource, effects: [{ ...cardSource.effects[0], duration: { value: 3, units: 'minute' } }] }), []);
 assert.deepEqual(badges({ ...cardSource, effects: [], system: { ...actor.system, attributes: { hp: { value: 0, max: 41 } } } }), []);
