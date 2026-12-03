@@ -25,7 +25,7 @@ try{
  await page.goto('http://127.0.0.1:31997/');
  await page.addStyleTag({content:readFileSync(join(moduleRoot,'assets/dnd5e.css'),'utf8')});
  await page.addScriptTag({content:bundle.outputFiles[0].text});
- await page.getByRole('alert').waitFor({timeout:5000}).catch(async error=>{console.error(JSON.stringify({errors,text:await page.locator('body').innerText(),requests:await page.evaluate(()=>window.requests)}));throw error});
+ await page.getByRole('alert').waitFor({timeout:5000}).catch(async error=>{process.stderr.write(JSON.stringify({errors,text:await page.locator('body').innerText(),requests:await page.evaluate(()=>window.requests)})+'\n');throw error});
  assert.match(await page.getByRole('alert').innerText(),/Items are unavailable/);
  assert.doesNotMatch(await page.locator('body').innerText(),/Unexpected token|Internal Server Error/);
  await page.getByRole('spinbutton',{name:'Quantity'}).fill('3');
@@ -43,5 +43,5 @@ try{
  await page.screenshot({path:join(out,`${width}.png`)});
  assert.deepEqual(errors,[]);await page.close();
  }
- console.log('PASS: plain-text failure, modal recovery/draft retention and selected source label; no native requests. '+out);
+ process.stdout.write('PASS: plain-text failure, modal recovery/draft retention and selected source label; no native requests. '+out+'\n');
 }finally{await browser.close();}

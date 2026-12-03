@@ -44,11 +44,11 @@ rules-coverage ledger are preserved, without increasing coverage percentages.
 Core minimum **0.19.3 → 0.24.0**; module API minimum **1.5.0 → 1.8.0**;
 UI API minimum **3.1.0 → 3.7.0**; roll API remains 1.0.0.
 Core's SDK baseline changes 3.8→3.9; this module does not own an SDK version.
-The application/system release version is unchanged. The Core floor and CI pins
-are a coordinated release prerequisite, not a claim that 0.24.0 is published.
-Publish Core 0.24.0 before these adopting system releases. Until then, CI's0.24.0
-tag is intentionally unavailable; local candidate checks must distinguish an
-isolated future-version fixture from the real Core 0.23.0 package metadata.
+The application/system release version is unchanged. Supporting
+[Core 0.24.0](https://github.com/sheetdelver/sheetdelver/releases/tag/v0.24.0)
+was published on December 3, 2026; CI's pinned tag now exists. Earlier candidate
+verification below remains historical evidence. Completing this adoption does not
+close the module's rules, UI or native acceptance work.
 Older hosts must reject the new required module contract, not ignore prerequisites.
 Publication, pushes, tags and stable release numbers require separate approval.
 
@@ -151,3 +151,20 @@ requires it. Module version and compatibility floors remain unchanged by closeou
 Core's ADR-0081 owns host verification; this module's remaining rule/effect work
 and recovery UX remain separate from that release. No native documents, user
 configuration or remote references were changed for this closeout.
+
+## December 3 — released-host and branch reconciliation
+
+Adoption and its follow-up fixes are already on feat/adr-0001-character-lifecycle.
+No extra adoption branch or module release is required to continue development.
+The full contract check against published Core v0.24.0 initially found two direct
+console calls in the isolated inventory browser-test script. The script now uses
+CLI stdout/stderr, matching the existing editor harness. Its assertions, browser
+interactions and product implementation are unchanged. Syntax validation and the
+full module check (including typing, import boundaries and entry bundles) pass.
+This checkpoint does not rerun the prior browser acceptance or all source suites.
+
+Remaining rules retain the existing capability ledger; effect-ID preservation and
+clock availability are inputs to future work, not completed rider/numeric-duration
+implementation. Dependency/concentration cleanup and deferred inventory recovery
+UX remain explicit. Branch retirement must preserve parked parity research and
+any uncommitted release-tool work; it does not authorize retiring rule coverage.

@@ -1052,8 +1052,8 @@ available public presentation/package APIs versus still-missing general content,
 world-clock and concurrency capabilities. D&D minimums remain unchanged. Native
 runtime research remains parked; no Core capability is fabricated by this plan.
 
-`info.json` is the compatibility authority. The module requires Core 0.19.3
-and UI API 3.1; the remaining API ranges are declared there. Its experimental
+`info.json` is the compatibility authority. The module requires Core 0.24.0, module API 1.8
+and UI API 3.7; the roll API remains 1.0. Its experimental
 designation is intentional and must not be removed as release housekeeping.
 
 The adapter enters Core's deterministic preparation pipeline without writing
@@ -3276,7 +3276,7 @@ earlier prepared checks. External targets and transformation merges stay separat
 
 [ADR-0006](adr/0006-system-contract-adoption.md) supersedes older compatibility/identity guidance:
 Core >=0.24.0, module API >=1.8.0, UI API >=3.7.0, roll API >=1.0.0.
-These are coordinated unreleased requirements; the module release version is unchanged.
+Core 0.24.0 is published; module adoption remains unreleased and its version is unchanged.
 Native matching comes from info.json foundry.systems, not a directory or alias guess.
 Core owns provider availability, optional selections, exclusions and refresh.
 Existing caller reads and context invalidation consume that scope; no new cache,
