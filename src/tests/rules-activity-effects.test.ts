@@ -273,14 +273,14 @@ for(const existing of [false,true]){
  assert.equal(f.writes(),existing?1:2);
  const prone=friend.effects.find((e:any)=>e._id==='dnd5eprone000000');assert.ok(prone);
  if(existing)assert.deepEqual(prone,before[0],'Existing canonical Prone is never re-enabled or replaced');
- else {assert.equal(prone.system.type,'prone');assert.equal(prone.flags?.dnd5e?.dependentOn,undefined);assert.equal(prone.disabled,false);}
+ else {assert.equal(prone.system.type,'prone');assert.equal(prone.flags?.dnd5e?.dependentOn,undefined);assert.equal(prone.disabled,false);assert.ok(context(friend).conditions?.statuses.has('prone'),'Shared preparation consumes the rider');}
  assert.equal(JSON.stringify(f.actors.get('hero')),original);
  await commands.apply(f.req,'hero','unconscious',selection,'profile',preview.token);assert.equal(f.writes(),existing?1:2);
 }
 
 for(const row of riderEvidence.cases){
  const target={effects:row.existingIds.map(_id=>({_id,disabled:true}))};
- const planned=statusRiderPlan({statuses:row.statuses},target);
+ const planned=statusRiderPlan({statuses:row.statuses,system:{rider:{statuses:row.explicit}}},target);
  assert.deepEqual(planned.map(effect=>effect._id),row.createdIds,row.id);
 }
 for(const fault of ['lost','source','rider-lost','rider-id']){
@@ -305,4 +305,18 @@ for(const fault of ['lost','source','rider-lost','rider-id']){
  assert.equal(f.writes(),4,'Re-enabling recreates a missing independent Prone condition');
  grant.effects[0].system.conditions={filters:[{k:'unknown'}]};
  assert.match((await commands.preview(f.req,'hero',selection)).choice.profiles[0].unavailable!,/applicability/);
+}
+
+{
+ const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),grant=f.actors.get('hero').items.at(-1);
+ grant.effects[0].system.rider={statuses:['prone']};
+ const preview=await commands.preview(f.req,'hero',selection);
+ assert.ok(preview.choice.profiles[0].changes.includes('Also applies Prone as a separate condition.'));
+ assert.equal((await commands.apply(f.req,'hero','explicit-prone',selection,'profile',preview.token)).phase,'confirmed');
+ assert.equal(f.writes(),2);
+ assert.equal(f.actors.get('friend').effects.filter((effect:any)=>effect._id==='dnd5eprone000000').length,1);
+ const blocked=fixture(),blockedCommands=new ActivityEffectCommands(new CommandJournal());
+ blocked.actors.get('hero').items.at(-1).effects[0].system.rider={statuses:['exhaustion']};
+ assert.match((await blockedCommands.preview(blocked.req,'hero',selection)).choice.profiles[0].unavailable!,/unmapped/);
+ assert.equal(blocked.writes(),0);
 }

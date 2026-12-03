@@ -506,5 +506,6 @@ Prone with its native canonical16-character ID using SDK keepId, after confirmin
 the parent write. Existing canonical Prone effects are preserved even if disabled;
 Prone survives parent/form removal. Each write has an exact receipt and refreshed
 source check; partial or uncertain operations are never automatically replayed.
-Conditional/custom riders and timed/concentration lifecycle work remain outside
-this bounded path. Raw status sets are not expanded into guessed condition presets.
+An explicit `system.rider.statuses` list containing only Prone uses the same
+path; implicit and explicit requests are deduplicated. Other explicit/custom
+riders and timed/concentration lifecycle work remain outside this bounded path. Raw status sets are not expanded into guessed condition presets.

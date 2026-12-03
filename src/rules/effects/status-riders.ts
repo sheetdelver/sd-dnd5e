@@ -7,8 +7,14 @@ export const PRONE_EFFECT_ID='dnd5eprone000000';
  * dependent of Unconscious. Existing canonical IDs (even disabled) are untouched.
  * Only unconditional permanent base profiles are admitted by the caller. */
 export function statusRiderPlan(effect:Record<string,unknown>,target:Record<string,unknown>):Record<string,unknown>[] {
-    if(!Array.isArray(effect.statuses)||!effect.statuses.includes('unconscious'))return [];
-    const conditions=constantFilter606(record(effect.system).conditions);
+    const system=record(effect.system),raw=system.rider,rider=record(raw),explicit=rider.statuses;
+    if(raw!=null&&(typeof raw!=='object'||Array.isArray(raw)||Object.keys(rider).some(key=>key!=='statuses'))
+        ||explicit!==undefined&&(!Array.isArray(explicit)||explicit.some(status=>status!=='prone')))
+        throw Error('This profile declares unmapped status riders; manage it in Foundry.');
+    const requested=Array.isArray(explicit)&&explicit.includes('prone')
+        ||Array.isArray(effect.statuses)&&effect.statuses.includes('unconscious');
+    if(!requested)return [];
+    const conditions=constantFilter606(system.conditions);
     if(conditions.status!=='ready'||!conditions.matches)
         throw Error('Conditional status riders require additional applicability handling.');
     if(target.effects!==undefined&&!Array.isArray(target.effects))throw Error('Recipient effects are unavailable.');

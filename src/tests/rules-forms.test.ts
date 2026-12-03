@@ -41,7 +41,7 @@ for(const mutate of [
 for(const mutate of [
     (a:any)=>a.items.at(-1).effects[0].duration={rounds:10},
     (a:any)=>a.items.at(-1).effects[0].system.isConcealed=true,
-    (a:any)=>a.items.at(-1).effects[0].system.rider={statuses:['prone']},
+    (a:any)=>a.items.at(-1).effects[0].system.rider={statuses:['exhaustion']},
     (a:any)=>a.items.at(-1).effects[0].flags={dnd5e:{dependentOn:'Actor.other.ActiveEffect.parent'}},
     (a:any)=>a.items.at(-1).effects[0].flags={otherModule:{hook:true}},
     (a:any)=>a.items.at(-1).system.activities.form.duration={units:'minute'},
@@ -109,9 +109,10 @@ console.log('Configured permanent forms: shared values, native origins, level ga
 }
 console.log('Configured forms preserve static status sets and preview existing-copy conditions PASS');
 
-{
+for(const explicit of [false,true]){
  const f=runtime(),commands=new FormCommands(new CommandJournal()),source:any=f.actor().items!.at(-1);
  source.effects[0].statuses=['unconscious','incapacitated'];source.effects[0].system.changes=[];source.effects[0].system.conditions='{}';
+ if(explicit){source.effects[0].statuses=[];source.effects[0].system.rider={statuses:['prone']};}
  assert.equal((await commands.apply(f.req,'hero','unconscious-form','stances','form','strong')).phase,'confirmed');
  assert.equal(f.writes(),2);
  const prone=structuredClone(f.actor().effects!.find(e=>record(e)._id==='dnd5eprone000000'));assert.ok(prone);

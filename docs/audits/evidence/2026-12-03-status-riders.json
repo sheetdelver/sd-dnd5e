@@ -10,6 +10,7 @@
       "statuses": [
         "unconscious"
       ],
+      "explicit": [],
       "existingIds": [],
       "createdIds": [
         "dnd5eprone000000"
@@ -21,6 +22,7 @@
       "statuses": [
         "unconscious"
       ],
+      "explicit": [],
       "existingIds": [
         "dnd5eprone000000"
       ],
@@ -32,6 +34,7 @@
       "statuses": [
         "unconscious"
       ],
+      "explicit": [],
       "existingIds": [
         "otherProne"
       ],
@@ -45,9 +48,37 @@
       "statuses": [
         "prone"
       ],
+      "explicit": [],
       "existingIds": [],
       "createdIds": [],
       "keepId": null
+    },
+    {
+      "id": "explicit-prone",
+      "statuses": [],
+      "explicit": [
+        "prone"
+      ],
+      "existingIds": [],
+      "createdIds": [
+        "dnd5eprone000000"
+      ],
+      "keepId": true
+    },
+    {
+      "id": "duplicate-riders",
+      "statuses": [
+        "unconscious"
+      ],
+      "explicit": [
+        "prone",
+        "prone"
+      ],
+      "existingIds": [],
+      "createdIds": [
+        "dnd5eprone000000"
+      ],
+      "keepId": true
     }
   ]
 }

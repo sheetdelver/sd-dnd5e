@@ -54,6 +54,18 @@ service changes, new UI layout, Core changes or version bump. Public architectur
 rules guide, agent guidance, ADR0004 and changelog updated; README/CONTRIBUTING,
 RELEASING and Core API/UI/manifest/authoring guides remain unaffected.
 
+### December3 — explicit Prone declarations
+
+The same shared planner now accepts explicit `system.rider.statuses` Prone
+declarations. Native collectRiders evidence covers explicit-only and duplicate
+implicit/explicit requests. Both activities and forms create at most one canonical
+condition; unmapped rider types remain unavailable. Shared character preparation
+recognizes the created condition. A former blanket rejection fixture now rejects
+unmapped Exhaustion instead, preserving its lifecycle boundary. Both affected
+workflow suites and539-file explicit typing pass; no duplicate executor, UI flow
+or host changes. The immediately preceding checkpoint passed the full suite and
+package checks; this follow-up reruns only affected verification.
+
 ## December1 — indefinite effect applicability
 
 The module previously treated a D&D `isTemporary` display flag as a timer and
