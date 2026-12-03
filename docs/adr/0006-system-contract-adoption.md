@@ -125,4 +125,29 @@ conditions retain their displayed level. Unknown levels are explicit, not guesse
 Tests cover levels2/4, both editions, disabled automation, disabled/removed effects
 and invalid/absent levels. No Core contract, compatibility or rules calculation
 changes. The preceding inventory picker fix is operator-confirmed to list items;
-an attempted DMG addition now has a separate recovery failure under investigation.
+an attempted DMG addition subsequently exposed the Core lookup issue below.
+
+### Operator acceptance and closeout — December 3
+
+The operator confirmed DMG Amulet of the Planes can be added after Core's derived
+UUID lookup correction, and exhaustion now displays its numeric level. Existing
+editor save/cancel and dashboard status acceptance stand. Systems continue to own
+condition eligibility, levels and formatted presentation; Core only renders the
+read-only status contract. No generic SDK boolean/numeric editing API is needed.
+
+Final offline verification passes all nine tooling and 84 source suites, plus
+explicit typing of 538 module files against the current Core SDK. Native artwork
+fallback retains the previously recorded isolated browser evidence. These checks
+do not establish complete native rules or paid-book gameplay coverage.
+
+The user explicitly deferred inventory recovery-dialog refinement. Pre-journal
+validation failures currently leave a client operation reference, and a status
+check can mask the original error with Operation not found. Simplify that flow
+during module UI work while preserving unknown-write and duplicate-command fences;
+missing journal state alone is not proof that a mutation never occurred.
+
+Core0.24.0 must publish before this integration's remote CI/release, whose host pin
+requires it. Module version and compatibility floors remain unchanged by closeout.
+Core's ADR-0081 owns host verification; this module's remaining rule/effect work
+and recovery UX remain separate from that release. No native documents, user
+configuration or remote references were changed for this closeout.
