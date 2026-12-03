@@ -201,6 +201,11 @@ use temporary Git fixtures. No Core checkout is needed to run the helper.
 
 ## D&D 5e constraints and parked work
 
+Bastion facility management (DND-BASTION-01/H4) is explicitly user-deferred and
+outside current character-sheet coverage. Reconsider only on user selection,
+starting from Foundry D&D's facility/Order implementation; see ADR0004's scope
+addendum. It is not a prerequisite for coverage closeout or UI refinement.
+
 Keep the experimental designation and distinguish bounded supported behavior
 from native preparation parity. Persisted Actor source does not contain every
 native prepared field; behavior-preserving tests are not native-rule oracles.

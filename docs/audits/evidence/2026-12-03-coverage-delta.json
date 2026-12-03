@@ -51,7 +51,7 @@
       "order.mjs": "a9f2325620839c0d5be80451a61513938227b9f74e4664ff59ad52af514623b0",
       "order-data.mjs": "94f76bbc7633c484b26c90c8796a29fb9e30119705a386f9eaa66c0b0e5634f4"
     },
-    "disposition": "Unimplemented; user scope clarification requested. Do not reuse the incorrect VTT rationale or count it as implemented.",
+    "disposition": "Deferred by explicit user direction on2026-12-03 as DND-BASTION-01. Outside current character-sheet coverage and not a UI/closeout prerequisite; future value remains undecided. Reconsider only when selected, using existing Foundry D&D facilities/OrderActivity as the initial reference.",
     "ifSeparateLaterFeature": {
       "activeFamilies": 59,
       "implemented": 39,
@@ -65,7 +65,10 @@
       "partial": 19,
       "missing": 2,
       "midpoint": 80.8
-    }
+    },
+    "previousDisposition": "Unimplemented; user scope clarification requested. Do not reuse the incorrect VTT rationale or count it as implemented.",
+    "decisionReference": "docs/adr/0004-data-driven-character-rules.md#bastion-scope--december3",
+    "selectedAssessment": "ifSeparateLaterFeature"
   },
   "remainingWork": [
     "Advanced predicates/formulas and effect fields",
@@ -79,7 +82,8 @@
     "Scene and synthetic/original-actor integration",
     "Automatic time/combat lifecycle",
     "Creation/advancement/rebuild",
-    "Inventory recovery UX and broader visual refinement"
+    "Inventory recovery UX and broader visual refinement",
+    "Bastion facility management (DND-BASTION-01 / H4), explicitly user-deferred; no implementation credit"
   ],
   "validation": {
     "d38d3fd": "84 module suites, 9 tooling suites, 540-file typing, isolated contract/package validation; no live native acceptance.",

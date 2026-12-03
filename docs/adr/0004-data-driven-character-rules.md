@@ -313,3 +313,19 @@ Standard Incapacitated/Paralyzed/Petrified/Stunned rider presets now preserve th
 native secondary statuses through the same table. New creation requires verified
 zero concentration; capacity changes during application stay gated. This extends
 existing activity/form workflows without adding a cleanup decision or UI flow.
+
+## Bastion scope — December3
+
+**DND-BASTION-01 / H4 — Deferred by the user.** Bastion facility management is
+outside the current character-sheet coverage pass and is not a prerequisite for
+coverage closeout or later UI refinement. Its value to SheetDelver is undecided;
+this is not a promise to implement it in a future release. Reconsider only if the
+user selects it. Start any later assessment with Foundry D&D's existing
+OrderActivity/facility implementation and identify the useful SheetDelver workflow
+before planning implementation.
+
+The installed6.1.2 source confirms build, craft/harvest, enlarge, trade and progress
+management. The older H4 description of token/companion control was incorrect.
+Preserve that audit correction: the exclusion now follows an explicit product
+scope decision, not a claimed VTT-only limitation. No functionality is removed or
+new completion credit earned by this deferral.

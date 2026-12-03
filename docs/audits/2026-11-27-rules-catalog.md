@@ -97,11 +97,13 @@ for the new subfeatures or passing test totals.
 
 **Scope correction:** H4 was incorrectly described as token/companion control.
 Installed6.1.2 OrderActivity manages Bastion facilities: build, craft/harvest,
-enlarge, trade and progress/cost configuration. Bastion management is unimplemented,
-and its placement in this pass versus a later feature is awaiting user direction.
-Do not reuse the VTT-only justification. Including it makes60 active families,
-with2 missing and an80.8% midpoint; excluding it requires an explicit feature-scope
-decision. This is an audit correction, not a code regression or completed feature.
+enlarge, trade and progress/cost configuration. Bastion management is unimplemented
+and explicitly deferred by the user as DND-BASTION-01; see the
+[ADR scope decision](../adr/0004-data-driven-character-rules.md#bastion-scope--december3).
+It does not block current character-sheet coverage or later UI refinement. Its
+future value is undecided; Foundry's implementation is a reference if reconsidered.
+The active59-family scope remains unchanged, with no implementation credit earned.
+Do not reuse the incorrect VTT-only justification or revive this work by inference.
 
 Remaining active work includes advanced predicate/formula and effect fields,
 complete rider application, external dependency removal, target save/application
