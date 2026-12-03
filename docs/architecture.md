@@ -3296,3 +3296,8 @@ same-world recovery; owning-sheet retirement still discards them.
 Dashboard condition artwork uses the explicit native path map beside condition
 identities. The same qualified rule model selects statuses; Core owns optional
 image validation/resolution and named-icon fallback. No native client is required.
+
+Qualified condition levels accompany status IDs in the shared character model.
+The dashboard formats exhaustion with its level, independently of whether native
+automatic penalties are enabled; it never re-reads raw effects or invents a missing
+level. Disabled/removed or unqualified conditions remain omitted.

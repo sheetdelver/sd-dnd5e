@@ -114,3 +114,15 @@ and resolves these paths; missing assets retain the named icon and label. No ima
 bytes or native client scripts are bundled, and no new statuses are inferred.
 Existing Core0.24.0/module API1.8/UI3.7 requirements and module version are unchanged.
 This is presentation adoption, not additional condition-rules coverage.
+
+
+### Leveled dashboard conditions
+
+Operator review identified that the dashboard omitted exhaustion's numeric level.
+The existing rules state already qualified that level; the character model now
+preserves it in statusLevels and the card label includes it. Automation-disabled
+conditions retain their displayed level. Unknown levels are explicit, not guessed.
+Tests cover levels2/4, both editions, disabled automation, disabled/removed effects
+and invalid/absent levels. No Core contract, compatibility or rules calculation
+changes. The preceding inventory picker fix is operator-confirmed to list items;
+an attempted DMG addition now has a separate recovery failure under investigation.

@@ -38,7 +38,9 @@ export function catalogActorCard(model: CharacterRulesModel): ActorCardData {
     }
     return { name: model.name, img: resolveImage(model.img),
         statuses: model.statusIds?.filter(id => Object.hasOwn(CONDITION_STATUS_LABELS_606, id)).map(id => ({
-            id, label: CONDITION_STATUS_LABELS_606[id], display: 'badge', img: CONDITION_STATUS_IMAGES[id],
+            id, label: id === 'exhaustion'
+                ? `${CONDITION_STATUS_LABELS_606[id]} ${model.statusLevels?.[id] ?? '(level unavailable)'}`
+                : CONDITION_STATUS_LABELS_606[id], display: 'badge', img: CONDITION_STATUS_IMAGES[id],
             icon: id === 'dead' ? 'skull' : 'circle', tone: id === 'dead' ? 'danger' : 'neutral',
         })),
         subtext: [typeof available(level) === 'number' ? `Level ${available(level)}` : 'Level unavailable', ...species, classes.join(' / ')].filter(Boolean).join(' • '), blocks };

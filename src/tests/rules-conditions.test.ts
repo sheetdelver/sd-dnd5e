@@ -160,3 +160,18 @@ assert.deepEqual(badges({ ...cardSource, effects: [{ ...cardSource.effects[0], d
 assert.deepEqual(badges({ ...cardSource, effects: [{ ...cardSource.effects[0], duration: { value: 3, units: 'minute' } }] }), []);
 assert.deepEqual(badges({ ...cardSource, effects: [], system: { ...actor.system, attributes: { hp: { value: 0, max: 41 } } } }), []);
 assert.deepEqual(badges({ ...cardSource, system: { ...actor.system, traits: { ci: { value: ['poisoned'] } } } }), []);
+
+// Dashboard must carry qualified condition levels, even with automation disabled.
+for (const rulesVersion of ['modern', 'legacy'] as const) {
+    for (const disableExhaustion of [false, true]) {
+        const source = { ...actor, effects: [condition('exhaustion', 2)] };
+        const model = evaluateCharacter(source, { rulesVersion, disableExhaustion });
+        assert.equal(catalogActorCard(model).statuses?.find(row => row.id === 'exhaustion')?.label, 'Exhaustion 2');
+    }
+}
+assert.equal(badges({ ...actor, effects: [condition('exhaustion', 4)] }).find(row => row.id === 'exhaustion')?.label, 'Exhaustion 4');
+assert.deepEqual(badges({ ...actor, effects: [] }), [], 'Removing exhaustion removes its dashboard entry');
+assert.deepEqual(badges({ ...actor, effects: [{ ...condition('exhaustion', 2), disabled: true }] }), []);
+assert.deepEqual(badges({ ...actor, effects: [condition('exhaustion', -1)] }), [], 'Invalid levels remain unqualified');
+assert.equal(badges({ ...actor, effects: [{ type: 'base', statuses: ['exhaustion'], changes: [] }] })
+    .find(row => row.id === 'exhaustion')?.label, 'Exhaustion (level unavailable)', 'A status without a qualified level must not invent one');

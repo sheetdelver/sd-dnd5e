@@ -58,6 +58,8 @@ export interface RuleNarrative { id: string; title: string; path: string; group:
 export interface CharacterRulesModel {
     /** Qualified prepared conditions only; absence is not a healthy-state claim. */
     statusIds?: string[];
+    /** Qualified active condition levels, independent of automated penalties. */
+    statusLevels?: Record<string, number>;
     narrative?: RuleNarrative[];
     combatStats?: { hp: { value: number; max: number } | null; hitDice: { value: number; max: number } | null };
     inventory?: import('./shared/inventory').InventoryChoice[];
