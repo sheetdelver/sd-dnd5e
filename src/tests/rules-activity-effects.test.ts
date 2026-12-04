@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {restExpiry} from '../rules/shared/rest-expiry';
 import cascadingPresets from '../../docs/audits/evidence/2026-12-03-cascading-condition-presets.json';
 import secondaryPresets from '../../docs/audits/evidence/2026-12-03-secondary-condition-presets.json';
 import conditionPresets from '../../docs/audits/evidence/2026-12-03-binary-condition-presets.json';
@@ -135,6 +136,18 @@ function fixture(){
     return {...f,actors,owners,writes:()=>writes,fault:(value:string)=>{fault=value;}};
 }
 const selection={itemId:'gift',activityId:'give',targetId:'friend',level:''};
+// Rest events are already executed by the shared recovery journal, not a timer.
+for(const expiry of ['shortRest','longRest','']){
+    const f=fixture(),source=f.actors.get('hero').items.at(-1).effects[0];
+    source.duration={value:null,expiry,expired:false};source.flags={dnd5e:{isTemporary:true}};
+    const commands=new ActivityEffectCommands(new CommandJournal()),preview=await commands.preview(f.req,'hero',selection);
+    assert.equal(preview.choice.profiles[0].unavailable,undefined,'Rest/display profiles are available for review');
+    assert.equal((await commands.apply(f.req,'hero','rest-event',selection,'profile',preview.token)).phase,'confirmed');
+    const recipient=f.actors.get('friend');
+    assert.deepEqual(recipient.effects[0].duration,source.duration,'Preserve the native expiry declaration');
+    assert.equal(restExpiry(recipient,'short').deletions.length,expiry==='shortRest'?1:0);
+    assert.equal(restExpiry(recipient,'long').deletions.length,expiry?1:0);
+}
 {
     const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),source=JSON.stringify(f.actors.get('hero'));
     const preview=await commands.preview(f.req,'hero',selection);

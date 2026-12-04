@@ -3,6 +3,7 @@ import {CONDITION_STATUS_LABELS_606} from '../../logic/native/6.0.6/condition-id
 import {activityLevelContext} from './activity-level';
 import {enchantmentApplicationChanges} from '../effects/application';
 import {ownedEffectRemoval} from '../shared/rest-expiry';
+import {effectApplicationDurationIssue,effectApplicationDurationSummary} from '../effects/duration';
 import {activityUnavailable} from './availability';
 import type {RulesContext} from '../shared/context';
 import {itemName, number, record, text} from '../shared/source';
@@ -38,10 +39,9 @@ function changeSummary(raw: unknown): string {
 }
 
 function permanentIssue(effect: Record<string, unknown>,removal=false): string | undefined {
-    const data = record(effect.system), flags = record(record(effect.flags).dnd5e), duration = record(effect.duration);
+    const data = record(effect.system), flags = record(record(effect.flags).dnd5e);
     if (effect.type !== 'enchantment' || data.isConcealed) return 'A visible native enchantment profile is required.';
-    if (['value', 'seconds', 'rounds', 'turns'].some(key => duration[key] != null) || text(duration.expiry) || flags.isTemporary)
-        return 'This enchantment expires; apply it in Foundry until duration tracking is supported.';
+    const durationIssue=effectApplicationDurationIssue(effect,removal);if(durationIssue)return durationIssue;
     if (flags.dependentOn || !removal&&nonempty(flags.dependents)) return 'This enchantment has dependent documents; manage it in Foundry.';
     if (!Array.isArray(data.changes)) return 'The native enchantment changes are unavailable.';
 }
@@ -95,7 +95,7 @@ function baseEnchantmentChoice(context: RulesContext, item: Record<string, unkno
                 if(profile.unavailable)return {...profile,changes:[]};
                 const changes=enchantmentApplicationChanges(context,item,target,record(profileEffect(item,refs.find(ref=>ref._id===profile.id)!,sources)!.system).changes,activity);
                 const riders=enchantmentRiders(item,profileEffect(item,refs.find(ref=>ref._id===profile.id)!,sources)!,refs.find(ref=>ref._id===profile.id)!);
-                return {id:profile.id,label:profile.label,changes:[...changes.map(changeSummary),
+                return {id:profile.id,label:profile.label,changes:[...changes.map(changeSummary),...effectApplicationDurationSummary(profileEffect(item,refs.find(ref=>ref._id===profile.id)!,sources)!),
                     ...(riders.items.length?[`Grants ${riders.items.length} attached item${riders.items.length===1?'':'s'}`]:[]),
                     ...riders.activities.map(row=>`Grants activity: ${text(row.data.name)??row.sourceId}`),
                     ...riders.effects.map(row=>{

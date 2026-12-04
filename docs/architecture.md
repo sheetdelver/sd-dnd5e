@@ -3,6 +3,16 @@
 ## Current rules architecture
 
 
+Application of Actor effects, configured forms and root item enchantments admits
+indefinite display-only effects and `shortRest`/`longRest` expiry through the shared
+`effects/duration.ts` boundary. Previews name the rest event. The existing rest
+journal removes those roots and their qualified local dependent graphs; no timer
+or parallel cleanup service is added. Re-enabling an existing copy resets expiry,
+while a new already-expired template is rejected. Numeric durations, other events,
+concentration and external dependencies retain their separate restrictions.
+
+
+
 Effect update confirmations accept Foundry's changed-field acknowledgements rather
 than requiring whole-document replies. Exact identity and each requested value
 must be acknowledged; the command then checks a full owner-visible Actor snapshot

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Apply rest-limited effects
+
 - Confirm native effect updates
 
 - Clarify native recovery schedules

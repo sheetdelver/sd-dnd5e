@@ -324,3 +324,8 @@ The December3 condition checkpoint includes explicit Unconscious/Dead presets an
 Unconscious's independent Prone descendant. Existing canonical presets never rerun
 creation. Active/unknown concentration stays gated; no clock/combat/HP lifecycle
 or external dependent cleanup is implied. Preserve the shared planner and journal.
+
+The December4 application checkpoint admits indefinite display-only effects and
+shortRest/longRest roots through the shared duration helper and existing rest
+journal. Actor applications, forms and root enchantments share this boundary;
+keep numeric clocks, other expiry events and external dependencies separate.

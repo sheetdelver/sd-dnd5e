@@ -1,12 +1,13 @@
 import {record,text} from '../shared/source';
 import {staticStatusApplicationIssue} from './status-application';
 import {statusRiderPlan} from './status-riders';
+import {effectApplicationDurationIssue} from './duration';
 export const effectHasContent=(value:unknown):boolean=>Array.isArray(value)?value.length>0:value!==null&&typeof value==='object'?Object.values(value).some(effectHasContent):!!value;
-/** Base effects whose application needs no clock or dependent lifecycle. */
+/** Base effects needing no clock or external lifecycle; rest expiry is local. */
 export function permanentActorEffectIssue(effect:Record<string,unknown>,applied=false,concentration?:number|null,riderTarget?:Record<string,unknown>):string|undefined {
-    const system=record(effect.system),flags=record(record(effect.flags).dnd5e),duration=record(effect.duration);
+    const system=record(effect.system),flags=record(record(effect.flags).dnd5e);
     if(effect.type!=='base'||system.isConcealed)return 'A visible base-effect profile is required.';
-    if(['value','seconds','rounds','turns'].some(key=>duration[key]!=null)||text(duration.expiry)||flags.isTemporary)return 'Timed effects must be managed in Foundry.';
+    const durationIssue=effectApplicationDurationIssue(effect,applied);if(durationIssue)return durationIssue;
     const statusIssue=staticStatusApplicationIssue(effect.statuses,concentration,!!riderTarget);if(statusIssue)return statusIssue;
     let riders:Record<string,unknown>[]=[];
     if(riderTarget)try{riders=statusRiderPlan(effect,riderTarget,concentration);}catch(error){return (error as Error).message;}

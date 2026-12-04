@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-04",
+  "nativeVersion": "6.1.2",
+  "foundryVersion": "14.371",
+  "method": "Installed source inspection plus shared application/recovery regressions; not live native write acceptance.",
+  "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
+  "sourceHashes": {
+    "module/documents/actor/actor.mjs": "73e341ba676984a110b43c2d6a8f4b720ad6e3e5b571cf932cc0475199490cbb",
+    "module/documents/active-effect.mjs": "4d5c8a1ea45adcecd2309a7e063fd2ee921f49bae92a7edd93a6187a32d5d650",
+    "module/applications/components/effect-application.mjs": "e70c62db1e3a5f48941e6eb36658738f5056daa5863fcb8bd9e9f9e927b1969f",
+    "module/documents/activity/transform.mjs": "a83efbc470182ffbb3e7974824132cabe9e52cbd2f719a44804172594bbbf234"
+  },
+  "findings": [
+    "ActiveEffect5e.DURATIONLESS_EXPIRIES contains shortRest and longRest.",
+    "Actor rest selects matching duration.expiry on Actor-owned roots and applied Item enchantments, excluding dependentOn roots.",
+    "Native new application preserves the profile duration; re-enable updates expired to false.",
+    "Existing module restExpiry expands serialized local dependent graphs; no new timer or deletion executor was added."
+  ],
+  "coverage": [
+    "Actor effect application retains shortRest/longRest expiry and indefinite display flags.",
+    "Configured form re-enable retains one effect ID and resets its expired state.",
+    "Rest-limited applied enchantments enter local root/dependent removal.",
+    "New already-expired, numeric-duration, malformed and unsupported-event profiles remain unavailable."
+  ],
+  "limits": [
+    "No live rest or application performed in this checkpoint.",
+    "Concentration, automatic time/combat and external/runtime-only dependent graphs remain gated.",
+    "Direct transferred rider templates retain their existing separate application restrictions."
+  ]
+}

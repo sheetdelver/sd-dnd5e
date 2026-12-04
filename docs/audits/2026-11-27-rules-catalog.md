@@ -4,6 +4,24 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## December4 — rest-limited effect application
+
+Shared profile admission now accepts indefinite display flags and the two native
+rest expiry events for Actor applications, configured forms and root item
+enchantments. Previews identify the expiry; the existing rest journal removes
+roots and stored local dependents. Renewing a matching form keeps its identity
+and clears expired state. New already-expired profiles remain unavailable, as do
+numeric timers, other events, concentration and external/runtime dependencies.
+Direct rider templates retain their separate restrictions.
+
+[Installed source evidence](evidence/2026-12-04-rest-effect-application.json)
+records the native durationless events, application-copy behavior and rest root
+selection. A regression reproduced the prior rejection before implementation.
+Four affected suites cover application through the command journal, correct
+short/long-rest selection, renewal, dependent removal and rejected durations.
+These are source-backed offline checks; no native writes or new category-level
+completion percentage is claimed. No UI layout, Core/SDK or version changes.
+
 ### December3 — ordinary binary condition riders
 
 The shared preset table now supports explicit Blinded, Charmed, Deafened,

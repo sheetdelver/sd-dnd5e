@@ -1,3 +1,4 @@
+import {effectApplicationDurationIssue} from '../rules/effects/duration';
 import assert from 'node:assert/strict';
 import native from '../../docs/audits/evidence/2026-12-01-effect-duration.json';
 import {prepareCharacterContext} from '../rules/evaluate';
@@ -34,3 +35,10 @@ for(const duration of [{value:60,units:'seconds'},{seconds:60},{value:1,units:'r
 const disabled=actor({...before.items[0].effects[1],disabled:true,flags:{dnd5e:{isTemporary:true}}});
 assert.equal(strength(disabled),10);
 console.log('Effect duration: native indefinite/display/event states, expired suppression, shared enchantment/rider rules and source integrity PASS');
+
+for(const duration of [{value:0,expiry:'shortRest'},{rounds:1},{expiry:'turnStart'},{expiry:'combatEnd'},null,{expiry:3},{expired:'false'}]){
+ assert.ok(effectApplicationDurationIssue({duration}),'Do not turn numeric, unknown-event or malformed lifecycles into rest-only ones');
+}
+const ended={duration:{value:null,expiry:'longRest',expired:true}};
+assert.match(effectApplicationDurationIssue(ended)!,/already expired/);
+assert.equal(effectApplicationDurationIssue(ended,true),undefined,'Known existing effects can reset expiry or be removed');

@@ -1,3 +1,4 @@
+import {effectApplicationDurationSummary} from '../effects/duration';
 import {permanentActorEffectIssue as profileIssue,permanentActivityIssue,effectHasContent as hasContent} from '../effects/permanent';
 import {statusRiderPlan,statusRiderSummary} from '../effects/status-riders';
 import {statusApplicationSummary} from '../effects/status-application';
@@ -52,7 +53,7 @@ export function formChoice(context:RulesContext,item:Record<string,unknown>,acti
         if(!issue&&source)try{changes=effectApplicationChanges(context,item,context.actor,record(source.system).changes,activity,context);}catch(error){issue=(error as Error).message;}
         const current=effects(context.actor).find(effect=>formOrigin(context,itemId,activityId).includes(String(record(record(effect.system).origin).activity))&&record(record(effect.system).origin).profile===ref._id);
         if(current)issue??=profileIssue(current,true,context.conditions?.concentration,context.actor);
-        return [{id:String(ref._id),label:source&&!record(source.system).isConcealed?text(source.name)??'Unnamed form':'Unavailable form',changes:[...changes.map(change=>`${String(change.key??'').replace(/^system\./,'')}: ${change.type??'add'} ${change.value??''}`),...(!issue&&source?[...statusApplicationSummary(current??source,context.conditions?.concentration,true),...statusRiderPlan(current??source,context.actor,context.conditions?.concentration).map(statusRiderSummary)]:[])],...(issue?{unavailable:issue}:{})}];
+        return [{id:String(ref._id),label:source&&!record(source.system).isConcealed?text(source.name)??'Unnamed form':'Unavailable form',changes:[...changes.map(change=>`${String(change.key??'').replace(/^system\./,'')}: ${change.type??'add'} ${change.value??''}`),...(!issue&&source?[...effectApplicationDurationSummary(current??source),...statusApplicationSummary(current??source,context.conditions?.concentration,true),...statusRiderPlan(current??source,context.actor,context.conditions?.concentration).map(statusRiderSummary)]:[])],...(issue?{unavailable:issue}:{})}];
     });
     const origins=formOrigin(context,itemId,activityId),applied=effects(context.actor).filter(effect=>origins.includes(String(record(record(effect.system).origin).activity)));
     if(applied.some(effect=>!identity(effect._id)||!refs.some(ref=>ref._id===record(record(effect.system).origin).profile))||new Set(applied.map(effect=>record(record(effect.system).origin).profile)).size!==applied.length)unavailable='The applied forms have ambiguous identities; reconcile them in Foundry.';

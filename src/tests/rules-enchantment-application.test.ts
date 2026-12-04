@@ -1,3 +1,4 @@
+import {restExpiry} from '../rules/shared/rest-expiry';
 import assert from 'node:assert/strict';
 import {enchantmentChoice, enchantmentPlan} from '../rules/activities/enchantment';
 import {prepareCharacterContext, evaluateCharacter} from '../rules/evaluate';
@@ -686,7 +687,7 @@ console.log('External enchantment profiles: exact authorized sources, origin ide
  assert.equal(prepared.conditions?.statuses.has('unconscious'),false);
  assert.equal(prepared.conditions?.statuses.has('poisoned'),true,'Only the distinct permanent direct rider transfers');
  const {activityEffectChoice}=await import('../rules/activities/effect-application');
- assert.match(activityEffectChoice(prepared,prepared,'armor',strike._id).profiles[0].unavailable!,/Timed effects/,'Later use still requires its timed workflow');
+ assert.match(activityEffectChoice(prepared,prepared,'armor',strike._id).profiles[0].unavailable!,/world-time\/combat/,'Later use still requires its timed workflow');
  assert.equal((await commands.apply(f.req,'hero','remove-inert-template','infusion','enchant','armor','profile','remove')).phase,'confirmed');
  assert.equal(f.target.effects.length,0);assert.equal(Object.keys(f.target.system.activities).length,0);
 }
@@ -724,4 +725,19 @@ for(const marker of [{__$OPERATOR$__:'ForcedDeletion'},{__$OPERATOR$__:'Other'}]
  const result=await commands.apply(f.req,'hero','marker-remove','infusion','enchant','armor','profile','remove');
  assert.equal(result.phase==='confirmed',marker.__$OPERATOR$__==='ForcedDeletion');
  if(result.phase==='confirmed'){assert.equal(f.target.effects.length,0);assert.equal(Object.keys(f.target.system.activities).length,0);}
+}
+
+// A rest-limited root keeps its dependency graph in the existing rest executor.
+{
+ const f=fixture(),source:any=(f.actor().items!.find(item=>item._id==='infusion')!.effects as any[])[0];
+ source.duration={value:null,expiry:'longRest',expired:false};source.flags={dnd5e:{isTemporary:true}};
+ const c=context(f.actor()),preview=enchantmentChoice(c,c.owned[1],'enchant')!;
+ assert.ok(preview.targets.find(t=>t.id==='armor')!.profiles[0].changes.includes('Expires on the next long rest.'));
+ const commands=new EnchantmentCommands(new CommandJournal());
+ assert.equal((await commands.apply(f.req,'hero','rest-enchant','infusion','enchant','armor','profile','apply')).phase,'confirmed');
+ assert.equal(restExpiry(f.actor() as any,'short').deletions.length,0);
+ assert.equal(restExpiry(f.actor() as any,'long').deletions.length,1);
+ const target:any=f.actor().items!.find(item=>item._id==='armor')!,root=target.effects[0];
+ target.effects.push({_id:'dependent',type:'base',flags:{dnd5e:{dependentOn:root._id}},system:{changes:[]}});
+ assert.deepEqual(restExpiry(f.actor() as any,'long').deletions.map(row=>row.effectId),['dependent',root._id]);
 }

@@ -1,3 +1,4 @@
+import {restExpiry} from '../rules/shared/rest-expiry';
 import assert from 'node:assert/strict';
 import evidence from '../../docs/audits/evidence/2026-12-01-forms.json';
 import {formChoice,formPlan} from '../rules/activities/forms';
@@ -164,4 +165,19 @@ for(const explicit of [false,true]){
  f.req.runtime.documents.effects.update=async(_parent,id)=>({_id:id});
  assert.equal((await commands.apply(f.req,'hero','noop-enable','stances','form','strong')).phase,'confirmed','Native no-op delta retains an already enabled form');
  assert.equal(f.actor().effects!.length,1);
+}
+
+// Configured forms use the same rest-event lifecycle as applied base effects.
+{
+    const f=runtime(),source:any=(f.actor().items!.find(item=>item._id==='stances')!.effects as any[])[0];
+    source.duration={value:null,expiry:'shortRest',expired:false};source.flags={dnd5e:{isTemporary:true}};
+    assert.ok(choice(f.actor()).profiles[0].changes.includes('Expires on the next short or long rest.'));
+    const commands=new FormCommands(new CommandJournal());
+    assert.equal((await commands.apply(f.req,'hero','rest-form','stances','form','strong')).phase,'confirmed');
+    assert.equal(restExpiry(f.actor() as any,'short').deletions.length,1);
+    const effect:any=f.actor().effects![0];effect.duration.expired=true;effect.disabled=true;
+    assert.equal((await commands.apply(f.req,'hero','renew-form','stances','form','strong')).phase,'confirmed');
+    assert.equal((f.actor().effects![0] as any).duration.expired,false);
+    assert.equal((f.actor().effects![0] as any).duration.expiry,'shortRest');
+    assert.equal(f.actor().effects!.length,1,'Re-enable the same rest-limited form');
 }
