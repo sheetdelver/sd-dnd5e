@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Qualify class collection predicates
+
 - Preserve inert enchantment definitions
 
 - Support casting item grants

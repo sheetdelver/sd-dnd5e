@@ -18,6 +18,10 @@ export function classFilterData(actor:Record<string,unknown>,bindings:Record<str
     return result;
 }
 export function classFilterRead(data:ClassFilterData,key:string):RuleFilterRead606|null|undefined {
+    if(key==='classes'){
+        if(!data.complete||Object.values(data.levels).some(value=>value===null))return null;
+        return {key,kind:'collection',value:Object.values(data.levels).map(levels=>({levels:levels!})),fields:['levels'],origin:'source'};
+    }
     const match=/^classes\.([\w-]+)\.levels$/.exec(key);if(!match)return undefined;
     const id=match[1];if(['__proto__','prototype','constructor'].includes(id))return null;
     if(Object.hasOwn(data.levels,id))return data.levels[id]===null?null:{key,value:data.levels[id],origin:'source'};

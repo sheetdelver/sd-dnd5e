@@ -349,3 +349,9 @@ source resolver/cache builder and journal: empty activity staging, receipted own
 ID, caches, activity restoration, root activation. Reverse cache cleanup links
 must exist before forward references; do not rely on browser hooks or replay a
 lost receipt. Container/advancement/recursive grants remain separate.
+
+
+On December4 the user explicitly deferred Summon and creature-changing Transform
+scene execution, retaining Foundry behavior. Do not create a companion-copy
+substitute. Ordinary configured forms stay supported. ADR0004 records the scope;
+scene execution/NPC parity receive no implementation credit.

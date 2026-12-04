@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-04",
+  "native": "D&D6.1.2 / Foundry14.371",
+  "method": "Execute the installed source-map Filter and exact native common helpers against explicitly supplied class-level Object snapshots; no live documents or network.",
+  "sourceHashes": {
+    "filter": "a906169375c6d1ae9d0684ac58b8a027d08eafe20ca8c0110c3163cc9fb73735",
+    "helpers": "53e862ebe5336ecdfe26ae8831870f287bf491ada1de23b973ea526078124f5c",
+    "sourceMap": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1"
+  },
+  "observations": [
+    {
+      "id": "matching-class",
+      "data": {
+        "classes": {
+          "fighter": {
+            "levels": 5
+          },
+          "wizard": {
+            "levels": 2
+          }
+        }
+      },
+      "filter": {
+        "k": "classes",
+        "o": "has",
+        "v": {
+          "k": "levels",
+          "o": "gte",
+          "v": 5
+        }
+      },
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "no-matching-class",
+      "data": {
+        "classes": {
+          "fighter": {
+            "levels": 5
+          },
+          "wizard": {
+            "levels": 2
+          }
+        }
+      },
+      "filter": {
+        "k": "classes",
+        "o": "has",
+        "v": {
+          "k": "levels",
+          "o": "gt",
+          "v": 5
+        }
+      },
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "compound-member",
+      "data": {
+        "classes": {
+          "fighter": {
+            "levels": 5
+          },
+          "wizard": {
+            "levels": 2
+          }
+        }
+      },
+      "filter": {
+        "k": "classes",
+        "o": "has",
+        "v": {
+          "o": "AND",
+          "v": [
+            {
+              "k": "levels",
+              "o": "gt",
+              "v": 1
+            },
+            {
+              "k": "levels",
+              "o": "lt",
+              "v": 3
+            }
+          ]
+        }
+      },
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "nonempty",
+      "data": {
+        "classes": {
+          "fighter": {
+            "levels": 5
+          }
+        }
+      },
+      "filter": {
+        "k": "classes",
+        "o": "empty"
+      },
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "empty",
+      "data": {
+        "classes": {}
+      },
+      "filter": {
+        "k": "classes",
+        "o": "empty"
+      },
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "empty-has",
+      "data": {
+        "classes": {}
+      },
+      "filter": {
+        "k": "classes",
+        "o": "has",
+        "v": {
+          "k": "levels",
+          "o": "gt",
+          "v": 0
+        }
+      },
+      "expected": false,
+      "observed": false
+    }
+  ],
+  "limits": [
+    "Only class levels are qualified; no arbitrary member fields or hidden/incomplete class collections.",
+    "Snapshot qualification and native preparation order remain covered separately. This is method execution, not live actor parity.",
+    "No Set/Array collection subfilters or locale-dependent comparisons implied."
+  ]
+}

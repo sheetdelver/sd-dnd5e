@@ -49,8 +49,10 @@ implementing creature replacement or scene placement.
 Qualified scalar predicates share native empty/default-value and relational
 semantics in the filter evaluator. Unknown inputs remain distinct from known
 absence; false and zero are not empty. String/string ordering stays lexical,
-while other primitive relational inputs use numeric conversion. Collection
-subfilters and locale-dependent case folding remain outside this qualification.
+while other primitive relational inputs use numeric conversion. Qualified class collections support `has` with level subfilters and `empty` in
+effects and rolls. Missing/hidden/ambiguous classes or unregistered member fields
+remain unavailable, including on an empty collection. Other collection inputs and
+locale-dependent case folding remain outside this qualification.
 
 Class-level predicates share an explicit collection snapshot across initial effects,
 configured checks and damage rules. A class absent from a qualified owned-item list

@@ -4,6 +4,27 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## December4 — class collection predicates and SDK acceptance
+
+Qualified class collections now support level-member `has` filters and explicit
+`empty` checks through the same evaluator used by effects and configured rolls.
+Unknown member fields remain unavailable even when no classes exist; incomplete,
+hidden or ambiguous class lists never become a false result. The shared bounds
+limit collection size, nodes and depth. The regression failed before implementation;
+[six installed-native method observations](evidence/2026-12-04-class-collection-predicates.json)
+confirm the selected semantics. No class-specific UI calculation was added.
+
+The [live SDK grant check](evidence/2026-12-04-sdk-casting-item-grants.json)
+confirmed apply, idempotent retry and complete removal of an ordinary casting-item
+grant. All original items remained, and native readback found no extra items.
+The initiating Foundry browser was logged out during SDK writes. The disposable
+actor was deleted and the test account logged out. This supersedes the earlier
+lack of live SDK acceptance for that path, not its broader coverage boundaries.
+
+The user explicitly deferred scene execution for Summon and creature-changing
+Transform, retaining Foundry behavior. ADR0004 records that decision; ordinary
+configured forms remain supported and no companion-copy substitute is planned.
+
 ## December4 — inert enchantment definitions
 
 Whole-item grants preserve non-transferred enchantment profiles, future-use rider

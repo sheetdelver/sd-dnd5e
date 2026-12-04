@@ -1,3 +1,4 @@
+import collectionNative from '../../docs/audits/evidence/2026-12-04-class-collection-predicates.json';
 import classFilterNative from '../../docs/audits/evidence/2026-12-01-class-filter-absence.json';
 import {initialPredicate} from '../rules/effects/predicates';
 import {classFilterData,classFilterRead} from '../logic/preparation/class-filter-data';
@@ -151,3 +152,38 @@ for(const items of [undefined,[{}],[{type:'class',system:{}}],[{type:'class',sys
     assert.equal(classFilterRead(data,'classes.druid.levels'),null,'Malformed, ambiguous or concealed classes stay unavailable');
 }
 console.log('Class predicate snapshots match installed native comparisons without fabricating zero levels PASS');
+
+
+// Qualified collection predicates use native Object-member matching, including
+// empty collections. Unknown member fields cannot hide behind an empty class list.
+{
+    const make=(items:unknown)=>buildRulesContext({type:'character',system:{},items});
+    const items=[{type:'class',system:{identifier:'fighter',levels:5}},{type:'class',system:{identifier:'wizard',levels:2}}];
+    const ctx=make(items),before=JSON.stringify(ctx.actor);
+    for(const [filter,expected] of [
+        [{k:'classes',o:'has',v:{k:'levels',o:'gte',v:5}},true],
+        [{k:'classes',o:'has',v:{k:'levels',o:'gt',v:5}},false],
+        [{k:'classes',o:'has',v:{o:'AND',v:[{k:'levels',o:'gt',v:1},{k:'levels',o:'lt',v:3}]}},true],
+        [{k:'classes',o:'empty'},false],
+    ] as const){
+        const definition=JSON.stringify(filter);
+        for(const result of [initialPredicate(ctx,definition),ruleCondition606(definition,{classData:classFilterData(ctx.actor,ctx.bindings)},ctx.bindings)]){
+            assert.equal(result.status,'ready');if(result.status==='ready')assert.equal(result.matches,expected);
+        }
+    }
+    const empty=make([]),has=JSON.stringify({k:'classes',o:'has',v:{k:'levels',o:'gt',v:0}});
+    const absent=initialPredicate(empty,has);assert.equal(absent.status,'ready');if(absent.status==='ready')assert.equal(absent.matches,false);
+    const emptyResult=initialPredicate(empty,JSON.stringify({k:'classes',o:'empty'}));assert.equal(emptyResult.status,'ready');if(emptyResult.status==='ready')assert.equal(emptyResult.matches,true);
+    for(const invalid of [undefined,[...items,{type:'class',system:{identifier:'wizard',levels:1}}],[{type:'class',system:{identifier:'rogue',identified:false,levels:2}}]])
+        assert.equal(initialPredicate(make(invalid),has).status,'unavailable');
+    for(const ctx of [make([]),make(items)])assert.equal(initialPredicate(ctx,JSON.stringify({k:'classes',o:'has',v:{k:'spellcasting.progression',v:'full'}})).status,'unavailable');
+    assert.equal(JSON.stringify(ctx.actor),before);
+}
+console.log('Qualified class-collection predicates share effect and roll semantics; unknown member data stays unavailable PASS');
+
+for(const row of collectionNative.observations){
+    const items=Object.entries(row.data.classes).map(([identifier,data])=>({type:'class',system:{identifier,levels:data.levels}}));
+    const context=buildRulesContext({type:'character',system:{},items});
+    const result=initialPredicate(context,JSON.stringify(row.filter));assert.equal(result.status,'ready',row.id);
+    if(result.status==='ready')assert.equal(result.matches,row.observed,row.id);
+}

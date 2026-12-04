@@ -3,7 +3,7 @@ import {record} from '../native/6.0.6/source';
 export type InitialFilterRead = {key:string;value:number;origin:'class-base-preparation';classSources:ClassSource606[]}
     | {key:string;value:number;origin:'source'|'schema-default'|'nonpersisted-schema-default'}
     | {key:string;kind:'set';value:string[];sourceValue:string[]|null|'[absent]';origin:'schema-initialized-source'|'schema-default'};
-export type RuleFilterRead606=InitialFilterRead|{key:string;kind:'scalar';value:string|boolean|null|undefined;origin:'configured-roll'};
+export type RuleFilterRead606=InitialFilterRead|{key:string;kind:'collection';value:Record<string,number>[];fields:readonly string[];origin:'source'}|{key:string;kind:'scalar';value:string|boolean|null|undefined;origin:'configured-roll'};
 export interface ConstantFilter {status:'ready';origin:'default'|'source';definition:string;matches:boolean;phase?:'initial'|'configured-roll'|'mixed';reads?:RuleFilterRead606[]}
 export type ConstantFilterResult=ConstantFilter|{status:'unavailable';reason:string};
 /** Native predicates over explicitly qualified scalar/Set snapshots. This is
@@ -18,14 +18,32 @@ function filter606(raw:unknown,read?:(key:string)=>RuleFilterRead606|null):Const
     if(typeof definition!=='string'||definition.length>8192)return unavailable;
     let tree:unknown;try{tree=JSON.parse(definition);}catch{return unavailable;}
     let count=0;const reads:RuleFilterRead606[]=[];
-    function node(value:unknown,depth:number):boolean|null {
+    function node(value:unknown,depth:number,reader=read):boolean|null {
         if(++count>256||depth>16)return null;
         const data=record(value);
         if(data&&Object.hasOwn(data,'k')){
-            if(!read||Object.keys(data).some(key=>!['k','v','o'].includes(key))||typeof data.k!=='string')return null;
+            if(!reader||Object.keys(data).some(key=>!['k','v','o'].includes(key))||typeof data.k!=='string')return null;
             const operation=data.o===undefined?'exact':data.o;
             if(typeof operation!=='string'||!Object.hasOwn(data,'v')&&operation!=='empty')return null;
-            const input=read(data.k),literal=Object.hasOwn(data,'v')?data.v:true;if(!input)return null;
+            const input=reader(data.k),literal=Object.hasOwn(data,'v')?data.v:true;if(!input)return null;
+            if('kind'in input&&input.kind==='collection'){
+                if(input.value.length>128)return null;
+                if(operation==='empty'){
+                    if(typeof literal!=='boolean')return null;
+                    reads.push(input);return (input.value.length===0)===literal;
+                }
+                if(operation!=='has'||!record(literal)||Array.isArray(literal))return null;
+                // A complete, explicitly qualified Object collection. Validate
+                // member fields even when empty, and never expose arbitrary data.
+                const results=(input.value.length?input.value:[{}]).map(member=>node(literal,depth+1,key=>{
+                    if(!input.fields.includes(key))return null;
+                    const value=member[key];return value===undefined
+                        ?{key,kind:'scalar',value:undefined,origin:'configured-roll'}
+                        :{key,value,origin:'source'};
+                }));
+                if(results.some(result=>result===null))return null;
+                reads.push(input);return input.value.length>0&&results.some(Boolean);
+            }
             if('kind'in input&&input.kind==='set'){
                 const members=new Set(input.value);let matches:boolean;
                 if(operation==='has'){
@@ -73,9 +91,9 @@ function filter606(raw:unknown,read?:(key:string)=>RuleFilterRead606|null):Const
             return input.value===literal;
         }
         if(!data||Object.keys(data).some(key=>key!=='o'&&key!=='v')||!Object.hasOwn(data,'o')||!Object.hasOwn(data,'v')||typeof data.o!=='string')return null;
-        if(data.o==='NOT'){const child=node(data.v,depth+1);return child===null?null:!child;}
+        if(data.o==='NOT'){const child=node(data.v,depth+1,reader);return child===null?null:!child;}
         if(!['AND','NAND','OR','NOR','XOR'].includes(data.o)||!Array.isArray(data.v))return null;
-        const children=data.v.map(child=>node(child,depth+1));
+        const children=data.v.map(child=>node(child,depth+1,reader));
         if(children.some(child=>child===null))return null;
         switch(data.o){
             case 'AND':return children.every(Boolean);

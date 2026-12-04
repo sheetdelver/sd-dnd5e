@@ -373,3 +373,19 @@ Native copy logic was inspected; live/native client hooks remain unverified.
 Recovery inspection now recognizes native `loseAll` schedules, including
 Overchannel's long-rest reset, consistently with the existing shared rest plan.
 Unknown types remain unresolved; inspection performs no write or recovery.
+
+
+## Creature scene workflow — December4
+
+The user selected retaining Foundry's behavior for Summon and creature-changing
+Transform. Scene-token creation/replacement and synthetic/original-actor delivery
+remain deferred with the corresponding Core scene workflow. Do not substitute
+persistent companion copies or interpret this as permission to implement a new
+companion service. Ordinary configured forms remain supported.
+
+Keep source inspection, eligibility and available formula descriptions distinct
+from execution. The scene execution boundary is not implemented coverage; broader
+NPC preparation remains unverified. Reconsider this work only with an explicitly
+selected host scene contract and an agreed lifecycle for summoned/transformed
+actors. This decision does not defer unrelated character rules, item grants or
+owner-operated effects.

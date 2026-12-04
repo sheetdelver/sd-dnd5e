@@ -616,3 +616,10 @@ native rider bookkeeping. These are future-use content, not applied dependencies
 No referenced future item is fetched or created by that copy. Applied enchantments
 and existing dependency/origin graphs remain rejected; using a copied activity
 still goes through the ordinary action rules and source authorization.
+
+
+Qualified `classes` Object-collection predicates share the scalar filter evaluator:
+`has` accepts level subfilters and `empty` checks known collection emptiness. Every
+member branch is qualified, including an empty collection's schema. Hidden or
+ambiguous class data and other member fields remain unavailable. No arbitrary
+source traversal is introduced; native6.1.2 evidence is in the current rules audit.
