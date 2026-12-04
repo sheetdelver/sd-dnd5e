@@ -1,3 +1,4 @@
+import {createSpellCache} from '../../rules/activities/spell-cache';
 import type {RiderDocuments} from './enchantment-rider-documents';
 import {randomBytes} from 'node:crypto';
 import {SdkError} from '@sheet-delver/sdk';
@@ -12,6 +13,7 @@ export function riderSteps(riders:EnchantmentRiders,label:string,documents?:Ride
         ...riders.effects.map((row,index)=>({id:`effect-${index}`,kind:'create-rider-effect',summary:String(row.data.name??row.sourceId)})),
         ...(documents?documents.copies.map((copy,index)=>({id:`copy-${index}`,kind:'create-rider-document',summary:`Add ${copy.kind==='spell'?'linked spell':'granted item'}: ${copy.data.name}`})):[]),
         ...(documents?.copies.some(copy=>copy.kind==='spell')?[{id:'link-documents',kind:'link-rider-documents',summary:'Attach granted document cleanup references'}]:[]),
+        ...(documents?documents.copies.flatMap((copy,index)=>copy.activities?[{id:`restore-${index}`,kind:'restore-granted-activities',summary:`Attach activities to ${copy.data.name}`}]:[]):[]),
         ...(riders.activities.length?[{id:'activities',kind:'create-rider-activities',summary:'Attach granted activities'}]:[]),
         {id:'enable',kind:'enable-enchantment',summary:'Enable the complete enchantment'}];
 }
@@ -30,7 +32,7 @@ export function enchantmentRiderDriver(req:ModuleServerRequest,actorId:string,ta
     plan:Readonly<CommandPlan>,validate:()=>void|string|null|Promise<void|string|null>,documents?:RiderDocuments):CommandDriver{
     let expected:Record<string,unknown>|undefined,rootId:string|undefined,pending:Record<string,unknown>|undefined;
     const effectIds=new Map<string,string>(),activityIds=new Map<string,string>(documents?.activityIds);
-    const cacheIds:string[]=[];
+    const cacheIds:string[]=[],copyIds=new Map<number,string>();
     const parent={type:`Actor.${actorId}.Item`,id:targetId};
     const target=(actor:Record<string,unknown>)=>(Array.isArray(actor.items)?actor.items:[]).map(record).find(item=>item._id===targetId);
     const effectRows=(item:Record<string,unknown>)=>(Array.isArray(item.effects)?item.effects:[]).map(record);
@@ -64,14 +66,22 @@ export function enchantmentRiderDriver(req:ModuleServerRequest,actorId:string,ta
             if(!rootId)return reject();
             if(step.kind==='create-rider-document'){
                 const copy=documents?.copies[Number(step.id.slice(5))];if(!copy)return reject();
-                const data=structuredClone(copy.data);
-                if(copy.kind==='item'){
+                let data=structuredClone(copy.data);
+                if(copy.ownerCopy!==undefined){
+                    const ownerId=copyIds.get(copy.ownerCopy),owner=(Array.isArray(expected.items)?expected.items:[]).map(record).find(row=>row._id===ownerId);
+                    const activities=documents?.copies[copy.ownerCopy].activities;
+                    if(!owner||!activities||!copy.activityId)return reject();
+                    data=createSpellCache(actorId,{...owner,system:{...record(owner.system),activities}},copy.activityId,data);
+                }
+                // Reverse links also make an acknowledged-or-lost cache
+                // discoverable before its activities/forward links are attached.
+                {
                     const origin=`Actor.${actorId}.Item.${targetId}.ActiveEffect.${rootId}`;
-                    data.flags={...record(data.flags),dnd5e:{...record(record(data.flags).dnd5e),dependentOn:origin,enchantment:{...record(record(record(data.flags).dnd5e).enchantment),origin}}};
+                    data.flags={...record(data.flags),dnd5e:{...record(record(data.flags).dnd5e),dependentOn:origin,...(copy.kind==='item'?{enchantment:{...record(record(record(data.flags).dnd5e).enchantment),origin}}:{})}};
                 }
                 const result=await req.runtime.documents.items.create({type:'Actor',id:actorId},data),id=text(result._id);
                 if(!id||(Array.isArray(expected.items)&&expected.items.some(row=>record(row)._id===id))||!contains(result,data))return reject();
-                pending.items=[...(Array.isArray(pending.items)?pending.items:[]),structuredClone(result)];if(copy.kind==='spell')cacheIds.push(id);
+                pending.items=[...(Array.isArray(pending.items)?pending.items:[]),structuredClone(result)];copyIds.set(Number(step.id.slice(5)),id);if(copy.kind==='spell')cacheIds.push(id);
                 return {ids:[`Actor.${actorId}.Item.${id}`]};
             }
             if(step.id==='link-documents'){
@@ -83,6 +93,17 @@ export function enchantmentRiderDriver(req:ModuleServerRequest,actorId:string,ta
                 if(!data)return reject();
                 next.effects=effectRows(next).map(effect=>effect._id===rootId?data:effect);
                 return {ids:[`Actor.${actorId}.Item.${targetId}.ActiveEffect.${rootId}`]};
+            }
+            if(step.kind==='restore-granted-activities'){
+                const index=Number(step.id.slice(8)),copy=documents?.copies[index],id=copyIds.get(index);
+                const owner=(Array.isArray(expected.items)?expected.items:[]).map(record).find(row=>row._id===id);
+                if(!id||!owner||!copy?.activities||Object.keys(record(record(owner.system).activities)).length)return reject();
+                const patch=Object.fromEntries(Object.entries(copy.activities).map(([key,data])=>[`system.activities.${key}`,data]));
+                const result=await req.runtime.documents.items.update({type:'Actor',id:actorId},id,patch);
+                const updated=acknowledgedDocumentUpdate(owner,result,patch);
+                if(!updated)return reject();
+                pending.items=(Array.isArray(pending.items)?pending.items:[]).map(row=>record(row)._id===id?updated:row);
+                return {ids:[`Actor.${actorId}.Item.${id}`]};
             }
             if(step.id==='activities'){
                 const existing=record(record(item.system).activities),used=new Set(Object.keys(existing));

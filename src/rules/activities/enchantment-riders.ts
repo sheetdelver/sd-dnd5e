@@ -82,7 +82,7 @@ export function enchantmentRiders(item:Record<string,unknown>, profile:Record<st
 
 /** Native EnchantmentData.collectRiders/createWithContents for a single
  * non-container item. Additional documents/advancement need a separate workflow. */
-export function enchantmentItemCopy(source:Record<string,unknown>):Record<string,unknown>{
+export function enchantmentItemCopy(source:Record<string,unknown>,allowCast=false):Record<string,unknown>{
     const data=record(source.system),flags=record(record(source.flags).dnd5e);
     if(!['weapon','equipment','consumable','tool','loot','feat'].includes(String(source.type))||data.identified===false)
         throw Error('Choose a readable ordinary item or feature; containers and other grant types need Foundry.');
@@ -96,7 +96,7 @@ export function enchantmentItemCopy(source:Record<string,unknown>):Record<string
     // Native item creation only creates additional activity documents for Cast.
     // Summon/Transform definitions are inert until used; retain them and qualify
     // their attached effects below. Nested enchantment grants stay unsupported.
-    if(Object.values(activities).some(raw=>['cast','enchant'].includes(String(record(raw).type))))
+    if(Object.values(activities).some(raw=>record(raw).type==='enchant'||!allowCast&&record(raw).type==='cast'))
         throw Error('This granted item has nested spell or item grants; create it in Foundry.');
     if(source.effects!==undefined&&!Array.isArray(source.effects))throw Error('The granted item effects are malformed.');
     const effects=(Array.isArray(source.effects)?source.effects:[]).map(record);

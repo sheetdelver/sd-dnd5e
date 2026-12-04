@@ -3439,3 +3439,18 @@ Native copy logic was inspected; live/native client hooks remain unverified.
 Recovery inspection now recognizes native `loseAll` schedules, including
 Overchannel's long-rest reset, consistently with the existing shared rest plan.
 Unknown types remain unresolved; inspection performs no write or recovery.
+
+### Granted items with linked casting
+
+Ordinary enchantment-granted items can contain Cast activities. The existing
+caller-bound resolver qualifies their spell sources before staging. The journal
+creates the item without activities, creates each spell cache against its
+receipted ID, restores activities after confirmation, then enables the root.
+Shared cache construction preserves casting overrides and exact source identity.
+Reverse root references exist from cache creation, so partial staging can be
+removed without relying on a missing activity or a browser hook. Shared cleanup
+removes caches before granting items. Uncertain operations never repeat writes.
+Containers, advancement choices, recursive spell sources and nested enchantments
+remain unavailable. The total copy graph is bounded to32 entries. Native hook
+verification and its browser-precreation distinction are recorded in the
+module rules audit; no Core/SDK or UI contract changed.

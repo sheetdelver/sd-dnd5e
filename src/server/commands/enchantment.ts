@@ -58,7 +58,7 @@ export class EnchantmentCommands {
         if(bundled)return this.view(await this.journal.executeReviewed(req,actorId,operationId,plan=>enchantmentRiderDriver(req,actorId,targetId,change.payload!,change.riders!,plan,
             async()=>{req.runtime.world!.assertRevision(rules.identity!.contextRevision);
                 if(linked&&!await enchantmentSourcesCurrent(req,linked.receipts))return 'Linked enchantment source changed; refresh the preview.';
-                if(documents&&!await riderDocumentsCurrent(req,documents))return 'Source spell changed; select the enchantment again.';
+                if(documents&&!await riderDocumentsCurrent(req,documents))return 'Granted source changed; select the enchantment again.';
                 req.runtime.world!.assertRevision(rules.identity!.contextRevision);return null;},documents)));
         const matches = (row: unknown) => {
             const effect = record(row), data = record(effect.system), expected = record(change.payload?.system);

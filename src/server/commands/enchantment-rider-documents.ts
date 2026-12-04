@@ -8,7 +8,7 @@ import {characterFingerprint} from './document-changes';
 
 export interface RiderDocuments {
     activityIds:Map<string,string>;
-    copies:{kind:'spell'|'item';uuid:string;sourceHash:string;data:Record<string,unknown>}[];
+    copies:{kind:'spell'|'item';uuid:string;sourceHash:string;data:Record<string,unknown>;ownerCopy?:number;activityId?:string;activities?:Record<string,unknown>}[];
 }
 /** Resolve caller-readable sources before staging any writes. Item grants preserve native mechanics and exclude
  * additional document/advancement workflows. Precreate spell caches
@@ -26,27 +26,48 @@ export async function prepareRiderDocuments(req:ModuleServerRequest,actor:Record
         const uuid=text(record(row.data.spell).uuid);
         if(!uuid)throw Error('The granted Cast activity needs an exact source spell.');
         const source=(await callerItemSource(req.runtime,uuid)).source;
-        // Spell templates may contain use-time effects, but creating a cache
-        // must not activate transferred grants or recursively create more items.
-        const effects=Array.isArray(source.effects)?source.effects.map(record):[];
-        const dependent=(document:Record<string,unknown>)=>{
-            const flags=record(record(document.flags).dnd5e);
-            return !!flags.dependentOn||flags.dependents!==undefined&&(!Array.isArray(flags.dependents)||flags.dependents.length>0);
-        };
-        if(dependent(source)||effects.some(effect=>effect.transfer!==false||dependent(effect))
-            ||Object.values(record(record(source.system).activities)).some(raw=>record(raw).type==='cast'||dependent(record(raw))))
-            throw Error('This linked spell has automatic grants or nested spell copies; create this enchantment in Foundry.');
+        qualifySpell(source);
         const id=activityIds.get(row.sourceId)!;
         const item={...target,system:{...record(target.system),activities:{...existing,[id]:row.data}}};
         copies.push({kind:'spell',uuid,sourceHash:characterFingerprint(source),data:createSpellCache(String(actor._id),item,id,source)});
     }
     for(const uuid of riders.items){
         const source=(await callerItemSource(req.runtime,uuid)).source;
-        copies.push({kind:'item',uuid,sourceHash:characterFingerprint(source),data:enchantmentItemCopy(source)});
+        const data=enchantmentItemCopy(source,true),activities=record(record(data.system).activities);
+        const casts=Object.entries(activities).filter(([,raw])=>record(raw).type==='cast');
+        const ownerCopy=copies.length;
+        copies.push({kind:'item',uuid,sourceHash:characterFingerprint(source),data,...(casts.length?{activities:structuredClone(activities)}:{})});
+        for(const [activityId,raw] of casts){
+            const spellUuid=text(record(record(raw).spell).uuid);
+            if(!spellUuid)throw Error('The granted Cast activity needs an exact source spell.');
+            const spell=(await callerItemSource(req.runtime,spellUuid)).source;qualifySpell(spell);
+            // Validate casting settings before any writes. The actual cache is
+            // bound to the SDK-receipted item ID, never the source or a guessed ID.
+            createSpellCache(String(actor._id),{...data,_id:'validation'},activityId,spell);
+            copies.push({kind:'spell',uuid:spellUuid,sourceHash:characterFingerprint(spell),data:spell,ownerCopy,activityId});
+        }
+        if(casts.length)data.system={...record(data.system),activities:{}};
+        if(copies.length+riders.effects.length+riders.activities.length>32)throw Error('The enchantment has too many attached documents for one operation.');
     }
     return {activityIds,copies};
 }
 export async function riderDocumentsCurrent(req:ModuleServerRequest,documents:RiderDocuments):Promise<boolean>{
     for(const copy of documents.copies)if(characterFingerprint((await callerItemSource(req.runtime,copy.uuid)).source)!==copy.sourceHash)return false;
     return true;
+}
+
+/** Copying a cache must not execute transferred effects or recursively grant
+ * more items. Shared by direct and item-owned Cast riders. */
+function qualifySpell(source:Record<string,unknown>):void {
+    if(source.effects!==undefined&&!Array.isArray(source.effects))throw Error('The source spell effects are malformed.');
+    const activities=record(source.system).activities;
+    if(activities!==undefined&&(!activities||typeof activities!=='object'||Array.isArray(activities)))throw Error('The source spell activities are malformed.');
+    const effects=Array.isArray(source.effects)?source.effects.map(record):[];
+    const dependent=(document:Record<string,unknown>)=>{
+        const flags=record(record(document.flags).dnd5e);
+        return !!flags.dependentOn||flags.dependents!==undefined&&(!Array.isArray(flags.dependents)||flags.dependents.length>0);
+    };
+    if(dependent(source)||effects.some(effect=>effect.transfer!==false||dependent(effect))
+        ||Object.values(record(activities)).some(raw=>record(raw).type==='cast'||dependent(record(raw))))
+        throw Error('This linked spell has automatic grants or nested spell copies; create this enchantment in Foundry.');
 }

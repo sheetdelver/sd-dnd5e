@@ -4,6 +4,29 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## December4 — casting item grants
+
+Enchantment-granted ordinary items may now contain Cast activities. All spell
+sources are caller-authorized and qualified before writes. The existing journal
+stages the item without activities, binds its caches to the receipted item ID,
+attaches the activities after exact cache confirmation, then enables the root.
+The same resolver and spell-copy rules serve direct and item-owned Cast grants.
+The complete bundle remains bounded to32 copied documents/activities/effects.
+
+Caches now carry a reverse cleanup reference from creation, including direct
+Cast grants. An interrupted operation remains removable before forward links or
+activities exist. The shared rest/removal graph deletes caches before their item;
+uncertain writes never replay. Source revision/permission changes stop execution.
+Containers, advancement choices, recursive spell copies and nested enchantments
+remain separate; no inferred source lookup or new host contract was introduced.
+
+The new regression failed before implementation. Enchantment, spell-cache and
+recovery suites and541-file typing pass. [Native hook observations](evidence/2026-12-04-casting-item-grants.json)
+confirm one cache before/after activation and complete removal, with disposable
+actor cleanup and logout. Browser precreation forcibly enables enchantments, so
+that check explicitly establishes the disabled state used by SDK direct writes;
+it is not a live module-command claim. This narrows H1/H2/G7 without a parity claim.
+
 ## December4 — shared Set operations
 
 Initial and final Actor effects and item enchantments now use the same Set

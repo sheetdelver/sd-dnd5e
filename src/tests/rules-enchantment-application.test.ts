@@ -568,11 +568,77 @@ console.log('Enchantment item grants: caller-readable source, preserved item mec
  assert.equal((await commands.apply(f.req,'hero','creature-remove','infusion','enchant','armor','profile','remove')).phase,'confirmed');
  assert.ok(!f.actor().items!.some(i=>i._id==='giftcopy'));
 }
-for(const kind of ['cast','enchant']){
- const f=itemRiderFixture();f.gift.system.activities.nested={type:kind};
- await assert.rejects(new EnchantmentCommands(new CommandJournal()).apply(f.req,'hero',kind,'infusion','enchant','armor','profile','apply'),/nested/);
- assert.equal(f.writes(),0);
+// Granted items with Cast activities stage their caches before attaching the
+// activities, exactly as direct Cast riders do. A lost write never repeats.
+function castingItemFixture(){
+ const f=itemRiderFixture(),get=f.req.runtime.documents.get;
+ f.gift.system.activities.cast={_id:'cast',type:'cast',name:'Gift spell',spell:{uuid:'Item.bolt',level:1,properties:[]},consumption:{targets:[]}};
+ const spell:any={_id:'bolt',uuid:'Item.bolt',type:'spell',name:'Bolt',system:{level:1,properties:[],activities:{}},effects:[]};
+ let deny=false,lose=false,change=false,reads=0;
+ f.req.runtime.documents.get=async(type,id,options)=>{
+  if(type!=='Item'||id!=='bolt')return get(type,id,options);
+  assert.equal(options?.minOwnership,'observer');reads++;
+  return deny?null:{...structuredClone(spell),...(change&&reads>1?{name:'Changed spell'}:{})};
+ };
+ const create=f.req.runtime.documents.items.create;
+ f.req.runtime.documents.items.create=async(parent,data)=>{
+  if(data.type!=='spell'){
+   assert.equal(Object.values(record(record(data.system).activities)).some(raw=>record(raw).type==='cast'),false,'No automatic cache creation during staging');
+   return create(parent,data);
+  }
+  f.events.push('cache');assert.equal(f.target.effects[0].disabled,true);
+  assert.equal(record(record(data.flags).dnd5e).cachedFor,'.Item.giftcopy.Activity.cast');
+  const copy={...structuredClone(data),_id:'giftspell'};f.actor().items!.push(copy as any);
+  if(lose)throw Error('Lost nested cache acknowledgement');return copy;
+ };
+ f.req.runtime.documents.items.update=async(parent,id,patch)=>{
+  assert.equal(id,'giftcopy');f.events.push('activities');
+  const gift=f.actor().items!.find(row=>row._id===id)!;
+  for(const [key,value] of Object.entries(patch)){
+   assert.ok(key.startsWith('system.activities.'));
+   const activity=record(value),activityId=key.slice('system.activities.'.length);
+   if(activity.type==='cast')assert.equal(f.actor().items!.filter(row=>record(record(row.flags).dnd5e).cachedFor===`.Item.${id}.Activity.${activityId}`).length,1,'Native update hook sees one exact cache');
+   record(record(gift.system).activities)[activityId]=structuredClone(value);
+  }
+  return structuredClone(gift);
+ };
+ const del=f.req.runtime.documents.items.delete;
+ f.req.runtime.documents.items.delete=async(parent,id)=>{
+  if(id!=='giftspell')return del(parent,id);
+  f.events.push('remove-cache');f.actor().items=f.actor().items!.filter(row=>row._id!==id);
+ };
+ return {...f,spell,denySpell:()=>{deny=true;},loseSpell:()=>{lose=true;},changeSpell:()=>{change=true;}};
 }
+{
+ const f=castingItemFixture(),commands=new EnchantmentCommands(new CommandJournal()),before=JSON.stringify([f.gift,f.spell]);
+ assert.equal((await commands.apply(f.req,'hero','casting-item','infusion','enchant','armor','profile','apply')).phase,'confirmed');
+ const prepared=context(f.actor()),spell=prepared.owned.find(row=>row._id==='giftspell')!;
+ assert.equal(linkedSpell(prepared,spell).reason,undefined);
+ assert.deepEqual(f.events,['item','cache','link','activities','enable']);
+ assert.equal(JSON.stringify([f.gift,f.spell]),before);
+ await commands.apply(f.req,'hero','casting-item','infusion','enchant','armor','profile','apply');assert.equal(f.events.length,5);
+ assert.equal((await commands.apply(f.req,'hero','casting-item-remove','infusion','enchant','armor','profile','remove')).phase,'confirmed');
+ assert.ok(!f.actor().items!.some(row=>['giftcopy','giftspell'].includes(String(row._id))));
+ assert.ok(f.events.indexOf('remove-cache')<f.events.indexOf('remove-item'));
+}
+for(const fault of ['denied','changed','lost','nested','enchant']){
+ const f=castingItemFixture(),commands=new EnchantmentCommands(new CommandJournal());
+ if(fault==='denied')f.denySpell();else if(fault==='changed')f.changeSpell();else if(fault==='lost')f.loseSpell();
+ else if(fault==='nested')f.spell.system.activities.nested={type:'cast',spell:{uuid:'Item.other'}};
+ else f.gift.system.activities.enchant={type:'enchant'};
+ if(['denied','nested','enchant'].includes(fault)){
+  await assert.rejects(commands.apply(f.req,'hero',fault,'infusion','enchant','armor','profile','apply'));assert.equal(f.writes(),0);
+ }else{
+  const result=await commands.apply(f.req,'hero',fault,'infusion','enchant','armor','profile','apply');
+  assert.notEqual(result.phase,'confirmed');assert.ok(!f.events.includes('enable'));
+  const count=f.events.length;await commands.apply(f.req,'hero',fault,'infusion','enchant','armor','profile','apply');assert.equal(f.events.length,count);
+  if(fault==='lost'){
+   assert.equal((await commands.apply(f.req,'hero','cleanup-lost-cache','infusion','enchant','armor','profile','remove')).phase,'confirmed');
+   assert.ok(!f.actor().items!.some(row=>['giftcopy','giftspell'].includes(String(row._id))),'Interrupted staging still exposes the exact cleanup graph');
+  }
+ }
+}
+
 
 {
  const a=structuredClone(actor);a.items[2].system.proficient=0;

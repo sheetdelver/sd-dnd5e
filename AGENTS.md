@@ -343,3 +343,9 @@ Native first evaluation is initial for statuses/initial changes, final for
 final-only changes, and after final preparation for inert parent profiles.
 Preserve a condition already evaluated initially when applying final changes.
 December4 live evidence supersedes the initial-only creation-probe assumption.
+
+Ordinary enchantment item grants may include Cast activities. Reuse the shared
+source resolver/cache builder and journal: empty activity staging, receipted owner
+ID, caches, activity restoration, root activation. Reverse cache cleanup links
+must exist before forward references; do not rely on browser hooks or replay a
+lost receipt. Container/advancement/recursive grants remain separate.
