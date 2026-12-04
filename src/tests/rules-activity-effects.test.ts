@@ -582,3 +582,18 @@ for(const scenario of ['after-final','final-change','initial-change']){
  assert.equal(prepared.effectApplicationState!({type:'base',system:{conditions:JSON.stringify({k:'abilities.str.value',v:10}),changes:[]}}).active,true,'The private source snapshot cannot be changed after preparation');
  assert.equal(Object.hasOwn(prepared.actor,'effectApplicationState'),false,'No callback is serialized into actor source');
 }
+
+// Native6.1.2 creation hooks read completed immunity, including the incoming
+// parent's initial/final changes. Suppressed conditions persist without Prone.
+for(const phase of ['initial','final'])for(const remove of [false,true]){
+ const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),friend=f.actors.get('friend');
+ friend.system.traits={...friend.system.traits,ci:{value:remove?['unconscious']:[]}};
+ const source=f.actors.get('hero').items.at(-1).effects[0];
+ source.system.changes=[{key:'system.traits.ci.value',type:remove?'subtract':'add',value:'unconscious',phase}];
+ source.system.rider={statuses:['unconscious']};
+ const preview=await commands.preview(f.req,'hero',selection);
+ assert.equal(preview.choice.profiles[0].unavailable,undefined,`Prospective immunity ${phase}/${remove}`);
+ assert.equal((await commands.apply(f.req,'hero','prospective-immunity',selection,'profile',preview.token)).phase,'confirmed');
+ assert.deepEqual(friend.effects.filter((e:any)=>e.type==='condition').map((e:any)=>e.system.type),remove?['unconscious','prone']:['unconscious']);
+}
+console.log('Prospective condition immunity: initial/final add/remove and native rider cascade PASS');

@@ -36,8 +36,8 @@ Server ownership, freshness, journaling and SDK writes stay outside the rules la
 Creation-only riders use a private original-source probe through the shared
 preparation pipeline. Known-false conditions and antimagic suppress rider hooks;
 unknown applicability stays unavailable. Existing projected bonuses are never
-prepared twice. Changing rider immunity and external lifecycle handling remain
-separate. Re-enabling an existing copy does not recreate removed conditions.
+prepared twice. Prospective rider batches use completed immunity; external
+lifecycle handling remains separate. Re-enabling an existing copy does not recreate removed conditions.
 Effect conditions keep their native first-evaluation phase. Shared preparation
 retains initial results across final changes; inert profiles first check their
 conditions against completed values before running creation-only hooks.
@@ -563,8 +563,9 @@ native acceptance. See the [preset evidence](../../docs/audits/evidence/2026-12-
 New preset creation also qualifies condition immunity before its active-only
 hooks. A stored immune Unconscious condition is created but does not create Prone
 or prompt concentration cleanup; an immune Prone child is still created and remains
-suppressed. Changing/malformed immunity requires prospective preparation and stays
-unavailable. This distinction follows native ConditionData.isSuppressed and
+suppressed. Changing immunity now uses the private original-source probe with the incoming
+parent and native rider batches. The condition getter reads completed initial/final
+immunity; unknown or malformed immunity stays unavailable. This distinction follows native ConditionData.isSuppressed and
 ActiveEffect5e._onCreateOperation; it does not suppress unrelated raw base statuses.
 Focused command tests cover immunity, independent child creation and zero-write
 rejection of unresolved immunity. No live/native hook acceptance is claimed.

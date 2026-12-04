@@ -1,0 +1,76 @@
+{
+  "rows": [
+    {
+      "phase": "initial",
+      "remove": false,
+      "parentActive": true,
+      "immunity": [
+        "unconscious"
+      ],
+      "conditions": [
+        {
+          "type": "unconscious",
+          "active": false
+        }
+      ]
+    },
+    {
+      "phase": "initial",
+      "remove": true,
+      "parentActive": true,
+      "immunity": [],
+      "conditions": [
+        {
+          "type": "unconscious",
+          "active": true
+        },
+        {
+          "type": "prone",
+          "active": true
+        }
+      ]
+    },
+    {
+      "phase": "final",
+      "remove": false,
+      "parentActive": true,
+      "immunity": [
+        "unconscious"
+      ],
+      "conditions": [
+        {
+          "type": "unconscious",
+          "active": false
+        }
+      ]
+    },
+    {
+      "phase": "final",
+      "remove": true,
+      "parentActive": true,
+      "immunity": [],
+      "conditions": [
+        {
+          "type": "unconscious",
+          "active": true
+        },
+        {
+          "type": "prone",
+          "active": true
+        }
+      ]
+    }
+  ],
+  "cleaned": true,
+  "loggedOut": true,
+  "nativeVersion": "6.1.2",
+  "foundryVersion": "14.371",
+  "method": "Native local Actor.createEmbeddedDocuments and active getters; independent fixtures compare module previews and command journals. No live SDK application claim.",
+  "operation": "subtract",
+  "scope": "Incoming parent adds/removes condition immunity in either preparation phase; four observations. Disposable actor deleted and account logged out.",
+  "sources": {
+    "condition.mjs": "18c7d269e9abc1be4f0fde73dc1ba9fdee654f83f38a1e8096c25f0e0afe4acd",
+    "active-effect.mjs": "4d5c8a1ea45adcecd2309a7e063fd2ee921f49bae92a7edd93a6187a32d5d650",
+    "native-active-effect-data-model.mjs": "181300d04d19b26358372477aa6ebc278f3bc904606ea83d9917ba7963b36a5f"
+  }
+}

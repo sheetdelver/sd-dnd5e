@@ -4,6 +4,22 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## December4 — prospective condition immunity
+
+Activity-effect and configured-form previews now resolve application substitutions
+before checking creation hooks. The private source probe prepares the incoming
+parent and each native rider batch together. Initial/final immunity changes can
+suppress a newly created condition's hooks without preventing its creation; removal
+of immunity permits its independent descendants. Unknown immunity stays unavailable.
+Existing canonical conditions remain untouched and no external graph is inferred.
+
+[Four live native observations](evidence/2026-12-04-prospective-immunity.json)
+verify Unconscious immunity added/removed in both phases and the resulting Prone
+cascade. Disposable actors were removed and the account logged out. The same
+regression failed on5541c08, then passed with the shared change. Both affected
+activity/form suites and541-file typing pass. This narrows A8/E6/H7; it is not full
+native parity or live SDK command acceptance. No UI/SDK/version change.
+
 ## December4 — native phase correction
 
 Live Foundry14.371/D&D6.1.2 verification exposed an error in the first creation

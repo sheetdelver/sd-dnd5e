@@ -3359,9 +3359,8 @@ antimagic suppression.
 False predicates still allow the parent document to be created, without active-only
 riders; unknown applicability stays unavailable. The temporary identity never
 reaches a write or a published actor/model. This is a pure request-local projection,
-not a second world cache, transport or native-client runtime. Prospective changes
-to rider immunity, concentration capacity and external hooks remain separately
-gated; qualifying parent activation does not assert full prospective preparation.
+not a second world cache, transport or native-client runtime. Prospective rider batches also qualify completed condition immunity. Changes
+to concentration capacity and external hooks remain separately gated; qualifying parent activation does not assert full prospective preparation.
 
 ### Independent condition rider presets
 
@@ -3408,8 +3407,9 @@ native acceptance. See the [preset evidence](audits/evidence/2026-12-03-cascadin
 New preset creation also qualifies condition immunity before its active-only
 hooks. A stored immune Unconscious condition is created but does not create Prone
 or prompt concentration cleanup; an immune Prone child is still created and remains
-suppressed. Changing/malformed immunity requires prospective preparation and stays
-unavailable. This distinction follows native ConditionData.isSuppressed and
+suppressed. Changing immunity now uses the private original-source probe with the incoming
+parent and native rider batches. The condition getter reads completed initial/final
+immunity; unknown or malformed immunity stays unavailable. This distinction follows native ConditionData.isSuppressed and
 ActiveEffect5e._onCreateOperation; it does not suppress unrelated raw base statuses.
 Focused command tests cover immunity, independent child creation and zero-write
 rejection of unresolved immunity. No live/native hook acceptance is claimed.

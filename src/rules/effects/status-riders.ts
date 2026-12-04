@@ -43,9 +43,16 @@ export function statusRiderPlan(effect:Record<string,unknown>,target:Record<stri
     }
     if(target.effects!==undefined&&!Array.isArray(target.effects))throw Error('Recipient effects are unavailable.');
     const planned:Record<string,unknown>[]=[];
-    // Set iteration includes appended descendants. Direct riders are planned
-    // first, then newly created presets' riders, matching native batch hooks.
-    for(const status of requested){
+    // Native creates one batch of direct riders before running their hooks.
+    // Simulate those batches against the same original source, so a parent or
+    // status-dependent effect can change the immunity seen by a descendant.
+    let batch=[...requested];
+    while(batch.length){
+      const fresh=batch.filter(status=>!(Array.isArray(target.effects)?target.effects:[]).some(raw=>record(raw)._id===independentConditionPreset(status)!._id));
+      const added=fresh.map(status=>independentConditionPreset(status)!);
+      const preceding=[...planned];
+      const next:string[]=[];
+      for(const status of batch){
         const preset=independentConditionPreset(status)!;
         const existing=(Array.isArray(target.effects)?target.effects:[]).filter(raw=>record(raw)._id===preset._id);
         if(existing.length>1)throw Error(`The canonical ${preset.name} condition is ambiguous.`);
@@ -54,14 +61,18 @@ export function statusRiderPlan(effect:Record<string,unknown>,target:Record<stri
         // concentration and descendant hooks do not run.
         const lifecycle=conditionPresetRiders(status).length>0
             ||(preset.statuses as string[]).some(value=>value==='incapacitated'||value==='dead');
-        const suppressed=lifecycle&&presetSuppressed(status,effect,target);
+        const state=lifecycle&&probe?probe(preset,{added:[effect,...preceding,...added.filter(row=>row._id!==preset._id)]}):undefined;
+        if(state?.active===null)throw Error(state.reason??'Condition rider applicability is unavailable.');
+        const suppressed=lifecycle&&(state?state.active===false:presetSuppressed(status,effect,target));
         // The preset's initial Exhaustion level1 has no secondary status. Raw
         // Exhaustion sets remain unsupported by the base-effect status guard.
         if(!suppressed&&record(preset.system).type!=='exhaustion'){
             const issue=staticStatusApplicationIssue(preset.statuses,concentration,true);if(issue)throw Error(issue);
         }
         planned.push(preset);
-        if(!suppressed)for(const child of conditionPresetRiders(status))requested.add(child);
+        if(!suppressed)for(const child of conditionPresetRiders(status))if(!requested.has(child)){requested.add(child);next.push(child);}
+      }
+      batch=next;
     }
     return planned;
 }
