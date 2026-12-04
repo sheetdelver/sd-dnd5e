@@ -333,3 +333,9 @@ keep numeric clocks, other expiry events and external dependencies separate.
 Independent condition riders are creation-only. Re-enabling an existing effect
 or form must not recreate removed conditions or advertise new rider writes.
 The December4 native-hook evidence supersedes the earlier re-enable expectation.
+
+Creation-only riders may use qualified initial predicates through the recipient's
+private original-source probe. Reuse the preparation pipeline; never prepare
+context.actor a second time. False/antimagic-suppressed parents create no riders;
+unknown applicability stays unavailable. Prospective rider immunity and external
+lifecycle handling remain separate gaps.

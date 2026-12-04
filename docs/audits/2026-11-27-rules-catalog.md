@@ -4,6 +4,26 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## December4 — source-based creation applicability
+
+Activity effects and configured forms now qualify new-parent activation through
+a request-local copy of the recipient's original authorized source and the shared
+preparation pipeline. Supported initial predicates and antimagic suppression
+control creation-only riders. Known-false conditions create the parent without
+riders; unqualified inputs stop before writes. Existing bonuses are never applied
+twice, and changing the caller's source after preparation cannot alter the private
+snapshot. No callback or temporary effect identity enters stored actor data.
+
+[Installed method observations](evidence/2026-12-04-creation-applicability.json)
+verify first-evaluation predicate caching and antimagic suppression, with explicit
+data/helper seams. Combined with the creation-hook evidence below, these support
+the bounded behavior; they do not establish complete native preparation parity.
+The corrected native-shaped conditional regression fails against the committed
+planner and passes after implementation. Activity/form command checks cover true,
+false and unknown conditions, suppression, original-source integrity and no bonus
+duplication. Prospective rider immunity, capacity changes, unknown target/origin
+data and external lifecycle hooks remain open. No Core/SDK/UI layout changes.
+
 ## December4 — creation-only condition riders
 
 Re-enabling an existing activity effect or configured form now updates only that

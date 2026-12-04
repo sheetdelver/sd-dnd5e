@@ -3335,7 +3335,7 @@ Rider creation belongs to new effect creation. Re-enabling an existing activity
 effect or form does not rerun those hooks or recreate independently removed
 conditions. Preview summaries and journal steps share that distinction.
 
-Permanent unconditional Unconscious base profiles share a rider plan across
+Qualified Unconscious base profiles share a rider plan across
 activity effect application and configured forms. The command journal creates
 Prone with its native canonical16-character ID using SDK keepId, after confirming
 the parent write. Existing canonical Prone effects are preserved even if disabled;
@@ -3345,6 +3345,18 @@ Explicit `system.rider.statuses` lists use the ordinary binary preset table
 below; implicit and explicit requests are deduplicated. Other explicit/custom
 riders and timed/concentration lifecycle work remain outside this bounded path.
 Raw parent status sets are not expanded into guessed condition presets.
+
+`effects/application-state.ts` retains a private authorized source snapshot in
+each prepared request context. Creation previews and plans can prepare a candidate
+effect through the same pipeline used for character reads. They never feed an
+already projected actor back into preparation. The initial effect plan qualifies
+parent activation, including supported predicates and antimagic suppression.
+False predicates still allow the parent document to be created, without active-only
+riders; unknown applicability stays unavailable. The temporary identity never
+reaches a write or a published actor/model. This is a pure request-local projection,
+not a second world cache, transport or native-client runtime. Prospective changes
+to rider immunity, concentration capacity and external hooks remain separately
+gated; qualifying parent activation does not assert full prospective preparation.
 
 ### Independent condition rider presets
 

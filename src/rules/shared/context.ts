@@ -11,8 +11,11 @@ import type { CatalogOptions } from '../model';
 import { advancements, resolveScales, rebuildDiceScale, type ScaleResult } from './progression';
 import { number, record, text } from './source';
 import type { ConditionState } from './conditions';
+import type {EffectApplicationProbe} from '../effects/application-state';
 
 export interface RulesContext {
+    /** Private source-based creation probe; never a prepared Actor or a world cache. */
+    effectApplicationState?:EffectApplicationProbe;
     creatureTypePrepared?: boolean;
     experiencePrepared?: boolean;
     preparedClassHitDice?: Map<Record<string,unknown>,ReturnType<typeof classHitDice>>;

@@ -52,19 +52,19 @@ export function activityEffectChoice(context:RulesContext,target:RulesContext,it
         let issue=relevant==null?'The profile’s relevant level is unavailable.':['min','max'].some(key=>bounds[key]!=null&&bounds[key]!==''&&number(bounds[key])===null)?'The profile level bounds are malformed.':undefined;
         if(!issue&&relevant!=null&&(min!==null&&relevant<min||max!==null&&relevant>max))return [];
         const resolved=effectSource(context,item,ref,sources),{source,uuid,key}=resolved;
-        issue??=resolved.unavailable??(source?permanentActorEffectIssue(source,false,target.conditions?.concentration,target.actor):undefined);
+        issue??=resolved.unavailable??(source?permanentActorEffectIssue(source,false,target.conditions?.concentration,target.actor,target.effectApplicationState):undefined);
         if(effectHasContent(ref.riders))issue='This profile has attached documents; apply it in Foundry.';
         const existing=existingEffect(target,uuid,key);
         if(existing.length>1)issue='Multiple copies match this source effect; reconcile them in Foundry.';
         if(existing[0]&&!documentId(existing[0]._id))issue='The existing effect identity is unavailable.';
-        if(existing[0])issue??=permanentActorEffectIssue(existing[0],true,target.conditions?.concentration,target.actor);
+        if(existing[0])issue??=permanentActorEffectIssue(existing[0],true,target.conditions?.concentration,target.actor,target.effectApplicationState);
         if(existing[0]&&!issue){
             const graph=ownedEffectRemoval(target.actor,`Actor.${target.actor._id}.ActiveEffect.${existing[0]._id}`);
             if(graph.exclusions.length||graph.order.length!==1)issue='This effect has dependent documents; manage it in Foundry.';
         }
         let changes:unknown=[];
         if(!issue&&source)try{changes=existing[0]?record(existing[0].system).changes:effectApplicationChanges(context,item,target.actor,record(source.system).changes,activity,target);}catch(error){issue=(error as Error).message;}
-        return [{id:String(ref._id),label:source&&!record(source.system).isConcealed?text(source.name)??'Unnamed effect':'Unavailable effect',changes:[...details(changes),...(!issue&&source?[...effectApplicationDurationSummary(existing[0]??source),...statusApplicationSummary(existing[0]??source,target.conditions?.concentration,true),...(existing[0]?[]:statusRiderPlan(source,target.actor,target.conditions?.concentration).map(statusRiderSummary))]:[])],...(existing[0]?{existingId:String(existing[0]._id)}:{}),...(issue?{unavailable:issue}:{})}];
+        return [{id:String(ref._id),label:source&&!record(source.system).isConcealed?text(source.name)??'Unnamed effect':'Unavailable effect',changes:[...details(changes),...(!issue&&source?[...effectApplicationDurationSummary(existing[0]??source),...statusApplicationSummary(existing[0]??source,target.conditions?.concentration,true),...(existing[0]?[]:statusRiderPlan(source,target.actor,target.conditions?.concentration,target.effectApplicationState).map(statusRiderSummary))]:[])],...(existing[0]?{existingId:String(existing[0]._id)}:{}),...(issue?{unavailable:issue}:{})}];
     });
     return {itemId,activityId,label:text(activity.name)??itemName(item),targetId:String(target.actor._id),levels:selected.levels.map(value=>({value:String(value),label:`Level ${value}`})),selectedLevel:selected.selected,profiles,...(unavailable?{unavailable}:{})};
 }
@@ -84,5 +84,5 @@ export function activityEffectPlan(context:RulesContext,target:RulesContext,item
     payload._stats={compendiumSource:null,duplicateSource:null,[key]:uuid};
     payload.system={...record(payload.system),origin,changes:effectApplicationChanges(context,item,target.actor,record(source!.system).changes,activity,target)};
     payload.flags={...record(payload.flags),dnd5e:{...record(record(payload.flags).dnd5e),...flags}};
-    return {label:`Apply ${profile.label}`,payload,riders:statusRiderPlan(payload,target.actor,target.conditions?.concentration)};
+    return {label:`Apply ${profile.label}`,payload,riders:statusRiderPlan(payload,target.actor,target.conditions?.concentration,target.effectApplicationState)};
 }

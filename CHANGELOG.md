@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Qualify conditional effect riders
+
 - Preserve removed condition riders
 
 - Unify effect profile eligibility

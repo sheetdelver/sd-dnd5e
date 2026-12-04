@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-04",
+  "nativeVersion": "6.1.2",
+  "method": "Executed installed AbstractActiveEffectData evaluateCondition/isSuppressed and Filter for a supplied initial snapshot followed by a changed snapshot; executed installed ActiveEffect5e isSuppressed with an inert Core getter for antimagic. Primitive object helpers and replacement-data identity are explicit seams. No complete native Actor preparation or live writes claimed.",
+  "sources": [
+    {
+      "path": "module/data/abstract/active-effect-data-model.mjs",
+      "sha256": "181300d04d19b26358372477aa6ebc278f3bc904606ea83d9917ba7963b36a5f"
+    },
+    {
+      "path": "module/documents/active-effect.mjs",
+      "sha256": "4d5c8a1ea45adcecd2309a7e063fd2ee921f49bae92a7edd93a6187a32d5d650"
+    },
+    {
+      "path": "module/filter.mjs",
+      "sha256": "a906169375c6d1ae9d0684ac58b8a027d08eafe20ca8c0110c3163cc9fb73735"
+    }
+  ],
+  "rows": [
+    {
+      "predicate": {
+        "k": "abilities.str.value",
+        "v": 10
+      },
+      "initialStrength": 10,
+      "laterStrength": 12,
+      "initialSuppressed": false,
+      "laterSuppressed": false
+    },
+    {
+      "predicate": {
+        "k": "abilities.str.value",
+        "v": 12
+      },
+      "initialStrength": 10,
+      "laterStrength": 12,
+      "initialSuppressed": true,
+      "laterSuppressed": true
+    }
+  ],
+  "magicalAntimagicSuppressed": true,
+  "limits": [
+    "Advanced origin/target/scene predicates remain unqualified.",
+    "Changing rider immunity and active concentration cleanup remain separate.",
+    "Creation-only dispatch is independently recorded in 2026-12-04-effect-creation-hooks.json."
+  ]
+}

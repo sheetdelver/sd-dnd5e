@@ -2,6 +2,7 @@ import {constantFilter606} from '../../logic/preparation/constant-filters';
 import {record} from '../shared/source';
 import {staticStatusApplicationIssue} from './status-application';
 import {conditionPresetRiders,independentConditionPreset} from './condition-presets';
+import type {EffectApplicationProbe} from './application-state';
 
 export const statusRiderSummary=(rider:Record<string,unknown>):string=>
     `Also applies ${rider.name}${record(rider.system).type==='exhaustion'?' (level 1)':''} as a separate condition.`;
@@ -20,8 +21,9 @@ function presetSuppressed(status:string,effect:Record<string,unknown>,target:Rec
 }
 /** Native6.1.2 collectRiders creates independent canonical conditions, not
  * dependents of the granting effect. Existing canonical IDs (even disabled) are untouched.
- * Only unconditional permanent base profiles are admitted by the caller. */
-export function statusRiderPlan(effect:Record<string,unknown>,target:Record<string,unknown>,concentration?:number|null):Record<string,unknown>[] {
+ * Creation callers may qualify parent activation from the recipient's original
+ * source snapshot. Without that probe only constant conditions are admitted. */
+export function statusRiderPlan(effect:Record<string,unknown>,target:Record<string,unknown>,concentration?:number|null,probe?:EffectApplicationProbe):Record<string,unknown>[] {
     const system=record(effect.system),raw=system.rider,rider=record(raw),explicit=rider.statuses;
     if(raw!=null&&(typeof raw!=='object'||Array.isArray(raw)||Object.keys(rider).some(key=>key!=='statuses'))
         ||explicit!==undefined&&(!Array.isArray(explicit)||explicit.some(status=>typeof status!=='string'||!independentConditionPreset(status))))
@@ -30,9 +32,15 @@ export function statusRiderPlan(effect:Record<string,unknown>,target:Record<stri
     for(const status of Array.isArray(effect.statuses)?effect.statuses:[])
         for(const rider of conditionPresetRiders(status))requested.add(rider);
     if(!requested.size)return [];
-    const conditions=constantFilter606(system.conditions);
-    if(conditions.status!=='ready'||!conditions.matches)
-        throw Error('Conditional status riders require additional applicability handling.');
+    if(probe){
+        const state=probe(effect);
+        if(state.active===null)throw Error(state.reason??'Effect applicability is unavailable.');
+        if(!state.active)return [];
+    }else{
+        const conditions=constantFilter606(system.conditions);
+        if(conditions.status!=='ready'||!conditions.matches)
+            throw Error('Conditional status riders require additional applicability handling.');
+    }
     if(target.effects!==undefined&&!Array.isArray(target.effects))throw Error('Recipient effects are unavailable.');
     const planned:Record<string,unknown>[]=[];
     // Set iteration includes appended descendants. Direct riders are planned

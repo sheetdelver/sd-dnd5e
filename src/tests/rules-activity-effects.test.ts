@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import creationApplicability from '../../docs/audits/evidence/2026-12-04-creation-applicability.json';
 import {restExpiry} from '../rules/shared/rest-expiry';
 import cascadingPresets from '../../docs/audits/evidence/2026-12-03-cascading-condition-presets.json';
 import secondaryPresets from '../../docs/audits/evidence/2026-12-03-secondary-condition-presets.json';
@@ -522,4 +523,45 @@ for(const row of cascadingPresets.rows){
  assert.equal(activityEffectChoice(context(a),context(actor('friend')),'gift','give').profiles.length,0,'No available profile above an absent class level');
  a.items.push({_id:'hidden-class',type:'class',system:{identifier:'wizard',levels:3,identified:false}});
  assert.ok(activityEffectChoice(context(a),context(actor('friend')),'gift','give').unavailable,'Concealed class data is not known absence');
+}
+
+// Creation hooks evaluate the recipient's initial snapshot, not an already
+// projected actor with its bonuses applied a second time.
+for(const nativeRow of creationApplicability.rows){
+ const match=nativeRow.predicate.v,active=!nativeRow.initialSuppressed;
+ const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal());
+ const friend=f.actors.get('friend'),grant=f.actors.get('hero').items.at(-1).effects[0];
+ friend.effects=[{_id:'strength-bonus',type:'base',system:{changes:[{key:'system.abilities.str.value',type:'add',value:2}]}}];
+ grant.system.changes=[];grant.system.rider={statuses:['prone']};
+ grant.system.conditions=JSON.stringify({k:'abilities.str.value',v:match});
+ const before=JSON.stringify(friend),review=await commands.preview(f.req,'hero',selection);
+ assert.equal(review.choice.profiles[0].unavailable,undefined,'Qualified conditional creation is available');
+ assert.equal(JSON.stringify(friend),before);
+ assert.equal(review.choice.profiles[0].changes.some(text=>text.startsWith('Also applies')),active);
+ assert.equal((await commands.apply(f.req,'hero',`conditional-${match}`,selection,'profile',review.token)).phase,'confirmed');
+ assert.equal(f.writes(),active?2:1,'False predicates create the parent without active-only riders');
+ assert.equal(context(friend).bindings['abilities.str.value'],12,'Existing bonus is applied once');
+}
+{
+ const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal());
+ f.actors.get('friend').effects=[{_id:'antimagic',type:'base',statuses:['antimagic'],system:{changes:[]}}];
+ const grant=f.actors.get('hero').items.at(-1).effects[0];grant.system.changes=[];grant.system.magical=true;grant.system.rider={statuses:['prone']};
+ const review=await commands.preview(f.req,'hero',selection);
+ assert.equal(review.choice.profiles[0].unavailable,undefined);
+ assert.equal(review.choice.profiles[0].changes.some(text=>text.startsWith('Also applies')),false);
+ assert.equal((await commands.apply(f.req,'hero','suppressed-parent',selection,'profile',review.token)).phase,'confirmed');
+ assert.equal(f.writes(),1,'Antimagic-suppressed creation has no active-only riders');
+}
+{
+ const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal());
+ const grant=f.actors.get('hero').items.at(-1).effects[0];grant.system.rider={statuses:['prone']};
+ grant.system.conditions=JSON.stringify({k:'target.distance',v:5});
+ const review=await commands.preview(f.req,'hero',selection);
+ assert.match(review.choice.profiles[0].unavailable!,/applicability/);
+ assert.equal((await commands.apply(f.req,'hero','unknown-parent',selection,'profile',review.token)).phase,'rejected-zero-write');
+ assert.equal(f.writes(),0);
+ const friend=actor('friend'),prepared=context(friend);
+ friend.system.abilities.str.value=30;
+ assert.equal(prepared.effectApplicationState!({type:'base',system:{conditions:JSON.stringify({k:'abilities.str.value',v:10}),changes:[]}}).active,true,'The private source snapshot cannot be changed after preparation');
+ assert.equal(Object.hasOwn(prepared.actor,'effectApplicationState'),false,'No callback is serialized into actor source');
 }

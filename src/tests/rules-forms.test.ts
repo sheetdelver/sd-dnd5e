@@ -188,3 +188,17 @@ for(const explicit of [false,true]){
     assert.equal((f.actor().effects![0] as any).duration.expiry,'shortRest');
     assert.equal(f.actor().effects!.length,1,'Re-enable the same rest-limited form');
 }
+
+for(const score of [10,12]){
+ const f=runtime(),a:any=f.actor(),commands=new FormCommands(new CommandJournal());
+ a.effects=[{_id:'strength-bonus',type:'base',system:{changes:[{key:'system.abilities.str.value',type:'add',value:2}]}}];
+ const source=a.items.at(-1).effects[0];source.system.rider={statuses:['prone']};
+ source.system.conditions=JSON.stringify({k:'abilities.str.value',v:score});
+ const saved=JSON.stringify(a),preview=choice(a);
+ assert.equal(preview.profiles[0].unavailable,undefined);
+ assert.equal(preview.profiles[0].changes.some(text=>text.startsWith('Also applies')),score===10);
+ assert.equal(JSON.stringify(a),saved);
+ assert.equal((await commands.apply(f.req,'hero',`conditional-form-${score}`,'stances','form','strong')).phase,'confirmed');
+ assert.equal(f.writes(),score===10?2:1);
+ assert.equal(context(a).bindings['abilities.str.value'],score===10?14:12,'Form applicability reads the base phase, and neither existing nor form bonuses are doubled');
+}

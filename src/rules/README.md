@@ -33,6 +33,11 @@ one-time substitutions as forms and enchantments. `activities/effect-application
 builds recipient-specific choices and plans; `effects/permanent.ts` shares the
 bounded profile eligibility rules. Re-enabling a matching copy retains its changes.
 Server ownership, freshness, journaling and SDK writes stay outside the rules layer.
+Creation-only riders use a private original-source probe through the shared
+preparation pipeline. Known-false conditions and antimagic suppress rider hooks;
+unknown applicability stays unavailable. Existing projected bonuses are never
+prepared twice. Changing rider immunity and external lifecycle handling remain
+separate. Re-enabling an existing copy does not recreate removed conditions.
 Linked profiles enter through an explicit resolved-source map; the server owns
 read authorization and source receipts. Compendium and world copy identities
 remain distinct, while substitutions use the granting activity and recipient.

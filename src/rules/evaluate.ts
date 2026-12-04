@@ -1,4 +1,5 @@
 import {prepareLevel} from './shared/level';
+import {effectApplicationProbe} from './effects/application-state';
 import {prepareSpeciesAttributes} from './shared/species-attributes';
 import {prepareExperience,bindExperience} from './shared/experience';
 import {prepareCreatureType} from './shared/creature-type';
@@ -292,5 +293,6 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     projection.applied += context.rollRules.snapshot.execution.length;
     const rollIssues = Object.entries(context.rollRules.issues).flatMap(([category,reasons])=>reasons.map(reason=>`${category}: ${reason}`));
     projection.issues.push(...rollIssues); actorIssues.push(...rollIssues);
+    context.effectApplicationState=effectApplicationProbe(source,actor=>prepareCharacterContext(actor,options).effects);
     return { context, sourceContext, sourceEffectsPlan, effects, projection, actorIssues, final };
 }
