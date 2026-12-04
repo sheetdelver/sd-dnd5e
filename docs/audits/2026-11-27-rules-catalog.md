@@ -4,6 +4,23 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## December4 — inert enchantment definitions
+
+Whole-item grants preserve non-transferred enchantment profiles, future-use rider
+references and native `flags.dnd5e.riders` bookkeeping. Copying an item is not using
+its Enchant activity. The same qualifier still rejects an applied enchantment,
+existing dependency/origin graph or automatic unqualified Cast source. Direct
+activity grants retain their stricter execution boundary.
+
+The rejected-before regression now confirms exact definition/source preservation,
+no nested source lookup or creation, and normal bundle removal. Native6.1.2
+`ActivitiesTemplate.onCreateActivities` creates Cast caches only;
+`EnchantmentData.isApplied` requires transfer, and `Item5e.updateRiderFlags`
+records template references rather than existing dependency documents. These are
+source-inspected boundaries, not another live command acceptance claim. The
+relevant file hashes are in the preceding casting-grant evidence. Coverage here
+is copying inert content; nested enchantment execution remains separate.
+
 ## December4 — casting item grants
 
 Enchantment-granted ordinary items may now contain Cast activities. All spell

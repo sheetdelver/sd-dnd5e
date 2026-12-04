@@ -568,6 +568,24 @@ console.log('Enchantment item grants: caller-readable source, preserved item mec
  assert.equal((await commands.apply(f.req,'hero','creature-remove','infusion','enchant','armor','profile','remove')).phase,'confirmed');
  assert.ok(!f.actor().items!.some(i=>i._id==='giftcopy'));
 }
+// A stored enchantment activity/profile is inert item content, just like a
+// configured form. Copying the item must not execute its future-use grants.
+{
+ const f=itemRiderFixture(),commands=new EnchantmentCommands(new CommandJournal());
+ f.gift.system.activities.enchant={_id:'enchant',type:'enchant',effects:[{_id:'template',riders:{activity:['strike'],effect:[],item:['Item.future']}}],duration:{units:'hour',value:'1'}};
+ f.gift.flags={dnd5e:{riders:{activity:['strike'],effect:[]}}};
+ f.gift.effects.push({_id:'template',type:'enchantment',transfer:false,name:'Future enchantment',duration:{seconds:60},system:{changes:[{key:'system.properties',type:'add',value:'mgc'}],rider:{activities:['strike'],items:['Item.future']}}});
+ const before=structuredClone(f.gift);
+ assert.equal((await commands.apply(f.req,'hero','inert-enchantment','infusion','enchant','armor','profile','apply')).phase,'confirmed');
+ const copy=f.actor().items!.find(row=>row._id==='giftcopy')!;
+ assert.deepEqual(record(copy.system).activities,f.gift.system.activities);
+ assert.deepEqual(copy.effects,f.gift.effects);
+ assert.deepEqual(record(record(copy.flags).dnd5e).riders,f.gift.flags.dnd5e.riders);
+ assert.deepEqual(f.events,['item','enable'],'Copying definitions does not execute their nested item grants');
+ assert.deepEqual(f.gift,before);
+ assert.equal((await commands.apply(f.req,'hero','inert-remove','infusion','enchant','armor','profile','remove')).phase,'confirmed');
+}
+
 // Granted items with Cast activities stage their caches before attaching the
 // activities, exactly as direct Cast riders do. A lost write never repeats.
 function castingItemFixture(){
@@ -621,12 +639,12 @@ function castingItemFixture(){
  assert.ok(!f.actor().items!.some(row=>['giftcopy','giftspell'].includes(String(row._id))));
  assert.ok(f.events.indexOf('remove-cache')<f.events.indexOf('remove-item'));
 }
-for(const fault of ['denied','changed','lost','nested','enchant']){
+for(const fault of ['denied','changed','lost','nested','applied-enchantment']){
  const f=castingItemFixture(),commands=new EnchantmentCommands(new CommandJournal());
  if(fault==='denied')f.denySpell();else if(fault==='changed')f.changeSpell();else if(fault==='lost')f.loseSpell();
  else if(fault==='nested')f.spell.system.activities.nested={type:'cast',spell:{uuid:'Item.other'}};
- else f.gift.system.activities.enchant={type:'enchant'};
- if(['denied','nested','enchant'].includes(fault)){
+ else f.gift.effects.push({_id:'active',type:'enchantment',transfer:true,system:{changes:[]}});
+ if(['denied','nested','applied-enchantment'].includes(fault)){
   await assert.rejects(commands.apply(f.req,'hero',fault,'infusion','enchant','armor','profile','apply'));assert.equal(f.writes(),0);
  }else{
   const result=await commands.apply(f.req,'hero',fault,'infusion','enchant','armor','profile','apply');

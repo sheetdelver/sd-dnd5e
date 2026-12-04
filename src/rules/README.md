@@ -610,3 +610,9 @@ Containers, advancement choices, recursive spell sources and nested enchantments
 remain unavailable. The total copy graph is bounded to32 entries. Native hook
 verification and its browser-precreation distinction are recorded in the
 module rules audit; no Core/SDK or UI contract changed.
+
+Whole-item copying also retains non-transferred enchantment definitions and their
+native rider bookkeeping. These are future-use content, not applied dependencies.
+No referenced future item is fetched or created by that copy. Applied enchantments
+and existing dependency/origin graphs remain rejected; using a copied activity
+still goes through the ordinary action rules and source authorization.

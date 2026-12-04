@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Preserve inert enchantment definitions
+
 - Support casting item grants
 
 - Unify effect Set operations
