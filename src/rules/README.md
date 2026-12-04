@@ -623,3 +623,11 @@ Qualified `classes` Object-collection predicates share the scalar filter evaluat
 member branch is qualified, including an empty collection's schema. Hidden or
 ambiguous class data and other member fields remain unavailable. No arbitrary
 source traversal is introduced; native6.1.2 evidence is in the current rules audit.
+
+
+Container enchantment grants use a complete caller-owned character inventory,
+with source-tree freshness and exact receipted parent remapping. The existing
+removal/rest graph deletes only same-root granted contents, child first; unrelated
+player-added contents block container removal. Other source kinds, advancement
+choices and recursive grants retain explicit boundaries. See the December4 SDK
+container evidence in the active audit.

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Preserve granted container contents
+
 - Qualify class collection predicates
 
 - Preserve inert enchantment definitions

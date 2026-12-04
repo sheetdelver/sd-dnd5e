@@ -73,6 +73,11 @@ export function enchantmentRiderDriver(req:ModuleServerRequest,actorId:string,ta
                     if(!owner||!activities||!copy.activityId)return reject();
                     data=createSpellCache(actorId,{...owner,system:{...record(owner.system),activities}},copy.activityId,data);
                 }
+                if(copy.containerCopy!==undefined){
+                    const container=copyIds.get(copy.containerCopy);
+                    if(!container)return reject();
+                    data.system={...record(data.system),container};
+                }
                 // Reverse links also make an acknowledged-or-lost cache
                 // discoverable before its activities/forward links are attached.
                 {

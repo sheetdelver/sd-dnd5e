@@ -825,3 +825,68 @@ for(const marker of [{__$OPERATOR$__:'ForcedDeletion'},{__$OPERATOR$__:'Other'}]
  target.effects.push({_id:'dependent',type:'base',flags:{dnd5e:{dependentOn:root._id}},system:{changes:[]}});
  assert.deepEqual(restExpiry(f.actor() as any,'long').deletions.map(row=>row.effectId),['dependent',root._id]);
 }
+
+
+function containerRiderFixture(){
+ const f=itemRiderFixture(),get=f.req.runtime.documents.get;
+ const bag:any={_id:'bag',type:'container',name:'Source bag',system:{quantity:1,container:null,activities:{}},effects:[]};
+ const child:any={_id:'contained',type:'loot',name:'Source contents',system:{quantity:3,container:'bag',activities:{}},effects:[]};
+ const source:any={_id:'sourcehero',type:'character',system:{},items:[bag,child]};
+ f.grant.system.activities.enchant.effects[0].riders.item=['Actor.sourcehero.Item.bag'];
+ let denied=false,changed=false,reads=0,created=0,lose=false;
+ f.req.runtime.documents.get=async(type,id,options)=>{
+  if(type!=='Actor'||id!=='sourcehero')return get(type,id,options);
+  assert.equal(options?.minOwnership,'owner');if(denied)throw Error('Source ownership unavailable');
+  reads++;const current=structuredClone(source);
+  if(changed&&reads>1)current.items.push({_id:'late',type:'loot',system:{container:'bag',quantity:1}});
+  return current;
+ };
+ f.req.runtime.documents.fetchByUuid=async(uuid,options)=>{
+  assert.equal(options?.minOwnership,'observer');
+  const item=source.items.find((item:any)=>uuid===`Actor.sourcehero.Item.${item._id}`);
+  return item?{...structuredClone(item),uuid}:null;
+ };
+ f.req.runtime.documents.items.create=async(parent,data)=>{
+  assert.equal(f.target.effects[0].disabled,true);f.events.push('copy');
+  const copy={...structuredClone(data),_id:`containercopy${++created}`};f.actor().items!.push(copy as any);
+  if(lose&&created===2)throw Error('Lost contained item receipt');return copy;
+ };
+ f.req.runtime.documents.items.delete=async(parent,id)=>{
+  assert.ok(!f.actor().items!.some(item=>record(item.system).container===id),'Contents must be deleted first');
+  f.events.push(`delete:${id}`);f.actor().items=f.actor().items!.filter(item=>item._id!==id);
+ };
+ return {...f,source,bag,child,denySource:()=>{denied=true;},changeContents:()=>{changed=true;},loseContents:()=>{lose=true;}};
+}
+{
+ const f=containerRiderFixture(),commands=new EnchantmentCommands(new CommandJournal()),before=JSON.stringify(f.source);
+ assert.equal((await commands.apply(f.req,'hero','container','infusion','enchant','armor','profile','apply')).phase,'confirmed');
+ const copies=f.actor().items!.filter(item=>String(item._id).startsWith('containercopy'));
+ assert.equal(copies.length,2);assert.equal(record(copies[0].system).container,null);
+ assert.equal(record(copies[1].system).container,copies[0]._id);assert.equal(record(copies[1].system).quantity,3);
+ assert.equal(JSON.stringify(f.source),before);
+ await commands.apply(f.req,'hero','container','infusion','enchant','armor','profile','apply');assert.equal(f.events.filter(e=>e==='copy').length,2);
+ // Adding an unrelated item to the copy must block cleanup, without any deletion.
+ f.actor().items!.push({_id:'unrelated',type:'loot',system:{container:copies[0]._id}} as any);
+ await assert.rejects(commands.apply(f.req,'hero','foreign','infusion','enchant','armor','profile','remove'),/unrelated contents/);
+ assert.ok(!f.events.some(event=>event.startsWith('delete:')));
+ record(f.actor().items!.find(item=>item._id==='unrelated')!.system).container=null;
+ assert.equal((await commands.apply(f.req,'hero','container-remove','infusion','enchant','armor','profile','remove')).phase,'confirmed');
+ assert.deepEqual(f.events.filter(event=>event.startsWith('delete:')),['delete:containercopy2','delete:containercopy1']);
+ assert.ok(f.actor().items!.some(item=>item._id==='unrelated'));assert.equal(JSON.stringify(f.source),before);
+}
+for(const fault of ['denied','changed','lost','cycle','unidentified','depth','count']){
+ const f=containerRiderFixture(),commands=new EnchantmentCommands(new CommandJournal());
+ if(fault==='denied')f.denySource();else if(fault==='changed')f.changeContents();else if(fault==='lost')f.loseContents();
+ else if(fault==='cycle'){f.child.type='container';f.bag.system.container='contained';}else if(fault==='unidentified')f.child.system.identified=false;
+ else if(fault==='count')for(let n=0;n<31;n++)f.source.items.push({_id:`extra${n}`,type:'loot',system:{container:'bag'}});
+ else{f.child.type='container';let parent='contained';for(let n=0;n<5;n++){const id=`deep${n}`;f.source.items.push({_id:id,type:'container',system:{container:parent}});parent=id;}}
+ if(['denied','cycle','unidentified','depth','count'].includes(fault)){
+  await assert.rejects(commands.apply(f.req,'hero',fault,'infusion','enchant','armor','profile','apply'));assert.equal(f.writes(),0);
+ }else{
+  assert.notEqual((await commands.apply(f.req,'hero',fault,'infusion','enchant','armor','profile','apply')).phase,'confirmed');
+  assert.ok(!f.events.includes('enable'));const count=f.events.length;
+  await commands.apply(f.req,'hero',fault,'infusion','enchant','armor','profile','apply');assert.equal(f.events.length,count);
+  if(fault==='lost')assert.equal((await commands.apply(f.req,'hero','cleanup','infusion','enchant','armor','profile','remove')).phase,'confirmed');
+ }
+}
+console.log('Owned container grants preserve complete membership, remap parent IDs and clean only their own contents without replay PASS');

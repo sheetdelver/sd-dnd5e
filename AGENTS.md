@@ -348,7 +348,9 @@ Ordinary enchantment item grants may include Cast activities. Reuse the shared
 source resolver/cache builder and journal: empty activity staging, receipted owner
 ID, caches, activity restoration, root activation. Reverse cache cleanup links
 must exist before forward references; do not rely on browser hooks or replay a
-lost receipt. Container/advancement/recursive grants remain separate.
+lost receipt. Owned-character container trees now use complete membership receipts and
+child-first cleanup. Other source containers, advancement and recursive grants
+remain separate. Never delete player-added contents with a granted container.
 
 
 On December4 the user explicitly deferred Summon and creature-changing Transform

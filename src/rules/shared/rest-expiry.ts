@@ -74,7 +74,10 @@ function effectRemoval(actor:Record<string,unknown>,select:(node:Node)=>boolean,
                 // outward dependencies before allowing that parent deletion.
                 if(row.kind==='item'&&candidate.kind!=='item'&&candidate.itemId===row.id)visit(candidate);
                 if(row.kind==='item'&&candidate.kind==='item'&&record(candidate.source.system).container===row.id){
-                    reason='a dependent container still has contents; empty it before removal';
+                    // Only this root's own granted contents may disappear with
+                    // the container. A player-added item must never be deleted.
+                    if(dep===root.uuid)visit(candidate);
+                    else reason='a dependent container has unrelated contents; empty it before removal';
                 }
             }
             visiting.delete(row.uuid);group.set(row.uuid,row);

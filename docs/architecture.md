@@ -3452,8 +3452,9 @@ Shared cache construction preserves casting overrides and exact source identity.
 Reverse root references exist from cache creation, so partial staging can be
 removed without relying on a missing activity or a browser hook. Shared cleanup
 removes caches before granting items. Uncertain operations never repeat writes.
-Containers, advancement choices, recursive spell sources and nested enchantments
-remain unavailable. The total copy graph is bounded to32 entries. Native hook
+World/compendium containers, advancement choices, recursive spell sources and
+nested enchantment execution remain unavailable. Owned-character container trees
+use the complete-membership path below. The total copy graph is bounded to32 entries. Native hook
 verification and its browser-precreation distinction are recorded in the
 module rules audit; no Core/SDK or UI contract changed.
 
@@ -3462,3 +3463,19 @@ native rider bookkeeping. These are future-use content, not applied dependencies
 No referenced future item is fetched or created by that copy. Applied enchantments
 and existing dependency/origin graphs remain rejected; using a copied activity
 still goes through the ordinary action rules and source authorization.
+
+
+Caller-owned character containers can be granted with their complete contents.
+The shared source resolver authorizes every exact item; the complete source-tree
+fingerprint additionally detects membership changes. The existing staged journal
+binds each contained copy to its receipted parent ID, including ordinary casting
+items and their separately bound caches. Depth is limited to5 and the whole grant
+to32 copied documents/activities/effects. Larger, cyclic or unidentified trees
+are rejected before writes rather than silently copied incompletely.
+
+Removal and rest expiry inspect contents through the existing dependency closure.
+Only contents linked to that same granting root may be removed with a container;
+player-added/unrelated items block removal until moved out. Children/caches are
+removed before parents. Lost receipts never trigger another copy. World and
+compendium containers still need a public completeness guarantee; a readable root
+row alone is insufficient. No global inventory cache or native browser is required.

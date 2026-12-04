@@ -4,6 +4,27 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## December4 — owned container grants
+
+Enchantment grants now copy complete caller-owned character container trees,
+including casting items and their caches. Each parent ID comes from its confirmed
+SDK receipt. Whole-tree membership and individual source checks run before every
+write, catching newly added contents as well as edits/removals. Cycles, hidden
+content, more than32 bundle entries or depth beyond5 reject before writes.
+
+The shared removal/rest graph deletes only the granting root's own contents, in
+child-first order. Unrelated items placed inside by a player block cleanup until
+moved out. Existing source items and original spell caches remain unchanged.
+World/compendium container rows still lack a qualified completeness guarantee;
+advancement choices and recursive grants are not inferred.
+
+[Live local SDK evidence](evidence/2026-12-04-sdk-container-grants.json) confirms
+native parent remapping, apply, idempotent replay, removal of all three granted
+documents, retained originals and zero extra items. The disposable character was
+deleted and the account logged out. Command/recovery regressions additionally
+cover permission, membership changes, cycles, bounds, uncertain receipts and
+unrelated-content protection. No Core, configuration, version or UI change.
+
 ## December4 — class collection predicates and SDK acceptance
 
 Qualified class collections now support level-member `has` filters and explicit

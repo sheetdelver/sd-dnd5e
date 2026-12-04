@@ -80,11 +80,11 @@ export function enchantmentRiders(item:Record<string,unknown>, profile:Record<st
 }
 
 
-/** Native EnchantmentData.collectRiders/createWithContents for a single
- * non-container item. Additional documents/advancement need a separate workflow. */
-export function enchantmentItemCopy(source:Record<string,unknown>,allowCast=false):Record<string,unknown>{
+/** Native EnchantmentData.collectRiders/createWithContents payload qualification.
+ * Server callers opt into Cast caches or complete container-tree resolution. */
+export function enchantmentItemCopy(source:Record<string,unknown>,allowCast=false,allowContainer=false):Record<string,unknown>{
     const data=record(source.system),flags=record(record(source.flags).dnd5e);
-    if(!['weapon','equipment','consumable','tool','loot','feat'].includes(String(source.type))||data.identified===false)
+    if(!['weapon','equipment','consumable','tool','loot','feat',...(allowContainer?['container']:[])].includes(String(source.type))||data.identified===false)
         throw Error('Choose a readable ordinary item or feature; containers and other grant types need Foundry.');
     if(data.advancement!==undefined&&(Array.isArray(data.advancement)?data.advancement.length:Object.keys(record(data.advancement)).length)
         ||flags.dependentOn||hasValues(flags.dependents)||flags.cachedFor)
