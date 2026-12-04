@@ -4,6 +4,18 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## December4 — consistent activity-effect profile levels
+
+Character-effect application now reuses `activityRelevantLevel`, as visibility,
+forms, enchantments and creature inspection already do. Its duplicated lookup
+incorrectly treated a qualified absent class as unresolved instead of native
+level zero, leaving every profile unavailable rather than filtering by its bounds.
+A failing-before regression now verifies level-zero eligibility, exclusion above
+zero, hidden-class rejection and unchanged source. Existing upcast/recipient
+checks remain covered. Native precedence evidence remains the
+[installed class-level oracle](evidence/2026-12-01-activity-class-level.json).
+The two affected suites pass; no new source lookup, UI or host contract.
+
 ## December4 — qualified scalar predicate comparisons
 
 The shared filter evaluator now accepts native `empty` checks (including omitted

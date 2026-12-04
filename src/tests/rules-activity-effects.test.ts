@@ -503,3 +503,21 @@ for(const row of cascadingPresets.rows){
  assert.equal((await commands.apply(f.req,'hero','delta-enable',selection,'profile',fresh.token)).phase,'confirmed');
  assert.equal(f.actors.get('friend').effects.length,1);
 }
+
+// Use the same relevant-level qualification as visibility, forms and enchantments.
+{
+ const a=actor(),gift=a.items.at(-1);
+ gift.system.activities.give.visibility={identifier:'wizard'};
+ gift.system.activities.give.effects[0].level={min:0,max:0};
+ const review=activityEffectChoice(context(a),context(actor('friend')),'gift','give');
+ assert.equal(review.unavailable,undefined);
+ assert.equal(review.profiles.length,1);
+ assert.equal(review.profiles[0].unavailable,undefined,'Known absent selected class has native level zero');
+ const before=JSON.stringify(a);
+ activityEffectPlan(context(a),context(actor('friend')),'gift','give','profile');
+ assert.equal(JSON.stringify(a),before);
+ gift.system.activities.give.effects[0].level={min:1};
+ assert.equal(activityEffectChoice(context(a),context(actor('friend')),'gift','give').profiles.length,0,'No available profile above an absent class level');
+ a.items.push({_id:'hidden-class',type:'class',system:{identifier:'wizard',levels:3,identified:false}});
+ assert.ok(activityEffectChoice(context(a),context(actor('friend')),'gift','give').unavailable,'Concealed class data is not known absence');
+}

@@ -1,6 +1,6 @@
 import {effectApplicationDurationSummary} from '../effects/duration';
 import type {RulesContext} from '../shared/context';
-import {executionLevel} from '../shared/level';
+import {activityRelevantLevel} from './relevant-level';
 import {record,text,number,itemName} from '../shared/source';
 import {activityUnavailable} from './availability';
 import {itemRollLevel} from './linked-spell';
@@ -45,8 +45,8 @@ export function activityEffectChoice(context:RulesContext,target:RulesContext,it
     let unavailable=activityUnavailable(context,item,activityId)??rollLevel.reason??permanentActivityIssue(item,activity);
     if(context.itemIssues?.[itemId]?.length)unavailable='The granting item has unresolved effects.';
     if(refs.length>32||refs.some(ref=>!documentId(ref._id))||new Set(refs.map(ref=>ref._id)).size!==refs.length)unavailable='The activity effect profiles are missing or ambiguous.';
-    const identifier=text(record(activity.visibility).identifier),base=number(data.level);
-    const relevant=item.type==='spell'&&base!==null&&base>0?rollLevel.level:identifier?context.bindings[`classes.${identifier}.levels`]:executionLevel(context);
+    const relevantLevel=activityRelevantLevel(context,item,activity),relevant=relevantLevel.level;
+    unavailable??=relevantLevel.reason;
     const profiles=refs.slice(0,32).flatMap(ref=>{
         const bounds=record(ref.level),min=number(bounds.min),max=number(bounds.max);
         let issue=relevant==null?'The profile’s relevant level is unavailable.':['min','max'].some(key=>bounds[key]!=null&&bounds[key]!==''&&number(bounds[key])===null)?'The profile level bounds are malformed.':undefined;
