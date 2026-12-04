@@ -432,9 +432,16 @@ for(const rider of [false,true]){
  if(rider)source.system.rider={statuses:['incapacitated']};else source.statuses=['incapacitated'];
  source.system.changes=[{key:'system.attributes.concentration.limit',type:'override',value:'1'}];
  const preview=await commands.preview(f.req,'hero',selection);
- assert.match(preview.choice.profiles[0].unavailable!,/concentration capacity/i);
- assert.equal((await commands.apply(f.req,'hero','capacity-change',selection,'profile',preview.token)).phase,'rejected-zero-write');
- assert.equal(f.writes(),0);
+ assert.equal(preview.choice.profiles[0].unavailable,undefined,'No concentration source exists to activate or end');
+ assert.equal((await commands.apply(f.req,'hero','capacity-change',selection,'profile',preview.token)).phase,'confirmed');
+ const latent=fixture(),recipient=latent.actors.get('friend');
+ const profile=latent.actors.get('hero').items.at(-1).effects[0];Object.assign(profile,structuredClone(source));
+ recipient.system.attributes.concentration={limit:0};
+ recipient.effects=[{_id:'latent',type:'base',statuses:['concentrating'],system:{changes:[]}}];
+ const blocked=new ActivityEffectCommands(new CommandJournal()),review=await blocked.preview(latent.req,'hero',selection);
+ assert.match(review.choice.profiles[0].unavailable!,/concentration capacity/i,'Raising a zero limit can reveal an existing provider');
+ assert.equal((await blocked.apply(latent.req,'hero','latent-capacity',selection,'profile',review.token)).phase,'rejected-zero-write');
+ assert.equal(latent.writes(),0);
 }
 
 // Nested native preset creation: Unconscious -> Incapacitated in the same

@@ -4,6 +4,21 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## December4 — concentration with no source providers
+
+A capacity change no longer blocks an incapacitating application when the complete
+recipient source contains no actor-owned concentration provider. The shared count
+is then provably zero regardless of capacity. Disabled/concealed/conditional or
+malformed source providers prevent this shortcut. In particular, a zero limit can
+hide a real provider: increasing that limit still rejects before writes.
+
+[Installed getter and prompt observations](evidence/2026-12-04-empty-concentration.json)
+verify the empty-versus-latent distinction. The command regression failed before
+this correction; activity effects, configured forms and condition suites pass.
+This corrects the earlier blanket capacity restriction. Existing concentration,
+phase-dependent providers and external dependent cleanup remain unresolved; no
+new timer, concentration-ending workflow or automatic lifecycle is implied.
+
 ## December4 — owned container grants
 
 Enchantment grants now copy complete caller-owned character container trees,

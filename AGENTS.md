@@ -357,3 +357,9 @@ On December4 the user explicitly deferred Summon and creature-changing Transform
 scene execution, retaining Foundry behavior. Do not create a companion-copy
 substitute. Ordinary configured forms stay supported. ADR0004 records the scope;
 scene execution/NPC parity receive no implementation credit.
+
+
+December4's empty-provider correction supersedes the blanket concentration-capacity
+restriction: complete absence of actor-owned source providers proves count zero
+through a capacity change. A zero count alone does not; disabled/concealed or
+latent providers keep the gate. No active concentration cleanup is authorized.

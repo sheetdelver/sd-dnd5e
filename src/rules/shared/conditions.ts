@@ -33,11 +33,22 @@ export function preparedConditionStatuses(effect:Record<string,unknown>):string[
     const statuses=Array.isArray(effect.statuses)?effect.statuses.filter((value):value is string=>typeof value==='string'):[];
     return exhaustionLevel(effect)===6?[...new Set([...statuses,'dead'])]:statuses;
 }
+/** No actor-owned provider can become active when capacity changes. Inspect
+ * all source effects, including disabled/concealed ones, not only active entries. */
+export function hasNoConcentrationSources(actor:Record<string,unknown>):boolean {
+    if(actor.effects!==undefined&&!Array.isArray(actor.effects))return false;
+    return (Array.isArray(actor.effects)?actor.effects:[]).every(raw=>{
+        if(!raw||typeof raw!=='object'||Array.isArray(raw))return false;
+        const statuses=record(raw).statuses;
+        return statuses===undefined||Array.isArray(statuses)&&statuses.every(value=>typeof value==='string'&&value!=='concentrating');
+    });
+}
 /** Native Actor.concentration counts active actor effects and caches that result.
  * Qualify static local providers only: changing limits or conditional providers
  * can initialize the lazy getter at different preparation phases. */
 function concentrationCount(context:RulesContext,plan:EffectPlan):number|null {
     if(plan.issues.length)return null;
+    if(hasNoConcentrationSources(context.actor))return 0;
     const entries=plan.entries.filter(entry=>entry.source.disabled!==true);
     if(entries.some(entry=>entry.eligibility!=='excluded'&&entry.changes.some(change=>change.key==='system.attributes.concentration.limit')))return null;
     const providers=entries.filter(entry=>!entry.item&&entry.statuses.includes('concentrating'));

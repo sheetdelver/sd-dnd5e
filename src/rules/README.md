@@ -631,3 +631,9 @@ removal/rest graph deletes only same-root granted contents, child first; unrelat
 player-added contents block container removal. Other source kinds, advancement
 choices and recursive grants retain explicit boundaries. See the December4 SDK
 container evidence in the active audit.
+
+
+`hasNoConcentrationSources` qualifies only complete absence of actor-owned
+providers, not absence from the active effect plan. Capacity changes can then
+retain a zero count. Existing/hidden/malformed providers and a zero capacity hiding
+an active provider still require Foundry lifecycle handling.

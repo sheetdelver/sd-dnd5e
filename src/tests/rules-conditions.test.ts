@@ -184,3 +184,13 @@ assert.deepEqual(badges({ ...actor, effects: [{ ...condition('exhaustion', 2), d
 assert.deepEqual(badges({ ...actor, effects: [condition('exhaustion', -1)] }), [], 'Invalid levels remain unqualified');
 assert.equal(badges({ ...actor, effects: [{ type: 'base', statuses: ['exhaustion'], changes: [] }] })
     .find(row => row.id === 'exhaustion')?.label, 'Exhaustion (level unavailable)', 'A status without a qualified level must not invent one');
+
+
+{
+ const empty:any={type:'character',system:{abilities:{str:{value:10}}},items:[],effects:[{type:'base',system:{changes:[{key:'system.attributes.concentration.limit',type:'override',value:'2'}]}}]};
+ const before=structuredClone(empty);
+ assert.equal(prepareCharacterContext(empty,{rulesVersion:'modern'}).context.conditions?.concentration,0,'Changing capacity cannot activate a nonexistent provider');
+ assert.deepEqual(empty,before);
+ empty.effects.push({type:'base',disabled:true,statuses:['concentrating'],system:{changes:[]}});
+ assert.equal(prepareCharacterContext(empty,{rulesVersion:'modern'}).context.conditions?.concentration,null,'Existing providers retain the phase qualification boundary');
+}

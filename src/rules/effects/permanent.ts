@@ -1,3 +1,4 @@
+import {hasNoConcentrationSources} from '../shared/conditions';
 import {record,text} from '../shared/source';
 import {staticStatusApplicationIssue} from './status-application';
 import {statusRiderPlan} from './status-riders';
@@ -14,7 +15,8 @@ export function permanentActorEffectIssue(effect:Record<string,unknown>,applied=
     if(riderTarget)try{riders=statusRiderPlan(effect,riderTarget,concentration,probe);}catch(error){return (error as Error).message;}
     const statuses=[...(Array.isArray(effect.statuses)?effect.statuses:[]),...riders.flatMap(rider=>Array.isArray(rider.statuses)?rider.statuses:[])];
     if(statuses.some(status=>status==='incapacitated'||status==='dead')&&Array.isArray(system.changes)
-        &&system.changes.some(change=>record(change).key==='system.attributes.concentration.limit'))
+        &&system.changes.some(change=>record(change).key==='system.attributes.concentration.limit')
+        &&(!riderTarget||!hasNoConcentrationSources(riderTarget)))
         return 'Changing concentration capacity during this application requires Foundry.';
     if(effectHasContent(flags.dependentOn)||effectHasContent(flags.dependents)||!riderTarget&&effectHasContent(system.rider)||!applied&&effectHasContent(system.origin)||applied&&(effectHasContent(record(system.origin).effect)||effectHasContent(record(system.origin).behavior)))
         return 'This effect has riders or dependent effects; manage it in Foundry.';

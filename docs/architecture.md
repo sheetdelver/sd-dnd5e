@@ -3479,3 +3479,12 @@ player-added/unrelated items block removal until moved out. Children/caches are
 removed before parents. Lost receipts never trigger another copy. World and
 compendium containers still need a public completeness guarantee; a readable root
 row alone is insufficient. No global inventory cache or native browser is required.
+
+
+Concentration capacity changes have a narrow empty-source exception. If the full
+Actor source contains no actor-owned concentration provider, its count is zero
+regardless of capacity and no concentration-ending hook is needed. The guard
+inspects all source effects, including disabled/concealed entries; a zero current
+count alone cannot qualify. Existing, malformed or phase-dependent providers
+retain the native lifecycle boundary. This supersedes blanket rejection of every
+capacity-changing incapacitating application, without enabling dependent cleanup.

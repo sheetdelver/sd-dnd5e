@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Qualify empty concentration capacity
+
 - Preserve granted container contents
 
 - Qualify class collection predicates
