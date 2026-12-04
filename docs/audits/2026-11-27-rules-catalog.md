@@ -4,6 +4,23 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## December4 — qualified scalar predicate comparisons
+
+The shared filter evaluator now accepts native `empty` checks (including omitted
+true defaults) on qualified scalar values and uses native relational semantics
+for string, number, Boolean, null and qualified absence. Empty differs from
+false/zero; two strings compare lexically, while mixed types compare numerically.
+Unqualified target or collection input remains unavailable, and every Boolean
+branch is still validated before deciding the result. No raw-source traversal,
+locale assumption or UI-specific rule was introduced.
+
+[Twelve native comparison observations](evidence/2026-12-04-scalar-predicates.json)
+come from executing the installed6.1.2 comparison functions with Foundry14.371's
+primitive emptiness helper. Focused regressions failed before implementation and
+pass after, including a known-absent class predicate and an unknown-target guard.
+This narrows predicate coverage without asserting full collection/locale support
+or increasing the historical family-level score.
+
 ## December4 — rest-limited effect application
 
 Shared profile admission now accepts indefinite display flags and the two native

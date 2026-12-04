@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Expand qualified scalar predicates
+
 - Apply rest-limited effects
 
 - Confirm native effect updates

@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-04",
+  "nativeVersion": "6.1.2",
+  "foundry": "14.371",
+  "method": "Execute installed module/filter.mjs comparison exports in an isolated VM. Execute the installed Foundry isEmpty function with a primitive-only getType seam.",
+  "hashes": {
+    "filter": "a906169375c6d1ae9d0684ac58b8a027d08eafe20ca8c0110c3163cc9fb73735",
+    "helpers": "53e862ebe5336ecdfe26ae8831870f287bf491ada1de23b973ea526078124f5c"
+  },
+  "observations": [
+    {
+      "operator": "empty",
+      "input": "[undefined]",
+      "literal": "[default true]",
+      "result": true
+    },
+    {
+      "operator": "empty",
+      "input": null,
+      "literal": "[default true]",
+      "result": true
+    },
+    {
+      "operator": "empty",
+      "input": "",
+      "literal": "[default true]",
+      "result": true
+    },
+    {
+      "operator": "empty",
+      "input": 0,
+      "literal": "[default true]",
+      "result": false
+    },
+    {
+      "operator": "empty",
+      "input": false,
+      "literal": "[default true]",
+      "result": false
+    },
+    {
+      "operator": "empty",
+      "input": " ",
+      "literal": "[default true]",
+      "result": false
+    },
+    {
+      "operator": "gt",
+      "input": "2",
+      "literal": "10",
+      "result": true
+    },
+    {
+      "operator": "gt",
+      "input": "2",
+      "literal": 10,
+      "result": false
+    },
+    {
+      "operator": "lt",
+      "input": 2,
+      "literal": "10",
+      "result": true
+    },
+    {
+      "operator": "gte",
+      "input": null,
+      "literal": "0",
+      "result": true
+    },
+    {
+      "operator": "lte",
+      "input": "[undefined]",
+      "literal": 0,
+      "result": false
+    },
+    {
+      "operator": "lt",
+      "input": false,
+      "literal": 1,
+      "result": true
+    }
+  ],
+  "limits": [
+    "Primitive inputs only; no native DataModel/browser lifecycle claim.",
+    "Collection object predicates and locale-dependent case folding remain unqualified.",
+    "Module readers must explicitly qualify inputs; no new arbitrary source or target traversal."
+  ]
+}

@@ -18,6 +18,9 @@ concentration and external dependencies retain their separate restrictions.
 Class predicates distinguish known absence from unavailable source with
 `logic/preparation/class-filter-data.ts`, shared by effect and roll-time readers.
 
+The shared filter evaluator supports empty/default and mixed-primitive comparisons
+only after its reader qualifies the input. Unknown target data is never empty.
+
 Critical-capable Damage activities use the same formula builder as attacks, with
 native opt-in and single-part bonus allocation. Utility rolls retain configured names.
 

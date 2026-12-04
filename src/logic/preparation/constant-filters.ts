@@ -22,10 +22,10 @@ function filter606(raw:unknown,read?:(key:string)=>RuleFilterRead606|null):Const
         if(++count>256||depth>16)return null;
         const data=record(value);
         if(data&&Object.hasOwn(data,'k')){
-            if(!read||Object.keys(data).some(key=>!['k','v','o'].includes(key))||typeof data.k!=='string'||!Object.hasOwn(data,'v'))return null;
+            if(!read||Object.keys(data).some(key=>!['k','v','o'].includes(key))||typeof data.k!=='string')return null;
             const operation=data.o===undefined?'exact':data.o;
-            if(typeof operation!=='string')return null;
-            const input=read(data.k),literal=data.v;if(!input)return null;
+            if(typeof operation!=='string'||!Object.hasOwn(data,'v')&&operation!=='empty')return null;
+            const input=read(data.k),literal=Object.hasOwn(data,'v')?data.v:true;if(!input)return null;
             if('kind'in input&&input.kind==='set'){
                 const members=new Set(input.value);let matches:boolean;
                 if(operation==='has'){
@@ -43,6 +43,10 @@ function filter606(raw:unknown,read?:(key:string)=>RuleFilterRead606|null):Const
                 reads.push(input);return matches;
             }
             const primitive=(value:unknown)=>value==null||['string','boolean'].includes(typeof value)||typeof value==='number'&&Number.isFinite(value);
+            if(operation==='empty'){
+                if(!primitive(input.value)||typeof literal!=='boolean')return null;
+                reads.push(input);return (input.value==null||input.value==='')===literal;
+            }
             if(['contains','startswith','endswith'].includes(operation)){
                 if(!primitive(input.value)||!primitive(literal)||String(literal).length>256)return null;
                 const data=String(input.value),value=String(literal),matches=operation==='contains'?data.includes(value):operation==='startswith'?data.startsWith(value):data.endsWith(value);
@@ -52,21 +56,21 @@ function filter606(raw:unknown,read?:(key:string)=>RuleFilterRead606|null):Const
                 if(!primitive(input.value)||!Array.isArray(literal)||literal.length>256||literal.some(value=>!primitive(value)||typeof value==='string'&&value.length>256))return null;
                 reads.push(input);return literal.includes(input.value);
             }
-            // A qualified scalar can be absent (e.g. an unowned class). Native
-            // relational operators coerce its value, rather than inventing zero.
-            if('kind'in input&&input.kind==='scalar'&&['gt','gte','lt','lte'].includes(operation)){
-                if(typeof literal!=='number'||!Number.isFinite(literal))return null;
-                const value=Number(input.value);reads.push(input);
-                return operation==='gt'?value>literal:operation==='gte'?value>=literal:operation==='lt'?value<literal:value<=literal;
+            // Native JS relational semantics: two strings compare lexically;
+            // other qualified primitives compare numerically (undefined -> NaN).
+            // Unknown readers never reach this path, so absence is not guessed.
+            if(['gt','gte','lt','lte'].includes(operation)){
+                if(!primitive(input.value)||!primitive(literal)||typeof literal==='string'&&literal.length>256)return null;
+                const lexical=typeof input.value==='string'&&typeof literal==='string';
+                const value=lexical?input.value as string:Number(input.value),other=lexical?literal as string:Number(literal);
+                reads.push(input);
+                return operation==='gt'?value>other:operation==='gte'?value>=other:operation==='lt'?value<other:value<=other;
             }
             if('kind'in input&&input.kind==='scalar'){if(operation!=='exact'||literal!==null&&!['string','boolean','number'].includes(typeof literal))return null;reads.push(input);return input.value===literal;}
-            if(!['exact','gt','gte','lt','lte'].includes(operation)||typeof input.value!=='number'
+            if(operation!=='exact'||typeof input.value!=='number'
                 ||literal!==null&&!['string','boolean','number'].includes(typeof literal)||typeof literal==='number'&&!Number.isFinite(literal))return null;
-            if(operation!=='exact'&&typeof literal!=='number')return null;
             reads.push(input);
-            if(operation==='exact')return input.value===literal;
-            if(typeof literal!=='number')return null;
-            switch(operation){case 'gt':return input.value>literal;case 'gte':return input.value>=literal;case 'lt':return input.value<literal;case 'lte':return input.value<=literal;default:return null;}
+            return input.value===literal;
         }
         if(!data||Object.keys(data).some(key=>key!=='o'&&key!=='v')||!Object.hasOwn(data,'o')||!Object.hasOwn(data,'v')||typeof data.o!=='string')return null;
         if(data.o==='NOT'){const child=node(data.v,depth+1);return child===null?null:!child;}

@@ -1,3 +1,4 @@
+import {ruleFilter606} from '../logic/preparation/constant-filters';
 import {prepareCharacterContext} from '../rules/evaluate';
 import assert from 'node:assert/strict';
 import {evaluateCharacter} from '../rules/evaluate';
@@ -64,3 +65,27 @@ console.log('Initial predicates: shared scalar/Set/class snapshot, phase orderin
  assert.ok(prepareCharacterContext(source,settings).actorIssues.length,'Concealed linked species cannot supply a guessed type');
 }
 console.log('Creature type: exact species link, initial/final predicates, visibility and immutable source PASS');
+
+// Native scalar filters distinguish empty from falsy, and relational comparisons
+// retain string ordering when both operands are strings.
+for(const [value,empty]of [[undefined,true],[null,true],['',true],[0,false],[false,false],[' ',false]] as const){
+ const read=()=>typeof value==='number'?{key:'value',value,origin:'source' as const}:{key:'value',kind:'scalar' as const,value,origin:'configured-roll' as const};
+ for(const expected of [true,false]){
+  const result=ruleFilter606(JSON.stringify({k:'value',o:'empty',v:expected}),read);
+  assert.equal(result.status,'ready');if(result.status==='ready')assert.equal(result.matches,empty===expected);
+ }
+ const defaulted=ruleFilter606(JSON.stringify({k:'value',o:'empty'}),read);
+ assert.equal(defaulted.status,'ready');if(defaulted.status==='ready')assert.equal(defaulted.matches,empty);
+}
+for(const [input,literal,operation,expected]of [['2','10','gt',true],['2',10,'gt',false],[2,'10','lt',true],[null,'0','gte',true],[undefined,0,'lte',false],[false,1,'lt',true]] as const){
+ const result=ruleFilter606(JSON.stringify({k:'value',o:operation,v:literal}),()=>typeof input==='number'?{key:'value',value:input,origin:'source'}:{key:'value',kind:'scalar',value:input,origin:'configured-roll'});
+ assert.equal(result.status,'ready');if(result.status==='ready')assert.equal(result.matches,expected);
+}
+{
+ const source:any={type:'character',system:{abilities:{str:{value:10}}},items:[{_id:'fighter',type:'class',system:{identifier:'fighter',levels:3}}],effects:[
+  {system:{conditions:JSON.stringify({k:'classes.wizard.levels',o:'empty'}),changes:[{key:'system.abilities.str.value',type:'add',value:2}]}},
+ ]};
+ assert.equal(prepareCharacterContext(source).context.bindings['abilities.str.value'],12,'Known absent class is empty, not unqualified');
+ source.effects[0].system.conditions=JSON.stringify({k:'target.distance',o:'empty'});
+ assert.ok(prepareCharacterContext(source).actorIssues.some(issue=>issue.includes('snapshot')),'Unknown target remains unqualified, not empty');
+}
