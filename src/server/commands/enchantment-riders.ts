@@ -4,7 +4,7 @@ import {SdkError} from '@sheet-delver/sdk';
 import type {ModuleServerRequest} from '@sheet-delver/sdk/server';
 import type {EnchantmentRiders} from '../../rules/activities/enchantment-riders';
 import {record, text} from '../../rules/shared/source';
-import {characterFingerprint, ownedCharacter} from './document-changes';
+import {acknowledgedDocumentUpdate, characterFingerprint, ownedCharacter} from './document-changes';
 import type {CommandDriver, CommandPlan, CommandStep} from './journal';
 
 export function riderSteps(riders:EnchantmentRiders,label:string,documents?:RiderDocuments):CommandStep[]{
@@ -79,9 +79,9 @@ export function enchantmentRiderDriver(req:ModuleServerRequest,actorId:string,ta
                 if(!root||root.disabled!==true||cacheIds.length!==documents?.copies.filter(copy=>copy.kind==='spell').length)return reject();
                 const dependents=cacheIds.map(id=>({uuid:`Actor.${actorId}.Item.${id}`}));
                 const result=await req.runtime.documents.effects.update(parent,rootId,{'flags.dnd5e.dependents':dependents});
-                const data={...root,flags:{...record(root.flags),dnd5e:{...record(record(root.flags).dnd5e),dependents}}};
-                if(result._id!==rootId||!contains(result,data))return reject();
-                next.effects=effectRows(next).map(effect=>effect._id===rootId?structuredClone(result):effect);
+                const data=acknowledgedDocumentUpdate(root,result,{'flags.dnd5e.dependents':dependents});
+                if(!data)return reject();
+                next.effects=effectRows(next).map(effect=>effect._id===rootId?data:effect);
                 return {ids:[`Actor.${actorId}.Item.${targetId}.ActiveEffect.${rootId}`]};
             }
             if(step.id==='activities'){
@@ -103,8 +103,9 @@ export function enchantmentRiderDriver(req:ModuleServerRequest,actorId:string,ta
             if(step.id!=='enable')return reject();
             const root=effectRows(item).find(effect=>effect._id===rootId);if(!root||root.disabled!==true)return reject();
             const result=await req.runtime.documents.effects.update(parent,rootId,{disabled:false});
-            if(result._id!==rootId||!contains(result,{...root,disabled:false}))return reject();
-            next.effects=effectRows(next).map(effect=>effect._id===rootId?structuredClone(result):effect);
+            const enabled=acknowledgedDocumentUpdate(root,result,{disabled:false});
+            if(!enabled)return reject();
+            next.effects=effectRows(next).map(effect=>effect._id===rootId?enabled:effect);
             return {ids:[`Actor.${actorId}.Item.${targetId}.ActiveEffect.${rootId}`]};
         },
         confirm:async()=>{

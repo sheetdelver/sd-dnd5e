@@ -147,3 +147,21 @@ for(const explicit of [false,true]){
  assert.equal((await commands.apply(f.req,'hero','end-cascade-form','stances','form','')).phase,'confirmed');
  assert.deepEqual(a.effects,conditions,'Removing the granting form retains both independent conditions');
 }
+
+{
+ const f=runtime(),commands=new FormCommands(new CommandJournal());
+ assert.equal((await commands.apply(f.req,'hero','delta-create','stances','form','strong')).phase,'confirmed');
+ const update=f.req.runtime.documents.effects.update;
+ f.req.runtime.documents.effects.update=async(parent,id,patch)=>{await update(parent,id,patch);return {_id:id,disabled:false,duration:{expired:false}};};
+ assert.equal((await commands.apply(f.req,'hero','delta-enable','stances','form','strong')).phase,'confirmed');
+ assert.equal(f.actor().effects!.length,1);
+}
+
+{
+ const f=runtime(),commands=new FormCommands(new CommandJournal());
+ assert.equal((await commands.apply(f.req,'hero','noop-create','stances','form','strong')).phase,'confirmed');
+ const effect:any=f.actor().effects![0];effect.disabled=false;effect.duration={expired:false};
+ f.req.runtime.documents.effects.update=async(_parent,id)=>({_id:id});
+ assert.equal((await commands.apply(f.req,'hero','noop-enable','stances','form','strong')).phase,'confirmed','Native no-op delta retains an already enabled form');
+ assert.equal(f.actor().effects!.length,1);
+}

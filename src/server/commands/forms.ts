@@ -5,7 +5,7 @@ import {prepareCharacterContext} from '../../rules/evaluate';
 import {catalogOptions} from '../../rules/shared/options';
 import {formPlan} from '../../rules/activities/forms';
 import {record,text} from '../../rules/shared/source';
-import {ownedCharacter,characterFingerprint,containsDocumentFields} from './document-changes';
+import {acknowledgedDocumentUpdate,ownedCharacter,characterFingerprint,containsDocumentFields} from './document-changes';
 import {CommandJournal,commandJournal,type CommandRecord,type CommandReceipt} from './journal';
 
 export class FormCommands {
@@ -40,10 +40,11 @@ export class FormCommands {
                 if(step.kind==='enable'){
                     const previous=(Array.isArray(expected.effects)?expected.effects:[]).map(record).find(row=>row._id===step.summary);
                     if(!previous)throw new SdkError('conflict','The reviewed form disappeared');
-                    const required:Record<string,unknown>={...previous,disabled:false,duration:{...record(previous.duration),expired:false}};delete required._stats;
-                    const result=await req.runtime.documents.effects.update(parent,step.summary,{disabled:false,'duration.expired':false});
-                    acknowledged.set(step.id,structuredClone(result));
-                    return {ids:[`Actor.${actorId}.ActiveEffect.${step.summary}`],details:{effectId:step.summary,matches:containsDocumentFields(result,required)}};
+                    const patch={disabled:false,'duration.expired':false};
+                    const result=await req.runtime.documents.effects.update(parent,step.summary,patch);
+                    const enabled=acknowledgedDocumentUpdate(previous,result,patch);
+                    if(enabled)acknowledged.set(step.id,enabled);
+                    return {ids:[`Actor.${actorId}.ActiveEffect.${step.summary}`],details:{effectId:step.summary,matches:!!enabled}};
                 }
                 if(step.kind==='remove')await req.runtime.documents.effects.delete(parent,step.summary);
                 return {ids:step.kind==='remove'?[`Actor.${actorId}.ActiveEffect.${step.summary}`]:[`Actor.${actorId}`],details:{matches:true}};

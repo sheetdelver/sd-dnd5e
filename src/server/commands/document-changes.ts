@@ -46,7 +46,12 @@ export function documentChangesDriver(req: ModuleServerRequest, actorId: string,
                 const row=preview.activityDeletions?.find(row=>row.uuid===step.summary);
                 if(!row)throw new SdkError('conflict','Activity removal was not reviewed');
                 const receipt=await req.runtime.documents.items.update({type:'Actor',id:actorId},row.itemId,{[`system.activities.-=${row.activityId}`]:null});
-                return {ids:[row.uuid],details:{deletionAcknowledged:receipt._id===row.itemId && !Object.hasOwn(record(record(receipt.system).activities),row.activityId)}};
+                const activities=record(receipt.system).activities,rows=record(activities),marker=record(rows[row.activityId]);
+                // Native v14 emits a deletion operator at the removed key.
+                // Its presence is an acknowledgement, not a retained activity.
+                const deleted=!!activities&&typeof activities==='object'&&!Array.isArray(activities)
+                    &&(!Object.hasOwn(rows,row.activityId)||Object.keys(marker).length===1&&marker.__$OPERATOR$__==='ForcedDeletion');
+                return {ids:[row.uuid],details:{deletionAcknowledged:receipt._id===row.itemId&&deleted}};
             }
             if (step.kind === 'delete-effect') {
                 const row=preview.effectDeletions?.find(row=>row.uuid===step.summary);
@@ -108,4 +113,22 @@ export function containsDocumentFields(actual:unknown,expected:unknown):boolean 
     if(expected===null||typeof expected!=='object')return actual===expected;
     if(Array.isArray(expected))return Array.isArray(actual)&&actual.length===expected.length&&expected.every((value,index)=>containsDocumentFields(actual[index],value));
     return actual!==null&&typeof actual==='object'&&Object.entries(expected).every(([key,value])=>containsDocumentFields(record(actual)[key],value));
+}
+
+/** Foundry update receipts may contain only changed fields. Reconstruct the
+ * reviewed document only after its exact ID and every requested leaf are
+ * acknowledged. Callers must still compare the complete owner-visible readback;
+ * this is not permission to accept unrelated changes or replay an update. */
+export function acknowledgedDocumentUpdate(previous:Record<string,unknown>,receipt:Record<string,unknown>,patch:Record<string,unknown>):Record<string,unknown>|undefined {
+    if(typeof previous._id!=='string'||receipt._id!==previous._id)return undefined;
+    const expected=structuredClone(previous);
+    for(const [path,value]of Object.entries(patch)){
+        const actual=Object.hasOwn(receipt,path)?receipt[path]:pathValue(receipt,path);
+        // Native diffs omit requested leaves which already equal the source.
+        // A changed leaf still needs an explicit acknowledgement.
+        if(!containsDocumentFields(actual,value)
+            &&!(actual===undefined&&containsDocumentFields(pathValue(previous,path),value)))return undefined;
+        setProjectedValue(expected,path,value);
+    }
+    return expected;
 }

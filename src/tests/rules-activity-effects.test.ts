@@ -478,3 +478,15 @@ for(const row of cascadingPresets.rows){
  ])assert.throws(()=>statusRiderPlan(source,target,0),/immunity/);
  assert.throws(()=>statusRiderPlan({system:{...source.system,changes:[{key:'system.traits.ci.value',type:'override',value:'unconscious'}]}},{},0),/immunity/);
 }
+
+{
+ const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal());
+ const first=await commands.preview(f.req,'hero',selection);
+ assert.equal((await commands.apply(f.req,'hero','delta-create',selection,'profile',first.token)).phase,'confirmed');
+ const update=f.req.runtime.documents.effects.update;
+ f.req.runtime.documents.effects.update=async(parent,id,patch)=>{await update(parent,id,patch);const delta:any={_id:id};for(const [key,value]of Object.entries(patch))setProjectedValue(delta,key,value);return delta;};
+ f.actors.get('friend').effects[0].disabled=true;
+ const fresh=await commands.preview(f.req,'hero',selection);
+ assert.equal((await commands.apply(f.req,'hero','delta-enable',selection,'profile',fresh.token)).phase,'confirmed');
+ assert.equal(f.actors.get('friend').effects.length,1);
+}

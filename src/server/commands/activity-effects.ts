@@ -5,8 +5,7 @@ import {prepareCharacterContext} from '../../rules/evaluate';
 import {catalogOptions} from '../../rules/shared/options';
 import {activityEffectChoice,activityEffectPlan} from '../../rules/activities/effect-application';
 import {record,text} from '../../rules/shared/source';
-import {setProjectedValue} from '../../rules/effects/project';
-import {ownedCharacter,characterFingerprint,containsDocumentFields} from './document-changes';
+import {acknowledgedDocumentUpdate,ownedCharacter,characterFingerprint,containsDocumentFields} from './document-changes';
 import {enchantmentSources,enchantmentSourcesCurrent} from './enchantment-sources';
 import {CommandJournal,commandJournal,type CommandRecord} from './journal';
 export interface EffectSelection {itemId:string;activityId:string;targetId:string;level:string}
@@ -52,13 +51,13 @@ export class ActivityEffectCommands {
                 const parent={type:'Actor',id:selection.targetId};let required=rider??change.payload;
                 if(!rider&&change.existingId){
                     const existing=(Array.isArray(prepared.target.effects)?prepared.target.effects:[]).map(record).find(row=>row._id===change.existingId)!;
-                    required=structuredClone(existing);delete required._stats;
-                    for(const [path,value]of Object.entries(change.payload))setProjectedValue(required,path,value);
+                    required=structuredClone(existing);
                 }
                 const result=rider?await req.runtime.documents.effects.create(parent,rider,{keepId:true}):change.existingId?await req.runtime.documents.effects.update(parent,change.existingId,change.payload):await req.runtime.documents.effects.create(parent,change.payload);
                 const id=text(result._id);if(!id)throw new SdkError('not_ready','Exact effect acknowledgement unavailable');
-                acknowledged=structuredClone(result);
-                return {ids:[`Actor.${selection.targetId}.ActiveEffect.${id}`],details:{effectId:id,matches:(rider?id===rider._id:!change.existingId||id===change.existingId)&&containsDocumentFields(result,required)}};
+                const updating=!rider&&!!change.existingId;
+                acknowledged=updating?acknowledgedDocumentUpdate(required,result,change.payload):structuredClone(result);
+                return {ids:[`Actor.${selection.targetId}.ActiveEffect.${id}`],details:{effectId:id,matches:updating?!!acknowledged:(rider?id===rider._id:true)&&containsDocumentFields(result,required)}};
             },
             confirm:async(step,receipt)=>{
                 if(!acknowledged||record(receipt.details).matches!==true)return false;

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Confirm native effect updates
+
 - Clarify native recovery schedules
 - Preserve granted activity templates
 - Apply independent condition riders

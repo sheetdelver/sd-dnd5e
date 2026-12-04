@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-03",
+  "baselineCommit": "23f5384",
+  "environment": {
+    "foundry": "14.371",
+    "system": "dnd5e 6.1.2",
+    "core": "0.24.0",
+    "application": "http://localhost:8100",
+    "scope": "Isolated local review; three disposable actors, no existing-character writes"
+  },
+  "setupFinding": "The running isolated module copy predated the current branch. Refreshed tracked files before accepting new-rule results.",
+  "nativeReceipts": {
+    "effectUpdate": {
+      "_id": "test-effect",
+      "disabled": false,
+      "_stats": {
+        "modifiedTime": 123
+      }
+    },
+    "activityDeletion": {
+      "_id": "test-item",
+      "system": {
+        "activities": {
+          "test-activity": {
+            "__$OPERATOR$__": "ForcedDeletion"
+          }
+        }
+      }
+    },
+    "note": "IDs/timestamp replaced with fixture values; shapes captured from actual Foundry acknowledgements."
+  },
+  "beforeFix": {
+    "enchantmentEnable": "partial despite successful native update",
+    "activityDeletion": "partial despite native removal",
+    "alreadyEnabledForm": "uncertain with no-op update"
+  },
+  "afterFix": {
+    "formReenable": "confirmed",
+    "activityEffectReenable": "confirmed",
+    "enchantmentApply": "confirmed",
+    "enchantmentRemoval": "confirmed",
+    "removedBundle": {
+      "remainingEffects": 0,
+      "remainingActivities": 0
+    },
+    "timedTemplateUse": "Timed effects must be managed in Foundry."
+  },
+  "nativePreparedChecks": {
+    "ordinaryCharacter": {
+      "hp": "44/44",
+      "ac": 21,
+      "proficiency": 3,
+      "speed": 30,
+      "abilities": {
+        "str": {
+          "value": 19,
+          "mod": 4
+        },
+        "dex": {
+          "value": 8,
+          "mod": -1
+        },
+        "con": {
+          "value": 14,
+          "mod": 2
+        },
+        "int": {
+          "value": 10,
+          "mod": 0
+        },
+        "wis": {
+          "value": 12,
+          "mod": 1
+        },
+        "cha": {
+          "value": 14,
+          "mod": 2
+        }
+      },
+      "sourceUnchanged": true
+    },
+    "cascade": {
+      "statuses": [
+        "unconscious",
+        "incapacitated",
+        "prone"
+      ],
+      "canonicalIds": [
+        "dnd5eunconscious",
+        "dnd5eprone000000"
+      ],
+      "repeatDuplicates": 0
+    },
+    "immune": {
+      "statuses": [],
+      "unconsciousSuppressed": true,
+      "proneCreated": false
+    },
+    "form": {
+      "strength": {
+        "value": 12,
+        "mod": 1
+      },
+      "duplicateEffects": 0
+    },
+    "inactiveTemplateAddedConditions": false
+  },
+  "limits": [
+    "Native prepared values were read after SDK writes; simultaneous initiating native-browser create-hook behavior was not exercised.",
+    "No broad rule-parity percentage is inferred.",
+    "Enchantment numerical AC parity was not part of this template/receipt check.",
+    "Existing Krusky data was read-only; remaining advanced rules and explicit deferrals remain open."
+  ]
+}

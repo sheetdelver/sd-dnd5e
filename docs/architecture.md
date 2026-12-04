@@ -2,6 +2,17 @@
 
 ## Current rules architecture
 
+
+Effect update confirmations accept Foundry's changed-field acknowledgements rather
+than requiring whole-document replies. Exact identity and each requested value
+must be acknowledged; the command then checks a full owner-visible Actor snapshot
+against the reviewed source plus those changes. Enchantment activation, dependency
+links, activity-effect re-enabling and form re-enabling share this mechanism.
+Activity removal recognizes the exact native v14 `ForcedDeletion` marker, followed
+by the same full-source absence check. Missing acknowledgements, unrelated edits
+and uncertain outcomes still stop the journal without replaying writes.
+
+
 Effect applicability shares `effects/duration.ts` across Actor bonuses, item
 enchantments and local parent dependencies. Numeric durations still need clock or
 combat context. With no numeric duration, native display-only temporary flags and

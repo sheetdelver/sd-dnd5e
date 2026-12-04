@@ -4189,3 +4189,36 @@ CSS checks and archive compilation pass.191 local documentation links, current
 JSON evidence and diff whitespace pass. Package is an unpublished test artifact:
 sha256043534353f1102733672f3bf3c3d64c6fdf521bce269384d0da5c5d8b8db5775.
 No application/contract version, public compatibility floor or screenshot changed.
+
+
+## December 3 live confirmation checkpoint
+
+Local Foundry14.371/D&D6.1.2 verification used three disposable characters and
+read-only Krusky inspection. The running review service initially had yesterday's
+isolated module copy; it was refreshed from the current module branch before
+new-rule acceptance. The ordinary character's abilities, HP44/44, AC21,
+proficiency3 and speed30 matched native prepared values and the visible sheet.
+Its system/items/effects/flags/ownership and modification metadata were unchanged.
+
+Live Unconscious application created the canonical Unconscious (including
+Incapacitated) and independent Prone effects. Reapplication preserved identities.
+The immune recipient retained a suppressed Unconscious effect, no Prone descendant
+and no active statuses in native preparation. The granted timed template remained
+inactive; later use retained its explicit timing limitation.
+
+This check exposed two real confirmation defects hidden by complete-document
+mock receipts: Foundry update deltas were mistaken for incomplete writes, and its
+v14 `ForcedDeletion` activity marker was mistaken for a retained activity.
+Shared confirmation now verifies exact IDs/changed leaves, permits omitted leaves
+only when the reviewed source already has that value, and still compares full
+owner-visible readback. Wrong IDs, missing changed leaves, unrelated edits and
+uncertain replay remain rejected. Enchantment activation/dependency linking,
+activity re-enabling and form re-enabling consume the shared update rule.
+
+The corrected live enchantment apply/remove cycle confirmed and left zero copied
+activities/effects. Form and activity re-enable also confirmed. Focused regressions
+reproduced both failures before correction; the maintained84 module and9 tooling
+suites pass afterward. See [native receipt evidence](evidence/2026-12-03-live-command-receipts.json).
+Native prepared readback is not simultaneous browser-hook acceptance, and this
+checkpoint does not promote the historical coverage percentage or close remaining
+advanced rules. No Core/SDK contract or existing UI layout changed.

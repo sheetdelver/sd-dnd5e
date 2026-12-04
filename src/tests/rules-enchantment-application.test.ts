@@ -695,3 +695,33 @@ for(const transfer of [true,undefined]){
  const f=riderFixture();f.source.effects[1].transfer=transfer;f.source.effects[1].duration={seconds:60};
  assert.throws(()=>enchantmentPlan(context(f.actor()),'infusion','enchant','armor','profile','apply'),/duration/,'Only explicitly non-transferred activity templates get inert copy admission');
 }
+
+// Native v14 update acknowledgements are deltas, not whole effects.
+for(const fault of ['none','wrong-id','missing-change','unrelated-change']){
+ const f=riderFixture(),commands=new EnchantmentCommands(new CommandJournal());
+ const update=f.req.runtime.documents.effects.update;
+ f.req.runtime.documents.effects.update=async(parent,id,patch)=>{
+  await update(parent,id,patch);
+  if(fault==='unrelated-change')f.target.name='Concurrent edit';
+  return {_id:fault==='wrong-id'?'other':id,...(fault==='missing-change'?{}:patch),_stats:{modifiedTime:123}};
+ };
+ const result=await commands.apply(f.req,'hero','native-delta','infusion','enchant','armor','profile','apply');
+ assert.equal(result.phase==='confirmed',fault==='none',`Native delta acknowledgement: ${fault}`);
+ const writes=f.events.length;
+ await commands.apply(f.req,'hero','native-delta','infusion','enchant','armor','profile','apply');
+ assert.equal(f.events.length,writes,'Delta receipts never authorize replay');
+}
+
+// Foundry v14 serializes activity deletion as a ForcedDeletion marker.
+for(const marker of [{__$OPERATOR$__:'ForcedDeletion'},{__$OPERATOR$__:'Other'}]){
+ const f=riderFixture(),commands=new EnchantmentCommands(new CommandJournal());
+ assert.equal((await commands.apply(f.req,'hero','marker-create','infusion','enchant','armor','profile','apply')).phase,'confirmed');
+ const update=f.req.runtime.documents.items.update;
+ f.req.runtime.documents.items.update=async(parent,id,patch)=>{
+  const result=await update(parent,id,patch),key=Object.keys(patch).find(k=>k.startsWith('system.activities.-='));
+  return key?{_id:id,system:{activities:{[key.slice('system.activities.-='.length)]:marker}}}:result;
+ };
+ const result=await commands.apply(f.req,'hero','marker-remove','infusion','enchant','armor','profile','remove');
+ assert.equal(result.phase==='confirmed',marker.__$OPERATOR$__==='ForcedDeletion');
+ if(result.phase==='confirmed'){assert.equal(f.target.effects.length,0);assert.equal(Object.keys(f.target.system.activities).length,0);}
+}
