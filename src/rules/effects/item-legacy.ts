@@ -2,6 +2,7 @@ import type {EffectChange} from './plan';
 import {record} from '../shared/source';
 import {prepareDamageSource606} from '../../logic/preparation/damage-source';
 import {composeFormulaEffect606} from '../../logic/preparation/formula-effects';
+import {initializeTraitSet606,applyTraitSet606} from '../../logic/preparation/trait-fields';
 
 /** Native6.1.2 EnchantmentData._applyLegacy. Expansion happens in priority
  * order against the private item, so later type changes include added parts. */
@@ -21,19 +22,8 @@ export function legacyItemChange(item:Record<string,unknown>,change:EffectChange
 }
 
 export function itemSetChange(before:unknown,change:EffectChange):string[]|null {
-    const current=before===undefined?[]:before,incoming=Array.isArray(change.value)?change.value:[change.value];
-    if(!Array.isArray(current)||current.some(v=>typeof v!=='string')||incoming.some(v=>typeof v!=='string'))return null;
-    if(change.operation==='override')return [...new Set(incoming as string[])];
-    if(change.operation==='upgrade')return [...new Set((current as string[]).every(v=>incoming.includes(v))?incoming as string[]:current as string[])];
-    if(change.operation==='downgrade')return [...new Set((incoming as string[]).every(v=>current.includes(v))?incoming as string[]:current as string[])];
-    if(change.operation==='multiply')return [...new Set(current as string[])];
-    if(!['add','subtract'].includes(change.operation))return null;
-    const values=new Set(current as string[]);
-    for(const delta of incoming as string[]){
-        const removed=delta.replace(/^\s*-\s*/,'');
-        if(change.operation==='subtract'||removed!==delta)values.delete(removed);else values.add(delta);
-    }
-    return [...values];
+    const current=initializeTraitSet606(before);
+    return current&&applyTraitSet606(current,change.operation,Array.isArray(change.value)?JSON.stringify(change.value):change.value,()=>true)?.value||null;
 }
 
 /** These legacy aliases affect several DamageData models rather than a single

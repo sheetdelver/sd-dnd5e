@@ -4,6 +4,19 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## December4 — shared Set operations
+
+Initial and final Actor effects and item enchantments now use the same Set
+adapter. Native D&D wraps SetField `add`: a signed member such as `-common`
+removes Common, while `subtract` treats its input literally. JSON arrays preserve
+ordered add/removal operations. The previous final-trait regression incorrectly
+expected bare Set union and is corrected using [live native observations](evidence/2026-12-04-native-set-operations.json).
+
+The regression failed before the change. The affected suites, all84 module/nine
+tooling suites and541-file typing pass. The disposable native actor was removed
+and account logged out. This closes an operation inconsistency across existing
+fields; it does not establish full native parity or change UI/SDK contracts.
+
 ## December4 — prospective condition immunity
 
 Activity-effect and configured-form previews now resolve application substitutions

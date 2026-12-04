@@ -118,6 +118,11 @@ follows native replacement of sourceItem; class casting and counts therefore use
 the same origin as activity execution. Normalization never persists a migration.
 
 
+Initial/final Actor Set effects and item enchantments share `applyTraitSet606`.
+It includes D&D's signed `add` removal wrapper, JSON array casting and ordered
+updates; `subtract` remains literal. This replaces separate initial/item handlers
+and the older final-trait assumption that add always means bare Set union.
+
 Actor and item effect conditions share `initialPredicateData`. Item-local leaves
 remain separately qualified, while Actor leaves use the same registered reader.
 This does not move item enchantments later in preparation: their conditions still

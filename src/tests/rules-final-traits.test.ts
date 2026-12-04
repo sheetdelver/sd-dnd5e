@@ -68,7 +68,7 @@ const composed = (changes: any[]) => {
 };
 assert.deepEqual(composed([change('languages.value','["common","elvish"]','upgrade'),change('languages.value','common','downgrade',{priority:100})])[0].value, ['common']);
 assert.deepEqual(composed([change('languages.value',' common ','subtract')])[0].value, ['common'], 'Compare before trimming');
-assert.deepEqual(composed([change('languages.value','-common')])[0].value, ['common','-common'], 'Native add is set union, not a removal shorthand');
+assert.deepEqual(composed([change('languages.value','-common')])[0].value, [], 'D&D wraps SetField addition with signed member removal');
 assert.deepEqual(composed([change('languages.value','elvish','multiply')])[0].value, ['common']);
 assert.deepEqual(composed([change('languages.value','elvish','add',{priority:20}),change('languages.value','dwarvish','override',{priority:10})])[0].value, ['dwarvish','elvish']);
 assert.ok(composed([change('languages.value','@missing')])[0].reason);
@@ -93,3 +93,12 @@ const broken = structuredClone(removed); broken.system.traits.di.value = { unkno
 broken.effects[0].system.changes = [change('dr.value','cold')];
 assert.ok(prepareCharacterContext(broken).context.finalTraits?.['system.traits.dr.value'].reason);
 console.log('Final trait collections: PASS');
+
+// ActiveEffect5e's SetField wrapper treats negative add members as removals in
+// both phases. Do not use bare SetField union semantics for the final projection.
+for(const phase of ['initial','final']){
+ const input=structuredClone(actor);input.effects=[{type:'base',system:{changes:[change('dr.value','["-fire","acid"]','add',{phase})]}}];
+ const saved=JSON.stringify(input),result=damageDefenses(prepareCharacterContext(input,options).context);
+ assert.deepEqual(result.traits.dr.value,['cold','acid'],`Native signed Set add in ${phase}`);
+ assert.equal(JSON.stringify(input),saved);
+}

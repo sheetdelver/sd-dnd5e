@@ -14,11 +14,15 @@ export function applyTraitSet606(before:string[],type:string,raw:unknown,valid:(
     let parsed:unknown;
     try {parsed=JSON.parse(raw);}catch {parsed=raw;}
     const values=Array.isArray(parsed)?parsed:[parsed];
-    if(values.some(value=>typeof value!=='string'||!valid(value.trim())))return null;
+    if(values.some(value=>typeof value!=='string'||!valid((type==='add'?value.replace(/^\s*-\s*/,''):value).trim())))return null;
     const delta=[...new Set(values as string[])],base=new Set(before),operand=new Set(delta);
     let result:string[];
     switch(type){
-        case 'add':result=[...new Set([...before,...delta])];break;
+        // ActiveEffect5e wraps native SetField addition in both phases. Signed
+        // members remove entries in order; subtract itself keeps literal keys.
+        case 'add':
+            for(const value of delta){const removed=value.replace(/^\s*-\s*/,'');if(removed!==value)base.delete(removed);else base.add(value);}
+            result=[...base];break;
         case 'subtract':result=before.filter(value=>!operand.has(value));break;
         case 'override':result=delta;break;
         case 'upgrade':result=before.every(value=>operand.has(value))?delta:before;break;

@@ -123,23 +123,9 @@ export function projectEffects(context: RulesContext, plan: EffectPlan): EffectP
             const value=applyBooleanField(previous,change.operation,change.value,context.bindings);
             if('value' in value)write(change.key,value.value);else issue(value.reason);
         } else if (setTarget(change.key)) {
-            const initial = previous ?? (change.key === 'system.attributes.ac.calcs' ? ['unarmored', 'armored'] : []);
-            let raw = change.value;
-            if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch { /* A literal Set member. */ } }
-            const delta = Array.isArray(raw) ? raw : [raw];
-            if (!Array.isArray(initial) || initial.some(v => typeof v !== 'string') || delta.some(v => typeof v !== 'string' || v.includes('@'))) { issue('Set entries need string values.'); continue; }
-            const values = new Set<string>(initial.map(value=>value.trim())), incoming = new Set<string>(delta);
-            if (change.operation === 'override') write(change.key, [...incoming]);
-            else if (change.operation === 'add') {
-                for (const value of incoming) if (/^\s*-\s*/.test(value)) values.delete(value.replace(/^\s*-\s*/, '')); else values.add(value);
-                write(change.key, [...values]);
-            } else if (change.operation === 'subtract') write(change.key, [...values].filter(value => !incoming.has(value)));
-            else if (change.operation === 'upgrade') write(change.key, [...values].every(value => incoming.has(value)) ? [...incoming] : [...values]);
-            else if (change.operation === 'downgrade') write(change.key, [...incoming].every(value => values.has(value)) ? [...incoming] : [...values]);
-            else if (change.operation === 'multiply') write(change.key, [...values]);
-            else issue('Unsupported set operation.');
-            const result = pathValue(projection.actor, change.key);
-            if (Array.isArray(result)) setProjectedValue(projection.actor,change.key,[...new Set(result.map(value=>String(value).trim()))]);
+            const initial = initializeTraitSet606(previous ?? (change.key === 'system.attributes.ac.calcs' ? ['unarmored', 'armored'] : []));
+            const value = initial && applyTraitSet606(initial,change.operation,Array.isArray(change.value)?JSON.stringify(change.value):change.value,()=>true);
+            if(value)write(change.key,value.value);else issue('Set entries need a supported literal operation.');
         } else if(actorStringTarget(change.key)){
             if(!validProjectionParents(context.actor,change.key)){issue('String field parent data is malformed.');continue;}
             const initial=initialActorString(change.key,previous,context.options.distanceUnit);

@@ -86,6 +86,11 @@ read-only descriptors expose proficiency, prepared save DC and melee/ranged spel
 attack formulas, preserving late inputs, dice and unavailable target references.
 This does not retrieve, prepare or apply changes to an external creature.
 
+Initial/final Actor Set effects and item enchantments share `applyTraitSet606`.
+It includes D&D's signed `add` removal wrapper, JSON array casting and ordered
+updates; `subtract` remains literal. This replaces separate initial/item handlers
+and the older final-trait assumption that add always means bare Set union.
+
 Summon/Transform profile fields use `effects/item-creature.ts`. Existing array rows
 are resolved explicitly and use shared numeric, formula, Set, String and Boolean
 operations. Profile inspection consumes the results; transient summon match numbers

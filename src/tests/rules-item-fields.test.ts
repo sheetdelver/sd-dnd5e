@@ -228,3 +228,12 @@ for(const row of nativeLegacy.rows){
  assert.deepEqual(actor,before);
 }
 console.log('Legacy damage operations: native array identity/no-ops and healing formula composition PASS');
+
+// Item enchantments use the same D&D Set wrapper, including JSON lists. A
+// literal subtract operand is not interpreted as the signed-add shorthand.
+for(const [type,value,expected] of [['add','["-mgc","fin"]',['fin']],['subtract','-mgc',['mgc']]] as const){
+ const source=structuredClone(actor);source.items[1].effects[0].system.changes=[change('system.properties',value,type)];
+ const before=JSON.stringify(source),prepared=prepareCharacterContext(source,{});
+ assert.deepEqual((prepared.context.owned.find(i=>i._id==='w')!.system as any).properties,expected);
+ assert.equal(JSON.stringify(source),before);
+}
