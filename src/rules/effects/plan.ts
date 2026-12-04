@@ -17,6 +17,7 @@ export interface EffectEntry {
     id: string; name: string; owner: string; source: Record<string, unknown>;
     item: Record<string, unknown> | null; changes: EffectChange[]; statuses: string[];
     eligibility: 'eligible' | 'excluded' | 'pending'; reason: string; changesIssue?: string;
+    condition?:ReturnType<typeof initialPredicate>;
 }
 export interface EffectPlan { entries: EffectEntry[]; issues: string[] }
 export const LEGACY_EFFECT_OPERATIONS: Readonly<Record<number, string>> = {
@@ -37,7 +38,7 @@ function normalizedChanges(effect: Record<string, unknown>): { changes: EffectCh
     }) };
 }
 
-function eligibility(entry: EffectEntry, context: RulesContext): Pick<EffectEntry, 'eligibility' | 'reason'> {
+function eligibility(entry: EffectEntry, context: RulesContext,cachedCondition?:ReturnType<typeof initialPredicate>): Pick<EffectEntry, 'eligibility' | 'reason'> {
     const effect = entry.source, data = record(effect.system), type = text(effect.type) ?? 'base', item = entry.item;
     const excluded = (reason: string) => ({ eligibility: 'excluded' as const, reason });
     const pending = (reason: string) => ({ eligibility: 'pending' as const, reason });
@@ -70,7 +71,7 @@ function eligibility(entry: EffectEntry, context: RulesContext): Pick<EffectEntr
     if(duration.status==='unavailable')return pending(duration.reason!);
     if(duration.status==='expired')return excluded('Stored event/display effect has expired.');
     // Source isSuppressed/active are not prepared applicability.
-    const filter = initialPredicate(context, data.conditions);
+    const filter = entry.condition = cachedCondition??initialPredicate(context, data.conditions);
     if (filter.status !== 'ready') return pending('Effect condition requires a prepared rule snapshot.');
     if (!filter.matches) return excluded('Effect condition is false.');
     if (type === 'condition') {
@@ -80,8 +81,14 @@ function eligibility(entry: EffectEntry, context: RulesContext): Pick<EffectEntr
     return { eligibility: 'eligible', reason: 'Eligible from base source; effect-derived suppression and application phases remain separate.' };
 }
 
-export function planEffects(context: RulesContext): EffectPlan {
+export function planEffects(context: RulesContext,initialPlan?:EffectPlan): EffectPlan {
     delete context.predicateStatuses;
+    // Native effect-level conditions cache their first evaluation. Statuses
+    // trigger it during pre-collection; otherwise the first initial change does.
+    // Final-only changes must still evaluate against the final phase entry.
+    const initialConditions=new Map((initialPlan?.entries??[])
+        .filter(entry=>entry.statuses.length||entry.changes.some(change=>change.key&&change.phase==='initial'))
+        .map(entry=>[entry.id,entry.condition]));
     const entries: EffectEntry[] = [], issues: string[] = [];
     const hiddenIds = new Set(context.owned.filter(item => record(item.system).identified === false).map(item => item._id));
     const groups = [{ source: context.actor, item: null as Record<string, unknown> | null, owner: 'Character' },
@@ -116,7 +123,7 @@ export function planEffects(context: RulesContext): EffectPlan {
                     &&!Object.values(record(data.origin)).some(Boolean)&&!record(record(effect.flags).dnd5e).dependentOn)
                     entry.changes=entry.changes.map(change=>change.replacement==='origin'&&!JSON.stringify(change.value)?.includes('@origin.')?{...change,replacement:''}:change);
             }
-            Object.assign(entry, eligibility(entry, context));
+            Object.assign(entry, eligibility(entry, context,initialConditions.get(entry.id)));
             entries.push(entry);
         }
     }
@@ -136,7 +143,7 @@ export function planEffects(context: RulesContext): EffectPlan {
         &&!entries.some(entry=>entry.eligibility==='pending'&&(entry.statuses.length||entry.source.type==='condition'||!Array.isArray(entry.source.statuses)&&entry.source.statuses!==undefined))){
         context.predicateStatuses=new Set(entries.filter(entry=>entry.eligibility==='eligible').flatMap(entry=>entry.statuses)
             .filter(status=>!Array.isArray(immunity)||!immunity.includes(status)&&!immunity.includes('ALL')));
-        for(const entry of entries)if(entry.eligibility==='pending'&&entry.reason==='Effect condition requires a prepared rule snapshot.')Object.assign(entry,eligibility(entry,context));
+        for(const entry of entries)if(entry.eligibility==='pending'&&entry.reason==='Effect condition requires a prepared rule snapshot.')Object.assign(entry,eligibility(entry,context,initialConditions.get(entry.id)));
         suppressMagic();
     }
     return { entries, issues: [...new Set(issues)] };

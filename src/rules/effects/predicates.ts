@@ -15,6 +15,24 @@ export function initialPredicate(context: RulesContext, definition: unknown) {
     return ruleFilter606(definition,initialPredicateData(context));
 }
 
+/** Creation hooks for profiles without statuses/changes run after final effects.
+ * Select registered final outputs without recalculating earlier derived caches. */
+export function completedPredicate(context:RulesContext,definition:unknown){
+    const read=initialPredicateData(context);
+    return ruleFilter606(definition,key=>{
+        const trait=context.finalTraits?.[`system.${key}`];
+        if(trait){
+            if(trait.reason||trait.value===null)return null;
+            return Array.isArray(trait.value)?{key,kind:'set',value:trait.value,sourceValue:trait.value,origin:'schema-initialized-source'}
+                :{key,kind:'scalar',value:trait.value,origin:'configured-roll'};
+        }
+        if(context.phaseNumbers&&Object.hasOwn(context.phaseNumbers,key)){
+            const value=context.phaseNumbers[key];return value===null?null:{key,value,origin:'source'};
+        }
+        return read(key);
+    });
+}
+
 /** Actor and item effects share qualified reads without changing when their
  * respective preparation phase takes its snapshot. */
 export function initialPredicateData(context:RulesContext):(key:string)=>RuleFilterRead606|null {

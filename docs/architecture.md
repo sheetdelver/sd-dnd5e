@@ -3349,8 +3349,13 @@ Raw parent status sets are not expanded into guessed condition presets.
 `effects/application-state.ts` retains a private authorized source snapshot in
 each prepared request context. Creation previews and plans can prepare a candidate
 effect through the same pipeline used for character reads. They never feed an
-already projected actor back into preparation. The initial effect plan qualifies
-parent activation, including supported predicates and antimagic suppression.
+already projected actor back into preparation. Native first evaluation selects
+the predicate snapshot: initial for status-bearing/initial-change effects, final
+for final-only changes, and completed preparation for profiles with no changes or
+statuses. Initial effect-level predicate results remain cached across final
+changes. Registered final numeric/trait outputs qualify completed predicates;
+unregistered references stay unavailable. Parent activation also preserves
+antimagic suppression.
 False predicates still allow the parent document to be created, without active-only
 riders; unknown applicability stays unavailable. The temporary identity never
 reaches a write or a published actor/model. This is a pure request-local projection,

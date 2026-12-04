@@ -4,11 +4,34 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## December4 — native phase correction
+
+Live Foundry14.371/D&D6.1.2 verification exposed an error in the first creation
+probe: an effect without direct statuses or changes first checks its condition
+after final preparation, rather than during the initial phase. A recipient with
+stored Strength10 and an initial +2 bonus therefore activates an inert parent
+requiring12, not10. Isolated `evaluateCondition` tests established caching but
+could not establish when its native caller first invoked it.
+
+The probe now selects the native initial, final or completed snapshot. The same
+investigation found that the shared final pass reevaluated initially cached
+effect conditions. It now carries those results forward, while final-only
+effects still use final phase-entry data. A mixed-phase regression failed before
+this correction and proves both initial-true and initial-false outcomes remain
+cached. Change-level predicates retain their own phase behavior.
+
+The [live rows and correction record](evidence/2026-12-04-creation-applicability.json)
+cover inert predicates, initial/final changes, an existing final bonus, antimagic,
+re-enable and a native short-rest profile. All three disposable native characters were
+removed and the authorized account logged out; existing characters were untouched.
+No UI layout, SDK, world configuration or production changes. This corrects the
+checkpoint below rather than claiming whole-system/native lifecycle parity.
+
 ## December4 — source-based creation applicability
 
 Activity effects and configured forms now qualify new-parent activation through
 a request-local copy of the recipient's original authorized source and the shared
-preparation pipeline. Supported initial predicates and antimagic suppression
+preparation pipeline. Supported phase-qualified predicates and antimagic suppression
 control creation-only riders. Known-false conditions create the parent without
 riders; unqualified inputs stop before writes. Existing bonuses are never applied
 twice, and changing the caller's source after preparation cannot alter the private
@@ -16,8 +39,8 @@ snapshot. No callback or temporary effect identity enters stored actor data.
 
 [Installed method observations](evidence/2026-12-04-creation-applicability.json)
 verify first-evaluation predicate caching and antimagic suppression, with explicit
-data/helper seams. Combined with the creation-hook evidence below, these support
-the bounded behavior; they do not establish complete native preparation parity.
+data/helper seams. Live verification subsequently corrected the assumed phase,
+as recorded above. These do not establish complete native preparation parity.
 The corrected native-shaped conditional regression fails against the committed
 planner and passes after implementation. Activity/form command checks cover true,
 false and unknown conditions, suppression, original-source integrity and no bonus

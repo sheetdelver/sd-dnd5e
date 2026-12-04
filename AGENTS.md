@@ -334,8 +334,12 @@ Independent condition riders are creation-only. Re-enabling an existing effect
 or form must not recreate removed conditions or advertise new rider writes.
 The December4 native-hook evidence supersedes the earlier re-enable expectation.
 
-Creation-only riders may use qualified initial predicates through the recipient's
+Creation-only riders may use qualified predicates through the recipient's
 private original-source probe. Reuse the preparation pipeline; never prepare
 context.actor a second time. False/antimagic-suppressed parents create no riders;
 unknown applicability stays unavailable. Prospective rider immunity and external
 lifecycle handling remain separate gaps.
+Native first evaluation is initial for statuses/initial changes, final for
+final-only changes, and after final preparation for inert parent profiles.
+Preserve a condition already evaluated initially when applying final changes.
+December4 live evidence supersedes the initial-only creation-probe assumption.

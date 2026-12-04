@@ -38,6 +38,9 @@ preparation pipeline. Known-false conditions and antimagic suppress rider hooks;
 unknown applicability stays unavailable. Existing projected bonuses are never
 prepared twice. Changing rider immunity and external lifecycle handling remain
 separate. Re-enabling an existing copy does not recreate removed conditions.
+Effect conditions keep their native first-evaluation phase. Shared preparation
+retains initial results across final changes; inert profiles first check their
+conditions against completed values before running creation-only hooks.
 Linked profiles enter through an explicit resolved-source map; the server owns
 read authorization and source receipts. Compendium and world copy identities
 remain distinct, while substitutions use the granting activity and recipient.

@@ -1,4 +1,5 @@
 import {ruleFilter606} from '../logic/preparation/constant-filters';
+import creationApplicability from '../../docs/audits/evidence/2026-12-04-creation-applicability.json';
 import {prepareCharacterContext} from '../rules/evaluate';
 import assert from 'node:assert/strict';
 import {evaluateCharacter} from '../rules/evaluate';
@@ -18,6 +19,17 @@ assert.equal(cell('defenses','baseAC').value,13,'Class/Set and change predicates
 assert.ok(JSON.stringify(cell('training','languages')).includes('Dwarvish'));
 assert.deepEqual(model.calculation?.issues,[]);
 assert.equal(JSON.stringify(actor),before);
+for(const native of creationApplicability.live.rows.filter(row=>row.scenario==='mixed-phase')){
+ const source:any={type:'character',system:{abilities:{str:{value:10},dex:{value:10}}},items:[],effects:[
+ {_id:'boost',type:'base',system:{changes:[{key:'system.abilities.str.value',type:'add',value:2,phase:'initial'}]}}
+ ]};
+ source.effects.push({_id:'mixed',system:{conditions:JSON.stringify({k:'abilities.str.value',v:native.predicateValue}),changes:[
+  {key:'system.abilities.dex.value',type:'add',value:2,phase:'initial'},
+  {key:'system.abilities.dex.value',type:'add',value:3,phase:'final'}
+ ]}});
+ const prepared=prepareCharacterContext(source);
+ assert.equal(prepared.context.finalNumbers?.['system.abilities.dex.value']?.value??prepared.context.bindings['abilities.dex.value'],native.dexterity,'Mixed-phase effects retain their first effect-level predicate result');
+}
 actor.effects.push({_id:'unknown',system:{conditions:JSON.stringify({o:'OR',v:[{o:'AND',v:[]},{k:'target.distance',o:'lt',v:30}]}),changes:[{key:'system.abilities.dex.value',type:'add',value:4}]}});
 assert.ok(evaluateCharacter(actor).calculation?.issues.some(issue=>issue.includes('snapshot')),'Unknown target branch cannot be hidden by a true branch');
 console.log('Initial predicates: shared scalar/Set/class snapshot, phase ordering, local unknowns and immutable source PASS');

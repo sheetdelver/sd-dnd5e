@@ -258,7 +258,7 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     context.finalCachedFormulas = retainedFormulas(context.actor);
     projection.issues.push(...context.conditions.issues);
     actorIssues.push(...context.conditions.issues);
-    const final = projectFinalNumbers(context);
+    const final = projectFinalNumbers(context,effects);
     context.rollRules = collectRollRules(effects, final?.plan ?? planEffects(context));
     if (final) {
         const dice=new Map<ScaleResult,{path:string;changes:typeof final.numeric}>();
@@ -293,6 +293,6 @@ export function prepareCharacterContext(source: unknown, options: CatalogOptions
     projection.applied += context.rollRules.snapshot.execution.length;
     const rollIssues = Object.entries(context.rollRules.issues).flatMap(([category,reasons])=>reasons.map(reason=>`${category}: ${reason}`));
     projection.issues.push(...rollIssues); actorIssues.push(...rollIssues);
-    context.effectApplicationState=effectApplicationProbe(source,actor=>prepareCharacterContext(actor,options).effects);
+    context.effectApplicationState=effectApplicationProbe(source,actor=>prepareCharacterContext(actor,options));
     return { context, sourceContext, sourceEffectsPlan, effects, projection, actorIssues, final };
 }

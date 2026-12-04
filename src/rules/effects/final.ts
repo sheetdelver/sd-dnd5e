@@ -195,7 +195,7 @@ export function finalPhaseContext(context: RulesContext): RulesContext {
     return { ...context, actor, phaseNumbers, bindings,expressions };
 }
 
-export function projectFinalNumbers(context: RulesContext): {
+export function projectFinalNumbers(context: RulesContext,initialPlan?:EffectPlan): {
     phaseContext: RulesContext; plan: EffectPlan; armor?:FinalArmorResult; numeric: NumericEffectResult[]; formulas: FinalFormulaResult[]; modes: FinalModeResult[]; traits: FinalTraitResult[]; flags: FinalFlagResult[]; issues: string[]; applied: number;
 } {
     const phaseContext = finalPhaseContext(context);
@@ -227,7 +227,7 @@ export function projectFinalNumbers(context: RulesContext): {
         if(typeof value==='number'){phaseContext.bindings[key]=value;context.bindings[key]=value;}
         else if(key.endsWith('.hd.denomination')||key.endsWith('.hitDice')){phaseContext.expressions[key]=value;context.expressions[key]=value;}
     }
-    const plan = planEffects(phaseContext), issues = [...plan.issues];
+    const plan = planEffects(phaseContext,initialPlan), issues = [...plan.issues];
     const numericPlan: EffectPlan = { ...plan, entries: plan.entries.map(entry => ({ ...entry,
         changes: entry.changes.map(change => ({ ...change, key: normalizedTarget(change.key) }))
             .filter(change => change.phase === 'final' && finalNumericTarget(change.key,phaseContext)),

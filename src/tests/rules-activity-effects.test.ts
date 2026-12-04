@@ -525,10 +525,10 @@ for(const row of cascadingPresets.rows){
  assert.ok(activityEffectChoice(context(a),context(actor('friend')),'gift','give').unavailable,'Concealed class data is not known absence');
 }
 
-// Creation hooks evaluate the recipient's initial snapshot, not an already
-// projected actor with its bonuses applied a second time.
-for(const nativeRow of creationApplicability.rows){
- const match=nativeRow.predicate.v,active=!nativeRow.initialSuppressed;
+// Empty parent profiles first evaluate after native final preparation. Reuse
+// original source so existing bonuses are still applied only once.
+for(const nativeRow of creationApplicability.live.rows.filter(row=>row.scenario==='conditional')){
+ const match=nativeRow.predicateValue!,active=nativeRow.active;
  const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal());
  const friend=f.actors.get('friend'),grant=f.actors.get('hero').items.at(-1).effects[0];
  friend.effects=[{_id:'strength-bonus',type:'base',system:{changes:[{key:'system.abilities.str.value',type:'add',value:2}]}}];
@@ -551,6 +551,23 @@ for(const nativeRow of creationApplicability.rows){
  assert.equal(review.choice.profiles[0].changes.some(text=>text.startsWith('Also applies')),false);
  assert.equal((await commands.apply(f.req,'hero','suppressed-parent',selection,'profile',review.token)).phase,'confirmed');
  assert.equal(f.writes(),1,'Antimagic-suppressed creation has no active-only riders');
+}
+for(const scenario of ['after-final','final-change','initial-change']){
+ const native=creationApplicability.live.rows.find(row=>row.scenario===scenario)!;
+ const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal()),friend=f.actors.get('friend');
+ const grant=f.actors.get('hero').items.at(-1).effects[0];
+ friend.effects=[{_id:'strength-bonus',type:'base',system:{changes:[{key:'system.abilities.str.value',type:'add',value:2,phase:'initial'}]}}];
+ grant.system.rider={statuses:['prone']};
+ grant.system.changes=scenario==='after-final'?[]:[{key:'system.abilities.str.value',type:'add',value:1,phase:scenario==='final-change'?'final':'initial'}];
+ if(scenario==='after-final')friend.effects.push({_id:'late-bonus',type:'base',system:{changes:[{key:'system.abilities.str.value',type:'add',value:2,phase:'final'}]}});
+ grant.system.conditions=JSON.stringify({k:'abilities.str.value',v:scenario==='after-final'?14:scenario==='final-change'?12:10});
+ const preview=await commands.preview(f.req,'hero',selection);
+ assert.equal(preview.choice.profiles[0].unavailable,undefined,scenario);
+ assert.equal(preview.choice.profiles[0].changes.some(text=>text.startsWith('Also applies')),native.active,scenario);
+ assert.equal((await commands.apply(f.req,'hero',scenario,selection,'profile',preview.token)).phase,'confirmed');
+ const prepared=context(friend);
+ assert.equal(prepared.finalNumbers?.['system.abilities.str.value']?.value??prepared.bindings['abilities.str.value'],native.strength,scenario);
+ assert.deepEqual(friend.effects.filter((e:any)=>e.type==='condition').map((e:any)=>e.system.type),native.riders,scenario);
 }
 {
  const f=fixture(),commands=new ActivityEffectCommands(new CommandJournal());
