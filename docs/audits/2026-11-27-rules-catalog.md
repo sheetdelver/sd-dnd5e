@@ -4,6 +4,36 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## December4 — current coverage disposition
+
+The [fresh boundary review](evidence/2026-12-04-coverage-review.json) records
+the current disposition of this continuation; dated findings below remain history. Native preparation-phase,
+condition-rider, Set, predicate and bounded item-grant corrections are committed.
+Two public SDK grant workflows passed in the local sandbox, with complete cleanup
+and retained originals. The existing613-item class/species probe reported no
+exceptions or projection issues; it is not execution coverage of613 features.
+
+The supported module-only paths are ready for operator review before UI refinement.
+Final validation at `bc6d004` passed84 module/nine tooling suites,542-file typing
+and isolated contract/package checks. No presentation changes were made.
+
+This does **not** close ADR0004's full mapping/acceptance requirement or establish
+an upper-90% score. The historical82.2% rubric is not a new measurement. No partial
+category is promoted merely because it gained a subfeature or passed more tests.
+
+| Remaining boundary | Current disposition |
+| --- | --- |
+| Active concentration, external dependencies and numeric time/combat lifecycle | Needs separately selected authoritative lifecycle/context work. Local rest graphs and empty-provider cases are supported. |
+| Summon, creature-changing Transform, scene/synthetic/original actors | Explicit user deferral; preserve Foundry behavior. Ordinary configured forms remain supported. |
+| World/compendium container trees, recursive grants and advancement prompts | No inferred completeness or automatic creation choices. Owned-character container trees are covered. |
+| Other-player requests, bilateral trading and automatic unowned targets | Needs an owner-mediated authorization/interaction workflow. Caller-owned operations remain supported. |
+| Arbitrary/custom runtime fields, scripts, locale-sensitive comparisons and unsupported SDK dice grammar | Explicit unsupported inputs, not completed mappings. Default-source failures remain actionable module defects. |
+| Bastions and creation/level-up/rebuild | Previously deferred; no implementation credit. |
+
+Do not call this whole-system parity or retire open coverage merely to begin a UI
+pass. No Core or sibling changes, host-config changes, release/version changes,
+branch cleanup or remote writes were made by these checkpoints.
+
 ## December4 — concentration with no source providers
 
 A capacity change no longer blocks an incapacitating application when the complete
