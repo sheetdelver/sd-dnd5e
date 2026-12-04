@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Preserve removed condition riders
+
 - Unify effect profile eligibility
 
 - Expand qualified scalar predicates

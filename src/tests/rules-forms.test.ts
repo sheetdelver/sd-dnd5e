@@ -117,6 +117,13 @@ for(const explicit of [false,true]){
  assert.equal((await commands.apply(f.req,'hero','unconscious-form','stances','form','strong')).phase,'confirmed');
  assert.equal(f.writes(),2);
  const prone=structuredClone(f.actor().effects!.find(e=>record(e)._id==='dnd5eprone000000'));assert.ok(prone);
+ f.actor().effects=f.actor().effects!.filter(e=>record(e)._id!=='dnd5eprone000000');
+ (f.actor().effects![0] as any).disabled=true;
+ assert.ok(!choice(f.actor()).profiles[0].changes.some(text=>text.startsWith('Also applies')));
+ assert.equal((await commands.apply(f.req,'hero','reenable-form','stances','form','strong')).phase,'confirmed');
+ assert.equal(f.writes(),3,'Re-enabling a form does not rerun native creation hooks');
+ assert.equal(f.actor().effects!.length,1);
+ f.actor().effects!.push(prone!);
  assert.equal((await commands.apply(f.req,'hero','remove-form','stances','form','')).phase,'confirmed');
  assert.deepEqual(f.actor().effects,[prone],'Ending the form leaves independent Prone in place');
 }

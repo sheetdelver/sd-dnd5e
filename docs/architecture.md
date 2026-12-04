@@ -3331,6 +3331,10 @@ level. Disabled/removed or unqualified conditions remain omitted.
 
 ### Independent status riders
 
+Rider creation belongs to new effect creation. Re-enabling an existing activity
+effect or form does not rerun those hooks or recreate independently removed
+conditions. Preview summaries and journal steps share that distinction.
+
 Permanent unconditional Unconscious base profiles share a rider plan across
 activity effect application and configured forms. The command journal creates
 Prone with its native canonical16-character ID using SDK keepId, after confirming

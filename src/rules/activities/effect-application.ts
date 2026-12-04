@@ -64,7 +64,7 @@ export function activityEffectChoice(context:RulesContext,target:RulesContext,it
         }
         let changes:unknown=[];
         if(!issue&&source)try{changes=existing[0]?record(existing[0].system).changes:effectApplicationChanges(context,item,target.actor,record(source.system).changes,activity,target);}catch(error){issue=(error as Error).message;}
-        return [{id:String(ref._id),label:source&&!record(source.system).isConcealed?text(source.name)??'Unnamed effect':'Unavailable effect',changes:[...details(changes),...(!issue&&source?[...effectApplicationDurationSummary(existing[0]??source),...statusApplicationSummary(existing[0]??source,target.conditions?.concentration,true),...statusRiderPlan(existing[0]??source,target.actor,target.conditions?.concentration).map(statusRiderSummary)]:[])],...(existing[0]?{existingId:String(existing[0]._id)}:{}),...(issue?{unavailable:issue}:{})}];
+        return [{id:String(ref._id),label:source&&!record(source.system).isConcealed?text(source.name)??'Unnamed effect':'Unavailable effect',changes:[...details(changes),...(!issue&&source?[...effectApplicationDurationSummary(existing[0]??source),...statusApplicationSummary(existing[0]??source,target.conditions?.concentration,true),...(existing[0]?[]:statusRiderPlan(source,target.actor,target.conditions?.concentration).map(statusRiderSummary))]:[])],...(existing[0]?{existingId:String(existing[0]._id)}:{}),...(issue?{unavailable:issue}:{})}];
     });
     return {itemId,activityId,label:text(activity.name)??itemName(item),targetId:String(target.actor._id),levels:selected.levels.map(value=>({value:String(value),label:`Level ${value}`})),selectedLevel:selected.selected,profiles,...(unavailable?{unavailable}:{})};
 }
@@ -77,7 +77,7 @@ export function activityEffectPlan(context:RulesContext,target:RulesContext,item
     const flags={...(item.type==='spell'&&roll.level!==null?{spellLevel:roll.level}:{}),...(roll.increase!==null?{scaling:roll.increase}:{})};
     if(profile.existingId){
         const existing=effects(target.actor).find(effect=>effect._id===profile.existingId)!;
-        return {label:`Re-enable ${profile.label}`,existingId:profile.existingId,riders:statusRiderPlan(existing,target.actor,target.conditions?.concentration),payload:{disabled:false,'duration.expired':false,'system.origin':origin,'flags.dnd5e':{...record(record(existing.flags).dnd5e),...flags}}};
+        return {label:`Re-enable ${profile.label}`,existingId:profile.existingId,riders:[],payload:{disabled:false,'duration.expired':false,'system.origin':origin,'flags.dnd5e':{...record(record(existing.flags).dnd5e),...flags}}};
     }
     const payload=structuredClone(source!);delete payload._id;delete payload.id;delete payload.uuid;delete payload.origin;
     payload.disabled=false;payload.transfer=false;

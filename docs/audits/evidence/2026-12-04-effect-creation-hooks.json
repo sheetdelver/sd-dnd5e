@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-04",
+  "nativeVersion": "6.1.2",
+  "source": "Installed module/documents/active-effect.mjs from dnd5e-compiled.mjs.map",
+  "method": "Executed the installed _onCreateOperation and _onUpdate methods with inert superclass callbacks and counted rider/batch calls. Active state is supplied, not independently prepared. No live writes or full Foundry hook parity claimed.",
+  "sourceSha256": "4d5c8a1ea45adcecd2309a7e063fd2ee921f49bae92a7edd93a6187a32d5d650",
+  "methodsSha256": "98fe0584c69118b2676924b8247bd85fdba4d0deb5ed77d056e89c7c82f9e31e",
+  "cases": [
+    {
+      "scenario": "create-active",
+      "riderCalls": 1,
+      "batches": 1
+    },
+    {
+      "scenario": "create-suppressed",
+      "riderCalls": 0,
+      "batches": 0
+    },
+    {
+      "scenario": "reenable-existing",
+      "riderCalls": 0,
+      "batches": 0
+    }
+  ]
+}

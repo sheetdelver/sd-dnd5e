@@ -4,6 +4,22 @@
 **Status:** Shared calculations and ordinary controls implemented; advanced rules and table acceptance pending.
 **Decision:** [ADR-0004](../adr/0004-data-driven-character-rules.md)
 
+## December4 — creation-only condition riders
+
+Re-enabling an existing activity effect or configured form now updates only that
+effect. It neither advertises nor recreates independent conditions that a player
+has removed. The prior command regression incorrectly expected a missing Prone
+condition to be recreated; the installed native creation/update hook distinction
+supersedes that expectation. New applications still create qualified riders and
+removing their parent still leaves independent conditions in place.
+
+[Native hook execution](evidence/2026-12-04-effect-creation-hooks.json) confirms
+one rider call for an active creation, none for a suppressed creation and none
+for re-enable. This uses supplied active states and inert superclass callbacks,
+not a live Foundry document lifecycle. The corrected regression failed before
+the fix; both affected command suites pass. Existing applicability/concentration
+guards remain conservative; this does not complete conditional preparation.
+
 ## December4 — consistent activity-effect profile levels
 
 Character-effect application now reuses `activityRelevantLevel`, as visibility,

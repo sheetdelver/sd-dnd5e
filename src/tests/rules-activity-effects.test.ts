@@ -317,8 +317,10 @@ for(const fault of ['lost','source','rider-lost','rider-id']){
  f.actors.get('hero').effects=f.actors.get('hero').effects.filter((e:any)=>e._id!=='dnd5eprone000000');
  f.actors.get('hero').effects[0].disabled=true;
  const again=await commands.preview(f.req,'hero',self);
+ assert.ok(!again.choice.profiles[0].changes.some(text=>text.startsWith('Also applies')),'Updates do not advertise creation-only riders');
  assert.equal((await commands.apply(f.req,'hero','reenable-rider',self,'profile',again.token)).phase,'confirmed');
- assert.equal(f.writes(),4,'Re-enabling recreates a missing independent Prone condition');
+ assert.equal(f.writes(),3,'Native re-enable does not repeat creation-only condition hooks');
+ assert.equal(f.actors.get('hero').effects.length,1,'An independently removed condition stays removed');
  grant.effects[0].system.conditions={filters:[{k:'unknown'}]};
  assert.match((await commands.preview(f.req,'hero',selection)).choice.profiles[0].unavailable!,/applicability/);
 }

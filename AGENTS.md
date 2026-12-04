@@ -329,3 +329,7 @@ The December4 application checkpoint admits indefinite display-only effects and
 shortRest/longRest roots through the shared duration helper and existing rest
 journal. Actor applications, forms and root enchantments share this boundary;
 keep numeric clocks, other expiry events and external dependencies separate.
+
+Independent condition riders are creation-only. Re-enabling an existing effect
+or form must not recreate removed conditions or advertise new rider writes.
+The December4 native-hook evidence supersedes the earlier re-enable expectation.
