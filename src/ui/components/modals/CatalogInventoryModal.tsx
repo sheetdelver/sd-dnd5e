@@ -4,6 +4,7 @@ import {SDKContext} from '@sheet-delver/sdk/react';
 import type {InventoryChoice} from '../../../rules/shared/inventory';
 import {INVENTORY_TYPES} from '../../../rules/shared/inventory';
 import {useCharacterOperation} from '../shared/useCharacterOperation';
+import CharacterOperationFeedback from '../shared/CharacterOperationFeedback';
 import BaseModal from '../shared/BaseModal';
 import {useSheet} from '../shared/SheetContext';
 type Mode='move'|'add'|'create'|'edit'|'remove'|'transfer';
@@ -45,29 +46,29 @@ export default function CatalogInventoryModal({items,onClose}:{items:InventoryCh
     const valid=Number.isSafeInteger(quantity)&&quantity>=1&&quantity<=1e6;
     const canSubmit=mode==='transfer'?!!item&&!!recipientId&&valid&&quantity<=item.quantity:mode==='remove'?!!item:valid&&(mode==='add'?!!uuid:!!name.trim()&&(mode!=='edit'||!!item));
     return <BaseModal open onClose={onClose} title="Inventory" maxWidth={650}><div className="dnd5e-recovery-review">
-        {!command.operation&&<>
-            <label>Action <select aria-label="Action" value={mode} disabled={command.busy} onChange={e=>{setMode(e.target.value as Mode);if(e.target.value==='create'){setName('');setQuantity(1);}else if(e.target.value==='add')setQuantity(1);else select(itemId);}}>
+        {<>
+            <label>Action <select aria-label="Action" value={mode} disabled={command.blocked} onChange={e=>{setMode(e.target.value as Mode);if(e.target.value==='create'){setName('');setQuantity(1);}else if(e.target.value==='add')setQuantity(1);else select(itemId);}}>
                 <option value="add">Add existing item</option><option value="create">Create simple gear</option><option value="move">Move item</option><option value="edit">Edit name / quantity</option><option value="remove">Remove item</option><option value="transfer">Transfer to owned character</option>
             </select></label>
-            {['move','edit','remove','transfer'].includes(mode)&&<label>Item <select aria-label="Inventory item" value={itemId} disabled={command.busy} onChange={e=>select(e.target.value)}><option value="">Choose item</option>{items.map(row=><option key={row.id} value={row.id}>{row.label}</option>)}</select></label>}
+            {['move','edit','remove','transfer'].includes(mode)&&<label>Item <select aria-label="Inventory item" value={itemId} disabled={command.blocked} onChange={e=>select(e.target.value)}><option value="">Choose item</option>{items.map(row=><option key={row.id} value={row.id}>{row.label}</option>)}</select></label>}
             {mode==='move'&&<>
-                <label>Container <select aria-label="Destination container" value={destination} disabled={command.busy} onChange={e=>setDestination(e.target.value)}>{item?.destinations.map(row=><option key={row.id} value={row.id}>{row.label}</option>)}</select></label>
+                <label>Container <select aria-label="Destination container" value={destination} disabled={command.blocked} onChange={e=>setDestination(e.target.value)}>{item?.destinations.map(row=><option key={row.id} value={row.id}>{row.label}</option>)}</select></label>
                 <p>Moving a container keeps its contents together. Capacity is shown on its inventory card.</p>
-                <button type="button" disabled={command.busy||!command.connected||!item||destination===item.container||!item.destinations.some(row=>row.id===destination)} onClick={()=>void move.run('move',{itemId,destination})}>Move item</button>
+                <button type="button" disabled={command.blocked||!command.connected||!item||destination===item.container||!item.destinations.some(row=>row.id===destination)} onClick={()=>void move.run('move',{itemId,destination})}>Move item</button>
             </>}
             {mode==='add'&&<>
-                <label>Source item <select aria-label="Source item" value={uuid} disabled={loading||command.busy} onChange={e=>setUuid(e.target.value)}><option value="">Choose item</option>{sources.map(row=><option key={row.uuid} value={row.uuid}>{row.name} · {row.type} · {row.uuid.startsWith('Item.')?'World':row.uuid.split('.').slice(1,3).join('.')}</option>)}</select></label>
-                <p><button type="button" disabled={loading||page===1||command.busy} onClick={()=>setPage(n=>n-1)}>Previous</button> Page {page} <button type="button" disabled={loading||!more||command.busy} onClick={()=>setPage(n=>n+1)}>Next</button></p>
+                <label>Source item <select aria-label="Source item" value={uuid} disabled={loading||command.blocked} onChange={e=>setUuid(e.target.value)}><option value="">Choose item</option>{sources.map(row=><option key={row.uuid} value={row.uuid}>{row.name} · {row.type} · {row.uuid.startsWith('Item.')?'World':row.uuid.split('.').slice(1,3).join('.')}</option>)}</select></label>
+                <p><button type="button" disabled={loading||page===1||command.blocked} onClick={()=>setPage(n=>n-1)}>Previous</button> Page {page} <button type="button" disabled={loading||!more||command.blocked} onClick={()=>setPage(n=>n+1)}>Next</button></p>
                 {loading&&<p role="status">Loading available items…</p>}{error&&<p role="alert">{error}</p>}
                 {!loading&&!error&&!sources.length&&<p>No identified physical items on this page.</p>}
                 <p>Adds a separate, unequipped copy with its existing mechanics and artwork.</p>
             </>}
-            {(mode==='create'||mode==='edit')&&<label>Name <input aria-label="Item name" maxLength={200} value={name} disabled={command.busy} onChange={e=>setName(e.target.value)}/></label>}
-            {['add','create','edit','transfer'].includes(mode)&&<label>Quantity <input aria-label="Item quantity" type="number" min={1} max={1e6} step={1} value={quantity} disabled={command.busy} onChange={e=>setQuantity(Number(e.target.value))}/></label>}
-            {mode==='transfer'&&<><label>Recipient <select aria-label="Recipient" value={recipientId} disabled={command.busy} onChange={e=>setRecipient(e.target.value)}><option value="">Choose character</option>{recipients.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</select></label><p>You must own both characters. Container transfers include their contents.</p>{error&&<p role="alert">{error}</p>}</>}
+            {(mode==='create'||mode==='edit')&&<label>Name <input aria-label="Item name" maxLength={200} value={name} disabled={command.blocked} onChange={e=>setName(e.target.value)}/></label>}
+            {['add','create','edit','transfer'].includes(mode)&&<label>Quantity <input aria-label="Item quantity" type="number" min={1} max={1e6} step={1} value={quantity} disabled={command.blocked} onChange={e=>setQuantity(Number(e.target.value))}/></label>}
+            {mode==='transfer'&&<><label>Recipient <select aria-label="Recipient" value={recipientId} disabled={command.blocked} onChange={e=>setRecipient(e.target.value)}><option value="">Choose character</option>{recipients.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</select></label><p>You must own both characters. Container transfers include their contents.</p>{error&&<p role="alert">{error}</p>}</>}
             {mode==='create'&&<p>Creates ordinary gear without magical effects. Use an existing item for weapons, armor or other rules-bearing equipment.</p>}
             {mode==='remove'&&<p>Remove {item?.label??'the selected item'} from this character? A container’s contents will stay in inventory.</p>}
-            {mode!=='move'&&<button type="button" disabled={command.busy||!command.connected||!canSubmit} onClick={()=>{
+            {mode!=='move'&&<button type="button" disabled={command.blocked||!command.connected||!canSubmit} onClick={()=>{
                 if(mode==='add')void edit.run('add',{uuid,quantity});
                 else if(mode==='create')void edit.run('create',{name,quantity});
                 else if(mode==='edit')void edit.run('edit',{itemId,name,quantity});
@@ -75,8 +76,6 @@ export default function CatalogInventoryModal({items,onClose}:{items:InventoryCh
                 else void edit.run('remove',{itemId});
             }}>{mode==='add'?'Add to inventory':mode==='create'?'Create gear':mode==='edit'?'Save changes':mode==='transfer'?'Transfer item':'Remove item'}</button>}
         </>}
-        {command.operation&&<button type="button" disabled={command.busy||!command.connected} onClick={()=>void command.run('status')}>Check inventory status</button>}
-        {command.message&&<p role="status">{command.message}</p>}
-        {command.operation&&!command.busy&&command.message&&<button type="button" onClick={command.clear}>I have checked the inventory</button>}
+        <CharacterOperationFeedback command={command}/>
     </div></BaseModal>;
 }

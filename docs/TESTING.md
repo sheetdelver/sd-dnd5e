@@ -151,3 +151,12 @@ verify exhausted boxes after reopening and restoration after Long Rest. They als
 check conditional options/defaults and keep the earlier rest/status regressions.
 Transport fixtures establish interaction behavior; backend runtime fixtures establish
 exact writes. Neither is native/operator acceptance of a live rest.
+
+
+One-action controls: `scripts/test-character-command.mjs` uses the same external
+`--browser-tools` and `--chromium` options as the workflow smoke script. It mounts
+the shared hook and real inventory dialog with mocked SDK transport. It checks
+single dispatch/double click, lost/non-JSON replies, missing receipts, partial and
+uncertain outcomes, close/reopen while pending, old world/user/ownership results,
+status-only retry and current recipient refresh. Phone/desktop screenshots are
+written to its printed temporary directory. Browsers close in `finally`.

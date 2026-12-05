@@ -5,6 +5,7 @@ import type {RuleResponse,RuleRoll} from '../../../rules/model';
 import {rollFormula} from '../../../rules/shared/rolls';
 import {useSheet} from './SheetContext';
 import {useCharacterOperation} from './useCharacterOperation';
+import CharacterOperationFeedback from './CharacterOperationFeedback';
 import BaseModal from './BaseModal';
 import RollModal from '../modals/RollModal';
 
@@ -23,7 +24,7 @@ function ResponseDialog({choice,onClose}:{choice:RuleResponse;onClose:()=>void})
             if(valid){setTargets(payload.actors??[]);setTarget((payload.actors??[]).some((row:{id:string})=>row.id===actor?._id)?String(actor?._id):'');}
         }).catch(cause=>{if(valid)setError(cause instanceof Error?cause.message:'Characters unavailable');}).finally(()=>{if(valid)setLoading(false);});
         return ()=>{valid=false;};
-    },[sdk,sdk?.currentUser?.id,command.connected,actor?._id]);
+    },[sdk,sdk?.currentUser?.id,command.connected,actor?._id,refresh]);
     useEffect(()=>{
         let valid=true;setPreview(null);setActive(undefined);
         if(!command.connected||!targetId)return;
@@ -35,21 +36,20 @@ function ResponseDialog({choice,onClose}:{choice:RuleResponse;onClose:()=>void})
         return ()=>{valid=false;};
     },[sdk,sdk?.currentUser?.id,command.connected,actor,choice.itemId,choice.activityId,targetId,level,refresh]);
     if(active&&preview&&!command.operation)return <RollModal rollType="activity-response" rollKey={active.key} label={active.label} preparedDefaultMode={active.check.sourceMode}
-        resolveFormula={options=>command.connected&&!command.busy?rollFormula(active,options):null} resolveCheck={()=>active.check}
+        resolveFormula={options=>command.connected&&!command.blocked?rollFormula(active,options):null} resolveCheck={()=>active.check}
         onConfirm={async options=>{await command.run('roll',{itemId:choice.itemId,activityId:choice.activityId,targetId,level,token:preview.token,key:active.key,options});}}
         onClose={()=>setActive(undefined)}/>;
     return <BaseModal open title="Respond to activity" onClose={onClose} maxWidth={580}><div className="dnd5e-recovery-review">
         <p>{choice.label}</p>
         <p>Choose a character you own. Resources and effects are unchanged.</p>
-        {!command.operation&&<><label>Character <select aria-label="Responding character" value={targetId} disabled={!command.connected||command.busy} onChange={event=>{setPreview(null);setTarget(event.target.value);}}><option value="">Choose character</option>{targets.map(target=><option key={target.id} value={target.id}>{target.name}</option>)}</select></label>
-            {preview&&preview.levels.length>1&&<label>Cast level <select aria-label="Response cast level" value={preview.selectedLevel} disabled={!command.connected||command.busy||loading} onChange={event=>{setPreview(null);setLevel(event.target.value);}}>{preview.levels.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select></label>}
-            <button type="button" disabled={!targetId||!command.connected||command.busy||loading} onClick={()=>setRefresh(value=>value+1)}>Refresh preview</button>
+        {<><label>Character <select aria-label="Responding character" value={targetId} disabled={!command.connected||command.blocked} onChange={event=>{setPreview(null);setTarget(event.target.value);}}><option value="">Choose character</option>{targets.map(target=><option key={target.id} value={target.id}>{target.name}</option>)}</select></label>
+            {preview&&preview.levels.length>1&&<label>Cast level <select aria-label="Response cast level" value={preview.selectedLevel} disabled={!command.connected||command.blocked||loading} onChange={event=>{setPreview(null);setLevel(event.target.value);}}>{preview.levels.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select></label>}
+            {error&&<button type="button" disabled={!command.connected||command.blocked||loading} onClick={()=>setRefresh(value=>value+1)}>Try again</button>}
             {loading&&<p role="status">Preparing response…</p>}
-            {preview?.rolls.map(roll=><button type="button" className="dnd-catalog-roll" key={roll.key} disabled={loading||command.busy||!command.connected||!rollFormula(roll)} title={roll.check.unavailableReason} onClick={()=>setActive(roll)}>{roll.label}</button>)}
+            {preview?.rolls.map(roll=><button type="button" className="dnd-catalog-roll" key={roll.key} disabled={loading||command.blocked||!command.connected||!rollFormula(roll)} title={roll.check.unavailableReason} onClick={()=>setActive(roll)}>{roll.label}</button>)}
         </>}
         {error&&<p role="alert">{error}</p>}
-        {command.operation&&<button type="button" disabled={command.busy||!command.connected} onClick={()=>void command.run('status')}>Check response status</button>}
-        {command.message&&<p role="status">{command.message}</p>}
+        <CharacterOperationFeedback command={command}/>
     </div></BaseModal>;
 }
 

@@ -1222,3 +1222,5 @@
 .sdk-module--dnd5e .dnd5e-modal .dnd-rest-die { width:30px; height:30px; min-width:30px; min-height:30px; padding:0; border:1px solid var(--theme-border); background:var(--surface-card); color:var(--text-primary); }
 .sdk-module--dnd5e .dnd5e-modal .dnd-rest-die[data-spent="true"] { background:var(--theme-primary); opacity:.6; }
 .sdk-module--dnd5e .dnd5e-modal .dnd-rest-die[data-selected="true"] { outline:2px solid var(--theme-primary); outline-offset:1px; }
+
+.sdk-module--dnd5e .dnd-command-feedback:not(:empty) { display: block; margin-top: 0.5rem; }

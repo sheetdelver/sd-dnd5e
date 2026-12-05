@@ -387,3 +387,15 @@ Settled Short/Long Rest captures were inspected. An initial narrowed visual runn
 omitted characters required by its later assertions; that harness attempt failed,
 then passed with the required fixture set restored. No application regression was
 inferred from that harness error. Test browsers closed; native rest remains untested.
+
+### Shared one-action interaction checkpoint
+
+Following operator acceptance of the rest controls, the one-action family now
+handles receipt reconciliation internally. Inventory/HP/form/effect/response/
+enchantment/spell-cache controls retain player inputs and action labels during
+execution. Lost replies and reopens use bounded read-only status checks; stale
+world/user/ownership results cannot refresh or notify a new context. Terminal
+incomplete results are visibly unsuccessful, never replayed. Server journals,
+permissions and rules remain unchanged. Effect/profile previews refresh internally;
+only actual read failures expose a retry. Mounted shared lifecycle and phone/desktop
+inventory checks passed with mocked SDK transport; native acceptance is separate.

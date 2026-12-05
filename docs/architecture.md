@@ -3662,3 +3662,15 @@ inspects all source effects, including disabled/concealed entries; a zero curren
 count alone cannot qualify. Existing, malformed or phase-dependent providers
 retain the native lifecycle boundary. This supersedes blanket rejection of every
 capacity-changing incapacitating application, without enabling dependent cleanup.
+
+
+### One-action sheet interactions (ADR0008)
+
+`useCharacterOperation` owns retained caller/world/actor operation references,
+in-flight coordination across reopened controls, bounded status-only retries,
+terminal receipt retirement and affected-Actor refresh. Consumers keep genuine
+choices mounted and use `CharacterOperationFeedback` for progress or failed-read
+retry. They do not ask players to inspect journals or clear receipts. Confirmed
+callbacks are scoped to the current connection/owner identity. Partial/uncertain
+outcomes stay fenced server-side and are never reported as success or replayed;
+only the UI reference is retired. A new deliberate click creates new intent.

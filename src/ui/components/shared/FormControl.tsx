@@ -1,6 +1,7 @@
 'use client';
 import React,{useEffect,useState} from 'react';
 import type {FormChoice} from '../../../rules/activities/forms';
+import CharacterOperationFeedback from './CharacterOperationFeedback';
 import BaseModal from './BaseModal';
 import {useCharacterOperation} from './useCharacterOperation';
 
@@ -13,17 +14,16 @@ function FormDialog({choice,onClose}:{choice:FormChoice;onClose:()=>void}){
     return <BaseModal open title="Change form" onClose={onClose} maxWidth={580}><div className="dnd5e-recovery-review">
         <p><strong>{choice.label}</strong> · Applies to this character. Spend any required resources separately.</p>
         <p>Current form: {choice.current.length?choice.current.map(row=>`${row.label}${row.disabled?' (disabled)':''}`).join(', '):'None'}</p>
-        {!command.operation&&<>
-            <label>Form <select value={selected} disabled={command.busy} onChange={event=>setSelected(event.target.value)}>
+        {<>
+            <label>Form <select value={selected} disabled={command.blocked} onChange={event=>setSelected(event.target.value)}>
                 {choice.formless?<option value="">No form</option>:<option value="" disabled>Choose form</option>}
                 {choice.profiles.map(row=><option key={row.id} value={row.id}>{row.label}</option>)}
             </select></label>
             {!!profile?.changes.length&&<ul>{profile.changes.map((change,index)=><li key={index}>{change}</li>)}</ul>}
             {blocked&&<p role="alert">{blocked}</p>}
-            <button type="button" disabled={command.busy||!command.connected||!!blocked||(!profile&&!choice.formless)} onClick={()=>void command.run('apply',{itemId:choice.itemId,activityId:choice.activityId,profileId:selected})}>Apply form</button>
+            <button type="button" disabled={command.blocked||!command.connected||!!blocked||(!profile&&!choice.formless)} onClick={()=>void command.run('apply',{itemId:choice.itemId,activityId:choice.activityId,profileId:selected})}>Apply form</button>
         </>}
-        {command.operation&&<button type="button" disabled={command.busy||!command.connected} onClick={()=>void command.run('status')}>Check form status</button>}
-        {command.message&&<p role="status">{command.message}</p>}
+        <CharacterOperationFeedback command={command}/>
     </div></BaseModal>;
 }
 export function FormControl({choice}:{choice:FormChoice}){

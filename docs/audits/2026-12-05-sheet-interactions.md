@@ -50,14 +50,14 @@ by their data/rules or to click Review merely to let the server validate them.
 | Surface / source | Current friction | Player-facing target | Disposition |
 | --- | --- | --- | --- |
 | Rest: `CatalogRecoveryModal`, recovery route/commands | Review → Apply; retained previous result; Check status / inspected | Automatically loaded Short/Long Rest summary; class Hit Dice selection and healing options; Take Rest once | Implemented reference plus selectable dice refinement; isolated checks recorded in ADR |
-| Hit Dice, death saves: `HitDieControl`, `DeathSaveControl` | Status button and “I have checked” replace ordinary action | Spend die / Roll save; automatic refresh and reconciliation | Next shared-command checkpoint |
+| Hit Dice, death saves: `HitDieControl`, `DeathSaveControl` | Status button and “I have checked” replace ordinary action | Spend die / Roll save; automatic refresh and reconciliation | Implemented shared automatic reconciliation |
 | HP: `CatalogDamageModal`, `TemporaryHpModal`, `TemporaryHpControl` | Generic component editor; separate temp-HP review pipeline; status/inspection prompts | Heal/Damage with amount and relevant advanced inputs; direct temp-HP edit | Consolidate command handling before layout polish |
 | Casting/resources: `CatalogConsumptionModal`, `CatalogView` | Simple Cast/Use is direct, but advanced choices lead to Review → Apply and manual recovery | Relevant level/resource choices and one Cast/Use button; costs visible before commit | Preserve accepted quick casts; simplify remaining flows |
-| Inventory: `CatalogInventoryModal` | Pending move/edit/transfer can hijack entire dialog; Check inventory / inspected | Add/Move/Save/Transfer/Remove with meaningful destination/quantity choices | Reuse shared command handling; preserve removal/transfer semantics |
+| Inventory: `CatalogInventoryModal` | Pending move/edit/transfer can hijack entire dialog; Check inventory / inspected | Add/Move/Save/Transfer/Remove with meaningful destination/quantity choices | Implemented shared handling; removal/transfer semantics retained |
 | Linked spells: `CatalogSpellCacheModal` | Load/refresh/replacement steps expose cache maintenance | Resolve required linked content automatically where possible; meaningful replacement consent only | Separate prerequisite loading from player action |
-| Effects/responses: `ActivityEffectControl`, `ActivityResponseControl` | Refresh preview/status; raw unavailable reasons | Target/profile/level where needed, then Apply/Roll | Refresh previews automatically; reuse command handling |
-| Enchantments: `CatalogEnchantmentModal` | Refresh linked profiles/status; repeated configuration | Pick eligible target/profile, then Apply/Remove | Preserve grants/removal descriptions; automate prerequisites |
-| Forms: `FormControl` | Apply then status; resource spending separate | Select form and apply; show genuine unsupported behavior | Shared-command cleanup; combined costs require explicit server support |
+| Effects/responses: `ActivityEffectControl`, `ActivityResponseControl` | Refresh preview/status; raw unavailable reasons | Target/profile/level where needed, then Apply/Roll | Implemented automatic previews and shared handling |
+| Enchantments: `CatalogEnchantmentModal` | Refresh linked profiles/status; repeated configuration | Pick eligible target/profile, then Apply/Remove | Shared handling implemented; grants/removal consent preserved |
+| Forms: `FormControl` | Apply then status; resource spending separate | Select form and apply; show genuine unsupported behavior | Shared cleanup implemented; combined costs still require explicit server support |
 | Rolls: `RollModal`, `InitiativeModal` | Specialized D&D choices; manual total now present | Retain genuine roll choices, saved audience and manual input | Current controls retained; audit error/reconnect behavior alongside shared actions |
 | Editing: `CatalogEditModal`, narrative editors, appearance, slot boxes | Direct save/toggle paths already exist | Keep direct updates, busy states and inline actionable errors | Preserve and use as baseline; no gratuitous review step |
 | Diagnostics: `PreparationDiagnostics`, `CatalogView`, list/inspector notes | Pending-rule counts and technical interpretation explanations in player UI | Contextual unavailable value/action notice; technical detail outside normal sheet | Presentation/diagnostic separation checkpoint; never fabricate valid totals |
@@ -88,3 +88,23 @@ Server authorization, source freshness and request identity remain mandatory.
 Their existence does not require player acknowledgement. This audit does not
 implement deferred scene Summon/Transform, timed-effect automation, concentration
 cleanup or Bastions, and does not increase rules-coverage estimates.
+
+## Shared one-action checkpoint
+
+Inventory, typed HP, standalone Hit Dice/death saves, forms, effects/responses,
+enchantments and linked-spell commands now use internal reconciliation. Forms and
+action labels remain mounted; progress disables duplicate submission. Previous
+receipts are checked automatically on mount/reconnect. A reopened dialog waits for
+an in-flight request before looking it up. Lost/non-JSON replies trigger bounded
+status-only retries, never mutation replay. An actual unavailable lookup offers
+Try again, which also only reads status. Terminal partial/uncertain records stay
+fenced on the server while the UI reference retires, refreshes affected characters
+and reports incomplete confirmation. Success callbacks run only in the current
+owner/world context. Normal preview refresh and inspection buttons are removed.
+
+Mounted shared-mechanism checks pass for normal, duplicate, lost/non-JSON/missing,
+partial/uncertain/rejected, close/reopen, user/world/ownership changes and lookup
+retry. Real inventory dialogs were inspected at390/1100px with mocked transport.
+No native character mutation was performed. Rest was accepted by the operator;
+this does not imply native acceptance for all remaining action families.
+Reviewed costs, temporary HP and diagnostic separation remain the next steps.

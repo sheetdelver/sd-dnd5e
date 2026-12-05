@@ -3,6 +3,7 @@ import React, {useContext,useEffect,useRef,useState} from 'react';
 import {SDKContext} from '@sheet-delver/sdk/react';
 import {useSheet} from '../shared/SheetContext';
 import type {EnchantmentChoice} from '../../../rules/activities/enchantment';
+import CharacterOperationFeedback from '../shared/CharacterOperationFeedback';
 import BaseModal from '../shared/BaseModal';
 import {useCharacterOperation} from '../shared/useCharacterOperation';
 
@@ -19,9 +20,9 @@ export default function CatalogEnchantmentModal({choice:initialChoice, onClose}:
         setTargetId(initialChoice.targets.find(target=>target.applied.length||!target.unavailable)?.id??'');
         if(initialChoice.sourcePreview&&sdk?.isConnected&&actor)void changeLevel(initialChoice.selectedLevel??'',initialChoice);
         return ()=>{previewId.current++;};
-    },[initialChoice,actor,sdk?.currentUser?.id,sdk?.isConnected]);
+    },[initialChoice,actor,sdk?.currentUser?.id,sdk?.isConnected,command.blocked]);
     async function changeLevel(level:string,base=choice){
-        if(command.busy||command.operation||!command.connected||!sdk||!actor)return;
+        if(command.blocked||command.operation||!command.connected||!sdk||!actor)return;
         const request=++previewId.current;setPreviewing(true);setPreviewError('');
         try{
             const response=await sdk.fetchWithAuth('/api/modules/dnd5e/enchantment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'preview',actorId:actor._id,itemId:base.itemId,activityId:base.activityId,level})});
@@ -40,25 +41,23 @@ export default function CatalogEnchantmentModal({choice:initialChoice, onClose}:
     const run = (action: 'apply' | 'remove', selectedProfile = profileId) => command.run(action, {itemId: choice.itemId, activityId: choice.activityId, targetId, profileId: selectedProfile,...(action==='apply'&&choice.selectedLevel?{level:choice.selectedLevel}:{}),...(action==='apply'&&choice.sourceToken?{sourceToken:choice.sourceToken}:{})});
     return <BaseModal open title="Item enchantment" onClose={onClose} maxWidth={580}><div className="dnd5e-recovery-review">
         <p><strong>{choice.label}</strong> · Apply or remove a permanent enchantment on an owned item or spell. Spend any required resources separately.</p>
-        {!command.operation && <>
-            {choice.levels&&<label>Casting level <select value={choice.selectedLevel} disabled={previewing||command.busy||!command.connected} onChange={event=>void changeLevel(event.target.value)}>{choice.levels.map(level=><option key={level.value} value={level.value}>{level.label}</option>)}</select></label>}
+        {<>
+            {choice.levels&&<label>Casting level <select value={choice.selectedLevel} disabled={previewing||command.blocked||!command.connected} onChange={event=>void changeLevel(event.target.value)}>{choice.levels.map(level=><option key={level.value} value={level.value}>{level.label}</option>)}</select></label>}
             {previewing&&<p role="status">Updating enchantment preview…</p>}
             {previewError&&<p role="alert">{previewError}</p>}
-            {choice.sourcePreview&&<button type="button" disabled={previewing||command.busy||!command.connected} onClick={()=>void changeLevel(choice.selectedLevel??'')}>Refresh linked profiles</button>}
-            <label>Item or spell <select value={targetId} onChange={event => setTargetId(event.target.value)}><option value="">Choose item or spell</option>{choice.targets.map(target => <option key={target.id} value={target.id}>{target.label}</option>)}</select></label>
+            {previewError&&choice.sourcePreview&&<button type="button" disabled={previewing||command.blocked||!command.connected} onClick={()=>void changeLevel(choice.selectedLevel??'')}>Try again</button>}
+            <label>Item or spell <select value={targetId} disabled={command.blocked} onChange={event => setTargetId(event.target.value)}><option value="">Choose item or spell</option>{choice.targets.map(target => <option key={target.id} value={target.id}>{target.label}</option>)}</select></label>
             {target?.applied.map(effect => <div key={effect.id}><p>{effect.label} is applied.</p>{effect.unavailable && <p>{effect.unavailable}</p>}
                 {effect.removalSummary && <p>{effect.removalSummary}</p>}
-                <button type="button" disabled={previewing || !!previewError || command.busy || !command.connected || !!effect.unavailable} onClick={() => void run('remove', effect.profileId)}>Remove {effect.label}</button></div>)}
+                <button type="button" disabled={previewing || !!previewError || command.blocked || !command.connected || !!effect.unavailable} onClick={() => void run('remove', effect.profileId)}>Remove {effect.label}</button></div>)}
             {!target?.applied.length && <>
-                <label>Enchantment <select value={profileId} onChange={event => setProfileId(event.target.value)}><option value="">Choose enchantment</option>{choice.profiles.map(profile => <option key={profile.id} value={profile.id}>{profile.label}</option>)}</select></label>
+                <label>Enchantment <select value={profileId} disabled={command.blocked} onChange={event => setProfileId(event.target.value)}><option value="">Choose enchantment</option>{choice.profiles.map(profile => <option key={profile.id} value={profile.id}>{profile.label}</option>)}</select></label>
                 {changes.length ? <ul>{changes.map((change, index) => <li key={index}>{change}</li>)}</ul> : null}
                 {blocked && <p role="alert">{blocked}</p>}
                 {!choice.profiles.length && <p>No enchantment profiles are available at the selected level.</p>}
-                <button type="button" disabled={previewing || !!previewError || command.busy || !command.connected || !!blocked || !!choice.sourcePreview&&!choice.sourceToken || !target || !profile} onClick={() => void run('apply')}>Apply enchantment</button>
+                <button type="button" disabled={previewing || !!previewError || command.blocked || !command.connected || !!blocked || !!choice.sourcePreview&&!choice.sourceToken || !target || !profile} onClick={() => void run('apply')}>Apply enchantment</button>
             </>}
         </>}
-        {command.operation && <button type="button" disabled={previewing || !!previewError || command.busy || !command.connected} onClick={() => void command.run('status')}>Check enchantment status</button>}
         {command.message && <p role="status">{command.message}</p>}
-        {command.operation && !command.busy && command.message && <button type="button" onClick={onClose}>Close</button>}
     </div></BaseModal>;
 }
