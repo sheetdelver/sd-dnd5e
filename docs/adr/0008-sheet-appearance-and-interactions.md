@@ -298,3 +298,22 @@ comes first, followed by Action, Bonus Action, Reaction, Other and Limited Use.
 Rows belong to their first matching group and remain discoverable in overlapping
 filters, without duplication or changes to action costs. Shared presentation/facet
 checks passed; rendered group ordering checked at390/820/1440.
+
+
+Inventory category correction: user requests the filter names match the list
+sections. Both now share one definition for Weapons, Equipment, Armor, Consumables,
+Tools, Containers, Loot and Other items, preceded by All in the filter bar. Armor
+and shields use the existing mapped armor classification. This supersedes the
+equipped/carried/attunement facets above; equipped and attuned state remain visible
+in item rows/inspectors. Unidentified entries stay under Other items with no hidden
+properties exposed. Container contents retain their type and container label.
+
+The user reconsidered excluding attacks from Action and confirmed that their
+overlap is correct. Action/Bonus Action/Reaction membership and Limited Use remain
+unchanged, while the All list keeps attacks first. No activity-rule change.
+
+Verification: shared presentation/facet and physical-inventory suites passed,
+as did548-file typing and nine mounted workflow cases at390/820/1440. Inventory
+category/search behavior and preserved Action/Attack overlap were exercised.
+Desktop/phone inventory captures reviewed; isolated browsers closed. No live
+character writes or Core/configuration changes.

@@ -38,6 +38,7 @@ rows[0].source.items.push(
  {_id:'filterClass',name:'Filter class feature',type:'feat',system:{type:{value:'class'},activities:{bonus:{name:'Bonus',type:'utility',activation:{type:'bonus'}}}}},
  {_id:'filterSpecies',name:'Filter species trait',type:'feat',system:{type:{value:'race'},activities:{reaction:{name:'Reaction',type:'utility',activation:{type:'reaction'}}}}},
  {_id:'filterFeat',name:'Filter feat',type:'feat',system:{type:{value:'feat'},activities:{other:{name:'Other',type:'utility',activation:{type:'minute',value:1}}}}},
+ {_id:'filterArmor',name:'Filter armor',type:'equipment',system:{type:{value:'heavy'},equipped:true}},
  {_id:'filterBag',name:'Filter backpack',type:'container',system:{equipped:false}},
  {_id:'filterRing',name:'Filter ring',type:'equipment',system:{equipped:false,properties:['mgc'],attunement:'required',attuned:false}},
  {_id:'filterUnknown',name:'Filter unknown',type:'custom',system:{}});
@@ -85,16 +86,19 @@ try {
     await chooseFilter('Actions filters','All');assert.equal(await page.locator('.dnd-section-list .dnd-list-name').count(),actionCount);
     await page.screenshot({path:join(out,`${width}-action-filters.png`),fullPage:true});
     await select('Inventory');
-    await chooseFilter('Inventory filters','Equipment');assert.equal(await page.getByRole('button',{name:'View Practice axe',exact:true}).count(),1);
+    await chooseFilter('Inventory filters','Weapons');assert.equal(await page.getByRole('button',{name:'View Practice axe',exact:true}).count(),1);
     assert.equal(await page.getByRole('button',{name:'View Filter backpack',exact:true}).count(),0);
-    await chooseFilter('Inventory filters','Backpack');assert.equal(await page.getByRole('button',{name:'View Filter backpack',exact:true}).count(),1);
-    await chooseFilter('Inventory filters','Attunement');assert.equal(await page.getByRole('button',{name:'View Filter ring',exact:true}).count(),1);
+    await chooseFilter('Inventory filters','Containers');assert.equal(await page.getByRole('button',{name:'View Filter backpack',exact:true}).count(),1);
+    await chooseFilter('Inventory filters','Armor');assert.equal(await page.getByRole('button',{name:'View Filter armor',exact:true}).count(),1);
+    assert.equal(await page.getByRole('button',{name:'View Filter ring',exact:true}).count(),0);
+    await chooseFilter('Inventory filters','Equipment');assert.equal(await page.getByRole('button',{name:'View Filter ring',exact:true}).count(),1);
     await page.getByRole('searchbox',{name:'Search inventory',exact:true}).fill('missing item');
     assert.equal(await page.getByRole('button',{name:'View Filter ring',exact:true}).count(),0);
     await page.getByRole('searchbox',{name:'Search inventory',exact:true}).fill('');
     assert.equal(await page.getByRole('button',{name:'View Filter ring',exact:true}).count(),1);
-    await chooseFilter('Inventory filters','Other');assert.equal(await page.getByRole('button',{name:'View Filter unknown',exact:true}).count(),1);
+    await chooseFilter('Inventory filters','Other items');assert.equal(await page.getByRole('button',{name:'View Filter unknown',exact:true}).count(),1);
     await chooseFilter('Inventory filters','All');
+    await page.screenshot({path:join(out,`${width}-inventory-filters.png`),fullPage:true});
     await select('Features & Traits');
     for(const [filter,title] of [['Class Features','Filter class feature'],['Species Traits','Filter species trait'],['Feats','Filter feat']]){
      await chooseFilter('Features & Traits filters',filter);

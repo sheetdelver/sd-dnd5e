@@ -4,7 +4,12 @@ import { record } from './source';
 
 export type SheetFilter = readonly [string, string];
 export const ACTION_FILTERS: readonly SheetFilter[] = [['all','All'],['attack','Attack'],['action','Action'],['bonus','Bonus Action'],['reaction','Reaction'],['other','Other'],['limited','Limited Use']];
-export const INVENTORY_FILTERS: readonly SheetFilter[] = [['all','All'],['equipment','Equipment'],['backpack','Backpack'],['attunement','Attunement'],['other','Other']];
+/** One vocabulary/order for evaluated inventory groups and their filters. */
+export const INVENTORY_CATEGORIES: Readonly<Record<string, string>> = {
+    weapon: 'Weapons', equipment: 'Equipment', armor: 'Armor', consumable: 'Consumables',
+    tool: 'Tools', container: 'Containers', loot: 'Loot', other: 'Other items',
+};
+export const INVENTORY_FILTERS: readonly SheetFilter[] = [['all','All'], ...Object.entries(INVENTORY_CATEGORIES)];
 export const FEATURE_FILTERS: readonly SheetFilter[] = [['all','All'],['class','Class Features'],['species','Species Traits'],['feat','Feats']];
 export const BACKGROUND_FILTERS: readonly SheetFilter[] = [['all','All'],['background','Background'],['characteristics','Characteristics'],['appearance','Appearance']];
 export const NOTE_FILTERS: readonly SheetFilter[] = [['all','All'],['orgs','Orgs'],['allies','Allies'],['enemies','Enemies'],['backstory','Backstory'],['other','Other']];
@@ -23,17 +28,9 @@ export function featureFilterTag(item: Record<string, unknown>, context: RulesCo
         : root?.type === 'race' || root?.type === 'species' ? 'species' : 'feat';
 }
 
-/** Inventory facets inspect authorized evaluated cells, never hidden source. */
+/** Use the authorized category already displayed, without inspecting hidden source. */
 export function inventoryFilterTags(section: RuleSection): string[] {
-    const value = (id: string) => {
-        const cell = section.cells.find(cell => cell.id === id);
-        return cell && cell.state !== 'missing' && cell.state !== 'pending' ? cell.value : undefined;
-    };
-    const equipped = value('equipped'), requirement = value('attunement');
-    const other = !section.inventoryCategory || section.inventoryCategory === 'Other items';
-    const tags = [other ? 'other' : equipped === true ? 'equipment' : 'backpack'];
-    if (value('attuned') === true || typeof requirement === 'string' && requirement !== '' || typeof requirement === 'number' && requirement > 0) tags.push('attunement');
-    return tags;
+    return [Object.entries(INVENTORY_CATEGORIES).find(([, label]) => label === section.inventoryCategory)?.[0] ?? 'other'];
 }
 
 export function narrativeFilterTag(entry: RuleNarrative): string {

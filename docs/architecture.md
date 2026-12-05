@@ -73,10 +73,12 @@ row appears once under its first matching category, putting Attack before Action
 Bonus Action, Reaction, Other and Limited Use. Overlapping filters still include
 the row; this changes neither its action cost nor its resource behavior.
 Explicit feat types take precedence over class/species grant roots, preserving
-feats selected through class advancement. Inventory Equipment means equipped gear;
-Backpack means remaining carried inventory, including containers/contents;
-Attunement overlaps either and includes eligible unattuned items. Other retains
-custom/unidentified entries without revealing hidden equipment properties.
+feats selected through class advancement. Inventory filters and sections share one
+category vocabulary/order: Weapons, Equipment, Armor (including shields), Consumables,
+Tools, Containers, Loot and Other items. Equipped/attuned state does not change an
+item's category; container contents retain their type and parent label. The former
+Backpack/Attunement facets are superseded. Other items retains custom/unidentified
+entries without revealing hidden equipment properties.
 
 Background separates biography/background documents, personality/alignment/faith,
 and physical appearance fields. Notes keeps the existing character-owned shared

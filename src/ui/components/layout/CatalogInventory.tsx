@@ -6,7 +6,7 @@ import type { RuleCell, RuleSection } from '../../../rules/model';
 import { primaryActionPresentation } from '../../../rules/shared/presentation';
 import CatalogDetailModal from './CatalogDetailModal';
 import CatalogFilters from '../shared/CatalogFilters';
-import {INVENTORY_FILTERS, matchesSectionFilter} from '../../../rules/shared/section-filters';
+import {INVENTORY_CATEGORIES, INVENTORY_FILTERS, matchesSectionFilter} from '../../../rules/shared/section-filters';
 
 type Props = {
     items: RuleSection[];
@@ -17,7 +17,7 @@ type Props = {
     renderActions: (section: RuleSection) => React.ReactNode;
     onManage?: () => void;
 };
-const CATEGORIES = ['Weapons', 'Equipment', 'Consumables', 'Tools', 'Containers', 'Loot', 'Other items'];
+const CATEGORIES = Object.values(INVENTORY_CATEGORIES);
 const find = (section: RuleSection | undefined, id: string) => section?.cells.find(cell => cell.id === id);
 
 /** Presentation only: grouping metadata, calculated weights and edit descriptors come from the shared model. */

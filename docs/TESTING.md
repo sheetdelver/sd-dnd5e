@@ -26,6 +26,11 @@ bonuses. `src/tests/rules-rolls.test.ts` also checks invalid manual values, unsu
 profiles/choices and stale lifecycle rejection at the adapter boundary. Browser
 requests are mocked; native chat delivery remains an operator check.
 
+Inventory filters use the displayed item categories; armor/shields are separate
+from other equipment. The mounted workflow checks Weapons, Containers, Armor,
+Equipment and Other items, with search intersection. Shared presentation tests
+retain unidentified-item privacy and action/attack overlap.
+
 ## What to test
 
 - Shared catalog calculations: a representative valid result, the relevant

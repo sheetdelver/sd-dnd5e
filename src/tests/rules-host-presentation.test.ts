@@ -99,6 +99,7 @@ console.log('Aggregate hit dice: native getters, late formulas, immutable capaci
             react:{type:'utility',activation:{type:'reaction'},uses:{max:'1',spent:1}},
             other:{type:'utility',activation:{type:'minute',value:1}}
         }}},
+        {_id:'armor',type:'equipment',name:'Chain mail',system:{type:{value:'heavy'}}},
         {_id:'bag',type:'container',name:'Backpack',system:{equipped:false}},
         {_id:'gem',type:'loot',name:'Gem',system:{container:'bag',quantity:1}},
         {_id:'ring',type:'equipment',name:'Ring',system:{equipped:false,attunement:'required',attuned:false,properties:['mgc']}},
@@ -117,11 +118,13 @@ console.log('Aggregate hit dice: native getters, late formulas, immutable capaci
     assert.deepEqual(filtered('features','class').map(s=>s.itemId),['classFeature','legacy']);
     assert.deepEqual(filtered('features','species').map(s=>s.itemId),['racial']);
     assert.deepEqual(filtered('features','feat').map(s=>s.itemId),['talent'],'Explicit feats remain feats even when granted by a class');
-    assert.deepEqual(filtered('inventory','equipment').map(s=>s.title),['Sword']);
-    assert.deepEqual(filtered('inventory','backpack').map(s=>s.title),['Backpack','Gem','Ring']);
-    assert.deepEqual(filtered('inventory','attunement').map(s=>s.title),['Ring'],'Not-yet-attuned candidates are included');
+    assert.deepEqual(filtered('inventory','weapon').map(s=>s.title),['Sword']);
+    assert.deepEqual(filtered('inventory','armor').map(s=>s.title),['Chain mail']);
+    assert.deepEqual(filtered('inventory','container').map(s=>s.title),['Backpack']);
+    assert.deepEqual(filtered('inventory','loot').map(s=>s.title),['Gem']);
+    assert.deepEqual(filtered('inventory','equipment').map(s=>s.title),['Ring'],'Equipment follows item category, regardless of equipped/attuned state');
     assert.deepEqual(filtered('inventory','other').map(s=>s.title),['Unidentified item','Custom']);
-    assert.equal(filtered('inventory','all').length,6);
+    assert.equal(filtered('inventory','all').length,7);
     assert.deepEqual(model.narrative!.filter(n=>narrativeFilterTag(n)==='background').map(n=>n.id),['biography']);
     assert.deepEqual(model.narrative!.filter(n=>narrativeFilterTag(n)==='characteristics').map(n=>n.id),['trait','ideal','bond','flaw','alignment','faith']);
     assert.deepEqual(model.narrative!.filter(n=>narrativeFilterTag(n)==='appearance').map(n=>n.id),['eyes','height','hair','weight','gender','skin','age']);

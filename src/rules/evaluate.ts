@@ -39,7 +39,7 @@ import { sourceEffects, conditionSection } from './effects/source';
 import { planEffects } from './effects/plan';
 import { numericEffectSection } from './effects/numeric';
 import { evaluateActivities } from './activities/evaluate';
-import { featureFilterTag, inventoryFilterTags } from './shared/section-filters';
+import { featureFilterTag, inventoryFilterTags, INVENTORY_CATEGORIES } from './shared/section-filters';
 import { spellQuickConsumption } from './activities/consumption';
 import { projectEffects } from './effects/project';
 import { effectiveMaximumHP, hitDicePools } from './shared/health';
@@ -173,7 +173,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             const result: RuleSection = table ? section(table, item, context, id, title, activities.byItem.get(item)) : {
                 id, title, ruleId: 'items/custom', cells: [pending('rules', 'Item rules', 'This item type is not mapped yet.')],
             };
-            result.inventoryCategory = ({ weapon: 'Weapons', equipment: 'Equipment', consumable: 'Consumables', tool: 'Tools', container: 'Containers', loot: 'Loot' } as Record<string, string>)[String(item.type)] ?? 'Other items';
+            result.inventoryCategory = Object.hasOwn(INVENTORY_CATEGORIES, String(key)) ? INVENTORY_CATEGORIES[String(key)] : INVENTORY_CATEGORIES.other;
             const parent = owned.find(entry => entry._id === data.container && entry.type === 'container');
             if (parent) result.containerLabel = itemName(parent);
             const weight = physical.itemWeights.get(String(item._id));
