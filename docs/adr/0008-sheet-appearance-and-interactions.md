@@ -194,3 +194,22 @@ host-presentation checks passed. Nine mounted character/viewport cases passed,
 including filter selection, direct casting, complex-cost review and lost-response
 recovery. Desktop and phone captures were visually reviewed; test browsers closed.
 These are isolated fixtures; live operator casting acceptance remains pending.
+
+
+### Operator correction — slot boxes and inline casting
+
+The initial numeric slot control and available/consumed prose were rejected.
+Headers now show Slots followed by one box per slot (filled available, empty
+consumed); direct toggles spend/restore one through the existing SDK edit path.
+Separate pact pools and inline save failures remain. The previous modal editor
+is no longer the level-header interaction.
+
+The initial quick-cast flow mounted its review modal during loading and closed it
+on success, causing a flash. Ordinary casting now displays a spinner in the Cast
+button without mounting a dialog. Only actual choices, complex review or recovery
+open the resource dialog. The journal and server execution are unchanged.
+
+Correction verification:546-file typing and nine mounted viewport/character cases
+passed. Direct slot writes, failed persistence, inline spinner, zero modal opens
+for ordinary casts and existing complex/recovery flows were checked. Desktop
+slot-box rendering reviewed; live operator acceptance remains pending.

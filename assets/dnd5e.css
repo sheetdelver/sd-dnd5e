@@ -1197,3 +1197,15 @@
     .sdk-module--dnd5e .dnd-spell-row .dnd-list-identity { flex:none; }
     .sdk-module--dnd5e .dnd-spell-row dl { justify-content:flex-start; }
 }
+
+.sdk-module--dnd5e .dnd-slot-counter .dnd-slot-box { width:22px; height:22px; padding:4px; flex:0 0 22px; border:1px solid var(--theme-border); border-radius:0; background:transparent; cursor:pointer; }
+.sdk-module--dnd5e .dnd-slot-counter .dnd-slot-box[aria-pressed="true"] { background:var(--theme-primary); background-clip:content-box; }
+.sdk-module--dnd5e .dnd-slot-counter .dnd-slot-box:focus-visible { outline:2px solid var(--theme-primary); outline-offset:2px; }
+.sdk-module--dnd5e .dnd-slot-counter .dnd-slot-box:disabled { cursor:default; }
+.sdk-module--dnd5e .dnd-slot-counter[aria-busy="true"] .dnd-slot-box { opacity:.6; }
+.sdk-module--dnd5e .dnd-spell-cast { min-width:48px; display:inline-flex; align-items:center; justify-content:center; }
+.sdk-module--dnd5e .dnd-spell-cast[aria-busy="true"] { opacity:1; }
+.sdk-module--dnd5e .dnd-cast-spinner { width:14px; height:14px; display:inline-block; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:dnd-cast-spin .7s linear infinite; }
+.sdk-module--dnd5e .dnd-sr-only { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@keyframes dnd-cast-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .sdk-module--dnd5e .dnd-cast-spinner { animation:none; border-style:dotted; } }

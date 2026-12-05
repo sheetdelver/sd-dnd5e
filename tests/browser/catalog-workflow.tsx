@@ -10,6 +10,9 @@ const root = createRoot(document.getElementById('root')!);
 const adapter = new DnD5eAdapter();
 const fixture = {
     failAppearance: false,
+    failSlot: false,
+    holdCast: false,
+    releaseCast: null as (() => void) | null,
     consumptionMode: 'simple',
     operations: [] as Array<Record<string, any>>,
     consumptionPreview: null as any,
@@ -31,6 +34,7 @@ const sdk = createMockSdkContext({moduleId: 'dnd5e', overrides: {
     fetchWithAuth: async (url, init) => {
         if (url !== '/api/modules/dnd5e/consumption') throw Error('Unexpected server request');
         const body = JSON.parse(String(init?.body)); fixture.operations.push(body);
+        if (body.action === 'review' && fixture.holdCast) await new Promise<void>(resolve => {fixture.releaseCast = () => {fixture.holdCast=false;resolve();};});
         if (body.action === 'review') fixture.consumptionPreview = {
             label: 'Context spell', slot: body.slot, itemId: body.itemId, activityId: body.activityId,
             changes: [{itemId:null,path:`system.spells.${body.slot}.value`,before:3,after:2,label:'Slots'},
@@ -47,6 +51,15 @@ sdk.documents.mutate = type => ({ ...originalMutate(type), patch: async (id, upd
     if (type !== 'Actor' || id !== (fixture.actor?.id ?? fixture.actor?._id)) throw Error('Unexpected character write');
     if (fixture.failAppearance) throw Error('Appearance save failed');
     for (const [path, value] of Object.entries(updates)) {
+        if (/^system.spells.(spell[1-9]|pact).value$/.test(path)) {
+            if (fixture.failSlot) throw Error('Slot save failed');
+            fixture.writes.push(`${id}:${path}:${value}`);
+            const actor=fixture.actor! as any, key=path.split('.')[2];
+            const cell=actor.derived.catalogCharacter.groups.find((g:any)=>g.id==='overview').sections.find((s:any)=>s.ruleId==='character/casting-slots').cells.find((c:any)=>c.id===key);
+            cell.slotPool.current=value;cell.edit.value=value;cell.value=`${value} / ${cell.slotPool.maximum}`;
+            fixture.render({...actor});
+            continue;
+        }
         if (!['flags._sheet_delver.theme', 'flags._sheet_delver.appearance'].includes(path)) throw Error('Unexpected source write');
         fixture.writes.push(`${id}:${path}`);
         const actor = fixture.actor!;

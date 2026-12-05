@@ -35,12 +35,17 @@ are not replaced. Further use/rest flow changes remain ADR-0008 checkpoints.
 ## Spell controls
 
 `CatalogSpells` filters evaluated spell cells and displays level-specific slot
-pool metadata supplied by the shared casting evaluator. Slot counters reuse the
-existing editor and retain separate pact pools. Cantrips remain at will.
+pool metadata supplied by the shared casting evaluator. Slot counters are compact filled/empty boxes and retain separate pact pools.
+Clicking a box spends or restores one slot through the existing validated edit
+descriptor and SDK Actor mutation. Errors stay inline, pending writes disable the
+pool, and authoritative actor updates determine the display. Cantrips remain at will.
 `simpleSlotCast` is a UI confirmation policy: only an exact one-slot decrement
 without extra costs can execute immediately after server review. The shared
 operation hook retains its in-flight lock and receipt across review/execute,
 refreshes the Actor, and preserves interrupted operations for status recovery.
+Ordinary casting shows a spinner inside the initiating Cast button; the review
+dialog is not mounted during simple loading/success. It opens only for actual
+review, choices or recovery.
 Server authorization, fingerprints and command-journal write authority are
 unchanged. Complex costs and multiple activities retain explicit selection/review;
 casting a resource never implicitly rolls or applies target effects.

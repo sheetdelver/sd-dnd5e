@@ -5,6 +5,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 ## Unreleased
 
 - Add spell filters/counters
+- Add direct slot toggles
+- Keep casting feedback inline
 - Streamline single-slot casting
 
 - Add character appearance controls

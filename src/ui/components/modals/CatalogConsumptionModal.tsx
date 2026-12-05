@@ -28,6 +28,9 @@ export default function CatalogConsumptionModal({ value, onClose, quickCast = fa
             try { clear(); onClose(`${outcome.preview.label}: ${simpleSlotCast(outcome.preview) ? 'slot spent' : 'resources updated'}.`); } catch { setError('Unable to clear the operation reference'); }
         }
     }, [quickCast, busy, error, outcome, clear, onClose, setError, value.label]);
+    // Ordinary casts run behind the row spinner. Mount a dialog only when
+    // review/choices or recovery are actually needed, never for loading/success.
+    if (quickCast && !error && (busy || outcome?.phase === 'confirmed' || !operationId && !outcome)) return null;
     return <BaseModal open onClose={() => onClose()} title={quickCast ? "Cast spell" : "Review resources"} maxWidth={600}><div className="dnd5e-recovery-review">
         <h3>{outcome?.preview.label ?? value.label}</h3>
         <p>Review this activity’s resource costs and recovery. Roll separately; target effects and concentration are handled separately.</p>
