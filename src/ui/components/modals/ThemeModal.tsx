@@ -17,7 +17,7 @@ export default function ThemeModal({ current, onClose }: ThemeModalProps) {
         <div className="dnd-appearance-controls">
             <label>Surface <select aria-label="Surface" disabled={preference.pending || !preference.editable} value={preference.appearance}
                 onChange={event => { void preference.setAppearance(event.target.value as Appearance); }}>
-                <option value="theme">Theme default</option><option value="light">Light</option><option value="dark">Dark</option>
+                <option value="theme">System default</option><option value="light">Light</option><option value="dark">Dark</option>
             </select></label>
         </div>
         <p className="dnd-appearance-note">Current theme: {current}.</p>

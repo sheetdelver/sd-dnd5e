@@ -992,14 +992,16 @@
 }
 
 /* ADR-0008: original shared sheet frames and play controls. Appearance is character-owned. */
-.sdk-module--dnd5e [data-appearance="light"] {
+.sdk-module--dnd5e [data-appearance="light"],
+.sdk-module--dnd5e [data-appearance="theme"]:where([data-sd-appearance="light"] *) {
     /* Preserve RGB channels; only panel alpha changes. Do not mix in white. */
     --surface-bg: rgb(from var(--class-surface-bg) r g b / .85);
     --surface-card: rgb(from var(--class-surface-card) r g b / .85);
     --surface-elevated: rgb(from var(--class-surface-elevated) r g b / .85);
     --surface-header: rgb(from var(--class-surface-header) r g b / .85);
 }
-.sdk-module--dnd5e [data-appearance="dark"] {
+.sdk-module--dnd5e [data-appearance="dark"],
+.sdk-module--dnd5e [data-appearance="theme"]:where([data-sd-appearance="dark"] *) {
     --sheet-canvas: #181b22;
     --sheet-canvas-text: #f4f1e9;
     --surface-bg: #181b22;

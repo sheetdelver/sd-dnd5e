@@ -17,8 +17,9 @@ the class surface; Light and Dark override only that character's surface. Light 
 panels and controls, on a neutral sheet canvas without a page-wide theme gradient.
 It does not mix those colors with white; text retains the original theme palette. The appearance
 chooser follows Core’s player appearance tokens and light/dark setting, independently
-of character theme. Theme-default/Light use a neutral light canvas; Dark uses a
-neutral dark canvas. Preview exteriors show that canvas, while their ability cards
+of character theme. System default follows Core’s current light/dark appearance. Explicit Light and
+Dark remain character overrides with neutral light/dark canvases respectively.
+The persisted default value remains `theme`; existing characters need no migration. Preview exteriors show that canvas, while their ability cards
 show the theme surface. Only the card and accent colors belong to the character.
 
 No generic D&D Settings tab is registered for character appearance. SDK settings

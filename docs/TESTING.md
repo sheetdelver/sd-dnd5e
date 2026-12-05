@@ -81,3 +81,7 @@ preview text, and vice versa; visual captures disable opening animations.
 The chooser must follow Core appearance tokens when the host changes light/dark,
 while retaining that host background when the character theme changes. Preview
 exteriors match the sheet canvas; inner cards reflect the selected theme/surface.
+
+System-default surface checks switch host light/dark and verify the character
+canvas, ability card and previews follow it. Explicit Light/Dark remain unchanged
+when the host setting differs. The saved `theme` value remains backward-compatible.

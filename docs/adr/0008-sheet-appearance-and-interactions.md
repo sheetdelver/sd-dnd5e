@@ -144,3 +144,13 @@ persist or duplicate a Core preference. Each preview exterior represents the she
 canvas, with class colors confined to the inner ability card. Theme-default/Light
 canvases are neutral light; explicit Dark canvas is neutral dark. Actual catalog
 and fallback sheet canvases use the same token. Original panel RGB/alpha remain.
+
+
+### System-default surface inheritance
+
+Operator review clarified that the default surface must follow Core appearance,
+not force the previously selected light canvas. The selector now says System
+default (persisted value `theme` unchanged). Its canvas, panels and preview tiles
+respond to the host light/dark attribute; explicit character Light/Dark remain
+independent overrides. No duplicate preference store, subscriptions or Core changes.
+This supersedes the earlier statement that Theme-default always uses a light canvas.

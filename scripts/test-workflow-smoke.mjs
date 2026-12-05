@@ -111,16 +111,22 @@ try {
   assert.equal(await sheet.getAttribute('data-theme'),'cleric');
   await page.getByRole('button',{name:'Theme',exact:true}).click();
   await page.evaluate(()=>{
+   document.body.dataset.sdAppearance='dark';
    document.body.style.setProperty('--sd-ui-surface-raised','#1c3048');
    document.body.style.setProperty('--sd-ui-text','#f1f5fb');
   });
   assert.equal(await page.locator('.dnd-appearance-modal').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(28, 48, 72)','Chooser follows Core dark surface');
+  assert.equal(await sheet.evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(24, 27, 34)','Default sheet follows Core dark');
+  assert.equal(await page.locator('.dnd-theme-choice[data-theme="cleric"]').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(24, 27, 34)','Default previews follow Core dark');
+  assert.equal(await page.locator('.dnd-sheet-ability').first().evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(35, 39, 49)','Default ability card uses dark surface');
   await page.screenshot({path:join(out,`${width}-chooser-core-dark.png`),fullPage:true,animations:'disabled'});
   await page.evaluate(()=>{
+   document.body.dataset.sdAppearance='light';
    document.body.style.setProperty('--sd-ui-surface-raised','#fafdff');
    document.body.style.setProperty('--sd-ui-text','#17283c');
   });
   assert.equal(await page.locator('.dnd-appearance-modal').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(250, 253, 255)','Chooser reacts to Core light surface');
+  assert.equal(await sheet.evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(242, 239, 232)','Default sheet reacts to Core light');
   const chooserColor = await page.locator('.dnd-appearance-modal').evaluate(node=>getComputedStyle(node).backgroundColor);
   const textColor = selector => page.locator(selector).first().evaluate(node=>getComputedStyle(node).color);
   const clericPreview = '.dnd-theme-choice[data-theme="cleric"] .dnd-theme-preview strong';
@@ -146,9 +152,13 @@ try {
   },rows[1].actor);
   await page.waitForFunction(()=>document.querySelector('.dnd-character-sheet').dataset.theme==='bard');
   assert.equal(await sheet.getAttribute('data-appearance'),'light');
+  await page.evaluate(()=>document.body.dataset.sdAppearance='dark');
+  assert.equal(await sheet.evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(242, 239, 232)','Explicit Light overrides host dark');
+  await page.evaluate(()=>document.body.dataset.sdAppearance='light');
   await page.evaluate(()=>window.catalogFixture.render(window.appearanceActor));
   await page.waitForFunction(()=>document.querySelector('.dnd-character-sheet').dataset.theme==='rogue');
   assert.equal(await sheet.getAttribute('data-appearance'),'dark');
+  assert.equal(await sheet.evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(24, 27, 34)','Explicit Dark overrides host light');
   await page.evaluate(()=>{window.catalogFixture.failAppearance=true});
   await page.getByRole('button',{name:'Theme',exact:true}).click();
   await page.getByRole('button',{name:'Wizard theme',exact:true}).click();
