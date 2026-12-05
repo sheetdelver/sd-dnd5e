@@ -1,0 +1,65 @@
+'use client';
+import React, { useId, useState } from 'react';
+import { resolveImage } from '@sheet-delver/sdk';
+import type { RuleCell, RuleSection } from '../../../rules/model';
+import { inspectorSummary } from '../../../rules/shared/presentation';
+import CatalogProse from './CatalogProse';
+import BaseModal from '../shared/BaseModal';
+
+export type DetailRenderer = {
+    renderCell: (cell: RuleCell) => React.ReactNode;
+    renderActions: (section: RuleSection) => React.ReactNode;
+};
+const cleanLabel = (value: string) => value.replace(/ \((?:base|source|stored|configured)\)/g, '').replace('Preparation state (0 unprepared, 1 prepared, 2 always)', 'Prepared');
+
+/** One inspector over evaluated sections. No document preparation or new commands. */
+export default function CatalogDetailModal({ section, foundryUrl, onClose, renderCell, renderActions }: DetailRenderer & {
+    section: RuleSection; foundryUrl?: string; onClose: () => void;
+}) {
+    const id = useId();
+    const hasOwnActions = section.ruleId.startsWith('activities/') || !!(section.enchantment || section.spellCache || section.consumption);
+    const actions = [...(hasOwnActions ? [section] : []), ...(section.related ?? [])];
+    const tabs = [
+        ...(section.description ? [['description', 'Description']] : []),
+        ...(actions.length ? [['actions', 'Actions']] : []),
+        ...(section.effects?.length ? [['effects', 'Effects']] : []),
+        ['details', 'Details'],
+    ];
+    const [selected, setSelected] = useState(tabs[0][0]);
+    const active = tabs.some(([key]) => key === selected) ? selected : tabs[0][0];
+    const summary = inspectorSummary(section);
+    const fields = (cells: RuleCell[]) => <dl className="dnd-inspector-fields">{cells.map(cell => <div key={cell.id} className={cell.state === 'pending' ? 'dnd-inspector-unavailable' : undefined}>
+        <dt>{cleanLabel(cell.label)}{cell.detail && <small>{cell.detail}</small>}</dt><dd>{renderCell(cell)}</dd>
+        {cell.note && <small>{cell.note}</small>}
+    </div>)}</dl>;
+    const activity = (entry: RuleSection, index: number) => {
+        const primary = entry.cells.filter(cell => cell.summary || cell.roll || cell.formulaRoll || cell.edit || cell.hitDie);
+        const remaining = entry.cells.filter(cell => !primary.includes(cell));
+        return <details className="dnd-inspector-action" key={entry.id} open={actions.length === 1 || index === 0}>
+            <summary>{entry.title}</summary>
+            {fields(primary)}<div className="dnd-inspector-controls">{renderActions(entry)}</div>
+            {!!remaining.length && <details className="dnd-inspector-reference"><summary>Details and limitations</summary>{fields(remaining)}</details>}
+        </details>;
+    };
+    return <BaseModal open title={section.title.replace(/ \(base\)/g, '')} onClose={onClose} maxWidth={720}>
+        <div className="dnd-inspector">
+            <div className="dnd-inspector-summary">
+                {section.img && <img src={resolveImage(section.img, foundryUrl)} alt=""/>}
+                <div>{section.list?.group && <p className="dnd-inspector-kind">{section.list.group}{section.list.context?.length ? ` · ${section.list.context.join(' · ')}` : ''}</p>}
+                    {!!summary.length && <dl>{summary.map(({key,label,cell}) => <div key={key}><dt>{cleanLabel(label)}</dt><dd>{renderCell(cell)}</dd></div>)}</dl>}
+                </div>
+            </div>
+            <nav className="dnd-inspector-tabs" aria-label="Detail sections">
+                {tabs.map(([key, name]) => <button type="button" key={key} aria-pressed={active === key} aria-controls={id} onClick={() => setSelected(key)}>{name}{key === 'effects' ? ` (${section.effects!.length})` : key === 'actions' ? ` (${actions.length})` : ''}</button>)}
+            </nav>
+            <section id={id} className="dnd-inspector-panel" aria-label={tabs.find(([key]) => key === active)?.[1]}>
+                {active === 'description' && <><CatalogProse html={section.description ?? ''} foundryUrl={foundryUrl}/>{section.descriptionNotice && <p className="dnd-sheet-footnote">{section.descriptionNotice}</p>}</>}
+                {active === 'actions' && actions.map(activity)}
+                {active === 'effects' && section.effects?.map(effect => <details className="dnd-inspector-action" key={effect.id} open>
+                    <summary>{effect.title}</summary>{fields(effect.cells)}
+                </details>)}
+                {active === 'details' && <>{fields(section.cells)}<details className="dnd-inspector-reference"><summary>Calculation reference</summary><code>{section.ruleId}</code></details></>}
+            </section>
+        </div>
+    </BaseModal>;
+}

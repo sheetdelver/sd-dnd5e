@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-30",
+  "nativeVersion": "6.1.2",
+  "foundryVersion": "14.371",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Execute native CurrencyTemplate schema, preparation, weight getter and roundCurrency offline with explicit five-denomination configuration and field constructors.",
+  "checks": {
+    "schemaAllowsFractions": true,
+    "minimum": 0,
+    "nullNotAllowed": true,
+    "preparedGold": 12,
+    "preparedSilver": 12,
+    "preparedCurrencyWeight": 0.48,
+    "lateGold": 62.5
+  },
+  "limits": "Native CharacterData.prepareDerivedData ordering places currency preparation before encumbrance and final actor effects. Module integration separately checks cached encumbrance, phase-entry formulas and source controls. Custom currencies/fractionalDigits and live acceptance are not claimed."
+}

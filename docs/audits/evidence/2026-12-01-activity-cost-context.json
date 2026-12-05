@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed activity ability/getRollData and ConsumptionTargetData.resolveCost/_resolveScaledRoll executed offline. Explicit collaborators: prepared STR5/DEX-1, uses maximum6, item roll data, Set helpers and addition-only BasicRoll. No activity use, actor writes, browser or runtime dependency hooks.",
+  "rows": [
+    {
+      "input": {
+        "type": "check",
+        "ability": "str",
+        "dc": ""
+      },
+      "ability": "str",
+      "cost": 11
+    },
+    {
+      "input": {
+        "type": "save",
+        "ability": "dex",
+        "dc": "str"
+      },
+      "ability": "str",
+      "cost": 11
+    },
+    {
+      "input": {
+        "type": "attack",
+        "ability": "str"
+      },
+      "ability": "str",
+      "cost": 11
+    },
+    {
+      "input": {
+        "type": "attack",
+        "ability": "none"
+      },
+      "ability": null,
+      "cost": 6
+    },
+    {
+      "input": {
+        "type": "summon",
+        "ability": "str"
+      },
+      "ability": "str",
+      "cost": 11
+    },
+    {
+      "input": {
+        "type": "utility"
+      },
+      "ability": null,
+      "cost": 6
+    }
+  ]
+}

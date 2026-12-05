@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed BaseDamageActivityData schema/getDamageConfig and BaseUtilityActivityData schema/UtilityActivity chat-button labeling executed offline. Base schema empty, base roll config cloned, fields record declarations. This establishes opt-in critical policy and named roll semantics, not browser chat permissions, prompts or actual dice outcomes. Existing independent critical arithmetic evidence covers formula transformation.",
+  "schemas": {
+    "damage": {
+      "damage.critical.allow": {
+        "kind": "boolean",
+        "options": {}
+      },
+      "damage.critical.bonus": {
+        "kind": "formula",
+        "options": {}
+      },
+      "damage.parts": {
+        "options": {
+          "options": {}
+        }
+      }
+    },
+    "utility": {
+      "roll.formula": {
+        "kind": "formula",
+        "options": {}
+      },
+      "roll.name": {
+        "kind": "string",
+        "options": {}
+      },
+      "roll.prompt": {
+        "kind": "boolean",
+        "options": {}
+      },
+      "roll.visible": {
+        "kind": "boolean",
+        "options": {}
+      }
+    }
+  },
+  "cases": [
+    {
+      "allow": false,
+      "config": {
+        "critical": {
+          "allow": false,
+          "bonusDamage": "1d4"
+        }
+      }
+    },
+    {
+      "allow": true,
+      "config": {
+        "critical": {
+          "allow": true,
+          "bonusDamage": "1d4"
+        }
+      }
+    }
+  ],
+  "utilityButtons": [
+    {
+      "name": "",
+      "buttons": [
+        {
+          "action": "rollFormula",
+          "icon": "fa-solid fa-dice",
+          "label": {
+            "short": "DND5E.Roll",
+            "value": "DND5E.Roll"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duration",
+      "buttons": [
+        {
+          "action": "rollFormula",
+          "icon": "fa-solid fa-dice",
+          "label": {
+            "short": "DND5E.Roll",
+            "value": "Duration"
+          }
+        }
+      ]
+    }
+  ]
+}

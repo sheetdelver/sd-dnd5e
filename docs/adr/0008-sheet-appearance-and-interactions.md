@@ -1,0 +1,261 @@
+# ADR-0008: Sheet appearance and play interactions
+
+**Status:** Accepted — implementation in checkpoints
+**Date:** 2026-12-05
+
+## Evidence and decision
+
+The owner-authorized Beyond review of Spurt (character 149468806) inspected
+appearance galleries, light/dark mode, casting, upcasting, limited uses, inventory,
+conditions, rest controls and mobile panels. Ordinary casts and limited uses acted
+directly; the tested resources were restored. Rest selection was inspected without
+completing a rest. This extends ADR-0007's public, read-only comparison; it does not
+invalidate its implemented layout or claim native rules parity.
+
+Keep the accepted SheetDelver layout, persistent statistics, prominent tabs, shared
+SDK navigation and modal convention. Improve the shared visual language and action
+hierarchy across all tabs rather than adding isolated per-field treatments. Use
+original CSS/vector geometry and existing licensed fonts; do not copy Beyond art.
+Rules and command descriptors remain the source of behavior. Server authorization,
+fresh-state validation, the command journal and uncertain-write recovery remain.
+
+## Checkpoints
+
+1. Shared visual foundation and character appearance: stat frames, typography,
+   controls, panel/inspector treatment and real theme previews. The sheet’s Theme
+   chooser saves each character’s theme and surface independently.
+2. Cast/use flows: relevant choices, action-specific labels, concise feedback and
+   one meaningful commit where the existing operation semantics permit. Preview
+   internally for simple costs; show destructive/complex or unresolved changes.
+   Do not silently combine resource spending, rolling and target application.
+3. Cohesive rest surface: preselected rest type, relevant recovery choices and
+   hit-die access in context, retaining edition/configuration and failure behavior.
+4. Shared inspectors and management: play-first details, counters, searchable
+   picking, direct editing and inline recoverable errors across document types.
+5. Appearance/responsive review: martial and caster, light/dark, desktop/phone,
+   keyboard, busy/error/reconnect. Preserve every covered command and variant.
+
+## Preference ownership
+
+Character appearance stays in the sheet’s Theme dialog. Existing character theme
+flags remain authoritative, with a class default when absent. Theme and surface
+save through public SDK Actor mutations; preserve ownership checks, report failed
+writes and retain the last successful selection. Do not use a browser/world-wide
+appearance fallback or overwrite other characters. Theme default retains class
+surface choices. No SDK floor increase or new server preference service.
+
+The initially proposed general Settings panel and browser/world override were
+withdrawn after the user clarified character ownership. No such panel is shipped.
+SDK tabs remain the mechanism for future general D&D settings; add a panel when
+there are actual general controls, not an empty placeholder.
+
+Backdrops and additional portrait-frame choices require deciding how they compose
+with Core's world background. They are a later appearance checkpoint, not permission
+to replace that host behavior or add asset downloads/uploads implicitly.
+
+## Boundaries and acceptance
+
+No Core/sibling changes, rules coverage increase, release/version bump, native
+browser runtime or resurrection of deferred scene/timer/Bastion work. Styling must
+not conceal unsupported data, disable access to variants or change authorization.
+Use shared-component checks and visual inspection rather than per-field matrices.
+Record actual implementation, automated checks and operator acceptance separately.
+
+
+## Checkpoint 1 — December 5
+
+Shared sheet/inspector controls use original double-line frames, an AC shield,
+ability-score medallions, accent tabs and consistent focus/disabled states. The
+quick chooser previews stat tiles and edits the character’s theme and independent
+surface. General Settings registration and manifest preferences were removed
+before commit following the scope clarification. Existing versions/floors remain.
+
+The earlier world-wide prototype passed isolated typing, package and browser
+checks but is superseded. The corrected character-specific implementation passed explicit543-file typing,
+isolated module validation/dry bundles and nine mounted character/viewport cases,
+including saved choices, character isolation, permissions and failed saves.
+Desktop and phone screenshots were reviewed; test browsers were closed. These
+are isolated fixtures, not native command or operator acceptance.
+Operator visual review remains pending. Checkpoints2–5 remain open; resource
+spending, rests and inventory execution have not been simplified here. No rules
+coverage estimate changed. Backdrop/frame options remain a later decision.
+
+
+### Theme contrast correction
+
+Operator review found nested dark preview tiles inherited Cleric's dark text,
+while clickable sheet values used accent text instead of the preview foreground.
+Each theme boundary now declares its own text palette before class/surface overrides;
+roll/edit values use the same foreground token as preview values. Accent borders
+and labels remain themed. Mounted checks compare preview/character foregrounds
+and nested light/dark palettes at all three viewports; nine cases passed. This
+corrects presentation only, with no character or persistence changes.
+
+
+### Class palette distinction
+
+Operator review identified four similar pairs. Sorcerer now uses amber-orange,
+Warlock magenta/plum, Ranger teal and Wizard indigo. Barbarian red, Bard violet,
+Druid olive and Monk sky blue remain. Updated accents, borders, glow and tinted
+surfaces together; saved class theme IDs are unchanged. Reviewed the actual CSS
+rendered across all twelve choices in theme-default, light and dark surfaces.
+No behavioral changes or additional rules tests are needed for these color values.
+
+
+### Light surface treatment
+
+Light mode now uses visible class-tinted panel, control and header fills instead
+of relying on thin colored borders. The main sheet canvas remains neutral and
+has no theme-glow gradient. Preview tiles show the same panel fill. Reviewed all
+class previews and confirmed the light canvas resolves to the neutral background
+with no background image. Character preference storage is unchanged.
+
+
+### Original-color lightening and neutral chooser
+
+Further operator review rejected accent-derived pastel fills. Light mode now mixes
+white into each class’s original card/control/header surface colors; the original
+class surfaces remain separately named tokens so no new palette is invented.
+The neutral sheet canvas remains unchanged. The appearance chooser alone has a
+neutral frame, controls and text independent of the selected character theme;
+preview tiles retain their own theme boundaries. Other dialogs retain normal sheet
+styling. Explicit typing and nine mounted cases passed, including an assertion
+that changing themes leaves the chooser background unchanged. Visually reviewed
+the chooser and palette comparison; native/operator acceptance remains separate.
+
+
+### Alpha correction — supersedes white-mix lightening
+
+The user explicitly rejected mixing white into the original surfaces. Light mode
+now preserves original RGB channels with85% alpha using relative rgb(), retaining
+original theme text/accents. The neutral canvas and chooser are unchanged. Earlier
+white-mix and accent-tint decisions above are historical, superseded proposals.
+Palette rendering was visually reviewed across all choices; the computed Bard
+background was checked against its original source color and alpha. No opacity
+is applied to text or the whole card.
+
+
+### Host-aware chooser and representative canvas
+
+User clarified neutral means Core’s selected light/dark appearance, not fixed white.
+The chooser now consumes inherited Core player surface/text/border tokens and its
+native control color scheme follows the host appearance attribute. It does not
+persist or duplicate a Core preference. Each preview exterior represents the sheet
+canvas, with class colors confined to the inner ability card. Theme-default/Light
+canvases are neutral light; explicit Dark canvas is neutral dark. Actual catalog
+and fallback sheet canvases use the same token. Original panel RGB/alpha remain.
+
+
+### System-default surface inheritance
+
+Operator review clarified that the default surface must follow Core appearance,
+not force the previously selected light canvas. The selector now says System
+default (persisted value `theme` unchanged). Its canvas, panels and preview tiles
+respond to the host light/dark attribute; explicit character Light/Dark remain
+independent overrides. No duplicate preference store, subscriptions or Core changes.
+This supersedes the earlier statement that Theme-default always uses a light canvas.
+
+
+### Dark class palettes — supersedes shared gray surfaces
+
+User review rejected the generic dark-gray override because it erased class fills
+and made the canvas darker than panels. Dark and system-inherited Dark now reuse
+each class’s original card/header/control colors and use its lighter raised shade
+for the canvas. Cleric has a silver/slate dark variant because its original palette
+is white. The chooser still follows Core; Light alpha behavior is unchanged.
+Mounted checks verify twelve distinct dark panel colors and a lighter canvas than
+card for every class, alongside host-default inheritance and explicit overrides.
+
+Light-card opacity tuning: the December5 operator review requests80% alpha for
+card surfaces, retaining the original RGB channels; other light surfaces remain85%.
+
+
+## Checkpoint 2a — spell navigation and casting
+
+The operator accepted appearance and selected Beyond-style spell controls. The
+Spells tab filters All, Cantrips, available levels, Concentration and Ritual using
+evaluated cells. Level headers show the matching normal/pact slot pools, available
+and consumed counts, and retain the existing counter editor. Unknown values remain
+unavailable; cantrips show At will and have no Cast button.
+
+A leveled spell's Cast button uses its existing activity consumption descriptor.
+One unambiguous activity reviews through the server journal and automatically
+executes only an exact one-slot decrement. Additional costs, deletions, random
+costs and unresolved requirements stay in the review flow. Multiple activities
+open the inspector for selection; upcasting and special casting choices remain
+available in the activity resource controls. A lost acknowledgement retains the
+operation reference for status recovery and is never automatically replayed.
+Rolls and target effects remain separate. No new rule execution or Core contract.
+
+Appearance acceptance does not close remaining use/rest/inspector refinements.
+
+Verification: explicit module typing, shared consumption/journal regressions and
+host-presentation checks passed. Nine mounted character/viewport cases passed,
+including filter selection, direct casting, complex-cost review and lost-response
+recovery. Desktop and phone captures were visually reviewed; test browsers closed.
+These are isolated fixtures; live operator casting acceptance remains pending.
+
+
+### Operator correction — slot boxes and inline casting
+
+The initial numeric slot control and available/consumed prose were rejected.
+Headers now show Slots followed by one box per slot (filled consumed, empty
+available; corrected after operator review); direct toggles spend/restore one through the existing SDK edit path.
+Separate pact pools and inline save failures remain. The previous modal editor
+is no longer the level-header interaction.
+
+The initial quick-cast flow mounted its review modal during loading and closed it
+on success, causing a flash. Ordinary casting now displays a spinner in the Cast
+button without mounting a dialog. Only actual choices, complex review or recovery
+open the resource dialog. The journal and server execution are unchanged.
+
+Correction verification:546-file typing and nine mounted viewport/character cases
+passed. Direct slot writes, failed persistence, inline spinner, zero modal opens
+for ordinary casts and existing complex/recovery flows were checked. Desktop
+slot-box rendering reviewed; live operator acceptance remains pending.
+
+### Operator correction — Cast/Use availability
+
+The row shortcut now uses the shared resource planner for its label and enabled
+state. Ordinary Cast spends its base-level pool (or configured pact pool); when
+that pool is empty it disables, regardless of higher slots. Deliberate upcasting
+remains available in the inspector without an automatic alternate-level prompt.
+
+Configured free grants show Use and consume their granting item/activity's uses,
+without an added caster slot. Depleted uses disable the button. Grants explicitly
+requiring slots retain those costs; origin and name do not imply a free cast.
+One non-destructive use follows the existing inline spinner and journal flow.
+Multiple/random/destructive costs still review, and uncertain writes still recover
+by operation status. This changes presentation and confirmation policy, not the
+underlying grant-consumption rules or any Core/SDK contract.
+
+Verification: shared consumption and linked-spell regression suites passed,
+including exact free-use versus slot-required writes and depletion boundaries.
+Nine isolated mounted cases passed at390/820/1440: Cast disables with higher
+slots available, Use runs with no slots, then stays disabled when slots restore.
+Inline spinner, complex review and lost-response status recovery still pass.
+Desktop/phone captures checked; test browsers closed. Native/operator acceptance
+of this shortcut refinement remains separate.
+
+### Sheet-wide category filtering
+
+The user accepted Cast/Use and requested matching filters on the remaining content
+tabs. A shared control now covers Actions (All, Attack, Action, Bonus Action,
+Reaction, Other, Limited Use), Inventory (All, Equipment, Backpack, Attunement,
+Other), Features & Traits (All, Class Features, Species Traits, Feats), Background
+(All, Background, Characteristics, Appearance) and Notes (All, Orgs, Allies,
+Enemies, Backstory, Other). Spells reuses that same control.
+
+Filters select evaluated descriptors without changing commands, rules, visibility
+or saved values. Actions may match multiple categories. Explicit feat types win
+over advancement origins. Equipped/carried inventory and attunement are separate
+facets; custom and unidentified items remain reachable under All/Other. Narrative
+categories use existing biography/characteristic and shared character-note fields,
+not new or private Foundry data. Search remains combined with category selection.
+No coverage increase, SDK change or saved preference is introduced.
+
+Verification:548-file typing and shared host-presentation/facet regressions passed.
+Nine mounted cases passed at390/820/1440, selecting all new filters, intersecting
+inventory search, restoring All, and retaining spell/inspector/appearance checks.
+Desktop and phone action-filter captures reviewed; test browsers closed. All
+requests were mocked. Operator acceptance of the new categories remains pending.

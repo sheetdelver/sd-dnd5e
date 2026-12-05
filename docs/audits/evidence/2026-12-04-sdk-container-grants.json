@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-04",
+  "native": "Foundry14.371 / D&D6.1.2",
+  "method": "Local disposable level-five character: native createWithContents first confirmed two copies and remapped child container. Logged out of the initiating browser; public SheetDelver SDK route then copied container, casting item and separate spell cache, retried the same operation and removed the complete grant. Native readback checked original item identities and zero extra items.",
+  "result": {
+    "rows": [
+      {
+        "stage": "apply",
+        "status": 200,
+        "phase": "confirmed",
+        "message": "Apply Casting item grant to Enchantment target. Resources are unchanged."
+      },
+      {
+        "stage": "replay",
+        "status": 200,
+        "phase": "confirmed",
+        "message": "Apply Casting item grant to Enchantment target. Resources are unchanged."
+      },
+      {
+        "stage": "remove",
+        "status": 200,
+        "phase": "confirmed",
+        "message": "Remove Casting item grant from Enchantment target and 3 attached documents. Resources are unchanged."
+      },
+      {
+        "stage": "readback",
+        "originalItemsRetained": true,
+        "extraItems": 0
+      }
+    ],
+    "cleaned": true,
+    "loggedOut": true
+  },
+  "sourceHashes": {
+    "item.mjs": "5082135515258b9607285d5d29657e2d6a058d3b6c0ec304585b27d3d8574922",
+    "script": "e5ecb4c5440e9cecba3ad4e428936b133bb7c50a3a436dee8f839f0b04ed5481"
+  },
+  "limits": [
+    "Only caller-owned character inventories establish complete container membership. World/compendium container completeness is not inferred.",
+    "Depth at most5 and total bundle at most32; over-limit trees are rejected instead of silently truncated.",
+    "No advancement prompts, recursive source grants, new scene workflow or production writes.",
+    "Offline command tests separately cover lost receipts, membership changes, source permissions, unidentified/cyclic content and preservation of player-added contents."
+  ]
+}

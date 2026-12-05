@@ -4,7 +4,135 @@ Read this file, then `temp/AGENT-HANDOFF.md` when present and its current task
 references. Read [module architecture](docs/architecture.md) for technical context.
 Do not inherit another module's active audit. This module remains experimental.
 
+Current direction is [ADR-0004](docs/adr/0004-data-driven-character-rules.md)
+and the [rules catalog plan](docs/audits/2026-11-27-rules-catalog.md). On November27
+the user selected comprehensive mapping of native data conversions and executable
+rules into a maintainable catalog/shared evaluator, with a presentation-only
+sheet and no native-client runtime dependency. Normalize authorized source once;
+share calculation and action rules across sheets, cards and server operations.
+Tables organize lookup/progression data and rule contributions; shared functions
+handle formulas, dependencies and effect ordering. Do not duplicate rules by UI
+component or class, count grants twice, or claim stored data contains all behavior.
+
+`derived.catalogCharacter` from `src/rules/` feeds the responsive character view,
+dashboard card summaries and combat HP/hit-die counters. Older layout/card fallback
+regressions are distinct from active catalog integration coverage.
+Preserve the D&D Beyond-style ability tiles, stat blocks, saves/skills columns,
+content tabs, class themes and mobile navigation. Render model values/states only;
+do not reconnect raw-field calculations to recover styling.
+
+Current mappings cover common class/species source data, linked grants, scales,
+HP/hit dice, checks, equipment, casting and activity profiles. Normalization handles
+older persisted shapes; mapped initial actor effects, permanent item enchantments
+and edition-aware conditions feed shared calculations. Initial/final conditional roll registrations feed shared checks, saves, attacks
+and damage while preserving earlier cached/passive totals.
+Damage/healing bonuses use ordered per-part allocation and fresh variant predicates.
+Permanent item enchantment rules stay scoped to the selected item.
+Final cached HP/AC/check/passive/initiative fields now preserve native preparation order.
+Initial proficiency effects feed class-derived shared preparation once.
+Final ability/proficiency inputs reach fresh roll/formula consumers without rebuilding
+prepared capacities, DCs or passive scores. Indefinite display/event effects use
+shared stored expiry qualification; reading expiry is separate from executing
+lifecycle cleanup. Numeric time-dependent effects, advanced predicate
+inputs and remaining final fields remain incomplete. Late check/save/attack/damage
+formulas and individual/global training now use the shared execution projection;
+prepared proficiency objects and skill/tool effectValue remain separate. Final roll
+modes/bounds also use that execution projection; retain initial mode counts and
+prepared passive/fixed scores. Final trait sets/custom text now feed inspection
+and damage without repeating condition or immunity preparation. Retained HP,
+movement-bonus, capacity and spell-DC formulas resolve through a shared registry
+for fresh references while earlier derived totals stay cached. See the active
+audit's current checkpoint for exact evidence and limitations.
+
+Skill/tool ability, combined-training and travel-pace choices reuse those shared roll descriptors, including current
+mode/bonus/proficiency inputs; recorded abilities and passives stay unchanged.
+Owner controls use shared roll/source-edit descriptors and public SDK operations.
+Checks, default attacks and ordinary damage/healing rolls are available; rolling
+is separate from resource spending. HP, slots, uses, quantities, equipment and
+spell preparation can be edited manually. Activity cards also review and spend
+configured deterministic or bounded dice-based costs together through the existing command journal. Older development action/card helpers are retained where not consolidated;
+this means code integration, not production-data migration. Shared rest recovery is reviewed and applied through the command journal;
+do not revive the old incomplete Rest.tsx execution. Hit-die healing, kept-d20 death
+outcomes and owner-entered typed damage/healing use the same scoped journal.
+Concentration cleanup and combat-dependent health conditions remain manual. Rest
+reviews include bounded dice-based, gritty multi-day and destructive resource
+recovery; stored same-character rest-expiry graphs are reviewed and removed through SDK operations; external/runtime target dependencies remain manual. The user authorized continuing toward a practical80%
+checkpoint, with local commits between landmarks. Percentage estimates must
+identify their scope and never imply measured native parity.
+
+ADR0003's integration-choice pause is superseded; its usability and proportionate
+verification principles remain. Do not resume the former field-by-field or
+transferred-effect matrix queue. Preserve historical evidence without using it
+as the next-work list. The module is not yet accepted as table-ready.
+
+Keep useful code and meaningful regressions. For small changes use affected tests;
+run full CI at coherent delivery checkpoints. Do not create exhaustive permutations
+without a concrete defect or interaction. Test counts and partial fixture passes
+are not evidence that a real character works. No destructive reset or removal of
+existing code/tests/history follows from simplifying the plan.
+
+The latest local source investigation used Foundry14.371 / D&D6.1.2. Older
+6.0.6 fixtures remain useful history, not current parity evidence. Pin source
+references and distinguish2014/2024 content when populating the rules catalog. Minimum-version admission remains ADR0002.
+The user deferred SDK extensions on November28: leave authoritative time/combat
+context gaps explicit while completing module-owned rules. On November29 the user
+selected visual recovery after confirming the alternate-ability controls. Compare
+main read-only and restore sheet/dialog presentation while retaining shared
+models and operations; visual work does not close outstanding rule coverage. Core contracts and extensions require a separately selected scope. December 2
+ADR-0006 adopts the selected new editor/content/status contracts and records
+available keepId/clock inputs; the remaining timed-effect and rider rules stay open.
+
+The user deferred simplifying resource prompts until after coverage work. Continue
+module-owned landmarks with local commits; do not stop after each checkpoint for
+visual approval.
+
+On November30 the user selected sheet-wide usability before further coverage work:
+compact searchable groups and shared detail dialogs across inventory, spells,
+actions, features, background and effects. Apply presentation changes consistently
+across the sheet rather than stopping after one tab. Biography, characteristics and notes now use shared narrative descriptors and explicit Actor leaf updates. Notes remain shared character flags, not private GM notes or browser-wide settings. Keep the existing D&D themes and shared model/action descriptors. Linked
+spell loading was user-verified; enchantment application was not. This UI pass
+does not raise rule-coverage estimates or close native enchantment acceptance.
+
+## Appearance and interaction refinement
+
+December5 user selected ADR-0008 after the authenticated Beyond interaction audit,
+then clarified appearance belongs to each character and stays in its sheet.
+Continue on the existing feature branch. Save theme/surface through public SDK
+Actor mutations, preserving character ownership and visible failure handling.
+Do not add a generic Settings tab for appearance. SDK tabs remain available for
+future general D&D settings, with Core-owned panel styling. Shared visual changes span tabs and
+modals. Cast/use/rest simplification retains journal validation and uncertainty
+recovery; do not equate spending with target/roll execution. No new coverage claim.
+
+## Current UI refinement
+
+December 4 user selected ADR-0007 after the live Beyond/Foundry/SheetDelver visual
+comparison. Preserve desktop statistics, equal-height top panels, prominent tabs
+and shared SDK navigation. Mobile keeps compact play statistics with ability cards
+on Overview and Checks & saves in the header. Shared row/inspector summaries retain
+activity identity, pending values and every variant; numeric conditions remain
+numeric. Visual refinement changes no rules or coverage estimates. Close only the
+browser instances opened for review and leave user windows/services intact.
+
 ## Scope and repository ownership
+
+Latest November30 direction: resume module-owned rules after the accepted
+UI checkpoint; preserve its layout and controls. The current rules audit records
+proficiency references, context gating and linked casting refresh. The preceding
+UI direction was to implement the accepted
+[ADR-0005](docs/adr/0005-character-sheet-presentation.md), following the
+[live visual audit](docs/audits/2026-11-30-sheet-ui.md). Begin with the shared shell
+and inspector (checkpoint1 now implemented); review a desktop/phone example before
+broad styling polish. Keep the rules audit as the coverage ledger. Contextual rows and bounded content translation are implemented; local-host convergence evidence is recorded; operator acceptance remains separate; do not use UI improvements to
+raise rule-coverage percentages. Preserve all
+existing controls, source restrictions and operation descriptors during alignment.
+The checkpoint1 review rejected a separate Health & recovery block and a changing
+top row: keep the existing statistics mounted across tabs, with contextual death
+saves inside HP at0HP. Hit dice now open from rest before recovery review; concentration remains in
+Checks & saves. Keep equal-height top panels, no calculated-score caption, and
+Current/Max/Temp HP columns with Heal/Damage controls. The user accepts the module layout with stronger tab
+buttons; Beyond is a reference, not a replica claim or a request to restore its
+side-column composition.
 
 This is an independent SheetDelver system-module repository. Keep its code,
 tests, documentation, audits and handoff here. Core and sibling modules are
@@ -34,6 +162,12 @@ second world cache/lifecycle or treat module-prepared data as native browser dat
   compatibility minima or CI toolchain pins as incidental housekeeping.
 - Follow this module's CI/release workflows and the host's documented packaging
   contract. Release publication is a separate authorized operation.
+- Record any Core/SDK/API requirement changes with explicit old → new versions
+  in CHANGELOG.md and the current handoff, alongside manifest/toolchain updates.
+  Keep this guidance current when a new required floor is adopted. Use the previous
+  release baseline, not intermediate branch bumps; identify the supporting Core
+  publication and whether it must precede the module release. Optional adoption
+  must name its introduction versions without implying an increased minimum.
 
 ## Standalone release tooling
 
@@ -88,6 +222,11 @@ use temporary Git fixtures. No Core checkout is needed to run the helper.
 
 ## D&D 5e constraints and parked work
 
+Bastion facility management (DND-BASTION-01/H4) is explicitly user-deferred and
+outside current character-sheet coverage. Reconsider only on user selection,
+starting from Foundry D&D's facility/Order implementation; see ADR0004's scope
+addendum. It is not a prerequisite for coverage closeout or UI refinement.
+
 Keep the experimental designation and distinguish bounded supported behavior
 from native preparation parity. Persisted Actor source does not contain every
 native prepared field; behavior-preserving tests are not native-rule oracles.
@@ -102,14 +241,25 @@ Use the module's shared roll frame for HUD integration while preserving the
 host-resolved formula/audience and permitted overrides. Keep self-hosted font
 provenance/licenses with [the font assets](assets/fonts/README.md).
 
+## Current test policy — November30
+
+Follow [docs/TESTING.md](docs/TESTING.md) and the
+[test modernization audit](docs/audits/2026-11-30-test-modernization.md).
+The user selected removal of obsolete intermediate-projection/old-layout matrices.
+Current tests cover catalog rules, public operations, source integrity and actual
+sheet workflows. Keep the independent versioned native fixtures; do not restore
+retired matrices or legacy mounted npm aliases to satisfy historical checklists.
+Test a shared rule once with meaningful boundaries; add a focused regression for
+an actual defect. Current green tests do not increase feature-coverage estimates.
+
 ## Verification commands
 
 Run from a configured Core/toolchain checkout with this repository available at
 `data/local/modules/dnd5e` (or adapt that path to the isolated CI data root):
 
 ```sh
-npx tsx data/local/modules/dnd5e/src/tests/prepared-actor.test.ts
-npx tsx data/local/modules/dnd5e/src/tests/presentation.test.ts
+node data/local/modules/dnd5e/scripts/test.mjs --smoke
+node data/local/modules/dnd5e/scripts/typecheck.mjs
 npm run module:check -- dnd5e
 ```
 
@@ -118,3 +268,119 @@ checking types. Use isolated package output when validating distribution.
 The current workflow is `.github/workflows/ci-dnd5e.yaml`; inspect its pinned
 host version before running compatibility checks. Tools may run from Core,
 but module work does not authorize changing Core files or generated settings.
+
+## Native admission policy (November 26, 2026)
+
+[ADR-0002](docs/adr/0002-native-version-compatibility.md) supersedes prior exact/upper native-version
+admission instructions. Use native >=6.0.6; record tested versions separately.
+Preserve schema, source, authorization and Foundry-generation checks. Core/SDK
+contract ranges and release versions are unchanged. Do not claim future-version
+parity merely because a version passes admission.
+
+## November29 module-mechanics closeout
+
+The final pass covers the listed prepared AC/movement/sense fields and AC sets,
+local rest-expiry graphs, qualified owning-item predicates, substituted origin
+values and common check callback aliases. The current audit distinguishes completed
+module work from original-actor/target/time/runtime dependencies. Do not reopen old
+remaining-work paragraphs as an implementation queue. GUI recovery is next;
+Core/SDK changes stay deferred. Preserve explicit unsupported states for unregistered
+effects, arbitrary scripts and extended formula syntax. No full-parity claim.
+
+## Latest coverage direction — November29
+
+The user selected further category coverage toward the upper 90s and a fresh audit.
+The current iteration evidence is linked at the top of the active rules-catalog
+report; preserve its baseline denominator and explicit unsupported states. Do not
+claim the target is met from test totals or shared wrapper counts. Inventory
+management/transfers, six scale types, bounded dice modifiers, fractional native
+proficiency terms, forward chains and final flags now have focused implementations.
+The user confirmed module-only scope: report deferred host clock/combat/scene
+synchronization separately from module rules and sheet workflows. Keep rule
+consequences and module-owned missing features visible; do not exclude a feature
+merely because Foundry exposes it through an activity. The older GUI-next closeout is historical, not the current task queue.
+
+Missing linked-spell caches and permanent owned-item/spell enchantment profiles
+now have shared descriptors, caller-bound source resolution and journaled SDK
+application. Bounded permanent same-item rider activities/effects now use disabled
+parent staging, verified copies and final activation; exact stored bundles can be
+removed. Timed effects, external/nested grants and unresolved origin/target
+substitution are separate gaps. Keep native pack inventory counts separate from
+functional coverage; loading a pack or recognizing a field does not prove a
+feature works. The latest audit records this checkpoint and its acceptance limits.
+
+## November30 resumed rules checkpoints
+Concentration/death-save formula references now use the shared selected roll
+context. Cleanup still requires dependency coverage beyond one character.
+Permanent enchantment application substitutes mapped origin/target references
+once, with target-specific previews and independent server rebuilding. Do not
+rebind stored origin literals after levelling or add arbitrary runtime properties
+to resolve unknown references. These updates preserve the accepted UI layout.
+
+Permanent profile application also supports registered static raw status sets.
+Keep `effects/status-application.ts` shared by forms and character-effect previews.
+Validate secondary statuses. Incapacitated/Dead may apply at qualified recipient
+concentration count zero; active or unknown concentration remains blocked. The December3 checkpoint admits unconditional permanent Unconscious profiles
+through the shared status-rider planner in activities/forms. Keep canonical Prone
+independent, preserve existing disabled IDs and journal each keepId write.
+Explicit ordinary binary status-rider lists share the verified eleven-entry
+preset table and deduplicate against implicit riders. Exhaustion riders initialize
+level1 only when absent; existing levels and disabled conditions are preserved.
+Use the shared native condition ID function for creation, lookup and recovery.
+Native Incapacitated/Paralyzed/Petrified/Stunned presets require a known-zero
+recipient concentration count. Preserve their explicit secondary statuses; reject
+capacity-changing applications before writes. Conditional riders, arbitrary leveled/runtime/custom condition
+creation and explicit document rider graphs remain separate.
+Do not infer ConditionData presets or missing statuses from condition names.
+
+## System contract adoption — December 2, 2026
+
+[ADR-0006](docs/adr/0006-system-contract-adoption.md) owns this coordinated adoption. Minimum Core
+0.19.3 → 0.24.0; module API 1.5.0 → 1.8.0; UI API 3.1.0 → 3.7.0;
+roll API 1.0 unchanged. CI/release toolchains target published Core 0.24.0.
+Do not lower requirements to run on an older host or pre-bump module versions.
+Core must publish first. Preserve historical decisions and unrelated module work.
+
+The December3 condition checkpoint includes explicit Unconscious/Dead presets and
+Unconscious's independent Prone descendant. Existing canonical presets never rerun
+creation. Active/unknown concentration stays gated; no clock/combat/HP lifecycle
+or external dependent cleanup is implied. Preserve the shared planner and journal.
+
+The December4 application checkpoint admits indefinite display-only effects and
+shortRest/longRest roots through the shared duration helper and existing rest
+journal. Actor applications, forms and root enchantments share this boundary;
+keep numeric clocks, other expiry events and external dependencies separate.
+
+Independent condition riders are creation-only. Re-enabling an existing effect
+or form must not recreate removed conditions or advertise new rider writes.
+The December4 native-hook evidence supersedes the earlier re-enable expectation.
+
+Creation-only riders may use qualified predicates through the recipient's
+private original-source probe. Reuse the preparation pipeline; never prepare
+context.actor a second time. False/antimagic-suppressed parents create no riders;
+unknown applicability stays unavailable. Prospective rider batches use the same original-source probe for completed
+condition immunity. Unknown immunity and external lifecycle handling remain gated.
+Native first evaluation is initial for statuses/initial changes, final for
+final-only changes, and after final preparation for inert parent profiles.
+Preserve a condition already evaluated initially when applying final changes.
+December4 live evidence supersedes the initial-only creation-probe assumption.
+
+Ordinary enchantment item grants may include Cast activities. Reuse the shared
+source resolver/cache builder and journal: empty activity staging, receipted owner
+ID, caches, activity restoration, root activation. Reverse cache cleanup links
+must exist before forward references; do not rely on browser hooks or replay a
+lost receipt. Owned-character container trees now use complete membership receipts and
+child-first cleanup. Other source containers, advancement and recursive grants
+remain separate. Never delete player-added contents with a granted container.
+
+
+On December4 the user explicitly deferred Summon and creature-changing Transform
+scene execution, retaining Foundry behavior. Do not create a companion-copy
+substitute. Ordinary configured forms stay supported. ADR0004 records the scope;
+scene execution/NPC parity receive no implementation credit.
+
+
+December4's empty-provider correction supersedes the blanket concentration-capacity
+restriction: complete absence of actor-owned source providers proves count zero
+through a capacity change. A zero count alone does not; disabled/concealed or
+latent providers keep the gate. No active concentration cleanup is authorized.

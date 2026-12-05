@@ -1,0 +1,310 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed BaseActivityData/BaseSummonActivityData ability getters and Summon.getChanges executed offline. Explicit collaborators: prepared summoner data, two target activity descriptors, formula-reference replacement, effect serialization, empty applicable effects and size/type choices. No NPC preparation, Foundry browser, scene placement or live mutation.",
+  "rows": [
+    {
+      "input": {
+        "id": "matched",
+        "match": {
+          "ability": "wis",
+          "attacks": true,
+          "saves": true,
+          "proficiency": true
+        }
+      },
+      "ability": "wis",
+      "actorUpdates": {
+        "effects": [
+          {
+            "_id": "dnd5eMatchProficiency",
+            "disabled": false,
+            "img": "icons/skills/targeting/crosshair-bars-yellow.webp",
+            "name": "DND5E.SUMMON.FIELDS.match.proficiency.label",
+            "system": {
+              "changes": [
+                {
+                  "key": "system.attributes.prof",
+                  "type": "override",
+                  "value": 3
+                }
+              ]
+            }
+          }
+        ],
+        "items": [
+          {
+            "_id": "mwak",
+            "effects": [
+              {
+                "_id": "dnd5eItemChanges",
+                "disabled": false,
+                "img": "icons/skills/melee/strike-slashes-orange.webp",
+                "name": "DND5E.SUMMON.ItemChanges.Label",
+                "system": {
+                  "changes": [
+                    {
+                      "key": "activities[attack].attack.bonus",
+                      "type": "override",
+                      "value": "3 + 3 + 3"
+                    },
+                    {
+                      "key": "activities[attack].attack.flat",
+                      "type": "override",
+                      "value": true
+                    },
+                    {
+                      "key": "activities[save].save.dc.formula",
+                      "type": "override",
+                      "value": 14
+                    },
+                    {
+                      "key": "activities[save].save.dc.calculation",
+                      "type": "override",
+                      "value": ""
+                    }
+                  ],
+                  "origin": {
+                    "activity": "Actor.hero.Item.feature.Activity.summon"
+                  }
+                },
+                "type": "enchantment",
+                "transfer": true
+              }
+            ]
+          },
+          {
+            "_id": "rwak",
+            "effects": [
+              {
+                "_id": "dnd5eItemChanges",
+                "disabled": false,
+                "img": "icons/skills/melee/strike-slashes-orange.webp",
+                "name": "DND5E.SUMMON.ItemChanges.Label",
+                "system": {
+                  "changes": [
+                    {
+                      "key": "activities[attack].attack.bonus",
+                      "type": "override",
+                      "value": "3 + 3 + 1d4"
+                    },
+                    {
+                      "key": "activities[attack].attack.flat",
+                      "type": "override",
+                      "value": true
+                    },
+                    {
+                      "key": "activities[save].save.dc.formula",
+                      "type": "override",
+                      "value": 14
+                    },
+                    {
+                      "key": "activities[save].save.dc.calculation",
+                      "type": "override",
+                      "value": ""
+                    }
+                  ],
+                  "origin": {
+                    "activity": "Actor.hero.Item.feature.Activity.summon"
+                  }
+                },
+                "type": "enchantment",
+                "transfer": true
+              }
+            ]
+          }
+        ],
+        "flags.dnd5e.summon": {
+          "level": 8,
+          "origin": "Actor.hero.Item.feature",
+          "activity": "summon",
+          "profile": "profile"
+        }
+      },
+      "tokenUpdates": {}
+    },
+    {
+      "input": {
+        "id": "overrides",
+        "match": {
+          "ability": "wis",
+          "attacks": true,
+          "saves": true,
+          "proficiency": true
+        },
+        "flat": {
+          "attack": 7.5,
+          "save": 13
+        }
+      },
+      "ability": "wis",
+      "actorUpdates": {
+        "effects": [
+          {
+            "_id": "dnd5eMatchProficiency",
+            "disabled": false,
+            "img": "icons/skills/targeting/crosshair-bars-yellow.webp",
+            "name": "DND5E.SUMMON.FIELDS.match.proficiency.label",
+            "system": {
+              "changes": [
+                {
+                  "key": "system.attributes.prof",
+                  "type": "override",
+                  "value": 3
+                }
+              ]
+            }
+          }
+        ],
+        "items": [
+          {
+            "_id": "mwak",
+            "effects": [
+              {
+                "_id": "dnd5eItemChanges",
+                "disabled": false,
+                "img": "icons/skills/melee/strike-slashes-orange.webp",
+                "name": "DND5E.SUMMON.ItemChanges.Label",
+                "system": {
+                  "changes": [
+                    {
+                      "key": "activities[attack].attack.bonus",
+                      "type": "override",
+                      "value": 7.5
+                    },
+                    {
+                      "key": "activities[attack].attack.flat",
+                      "type": "override",
+                      "value": true
+                    },
+                    {
+                      "key": "activities[save].save.dc.formula",
+                      "type": "override",
+                      "value": 13
+                    },
+                    {
+                      "key": "activities[save].save.dc.calculation",
+                      "type": "override",
+                      "value": ""
+                    }
+                  ],
+                  "origin": {
+                    "activity": "Actor.hero.Item.feature.Activity.summon"
+                  }
+                },
+                "type": "enchantment",
+                "transfer": true
+              }
+            ]
+          },
+          {
+            "_id": "rwak",
+            "effects": [
+              {
+                "_id": "dnd5eItemChanges",
+                "disabled": false,
+                "img": "icons/skills/melee/strike-slashes-orange.webp",
+                "name": "DND5E.SUMMON.ItemChanges.Label",
+                "system": {
+                  "changes": [
+                    {
+                      "key": "activities[attack].attack.bonus",
+                      "type": "override",
+                      "value": 7.5
+                    },
+                    {
+                      "key": "activities[attack].attack.flat",
+                      "type": "override",
+                      "value": true
+                    },
+                    {
+                      "key": "activities[save].save.dc.formula",
+                      "type": "override",
+                      "value": 13
+                    },
+                    {
+                      "key": "activities[save].save.dc.calculation",
+                      "type": "override",
+                      "value": ""
+                    }
+                  ],
+                  "origin": {
+                    "activity": "Actor.hero.Item.feature.Activity.summon"
+                  }
+                },
+                "type": "enchantment",
+                "transfer": true
+              }
+            ]
+          }
+        ],
+        "flags.dnd5e.summon": {
+          "level": 8,
+          "origin": "Actor.hero.Item.feature",
+          "activity": "summon",
+          "profile": "profile"
+        }
+      },
+      "tokenUpdates": {}
+    },
+    {
+      "input": {
+        "id": "spell-ability-first",
+        "match": {},
+        "isSpell": true,
+        "spellcastingAbility": "cha",
+        "itemAbility": "str"
+      },
+      "ability": "cha",
+      "actorUpdates": {
+        "effects": [],
+        "items": [],
+        "flags.dnd5e.summon": {
+          "level": 8,
+          "origin": "Actor.hero.Item.feature",
+          "activity": "summon",
+          "profile": "profile"
+        }
+      },
+      "tokenUpdates": {}
+    },
+    {
+      "input": {
+        "id": "item-ability",
+        "match": {},
+        "itemAbility": "dex"
+      },
+      "ability": "dex",
+      "actorUpdates": {
+        "effects": [],
+        "items": [],
+        "flags.dnd5e.summon": {
+          "level": 8,
+          "origin": "Actor.hero.Item.feature",
+          "activity": "summon",
+          "profile": "profile"
+        }
+      },
+      "tokenUpdates": {}
+    },
+    {
+      "input": {
+        "id": "actor-fallback",
+        "match": {}
+      },
+      "ability": "int",
+      "actorUpdates": {
+        "effects": [],
+        "items": [],
+        "flags.dnd5e.summon": {
+          "level": 8,
+          "origin": "Actor.hero.Item.feature",
+          "activity": "summon",
+          "profile": "profile"
+        }
+      },
+      "tokenUpdates": {}
+    }
+  ]
+}

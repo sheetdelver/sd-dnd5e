@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-01",
+  "foundryVersion": "14.371",
+  "nativeSystemVersion": "6.1.2",
+  "fieldsSha256": "9d5091a667e5f407e105f6317d0cbd7146b050c5382983e123293b35d67425e8",
+  "method": "Execute installed BooleanField._cast and five Boolean change operations plus inherited DataField override. Primitive literal inputs need no reference replacement or cleaning adjustment.",
+  "flagDistinction": "D&D ActiveEffect5e._prepareFlagChange first converts character-flag deltas: literal false is false; all other inputs use Boolean(value). A schema BooleanField directly casts strings true only for exact true. The module retains the distinct flag preprocessing.",
+  "rows": [
+    {
+      "before": false,
+      "operation": "override",
+      "raw": "true",
+      "value": true
+    },
+    {
+      "before": false,
+      "operation": "override",
+      "raw": "false",
+      "value": false
+    },
+    {
+      "before": false,
+      "operation": "override",
+      "raw": "0",
+      "value": false
+    },
+    {
+      "before": false,
+      "operation": "override",
+      "raw": "1",
+      "value": false
+    },
+    {
+      "before": false,
+      "operation": "override",
+      "raw": "TRUE",
+      "value": false
+    },
+    {
+      "before": false,
+      "operation": "override",
+      "raw": " false ",
+      "value": false
+    },
+    {
+      "before": false,
+      "operation": "override",
+      "raw": "yes",
+      "value": false
+    },
+    {
+      "before": false,
+      "operation": "override",
+      "raw": "",
+      "value": false
+    },
+    {
+      "before": false,
+      "operation": "override",
+      "raw": true,
+      "value": true
+    },
+    {
+      "before": false,
+      "operation": "override",
+      "raw": false,
+      "value": false
+    },
+    {
+      "before": false,
+      "operation": "override",
+      "raw": 0,
+      "value": false
+    },
+    {
+      "before": false,
+      "operation": "override",
+      "raw": 1,
+      "value": true
+    },
+    {
+      "before": false,
+      "operation": "override",
+      "raw": null,
+      "value": false
+    },
+    {
+      "before": true,
+      "operation": "add",
+      "raw": "0",
+      "value": true
+    },
+    {
+      "before": true,
+      "operation": "subtract",
+      "raw": "true",
+      "value": false
+    },
+    {
+      "before": true,
+      "operation": "multiply",
+      "raw": "1",
+      "value": false
+    },
+    {
+      "before": true,
+      "operation": "downgrade",
+      "raw": "false",
+      "value": false
+    },
+    {
+      "before": false,
+      "operation": "upgrade",
+      "raw": "true",
+      "value": true
+    }
+  ],
+  "limits": "Offline primitive oracle. Qualified reference replacement, item schema selection, effect phases and rule consumers have separate module regressions; no native persistence or runtime hook acceptance.",
+  "regression": {
+    "beforeCommit": "907db57",
+    "input": "Schema hover and flat attack override text 0; custom damage enabled override text 1.",
+    "before": {
+      "flat": true,
+      "custom": true,
+      "hover": true
+    },
+    "after": {
+      "flat": false,
+      "custom": false,
+      "hover": false
+    },
+    "method": "Isolated previous-HEAD versus current bundles, no checkout mutation."
+  }
+}

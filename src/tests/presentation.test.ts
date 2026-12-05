@@ -4,8 +4,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import InitiativeModal from '../ui/components/modals/InitiativeModal';
 import manifest from '../../module/ui';
 
-assert.equal(manifest.info.compatibility?.coreVersion, '>=0.18.0');
-assert.equal(manifest.info.compatibility?.apiContracts?.['ui-extension-api'], '>=3.1.0 <4.0.0');
+assert.equal(manifest.info.compatibility?.coreVersion, '>=0.24.0');
+assert.equal(manifest.info.compatibility?.apiContracts?.['ui-extension-api'], '>=3.7.0 <4.0.0');
 assert.equal(manifest.dashboardActions, undefined, 'D&D 5e has no dashboard tools to migrate');
 assert.equal(typeof manifest.rollModal, 'function', 'HUD uses the module-owned native roll frame');
 const initiative = { isOpen: true, type: 'initiative' as const, title: 'Roll Initiative',
@@ -22,4 +22,4 @@ const manual = renderToStaticMarkup(createElement(InitiativeModal, { ...initiati
 assert.match(manual, /Final initiative total/);
 assert.match(manual, /step="any"/);
 assert.doesNotMatch(manual, / min=| max=/);
-console.log('dnd5e dashboard presentation: PASS');
+console.log('Public UI manifest and shared initiative modal PASS');

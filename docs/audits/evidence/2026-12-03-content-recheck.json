@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-03",
+  "moduleHead": "89f5e5e",
+  "nativeVersion": "6.1.2",
+  "method": "Re-executed existing offline probes over previously copied and hydrated native pack JSON. No active database, live session, native document write or browser runtime. Synthetic level20 actors do not establish feature-by-feature gameplay parity. Generic manual-workflow notes are not unique missing calculations.",
+  "corpora": [
+    {
+      "corpus": "features",
+      "items": 613,
+      "exceptions": 0,
+      "projectionIssueMessages": [],
+      "probeSha256": "298640da0ae10f4e47b07ce0e7d9ed9f9eb2a2e62044ca79d09d6670fc7d39b3",
+      "outputSha256": "3eb7ecc403b01f09cc7d7924edfdc5c76016c97993b8550cfa5b17bc5b6f2d3f",
+      "pendingNoteCounts": {
+        "Mapped rolls, resource costs and effects are available. Target selection and automatic feature effects remain manual.": 563,
+        "Rolls and reviewed costs are available separately. Target effects and advanced scaling remain manual.": 331,
+        "This activity is unavailable at the current class, character or spell level. This item's rules need interpretation: This activity is unavailable at the current class, character or spell level.": 2,
+        "This activity is unavailable at the current class, character or spell level.": 10,
+        "This item's rules need interpretation: This activity is unavailable at the current class, character or spell level.": 3,
+        "Mapped feature rolls and costs are available in Actions. Target selection and automatic feature effects remain manual.": 12,
+        "Mapped calculation. Rolling and resource spending are separate; target effects and advanced choices remain manual.": 8,
+        "Referenced resource is missing, ambiguous or concealed. No content lookup or same-name substitution is performed.": 64,
+        "Rolls and reviewed resource costs are available in Actions. Target selection and automatic use effects remain manual.": 4,
+        "Roll spells and review slot/resource costs in Actions. Target selection and automatic spell effects remain manual.": 14,
+        "Open the linked spell and choose this casting method in its resource review.": 1,
+        "Mapped damage and scaling. Rolling does not spend a slot; weapon modes and critical choices are available; ammunition spending is separate.": 38,
+        "This is an attached-activity template; use its copy on the enchanted item. This item's rules need interpretation: This is an attached-activity template; use its copy on the enchanted item.": 1,
+        "This is an attached-activity template; use its copy on the enchanted item.": 1,
+        "This item's rules need interpretation: This is an attached-activity template; use its copy on the enchanted item.": 1,
+        "Recovery period or formula needs interpretation.": 1,
+        "Resource maximum or spent counter needs a valid formula/source.": 8,
+        "This item's rules need interpretation: This activity\u2019s scaling limit is unresolved or its resource pool is empty.": 2,
+        "Unresolved configured context: floor(@classes.druid.levels / 2).": 1
+      }
+    },
+    {
+      "corpus": "equipment-spells",
+      "items": 976,
+      "exceptions": 0,
+      "projectionIssueMessages": [],
+      "probeSha256": "6364d02a5ce2f41be990e117005b6d70a1cf12f6f88137400345eb5f10e26d66",
+      "outputSha256": "088f96b723f7e095bdda7129cf357dfbabc51b1cf046b465ae4c0c97dd7cf1eb",
+      "pendingNoteCounts": {
+        "Rolls and reviewed resource costs are available in Actions. Target selection and automatic use effects remain manual.": 636,
+        "Weight of the full stack.": 58,
+        "Rolls and reviewed costs are available separately. Target effects and advanced scaling remain manual.": 1252,
+        "Includes contents unless weightless.": 11,
+        "Contents, weight settings or item effects need interpretation.": 40,
+        "This item's rules need interpretation: This activity\u2019s scaling limit is unresolved or its resource pool is empty.": 2,
+        "This is an attached-activity template; use its copy on the enchanted item.": 21,
+        "This item's rules need interpretation: This is an attached-activity template; use its copy on the enchanted item.": 17,
+        "Spell rolls, cast-level choices and reviewed slot/resource costs are available in Actions. Target selection and automatic spell effects remain manual.": 340,
+        "A non-negative material value is needed.": 1,
+        "Mapped calculation. Rolling and resource spending are separate; target effects and advanced choices remain manual.": 2,
+        "Creature selection and application require Foundry.": 2
+      }
+    }
+  ],
+  "resolvedHistoricalFindings": [
+    "Legacy saving-throw string and associated-check identifiers already normalize centrally; old invalid-ability messages are absent. No duplicate code change made."
+  ],
+  "followupFinding": {
+    "feature": "Overchannel",
+    "pack": "classes24",
+    "id": "phbwzdOverchanne",
+    "sourceRecovery": {
+      "period": "lr",
+      "type": "loseAll"
+    },
+    "issue": "Inspection rejected loseAll although rest execution already supported it.",
+    "resolution": "Recovery summary now describes lose-all uses. Focused regression checks the summary against planned spent=max and source preservation.",
+    "includedInCorpusRun": false
+  },
+  "remainingQualification": [
+    "Legacy feature probes lack their companion class/resource definitions.",
+    "Container probes lack contained-item hierarchy.",
+    "Empty resource pools intentionally restrict activity scaling.",
+    "Arcane Lock has null numeric material cost; do not infer a numeric value from descriptive text.",
+    "Native gameplay/hook acceptance remains separate from this content sweep."
+  ],
+  "readyForCoverageCloseout": false
+}

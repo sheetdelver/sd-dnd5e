@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Execute installed CharacterData.prepareEmbeddedData and AttributesFields.prepareRace with schema-initialized attributes, selected Item stub, native standard movement/sense keys and explicit default ft. Base template work is a no-op.",
+  "phaseEvidence": "Actor5e.applyActiveEffects(initial) invokes system.prepareEmbeddedData before super.applyActiveEffects. Species movement/senses therefore precede initial Actor effects.",
+  "rows": [
+    {
+      "selection": "selected",
+      "movement": {
+        "speeds": {
+          "walk": "35",
+          "burrow": "",
+          "climb": "",
+          "fly": "60",
+          "swim": ""
+        },
+        "units": "m",
+        "hover": true,
+        "fromSpecies": {
+          "walk": "35",
+          "fly": "60"
+        }
+      },
+      "senses": {
+        "ranges": {
+          "darkvision": 120,
+          "blindsight": 0,
+          "tremorsense": 0,
+          "truesight": 0
+        },
+        "special": "Actor sense;Species sense",
+        "units": "m"
+      }
+    },
+    {
+      "selection": "none",
+      "movement": {
+        "speeds": {
+          "walk": "",
+          "burrow": "",
+          "climb": "",
+          "fly": "",
+          "swim": ""
+        },
+        "units": "ft",
+        "hover": false
+      },
+      "senses": {
+        "ranges": {
+          "darkvision": 0,
+          "blindsight": 0,
+          "tremorsense": 0,
+          "truesight": 0
+        },
+        "special": "Actor sense",
+        "units": "ft"
+      }
+    },
+    {
+      "selection": "explicit-values",
+      "movement": {
+        "speeds": {
+          "walk": "20",
+          "burrow": "",
+          "climb": "",
+          "fly": "60",
+          "swim": ""
+        },
+        "units": "ft",
+        "hover": true,
+        "fromSpecies": {
+          "fly": "60"
+        }
+      },
+      "senses": {
+        "ranges": {
+          "darkvision": 0,
+          "blindsight": 0,
+          "tremorsense": 0,
+          "truesight": 0
+        },
+        "special": "Actor sense;Species sense",
+        "units": "ft"
+      }
+    }
+  ],
+  "limits": "Offline method oracle; LocalDocumentField lookup, concealment/ambiguous source handling and later effect phases have independent module tests. No live mutation or native browser acceptance.",
+  "regression": {
+    "beforeCommit": "a6c8ce6",
+    "input": "Selected species walk35, darkvision120; actor empty walk/null darkvision; initial add5/add30.",
+    "before": {
+      "walk": "5 ft",
+      "darkvision": "30 ft"
+    },
+    "after": {
+      "walk": "40 ft",
+      "darkvision": "150 ft"
+    },
+    "suite": "src/tests/rules-species-attributes.test.ts",
+    "sourceSafety": "No actor/item source mutation; original source descriptors remain separate."
+  }
+}

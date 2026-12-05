@@ -1,0 +1,363 @@
+{
+  "nativeSystem": "dnd5e",
+  "version": "6.1.2",
+  "date": "2026-11-27",
+  "scope": "Bundled system packs only; names/identities, not feature text or complete rules coverage.",
+  "sourceMethod": "Read source-map content and temporary copies of pack databases; originals untouched.",
+  "sourceReferences": [
+    {
+      "path": "module/data/item/class.mjs",
+      "sha256": "de7f04f5f868791c8174aa7558aa6741720728d0d296d7389d53236f188a47a4"
+    },
+    {
+      "path": "module/documents/advancement/scale-value.mjs",
+      "sha256": "fc033ef4fccf66cfa3b739476a57ea26b21888f7ea4aead4f52803ba75da80b8"
+    },
+    {
+      "path": "module/data/actor/character.mjs",
+      "sha256": "34f89aeec4993a22ac256bb536891ce51759d4bee26c2470cbb4c2376dbd4e2d"
+    },
+    {
+      "path": "module/data/item/race.mjs",
+      "sha256": "73f269bde89980ae136df13d06e3dbeff6e64b2a86a7fc5f6c477f00357b2ced"
+    }
+  ],
+  "definitions": [
+    {
+      "pack": "classes",
+      "id": "6T08zzKtmmpVwlXU",
+      "name": "Sorcerer",
+      "type": "class",
+      "identifier": "sorcerer",
+      "rules": "2014"
+    },
+    {
+      "pack": "classes",
+      "id": "6VoZrWxhOEKGYhnq",
+      "name": "Monk",
+      "type": "class",
+      "identifier": "monk",
+      "rules": "2014"
+    },
+    {
+      "pack": "classes",
+      "id": "7WJp9vhi6F6SlAFa",
+      "name": "Warlock",
+      "type": "class",
+      "identifier": "warlock",
+      "rules": "2014"
+    },
+    {
+      "pack": "classes",
+      "id": "ABEBgWyRhVlDUIfq",
+      "name": "Fighter",
+      "type": "class",
+      "identifier": "fighter",
+      "rules": "2014"
+    },
+    {
+      "pack": "classes",
+      "id": "ILvRZGEx3aXqSVUt",
+      "name": "Bard",
+      "type": "class",
+      "identifier": "bard",
+      "rules": "2014"
+    },
+    {
+      "pack": "classes",
+      "id": "VkRQ7glQvTWWiOCS",
+      "name": "Ranger",
+      "type": "class",
+      "identifier": "ranger",
+      "rules": "2014"
+    },
+    {
+      "pack": "classes",
+      "id": "gZiUvbXWLs0pOp0c",
+      "name": "Paladin",
+      "type": "class",
+      "identifier": "paladin",
+      "rules": "2014"
+    },
+    {
+      "pack": "classes",
+      "id": "pvEzGSv71zBhaolc",
+      "name": "Barbarian",
+      "type": "class",
+      "identifier": "barbarian",
+      "rules": "2014"
+    },
+    {
+      "pack": "classes",
+      "id": "tlwBnN8GmqJcTgub",
+      "name": "Cleric",
+      "type": "class",
+      "identifier": "cleric",
+      "rules": "2014"
+    },
+    {
+      "pack": "classes",
+      "id": "wZK2Q0rXB0AQo8h3",
+      "name": "Wizard",
+      "type": "class",
+      "identifier": "wizard",
+      "rules": "2014"
+    },
+    {
+      "pack": "classes",
+      "id": "xEb8jmA5HlNs7xTF",
+      "name": "Rogue",
+      "type": "class",
+      "identifier": "rogue",
+      "rules": "2014"
+    },
+    {
+      "pack": "classes",
+      "id": "ygVYgPbJkaH0tH1N",
+      "name": "Druid",
+      "type": "class",
+      "identifier": "druid",
+      "rules": "2014"
+    },
+    {
+      "pack": "classes24",
+      "id": "phbbrbBarbarian0",
+      "name": "Barbarian",
+      "type": "class",
+      "identifier": "barbarian",
+      "rules": "2024"
+    },
+    {
+      "pack": "classes24",
+      "id": "phbbrdBard000000",
+      "name": "Bard",
+      "type": "class",
+      "identifier": "bard",
+      "rules": "2024"
+    },
+    {
+      "pack": "classes24",
+      "id": "phbclcCleric0000",
+      "name": "Cleric",
+      "type": "class",
+      "identifier": "cleric",
+      "rules": "2024"
+    },
+    {
+      "pack": "classes24",
+      "id": "phbdrdDruid00000",
+      "name": "Druid",
+      "type": "class",
+      "identifier": "druid",
+      "rules": "2024"
+    },
+    {
+      "pack": "classes24",
+      "id": "phbftrFighter000",
+      "name": "Fighter",
+      "type": "class",
+      "identifier": "fighter",
+      "rules": "2024"
+    },
+    {
+      "pack": "classes24",
+      "id": "phbmnkMonk000000",
+      "name": "Monk",
+      "type": "class",
+      "identifier": "monk",
+      "rules": "2024"
+    },
+    {
+      "pack": "classes24",
+      "id": "phbpdnPaladin000",
+      "name": "Paladin",
+      "type": "class",
+      "identifier": "paladin",
+      "rules": "2024"
+    },
+    {
+      "pack": "classes24",
+      "id": "phbrgeRogue00000",
+      "name": "Rogue",
+      "type": "class",
+      "identifier": "rogue",
+      "rules": "2024"
+    },
+    {
+      "pack": "classes24",
+      "id": "phbrgrRanger0000",
+      "name": "Ranger",
+      "type": "class",
+      "identifier": "ranger",
+      "rules": "2024"
+    },
+    {
+      "pack": "classes24",
+      "id": "phbscrSorcerer00",
+      "name": "Sorcerer",
+      "type": "class",
+      "identifier": "sorcerer",
+      "rules": "2024"
+    },
+    {
+      "pack": "classes24",
+      "id": "phbwlkWarlock000",
+      "name": "Warlock",
+      "type": "class",
+      "identifier": "warlock",
+      "rules": "2024"
+    },
+    {
+      "pack": "classes24",
+      "id": "phbwzdWizard0000",
+      "name": "Wizard",
+      "type": "class",
+      "identifier": "wizard",
+      "rules": "2024"
+    },
+    {
+      "pack": "races",
+      "id": "A69KxdH1renVPrQV",
+      "name": "High Elf",
+      "type": "race",
+      "identifier": "high-elf",
+      "rules": "2014"
+    },
+    {
+      "pack": "races",
+      "id": "Hye5IZwPOSwV0qRR",
+      "name": "Half-Elf",
+      "type": "race",
+      "identifier": "half-elf",
+      "rules": "2014"
+    },
+    {
+      "pack": "races",
+      "id": "K4DNDcR6vngbp0pf",
+      "name": "Dragonborn",
+      "type": "race",
+      "identifier": "dragonborn",
+      "rules": "2014"
+    },
+    {
+      "pack": "races",
+      "id": "TZtarkKs6cgGD7z2",
+      "name": "Rock Gnome",
+      "type": "race",
+      "identifier": "rock-gnome",
+      "rules": "2014"
+    },
+    {
+      "pack": "races",
+      "id": "UQiRQUTBcsz8gZU1",
+      "name": "Hill Dwarf",
+      "type": "race",
+      "identifier": "hill-dwarf",
+      "rules": "2014"
+    },
+    {
+      "pack": "races",
+      "id": "ZgYBjYYfiUstQD6f",
+      "name": "Lightfoot Halfling",
+      "type": "race",
+      "identifier": "lightfoot-halfling",
+      "rules": "2014"
+    },
+    {
+      "pack": "races",
+      "id": "aHTokZ151W0ASSmo",
+      "name": "Tiefling",
+      "type": "race",
+      "identifier": "tiefling",
+      "rules": "2014"
+    },
+    {
+      "pack": "races",
+      "id": "n5L000DkNBU6h2oJ",
+      "name": "Half-Orc",
+      "type": "race",
+      "identifier": "half-orc",
+      "rules": "2014"
+    },
+    {
+      "pack": "races",
+      "id": "ydP3QzCmur55mtY2",
+      "name": "Human",
+      "type": "race",
+      "identifier": "human",
+      "rules": "2014"
+    },
+    {
+      "pack": "origins24",
+      "id": "phbspDragonborn0",
+      "name": "Dragonborn",
+      "type": "race",
+      "identifier": "dragonborn",
+      "rules": "2024"
+    },
+    {
+      "pack": "origins24",
+      "id": "phbspDwarf000000",
+      "name": "Dwarf",
+      "type": "race",
+      "identifier": "dwarf",
+      "rules": "2024"
+    },
+    {
+      "pack": "origins24",
+      "id": "phbspElf00000000",
+      "name": "Elf",
+      "type": "race",
+      "identifier": "elf",
+      "rules": "2024"
+    },
+    {
+      "pack": "origins24",
+      "id": "phbspGnome000000",
+      "name": "Gnome",
+      "type": "race",
+      "identifier": "gnome",
+      "rules": "2024"
+    },
+    {
+      "pack": "origins24",
+      "id": "phbspGoliath0000",
+      "name": "Goliath",
+      "type": "race",
+      "identifier": "goliath",
+      "rules": "2024"
+    },
+    {
+      "pack": "origins24",
+      "id": "phbspHalfling000",
+      "name": "Halfling",
+      "type": "race",
+      "identifier": "halfling",
+      "rules": "2024"
+    },
+    {
+      "pack": "origins24",
+      "id": "phbspHuman000000",
+      "name": "Human",
+      "type": "race",
+      "identifier": "human",
+      "rules": "2024"
+    },
+    {
+      "pack": "origins24",
+      "id": "phbspOrc00000000",
+      "name": "Orc",
+      "type": "race",
+      "identifier": "orc",
+      "rules": "2024"
+    },
+    {
+      "pack": "origins24",
+      "id": "phbspTiefling000",
+      "name": "Tiefling",
+      "type": "race",
+      "identifier": "tiefling",
+      "rules": "2024"
+    }
+  ]
+}

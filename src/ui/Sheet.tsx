@@ -1,7 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
+import {PreparationDiagnostics,PreparationDiagnosticScope} from './components/shared/PreparationDiagnostics';
 import type { ActorSheetData, FoundryItem } from '@sheet-delver/sdk';
+import { useDocumentMutation, useSDKComponents, useSDK } from '@sheet-delver/sdk/react';
+import type { RuleEdit } from '../rules/model';
 import type { ActorSheetProps } from '@sheet-delver/sdk/react';
 // The platform injects the declared `stylesheet` (info.json manifest) via a <link> to
 // /api/modules/dnd5e/assets/... (ADR-0027 decision 27) — no bundler CSS import needed.
@@ -9,6 +12,8 @@ import type { ActorSheetProps } from '@sheet-delver/sdk/react';
 // Layout views
 import StandardView from './components/layout/StandardView';
 import MobileView from './components/layout/MobileView';
+import CatalogView from './components/layout/CatalogView';
+import type { CharacterRulesModel } from '../rules/model';
 
 // Sheet-level context (actor + onUpdate)
 import { SheetProvider } from './components/shared/SheetContext';
@@ -32,6 +37,17 @@ const LAYOUT_BREAKPOINT = 1024;
 type Props = ActorSheetProps<ActorSheetData & Record<string, any>>;
 
 export default function Sheet({ actor, onRoll, onUpdate, foundryUrl, isOwner }: Props) {
+    const { PageHeader } = useSDKComponents();
+    const { registerBottomNavigation } = useSDK();
+    const mutations = useDocumentMutation('Actor');
+    const saveSource = async (edit: RuleEdit, value: string | number | boolean) => {
+        if (!isOwner) throw new Error('Owner permission is required.');
+        const id = actor._id ?? actor.id;
+        if (!id) throw new Error('Character identity is unavailable.');
+        if (edit.itemId) await mutations.embedded.update(id, edit.itemId, { [edit.path]: value });
+        else await mutations.patch(id, { [edit.path]: value });
+    };
+    const diagnosticsId='dnd5e-diagnostics-'+useId().replace(/[^a-zA-Z0-9-]/g,'');
     // --- Viewport detection ---
     const [isMobile, setIsMobile] = useState(false);
 
@@ -47,13 +63,14 @@ export default function Sheet({ actor, onRoll, onUpdate, foundryUrl, isOwner }: 
 
     // --- Derive computed values from actor data ---
     const derived = (actor.derived ?? {}) as Record<string, any>;
+    const catalogModel = derived.catalogCharacter as CharacterRulesModel | undefined;
     const items: FoundryItem[] = actor.items ?? [];
 
     // --- Categorize items ---
     const weapons  = items.filter(i => i.type === 'weapon');
     const spells   = items.filter(i => i.type === 'spell');
     const features = items.filter(i => ['feat', 'class', 'subclass', 'background', 'race'].includes(i.type));
-    const gear     = items.filter(i => ['equipment', 'consumable', 'tool', 'loot'].includes(i.type));
+    const gear     = items.filter(i => ['equipment', 'consumable', 'tool', 'loot','container'].includes(i.type));
 
     // --- Shared props for both layout views ---
     const viewProps = {
@@ -78,7 +95,11 @@ export default function Sheet({ actor, onRoll, onUpdate, foundryUrl, isOwner }: 
             isOwner={isOwner}
             foundryUrl={foundryUrl}
         >
-            {isMobile ? <MobileView {...viewProps} /> : <StandardView {...viewProps} />}
+            <PageHeader context={actor.name} />
+            {catalogModel?.schema === 1 ? <CatalogView registerBottomNavigation={registerBottomNavigation} key={actor._id ?? actor.id} model={catalogModel} foundryUrl={foundryUrl} onRoll={onRoll} onEdit={saveSource} isOwner={isOwner} /> : <PreparationDiagnosticScope.Provider value={diagnosticsId}>
+                <PreparationDiagnostics actor={actor} id={diagnosticsId}/>
+                {isMobile ? <MobileView {...viewProps} /> : <StandardView {...viewProps} />}
+            </PreparationDiagnosticScope.Provider>}
         </SheetProvider>
     );
 }

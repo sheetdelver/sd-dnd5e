@@ -1,0 +1,118 @@
+{
+  "date": "2026-12-01",
+  "foundryVersion": "14.371",
+  "nativeVersion": "6.1.2",
+  "coreSha256": "9c06a483ec415f15ff3beaa111f83d7b9d32e469fb106bf766c7306dd424c0c1",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed Foundry isTemporary/isSuppressed/active/_prepareDuration and D&D isTemporary getters executed offline. Indefinite duration is initialized to Infinity as native updateDuration does; system condition suppression is undefined, documents are not concealed, flags use plain lookup. Two clocks verify this branch does not derive expiry from time. Numeric duration branches, lifecycle events, registry/write behavior and native application acceptance are not exercised.",
+  "cases": [
+    {
+      "id": "permanent",
+      "clock": 0,
+      "flag": false,
+      "expiry": null,
+      "expired": false,
+      "active": true,
+      "preparedExpired": false
+    },
+    {
+      "id": "permanent",
+      "clock": 999999,
+      "flag": false,
+      "expiry": null,
+      "expired": false,
+      "active": true,
+      "preparedExpired": false
+    },
+    {
+      "id": "permanent-stale-expired",
+      "clock": 0,
+      "flag": false,
+      "expiry": null,
+      "expired": true,
+      "active": true,
+      "preparedExpired": false
+    },
+    {
+      "id": "permanent-stale-expired",
+      "clock": 999999,
+      "flag": false,
+      "expiry": null,
+      "expired": true,
+      "active": true,
+      "preparedExpired": false
+    },
+    {
+      "id": "display-flag",
+      "clock": 0,
+      "flag": true,
+      "expiry": null,
+      "expired": false,
+      "active": true,
+      "preparedExpired": false
+    },
+    {
+      "id": "display-flag",
+      "clock": 999999,
+      "flag": true,
+      "expiry": null,
+      "expired": false,
+      "active": true,
+      "preparedExpired": false
+    },
+    {
+      "id": "display-flag-expired",
+      "clock": 0,
+      "flag": true,
+      "expiry": null,
+      "expired": true,
+      "active": false,
+      "preparedExpired": true
+    },
+    {
+      "id": "display-flag-expired",
+      "clock": 999999,
+      "flag": true,
+      "expiry": null,
+      "expired": true,
+      "active": false,
+      "preparedExpired": true
+    },
+    {
+      "id": "rest-event",
+      "clock": 0,
+      "flag": false,
+      "expiry": "longRest",
+      "expired": false,
+      "active": true,
+      "preparedExpired": false
+    },
+    {
+      "id": "rest-event",
+      "clock": 999999,
+      "flag": false,
+      "expiry": "longRest",
+      "expired": false,
+      "active": true,
+      "preparedExpired": false
+    },
+    {
+      "id": "rest-event-expired",
+      "clock": 0,
+      "flag": false,
+      "expiry": "longRest",
+      "expired": true,
+      "active": false,
+      "preparedExpired": true
+    },
+    {
+      "id": "rest-event-expired",
+      "clock": 999999,
+      "flag": false,
+      "expiry": "longRest",
+      "expired": true,
+      "active": false,
+      "preparedExpired": true
+    }
+  ]
+}

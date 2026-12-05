@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-04",
+  "moduleHead": "bc6d004",
+  "native": "Foundry14.371 / D&D6.1.2",
+  "scope": "Existing-character, module-owned rules and owner-operated workflows. Browser-independent runtime, unchanged Core0.24.0/API1.8/UI3.7/roll1 floors.",
+  "method": "Current-code boundary review plus targeted installed-native observations, two live public SDK grant workflows, offline regression/type/package checks and the existing class/species content probe. This is not exhaustive native parity or a new percentage score.",
+  "completedThisContinuation": [
+    "Native first-evaluation phase caching and prospective condition immunity; creation-only riders on new effects, no recreation on re-enable.",
+    "Shared signed Set operations in initial/final Actor effects and item enchantments.",
+    "Qualified scalar/relational and class-collection predicates across preparation and rolls.",
+    "Shared relevant-level qualification and indefinite/rest-limited applications through existing recovery.",
+    "Ordinary grants with Cast caches and inert Enchant definitions; exact source/freshness, disabled staging, verified activation and cleanup.",
+    "Complete owned-character container trees with receipted parent remapping, source membership checks and protection of unrelated contents.",
+    "Capacity changes when no actor-owned concentration source exists; latent/hidden providers retain their guard."
+  ],
+  "nativeEvidence": [
+    "2026-12-04-creation-applicability.json",
+    "2026-12-04-prospective-immunity.json",
+    "2026-12-04-native-set-operations.json",
+    "2026-12-04-class-collection-predicates.json",
+    "2026-12-04-empty-concentration.json",
+    "2026-12-04-sdk-casting-item-grants.json",
+    "2026-12-04-sdk-container-grants.json"
+  ],
+  "contentProbe": {
+    "items": 613,
+    "packs": {
+      "classes24": 280,
+      "classfeatures": 235,
+      "races": 35,
+      "origins24": 63
+    },
+    "exceptions": 0,
+    "projectionIssues": 0,
+    "source": "Existing copied native class/class-feature/race/origin packs; no live DB access.",
+    "resultSha256": "a3d313de1b892756733b733dd0780fb14d17748caa71bff5175cff0bd10bdd9d",
+    "atHead": "ce7a097",
+    "limitations": [
+      "Synthetic level20 fixture, source folder/name matching only in the probe to select a companion class. Production rules never use this heuristic.",
+      "Does not execute every activity, build every character or measure feature/native parity.",
+      "The subsequent empty-concentration correction is verified separately by its targeted tests."
+    ]
+  },
+  "currentBoundaries": [
+    {
+      "area": "Concentration and expiry",
+      "supported": "Qualified local counts/checks, independent preset riders, rest-limited local graph removal.",
+      "open": "Active concentration creation/end, external/runtime-only dependencies and authoritative timed/combat invalidation.",
+      "owner": "Requires separately selected lifecycle/context work; do not infer a complete graph from source flags."
+    },
+    {
+      "area": "Scene and creature workflows",
+      "supported": "Profile inspection/calculations and ordinary configured forms.",
+      "open": "Summon/creature Transform execution, scene placement and synthetic/original actors; Teleport placement.",
+      "owner": "Summon/creature Transform explicitly deferred by user December4, retaining Foundry behavior; no companion-copy substitute."
+    },
+    {
+      "area": "Content grant sources",
+      "supported": "Caller-authorized ordinary items, linked spells, inert definitions and complete owned-character container trees.",
+      "open": "World/compendium container completeness, recursive spell grants, advancement prompts and existing external dependency graphs.",
+      "owner": "A complete-content contract or separately selected creation/advancement workflow is needed; readable root rows are insufficient."
+    },
+    {
+      "area": "Other-player workflows",
+      "supported": "Caller-owned check/save responses, typed HP changes and owner-to-owner inventory transfers.",
+      "open": "Other-player approval/response, bilateral trading and automatic unowned-target application.",
+      "owner": "Requires an agreed owner-mediated interaction/authorization workflow; existing ownership is not broadened."
+    },
+    {
+      "area": "Unqualified rule inputs",
+      "supported": "Registered default-source fields, shared preparation phases and bounded formulas/predicates.",
+      "open": "Arbitrary scripts/custom CONFIG or unregistered runtime fields, locale-dependent comparisons, extended/nested SDK dice syntax, cyclic/unqualified preparation inputs.",
+      "owner": "Remain explicit unsupported inputs. No all-fields, all-content or upper90-percent claim; future reported default-source failures remain module bugs to investigate."
+    },
+    {
+      "area": "Separate product scope",
+      "supported": "Existing-character progression reads, current sheet controls.",
+      "open": "Bastions, creation/level-up/rebuild and inventory/visual UX refinement.",
+      "owner": "Prior explicit deferrals; Bastions remain DND-BASTION-01."
+    }
+  ],
+  "coverageAccounting": {
+    "baseline": "2026-12-03-coverage-delta.json",
+    "historicalMidpoint": 82.2,
+    "freshPercentage": null,
+    "reason": "Broad partial families are not promoted because subfeatures or tests pass. December4 scene deferral is not implementation credit. The upper90 target has not been established.",
+    "fullMappingComplete": false,
+    "adr0004": "Accepted; full mapping/acceptance remain open.",
+    "nextReview": "The supported module-only paths are ready for an operator/UI refinement review; this is not a declaration of complete native coverage."
+  },
+  "implementationHashes": {
+    "src/rules/effects/application-state.ts": "3a1668213f4990f5f3b6276b957cacb4288e67fa0f26899833367838e0fc3ae2",
+    "src/logic/preparation/constant-filters.ts": "5045b3a8dceb3fc5bf937011ced52ae2afc7fc5b3a1722ddb89863a8570838ba",
+    "src/logic/preparation/class-filter-data.ts": "5ea040bc6b6a5df2da064371d9c6a8231f3f2c11b85a5d326fc12f497b516287",
+    "src/rules/shared/conditions.ts": "ef0d213a9f4ca654feb39168a741d76530c3315719a43313426e9fb749297191",
+    "src/rules/effects/permanent.ts": "2d6f1107d7645de486f732cdfbe505215c1d53ba8159e2059b07d5b81ccbab3a",
+    "src/rules/activities/enchantment-riders.ts": "5145e4ad512d4bbb718bbb88ac46c31026d64fd4bc8d870f47c2814c442b113b",
+    "src/rules/shared/rest-expiry.ts": "620ed68d6bcddc661fab62cf6a27a7e0f987c4d3c137871ff71f4405c4546f97",
+    "src/server/commands/enchantment-rider-documents.ts": "22bd4e39fe24460071f6646dbac959c301e109dfc640fdb76a9011db9b868143",
+    "src/server/commands/enchantment-container-sources.ts": "dbbff0de4912c73bda96fa3629ee1f4a91bff49bbcba64be25b176534a07a90a",
+    "src/server/commands/enchantment-riders.ts": "34cffcb121a8f0f79a93c366c2a5179bf7d57cabd830443ec84578134e016064"
+  },
+  "validation": {
+    "atHead": "bc6d004",
+    "offline": "84 module suites and 9 tooling suites passed.",
+    "typing": "542 source/UI/server/test/hook files passed.",
+    "package": "Isolated contract and logic/UI/server package validation passed.",
+    "packageSha256": "8b1638d7bda122d8b9e653a16bb35a7512d7db5498bc964a796af88d365c1925",
+    "limitations": "Offline validation does not prove native parity. Native and live SDK acceptance is limited to the linked observations."
+  }
+}

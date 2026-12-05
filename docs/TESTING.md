@@ -1,0 +1,118 @@
+# Testing the D&D module
+
+Tests follow the shared rules catalog and public module contracts. Use a configured
+Core checkout as a read-only toolchain; no Foundry connection is needed for the
+offline suite. Run commands from this repository. Add `-- --core /path/to/core`
+when it is not under Core's `data/local/modules/dnd5e` directory.
+
+| Command | Purpose |
+| --- | --- |
+| `npm test` | All current module tests and release/tooling tests; also used by CI. |
+| `npm run test:smoke` | Small current workflow, context, host-summary and command-boundary selection. |
+| `npm run test:affected -- --test src/tests/rules-checks.test.ts` | Named suites; repeat `--test` for related contracts. Missing paths fail. |
+| `npm run typecheck` | Explicit module, UI, server, test and migration typing. |
+| `npm run test:workflow -- --browser-tools /path/to/tools --chromium /path/to/chrome` | Actual current sheet with a mock SDK and intercepted network at phone/tablet/desktop widths. |
+| `npm run check:package` | Contract/package verification in an isolated temporary data directory. |
+
+`test:deep` aliases the full offline suite; it does not add an exhaustive matrix.
+`test:mounted` aliases the current browser workflow. `--list` on the offline runner
+prints selection without execution. Playwright is an optional development tool,
+never an application dependency. The browser seam does not prove host routing,
+SDK sanitization, server authorization or native Foundry behavior.
+
+## What to test
+
+- Shared catalog calculations: a representative valid result, the relevant
+  boundary and any proven interaction. Use independent expected values.
+- Public operations: ownership, exact identity, stale source/context, failure or
+  uncertain receipts, no replay and unchanged unrelated data where applicable.
+- UI: current component behavior and submitted descriptors. Test rules in the
+  shared layer; do not repeat every formula for each control or layout.
+- A reported defect: preserve one focused failing-before/passing-after case.
+
+The runner discovers every `src/tests/*.test.ts(x)` recursively. There is no
+historical-failure allowlist. New tests are included automatically. A green suite
+means those current contracts pass, not that every D&D rule is implemented.
+
+## Native references and historical evidence
+
+Independent versioned data in `tests/fixtures/native-6.0.6` and its source/provenance
+checks remain intact. `catalog-native-reference` compares24 representative frozen
+profiles with current catalog rolls/passives. Other rule tests document their
+native6.1.2 source reference or independent arithmetic expectations.
+
+Explicit `test:native-*` commands inspect the release they declare; they do not
+establish compatibility with a newer native version. Historical `test-mounted-*.mjs`
+drivers and their old UI fixture remain reference material, without npm aliases.
+Do not use them as current acceptance or extend their per-field matrices. Public-host
+probes require their own isolated host configuration; they are not ordinary CI.
+
+The [modernization audit](audits/2026-11-30-test-modernization.md) records each
+retired test and its representative replacement. Old results remain dated history.
+Outstanding feature coverage belongs to the [rules audit](audits/2026-11-27-rules-catalog.md).
+
+## Shared editor adoption
+
+`SD_PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs SD_CHROME=/path/to/chrome node scripts/test-editor-adoption.mjs --core /path/to/core`
+(Bash environment syntax) mounts the actual narrative modal with Core's actual
+rich-text editor at phone/desktop widths. Network is blocked. It verifies direct
+editing, pending protection, rejected-save draft retention, retry and close.
+Playwright stays external to runtime dependencies; no running Foundry is required.
+
+
+ADR-0007's maintained browser workflow checks all eight tabs at 390/820/1440px,
+retained HP nodes, mobile ability visibility, no horizontal page overflow, existing
+roll options/permissions and inspector Escape/focus restoration. It captures list
+and inspector layouts for visual review. These fixtures are not native acceptance.
+For live review, ensure the asset endpoint serves the same checkout as the UI:
+a temporary copied module directory can otherwise pair old CSS with new components.
+
+
+ADR-0008's mounted workflow also checks character-owned theme/surface saves,
+returning to a saved character after viewing another, ignored global appearance
+fallback, failed saves retaining the last successful choice and non-owner controls.
+Writes use the public SDK Actor mutation fixture. No general Settings tab is
+registered. These isolated checks do not require a running Foundry world.
+
+Theme contrast checks compare nested light/dark preview foregrounds with the
+rendered character's roll/edit values. A light active sheet must not recolor dark
+preview text, and vice versa; visual captures disable opening animations.
+
+The chooser must follow Core appearance tokens when the host changes light/dark,
+while retaining that host background when the character theme changes. Preview
+exteriors match the sheet canvas; inner cards reflect the selected theme/surface.
+
+System-default surface checks switch host light/dark and verify the character
+canvas, ability card and previews follow it. Explicit Light/Dark remain unchanged
+when the host setting differs. The saved `theme` value remains backward-compatible.
+
+Dark appearance retains distinct class panel colors and a lighter canvas than
+the panels; a shared gray fill must not replace all class palettes.
+
+
+Spell controls: the mounted workflow checks level/Concentration/Ritual filters,
+at-will cantrips, available/consumed slot counts, one-gesture review/execute,
+complex-cost review and lost-response status recovery at desktop/tablet/phone
+widths. The consumption suite checks the quick-cast policy against actual shared
+plans, including pact/upcast pools, exhausted slots, extra costs and deletions.
+These isolated mocks do not establish operator acceptance of a live cast.
+
+Cast/Use resource regressions include exhausted base slots with higher/pact slots
+remaining, restored-slot re-enabling, native-shaped cached feat grants, item and
+activity daily uses, and explicit slot-consuming grants. The shared planner suites
+assert exact writes and no slot charge for free grants. Mounted checks verify Use
+loading inline, disabling after a use, and remaining disabled when slots restore.
+Browser responses are mocked; native grant rules are covered by planner fixtures,
+not inferred from the mock transport.
+
+Category filters: `rules-host-presentation.test.ts` checks overlapping action
+categories, depleted limited uses, explicit feat type versus advancement root,
+attunement candidates, unidentified/custom inventory and narrative grouping.
+The mounted workflow selects each Actions/Inventory/Features/Background/Notes
+filter at390/820/1440, checks search intersections and All restoration, then runs
+the existing spell, inspector and appearance checks. No real character is changed.
+
+Slot-box checks verify filled consumed/empty available counts, direct spend/restore, unchanged counts
+on failed saves and no edit modal. A held casting response verifies the row spinner
+and asserts showModal is never called during a successful ordinary cast; complex
+review and lost-response recovery retain their existing checks.

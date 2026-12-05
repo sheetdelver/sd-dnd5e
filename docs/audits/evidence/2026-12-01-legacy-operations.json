@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "fieldsSha256": "9d5091a667e5f407e105f6317d0cbd7146b050c5382983e123293b35d67425e8",
+  "method": "Installed EnchantmentData._applyLegacy, DamageData prototype, ArrayField/DataField operations, FormulaField operations and equality helpers executed offline. Explicit schema initialization/clone/field-dispatch collaborators; Roll term-count collaborator is one for the single numeric operands. No native browser, actor writes or full model lifecycle acceptance.",
+  "rows": [
+    {
+      "operation": "add",
+      "parts": 2,
+      "healing": "2 + 3"
+    },
+    {
+      "operation": "subtract",
+      "parts": 1,
+      "healing": "2 - (3)"
+    },
+    {
+      "operation": "multiply",
+      "parts": 1,
+      "healing": "2 * 3"
+    },
+    {
+      "operation": "override",
+      "parts": 1,
+      "healing": "3"
+    },
+    {
+      "operation": "upgrade",
+      "parts": 1,
+      "healing": "max(2, 3)"
+    },
+    {
+      "operation": "downgrade",
+      "parts": 1,
+      "healing": "min(2, 3)"
+    }
+  ]
+}

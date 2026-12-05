@@ -5,15 +5,39 @@ Support is still in development.
 
 ## Features
 
-- Character sheets with abilities, equipment and spells.
-- Roll dialogs and styled chat cards.
-- Combat HUD initiative rolling.
+- Themed character sheets, persistent statistics and mobile navigation.
+- Character-specific theme and light/dark surface choices in the sheet’s Theme
+  dialog. Each character retains its own saved appearance; System default follows
+  SheetDelver’s light/dark setting.
+- Shared class/species progression, stats, equipment and spellcasting calculations.
+- Consistent sheet, dashboard and combat health summaries.
+- Activity checks, saves and permanent effects for owned characters, with casting-level choices and linked profiles.
+- Skill/tool checks with ability, combined-training and travel-pace choices.
+- Ability checks, saves, attacks and damage/healing rolls with weapon, ammunition and cast-level/critical choices.
+- Damage/healing and maximum-HP adjustments, death saves, hit dice and spell-slot controls.
+- Hit-die healing, reviewed activity costs/recovery and short/long rest recovery and local effect expiry.
+- Item descriptions, artwork, effects, container movement/capacity and condition inspection.
+- Contextual spell, action, feature and inventory rows with tabbed detail dialogs.
+- Spell filters, consumed-slot boxes and resource-aware Cast/Use controls.
+- Category filters across actions, inventory, features, background and notes.
+- Editable biography, characteristics and shared character notes.
+- Import gear, edit inventory, and transfer stacks or filled containers between characters you own.
+- Item-granted spells with refresh, replacement, upcasting and alternate costs; fixed-level scroll actions.
+- Permanent item/spell enchantments with casting-level previews and local activity, effect, item and linked-spell grants.
+- Permanent configured forms with switching and optional reversion.
+- Supported effect bonuses, advantage, die limits and late ability/proficiency and progression adjustments.
+- Critical feature bonuses and weapon mastery choices in item details.
+- Explicit explanations for unfinished rule mappings.
 
-Requires **SheetDelver Core 0.18.0 or later**.
+Requires **SheetDelver Core 0.24.0 or later** (native world context and caller-safe content contracts).
 
 See the [releases](https://github.com/sheetdelver/sd-dnd5e/releases),
 [changelog](CHANGELOG.md), [module architecture](docs/architecture.md) and
 [working guidance](AGENTS.md).
+
+Rolling and resource spending are separate. Time/combat effects, cross-actor dependencies and advanced use hooks remain unfinished;
+the module is not yet accepted as table-ready. See the [development plan](docs/audits/2026-11-27-rules-catalog.md).
+Native admission does not imply complete rules parity.
 
 ## Font licenses
 
@@ -25,3 +49,8 @@ License details are in [assets/fonts/README.md](assets/fonts/README.md).
 Use this repository’s independent `npm run release:tag` command. It prepares the
 numbered changelog release, pushes its tag for validation, and asks separately
 before publication. See [module release instructions](docs/RELEASING.md).
+
+Native system minimum: **6.0.6**. Newer versions are admitted subject to data
+validation; tested baselines are recorded in the module documentation.
+
+The unreleased system-contract update targets Core 0.24.0; see [adoption notes](docs/adr/0006-system-contract-adoption.md) for compatibility and publication order.

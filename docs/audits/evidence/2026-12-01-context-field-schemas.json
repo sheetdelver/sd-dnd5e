@@ -1,0 +1,289 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "methods": [
+    "ActivationField.constructor",
+    "DurationField.constructor",
+    "RangeField.constructor",
+    "TargetField.constructor",
+    "BaseActivityData.defineSchema"
+  ],
+  "method": "Installed constructors/schema method executed offline with descriptor-recording field classes. This captures declared kinds/options and dynamic defaults, not browser preparation or effect execution. Formula/numeric/Boolean/String operations reuse independently verified existing helpers. Scene templates, timers and target selection are not executed.",
+  "spell": {
+    "activation.type": {
+      "kind": "string",
+      "options": {
+        "initial": "action"
+      }
+    },
+    "activation.value": {
+      "kind": "number",
+      "options": {
+        "min": 0,
+        "integer": true
+      }
+    },
+    "activation.condition": {
+      "kind": "string",
+      "options": {}
+    },
+    "duration.value": {
+      "kind": "formula",
+      "options": {
+        "deterministic": true
+      }
+    },
+    "duration.units": {
+      "kind": "string",
+      "options": {
+        "required": true,
+        "blank": false,
+        "initial": "inst"
+      }
+    },
+    "duration.expiry": {
+      "kind": "string",
+      "options": {
+        "nullable": true,
+        "blank": false,
+        "initial": null
+      }
+    },
+    "duration.special": {
+      "kind": "string",
+      "options": {}
+    },
+    "range.value": {
+      "kind": "formula",
+      "options": {
+        "deterministic": true
+      }
+    },
+    "range.units": {
+      "kind": "string",
+      "options": {
+        "required": true,
+        "blank": false,
+        "initial": "self"
+      }
+    },
+    "range.special": {
+      "kind": "string",
+      "options": {}
+    },
+    "target.template.count": {
+      "kind": "formula",
+      "options": {
+        "deterministic": true
+      }
+    },
+    "target.template.contiguous": {
+      "kind": "boolean",
+      "options": {}
+    },
+    "target.template.stationary": {
+      "kind": "boolean",
+      "options": {}
+    },
+    "target.template.type": {
+      "kind": "string",
+      "options": {}
+    },
+    "target.template.size": {
+      "kind": "formula",
+      "options": {
+        "deterministic": true
+      }
+    },
+    "target.template.width": {
+      "kind": "formula",
+      "options": {
+        "deterministic": true
+      }
+    },
+    "target.template.height": {
+      "kind": "formula",
+      "options": {
+        "deterministic": true
+      }
+    },
+    "target.template.units": {
+      "kind": "string",
+      "options": {
+        "required": true,
+        "blank": false
+      },
+      "dynamicInitial": true
+    },
+    "target.affects.count": {
+      "kind": "formula",
+      "options": {
+        "deterministic": true
+      }
+    },
+    "target.affects.type": {
+      "kind": "string",
+      "options": {}
+    },
+    "target.affects.choice": {
+      "kind": "boolean",
+      "options": {}
+    },
+    "target.affects.special": {
+      "kind": "string",
+      "options": {}
+    }
+  },
+  "activity": {
+    "activation.type": {
+      "kind": "string",
+      "options": {
+        "initial": "action"
+      }
+    },
+    "activation.value": {
+      "kind": "number",
+      "options": {
+        "min": 0,
+        "integer": true
+      }
+    },
+    "activation.condition": {
+      "kind": "string",
+      "options": {}
+    },
+    "activation.override": {
+      "kind": "boolean",
+      "options": {}
+    },
+    "duration.value": {
+      "kind": "formula",
+      "options": {
+        "deterministic": true
+      }
+    },
+    "duration.units": {
+      "kind": "string",
+      "options": {
+        "required": true,
+        "blank": false,
+        "initial": "inst"
+      }
+    },
+    "duration.expiry": {
+      "kind": "string",
+      "options": {
+        "nullable": true,
+        "blank": false,
+        "initial": null
+      }
+    },
+    "duration.special": {
+      "kind": "string",
+      "options": {}
+    },
+    "duration.concentration": {
+      "kind": "boolean",
+      "options": {}
+    },
+    "duration.override": {
+      "kind": "boolean",
+      "options": {}
+    },
+    "range.value": {
+      "kind": "formula",
+      "options": {
+        "deterministic": true
+      }
+    },
+    "range.units": {
+      "kind": "string",
+      "options": {
+        "required": true,
+        "blank": false,
+        "initial": "self"
+      }
+    },
+    "range.special": {
+      "kind": "string",
+      "options": {}
+    },
+    "range.override": {
+      "kind": "boolean",
+      "options": {}
+    },
+    "target.template.count": {
+      "kind": "formula",
+      "options": {
+        "deterministic": true
+      }
+    },
+    "target.template.contiguous": {
+      "kind": "boolean",
+      "options": {}
+    },
+    "target.template.stationary": {
+      "kind": "boolean",
+      "options": {}
+    },
+    "target.template.type": {
+      "kind": "string",
+      "options": {}
+    },
+    "target.template.size": {
+      "kind": "formula",
+      "options": {
+        "deterministic": true
+      }
+    },
+    "target.template.width": {
+      "kind": "formula",
+      "options": {
+        "deterministic": true
+      }
+    },
+    "target.template.height": {
+      "kind": "formula",
+      "options": {
+        "deterministic": true
+      }
+    },
+    "target.template.units": {
+      "kind": "string",
+      "options": {
+        "required": true,
+        "blank": false
+      },
+      "dynamicInitial": true
+    },
+    "target.affects.count": {
+      "kind": "formula",
+      "options": {
+        "deterministic": true
+      }
+    },
+    "target.affects.type": {
+      "kind": "string",
+      "options": {}
+    },
+    "target.affects.choice": {
+      "kind": "boolean",
+      "options": {}
+    },
+    "target.affects.special": {
+      "kind": "string",
+      "options": {}
+    },
+    "target.override": {
+      "kind": "boolean",
+      "options": {}
+    },
+    "target.prompt": {
+      "kind": "boolean",
+      "options": {
+        "initial": true
+      }
+    }
+  }
+}

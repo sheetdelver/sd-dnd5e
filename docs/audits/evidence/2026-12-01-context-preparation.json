@@ -1,0 +1,201 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "methods": [
+    "ActivationField.prepareData",
+    "DurationField.prepareData",
+    "RangeField.prepareData",
+    "TargetField.prepareData"
+  ],
+  "method": "Installed preparation methods and configuration assignments executed offline. Formula preparation is a call recorder, not a roll oracle; label/scene-dimension collaborators are empty. Evidence establishes which stored numbers are cleared and which formulas are selected. Actual module arithmetic uses existing independently verified bounded helpers; invalid/random expressions remain pending. No browser or document writes.",
+  "scalar": {
+    "range": [
+      "ft",
+      "mi",
+      "m",
+      "km"
+    ],
+    "duration": [
+      "turn",
+      "round",
+      "minute",
+      "hour",
+      "day",
+      "month",
+      "year"
+    ],
+    "activation": [
+      "minute",
+      "hour",
+      "day",
+      "legendary",
+      "mythic",
+      "crew"
+    ],
+    "nonScalarTarget": [
+      "self"
+    ]
+  },
+  "cases": [
+    {
+      "kind": "range",
+      "before": {
+        "units": "self",
+        "value": "@missing"
+      },
+      "after": {
+        "units": "self",
+        "value": null,
+        "scalar": false,
+        "labels": {}
+      },
+      "formulaFields": []
+    },
+    {
+      "kind": "range",
+      "before": {
+        "units": "ft",
+        "value": "30"
+      },
+      "after": {
+        "units": "ft",
+        "value": "30",
+        "scalar": true,
+        "labels": {}
+      },
+      "formulaFields": [
+        "range.value"
+      ]
+    },
+    {
+      "kind": "duration",
+      "before": {
+        "units": "perm",
+        "value": "99"
+      },
+      "after": {
+        "units": "perm",
+        "value": null,
+        "scalar": false
+      },
+      "formulaFields": []
+    },
+    {
+      "kind": "duration",
+      "before": {
+        "units": "round",
+        "value": "2 + 1"
+      },
+      "after": {
+        "units": "round",
+        "value": "2 + 1",
+        "scalar": true
+      },
+      "formulaFields": [
+        "duration.value"
+      ]
+    },
+    {
+      "kind": "duration",
+      "before": {
+        "units": "second",
+        "value": "99"
+      },
+      "after": {
+        "units": "second",
+        "value": null,
+        "scalar": false
+      },
+      "formulaFields": []
+    },
+    {
+      "kind": "activation",
+      "before": {
+        "type": "bonus",
+        "value": 99
+      },
+      "after": {
+        "type": "bonus",
+        "value": null,
+        "scalar": false,
+        "labels": {}
+      },
+      "formulaFields": []
+    },
+    {
+      "kind": "activation",
+      "before": {
+        "type": "minute",
+        "value": 3
+      },
+      "after": {
+        "type": "minute",
+        "value": 3,
+        "scalar": true,
+        "labels": {}
+      },
+      "formulaFields": []
+    },
+    {
+      "kind": "target",
+      "before": {
+        "affects": {
+          "type": "self",
+          "count": "@missing"
+        },
+        "template": {
+          "size": "@missing"
+        }
+      },
+      "after": {
+        "affects": {
+          "type": "self",
+          "count": null,
+          "scalar": false,
+          "labels": {}
+        },
+        "template": {
+          "size": null,
+          "dimensions": {},
+          "count": null,
+          "width": null,
+          "height": null,
+          "labels": {},
+          "label": ""
+        }
+      },
+      "formulaFields": []
+    },
+    {
+      "kind": "target",
+      "before": {
+        "affects": {
+          "type": "creature",
+          "count": "3"
+        },
+        "template": {}
+      },
+      "after": {
+        "affects": {
+          "type": "creature",
+          "count": "3",
+          "scalar": true,
+          "labels": {}
+        },
+        "template": {
+          "dimensions": {},
+          "count": null,
+          "size": null,
+          "width": null,
+          "height": null,
+          "labels": {},
+          "label": ""
+        }
+      },
+      "formulaFields": [
+        "target.affects.count"
+      ]
+    }
+  ]
+}

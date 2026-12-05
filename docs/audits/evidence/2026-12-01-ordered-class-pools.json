@@ -1,0 +1,191 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed Actor5e.applyActiveEffects(final), ClassData.prepareFinalData, SpellcastingField.prepareData and SpellData count/final methods executed in collection order. Shallow roll-data traversal, numeric fixture addition, labels, empty effects and actor slot preparation are explicit collaborators. No native browser or live mutations.",
+  "rows": [
+    {
+      "id": "earlier-class",
+      "order": [
+        "wizard",
+        "spell",
+        "paladin"
+      ],
+      "wizard": "9",
+      "paladin": "@classes.wizard.spellcasting.preparation.max + @classes.wizard.spellcasting.preparation.value",
+      "results": {
+        "wizard": {
+          "formula": "9",
+          "value": 1,
+          "max": 9,
+          "attack": 8,
+          "hd": {
+            "additional": 0,
+            "spent": 1,
+            "max": 5,
+            "value": 4
+          }
+        },
+        "paladin": {
+          "formula": "@classes.wizard.spellcasting.preparation.max + @classes.wizard.spellcasting.preparation.value",
+          "value": 0,
+          "max": 10,
+          "attack": 8,
+          "hd": {
+            "additional": 0,
+            "spent": 1,
+            "max": 5,
+            "value": 4
+          }
+        }
+      }
+    },
+    {
+      "id": "before-count",
+      "order": [
+        "wizard",
+        "spell",
+        "paladin"
+      ],
+      "wizard": "@item.spellcasting.preparation.value + 1",
+      "paladin": "1",
+      "results": {
+        "wizard": {
+          "formula": "@item.spellcasting.preparation.value + 1",
+          "value": 1,
+          "max": 1,
+          "attack": 8,
+          "hd": {
+            "additional": 0,
+            "spent": 1,
+            "max": 5,
+            "value": 4
+          }
+        },
+        "paladin": {
+          "formula": "1",
+          "value": 0,
+          "max": 1,
+          "attack": 8,
+          "hd": {
+            "additional": 0,
+            "spent": 1,
+            "max": 5,
+            "value": 4
+          }
+        }
+      }
+    },
+    {
+      "id": "own-completed-maximum",
+      "order": [
+        "wizard",
+        "spell",
+        "paladin"
+      ],
+      "wizard": "9",
+      "paladin": "1",
+      "bonus": "@item.spellcasting.preparation.max",
+      "results": {
+        "wizard": {
+          "formula": "9",
+          "value": 1,
+          "max": 9,
+          "attack": 17,
+          "hd": {
+            "additional": 0,
+            "spent": 1,
+            "max": 5,
+            "value": 4
+          }
+        },
+        "paladin": {
+          "formula": "1",
+          "value": 0,
+          "max": 1,
+          "attack": 9,
+          "hd": {
+            "additional": 0,
+            "spent": 1,
+            "max": 5,
+            "value": 4
+          }
+        }
+      }
+    },
+    {
+      "id": "class-pools",
+      "order": [
+        "wizard",
+        "spell",
+        "paladin"
+      ],
+      "wizard": "2",
+      "paladin": "1",
+      "hdWizard": "@item.spellcasting.preparation.max",
+      "hdPaladin": "@classes.wizard.hd.value",
+      "results": {
+        "wizard": {
+          "formula": "2",
+          "value": 1,
+          "max": 2,
+          "attack": 8,
+          "hd": {
+            "additional": 2,
+            "spent": 1,
+            "max": 7,
+            "value": 6
+          }
+        },
+        "paladin": {
+          "formula": "1",
+          "value": 0,
+          "max": 1,
+          "attack": 8,
+          "hd": {
+            "additional": 6,
+            "spent": 1,
+            "max": 11,
+            "value": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "after-count",
+      "order": [
+        "spell",
+        "wizard",
+        "paladin"
+      ],
+      "wizard": "@item.spellcasting.preparation.value + 1",
+      "paladin": "1",
+      "results": {
+        "wizard": {
+          "formula": "@item.spellcasting.preparation.value + 1",
+          "value": 1,
+          "max": 2,
+          "attack": 8,
+          "hd": {
+            "additional": 0,
+            "spent": 1,
+            "max": 5,
+            "value": 4
+          }
+        },
+        "paladin": {
+          "formula": "1",
+          "value": 0,
+          "max": 1,
+          "attack": 8,
+          "hd": {
+            "additional": 0,
+            "spent": 1,
+            "max": 5,
+            "value": 4
+          }
+        }
+      }
+    }
+  ]
+}

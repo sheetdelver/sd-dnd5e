@@ -1,0 +1,58 @@
+{
+  "date": "2026-11-30",
+  "nativeVersion": "6.1.2",
+  "foundryVersion": "14.371",
+  "moduleBase": "8e74789",
+  "method": "Hashed copies of native LevelDB packs opened only in temp. Isolated level20 synthetic character, equipped/identified/attuned item per evaluation. Embedded effect rows hydrated; activity templates remain templates. No browser, socket or native actor writes.",
+  "packs": [
+    {
+      "pack": "equipment24",
+      "hash": "b4528b815d0f8778a97d07531c2f459d97b13c9428314bb49afbe14c662e42d2",
+      "entries": 1002,
+      "keys": [
+        "!folders!0qKr1rbesCSNE0MA",
+        "!folders!1kn4uV4dTVVduLjA",
+        "!folders!3gGfshno9bSHH0Dh"
+      ],
+      "items": 635
+    },
+    {
+      "pack": "spells24",
+      "hash": "c4218acd50d5cba934c1e30808e19b544e868457b6ab63d4550b4277f97ab3ce",
+      "entries": 609,
+      "keys": [
+        "!folders!3SjcO2acsFnWegp4",
+        "!folders!4FhsY9FJQd7h7MZb",
+        "!folders!8WmlLARx1Df3Ii9v"
+      ],
+      "items": 341
+    }
+  ],
+  "items": 976,
+  "exceptions": 0,
+  "projectionIssues": 0,
+  "findings": [
+    "Blank nullable denomination rejects fixed healing: Aid, Potion of Heroism, Ioun Stone of Regeneration.",
+    "Isolated container contents lack their parent; unavailable weight is expected here.",
+    "Generic manual-target notes dominate pending cells and are not distinct missing rules.",
+    "Rider templates, timed effects, original casting context and scene execution remain separately gated."
+  ],
+  "acceptanceLimits": [
+    "No native/operator acceptance or feature-coverage percentage inferred.",
+    "Item counts are inventory, not unique features or completed workflows.",
+    "Synthetic class/abilities do not supply every owning-class or casting context.",
+    "Applied spell/enchantment templates were not forced active.",
+    "Source corrections after this probe need separate evidence."
+  ],
+  "followup": {
+    "moduleBase": "b092a56",
+    "items": 976,
+    "exceptions": 0,
+    "projectionIssues": 0,
+    "resolved": [
+      "Blank nullable denomination in fixed healing (Aid, Potion of Heroism, Ioun Stone of Regeneration).",
+      "Default scaling, deterministic powers and prepared spell-modifier references in action context."
+    ],
+    "remaining": "Consumable attack base gate, missing isolated container parents, unresolved contextual formulas and activity/rider templates remain distinct. No native acceptance claimed."
+  }
+}

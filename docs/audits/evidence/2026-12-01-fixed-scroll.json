@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed ConsumableData.getRollData and activity _prepareUsageScaling with explicit parent, base-model and clone collaborators. No browser, database, runtime hooks or native acceptance.",
+  "rows": [
+    {
+      "id": "ordinary",
+      "base": 1,
+      "level": 1,
+      "flag": 0,
+      "result": {
+        "level": 1,
+        "usageIncrease": 0,
+        "formulaIncrease": 0
+      }
+    },
+    {
+      "id": "upcast",
+      "base": 1,
+      "level": 3,
+      "flag": 2,
+      "result": {
+        "level": 3,
+        "usageIncrease": 2,
+        "formulaIncrease": 2
+      }
+    },
+    {
+      "id": "cantrip",
+      "base": 0,
+      "level": 0,
+      "flag": 0,
+      "result": {
+        "level": 0,
+        "usageIncrease": 0,
+        "formulaIncrease": 0
+      }
+    },
+    {
+      "id": "missing-formula-flag",
+      "base": 1,
+      "level": 3,
+      "result": {
+        "level": 3,
+        "usageIncrease": 2,
+        "formulaIncrease": 2
+      }
+    }
+  ]
+}

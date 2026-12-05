@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-04",
+  "moduleHead": "cd265b1",
+  "native": "Foundry14.371 / D&D6.1.2",
+  "host": "isolated Core0.24.0 on localhost8100/8101",
+  "method": "Created a disposable level-five character with source spell, casting item, target equipment and granting activity in local Foundry30000. Logged out of Foundry, authenticated the same authorized user in SheetDelver and invoked the actual public module route with its session cookies. Read back in native Foundry after module logout. No existing character modified.",
+  "result": {
+    "rows": [
+      {
+        "stage": "apply",
+        "status": 200,
+        "phase": "confirmed",
+        "message": "Apply Casting item grant to Enchantment target. Resources are unchanged."
+      },
+      {
+        "stage": "replay",
+        "status": 200,
+        "phase": "confirmed",
+        "message": "Apply Casting item grant to Enchantment target. Resources are unchanged."
+      },
+      {
+        "stage": "remove",
+        "status": 200,
+        "phase": "confirmed",
+        "message": "Remove Casting item grant from Enchantment target and 2 attached documents. Resources are unchanged."
+      },
+      {
+        "stage": "readback",
+        "originalItemsRetained": true,
+        "extraItems": 0
+      }
+    ],
+    "cleaned": true,
+    "loggedOut": true
+  },
+  "scriptSha256": "b271464614bd6777d5fb1378c6bff3dc855f4d8a7aa2953490f7f5b8967e41b4",
+  "limitations": [
+    "Native initiating browser was logged out during module writes.",
+    "Apply/replay/remove is API/SDK acceptance; UI control layout was not exercised.",
+    "Earlier fixture attempts lacked a complete class level or wrongly required a non-null optional runtime token; they made no grant writes and were cleaned up.",
+    "This single bounded casting-item grant does not establish general native parity."
+  ]
+}

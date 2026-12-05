@@ -1,0 +1,237 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed Enchant/Summon/Transform migrateData and BaseActivityData.relevantLevel executed offline. Base migration is identity; getProperty/setProperty adapters handle these plain-object paths. Qualified getRollData is supplied, not computed by a native Actor. Establishes selector migration and level precedence, not creature execution or live application acceptance.",
+  "migrations": {
+    "enchant": [
+      {
+        "input": {
+          "enchant": {
+            "identifier": "druid"
+          },
+          "visibility": {
+            "identifier": "fighter",
+            "requireMagic": true
+          }
+        },
+        "output": {
+          "enchant": {},
+          "visibility": {
+            "identifier": "druid",
+            "requireMagic": true
+          }
+        }
+      },
+      {
+        "input": {
+          "enchant": {
+            "identifier": ""
+          },
+          "visibility": {
+            "identifier": "fighter",
+            "requireMagic": true
+          }
+        },
+        "output": {
+          "enchant": {
+            "identifier": ""
+          },
+          "visibility": {
+            "identifier": "fighter",
+            "requireMagic": true
+          }
+        }
+      }
+    ],
+    "summon": [
+      {
+        "input": {
+          "summon": {
+            "identifier": "druid"
+          },
+          "visibility": {
+            "identifier": "fighter",
+            "requireMagic": true
+          }
+        },
+        "output": {
+          "summon": {},
+          "visibility": {
+            "identifier": "druid",
+            "requireMagic": true
+          }
+        }
+      },
+      {
+        "input": {
+          "summon": {
+            "identifier": ""
+          },
+          "visibility": {
+            "identifier": "fighter",
+            "requireMagic": true
+          }
+        },
+        "output": {
+          "summon": {
+            "identifier": ""
+          },
+          "visibility": {
+            "identifier": "fighter",
+            "requireMagic": true
+          }
+        }
+      }
+    ],
+    "transform": [
+      {
+        "input": {
+          "transform": {
+            "identifier": "druid"
+          },
+          "visibility": {
+            "identifier": "fighter",
+            "requireMagic": true
+          }
+        },
+        "output": {
+          "transform": {},
+          "visibility": {
+            "identifier": "druid",
+            "requireMagic": true
+          }
+        }
+      },
+      {
+        "input": {
+          "transform": {
+            "identifier": ""
+          },
+          "visibility": {
+            "identifier": "fighter",
+            "requireMagic": true
+          }
+        },
+        "output": {
+          "transform": {
+            "identifier": ""
+          },
+          "visibility": {
+            "identifier": "fighter",
+            "requireMagic": true
+          }
+        }
+      }
+    ]
+  },
+  "levels": [
+    {
+      "id": "multiclass",
+      "type": "feat",
+      "base": null,
+      "selector": "druid",
+      "data": {
+        "details": {
+          "level": 12
+        },
+        "classes": {
+          "druid": {
+            "levels": 2
+          },
+          "fighter": {
+            "levels": 10
+          }
+        }
+      },
+      "level": 2
+    },
+    {
+      "id": "absent-class",
+      "type": "feat",
+      "base": null,
+      "selector": "wizard",
+      "data": {
+        "details": {
+          "level": 12
+        },
+        "classes": {
+          "druid": {
+            "levels": 2
+          },
+          "fighter": {
+            "levels": 10
+          }
+        }
+      },
+      "level": 0
+    },
+    {
+      "id": "character",
+      "type": "feat",
+      "base": null,
+      "selector": "",
+      "data": {
+        "details": {
+          "level": 12
+        }
+      },
+      "level": 12
+    },
+    {
+      "id": "upcast",
+      "type": "spell",
+      "base": 2,
+      "selector": "druid",
+      "data": {
+        "item": {
+          "level": 5
+        },
+        "classes": {
+          "druid": {
+            "levels": 2
+          }
+        },
+        "details": {
+          "level": 12
+        }
+      },
+      "level": 5
+    },
+    {
+      "id": "cantrip-class",
+      "type": "spell",
+      "base": 0,
+      "selector": "druid",
+      "data": {
+        "item": {
+          "level": 0
+        },
+        "classes": {
+          "druid": {
+            "levels": 2
+          }
+        },
+        "details": {
+          "level": 12
+        }
+      },
+      "level": 2
+    },
+    {
+      "id": "cantrip-character",
+      "type": "spell",
+      "base": 0,
+      "selector": "",
+      "data": {
+        "item": {
+          "level": 0
+        },
+        "details": {
+          "level": 12
+        }
+      },
+      "level": 12
+    }
+  ]
+}

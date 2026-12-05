@@ -1,0 +1,41 @@
+{
+  "rows": [
+    {
+      "stage": "attach",
+      "cacheCount": 1,
+      "exactSource": true,
+      "resolved": true,
+      "rootDisabled": true
+    },
+    {
+      "stage": "activate",
+      "cacheCount": 1,
+      "rootDisabled": false
+    },
+    {
+      "stage": "remove",
+      "giftAbsent": true,
+      "cacheAbsent": true,
+      "sourceRetained": true
+    }
+  ],
+  "cleaned": true,
+  "loggedOut": true,
+  "date": "2026-12-04",
+  "foundry": "14.371",
+  "system": "dnd5e 6.1.2",
+  "method": "Disposable local Actor: create an empty granted item, precreate its exact native cache, attach Cast activity, enable root, delete cache/item/root in child-first order.",
+  "seams": [
+    "Browser EnchantmentData._preCreate forcibly enables applied enchantments. The native check explicitly disabled the root afterward to establish the SDK direct-write staging state.",
+    "Native getCachedSpellData supplies the native test payload; module createSpellCache and SDK journal are verified separately by offline command regressions."
+  ],
+  "limitations": [
+    "Not live module SDK command acceptance.",
+    "Containers, advancements, nested enchantments and recursively casting spell sources remain unsupported."
+  ],
+  "sources": {
+    "cast.mjs": "527e261b6ada311875cf4bea96734656fe77945f21d82c782a46e2ff49b2af1d",
+    "activities-template.mjs": "76c7a4c5794549b713ad81594f499560e93dd909a1321a5c049e64d612f9da36",
+    "enchantment.mjs": "9cef6cb73e3aa19310001e8a84750a95aa9aeb4ac3085e83e4bc92eef780dc3a"
+  }
+}

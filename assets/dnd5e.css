@@ -41,6 +41,36 @@
     font-display: swap;
 }
 
+/* Catalog-backed character sheet. Shared markup at phone/tablet/desktop sizes. */
+.sdk-module--dnd5e .dnd-rules-sheet { background: var(--surface-bg); color: var(--text-primary); font-family: var(--font-body); min-width: 0; }
+.sdk-module--dnd5e .dnd-rules-header { display: flex; align-items: center; gap: 16px; padding: 24px; background: var(--surface-header); border-bottom: 2px solid var(--theme-border); }
+.sdk-module--dnd5e .dnd-rules-header img { width: 64px; height: 64px; object-fit: cover; border-radius: 50%; border: 1px solid var(--theme-border); }
+.sdk-module--dnd5e .dnd-rules-header h1 { font-family: var(--font-heading); font-size: clamp(22px, 3vw, 32px); margin: 0; overflow-wrap: anywhere; }
+.sdk-module--dnd5e .dnd-rules-header p { margin: 4px 0 0; color: var(--text-secondary); }
+.sdk-module--dnd5e .dnd-rules-notice { padding: 12px 24px; margin: 0; color: var(--text-secondary); font-size: 13px; }
+.sdk-module--dnd5e .dnd-rules-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 24px 16px; border-bottom: 1px solid var(--surface-elevated); }
+.sdk-module--dnd5e .dnd-rules-tabs button { padding: 10px 14px; border: 1px solid var(--surface-elevated); border-radius: 5px; background: var(--surface-card); color: var(--text-primary); cursor: pointer; }
+.sdk-module--dnd5e .dnd-rules-tabs button[aria-pressed="true"] { border-color: var(--theme-primary); color: var(--theme-accent); }
+.sdk-module--dnd5e .dnd-rules-tabs button:focus-visible { outline: 2px solid var(--theme-primary); outline-offset: 2px; }
+.sdk-module--dnd5e .dnd-rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); align-items: start; gap: 16px; padding: 24px; }
+.sdk-module--dnd5e .dnd-rules-card { min-width: 0; background: var(--surface-card); border: 1px solid var(--surface-elevated); border-radius: 8px; padding: 18px; overflow-wrap: anywhere; }
+.sdk-module--dnd5e .dnd-rules-card h2 { font: 600 18px var(--font-heading); margin: 0 0 12px; color: var(--theme-accent); }
+.sdk-module--dnd5e .dnd-rules-card dl { margin: 0; }
+.sdk-module--dnd5e .dnd-rules-cell { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; padding: 11px 0; border-top: 1px solid var(--surface-elevated); font-size: 14px; }
+.sdk-module--dnd5e .dnd-rules-cell dd { margin: 0; max-width: 160px; text-align: right; font-weight: 600; }
+.sdk-module--dnd5e .dnd-rules-cell small { grid-column: 1 / -1; color: var(--text-secondary); line-height: 1.5; font-size: 12px; }
+.sdk-module--dnd5e .dnd-rules-stub { display: inline-block; border: 1px dashed var(--theme-border); border-radius: 4px; padding: 3px 6px; font-size: 11px; color: var(--theme-accent); font-weight: normal; }
+.sdk-module--dnd5e .dnd-rules-muted, .sdk-module--dnd5e .dnd-rules-empty { color: var(--text-secondary); font-size: 12px; }
+.sdk-module--dnd5e .dnd-rules-reference { margin-top: 12px; font-size: 11px; color: var(--text-secondary); }
+.sdk-module--dnd5e .dnd-rules-reference summary { cursor: pointer; }
+.sdk-module--dnd5e .dnd-rules-reference code { display: block; margin-top: 8px; }
+@media (max-width: 600px) {
+    .sdk-module--dnd5e .dnd-rules-header { padding: 16px; }
+    .sdk-module--dnd5e .dnd-rules-tabs { padding: 0 12px 12px; }
+    .sdk-module--dnd5e .dnd-rules-grid { padding: 12px; gap: 12px; }
+    .sdk-module--dnd5e .dnd-rules-notice { padding: 12px; }
+}
+
 /* ------------------------------------------------------------------ */
 /* Base tokens (default: Paladin Gold)                                 */
 /* Defined on the module scope root so all descendants inherit them.   */
@@ -54,10 +84,14 @@
     --theme-glow: rgba(200, 164, 78, 0.15);
 
     /* Background surfaces */
-    --surface-bg: #1a1a2e;
-    --surface-card: #222236;
-    --surface-elevated: #2a2a42;
-    --surface-header: #16162a;
+    --class-surface-bg: #1a1a2e;
+    --surface-bg: var(--class-surface-bg);
+    --class-surface-card: #222236;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #2a2a42;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #16162a;
+    --surface-header: var(--class-surface-header);
 
     /* Text */
     --text-primary: #f0f0f0;
@@ -115,15 +149,30 @@
  * Light themes (cleric) ALSO override the four --text-* tokens so the dark
  * base text stays readable on light surfaces. */
 
+/* Every theme boundary owns its text palette, including nested chooser previews.
+ * Otherwise a dark preview inside the light Cleric sheet inherits dark text. */
+.sdk-module--dnd5e [data-theme] {
+    --sheet-canvas: #f2efe8;
+    --sheet-canvas-text: #23252b;
+    --text-primary: #f0f0f0;
+    --text-secondary: #a0a0b8;
+    --text-muted: #6a6a82;
+    --text-on-accent: #1a1a2e;
+}
+
 .sdk-module--dnd5e [data-theme="barbarian"] {
     --theme-primary: #e74c3c;
     --theme-border: #c0392b;
     --theme-accent: #f1948a;
     --theme-glow: rgba(231, 76, 60, 0.15);
-    --surface-bg: #1f1414;
-    --surface-card: #2a1a1a;
-    --surface-elevated: #382020;
-    --surface-header: #150a0a;
+    --class-surface-bg: #1f1414;
+    --surface-bg: var(--class-surface-bg);
+    --class-surface-card: #2a1a1a;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #382020;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #150a0a;
+    --surface-header: var(--class-surface-header);
 }
 
 .sdk-module--dnd5e [data-theme="bard"] {
@@ -131,10 +180,14 @@
     --theme-border: #8e24aa;
     --theme-accent: #ce93d8;
     --theme-glow: rgba(171, 71, 188, 0.15);
-    --surface-bg: #1d152a;
-    --surface-card: #271d38;
-    --surface-elevated: #322648;
-    --surface-header: #150e1d;
+    --class-surface-bg: #1d152a;
+    --surface-bg: var(--class-surface-bg);
+    --class-surface-card: #271d38;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #322648;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #150e1d;
+    --surface-header: var(--class-surface-header);
 }
 
 /* Cleric — LIGHT theme. Silver/holy palette with darker primary for contrast
@@ -144,10 +197,14 @@
     --theme-border: #95a5a6;
     --theme-accent: #34495e;
     --theme-glow: rgba(149, 165, 166, 0.20);
-    --surface-bg: #f0f1f4;
-    --surface-card: #ffffff;
-    --surface-elevated: #e6e8ee;
-    --surface-header: #d8dce4;
+    --class-surface-bg: #f0f1f4;
+    --surface-bg: var(--class-surface-bg);
+    --class-surface-card: #ffffff;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #e6e8ee;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #d8dce4;
+    --surface-header: var(--class-surface-header);
     --text-primary: #1a1a2e;
     --text-secondary: #4a4a5c;
     --text-muted: #88889a;
@@ -159,10 +216,14 @@
     --theme-border: #5a7a3e;
     --theme-accent: #a9c47f;
     --theme-glow: rgba(109, 143, 78, 0.15);
-    --surface-bg: #161e15;
-    --surface-card: #1e271c;
-    --surface-elevated: #2a3525;
-    --surface-header: #0f150e;
+    --class-surface-bg: #161e15;
+    --surface-bg: var(--class-surface-bg);
+    --class-surface-card: #1e271c;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #2a3525;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #0f150e;
+    --surface-header: var(--class-surface-header);
 }
 
 .sdk-module--dnd5e [data-theme="fighter"] {
@@ -170,10 +231,14 @@
     --theme-border: #8b4513;
     --theme-accent: #cd853f;
     --theme-glow: rgba(160, 82, 45, 0.15);
-    --surface-bg: #1f1813;
-    --surface-card: #2a2118;
-    --surface-elevated: #382b1f;
-    --surface-header: #15100b;
+    --class-surface-bg: #1f1813;
+    --surface-bg: var(--class-surface-bg);
+    --class-surface-card: #2a2118;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #382b1f;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #15100b;
+    --surface-header: var(--class-surface-header);
 }
 
 /* Monk — slightly lighter dark theme with cool blue undertones. */
@@ -182,10 +247,14 @@
     --theme-border: #2e86c1;
     --theme-accent: #aed6f1;
     --theme-glow: rgba(93, 173, 226, 0.18);
-    --surface-bg: #1a2030;
-    --surface-card: #232a3c;
-    --surface-elevated: #2d3550;
-    --surface-header: #131826;
+    --class-surface-bg: #1a2030;
+    --surface-bg: var(--class-surface-bg);
+    --class-surface-card: #232a3c;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #2d3550;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #131826;
+    --surface-header: var(--class-surface-header);
 }
 
 /* Paladin — gold default. Slightly warm-tinted dark surfaces. */
@@ -194,21 +263,29 @@
     --theme-border: #c8a44e;
     --theme-accent: #e8d48b;
     --theme-glow: rgba(200, 164, 78, 0.15);
-    --surface-bg: #1d1a14;
-    --surface-card: #26221a;
-    --surface-elevated: #322c20;
-    --surface-header: #14110b;
+    --class-surface-bg: #1d1a14;
+    --surface-bg: var(--class-surface-bg);
+    --class-surface-card: #26221a;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #322c20;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #14110b;
+    --surface-header: var(--class-surface-header);
 }
 
 .sdk-module--dnd5e [data-theme="ranger"] {
-    --theme-primary: #27ae60;
-    --theme-border: #1e8449;
-    --theme-accent: #82e0aa;
-    --theme-glow: rgba(39, 174, 96, 0.15);
-    --surface-bg: #131e18;
-    --surface-card: #1c2820;
-    --surface-elevated: #25362c;
-    --surface-header: #0c1410;
+    --theme-primary: #45c5b5;
+    --theme-border: #269e91;
+    --theme-accent: #a0e5db;
+    --theme-glow: rgba(69, 197, 181, 0.16);
+    --class-surface-bg: #102322;
+    --surface-bg: var(--class-surface-bg);
+    --class-surface-card: #17312e;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #20413c;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #0a1918;
+    --surface-header: var(--class-surface-header);
 }
 
 /* Rogue — darkest theme, almost pure shadow. */
@@ -217,44 +294,60 @@
     --theme-border: #5d6d7e;
     --theme-accent: #d5dbdb;
     --theme-glow: rgba(170, 183, 196, 0.12);
-    --surface-bg: #0e1117;
-    --surface-card: #161a22;
-    --surface-elevated: #20252f;
-    --surface-header: #080a0e;
+    --class-surface-bg: #0e1117;
+    --surface-bg: var(--class-surface-bg);
+    --class-surface-card: #161a22;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #20252f;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #080a0e;
+    --surface-header: var(--class-surface-header);
 }
 
 .sdk-module--dnd5e [data-theme="sorcerer"] {
-    --theme-primary: #ff6b6b;
-    --theme-border: #cb4335;
-    --theme-accent: #ffb3b3;
-    --theme-glow: rgba(255, 107, 107, 0.18);
-    --surface-bg: #1f1316;
-    --surface-card: #2a1a1d;
-    --surface-elevated: #382227;
-    --surface-header: #160a0d;
+    --theme-primary: #ff9b42;
+    --theme-border: #e87921;
+    --theme-accent: #ffd0a0;
+    --theme-glow: rgba(255, 155, 66, 0.18);
+    --class-surface-bg: #29180c;
+    --surface-bg: var(--class-surface-bg);
+    --class-surface-card: #352211;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #462e17;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #1d1007;
+    --surface-header: var(--class-surface-header);
 }
 
-/* Warlock — deepest purple, eldritch dark. */
+/* Warlock — magenta/plum, distinct from Bard violet. */
 .sdk-module--dnd5e [data-theme="warlock"] {
-    --theme-primary: #b67ad6;
-    --theme-border: #7d3c98;
-    --theme-accent: #d5b3e6;
-    --theme-glow: rgba(182, 122, 214, 0.18);
-    --surface-bg: #16101e;
-    --surface-card: #1f172a;
-    --surface-elevated: #2a2038;
-    --surface-header: #0f0a16;
+    --theme-primary: #ed79bc;
+    --theme-border: #c94b91;
+    --theme-accent: #f5b3d8;
+    --theme-glow: rgba(237, 121, 188, 0.18);
+    --class-surface-bg: #26111e;
+    --surface-bg: var(--class-surface-bg);
+    --class-surface-card: #341a29;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #472237;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #190b14;
+    --surface-header: var(--class-surface-header);
 }
 
 .sdk-module--dnd5e [data-theme="wizard"] {
-    --theme-primary: #5dade2;
-    --theme-border: #2471a3;
-    --theme-accent: #85c1e9;
-    --theme-glow: rgba(93, 173, 226, 0.16);
-    --surface-bg: #131a2a;
-    --surface-card: #1c2438;
-    --surface-elevated: #263050;
-    --surface-header: #0c121e;
+    --theme-primary: #9295ff;
+    --theme-border: #777de8;
+    --theme-accent: #c6c8ff;
+    --theme-glow: rgba(146, 149, 255, 0.18);
+    --class-surface-bg: #14152d;
+    --surface-bg: var(--class-surface-bg);
+    --class-surface-card: #20213e;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #2d2e55;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #0d0e20;
+    --surface-header: var(--class-surface-header);
 }
 
 /* ------------------------------------------------------------------ */
@@ -269,6 +362,12 @@
     box-shadow: var(--block-shadow);
     padding: var(--block-padding);
     transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.sdk-module--dnd5e .dnd5e-hp-controls > button:not([aria-label]) {
+    min-width: 0;
+    padding: 4px 0;
+    font-size: 10px;
+    white-space: nowrap;
 }
 
 /* Ornate variant — opt-in via `class="block-card block-card-ornate"`.
@@ -433,3 +532,680 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Shrink tracks themselves; clipping the page would leave overlapping controls. */
+.sdk-module--dnd5e .dnd5e-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-md);
+    max-width: 1200px;
+    margin: 0 auto;
+}
+.sdk-module--dnd5e .dnd5e-sheet-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 220px) minmax(0, 260px) minmax(0, 1fr);
+    gap: var(--space-lg);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-lg);
+    min-height: calc(100vh - 240px);
+}
+.sdk-module--dnd5e .block-card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.sdk-module--dnd5e .dnd5e-unavailable-note {
+    display: block;
+    font-size: 10px;
+    line-height: 1.3;
+    font-weight: 400;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    color: var(--text-muted);
+}
+.sdk-module--dnd5e .dnd5e-preparation-diagnostics {
+    padding: 12px 16px;
+    background: var(--surface-card);
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--theme-border);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.sdk-module--dnd5e .dnd5e-preparation-diagnostics summary { cursor: pointer; }
+.sdk-module--dnd5e .dnd5e-preparation-diagnostics p { margin: 8px 0; }
+.sdk-module--dnd5e .dnd5e-preparation-diagnostics code { white-space: pre-wrap; }
+.sdk-module--dnd5e .dnd5e-health-edit p { margin: 8px 0; }
+.sdk-module--dnd5e .dnd5e-health-edit label { display: grid; gap: 6px; margin: 12px 0; }
+.sdk-module--dnd5e .dnd5e-health-edit input {
+    min-width: 0; padding: 8px; border: 1px solid var(--theme-border);
+    background: var(--surface-elevated); color: var(--text-primary); border-radius: 4px;
+}
+.sdk-module--dnd5e .dnd5e-health-edit button {
+    min-height: 36px; padding: 6px 12px; margin: 4px 8px 4px 0;
+    border: 1px solid var(--theme-border); border-radius: 4px;
+    background: var(--surface-elevated); color: var(--text-primary);
+}
+.sdk-module--dnd5e .dnd5e-health-edit button:disabled { opacity: .5; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+    .sdk-module--dnd5e .dnd5e-overview { grid-template-columns: minmax(0, 1fr); }
+    .sdk-module--dnd5e .dnd5e-sheet-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .sdk-module--dnd5e .dnd5e-sheet-main { grid-column: 1 / -1; }
+}
+
+/* Established D&D sheet composition, fed only by the rules presentation model. */
+.sdk-module--dnd5e .dnd-character-sheet { min-height: 100vh; }
+.sdk-module--dnd5e .dnd-sheet-header { background: var(--surface-header); border-bottom: 2px solid var(--theme-border); padding: 16px 24px; }
+.sdk-module--dnd5e .dnd-sheet-header-inner { display: flex; align-items: center; gap: 16px; max-width: 1200px; margin: auto; }
+.sdk-module--dnd5e .dnd-sheet-header img { width: 56px; height: 56px; flex-shrink: 0; border-radius: 50%; object-fit: cover; border: 2px solid var(--theme-border); box-shadow: 0 0 8px var(--theme-glow); }
+.sdk-module--dnd5e .dnd-sheet-identity { flex: 1; min-width: 0; }
+.sdk-module--dnd5e .dnd-sheet-identity > div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sdk-module--dnd5e .dnd-sheet-identity h1 { font: bold 20px var(--font-heading); margin: 0; overflow-wrap: anywhere; }
+.sdk-module--dnd5e .dnd-sheet-identity p { margin: 4px 0 0; color: var(--text-secondary); font-size: 12px; }
+.sdk-module--dnd5e .dnd-sheet-identity button, .sdk-module--dnd5e .dnd-sheet-rest button { border: 1px solid var(--theme-border); border-radius: 3px; padding: 4px 8px; color: var(--theme-primary); background: transparent; text-transform: uppercase; font-size: 10px; }
+.sdk-module--dnd5e .dnd-sheet-rest { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; text-align: center; }
+.sdk-module--dnd5e .dnd-sheet-rest button:disabled { opacity: .6; cursor: not-allowed; }
+.sdk-module--dnd5e .dnd-sheet-rest small { grid-column: 1 / -1; color: var(--text-secondary); font-size: 10px; }
+.sdk-module--dnd5e .dnd-sheet-footnote { max-width: 1200px; margin: 0 auto; padding: 10px 16px; font-size: 12px; color: var(--text-secondary); }
+.sdk-module--dnd5e .dnd-sheet-overview { padding: 8px 16px 16px; align-items: start; }
+.sdk-module--dnd5e .dnd-sheet-abilities { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; min-width: 0; }
+.sdk-module--dnd5e .dnd-sheet-ability { padding: 12px 4px; text-align: center; }
+.sdk-module--dnd5e .dnd-sheet-ability h2 { margin: 0 0 8px; font-size: 9px; font-weight: 600; color: var(--theme-primary); text-transform: uppercase; letter-spacing: .03em; }
+.sdk-module--dnd5e .dnd-sheet-ability strong { display: block; font-size: 24px; line-height: 1.2; }
+.sdk-module--dnd5e .dnd-sheet-ability > span { display: inline-block; border: 1px solid var(--theme-border); border-radius: 12px; padding: 2px 12px; margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
+.sdk-module--dnd5e .dnd-sheet-abilities > small { grid-column: 1 / -1; font-size: 10px; color: var(--text-secondary); text-align: center; }
+.sdk-module--dnd5e .dnd-sheet-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(120px, 1.4fr); gap: 8px; min-width: 0; }
+.sdk-module--dnd5e .dnd-sheet-stat, .sdk-module--dnd5e .dnd-sheet-hp { text-align: center; }
+.sdk-module--dnd5e .dnd-sheet-stat strong, .sdk-module--dnd5e .dnd-sheet-hp strong { font-size: 22px; }
+.sdk-module--dnd5e .dnd-sheet-hp small, .sdk-module--dnd5e .dnd-sheet-hp p { color: var(--text-secondary); font-size: 10px; margin: 4px 0; }
+.sdk-module--dnd5e .dnd-sheet-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sdk-module--dnd5e .dnd-sheet-placeholder p { font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin: 10px 0 0; }
+.sdk-module--dnd5e .dnd-sheet-defense-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sdk-module--dnd5e .dnd-sheet-tabs { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 2px solid var(--theme-border); }
+.sdk-module--dnd5e .dnd-sheet-tabs button { padding: 8px; color: var(--text-secondary); background: transparent; border: 0; border-bottom: 2px solid transparent; font-size: 11px; text-transform: uppercase; cursor: pointer; }
+.sdk-module--dnd5e .dnd-sheet-tabs button[aria-pressed="true"] { color: var(--text-primary); border-bottom-color: var(--theme-primary); font-weight: bold; }
+.sdk-module--dnd5e .dnd-character-sheet button:focus-visible { outline: 2px solid var(--theme-primary); outline-offset: 3px; }
+.sdk-module--dnd5e .dnd-character-sheet .dnd-rules-grid { display: flex; flex-direction: column; align-items: stretch; padding: 0; gap: 12px; }
+.sdk-module--dnd5e .dnd-character-sheet .dnd-rules-card { padding: var(--block-padding); border: var(--block-border-width) solid var(--theme-border); border-radius: var(--block-radius); }
+.sdk-module--dnd5e .dnd-character-sheet .dnd-rules-card h2 { font: 600 11px var(--font-body); text-transform: uppercase; color: var(--theme-primary); }
+.sdk-module--dnd5e .dnd-character-sheet .dnd-rules-cell { font-size: 12px; padding: 8px 0; }
+.sdk-module--dnd5e .dnd-sheet-mapping { font-size: 12px; color: var(--text-secondary); }
+.sdk-module--dnd5e .dnd-sheet-mapping > summary { margin-bottom: 12px; cursor: pointer; }
+.sdk-module--dnd5e .dnd-sheet-mobile { display: none; }
+@media (max-width: 1023px) {
+    .sdk-module--dnd5e .dnd-sheet-desktop { display: none; }
+    .sdk-module--dnd5e .dnd-sheet-mobile { display: block; padding-bottom: 76px; }
+    .sdk-module--dnd5e .dnd-sheet-header { padding: 16px; }
+    .sdk-module--dnd5e .dnd-sheet-header-inner { flex-wrap: wrap; }
+    .sdk-module--dnd5e .dnd-sheet-rest { margin-left: auto; width: 100%; }
+    .sdk-module--dnd5e .dnd-sheet-mobile-content { padding: 16px; }
+    .sdk-module--dnd5e .dnd-sheet-abilities { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sdk-module--dnd5e .dnd-sheet-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sdk-module--dnd5e .dnd-sheet-bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 8px; padding: 10px 12px; padding-bottom: max(10px, env(safe-area-inset-bottom)); background: var(--surface-header); border-top: 2px solid var(--theme-border); z-index: 35; }
+    .sdk-module--dnd5e .dnd-sheet-bottom-nav button, .sdk-module--dnd5e .dnd-sheet-menu button { min-height: 42px; padding: 8px; border: 1px solid var(--theme-border); border-radius: var(--block-radius); background: var(--surface-card); color: var(--text-primary); font-size: 12px; cursor: pointer; }
+    .sdk-module--dnd5e .dnd-sheet-menu-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.7); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 74px; }
+    .sdk-module--dnd5e .dnd-sheet-menu { width: 100%; max-width: 420px; padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--surface-card); border: 1px solid var(--theme-border); border-radius: 16px 16px 0 0; }
+    .sdk-module--dnd5e .dnd-sheet-menu button[aria-pressed="true"] { background: var(--theme-glow); color: var(--theme-accent); }
+}
+
+/* Shared check rows retain the compact saves/skills columns. */
+.sdk-module--dnd5e .dnd-check-block dl { margin: 0; }
+.sdk-module--dnd5e .dnd-check-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--surface-elevated); font-size: 12px; }
+.sdk-module--dnd5e .dnd-check-row dt { min-width: 0; }
+.sdk-module--dnd5e .dnd-check-row dd { margin: 0; text-align: right; font-weight: 600; max-width: 95px; }
+.sdk-module--dnd5e .dnd-check-row small, .sdk-module--dnd5e .dnd-check-detail { display: block; font-size: 9px; color: var(--text-secondary); margin-top: 2px; }
+.sdk-module--dnd5e .dnd-check-note { display: block; font-size: 10px; color: var(--text-secondary); line-height: 1.5; margin-top: 10px; }
+
+/* Shared-model roll triggers preserve the sheet's stat typography. */
+.sdk-module--dnd5e .dnd-catalog-roll {
+    color: var(--text-primary); font: inherit; font-weight: inherit;
+    border: 1px solid var(--theme-border); border-radius: 4px;
+    background: var(--surface-elevated); padding: 2px 7px; cursor: pointer;
+}
+.sdk-module--dnd5e .dnd-catalog-roll:hover:not(:disabled) { box-shadow: 0 0 6px var(--theme-glow); }
+.sdk-module--dnd5e .dnd-catalog-roll:disabled { color: inherit; opacity: .7; cursor: default; }
+.sdk-module--dnd5e .dnd-catalog-icon { width: 28px; height: 28px; object-fit: contain; vertical-align: middle; margin-right: 8px; border-radius: 4px; }
+.sdk-module--dnd5e .dnd-catalog-description { font-size: 13px; margin-bottom: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.sdk-module--dnd5e .dnd-catalog-description img { max-width: 100%; height: auto; }
+.sdk-module--dnd5e .dnd-catalog-edit-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }
+
+.sdk-module--dnd5e .dnd5e-recovery-review p { margin: 12px 0; }
+.sdk-module--dnd5e .dnd5e-recovery-review button,
+.sdk-module--dnd5e .dnd5e-recovery-review select {
+    padding: 8px 12px; margin: 4px 6px 4px 0; max-width: 100%;
+    border: 1px solid var(--theme-border); border-radius: var(--block-radius);
+    background: var(--surface-card); color: var(--text-primary); font: inherit;
+}
+.sdk-module--dnd5e .dnd5e-recovery-review button:disabled { opacity: .5; }
+.sdk-module--dnd5e .dnd5e-recovery-review li { margin: 6px 0; overflow-wrap: anywhere; }
+
+/* Catalog presentation uses the original class theme and compact sheet rhythm. */
+.sdk-module--dnd5e .dnd-character-sheet { min-height: 0; }
+.sdk-module--dnd5e .dnd-character-sheet .dnd5e-sheet-columns { min-height: 0; padding-top: 16px; gap: 16px; }
+.sdk-module--dnd5e .dnd-sheet-header { padding-block: 20px; }
+.sdk-module--dnd5e .dnd-sheet-identity h1 { font-size: 24px; overflow-wrap: break-word; }
+.sdk-module--dnd5e .dnd-sheet-header button { min-height: 30px; cursor: pointer; font-weight: 600; }
+.sdk-module--dnd5e .dnd-sheet-overview { align-items: stretch; border-bottom: 1px solid var(--surface-elevated); padding-top: 12px; }
+.sdk-module--dnd5e .dnd-sheet-ability { padding: 12px 4px 8px; border-radius: 8px; }
+.sdk-module--dnd5e .dnd-sheet-ability h2 { letter-spacing: .06em; }
+.sdk-module--dnd5e .dnd-sheet-ability strong { font-size: 26px; }
+.sdk-module--dnd5e .dnd-sheet-ability > span { min-width: 36px; background: var(--surface-bg); }
+.sdk-module--dnd5e .dnd-sheet-ability .dnd-catalog-roll { border: 0; padding: 4px 10px; background: transparent; }
+.sdk-module--dnd5e .dnd-sheet-stat { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 12px 8px; }
+.sdk-module--dnd5e .dnd-sheet-stat .block-heading { margin: 0; font-size: 10px; }
+.sdk-module--dnd5e .dnd-sheet-stat strong { font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+.sdk-module--dnd5e .dnd-sheet-hp .dnd-catalog-roll { font-size: inherit; }
+.sdk-module--dnd5e .dnd-sheet-hp > button.dnd-catalog-roll { font-size: 10px; margin-top: 8px; }
+.sdk-module--dnd5e .dnd-sheet-defense-row { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+.sdk-module--dnd5e .dnd-sheet-inspect { text-align: left; color: var(--text-primary); cursor: pointer; font-family: inherit; }
+.sdk-module--dnd5e .dnd-sheet-inspect > span { display: flex; justify-content: space-between; gap: 8px; color: var(--text-secondary); font-size: 12px; }
+.sdk-module--dnd5e .dnd-sheet-inspect:hover { background: var(--surface-elevated); }
+.sdk-module--dnd5e .dnd-check-block dl { margin: 0; }
+.sdk-module--dnd5e .dnd-check-row { min-height: 34px; padding: 3px 0; }
+.sdk-module--dnd5e .dnd-check-row dt { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.sdk-module--dnd5e .dnd-check-row dt > [data-proficiency] { width: 14px; flex-shrink: 0; text-align: center; }
+.sdk-module--dnd5e .dnd-check-row abbr { color: var(--text-muted); font-size: 9px; text-decoration: none; width: 23px; }
+.sdk-module--dnd5e .dnd-check-row dt > small { flex-basis: 100%; }
+.sdk-module--dnd5e .dnd-check-row dd .dnd-catalog-roll { min-width: 34px; min-height: 28px; padding: 2px 5px; font-variant-numeric: tabular-nums; }
+.sdk-module--dnd5e .dnd-save-block dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.sdk-module--dnd5e .dnd-save-block .dnd-check-row { display: flex; flex-direction: column; gap: 5px; padding: 8px 3px; border: 1px solid var(--surface-elevated); border-radius: var(--block-radius); }
+.sdk-module--dnd5e .dnd-save-block dt { justify-content: center; font-size: 10px; }
+.sdk-module--dnd5e .dnd-save-block dd { font-size: 15px; }
+.sdk-module--dnd5e .dnd-sheet-tabs { gap: 0; }
+.sdk-module--dnd5e .dnd-sheet-tabs button { min-height: 38px; padding: 8px 9px; }
+.sdk-module--dnd5e .dnd-character-sheet .dnd-rules-card { border-color: var(--surface-elevated); border-top: 2px solid var(--theme-border); }
+.sdk-module--dnd5e .dnd-character-sheet .dnd-rules-card > h2 { display: flex; align-items: center; margin-bottom: 8px; line-height: 1.5; font-size: 12px; }
+.sdk-module--dnd5e .dnd-rules-reference { border-top: 1px solid var(--surface-elevated); padding-top: 10px; }
+.sdk-module--dnd5e .dnd-sheet-mapping { margin: 0 auto; max-width: 1200px; padding: 0 16px; }
+.sdk-module--dnd5e .dnd-sheet-mapping summary { margin-bottom: 8px; }
+.sdk-module--dnd5e .dnd-sheet-action { align-self: flex-start; padding: 8px 12px; color: var(--theme-primary); background: var(--surface-card); border: 1px solid var(--theme-border); border-radius: var(--block-radius); cursor: pointer; }
+@media (min-width: 1280px) {
+    .sdk-module--dnd5e .dnd-character-sheet .dnd5e-sheet-columns { grid-template-columns: minmax(0, 190px) minmax(0, 240px) minmax(0, 1fr); }
+    .sdk-module--dnd5e .dnd-sheet-defense-row { grid-template-columns: minmax(0, .8fr) minmax(0, .8fr) repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .sdk-module--dnd5e .dnd-sheet-identity h1 { font-size: 20px; }
+    .sdk-module--dnd5e .dnd-sheet-header { padding: 16px 12px; }
+    .sdk-module--dnd5e .dnd-sheet-mobile-content { padding: 12px; }
+    .sdk-module--dnd5e .dnd-sheet-rest button { min-height: 36px; }
+}
+
+/* Shared dialog controls: all current flows use BaseModal's theme and focus handling. */
+.sdk-module--dnd5e .dnd-modal-content { font-size: 13px; line-height: 1.5; }
+.sdk-module--dnd5e .dnd-modal-content h3 { font-family: var(--font-heading); font-size: 14px; margin: 18px 0 8px; }
+.sdk-module--dnd5e .dnd-modal-content :is(p, ul) { color: var(--text-secondary); }
+.sdk-module--dnd5e .dnd-modal-content ul { padding-left: 20px; }
+.sdk-module--dnd5e .dnd-modal-content fieldset { min-width: 0; border: 1px solid var(--surface-elevated); border-radius: var(--block-radius); margin: 16px 0; padding: 12px; background: var(--surface-bg); }
+.sdk-module--dnd5e .dnd-modal-content legend { padding: 0 6px; color: var(--theme-primary); font-size: 11px; font-weight: 600; text-transform: uppercase; }
+.sdk-module--dnd5e :is(.dnd5e-recovery-review, .dnd-catalog-edit) label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; color: var(--text-secondary); }
+.sdk-module--dnd5e :is(.dnd5e-recovery-review, .dnd-catalog-edit) :is(input:not([type=checkbox]), select) { flex: 1 1 160px; min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid var(--theme-border); border-radius: var(--block-radius); color: var(--text-primary); background: var(--surface-elevated); font: inherit; margin: 0; }
+.sdk-module--dnd5e .dnd-modal-content input[type=checkbox] { accent-color: var(--theme-primary); width: 16px; height: 16px; flex-shrink: 0; }
+.sdk-module--dnd5e :is(.dnd5e-recovery-review, .dnd-catalog-edit-actions) button { padding: 9px 12px; min-height: 38px; border: 1px solid var(--theme-border); border-radius: var(--block-radius); color: var(--theme-primary); background: var(--surface-elevated); font: 600 12px var(--font-body); cursor: pointer; }
+.sdk-module--dnd5e .dnd-catalog-edit-actions button[type=submit] { background: var(--theme-glow); }
+.sdk-module--dnd5e .dnd-modal-content button:disabled { opacity: .5; cursor: not-allowed; }
+.sdk-module--dnd5e .dnd-modal-content :is(button,input,select):focus-visible { outline: 2px solid var(--theme-primary); outline-offset: 3px; }
+.sdk-module--dnd5e .dnd-modal-content [role=alert] { border-left: 3px solid #e57373; padding: 10px 12px; background: var(--surface-bg); color: var(--text-primary); }
+.sdk-module--dnd5e .dnd-modal-content [role=status] { padding: 8px 0; }
+.sdk-module--dnd5e .dnd-modal-content .dnd-rules-grid { padding: 0; }
+.sdk-module--dnd5e .dnd-modal-content .dnd-rules-card { padding: 0; border: 0; background: transparent; }
+.sdk-module--dnd5e .dnd-modal-content .dnd-rules-card > h2 { display: none; }
+@media (max-width: 480px) {
+    .sdk-module--dnd5e .dnd-modal-content { padding: 16px !important; }
+    .sdk-module--dnd5e .dnd5e-recovery-review > button { margin-bottom: 8px; }
+}
+
+.sdk-module--dnd5e .dnd-sheet-overview .dnd-sheet-abilities { align-content: start; }
+
+.sdk-module--dnd5e .dnd-sheet-inspect .dnd-sheet-inspect-preview { display: flex; flex-direction: column; gap: 4px; font-size: 10px; margin-bottom: 8px; line-height: 1.4; }
+
+/* Inventory overview: compact rows; full item controls live in the themed dialog. */
+.sdk-module--dnd5e .dnd-inventory { container-type: inline-size; min-width: 0; }
+.sdk-module--dnd5e .dnd-inventory-wallet { display: flex; flex-wrap: wrap; gap: 12px; padding: 10px 12px; margin-bottom: 8px; }
+.sdk-module--dnd5e .dnd-inventory-wallet label { display: flex; flex: 1 0 78px; white-space: nowrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+.sdk-module--dnd5e .dnd-inventory-wallet label > span { color: var(--theme-primary); font-weight: 600; }
+.sdk-module--dnd5e .dnd-inventory-carry { display: flex; width: 100%; gap: 12px; justify-content: space-between; flex-wrap: wrap; padding: 8px 0; color: var(--text-secondary); background: transparent; border: 0; cursor: pointer; font: inherit; font-size: 12px; text-align: left; }
+.sdk-module--dnd5e .dnd-inventory-toolbar { display: flex; gap: 8px; margin: 12px 0; }
+.sdk-module--dnd5e .dnd-inventory-toolbar input { min-width: 0; flex: 1; padding: 9px 10px; border: 1px solid var(--theme-border); border-radius: var(--block-radius); background: var(--surface-card); color: var(--text-primary); font: inherit; }
+.sdk-module--dnd5e .dnd-inventory-toolbar button { flex-shrink: 0; }
+.sdk-module--dnd5e .dnd-inventory-group { margin-bottom: 14px; background: var(--surface-card); border: 1px solid var(--theme-border); border-radius: var(--block-radius); overflow: hidden; }
+.sdk-module--dnd5e .dnd-inventory-group h2 { display: flex; justify-content: space-between; margin: 0; padding: 7px 10px; background: var(--theme-glow); color: var(--theme-primary); font: 600 13px var(--font-heading); }
+.sdk-module--dnd5e .dnd-inventory-group h2 > span { color: var(--text-secondary); font: 12px var(--font-body); }
+.sdk-module--dnd5e .dnd-inventory table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
+.sdk-module--dnd5e .dnd-inventory th { font-weight: 500; font-size: 10px; color: var(--text-secondary); text-transform: uppercase; }
+.sdk-module--dnd5e .dnd-inventory :is(th,td) { padding: 7px 6px; text-align: right; overflow-wrap: anywhere; }
+.sdk-module--dnd5e .dnd-inventory th:first-child { width: 44%; text-align: left; }
+.sdk-module--dnd5e .dnd-inventory tbody tr { border-top: 1px solid var(--surface-elevated); }
+.sdk-module--dnd5e .dnd-inventory-name > button { width: 100%; display: flex; align-items: center; gap: 8px; padding: 0; background: transparent; border: 0; text-align: left; color: var(--text-primary); font: inherit; cursor: pointer; }
+.sdk-module--dnd5e .dnd-inventory-name img { width: 30px; height: 30px; object-fit: contain; flex-shrink: 0; border-radius: 3px; }
+.sdk-module--dnd5e .dnd-inventory-name small { display: block; color: var(--text-secondary); font-size: 10px; line-height: 1.4; }
+.sdk-module--dnd5e .dnd-inventory :is(button,input):focus-visible { outline: 2px solid var(--theme-primary); outline-offset: 2px; }
+.sdk-module--dnd5e .dnd-inventory-name button:hover strong { text-decoration: underline; }
+.sdk-module--dnd5e .dnd-inventory-detail-image { width: 64px; height: 64px; object-fit: contain; border-radius: var(--block-radius); margin-bottom: 12px; }
+@container (max-width: 470px) {
+    .sdk-module--dnd5e .dnd-inventory-toolbar { flex-wrap: wrap; }
+    .sdk-module--dnd5e .dnd-inventory-toolbar input { flex-basis: 100%; }
+    .sdk-module--dnd5e .dnd-inventory thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .sdk-module--dnd5e .dnd-inventory :is(tbody,tr) { display: block; }
+    .sdk-module--dnd5e .dnd-inventory tbody tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 5px; }
+    .sdk-module--dnd5e .dnd-inventory td { display: block; text-align: center; }
+    .sdk-module--dnd5e .dnd-inventory td:first-child { grid-column: 1 / -1; text-align: left; }
+    .sdk-module--dnd5e .dnd-inventory td[data-label]::before { content: attr(data-label); display: block; color: var(--text-secondary); font-size: 10px; margin-bottom: 4px; }
+}
+
+/* Shared compact collections across every character tab. Full content opens in one detail dialog. */
+.sdk-module--dnd5e .dnd-section-list { min-width: 0; container-type: inline-size; }
+.sdk-module--dnd5e .dnd-section-list > input { width: 100%; box-sizing: border-box; margin-bottom: 12px; padding: 9px 10px; background: var(--surface-card); color: var(--text-primary); border: 1px solid var(--theme-border); border-radius: var(--block-radius); font: inherit; }
+.sdk-module--dnd5e .dnd-list-group { margin-bottom: 14px; background: var(--surface-card); border: 1px solid var(--theme-border); border-radius: var(--block-radius); overflow: hidden; }
+.sdk-module--dnd5e .dnd-list-group > h2, .sdk-module--dnd5e .dnd-list-heading { margin: 0; padding: 7px 10px; background: var(--theme-glow); color: var(--theme-primary); font: 600 13px var(--font-heading); }
+.sdk-module--dnd5e .dnd-list-group > ul { list-style: none; margin: 0; padding: 0; }
+.sdk-module--dnd5e .dnd-list-group > ul > li { padding: 9px 10px; border-top: 1px solid var(--surface-elevated); }
+.sdk-module--dnd5e .dnd-list-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sdk-module--dnd5e .dnd-list-name { flex: 1 1 30%; min-width: 0; display: flex; align-items: center; gap: 8px; background: transparent; color: var(--text-primary); border: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; }
+.sdk-module--dnd5e .dnd-list-name img { width: 30px; height: 30px; object-fit: contain; border-radius: 3px; flex-shrink: 0; }
+.sdk-module--dnd5e .dnd-list-name span { min-width: 0; overflow-wrap: anywhere; }
+.sdk-module--dnd5e .dnd-list-name strong { font-size: 12px; }
+.sdk-module--dnd5e .dnd-list-name small { display: block; color: var(--text-secondary); font-size: 10px; }
+.sdk-module--dnd5e .dnd-list-name:hover strong { text-decoration: underline; }
+.sdk-module--dnd5e .dnd-list-row dl { flex: 2 1 60%; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; margin: 0; min-width: 0; }
+.sdk-module--dnd5e .dnd-list-row dl > div { min-width: 40px; max-width: 160px; text-align: right; }
+.sdk-module--dnd5e .dnd-list-row dt { font-size: 10px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sdk-module--dnd5e .dnd-list-row dd { font-size: 12px; margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sdk-module--dnd5e .dnd-list-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sdk-module--dnd5e .dnd-list-actions:not(:empty) { margin-top: 7px; }
+.sdk-module--dnd5e .dnd-list-actions p { margin: 0; max-width: 100%; font-size: 11px; }
+.sdk-module--dnd5e .dnd-list-empty { border: 1px solid var(--theme-border); background: var(--surface-card); border-radius: var(--block-radius); padding: 14px; color: var(--text-secondary); font-size: 12px; }
+.sdk-module--dnd5e .dnd-list-empty h2 { margin: 0 0 8px; color: var(--theme-primary); font: 600 13px var(--font-heading); }
+.sdk-module--dnd5e .dnd-detail-activities { margin-top: 20px; }
+.sdk-module--dnd5e .dnd-detail-activities > div { border-top: 1px solid var(--theme-border); padding-top: 8px; margin-top: 12px; }
+.sdk-module--dnd5e .dnd-detail-activities h4 { margin: 0 0 8px; font-size: 13px; color: var(--theme-primary); }
+.sdk-module--dnd5e .dnd-section-list :is(button,input):focus-visible { outline: 2px solid var(--theme-primary); outline-offset: 2px; }
+@container (max-width: 470px) {
+    .sdk-module--dnd5e .dnd-list-row { flex-direction: column; align-items: stretch; gap: 8px; }
+    .sdk-module--dnd5e .dnd-list-row dl { justify-content: flex-start; }
+    .sdk-module--dnd5e .dnd-list-row dl > div { max-width: 100%; text-align: left; }
+}
+
+/* ADR0005: one mounted sheet, with a full overview and wide working pages. */
+.sdk-module--dnd5e .dnd-play-shell { max-width: 1280px; margin: auto; padding: 16px 24px 32px; }
+.sdk-module--dnd5e .dnd-play-content { min-width: 0; padding-top: 10px; }
+.sdk-module--dnd5e .dnd-play-tabs { gap: 8px; border-bottom: 0; padding: 8px 0; }
+.sdk-module--dnd5e .dnd-play-tabs button { min-height: 44px; padding: 10px 16px; font-size: 13px; font-weight: 600; border: 2px solid var(--theme-border); border-radius: 6px; background: var(--surface-card); color: var(--text-primary); }
+.sdk-module--dnd5e .dnd-play-tabs button:hover { border-color: var(--theme-primary); background: var(--surface-elevated); }
+.sdk-module--dnd5e .dnd-play-tabs button[aria-pressed=true] { border-color: var(--theme-primary); background: var(--theme-glow); color: var(--text-primary); box-shadow: inset 0 -3px 0 var(--theme-primary); }
+.sdk-module--dnd5e .dnd-play-bottom-nav button[aria-pressed=true] { border-color: var(--theme-primary); background: var(--theme-glow); box-shadow: inset 0 -3px 0 var(--theme-primary); font-weight: 700; }
+.sdk-module--dnd5e .dnd-play-bottom-nav { display: none; }
+.sdk-module--dnd5e .dnd-overview-tiles { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+.sdk-module--dnd5e .dnd-overview-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 20px; align-items: start; }
+.sdk-module--dnd5e .dnd-overview-columns .dnd-sheet-defense-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sdk-module--dnd5e .dnd-play-shell > .dnd-sheet-mapping { padding: 16px 0 0; }
+.sdk-module--dnd5e .dnd-section-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.sdk-module--dnd5e .dnd-section-menu button { padding: 12px; border: 1px solid var(--theme-border); border-radius: var(--block-radius); background: var(--surface-card); color: var(--text-primary); font: inherit; cursor: pointer; }
+.sdk-module--dnd5e .dnd-section-menu button[aria-pressed=true] { background: var(--theme-glow); border-color: var(--theme-primary); }
+.sdk-module--dnd5e .dnd-quick-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 1100px) {
+    .sdk-module--dnd5e .dnd-overview-tiles { grid-template-columns: 1fr; }
+    .sdk-module--dnd5e .dnd-overview-columns { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 1023px) {
+    .sdk-module--dnd5e .dnd-play-shell { padding: 12px 16px calc(90px + env(safe-area-inset-bottom)); }
+    .sdk-module--dnd5e .dnd-play-tabs { display: none; }
+    .sdk-module--dnd5e .dnd-play-bottom-nav { display: grid; }
+    .sdk-module--dnd5e .dnd-play-content { padding-top: 0; }
+}
+@media (max-width: 600px) {
+    .sdk-module--dnd5e .dnd-character-sheet .dnd-sheet-header { padding: 12px; }
+    .sdk-module--dnd5e .dnd-sheet-header-inner { gap: 10px; }
+    .sdk-module--dnd5e .dnd-sheet-header img { width: 42px; height: 42px; }
+    .sdk-module--dnd5e .dnd-play-shell { padding-inline: 12px; }
+    .sdk-module--dnd5e .dnd-overview-columns, .sdk-module--dnd5e .dnd-quick-checks { grid-template-columns: 1fr; }
+    .sdk-module--dnd5e .dnd-play-bottom-nav { gap: 6px; padding-inline: 10px; }
+}
+
+/* Shared document inspector; all mechanics/controls reference the same evaluated cells. */
+.sdk-module--dnd5e .dnd-inspector { min-width: 0; }
+.sdk-module--dnd5e .dnd-inspector-summary { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.sdk-module--dnd5e .dnd-inspector-summary > img { width: 64px; height: 64px; object-fit: contain; border-radius: var(--block-radius); }
+.sdk-module--dnd5e .dnd-inspector-summary > div { flex: 1; min-width: 0; }
+.sdk-module--dnd5e .dnd-inspector-kind { margin: 0 0 6px; font-size: 11px; color: var(--theme-primary); }
+.sdk-module--dnd5e .dnd-inspector-summary dl { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 0; }
+.sdk-module--dnd5e .dnd-inspector-summary dt { font-size: 10px; color: var(--text-secondary); }
+.sdk-module--dnd5e .dnd-inspector-summary dd { margin: 3px 0 0; font-weight: 600; }
+.sdk-module--dnd5e .dnd-inspector-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--theme-border); }
+.sdk-module--dnd5e .dnd-inspector-tabs button { min-height: 40px; padding: 8px 12px; color: var(--text-secondary); border: 0; border-bottom: 3px solid transparent; background: transparent; font: 600 12px var(--font-body); cursor: pointer; }
+.sdk-module--dnd5e .dnd-inspector-tabs button[aria-pressed=true] { color: var(--theme-primary); border-bottom-color: var(--theme-primary); }
+.sdk-module--dnd5e .dnd-inspector-panel { padding: 16px 0 4px; }
+.sdk-module--dnd5e .dnd-inspector-prose { line-height: 1.65; overflow-wrap: anywhere; }
+.sdk-module--dnd5e .dnd-inspector-prose img { max-width: 100%; height: auto; }
+.sdk-module--dnd5e .dnd-inspector-prose table { max-width: 100%; display: block; overflow-x: auto; }
+.sdk-module--dnd5e .dnd-inspector-fields { margin: 0; }
+.sdk-module--dnd5e .dnd-inspector-fields > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 14px; padding: 9px 0; border-bottom: 1px solid var(--surface-elevated); }
+.sdk-module--dnd5e .dnd-inspector-fields dt { color: var(--text-secondary); }
+.sdk-module--dnd5e .dnd-inspector-fields dd { margin: 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+.sdk-module--dnd5e .dnd-inspector-fields small { color: var(--text-secondary); font-size: 11px; line-height: 1.5; }
+.sdk-module--dnd5e .dnd-inspector-fields dt small { display: block; }
+.sdk-module--dnd5e .dnd-inspector-fields > div > small { grid-column: 1 / -1; }
+.sdk-module--dnd5e .dnd-inspector-unavailable { border-left: 2px solid var(--theme-border); padding-left: 10px !important; }
+.sdk-module--dnd5e .dnd-inspector-action { border: 1px solid var(--theme-border); border-radius: var(--block-radius); margin-bottom: 12px; padding: 12px; }
+.sdk-module--dnd5e .dnd-inspector-action > summary { color: var(--theme-primary); font-weight: 600; cursor: pointer; }
+.sdk-module--dnd5e .dnd-inspector-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.sdk-module--dnd5e .dnd-inspector-controls:empty { display: none; }
+.sdk-module--dnd5e .dnd-inspector-reference { padding-top: 12px; color: var(--text-secondary); font-size: 12px; }
+.sdk-module--dnd5e .dnd-inspector-reference summary { cursor: pointer; }
+.sdk-module--dnd5e .dnd-inspector-reference code { display: block; margin-top: 8px; overflow-wrap: anywhere; }
+
+/* The same statistics stay mounted when changing pages. Death saves belong to HP. */
+.sdk-module--dnd5e .dnd-sheet-top > .dnd-sheet-defense-row { margin-bottom: 12px; }
+.sdk-module--dnd5e .dnd-hp-death { margin-top: 10px; border-top: 1px solid var(--theme-border); padding-top: 8px; }
+.sdk-module--dnd5e .dnd-hp-death > strong { font-size: 11px; }
+.sdk-module--dnd5e .dnd-hp-death dl { margin: 6px 0; }
+.sdk-module--dnd5e .dnd-hp-death dl > div { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 10px; margin-top: 4px; }
+.sdk-module--dnd5e .dnd-hp-death dd { margin: 0; }
+
+.sdk-module--dnd5e .dnd-sheet-header-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* One height across the statistics row, with a horizontal HP control. */
+.sdk-module--dnd5e .dnd-overview-tiles { align-items: stretch; }
+.sdk-module--dnd5e .dnd-overview-tiles .block-card { min-height: 104px; margin: 0; }
+.sdk-module--dnd5e .dnd-overview-tiles .dnd-sheet-summary { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(260px, 2.6fr); }
+.sdk-module--dnd5e .dnd-hp-panel { display: flex; flex-direction: column; justify-content: center; padding: 10px; }
+.sdk-module--dnd5e .dnd-hp-main { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 10px; align-items: center; }
+.sdk-module--dnd5e .dnd-hp-adjust { display: flex; flex-direction: column; gap: 6px; }
+.sdk-module--dnd5e .dnd-hp-adjust button { min-height: 28px; padding: 4px; border: 1px solid var(--theme-border); border-radius: 4px; background: var(--surface-bg); color: var(--theme-primary); font: 600 10px var(--font-body); text-transform: uppercase; cursor: pointer; }
+.sdk-module--dnd5e .dnd-hp-adjust button:disabled { opacity: .5; cursor: not-allowed; }
+.sdk-module--dnd5e .dnd-hp-values dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 8px; }
+.sdk-module--dnd5e .dnd-hp-values dt { color: var(--text-secondary); font: 600 10px var(--font-body); text-transform: uppercase; }
+.sdk-module--dnd5e .dnd-hp-values dd { margin: 6px 0 0; font-size: 23px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sdk-module--dnd5e .dnd-hp-values .dnd-catalog-roll, .sdk-module--dnd5e .dnd-hp-max { padding: 0; border: 0; background: transparent; color: var(--text-primary); font: inherit; cursor: pointer; }
+.sdk-module--dnd5e .dnd-hp-values .block-heading { margin: 0; font-size: 10px; }
+@media (max-width: 600px) {
+    .sdk-module--dnd5e .dnd-overview-tiles .dnd-sheet-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sdk-module--dnd5e .dnd-hp-panel { grid-column: 1 / -1; }
+}
+.sdk-module--dnd5e .dnd-overview-tiles .dnd-sheet-stat { padding-inline: 4px; }
+.sdk-module--dnd5e .dnd-overview-tiles .dnd-sheet-stat .block-heading { font-size: 9px; letter-spacing: 0; white-space: nowrap; }
+.sdk-module--dnd5e .dnd-hp-values dl > div:nth-child(2) dd { position: relative; }
+.sdk-module--dnd5e .dnd-hp-values dl > div:nth-child(2) dd::before { content: '/'; position: absolute; left: -8px; color: var(--text-secondary); font-weight: 400; }
+
+/* Named action variants retain context in compact inventory rows. */
+.sdk-module--dnd5e .dnd-inventory-rolls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.sdk-module--dnd5e .dnd-inventory-rolls label { display:flex; flex-direction:column; gap:3px; }
+.sdk-module--dnd5e .dnd-inventory-rolls .dnd-inventory-action-name { flex-basis: 100%; }
+.sdk-module--dnd5e .dnd-inventory-rolls small { color:var(--text-secondary); font-size:10px; }
+
+.sdk-module--dnd5e .dnd-narrative { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.sdk-module--dnd5e .dnd-narrative-prose { grid-column:1/-1; }
+.sdk-module--dnd5e .dnd-narrative .block-card { margin:0; min-width:0; }
+.sdk-module--dnd5e .dnd-narrative header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; }
+.sdk-module--dnd5e .dnd-narrative header h2 { margin:0; }
+.sdk-module--dnd5e .dnd-narrative-empty { color:var(--text-secondary); font-style:italic; }
+@media(max-width:600px) { .sdk-module--dnd5e .dnd-narrative { grid-template-columns:1fr; } }
+
+.sdk-module--dnd5e .dnd-richtext { background:var(--surface-card); color:var(--text-primary); }
+.sdk-module--dnd5e .dnd-richtext-prose { min-height:240px; padding:12px; color:var(--text-primary); background:var(--surface-card); outline-offset:-2px; }
+.sdk-module--dnd5e .dnd-richtext-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px; border-bottom:1px solid var(--theme-border); background:var(--surface-elevated); }
+.sdk-module--dnd5e .dnd-richtext-button { min-height:34px; min-width:34px; padding:6px 10px; border:1px solid var(--theme-border); border-radius:4px; background:var(--surface-card); color:var(--text-primary); cursor:pointer; }
+.sdk-module--dnd5e .dnd-richtext-button.is-active { background:var(--theme-glow); border-color:var(--theme-primary); }
+.sdk-module--dnd5e .dnd-richtext-button.is-save { background:var(--theme-primary); color:var(--text-on-accent); }
+.sdk-module--dnd5e .dnd-richtext-button svg { width:16px; height:16px; }
+.sdk-module--dnd5e .dnd-richtext-separator { height:24px; border-left:1px solid var(--theme-border); }
+
+.sdk-module--dnd5e .dnd-row-shortcuts dd { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.sdk-module--dnd5e .dnd-row-shortcuts dd > span { display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-width:0; }
+.sdk-module--dnd5e .dnd-row-shortcuts small { max-width:160px; overflow:hidden; text-overflow:ellipsis; font-size:10px; }
+.sdk-module--dnd5e .dnd-list-row dl > .dnd-row-shortcuts { max-width:320px; }
+.sdk-module--dnd5e .dnd-spell-row .dnd-list-name { flex:1; }
+.sdk-module--dnd5e .dnd-spell-row dl { display:grid; grid-template-columns:110px 75px 65px minmax(90px,1fr) 55px minmax(160px,2fr); flex:1; gap:8px; }
+.sdk-module--dnd5e .dnd-spell-row dl > div { min-width:0; max-width:none; text-align:left; }
+@container (max-width:900px) {
+    .sdk-module--dnd5e .dnd-spell-row { flex-direction:column; align-items:stretch; }
+    .sdk-module--dnd5e .dnd-spell-row dl { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@container (max-width:470px) {
+    .sdk-module--dnd5e .dnd-spell-row dl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+/* ADR-0007: compact persistent play summary; full abilities remain on Overview. */
+.sdk-module--dnd5e .dnd-sheet-top > .dnd-sheet-defense-row { grid-template-columns: minmax(90px, .55fr) minmax(90px, .55fr) repeat(2, minmax(0, 1.5fr)); }
+.sdk-module--dnd5e .dnd-sheet-top > .dnd-sheet-defense-row .block-card { margin: 0; padding: 10px; }
+.sdk-module--dnd5e .dnd-sheet-top .dnd-sheet-inspect .block-heading { margin-bottom: 6px; }
+@media (max-width: 1023px) {
+    .sdk-module--dnd5e .dnd-character-sheet:not([data-section="overview"]) .dnd-sheet-abilities { display: none; }
+    .sdk-module--dnd5e .dnd-overview-tiles { gap: 10px; }
+    .sdk-module--dnd5e .dnd-overview-tiles .dnd-sheet-abilities { order: 1; }
+    .sdk-module--dnd5e .dnd-overview-tiles .dnd-sheet-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sdk-module--dnd5e .dnd-sheet-summary .dnd-hp-panel { grid-column: 1 / -1; grid-row: 1; min-height: 84px; }
+    .sdk-module--dnd5e .dnd-overview-tiles .dnd-sheet-stat { min-height: 64px; padding-block: 8px; gap: 4px; }
+    .sdk-module--dnd5e .dnd-sheet-top > .dnd-sheet-defense-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sdk-module--dnd5e .dnd-sheet-top > .dnd-sheet-defense-row .dnd-sheet-stat { flex-direction: row; align-items: center; gap: 10px; }
+    .sdk-module--dnd5e .dnd-sheet-top .dnd-sheet-inspect-preview { display: none; }
+    .sdk-module--dnd5e .dnd-sheet-top .dnd-sheet-inspect { padding: 8px 10px; }
+    .sdk-module--dnd5e .dnd-hp-adjust button { min-height: 32px; }
+}
+
+/* Shared spell columns; individual field labels remain available to assistive tech. */
+.sdk-module--dnd5e .dnd-spell-head { display: none; }
+@container (min-width: 901px) {
+    .sdk-module--dnd5e .dnd-spell-head,
+    .sdk-module--dnd5e .dnd-spell-group .dnd-spell-row { display: grid; grid-template-columns: minmax(180px, 1.6fr) 110px 75px 65px minmax(90px, 1fr) 55px minmax(160px, 1.6fr); gap: 8px; align-items: center; }
+    .sdk-module--dnd5e .dnd-spell-head { padding: 7px 10px; font-size: 10px; color: var(--text-secondary); background: var(--surface-elevated); }
+    .sdk-module--dnd5e .dnd-spell-group .dnd-spell-row > dl { display: contents; }
+    .sdk-module--dnd5e .dnd-spell-row > dl > div:not(.dnd-row-shortcuts) dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* ADR-0008: original shared sheet frames and play controls. Appearance is character-owned. */
+.sdk-module--dnd5e [data-appearance="light"],
+.sdk-module--dnd5e [data-appearance="theme"]:where([data-sd-appearance="light"] *) {
+    /* Preserve RGB channels; only panel alpha changes. Do not mix in white. */
+    --surface-bg: rgb(from var(--class-surface-bg) r g b / .85);
+    --surface-card: rgb(from var(--class-surface-card) r g b / 80%);
+    --surface-elevated: rgb(from var(--class-surface-elevated) r g b / .85);
+    --surface-header: rgb(from var(--class-surface-header) r g b / .85);
+}
+.sdk-module--dnd5e [data-appearance="dark"],
+.sdk-module--dnd5e [data-appearance="theme"]:where([data-sd-appearance="dark"] *) {
+    /* Retain each class palette; the canvas is its lighter raised shade. */
+    --sheet-canvas: var(--class-surface-elevated);
+    --sheet-canvas-text: #f4f1e9;
+    --surface-bg: var(--class-surface-bg);
+    --surface-card: var(--class-surface-card);
+    --surface-elevated: var(--class-surface-elevated);
+    --surface-header: var(--class-surface-header);
+    --text-primary: #f4f1e9;
+    --text-secondary: #bfc5d1;
+    --text-muted: #a8afbe;
+    --text-on-accent: #171a20;
+    color-scheme: dark;
+}
+/* Cleric's default palette is white/silver; its dark variant stays silver/slate. */
+.sdk-module--dnd5e [data-theme="cleric"][data-appearance="dark"],
+.sdk-module--dnd5e [data-theme="cleric"][data-appearance="theme"]:where([data-sd-appearance="dark"] *) {
+    --sheet-canvas: #485362;
+    --surface-bg: #25303e;
+    --surface-card: #293542;
+    --surface-elevated: #3d4b5c;
+    --surface-header: #202c38;
+    --theme-primary: #c4ccd5;
+    --theme-accent: #e3e8ed;
+}
+.sdk-module--dnd5e .dnd-character-sheet {
+    --block-radius: 12px 3px;
+    --block-shadow: 0 2px 5px #0002;
+    background: var(--sheet-canvas);
+    line-height: 1.45;
+}
+/* Light mode keeps color inside panels, not across the sheet canvas. */
+.sdk-module--dnd5e .dnd-character-sheet[data-appearance="light"] {
+    background: #f2efe8;
+}
+.sdk-module--dnd5e .dnd-character-sheet .block-card {
+    position: relative;
+    border-width: 1px;
+    box-shadow: inset 0 0 0 3px var(--surface-card), inset 0 0 0 4px color-mix(in srgb, var(--theme-border) 45%, transparent), var(--block-shadow);
+}
+.sdk-module--dnd5e .dnd-sheet-header {
+    background: linear-gradient(110deg, var(--theme-glow), transparent 65%), var(--surface-header);
+    border-bottom: 3px double var(--theme-border);
+    padding-block: 16px;
+}
+.sdk-module--dnd5e .dnd-sheet-header-inner > img {
+    border: 2px solid var(--theme-border);
+    outline: 1px solid var(--theme-primary);
+    outline-offset: 3px;
+    box-shadow: 0 2px 8px #0003;
+}
+.sdk-module--dnd5e .dnd-sheet-identity h1 { font-weight: 700; letter-spacing: -.025em; }
+.sdk-module--dnd5e .dnd-character-sheet .block-heading {
+    font-family: var(--font-body);
+    font-weight: 750;
+    color: var(--theme-primary);
+    letter-spacing: .07em;
+}
+.sdk-module--dnd5e .dnd-sheet-ability { border-radius: 15px 3px 15px 3px; }
+.sdk-module--dnd5e .dnd-sheet-ability h2 { font-size: 9px; letter-spacing: .02em; }
+.sdk-module--dnd5e .dnd-sheet-ability > span {
+    min-width: 40px;
+    border-radius: 50%;
+    background: var(--surface-card);
+    border: 1px solid var(--theme-primary);
+    box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 3px var(--theme-border);
+    font-weight: 650;
+    color: var(--text-primary);
+}
+.sdk-module--dnd5e .dnd-sheet-ability strong { font-size: 28px; }
+.sdk-module--dnd5e .dnd-sheet-stat[data-stat="armor-class"] > strong {
+    display: grid; place-content: center; width: 58px; height: 60px; align-self: center;
+    border: 2px solid var(--theme-primary); border-radius: 6px 6px 45% 45%;
+    box-shadow: inset 0 0 0 3px var(--surface-card), inset 0 0 0 4px var(--theme-border);
+    font-size: 24px;
+}
+.sdk-module--dnd5e .dnd-sheet-stat[data-stat="initiative"] > strong {
+    padding: 3px 8px; border-block: 2px solid var(--theme-border); align-self: center;
+}
+.sdk-module--dnd5e .dnd-check-block > .block-heading,
+.sdk-module--dnd5e .dnd-narrative header {
+    border-bottom: 1px solid var(--theme-border); padding-bottom: 9px;
+}
+.sdk-module--dnd5e .dnd-character-sheet :where(button, input, select, textarea) { font-family: var(--font-body); }
+.sdk-module--dnd5e .dnd-character-sheet :where(button):focus-visible,
+.sdk-module--dnd5e .dnd5e-modal :where(button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--theme-primary); outline-offset: 3px;
+}
+.sdk-module--dnd5e .dnd-sheet-header button,
+.sdk-module--dnd5e .dnd-catalog-roll,
+.sdk-module--dnd5e .dnd5e-modal :where(button):not(.dnd-theme-choice) {
+    border-radius: 5px 2px;
+    transition: background-color .15s, border-color .15s;
+}
+.sdk-module--dnd5e .dnd5e-modal :where(button):not(.dnd-theme-choice) {
+    min-height: 36px; padding: 7px 12px; border: 1px solid var(--theme-border);
+    background: var(--surface-elevated); color: var(--text-primary); cursor: pointer;
+}
+.sdk-module--dnd5e .dnd-character-sheet button:hover:not(:disabled),
+.sdk-module--dnd5e .dnd5e-modal button:hover:not(:disabled) { border-color: var(--theme-primary); }
+.sdk-module--dnd5e .dnd5e-modal button:disabled { opacity: .55; cursor: not-allowed; }
+.sdk-module--dnd5e .dnd-play-tabs button[aria-pressed="true"] {
+    background: var(--theme-primary); color: var(--text-on-accent);
+    border-color: var(--theme-primary); box-shadow: inset 0 -3px 0 #0003;
+}
+.sdk-module--dnd5e .dnd-list-group > h3,
+.sdk-module--dnd5e .dnd-inventory-group > h3 { border-bottom: 2px solid var(--theme-border); }
+.sdk-module--dnd5e .dnd-list-row:hover,
+.sdk-module--dnd5e .dnd-inventory-row:hover { background: var(--theme-glow); }
+.sdk-module--dnd5e .dnd-inspector-summary {
+    padding: 12px; border: 1px solid var(--theme-border); border-radius: var(--block-radius);
+    background: linear-gradient(110deg, var(--theme-glow), transparent), var(--surface-card);
+}
+.sdk-module--dnd5e .dnd-inspector-summary > img { border: 1px solid var(--theme-border); padding: 3px; }
+.sdk-module--dnd5e .dnd5e-modal { outline: 1px solid var(--theme-border); outline-offset: 3px; }
+.sdk-module--dnd5e .dnd-appearance-note { font-size: 12px; line-height: 1.6; color: var(--text-secondary); }
+.sdk-module--dnd5e .dnd-appearance-controls { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+.sdk-module--dnd5e .dnd-appearance-controls label { display: grid; gap: 5px; font-size: 12px; }
+.sdk-module--dnd5e .dnd-appearance-controls select {
+    min-height: 36px; padding: 6px 10px; border: 1px solid var(--theme-border);
+    background: var(--surface-card); color: var(--text-primary); border-radius: 4px;
+}
+.sdk-module--dnd5e .dnd-appearance-controls [aria-pressed="true"] { outline: 2px solid var(--theme-primary); outline-offset: 2px; }
+.sdk-module--dnd5e .dnd-theme-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.sdk-module--dnd5e .dnd-theme-choice {
+    position: relative; display: grid; justify-items: center; gap: 10px; min-width: 0;
+    padding: 12px 6px; background: var(--sheet-canvas); color: var(--sheet-canvas-text);
+    border: 1px solid var(--theme-border); border-radius: 10px 3px; cursor: pointer;
+    font: 600 12px var(--font-body);
+}
+.sdk-module--dnd5e .dnd-theme-choice[aria-pressed="true"] { outline: 3px solid var(--theme-primary); outline-offset: 2px; }
+.sdk-module--dnd5e .dnd-theme-preview {
+    display: grid; justify-items: center; gap: 3px; min-width: 66px; padding: 9px 12px;
+    border: 1px solid var(--theme-primary); border-radius: 12px 2px;
+    box-shadow: inset 0 0 0 3px var(--surface-card), inset 0 0 0 4px var(--theme-border);
+    background: var(--surface-card); color: var(--text-primary);
+}
+.sdk-module--dnd5e .dnd-theme-preview > span { text-transform: uppercase; font-size: 9px; letter-spacing: .06em; color: var(--theme-primary); }
+.sdk-module--dnd5e .dnd-theme-preview strong { font-size: 24px; }
+.sdk-module--dnd5e .dnd-theme-preview i { font: 500 11px var(--font-body); border: 1px solid var(--theme-border); border-radius: 50%; padding: 2px 10px; }
+.sdk-module--dnd5e .dnd-theme-selected { position: absolute; top: 3px; right: 6px; color: var(--theme-primary); }
+@media (max-width: 600px) {
+    .sdk-module--dnd5e .dnd-theme-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sdk-module--dnd5e .dnd5e-modal :where(button):not(.dnd-theme-choice) { min-height: 44px; }
+    .sdk-module--dnd5e .dnd-sheet-stat[data-stat="armor-class"] > strong { width: 44px; height: 44px; font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sdk-module--dnd5e .dnd5e-modal[open], .sdk-module--dnd5e .mobile-nav-pulse { animation: none; }
+    .sdk-module--dnd5e .dnd-character-sheet * { transition: none; }
+}
+
+.sdk-module--dnd5e .dnd-sheet-ability > span:has(.dnd-rules-stub) { border: 0; box-shadow: none; padding: 0; }
+.sdk-module--dnd5e .dnd-sheet-ability .dnd-rules-stub { padding: 2px; font-size: 10px; }
+
+
+/* Follow Core appearance without letting a character theme recolor the chooser. */
+.sdk-module--dnd5e .dnd-appearance-modal {
+    --surface-bg: var(--sd-ui-canvas, #eaf1f8);
+    --surface-card: var(--sd-ui-surface-raised, #fafdff);
+    --surface-elevated: var(--sd-ui-surface-hover, #e3edf9);
+    --surface-header: var(--sd-ui-surface, #fff);
+    --text-primary: var(--sd-ui-text, #17283c);
+    --text-secondary: var(--sd-ui-muted, #4c6179);
+    --text-muted: var(--sd-ui-muted, #4c6179);
+    --theme-primary: var(--sd-ui-text, #17283c);
+    --theme-border: var(--sd-ui-border-strong, #95a0af);
+    --theme-accent: var(--sd-ui-accent, #825113);
+    --theme-glow: transparent;
+    --text-on-accent: var(--sd-ui-accent-contrast, #fffaf1);
+}
+.sdk-module--dnd5e .dnd-appearance-modal::backdrop { background: var(--sd-ui-backdrop, #0009); }
+
+
+.sdk-module--dnd5e .dnd-character-sheet :is(.dnd-sheet-mapping, .dnd-sheet-footnote) {
+    color: var(--sheet-canvas-text);
+}
+
+.sdk-module--dnd5e .dnd-appearance-modal:where([data-sd-appearance="dark"] *) { color-scheme: dark; }
+.sdk-module--dnd5e .dnd-appearance-modal:where([data-sd-appearance="light"] *) { color-scheme: light; }
+
+/* Spell navigation and resource counters share evaluated sheet descriptors. */
+.sdk-module--dnd5e .dnd-list-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.sdk-module--dnd5e .dnd-list-heading h2 { margin:0; font:inherit; }
+.sdk-module--dnd5e .dnd-list-identity { display:flex; align-items:center; gap:8px; flex:1 1 30%; min-width:0; }
+.sdk-module--dnd5e .dnd-catalog-filters { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
+.sdk-module--dnd5e .dnd-catalog-filters button, .sdk-module--dnd5e .dnd-spell-cast { border:1px solid var(--theme-border); border-radius:4px; background:var(--surface-card); color:var(--text-primary); padding:7px 10px; font:600 12px var(--font-body); cursor:pointer; }
+.sdk-module--dnd5e .dnd-catalog-filters button[aria-pressed="true"], .sdk-module--dnd5e .dnd-spell-cast { background:var(--theme-primary); color:var(--text-on-accent); }
+.sdk-module--dnd5e .dnd-spell-cast:disabled { opacity:.5; cursor:not-allowed; }
+.sdk-module--dnd5e .dnd-spell-cast-label { font-size:10px; color:var(--text-secondary); flex-shrink:0; }
+.sdk-module--dnd5e .dnd-slot-counter { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font:12px var(--font-body); color:var(--text-primary); }
+.sdk-module--dnd5e .dnd-slot-counter > span:last-child { color:var(--text-secondary); }
+@container (max-width:600px) {
+    .sdk-module--dnd5e .dnd-spell-row { flex-wrap:wrap; }
+    .sdk-module--dnd5e .dnd-spell-row .dnd-list-identity { flex:none; }
+    .sdk-module--dnd5e .dnd-spell-row dl { justify-content:flex-start; }
+}
+
+.sdk-module--dnd5e .dnd-slot-counter .dnd-slot-box { width:22px; height:22px; padding:4px; flex:0 0 22px; border:1px solid var(--theme-border); border-radius:0; background:transparent; cursor:pointer; }
+.sdk-module--dnd5e .dnd-slot-counter .dnd-slot-box[aria-pressed="true"] { background:var(--theme-primary); background-clip:content-box; }
+.sdk-module--dnd5e .dnd-slot-counter .dnd-slot-box:focus-visible { outline:2px solid var(--theme-primary); outline-offset:2px; }
+.sdk-module--dnd5e .dnd-slot-counter .dnd-slot-box:disabled { cursor:default; }
+.sdk-module--dnd5e .dnd-slot-counter[aria-busy="true"] .dnd-slot-box { opacity:.6; }
+.sdk-module--dnd5e .dnd-spell-cast { min-width:48px; display:inline-flex; align-items:center; justify-content:center; }
+.sdk-module--dnd5e .dnd-spell-cast[aria-busy="true"] { opacity:1; }
+.sdk-module--dnd5e .dnd-cast-spinner { width:14px; height:14px; display:inline-block; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:dnd-cast-spin .7s linear infinite; }
+.sdk-module--dnd5e .dnd-sr-only { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@keyframes dnd-cast-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .sdk-module--dnd5e .dnd-cast-spinner { animation:none; border-style:dotted; } }

@@ -1,0 +1,248 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed Filter class and comparison functions executed offline with plain-object getProperty/isEmpty adapters. Inputs distinguish an absent class from recorded levels. Native CharacterData.getRollData builds classes only from owned actor.classes (bundle lines86482–86489). Malformed or concealed class source remains module-unavailable, not a native zero-level assumption. No live actor or write acceptance.",
+  "cases": [
+    {
+      "id": "absent",
+      "data": {
+        "classes": {
+          "fighter": {
+            "levels": 5
+          }
+        }
+      },
+      "filter": {
+        "k": "classes.druid.levels",
+        "o": "exact",
+        "v": 10
+      },
+      "matches": false
+    },
+    {
+      "id": "absent",
+      "data": {
+        "classes": {
+          "fighter": {
+            "levels": 5
+          }
+        }
+      },
+      "filter": {
+        "k": "classes.druid.levels",
+        "o": "gt",
+        "v": 10
+      },
+      "matches": false
+    },
+    {
+      "id": "absent",
+      "data": {
+        "classes": {
+          "fighter": {
+            "levels": 5
+          }
+        }
+      },
+      "filter": {
+        "k": "classes.druid.levels",
+        "o": "gte",
+        "v": 10
+      },
+      "matches": false
+    },
+    {
+      "id": "absent",
+      "data": {
+        "classes": {
+          "fighter": {
+            "levels": 5
+          }
+        }
+      },
+      "filter": {
+        "k": "classes.druid.levels",
+        "o": "lt",
+        "v": 10
+      },
+      "matches": false
+    },
+    {
+      "id": "absent",
+      "data": {
+        "classes": {
+          "fighter": {
+            "levels": 5
+          }
+        }
+      },
+      "filter": {
+        "k": "classes.druid.levels",
+        "o": "lte",
+        "v": 10
+      },
+      "matches": false
+    },
+    {
+      "id": "below",
+      "data": {
+        "classes": {
+          "druid": {
+            "levels": 9
+          }
+        }
+      },
+      "filter": {
+        "k": "classes.druid.levels",
+        "o": "exact",
+        "v": 10
+      },
+      "matches": false
+    },
+    {
+      "id": "below",
+      "data": {
+        "classes": {
+          "druid": {
+            "levels": 9
+          }
+        }
+      },
+      "filter": {
+        "k": "classes.druid.levels",
+        "o": "gt",
+        "v": 10
+      },
+      "matches": false
+    },
+    {
+      "id": "below",
+      "data": {
+        "classes": {
+          "druid": {
+            "levels": 9
+          }
+        }
+      },
+      "filter": {
+        "k": "classes.druid.levels",
+        "o": "gte",
+        "v": 10
+      },
+      "matches": false
+    },
+    {
+      "id": "below",
+      "data": {
+        "classes": {
+          "druid": {
+            "levels": 9
+          }
+        }
+      },
+      "filter": {
+        "k": "classes.druid.levels",
+        "o": "lt",
+        "v": 10
+      },
+      "matches": true
+    },
+    {
+      "id": "below",
+      "data": {
+        "classes": {
+          "druid": {
+            "levels": 9
+          }
+        }
+      },
+      "filter": {
+        "k": "classes.druid.levels",
+        "o": "lte",
+        "v": 10
+      },
+      "matches": true
+    },
+    {
+      "id": "met",
+      "data": {
+        "classes": {
+          "druid": {
+            "levels": 10
+          }
+        }
+      },
+      "filter": {
+        "k": "classes.druid.levels",
+        "o": "exact",
+        "v": 10
+      },
+      "matches": true
+    },
+    {
+      "id": "met",
+      "data": {
+        "classes": {
+          "druid": {
+            "levels": 10
+          }
+        }
+      },
+      "filter": {
+        "k": "classes.druid.levels",
+        "o": "gt",
+        "v": 10
+      },
+      "matches": false
+    },
+    {
+      "id": "met",
+      "data": {
+        "classes": {
+          "druid": {
+            "levels": 10
+          }
+        }
+      },
+      "filter": {
+        "k": "classes.druid.levels",
+        "o": "gte",
+        "v": 10
+      },
+      "matches": true
+    },
+    {
+      "id": "met",
+      "data": {
+        "classes": {
+          "druid": {
+            "levels": 10
+          }
+        }
+      },
+      "filter": {
+        "k": "classes.druid.levels",
+        "o": "lt",
+        "v": 10
+      },
+      "matches": false
+    },
+    {
+      "id": "met",
+      "data": {
+        "classes": {
+          "druid": {
+            "levels": 10
+          }
+        }
+      },
+      "filter": {
+        "k": "classes.druid.levels",
+        "o": "lte",
+        "v": 10
+      },
+      "matches": true
+    }
+  ]
+}

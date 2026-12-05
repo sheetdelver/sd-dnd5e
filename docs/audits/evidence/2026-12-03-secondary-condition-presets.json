@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-03",
+  "nativeVersion": "6.1.2",
+  "source": "Installed module/config.mjs from dnd5e-compiled.mjs.map and lang/en.json",
+  "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
+  "method": "Read native literal configuration and English localization. Core14 fromStatusEffect adds the primary and configured secondary statuses; D&D factory selects condition/system.type and optional reference description. Schema default construction and live hooks are not executed. These presets have no levels or additional riders; configured secondary statuses are retained and require concentration qualification before creation.",
+  "rows": [
+    {
+      "id": "incapacitated",
+      "canonicalId": "dnd5eincapacitat",
+      "label": "Incapacitated",
+      "img": "systems/dnd5e/icons/svg/statuses/incapacitated.svg",
+      "secondaryStatuses": [],
+      "riders": [],
+      "levels": null,
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixCRule.JournalEntryPage.4i3G895hy99piand"
+    },
+    {
+      "id": "paralyzed",
+      "canonicalId": "dnd5eparalyzed00",
+      "label": "Paralyzed",
+      "img": "systems/dnd5e/icons/svg/statuses/paralyzed.svg",
+      "secondaryStatuses": [
+        "incapacitated"
+      ],
+      "riders": [],
+      "levels": null,
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixCRule.JournalEntryPage.RnxZoTglPnLc6UPb"
+    },
+    {
+      "id": "petrified",
+      "canonicalId": "dnd5epetrified00",
+      "label": "Petrified",
+      "img": "systems/dnd5e/icons/svg/statuses/petrified.svg",
+      "secondaryStatuses": [
+        "incapacitated"
+      ],
+      "riders": [],
+      "levels": null,
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixCRule.JournalEntryPage.6vtLuQT9lwZ9N299"
+    },
+    {
+      "id": "stunned",
+      "canonicalId": "dnd5estunned0000",
+      "label": "Stunned",
+      "img": "systems/dnd5e/icons/svg/statuses/stunned.svg",
+      "secondaryStatuses": [
+        "incapacitated"
+      ],
+      "riders": [],
+      "levels": null,
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixCRule.JournalEntryPage.EjbXjvyQAMlDyANI"
+    }
+  ]
+}

@@ -1,0 +1,331 @@
+/** Current Sheet + public SDK test seam. All network requests are intercepted. */
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdtempSync,readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {spawnSync} from 'node:child_process';
+import {coreRoot,moduleRoot,option} from './lib/toolchain.mjs';
+const args=process.argv.slice(2),core=coreRoot(args),out=mkdtempSync(join(tmpdir(),'dnd5e-catalog-smoke-'));
+const {build}=createRequire(join(core,'package.json'))('esbuild');
+const browserTools=option(args,'--browser-tools');if(!browserTools)throw Error('--browser-tools required (development-only Playwright installation)');
+const {chromium}=createRequire(join(browserTools,'package.json'))('playwright');
+writeFileSync(join(out,'prepare.ts'),`
+import {writeFileSync} from 'node:fs';
+import {DnD5eAdapter} from ${JSON.stringify(join(moduleRoot,'src/logic/adapter.ts'))};
+import {playerCorpus} from ${JSON.stringify(join(moduleRoot,'src/tests/fixtures/player-corpus.ts'))};
+const adapter=new DnD5eAdapter();
+const rows=playerCorpus().filter(row=>['martial','caster','unknown-mechanics'].includes(row.id));
+const caster=rows.find(row=>row.id==='caster')!;
+(caster.source.system as any).spells={spell1:{value:3},spell2:{value:2},spell3:{value:1}};
+const spell=caster.source.items.find(item=>item.type==='spell') as any;
+spell.system.properties=['vocal','concentration'];spell.system.method='spell';spell.system.prepared=1;
+const cantrip=structuredClone(spell);cantrip._id='CantripProbe';cantrip.name='Practice cantrip';cantrip.system.level=0;cantrip.system.properties=['vocal'];
+const ritual=structuredClone(spell);ritual._id='RitualProbe';ritual.name='Practice ritual';ritual.system.level=2;ritual.system.properties=['ritual'];
+const granted=structuredClone(spell);granted._id='GrantedProbe';granted.name='Granted healing';granted.system.properties=[];
+granted.system.uses={max:'1',spent:0,recovery:[{period:'lr'}]};
+for(const activity of Object.values(granted.system.activities) as any[])activity.consumption={spellSlot:false,targets:[{type:'itemUses',value:'1'}]};
+caster.source.items.push(cantrip,ritual,granted);
+Object.assign(rows[0].source.system.abilities,{str:{value:16},dex:{value:12}});
+rows[0].source.items.push({_id:'scalingAxe',name:'Practice axe',type:'weapon',system:{
+ type:{value:'simpleM'},properties:['lgt','thr'],equipped:true,
+ damage:{base:{number:1,denomination:6,scaling:{mode:'whole',number:1}}},uses:{max:'10',spent:0},
+ activities:{attack:{type:'attack',activation:{type:'action'},damage:{includeBase:true},consumption:{
+  scaling:{allowed:true,max:'3'},targets:[{type:'itemUses',value:'1',scaling:{mode:'amount'}}]
+ }}}
+}} as any);
+rows[0].source.items.push(
+ {_id:'filterClass',name:'Filter class feature',type:'feat',system:{type:{value:'class'},activities:{bonus:{name:'Bonus',type:'utility',activation:{type:'bonus'}}}}},
+ {_id:'filterSpecies',name:'Filter species trait',type:'feat',system:{type:{value:'race'},activities:{reaction:{name:'Reaction',type:'utility',activation:{type:'reaction'}}}}},
+ {_id:'filterFeat',name:'Filter feat',type:'feat',system:{type:{value:'feat'},activities:{other:{name:'Other',type:'utility',activation:{type:'minute',value:1}}}}},
+ {_id:'filterBag',name:'Filter backpack',type:'container',system:{equipped:false}},
+ {_id:'filterRing',name:'Filter ring',type:'equipment',system:{equipped:false,properties:['mgc'],attunement:'required',attuned:false}},
+ {_id:'filterUnknown',name:'Filter unknown',type:'custom',system:{}});
+writeFileSync(${JSON.stringify(join(out,'states.json'))},JSON.stringify(rows.map(row=>({...row,actor:adapter.prepareActorData(row.source,row.context)}))));`);
+const prepared=spawnSync(process.execPath,[join(core,'node_modules/tsx/dist/cli.mjs'),'--tsconfig',join(core,'tsconfig.json'),join(out,'prepare.ts')],{cwd:core,encoding:'utf8'});
+assert.equal(prepared.status,0,prepared.stderr||prepared.stdout);
+const rows=JSON.parse(readFileSync(join(out,'states.json'),'utf8'));
+const bundle=await build({entryPoints:[join(moduleRoot,'tests/browser/catalog-workflow.tsx')],bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',tsconfig:join(core,'tsconfig.json'),define:{'process.env.NODE_ENV':'"production"'},logLevel:'silent'});
+const browser=await chromium.launch({headless:true,executablePath:option(args,'--chromium')}),evidence=[];
+try {
+ for(const width of [390,820,1440]) {
+  const context=await browser.newContext({viewport:{width,height:1000}}),page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',route=>route.request().url()==='http://catalog.invalid/'
+   ?route.fulfill({contentType:'text/html',body:'<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><main class="sdk-module--dnd5e host"><div id="root"></div></main></body></html>'}):route.abort());
+  await page.goto('http://catalog.invalid/');
+  const css=option(args,'--core-css');if(css)await page.addStyleTag({content:readFileSync(css,'utf8')});
+  await page.addStyleTag({content:'body{margin:0}*{box-sizing:border-box}.host{max-width:1200px;margin:auto;padding:16px}'+readFileSync(join(moduleRoot,'assets/dnd5e.css'),'utf8')});
+  await page.addScriptTag({content:bundle.outputFiles[0].text});
+  const select=async name=>{
+   if(width<1024){await page.getByRole('navigation',{name:'Mobile character sections',exact:true}).getByRole('button',{name:/▴/}).click();await page.getByRole('dialog').getByRole('button',{name,exact:true}).click();}
+   else await page.getByRole('navigation',{name:'Character sections',exact:true}).getByRole('button',{name,exact:true}).click();
+  };
+  for(const row of rows){
+   await page.evaluate(actor=>window.catalogFixture.render(actor),row.actor);
+   await page.locator('.dnd-hp-panel').waitFor();
+   const hp=await page.locator('.dnd-hp-panel').elementHandle();
+   for(const tab of ['Actions','Spells','Inventory','Features & Traits','Background','Notes','Effects','Overview']){
+    await select(tab);
+    assert.equal(await hp.evaluate(node=>node.isConnected),true,'Statistics stay mounted across tabs');
+    assert.equal(await page.locator('.dnd-sheet-abilities').isVisible(),width>=1024||tab==='Overview','Mobile abilities stay on Overview');
+    if(['martial','caster'].includes(row.id)&&['Inventory','Spells','Features & Traits','Effects'].includes(tab)) await page.screenshot({path:join(out,`${width}-${row.id}-${tab.toLowerCase().replaceAll(' ','-')}.png`),fullPage:true});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${row.id}/${width}/${tab}: overflow`);
+   }
+   if(row.id==='martial') {
+    const chooseFilter=async (name,label)=>page.getByRole('navigation',{name,exact:true}).getByRole('button',{name:label,exact:true}).click();
+    await select('Actions');
+    const actionCount=await page.locator('.dnd-section-list .dnd-list-name').count();
+    await chooseFilter('Actions filters','Attack');
+    assert.equal(await page.getByRole('button',{name:'View Filter class feature · Bonus',exact:true}).count(),0);
+    assert.equal(await page.getByRole('button',{name:'View Practice axe · attack',exact:true}).count(),1);
+    for(const [filter,title] of [['Action','Practice axe · attack'],['Bonus Action','Filter class feature · Bonus'],['Reaction','Filter species trait · Reaction'],['Other','Filter feat · Other'],['Limited Use','Practice axe · attack']]){
+     await chooseFilter('Actions filters',filter);assert.equal(await page.getByRole('button',{name:'View '+title,exact:true}).count(),1);
+    }
+    await chooseFilter('Actions filters','All');assert.equal(await page.locator('.dnd-section-list .dnd-list-name').count(),actionCount);
+    await page.screenshot({path:join(out,`${width}-action-filters.png`),fullPage:true});
+    await select('Inventory');
+    await chooseFilter('Inventory filters','Equipment');assert.equal(await page.getByRole('button',{name:'View Practice axe',exact:true}).count(),1);
+    assert.equal(await page.getByRole('button',{name:'View Filter backpack',exact:true}).count(),0);
+    await chooseFilter('Inventory filters','Backpack');assert.equal(await page.getByRole('button',{name:'View Filter backpack',exact:true}).count(),1);
+    await chooseFilter('Inventory filters','Attunement');assert.equal(await page.getByRole('button',{name:'View Filter ring',exact:true}).count(),1);
+    await page.getByRole('searchbox',{name:'Search inventory',exact:true}).fill('missing item');
+    assert.equal(await page.getByRole('button',{name:'View Filter ring',exact:true}).count(),0);
+    await page.getByRole('searchbox',{name:'Search inventory',exact:true}).fill('');
+    assert.equal(await page.getByRole('button',{name:'View Filter ring',exact:true}).count(),1);
+    await chooseFilter('Inventory filters','Other');assert.equal(await page.getByRole('button',{name:'View Filter unknown',exact:true}).count(),1);
+    await chooseFilter('Inventory filters','All');
+    await select('Features & Traits');
+    for(const [filter,title] of [['Class Features','Filter class feature'],['Species Traits','Filter species trait'],['Feats','Filter feat']]){
+     await chooseFilter('Features & Traits filters',filter);
+     for(const name of ['Filter class feature','Filter species trait','Filter feat'])assert.equal(await page.getByRole('button',{name:'View '+name,exact:true}).count(),name===title?1:0);
+    }
+    await chooseFilter('Features & Traits filters','All');
+    await select('Background');
+    await chooseFilter('Background filters','Background');assert.equal(await page.getByRole('heading',{name:'Biography',exact:true}).count(),1);assert.equal(await page.getByRole('heading',{name:'Eyes',exact:true}).count(),0);
+    await chooseFilter('Background filters','Characteristics');assert.equal(await page.getByRole('heading',{name:'Personality traits',exact:true}).count(),1);assert.equal(await page.getByRole('heading',{name:'Biography',exact:true}).count(),0);
+    await chooseFilter('Background filters','Appearance');assert.equal(await page.getByRole('heading',{name:'Eyes',exact:true}).count(),1);assert.equal(await page.getByRole('heading',{name:'Personality traits',exact:true}).count(),0);
+    await select('Notes');
+    for(const [filter,title] of [['Orgs','Organizations'],['Allies','Allies'],['Enemies','Enemies'],['Backstory','Backstory'],['Other','Other notes']]){
+     await chooseFilter('Notes filters',filter);assert.equal(await page.locator('.dnd-narrative h2').count(),1);assert.equal(await page.getByRole('heading',{name:title,exact:true}).count(),1);
+    }
+    await chooseFilter('Notes filters','All');assert.equal(await page.locator('.dnd-narrative h2').count(),5);
+    await select('Overview');
+   }
+   if(row.id==='caster') {
+    await select('Spells');
+    const filters=page.getByRole('navigation',{name:'Spell filters'});
+    await filters.getByRole('button',{name:'Cantrips',exact:true}).click();
+    assert.equal(await page.getByRole('button',{name:'View Practice cantrip',exact:true}).count(),1);
+    assert.equal(await page.getByRole('button',{name:/^Cast /}).count(),0,'Cantrips have no Cast button');
+    await filters.getByRole('button',{name:'Concentration',exact:true}).click();
+    assert.equal(await page.getByRole('button',{name:'View Context spell',exact:true}).count(),1);
+    assert.equal(await page.getByRole('button',{name:'View Practice ritual',exact:true}).count(),0);
+    await filters.getByRole('button',{name:'Ritual',exact:true}).click();
+    assert.equal(await page.getByRole('button',{name:'View Practice ritual',exact:true}).count(),1);
+    await filters.getByRole('button',{name:'Level 1',exact:true}).click();
+    const slots=page.getByRole('group',{name:'Level 1 slots',exact:true});
+    assert.equal(await slots.getByRole('button').count(),4);
+    assert.equal(await slots.locator('[aria-pressed="true"]').count(),1);
+    await slots.getByTitle('Spend one slot',{exact:true}).first().click();
+    await page.waitForFunction(()=>document.querySelectorAll('[aria-label="Level 1 slots"] [aria-pressed="true"]').length===2);
+    assert.equal(await page.getByRole('dialog').count(),0,'Slot edits do not open a modal');
+    await slots.getByTitle('Restore one slot',{exact:true}).first().click();
+    await page.waitForFunction(()=>document.querySelectorAll('[aria-label="Level 1 slots"] [aria-pressed="true"]').length===1);
+    const castButton=page.getByRole('button',{name:'Cast Context spell',exact:true});
+    // Spend the remaining base slots while higher levels remain available.
+    for(let remaining=3;remaining>0;remaining--){
+     await slots.getByTitle('Spend one slot',{exact:true}).first().click();
+     await page.waitForFunction(n=>document.querySelectorAll('[aria-label="Level 1 slots"] [aria-pressed="true"]').length===n,5-remaining);
+    }
+    assert.equal(await castButton.isDisabled(),true,'Exhausted base Cast is disabled despite available higher levels');
+    const useButton=page.getByRole('button',{name:'Use Granted healing',exact:true});
+    assert.equal(await useButton.isEnabled(),true,'Granted use is independent of slot exhaustion');
+    await page.evaluate(()=>{window.catalogFixture.consumptionMode='limited';window.catalogFixture.operations=[];window.catalogFixture.holdCast=true;});
+    await useButton.click();await useButton.locator('.dnd-cast-spinner').waitFor();
+    assert.equal(await page.getByRole('dialog').count(),0,'Use keeps loading in the button');
+    await page.waitForFunction(()=>!!window.catalogFixture.releaseCast);
+    await page.evaluate(()=>window.catalogFixture.releaseCast());
+    await page.getByText(/Granted healing.*use spent/).waitFor();
+    assert.equal(await useButton.isDisabled(),true,'Spent daily use disables the button');
+    assert.deepEqual(await page.evaluate(()=>window.catalogFixture.operations.map(o=>[o.action,o.slot])),[['review',''],['execute',undefined]]);
+    for(let consumed=4;consumed>1;consumed--){
+     await slots.getByTitle('Restore one slot',{exact:true}).first().click();
+     await page.waitForFunction(n=>document.querySelectorAll('[aria-label="Level 1 slots"] [aria-pressed="true"]').length===n,consumed-1);
+    }
+    assert.equal(await castButton.isEnabled(),true,'Restored slots re-enable Cast');
+    assert.equal(await useButton.isDisabled(),true,'Restoring slots does not restore a daily use');
+    await page.evaluate(()=>{window.catalogFixture.failSlot=true;});
+    await slots.getByTitle('Spend one slot',{exact:true}).first().click();
+    await slots.getByRole('alert').waitFor();
+    assert.equal(await slots.locator('[aria-pressed="true"]').count(),1,'Failed slot writes retain the counter');
+    await page.evaluate(()=>{window.catalogFixture.failSlot=false;});
+    await slots.getByTitle('Spend one slot',{exact:true}).first().click();
+    await page.waitForFunction(()=>document.querySelectorAll('[aria-label="Level 1 slots"] [aria-pressed="true"]').length===2);
+    await slots.getByTitle('Restore one slot',{exact:true}).first().click();
+    await page.waitForFunction(()=>document.querySelectorAll('[aria-label="Level 1 slots"] [aria-pressed="true"]').length===1);
+    await page.evaluate(()=>{
+     window.catalogFixture.consumptionMode='simple';window.catalogFixture.operations=[];window.catalogFixture.holdCast=true;
+     window.castModalCount=0;const show=HTMLDialogElement.prototype.showModal;
+     HTMLDialogElement.prototype.showModal=function(){window.castModalCount++;return show.call(this);};
+    });
+    await page.getByRole('button',{name:'Cast Context spell',exact:true}).click();
+    await page.getByRole('button',{name:'Cast Context spell',exact:true}).locator('.dnd-cast-spinner').waitFor();
+    assert.equal(await page.getByRole('dialog').count(),0,'Cast spinner stays in the row');
+    await page.waitForFunction(()=>!!window.catalogFixture.releaseCast);
+    await page.evaluate(()=>window.catalogFixture.releaseCast());
+    await page.getByText(/Context spell.*slot spent/).waitFor();
+    assert.equal(await page.evaluate(()=>window.castModalCount),0,'Ordinary cast never opens a dialog');
+    assert.deepEqual(await page.evaluate(()=>window.catalogFixture.operations.map(o=>o.action)),['review','execute'],'One gesture reviews and executes once');
+    await page.evaluate(()=>{window.catalogFixture.consumptionMode='complex';window.catalogFixture.operations=[];});
+    await page.getByRole('button',{name:'Cast Context spell',exact:true}).click();
+    const dialog=page.getByRole('dialog');
+    await dialog.getByRole('button',{name:'Apply listed changes',exact:true}).waitFor();
+    assert.deepEqual(await page.evaluate(()=>window.catalogFixture.operations.map(o=>o.action)),['review'],'Extra costs require explicit review');
+    await dialog.getByRole('button',{name:'Cancel review',exact:true}).click();
+    await page.evaluate(()=>{window.catalogFixture.consumptionMode='lost';window.catalogFixture.operations=[];});
+    await page.getByRole('button',{name:'Cast Context spell',exact:true}).click();
+    await dialog.getByRole('alert').waitFor();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button',{name:'Cast Context spell',exact:true}).click();
+    await dialog.getByRole('button',{name:'Check status',exact:true}).click();
+    await page.getByText(/Context spell.*slot spent/).waitFor();
+    assert.deepEqual(await page.evaluate(()=>window.catalogFixture.operations.map(o=>o.action)),['review','execute','status'],'Lost acknowledgement is recovered without another execution');
+    await filters.getByRole('button',{name:'All',exact:true}).click();
+    assert.ok(await page.getByRole('button',{name:'View Context spell',exact:true}).evaluate(n=>n.getBoundingClientRect().width)>120,'Spell names retain readable width beside Cast');
+    await page.screenshot({path:join(out,`${width}-spell-controls.png`),fullPage:true});
+    await select('Overview');
+   }
+   const button=page.getByRole('button',{name:'Roll Wisdom Check',exact:true});
+   if(row.id==='unknown-mechanics')assert.equal(await button.isDisabled(),true,'Unresolved check bonus stays unavailable');
+   else {
+    const count=await page.evaluate(()=>window.catalogFixture.calls.length);
+    await button.click();await page.getByRole('dialog').waitFor();
+    await page.getByRole('dialog').getByRole('button',{name:'Normal',exact:true}).click();
+    await page.waitForFunction(n=>window.catalogFixture.calls.length===n+1,count);
+    const call=await page.evaluate(()=>window.catalogFixture.calls.at(-1));
+    assert.equal(call.type,'catalog-check');assert.equal(call.key,'ability:wis');assert.ok(call.formula);
+    await page.getByRole('dialog').waitFor({state:'hidden'});
+   }
+   evidence.push({id:row.id,width,tabs:8,persistentStatistics:true,rollAvailable:row.id!=='unknown-mechanics'});
+   if(row.id==='martial'){
+    await select('Inventory');
+    const itemButton=page.getByRole('button',{name:'View Practice axe',exact:true});
+    await itemButton.click();
+    const inspector=page.getByRole('dialog');
+    await inspector.waitFor();
+    assert.ok(await inspector.locator('.dnd-inspector-summary').getByRole('button',{name:/Roll/}).count(),'Play summary retains executable action descriptors');
+    for(const name of ['Actions (1)','Details']) {
+     await inspector.getByRole('button',{name,exact:true}).click();
+     await page.screenshot({path:join(out,`${width}-inspector-${name.split(' ')[0].toLowerCase()}.png`),fullPage:true});
+    }
+    await page.keyboard.press('Escape');
+    await inspector.waitFor({state:'hidden'});
+    assert.equal(await itemButton.evaluate(node=>node===document.activeElement),true,'Inspector restores opener focus');
+    await select('Actions');
+    await page.getByRole('button',{name:'Roll Practice axe · Damage formula',exact:true}).click();
+    const dialog=page.getByRole('dialog');
+    await dialog.getByLabel('Weapon setup',{exact:true}).selectOption('thrown-offhand');
+    await dialog.getByLabel('Amount (roll only)',{exact:true}).selectOption('2');
+    await page.screenshot({path:join(out,`${width}-combined-roll.png`),fullPage:true,animations:'disabled'});
+    const count=await page.evaluate(()=>window.catalogFixture.calls.length);
+    await dialog.getByRole('button',{name:'Normal',exact:true}).click();
+    await page.waitForFunction(n=>window.catalogFixture.calls.length===n+1,count);
+    const call=await page.evaluate(()=>window.catalogFixture.calls.at(-1));
+    assert.equal(call.type,'catalog-formula');assert.equal(call.options.attackMode,'thrown-offhand');assert.equal(call.options.scaling,'2');
+    assert.ok(call.formula?.startsWith('2d6'));assert.equal(Object.hasOwn(call.options,'formula'),false);
+    await dialog.waitFor({state:'hidden'});
+   }
+  }
+  await page.evaluate(actor=>window.catalogFixture.render(actor,false),rows[0].actor);
+  assert.equal(await page.getByRole('button',{name:'Roll Wisdom Check',exact:true}).isDisabled(),true,'Non-owner cannot roll');
+  assert.equal(await page.getByRole('button',{name:'Short rest',exact:true}).isDisabled(),true);
+  assert.equal(await page.getByRole('navigation',{name:'Page navigation',exact:true}).count(),1,'Module retains one SDK header; host owns its routing');
+  // Character appearance persists in Actor flags and cannot bleed to another sheet.
+  await page.evaluate(actor=>{
+   actor.flags={...actor.flags,_sheet_delver:{theme:'cleric'}};
+   window.appearanceActor=actor;
+   window.catalogFixture.render(actor);
+   localStorage.setItem('_sheet_delver.theme','"wizard"');
+  },rows[0].actor);
+  const sheet=page.locator('.dnd-character-sheet');
+  assert.equal(await sheet.getAttribute('data-theme'),'cleric');
+  await page.getByRole('button',{name:'Theme',exact:true}).click();
+  await page.evaluate(()=>{
+   document.body.dataset.sdAppearance='dark';
+   document.body.style.setProperty('--sd-ui-surface-raised','#1c3048');
+   document.body.style.setProperty('--sd-ui-text','#f1f5fb');
+  });
+  assert.equal(await page.locator('.dnd-appearance-modal').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(28, 48, 72)','Chooser follows Core dark surface');
+  assert.equal(await sheet.evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(72, 83, 98)','Default sheet follows the dark Cleric palette');
+  assert.equal(await page.locator('.dnd-theme-choice[data-theme="cleric"]').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(72, 83, 98)','Default previews follow the dark Cleric palette');
+  assert.equal(await page.locator('.dnd-sheet-ability').first().evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(41, 53, 66)','Default ability card uses dark Cleric surface');
+  const palettes=await page.locator('.dnd-theme-choice').evaluateAll(nodes=>nodes.map(node=>({
+   canvas:getComputedStyle(node).backgroundColor,card:getComputedStyle(node.querySelector('.dnd-theme-preview')).backgroundColor
+  })));
+  assert.equal(new Set(palettes.map(p=>p.card)).size,12,'Dark panels retain twelve class palettes');
+  const brightness=color=>color.match(/[\d.]+/g).slice(0,3).reduce((sum,n,i)=>sum+Number(n)*[.2126,.7152,.0722][i],0);
+  assert.ok(palettes.every(p=>brightness(p.canvas)>brightness(p.card)),'Each dark canvas is lighter than its cards');
+  await page.screenshot({path:join(out,`${width}-chooser-core-dark.png`),fullPage:true,animations:'disabled'});
+  await page.evaluate(()=>{
+   document.body.dataset.sdAppearance='light';
+   document.body.style.setProperty('--sd-ui-surface-raised','#fafdff');
+   document.body.style.setProperty('--sd-ui-text','#17283c');
+  });
+  assert.equal(await page.locator('.dnd-appearance-modal').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(250, 253, 255)','Chooser reacts to Core light surface');
+  assert.equal(await sheet.evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(242, 239, 232)','Default sheet reacts to Core light');
+  const chooserColor = await page.locator('.dnd-appearance-modal').evaluate(node=>getComputedStyle(node).backgroundColor);
+  const textColor = selector => page.locator(selector).first().evaluate(node=>getComputedStyle(node).color);
+  const clericPreview = '.dnd-theme-choice[data-theme="cleric"] .dnd-theme-preview strong';
+  const bardPreview = '.dnd-theme-choice[data-theme="bard"] .dnd-theme-preview strong';
+  const statButton = '.dnd-sheet-ability strong .dnd-catalog-roll';
+  assert.notEqual(await textColor(clericPreview),await textColor(bardPreview),'Dark preview must not inherit light-sheet text');
+  assert.notEqual(await textColor('.dnd-theme-choice[data-theme="bard"]'),await textColor(bardPreview),'Canvas label and dark card use separate foregrounds');
+  assert.equal(await page.locator('.dnd-theme-choice[data-theme="bard"]').evaluate(n=>getComputedStyle(n).backgroundColor),await sheet.evaluate(n=>getComputedStyle(n).backgroundColor),'Preview exterior matches the sheet canvas');
+  assert.equal(await textColor(statButton),await textColor(clericPreview),'Light sheet values match its preview');
+  await page.screenshot({path:join(out,`${width}-appearance-light.png`),fullPage:true,animations:'disabled'});
+  await page.getByRole('button',{name:'Rogue theme',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('.dnd-character-sheet').dataset.theme==='rogue');
+  assert.equal(await textColor(statButton),await textColor('.dnd-theme-choice[data-theme="rogue"] .dnd-theme-preview strong'),'Dark sheet values match its preview');
+  assert.notEqual(await textColor(clericPreview),await textColor(bardPreview),'Light preview retains its own palette inside a dark sheet');
+  assert.equal(await page.locator('.dnd-appearance-modal').evaluate(node=>getComputedStyle(node).backgroundColor),chooserColor,'Chooser frame remains neutral when theme changes');
+  await page.getByRole('dialog').getByLabel('Surface',{exact:true}).selectOption('dark');
+  await page.waitForFunction(()=>document.querySelector('.dnd-character-sheet').dataset.appearance==='dark');
+  await page.screenshot({path:join(out,`${width}-appearance.png`),fullPage:true,animations:'disabled'});
+  await page.getByRole('dialog').getByRole('button',{name:'Done',exact:true}).click();
+  await page.evaluate(actor=>{
+   actor.flags={...actor.flags,_sheet_delver:{theme:'bard',appearance:'light'}};
+   window.catalogFixture.render(actor);
+  },rows[1].actor);
+  await page.waitForFunction(()=>document.querySelector('.dnd-character-sheet').dataset.theme==='bard');
+  assert.equal(await sheet.getAttribute('data-appearance'),'light');
+  await page.evaluate(()=>document.body.dataset.sdAppearance='dark');
+  assert.equal(await sheet.evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(242, 239, 232)','Explicit Light overrides host dark');
+  await page.evaluate(()=>document.body.dataset.sdAppearance='light');
+  await page.evaluate(()=>window.catalogFixture.render(window.appearanceActor));
+  await page.waitForFunction(()=>document.querySelector('.dnd-character-sheet').dataset.theme==='rogue');
+  assert.equal(await sheet.getAttribute('data-appearance'),'dark');
+  assert.equal(await sheet.evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(32, 37, 47)','Explicit Dark retains Rogue palette over host light');
+  await page.evaluate(()=>{window.catalogFixture.failAppearance=true});
+  await page.getByRole('button',{name:'Theme',exact:true}).click();
+  await page.getByRole('button',{name:'Wizard theme',exact:true}).click();
+  assert.match(await page.getByRole('alert').innerText(),/Appearance save failed/);
+  assert.equal(await sheet.getAttribute('data-theme'),'rogue','Failed save must retain saved theme');
+  await page.evaluate(()=>{window.catalogFixture.failAppearance=false});
+  await page.getByRole('button',{name:'Wizard theme',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('.dnd-character-sheet').dataset.theme==='wizard');
+  await page.getByRole('dialog').getByRole('button',{name:'Done',exact:true}).click();
+  await page.evaluate(()=>window.catalogFixture.render(window.appearanceActor,false));
+  await page.getByRole('button',{name:'Theme',exact:true}).click();
+  assert.equal(await page.getByRole('button',{name:'Rogue theme',exact:true}).isDisabled(),true);
+  assert.equal(await page.getByRole('dialog').getByLabel('Surface',{exact:true}).isDisabled(),true);
+  await page.getByRole('dialog').getByRole('button',{name:'Done',exact:true}).click();
+  assert.equal(await page.evaluate(()=>window.catalogFixture.writes.filter(path=>path.includes(':flags.')).length),3);
+  assert.deepEqual(await page.evaluate(()=>window.catalogFixture.writes.filter(path=>path.includes(':system.spells.')).map(path=>path.split(':').at(-1))),['2','3','2','1','0','1','2','3','2','3']);
+  assert.deepEqual(errors,[]);
+  await page.screenshot({path:join(out,`${width}.png`),fullPage:true});
+  await context.close();
+ }
+} finally {await browser.close();}
+writeFileSync(join(out,'evidence.json'),JSON.stringify({method:'Current Sheet with mock SDK, isolated network; not native/host acceptance.',results:evidence},null,2));
+process.stdout.write(JSON.stringify({artifacts:out,cases:evidence.length,result:'PASS'},null,2)+'\n');
