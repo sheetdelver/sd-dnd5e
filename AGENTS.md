@@ -93,6 +93,17 @@ across the sheet rather than stopping after one tab. Biography, characteristics 
 spell loading was user-verified; enchantment application was not. This UI pass
 does not raise rule-coverage estimates or close native enchantment acceptance.
 
+## Appearance and interaction refinement
+
+December5 user selected ADR-0008 after the authenticated Beyond interaction audit,
+then clarified appearance belongs to each character and stays in its sheet.
+Continue on the existing feature branch. Save theme/surface through public SDK
+Actor mutations, preserving character ownership and visible failure handling.
+Do not add a generic Settings tab for appearance. SDK tabs remain available for
+future general D&D settings, with Core-owned panel styling. Shared visual changes span tabs and
+modals. Cast/use/rest simplification retains journal validation and uncertainty
+recovery; do not equate spending with target/roll execution. No new coverage claim.
+
 ## Current UI refinement
 
 December 4 user selected ADR-0007 after the live Beyond/Foundry/SheetDelver visual

@@ -45,7 +45,7 @@ export default function MobileHeader({ actor, derived, foundryUrl,onRoll }: Prop
     const ac=armorClassProjection(derived);
     const inspiration = derived.inspiration ?? false;
     const { openModal } = useModal();
-    const [theme, setTheme] = useSheetSetting<string>('theme', 'paladin');
+    const [theme] = useSheetSetting<string>('theme', 'paladin');
 
     return (
         <header style={{ background: 'var(--surface-header)' }}>
@@ -93,7 +93,7 @@ export default function MobileHeader({ actor, derived, foundryUrl,onRoll }: Prop
                         {/* THEME button — opens ThemeModal */}
                         <button
                             type="button"
-                            onClick={() => openModal('theme', { current: theme, onSelect: setTheme })}
+                            onClick={() => openModal('theme', { current: theme })}
                             style={{
                                 fontSize: '8px',
                                 padding: '1px 6px',

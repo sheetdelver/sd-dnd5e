@@ -1,5 +1,28 @@
 # D&D 5e module architecture
 
+## Appearance preferences
+
+ADR-0008 keeps appearance in the character sheet's Theme dialog. Theme and
+light/dark surface are character-owned `flags._sheet_delver.theme` and
+`flags._sheet_delver.appearance`. Existing character themes remain authoritative;
+characters without a saved theme use their class default. Unscoped legacy browser
+appearance values are ignored because they cannot identify a character.
+
+The chooser previews stat tiles and stays open for comparison. Owners save through
+public SDK Actor mutations, which preserve permission checks and reject failures.
+A failed save remains visible without changing the selected theme or falling back
+to a global browser setting. Late saves cannot update another displayed character.
+Other legacy sheet settings retain their existing behavior. Theme default preserves
+the class surface; Light and Dark override only that character's surface.
+
+No generic D&D Settings tab is registered for character appearance. SDK settings
+panels remain available for future genuinely general D&D settings; there is no
+reason to register an empty panel or change Core's mechanism.
+
+The sheet uses original CSS frames and stat silhouettes, existing licensed fonts
+and shared focus/disabled controls. Core's world background and settings surface
+are not replaced. Further casting/rest flow changes remain ADR-0008 checkpoints.
+
 ## Play presentation
 
 ADR-0007 refines the existing catalog sheet without changing rule or command

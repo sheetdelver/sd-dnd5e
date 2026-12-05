@@ -25,7 +25,7 @@ export default function Header({ actor, derived, foundryUrl }: Props) {
     const imgSrc = resolveImage(actor.img ?? '', foundryUrl);
     const facts = characterFactsProjection(derived);
     const { openModal } = useModal();
-    const [theme, setTheme] = useSheetSetting<string>('theme', 'paladin');
+    const [theme] = useSheetSetting<string>('theme', 'paladin');
 
     return (
         <header style={{
@@ -76,7 +76,7 @@ export default function Header({ actor, derived, foundryUrl }: Props) {
                         {/* THEME button — opens ThemeModal */}
                         <button
                             type="button"
-                            onClick={() => openModal('theme', { current: theme, onSelect: setTheme })}
+                            onClick={() => openModal('theme', { current: theme })}
                             style={{
                                 fontSize: '9px',
                                 padding: '2px 8px',

@@ -78,6 +78,7 @@ export default function MobileView({
     const [activeTab, setActiveTab] = useState<MobileTab>('abilities');
     const [menuOpen, setMenuOpen] = useState(false);
     const [theme] = useSheetSetting<string>('theme', 'paladin');
+    const [appearance] = useSheetSetting<string>('appearance', 'theme');
 
     /**
      * Renders the content for the currently active mobile tab.
@@ -112,7 +113,7 @@ export default function MobileView({
 
     return (
         <ModalProvider>
-        <div data-theme={theme} style={{
+        <div data-theme={theme} data-appearance={appearance} style={{
             fontFamily: 'var(--font-body)',
             background: 'var(--surface-bg)',
             color: 'var(--text-primary)',

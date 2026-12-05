@@ -100,6 +100,46 @@ try {
   assert.equal(await page.getByRole('button',{name:'Roll Wisdom Check',exact:true}).isDisabled(),true,'Non-owner cannot roll');
   assert.equal(await page.getByRole('button',{name:'Short rest',exact:true}).isDisabled(),true);
   assert.equal(await page.getByRole('navigation',{name:'Page navigation',exact:true}).count(),1,'Module retains one SDK header; host owns its routing');
+  // Character appearance persists in Actor flags and cannot bleed to another sheet.
+  await page.evaluate(actor=>{
+   actor.flags={...actor.flags,_sheet_delver:{theme:'cleric'}};
+   window.appearanceActor=actor;
+   window.catalogFixture.render(actor);
+   localStorage.setItem('_sheet_delver.theme','"wizard"');
+  },rows[0].actor);
+  const sheet=page.locator('.dnd-character-sheet');
+  assert.equal(await sheet.getAttribute('data-theme'),'cleric');
+  await page.getByRole('button',{name:'Theme',exact:true}).click();
+  await page.getByRole('button',{name:'Rogue theme',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('.dnd-character-sheet').dataset.theme==='rogue');
+  await page.getByRole('dialog').getByLabel('Surface',{exact:true}).selectOption('dark');
+  await page.waitForFunction(()=>document.querySelector('.dnd-character-sheet').dataset.appearance==='dark');
+  await page.screenshot({path:join(out,`${width}-appearance.png`),fullPage:true,animations:'disabled'});
+  await page.getByRole('dialog').getByRole('button',{name:'Done',exact:true}).click();
+  await page.evaluate(actor=>{
+   actor.flags={...actor.flags,_sheet_delver:{theme:'bard',appearance:'light'}};
+   window.catalogFixture.render(actor);
+  },rows[1].actor);
+  await page.waitForFunction(()=>document.querySelector('.dnd-character-sheet').dataset.theme==='bard');
+  assert.equal(await sheet.getAttribute('data-appearance'),'light');
+  await page.evaluate(()=>window.catalogFixture.render(window.appearanceActor));
+  await page.waitForFunction(()=>document.querySelector('.dnd-character-sheet').dataset.theme==='rogue');
+  assert.equal(await sheet.getAttribute('data-appearance'),'dark');
+  await page.evaluate(()=>{window.catalogFixture.failAppearance=true});
+  await page.getByRole('button',{name:'Theme',exact:true}).click();
+  await page.getByRole('button',{name:'Wizard theme',exact:true}).click();
+  assert.match(await page.getByRole('alert').innerText(),/Appearance save failed/);
+  assert.equal(await sheet.getAttribute('data-theme'),'rogue','Failed save must retain saved theme');
+  await page.evaluate(()=>{window.catalogFixture.failAppearance=false});
+  await page.getByRole('button',{name:'Wizard theme',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('.dnd-character-sheet').dataset.theme==='wizard');
+  await page.getByRole('dialog').getByRole('button',{name:'Done',exact:true}).click();
+  await page.evaluate(()=>window.catalogFixture.render(window.appearanceActor,false));
+  await page.getByRole('button',{name:'Theme',exact:true}).click();
+  assert.equal(await page.getByRole('button',{name:'Rogue theme',exact:true}).isDisabled(),true);
+  assert.equal(await page.getByRole('dialog').getByLabel('Surface',{exact:true}).isDisabled(),true);
+  await page.getByRole('dialog').getByRole('button',{name:'Done',exact:true}).click();
+  assert.equal(await page.evaluate(()=>window.catalogFixture.writes.length),3);
   assert.deepEqual(errors,[]);
   await page.screenshot({path:join(out,`${width}.png`),fullPage:true});
   await context.close();

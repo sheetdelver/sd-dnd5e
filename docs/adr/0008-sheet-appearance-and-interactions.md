@@ -1,0 +1,81 @@
+# ADR-0008: Sheet appearance and play interactions
+
+**Status:** Accepted — implementation in checkpoints
+**Date:** 2026-12-05
+
+## Evidence and decision
+
+The owner-authorized Beyond review of Spurt (character 149468806) inspected
+appearance galleries, light/dark mode, casting, upcasting, limited uses, inventory,
+conditions, rest controls and mobile panels. Ordinary casts and limited uses acted
+directly; the tested resources were restored. Rest selection was inspected without
+completing a rest. This extends ADR-0007's public, read-only comparison; it does not
+invalidate its implemented layout or claim native rules parity.
+
+Keep the accepted SheetDelver layout, persistent statistics, prominent tabs, shared
+SDK navigation and modal convention. Improve the shared visual language and action
+hierarchy across all tabs rather than adding isolated per-field treatments. Use
+original CSS/vector geometry and existing licensed fonts; do not copy Beyond art.
+Rules and command descriptors remain the source of behavior. Server authorization,
+fresh-state validation, the command journal and uncertain-write recovery remain.
+
+## Checkpoints
+
+1. Shared visual foundation and character appearance: stat frames, typography,
+   controls, panel/inspector treatment and real theme previews. The sheet’s Theme
+   chooser saves each character’s theme and surface independently.
+2. Cast/use flows: relevant choices, action-specific labels, concise feedback and
+   one meaningful commit where the existing operation semantics permit. Preview
+   internally for simple costs; show destructive/complex or unresolved changes.
+   Do not silently combine resource spending, rolling and target application.
+3. Cohesive rest surface: preselected rest type, relevant recovery choices and
+   hit-die access in context, retaining edition/configuration and failure behavior.
+4. Shared inspectors and management: play-first details, counters, searchable
+   picking, direct editing and inline recoverable errors across document types.
+5. Appearance/responsive review: martial and caster, light/dark, desktop/phone,
+   keyboard, busy/error/reconnect. Preserve every covered command and variant.
+
+## Preference ownership
+
+Character appearance stays in the sheet’s Theme dialog. Existing character theme
+flags remain authoritative, with a class default when absent. Theme and surface
+save through public SDK Actor mutations; preserve ownership checks, report failed
+writes and retain the last successful selection. Do not use a browser/world-wide
+appearance fallback or overwrite other characters. Theme default retains class
+surface choices. No SDK floor increase or new server preference service.
+
+The initially proposed general Settings panel and browser/world override were
+withdrawn after the user clarified character ownership. No such panel is shipped.
+SDK tabs remain the mechanism for future general D&D settings; add a panel when
+there are actual general controls, not an empty placeholder.
+
+Backdrops and additional portrait-frame choices require deciding how they compose
+with Core's world background. They are a later appearance checkpoint, not permission
+to replace that host behavior or add asset downloads/uploads implicitly.
+
+## Boundaries and acceptance
+
+No Core/sibling changes, rules coverage increase, release/version bump, native
+browser runtime or resurrection of deferred scene/timer/Bastion work. Styling must
+not conceal unsupported data, disable access to variants or change authorization.
+Use shared-component checks and visual inspection rather than per-field matrices.
+Record actual implementation, automated checks and operator acceptance separately.
+
+
+## Checkpoint 1 — December 5
+
+Shared sheet/inspector controls use original double-line frames, an AC shield,
+ability-score medallions, accent tabs and consistent focus/disabled states. The
+quick chooser previews stat tiles and edits the character’s theme and independent
+surface. General Settings registration and manifest preferences were removed
+before commit following the scope clarification. Existing versions/floors remain.
+
+The earlier world-wide prototype passed isolated typing, package and browser
+checks but is superseded. The corrected character-specific implementation passed explicit543-file typing,
+isolated module validation/dry bundles and nine mounted character/viewport cases,
+including saved choices, character isolation, permissions and failed saves.
+Desktop and phone screenshots were reviewed; test browsers were closed. These
+are isolated fixtures, not native command or operator acceptance.
+Operator visual review remains pending. Checkpoints2–5 remain open; resource
+spending, rests and inventory execution have not been simplified here. No rules
+coverage estimate changed. Backdrop/frame options remain a later decision.

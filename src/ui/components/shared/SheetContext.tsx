@@ -1,6 +1,7 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useSDK, useDocumentMutation } from '@sheet-delver/sdk/react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 /**
  * Sheet-level context — exposes the actor + onUpdate to nested components,
@@ -27,6 +28,7 @@ interface SheetContextValue {
     foundryUrl: string | undefined;
     settings: SettingsMap;
     setSetting: (key: string, value: unknown) => void;
+    saveAppearance: (key: 'theme' | 'appearance', value: string) => Promise<void>;
 }
 
 const SheetContext = createContext<SheetContextValue | null>(null);
@@ -75,13 +77,17 @@ function readActorSettings(actor: Record<string, any> | null): SettingsMap {
 function readLocalStorage(): SettingsMap {
     if (typeof window === 'undefined') return {};
     const out: SettingsMap = {};
-    for (let i = 0; i < window.localStorage.length; i++) {
-        const k = window.localStorage.key(i);
-        if (!k || !k.startsWith(`${FLAG_NAMESPACE}.`)) continue;
-        const raw = window.localStorage.getItem(k);
-        if (raw === null) continue;
-        try { out[k.slice(FLAG_NAMESPACE.length + 1)] = JSON.parse(raw); } catch { /* noop */ }
-    }
+    try {
+        for (let i = 0; i < window.localStorage.length; i++) {
+            const k = window.localStorage.key(i);
+            if (!k || !k.startsWith(`${FLAG_NAMESPACE}.`)) continue;
+            // Old browser-wide appearance fallback cannot identify a character.
+            if (k === `${FLAG_NAMESPACE}.theme` || k === `${FLAG_NAMESPACE}.appearance`) continue;
+            const raw = window.localStorage.getItem(k);
+            if (raw === null) continue;
+            try { out[k.slice(FLAG_NAMESPACE.length + 1)] = JSON.parse(raw); } catch { /* noop */ }
+        }
+    } catch { /* Other legacy browser settings are optional. */ }
     return out;
 }
 
@@ -92,10 +98,10 @@ const VALID_THEMES = new Set([
 
 /**
  * Derive a default theme from the actor's primary class. Used when the
- * settings map has no `theme` key from either the actor flag or localStorage
+ * character flags have no `theme` key
  * — first time we see this character, paint the sheet with their class
  * palette automatically. Once the user picks a theme via ThemeModal, it
- * persists to flags/localStorage and overrides this fallback on subsequent
+ * persists to that character’s flags and overrides this fallback on subsequent
  * loads.
  */
 function deriveThemeFromClass(actor: Record<string, any> | null): string | undefined {
@@ -128,12 +134,17 @@ function seedSettings(actor: Record<string, any> | null): SettingsMap {
 export function SheetProvider({ actor, onUpdate, isOwner, foundryUrl, children }: ProviderProps) {
     // Seed settings from actor.flags first (authoritative), with localStorage
     // filling in anything the actor doesn't have. When neither has a value
-    // for `theme`, fall back to the actor's class-derived default. Re-seed
+    // for a character theme, fall back to the class-derived default. Re-seed
     // on actor identity change so switching characters loads the right
     // palette.
     const [settings, setSettings] = useState<SettingsMap>(() => seedSettings(actor));
 
-    const actorId = actor?._id ?? null;
+    const { worldId } = useSDK();
+    const appearanceMutation = useDocumentMutation('Actor');
+    const actorId = actor?.id ?? actor?._id ?? null;
+    const scope = JSON.stringify([worldId, actorId]);
+    const scopeRef = useRef(scope);
+    scopeRef.current = scope;
     // Track flag content (not just actor identity) so that asynchronously
     // hydrated flags re-seed the settings map. Without this, a saved theme
     // that arrives a render after the actor id can be missed and the class
@@ -150,7 +161,7 @@ export function SheetProvider({ actor, onUpdate, isOwner, foundryUrl, children }
     useEffect(() => {
         setSettings(seedSettings(actor));
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [actorId, flagsHash]);
+    }, [scope, flagsHash]);
 
     const setSetting = useCallback((key: string, value: unknown) => {
         setSettings(prev => ({ ...prev, [key]: value }));
@@ -167,6 +178,15 @@ export function SheetProvider({ actor, onUpdate, isOwner, foundryUrl, children }
         }
     }, [onUpdate]);
 
+    const saveAppearance = useCallback(async (key: 'theme' | 'appearance', value: string) => {
+        if (!isOwner || !actorId) throw new Error('You must own this character to change its appearance.');
+        if (key === 'theme' ? !VALID_THEMES.has(value) : !['theme', 'light', 'dark'].includes(value)) {
+            throw new Error('Unknown appearance choice.');
+        }
+        await appearanceMutation.patch(actorId, { [`flags.${FLAG_NAMESPACE}.${key}`]: value });
+        if (scopeRef.current === scope) setSettings(previous => ({ ...previous, [key]: value }));
+    }, [isOwner, appearanceMutation, actorId, scope]);
+
     const value = useMemo<SheetContextValue>(() => ({
         actor,
         onUpdate: onUpdate ?? null,
@@ -174,7 +194,8 @@ export function SheetProvider({ actor, onUpdate, isOwner, foundryUrl, children }
         foundryUrl,
         settings,
         setSetting,
-    }), [actor, onUpdate, isOwner, foundryUrl, settings, setSetting]);
+        saveAppearance,
+    }), [actor, onUpdate, isOwner, foundryUrl, settings, setSetting, saveAppearance]);
 
     return <SheetContext.Provider value={value}>{children}</SheetContext.Provider>;
 }

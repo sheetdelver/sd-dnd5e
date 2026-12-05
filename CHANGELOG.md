@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Add character appearance controls
+- Refine shared sheet frames
+
 - Prioritize inspector play details
 - Clarify contextual action rows
 - Compact responsive play summary

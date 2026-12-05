@@ -1,5 +1,10 @@
 # D&D module audits
 
+Current appearance/interaction work: [ADR-0008](../adr/0008-sheet-appearance-and-interactions.md).
+It extends ADR-0007 without changing the rules-coverage ledger. The sheet’s Theme
+dialog edits character-owned appearance; no general Settings tab is added. Remaining casting/rest
+and management checkpoints are distinct from this first visual checkpoint.
+
 The current plan is [Rules catalog and playable sheet](2026-11-27-rules-catalog.md),
 with [ADR-0004](../adr/0004-data-driven-character-rules.md). The user selected a
 maintained rules catalog/shared evaluator and presentation-only sheets, without a

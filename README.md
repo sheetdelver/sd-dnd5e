@@ -6,6 +6,8 @@ Support is still in development.
 ## Features
 
 - Themed character sheets, persistent statistics and mobile navigation.
+- Character-specific theme and light/dark surface choices in the sheet’s Theme
+  dialog. Each character retains its own saved appearance.
 - Shared class/species progression, stats, equipment and spellcasting calculations.
 - Consistent sheet, dashboard and combat health summaries.
 - Activity checks, saves and permanent effects for owned characters, with casting-level choices and linked profiles.

@@ -13,6 +13,7 @@ import RollModal from '../modals/RollModal';
 import { formulaRoll } from '../../../rules/activities/formulas';
 import { rollFormula, selectedRollCheck, rollAvailable } from '../../../rules/shared/rolls';
 import ThemeModal from '../modals/ThemeModal';
+import { useAppearancePreference } from '../../settings/appearance';
 import DeathSaveControl from '../shared/DeathSaveControl';
 import ActivityResponseControl from '../shared/ActivityResponseControl';
 import HitDieControl from '../shared/HitDieControl';
@@ -135,7 +136,8 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
     const [selected, setSelected] = useState<string>('overview');
     const [menuOpen, setMenuOpen] = useState(false);
     const [themeOpen, setThemeOpen] = useState(false);
-    const [theme, setTheme] = useSheetSetting<string>('theme', 'paladin');
+    const [theme] = useSheetSetting<string>('theme', 'paladin');
+    const appearance = useAppearancePreference();
     const group = (id: string): RuleGroup => model.groups.find(entry => entry.id === id) ?? { id, title: id, sections: [] };
     const overview = group('overview');
     const calculated = (model.calculation?.appliedEffects ?? 0) > 0 || (model.calculation?.appliedConditions ?? 0) > 0;
@@ -152,7 +154,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
         renderCell={renderCell} renderActions={renderActions}/>;
     const renderSections = (id: string, title: string, sections: (RuleSection | undefined)[], searchable = false, grouped = false) =>
         renderList({id,title,sections:sections.filter((entry): entry is RuleSection => !!entry)},searchable,grouped);
-    const block = (title: string, source: RuleCell | undefined, signed = false) => <section className="block-card dnd-sheet-stat" title={source?.note}>
+    const block = (title: string, source: RuleCell | undefined, signed = false) => <section className="block-card dnd-sheet-stat" data-stat={title.toLowerCase().replaceAll(' ', '-')} title={source?.note}>
         <strong><CellValue cell={source} signed={signed} onRoll={chooseRoll} onEdit={chooseEdit}/></strong><h2 className="block-heading">{title}</h2>
     </section>;
     const abilities = <section aria-label="Ability scores" className="dnd-sheet-abilities">
@@ -221,7 +223,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
 
         }
     };
-    return <div className="dnd-rules-sheet dnd-character-sheet" data-theme={theme} data-section={selected}>
+    return <div className="dnd-rules-sheet dnd-character-sheet" data-theme={theme} data-appearance={appearance.appearance} data-section={selected}>
         <header className="dnd-sheet-header"><div className="dnd-sheet-header-inner">
             {model.img && <img src={resolveImage(model.img, foundryUrl)} alt="" />}
             <div className="dnd-sheet-identity"><div><h1>{model.name}</h1><button type="button" onClick={() => setThemeOpen(true)}>Theme</button></div>
@@ -261,6 +263,6 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
         {inventoryOpen&&<CatalogInventoryModal items={model.inventory??[]} onClose={()=>setInventoryOpen(false)}/>}
         {damageType && <CatalogDamageModal initialType={damageType} onClose={() => setDamageType(undefined)}/>}
         {restType && <CatalogRecoveryModal onHitDice={() => setInspectedId('hit-dice')} initialType={restType} onClose={() => setRestType(undefined)}/>}
-        {themeOpen && <ThemeModal current={theme} onSelect={setTheme} onClose={() => setThemeOpen(false)}/>}
+        {themeOpen && <ThemeModal current={theme} onClose={() => setThemeOpen(false)}/>}
     </div>;
 }

@@ -66,3 +66,10 @@ roll options/permissions and inspector Escape/focus restoration. It captures lis
 and inspector layouts for visual review. These fixtures are not native acceptance.
 For live review, ensure the asset endpoint serves the same checkout as the UI:
 a temporary copied module directory can otherwise pair old CSS with new components.
+
+
+ADR-0008's mounted workflow also checks character-owned theme/surface saves,
+returning to a saved character after viewing another, ignored global appearance
+fallback, failed saves retaining the last successful choice and non-owner controls.
+Writes use the public SDK Actor mutation fixture. No general Settings tab is
+registered. These isolated checks do not require a running Foundry world.
