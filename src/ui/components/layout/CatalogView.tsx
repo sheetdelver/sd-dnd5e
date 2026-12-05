@@ -29,7 +29,7 @@ import CatalogInventory from './CatalogInventory';
 import CatalogSectionList from './CatalogSectionList';
 import CatalogDetailModal from './CatalogDetailModal';
 import BaseModal from '../shared/BaseModal';
-import { sheetHealthPresentation } from '../../../rules/shared/presentation';
+import { sheetHealthPresentation, conditionPreview } from '../../../rules/shared/presentation';
 
 /** Formatting only. Rules and availability come from the shared model. */
 function Value({ cell, signed = false }: { cell?: RuleCell; signed?: boolean }) {
@@ -179,11 +179,11 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
         </section>
     </div>;
     const inspectBlock = (id: string, title: string) => {
-        const source = section(id), shown = source?.cells.filter(cell => cell.state !== 'missing') ?? [];
+        const source = section(id), shown = id === 'conditions' ? conditionPreview(source) : source?.cells.filter(cell => cell.state !== 'missing') ?? [];
         return <button type="button" className="block-card dnd-sheet-inspect" onClick={() => setInspectedId(id)} disabled={!source} aria-label={`View ${title.toLowerCase()}`}>
             <h2 className="block-heading">{title}</h2>
-            <span className="dnd-sheet-inspect-preview">{shown.length ? shown.slice(0, 2).map(cell => <span key={cell.id}>{cell.label}: <Value cell={cell}/></span>) : 'None recorded'}</span>
-            <span>{shown.length > 2 ? `View all ${shown.length}` : 'View details'} <span aria-hidden="true">›</span></span>
+            <span className="dnd-sheet-inspect-preview">{shown.length ? shown.slice(0, 2).map(cell => <span key={cell.id}>{cell.label}: <Value cell={cell}/>{id === 'conditions' && cell.detail && ` · ${cell.detail}`}</span>) : id === 'conditions' ? 'No active conditions recorded' : 'None recorded'}</span>
+            <span>{id === 'conditions' ? 'View all conditions' : shown.length > 2 ? `View all ${shown.length}` : 'View details'} <span aria-hidden="true">›</span></span>
         </button>;
     };
     const defenses = <div className="dnd-sheet-defense-row">

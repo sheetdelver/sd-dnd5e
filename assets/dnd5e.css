@@ -865,6 +865,7 @@
 /* Named action variants retain context in compact inventory rows. */
 .sdk-module--dnd5e .dnd-inventory-rolls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .sdk-module--dnd5e .dnd-inventory-rolls label { display:flex; flex-direction:column; gap:3px; }
+.sdk-module--dnd5e .dnd-inventory-rolls .dnd-inventory-action-name { flex-basis: 100%; }
 .sdk-module--dnd5e .dnd-inventory-rolls small { color:var(--text-secondary); font-size:10px; }
 
 .sdk-module--dnd5e .dnd-narrative { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
@@ -915,4 +916,14 @@
     .sdk-module--dnd5e .dnd-sheet-top .dnd-sheet-inspect-preview { display: none; }
     .sdk-module--dnd5e .dnd-sheet-top .dnd-sheet-inspect { padding: 8px 10px; }
     .sdk-module--dnd5e .dnd-hp-adjust button { min-height: 32px; }
+}
+
+/* Shared spell columns; individual field labels remain available to assistive tech. */
+.sdk-module--dnd5e .dnd-spell-head { display: none; }
+@container (min-width: 901px) {
+    .sdk-module--dnd5e .dnd-spell-head,
+    .sdk-module--dnd5e .dnd-spell-group .dnd-spell-row { display: grid; grid-template-columns: minmax(180px, 1.6fr) 110px 75px 65px minmax(90px, 1fr) 55px minmax(160px, 1.6fr); gap: 8px; align-items: center; }
+    .sdk-module--dnd5e .dnd-spell-head { padding: 7px 10px; font-size: 10px; color: var(--text-secondary); background: var(--surface-elevated); }
+    .sdk-module--dnd5e .dnd-spell-group .dnd-spell-row > dl { display: contents; }
+    .sdk-module--dnd5e .dnd-spell-row > dl > div:not(.dnd-row-shortcuts) dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }

@@ -157,3 +157,26 @@ for(const key of ['level','school','materials.value','materials.cost','materials
     assert.equal(itemSchemaField({type:'weapon'},`system.${key}`),undefined,'Spell schema is not applied to weapons');
 }
 console.log('Spell details match installed native property preparation and declared field constraints PASS');
+
+
+// Presentation keeps exact activities/cells, numeric detail and unresolved conditions.
+{
+    const {primaryActionPresentation,conditionPreview,inspectorSummary}=await import('../rules/shared/presentation');
+    const attack=first.related![0];
+    const other={...attack,id:'variant',title:'Different variant',cells:[{id:'dc',label:'Save DC',value:null,state:'pending' as const}]};
+    const parent={...first,related:[attack,other]};
+    const primary=primaryActionPresentation(parent);
+    assert.ok(primary.entries.every(entry=>entry.action===attack));
+    assert.equal(primary.more,true);
+    assert.ok(inspectorSummary(parent).some(entry=>entry.cell===attack.cells.find(cell=>cell.roll)));
+    assert.ok(!inspectorSummary(hidden).some(entry=>entry.key.includes('attack')),'Unidentified content stays hidden');
+    const conditions={id:'conditions',title:'Conditions',ruleId:'character/conditions',cells:[
+        {id:'off',label:'Disabled effect',value:'Excluded',state:'source' as const},
+        {id:'on',label:'Exhaustion',value:'Active',detail:'Level 2',state:'source' as const},
+        {id:'unknown',label:'Unknown',value:'Needs evaluation',state:'source' as const},
+    ]};
+    assert.deepEqual(conditionPreview(conditions).map(cell=>cell.id),['on','unknown']);
+    assert.equal(conditionPreview(conditions)[0].detail,'Level 2');
+    assert.equal(conditions.cells.length,3,'Preview cannot remove inspectable source entries');
+}
+console.log('Play presentation retains action identity, unknown states and condition levels PASS');

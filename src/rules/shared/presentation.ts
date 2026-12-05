@@ -78,6 +78,36 @@ export function listActionCells(section: RuleSection) {
             const label = cell.id === 'attack' ? 'To hit' : cell.id.startsWith('damage-')
                 ? cell.label.includes('Temporary') ? 'Temp HP' : cell.label.includes('Healing') ? 'Healing' : 'Damage'
                 : cell.label.replace(/ \((?:base|source|stored|configured)\)/g, '');
-            return {action,cell,label:`${name[0].toUpperCase()+name.slice(1)} · ${label}`};
+            return {action,cell,shortLabel:label,actionLabel:name.charAt(0).toUpperCase()+name.slice(1),label:`${name.charAt(0).toUpperCase()+name.slice(1)} · ${label}`};
         }));
+}
+
+/** Keep one named activity together; never imply that different variants are one use. */
+export function primaryActionPresentation(section: RuleSection) {
+    const all = listActionCells(section), action = all[0]?.action;
+    const entries = all.filter(entry => entry.action === action).slice(0, 2);
+    return {entries, name: entries[0]?.actionLabel, more: all.length > entries.length};
+}
+
+/** The header previews active/unknown conditions; excluded and immune sources stay in Details. */
+export function conditionPreview(section: RuleSection | undefined) {
+    const cells = section?.cells ?? [];
+    return cells.filter(cell => cell.value === 'Active').concat(cells.filter(cell => cell.state === 'pending' || cell.value === 'Needs evaluation'));
+}
+
+/** Play summary references original cells, preserving pending states and command identity. */
+export function inspectorSummary(section: RuleSection) {
+    const primary = primaryActionPresentation(section);
+    const entries = primary.entries.map(entry => ({key:`${entry.action.id}:${entry.cell.id}`, label:entry.label, cell:entry.cell}));
+    const own = (id:string) => section.cells.find(cell => cell.id === id && usable(cell));
+    const activity = (id:string) => primary.entries[0]?.action.cells.find(cell => cell.id === id && usable(cell));
+    const ids = section.ruleId === 'spells/shared' ? ['time','range','target','duration','components','uses']
+        : section.ruleId.startsWith('items/') ? ['range','time','properties','uses','recovery']
+        : section.list?.cells ?? section.cells.filter(cell => cell.summary).map(cell => cell.id);
+    for (const id of ids) {
+        const cell = own(id) ?? activity(id);
+        if(cell && !entries.some(entry => entry.cell === cell)) entries.push({key:`context:${id}`,label:cell.label,cell});
+    }
+    if(!entries.length) for(const cell of section.cells.filter(cell => cell.summary || section.list?.cells.includes(cell.id)).slice(0,4)) entries.push({key:cell.id,label:cell.label,cell});
+    return entries;
 }

@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { resolveImage } from '@sheet-delver/sdk';
 import type { RuleCell, RuleGroup, RuleSection } from '../../../rules/model';
-import { listActionCells } from '../../../rules/shared/presentation';
+import { primaryActionPresentation } from '../../../rules/shared/presentation';
 import CatalogDetailModal from './CatalogDetailModal';
 
 type Props = {
@@ -22,10 +22,11 @@ export default function CatalogSectionList({ group, foundryUrl, renderCell, rend
     return <div className="dnd-section-list" aria-label={group.title}>
         {searchable && group.sections.length > 0 && <input type="search" aria-label={`Search ${group.title.toLocaleLowerCase()}`} placeholder={`Search ${group.title.toLocaleLowerCase()}…`} value={query} onChange={event => setQuery(event.target.value)}/>}
         {!visible.length && <p className="dnd-list-empty" role="status">{group.sections.length ? 'No matches.' : `No ${group.title.toLocaleLowerCase()} recorded.`}</p>}
-        {groups.map(label => <section className="dnd-list-group" key={label} aria-label={label}>
-            <h2>{label}</h2><ul>{visible.filter(section => (grouped ? section.list?.group ?? group.title : group.title) === label).map(section => {
+        {groups.map(label => <section className={`dnd-list-group ${group.id === 'spells' ? 'dnd-spell-group' : ''}`} key={label} aria-label={label}>
+            <h2>{label}</h2>{group.id === 'spells' && <div className="dnd-spell-head" aria-hidden="true">{['Spell','Preparation','Time','Range','Target','Uses','Rolls'].map(title => <span key={title}>{title}</span>)}</div>}<ul>{visible.filter(section => (grouped ? section.list?.group ?? group.title : group.title) === label).map(section => {
                 const cells = section.list ? section.list.cells.flatMap(id => section.cells.filter(cell => cell.id === id)) : section.cells.filter(cell => cell.summary || cell.edit || cell.roll || cell.formulaRoll).slice(0, 4);
-                const quickRolls = listActionCells(section);
+                const primary = primaryActionPresentation(section);
+                const quickRolls = primary.entries;
                 const pending = section.cells.some(cell => cell.state === 'pending' && (section.list?.cells.includes(cell.id) || cell.id === 'availability'));
                 return <li key={section.id}>
                     <div className={`dnd-list-row ${section.list?.kind === 'spell' ? 'dnd-spell-row' : ''}`}>
@@ -33,10 +34,10 @@ export default function CatalogSectionList({ group, foundryUrl, renderCell, rend
                             {section.img && <img src={resolveImage(section.img, foundryUrl)} alt=""/>}<span><strong>{section.title}</strong>{!!section.list?.context?.length && <small>{section.list.context.join(' · ')}</small>}{pending && <small>Details & limitations</small>}</span>
                         </button>
                         <dl>{cells.map(cell => <div key={cell.id} title={[cell.label,cell.note].filter(Boolean).join(' · ')}><dt>{conciseLabel(cell.label)}</dt><dd>{cell.state === 'missing' || cell.value === 'No configured limit' ? <span title="Not recorded or not applicable">—</span> : renderCell(cell)}</dd></div>)}
-                            {(quickRolls.length > 0 || section.list?.kind === 'spell') && <div className="dnd-row-shortcuts"><dt>Rolls</dt><dd>
-                                {quickRolls.slice(0,2).map(({action,cell,label}) => <span key={`${action.id}:${cell.id}`} title={label}><small>{label}</small>{renderCell(cell)}</span>)}
+                            {(quickRolls.length > 0 || section.list?.kind === 'spell') && <div className="dnd-row-shortcuts"><dt>{primary.name ?? 'Rolls'}</dt><dd>
+                                {quickRolls.map(({action,cell,label,shortLabel}) => <span key={`${action.id}:${cell.id}`} title={label}><small>{shortLabel}</small>{renderCell(cell)}</span>)}
                                 {!quickRolls.length && '—'}
-                                {quickRolls.length > 2 && <button type="button" className="dnd-catalog-roll" onClick={() => setSelected(section.id)}>More actions</button>}
+                                {primary.more && <button type="button" className="dnd-catalog-roll" onClick={() => setSelected(section.id)}>More actions</button>}
                             </dd></div>}
                         </dl>
                     </div>
