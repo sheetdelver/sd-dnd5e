@@ -260,8 +260,8 @@ inventory search, restoring All, and retaining spell/inspector/appearance checks
 Desktop and phone action-filter captures reviewed; test browsers closed. All
 requests were mocked. Operator acceptance of the new categories remains pending.
 
-Saving-throw alignment correction: each ability label and roll button now share
-one column; the larger proficiency marker occupies a separate reserved column,
-centered across both rows. Description-list semantics and training indicators
-are retained. Isolated rendered geometry checks passed at390/820/1440, with desktop
-and phone captures reviewed. No rule, roll or resource behavior changed.
+Saving-throw alignment correction: the initial separate marker column shifted
+the label and bonus right and was rejected in review. Both now center on the full
+tile, with the larger proficiency marker absolutely positioned at the upper left.
+Description-list semantics and training indicators are retained. Isolated rendered
+geometry checks passed at390/820/1440. No rule, roll or resource behavior changed.
