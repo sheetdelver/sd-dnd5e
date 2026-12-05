@@ -51,9 +51,9 @@ by their data/rules or to click Review merely to let the server validate them.
 | --- | --- | --- | --- |
 | Rest: `CatalogRecoveryModal`, recovery route/commands | Review → Apply; retained previous result; Check status / inspected | Automatically loaded Short/Long Rest summary; class Hit Dice selection and healing options; Take Rest once | Implemented reference plus selectable dice refinement; isolated checks recorded in ADR |
 | Hit Dice, death saves: `HitDieControl`, `DeathSaveControl` | Status button and “I have checked” replace ordinary action | Spend die / Roll save; automatic refresh and reconciliation | Implemented shared automatic reconciliation |
-| HP: `CatalogDamageModal`, `TemporaryHpModal`, `TemporaryHpControl` | Generic component editor; separate temp-HP review pipeline; status/inspection prompts | Heal/Damage with amount and relevant advanced inputs; direct temp-HP edit | Implemented shared HP/temp-HP commands; layout polish separate |
+| HP: `CatalogDamageModal`, `TemporaryHpModal`, `TemporaryHpControl` | Generic component editor; separate temp-HP review pipeline; status/inspection prompts | Heal/Damage with amount and relevant advanced inputs; direct temp-HP edit | Implemented simple Heal/Damage entry, advanced options and shared HP/temp-HP commands |
 | Casting/resources: `CatalogConsumptionModal`, `CatalogView` | Simple Cast/Use is direct, but advanced choices lead to Review → Apply and manual recovery | Relevant level/resource choices and one Cast/Use button; costs visible before commit | Implemented automatic costs and one Cast/Use action |
-| Inventory: `CatalogInventoryModal` | Pending move/edit/transfer can hijack entire dialog; Check inventory / inspected | Add/Move/Save/Transfer/Remove with meaningful destination/quantity choices | Implemented shared handling; removal/transfer semantics retained |
+| Inventory: `CatalogInventoryModal` | Pending move/edit/transfer can hijack entire dialog; Check inventory / inspected | Add/Move/Save/Transfer/Remove with meaningful destination/quantity choices | Implemented shared handling and source/name search; removal/transfer semantics retained |
 | Linked spells: `CatalogSpellCacheModal` | Load/refresh/replacement steps expose cache maintenance | Resolve required linked content automatically where possible; meaningful replacement consent only | Linked loading/refresh runs on opening; replacement consent retained |
 | Effects/responses: `ActivityEffectControl`, `ActivityResponseControl` | Refresh preview/status; raw unavailable reasons | Target/profile/level where needed, then Apply/Roll | Implemented automatic previews and shared handling |
 | Enchantments: `CatalogEnchantmentModal` | Refresh linked profiles/status; repeated configuration | Pick eligible target/profile, then Apply/Remove | Shared handling implemented; grants/removal consent preserved |
@@ -164,3 +164,30 @@ archive, manifest and checksum were produced and independently verified. The
 wrapper later exited143 after printing success; this is recorded separately from
 the verified artifact, not described as a clean packaging-process exit. No artifact
 was published.
+
+
+## Remaining management pass
+
+The final ADR reconciliation identified searchable picking and the generic HP
+component editor as the remaining selected refinements. Inventory now filters all
+authorized source metadata before paging, including world Items; a case-insensitive
+literal name search and source selector avoid browsing long lists. Responses stay
+bounded to100 rows per source family. The existing caller reader and declared-pack
+policy remain authoritative; missing/changed sources and stale queries cannot
+submit a previous selection. No access decision is cached between requests.
+
+Heal/Damage defaults to an amount and one action, retaining advanced inputs under
+additional options. Confirmed actions close after a successful refresh. A failed
+refresh leaves its explanation visible without repeating the write. This completes
+implementation of the selected management targets; final operator visual review
+remains pending, as does separate native acceptance of unsupported/parked rules.
+
+
+Management verification:84 module suites passed using the direct tsx loader;
+the standard wrapper was interrupted with exit143, so it is not counted as a
+complete run. Its9 tooling suites passed (62 checks). Explicit typing passed for
+552 files. Nine responsive sheet workflows and the command/search/HP browser
+matrix passed, including keyboard activation and failed-refresh visibility.
+Phone screenshots were inspected; all fixture browsers closed. Changed-guide
+links and whitespace checks passed. No native actor mutation or new acceptance
+claim. Final operator visual review remains outstanding.

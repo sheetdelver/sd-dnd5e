@@ -3695,3 +3695,21 @@ stay unknown and their actions stay disabled; all character reference fields rem
 reachable. This is not an authorization boundary: it adds no endpoint or source
 access and never changes world/actor settings. Developers can remove the parameter
 to review the normal player experience in either build mode.
+
+
+### Inventory search and HP entry (ADR0008)
+
+The module-private GET `content` route accepts optional `search` (literal name,
+maximum200 characters) and `worldOnly=true`, alongside `packId`, `inventoryOnly`
+and one-based `page`/`pageSize` (maximum100). `worldOnly` and `packId` are mutually
+exclusive. Caller-readable source summaries are filtered and name/UUID sorted
+before paging. The SDK world reader is unpaged and observer-gated; private source
+fields are never returned. Pack access/world revisions are revalidated after reads.
+Search uses no persistent index and does not expand the manifest's hydrated scope.
+The UI debounces queries and discards stale responses/selections.
+
+HP entry starts with a single healing or untyped damage amount; additional options
+retain all previously covered typed/multiple/property/multiplier/max-HP inputs.
+The same server planner applies defenses and validates the operation. Shared command
+completion only closes its initiating form after a successful character refresh;
+otherwise its completed-but-not-refreshed explanation remains visible.

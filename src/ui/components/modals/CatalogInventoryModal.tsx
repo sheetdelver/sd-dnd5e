@@ -22,6 +22,7 @@ export default function CatalogInventoryModal({items,onClose}:{items:InventoryCh
     const [itemId,setItem]=useState(items[0]?.id??''),[destination,setDestination]=useState(items[0]?.container??'');
     const [name,setName]=useState(items[0]?.label??''),[quantity,setQuantity]=useState(items[0]?.quantity??1);
     const [page,setPage]=useState(1),[sources,setSources]=useState<Source[]>([]),[more,setMore]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState(''),[uuid,setUuid]=useState('');
+    const [search,setSearch]=useState(''),[source,setSource]=useState('all'),[packs,setPacks]=useState<{id:string;label:string}[]>([]),[retry,setRetry]=useState(0);
     const item=items.find(row=>row.id===itemId),move=useCharacterOperation('/api/modules/dnd5e/inventory/move','dnd5e-inventory-move-v1');
     const edit=useCharacterOperation('/api/modules/dnd5e/inventory/items','dnd5e-inventory-items-v1');
     const transfer=useCharacterOperation('/api/modules/dnd5e/inventory/transfer','dnd5e-inventory-transfer-v1');
@@ -34,17 +35,21 @@ export default function CatalogInventoryModal({items,onClose}:{items:InventoryCh
     useEffect(()=>{
         if(mode!=='add'||!sdk?.isConnected)return;
         let active=true;setLoading(true);setError('');setSources([]);setUuid('');
-        void sdk.fetchWithAuth(`/api/modules/dnd5e/content?page=${page}&pageSize=100&inventoryOnly=true`).then(async response=>{
+        const params=new URLSearchParams({page:String(page),pageSize:'100',inventoryOnly:'true',search});
+        if(source==='world')params.set('worldOnly','true');
+        else if(source!=='all')params.set('packId',source);
+        const timer=setTimeout(()=>{void sdk.fetchWithAuth(`/api/modules/dnd5e/content?${params}`).then(async response=>{
             const data=await readSources(response);
             if(!active)return;
             const rows=[...(data.catalog?.rows??[]),...(data.world?.rows??[])].filter((row:Source)=>row.identified&&INVENTORY_TYPES.has(row.type));
+            setPacks((data.packs??[]).filter((pack:{availability:string})=>pack.availability==='declared'));
             setSources(rows);setUuid(rows[0]?.uuid??'');setMore(Math.max(data.catalog?.total??0,data.world?.total??0)>page*100);
-        }).catch(cause=>{if(active)setError(cause instanceof Error?cause.message:'Sources unavailable');}).finally(()=>{if(active)setLoading(false);});
-        return ()=>{active=false;};
-    },[sdk,mode,page]);
+        }).catch(cause=>{if(active)setError(cause instanceof Error?cause.message:'Sources unavailable');}).finally(()=>{if(active)setLoading(false);});},200);
+        return ()=>{active=false;clearTimeout(timer);};
+    },[sdk,mode,page,search,source,retry]);
     const select=(id:string)=>{const row=items.find(item=>item.id===id);setItem(id);setDestination(row?.container??'');setName(row?.label??'');setQuantity(row?.quantity??1);};
     const valid=Number.isSafeInteger(quantity)&&quantity>=1&&quantity<=1e6;
-    const canSubmit=mode==='transfer'?!!item&&!!recipientId&&valid&&quantity<=item.quantity:mode==='remove'?!!item:valid&&(mode==='add'?!!uuid:!!name.trim()&&(mode!=='edit'||!!item));
+    const canSubmit=mode==='transfer'?!!item&&!!recipientId&&valid&&quantity<=item.quantity:mode==='remove'?!!item:valid&&(mode==='add'?!loading&&!error&&sources.some(row=>row.uuid===uuid):!!name.trim()&&(mode!=='edit'||!!item));
     return <BaseModal open onClose={onClose} title="Inventory" maxWidth={650}><div className="dnd5e-recovery-review">
         {<>
             <label>Action <select aria-label="Action" value={mode} disabled={command.blocked} onChange={e=>{setMode(e.target.value as Mode);if(e.target.value==='create'){setName('');setQuantity(1);}else if(e.target.value==='add')setQuantity(1);else select(itemId);}}>
@@ -57,10 +62,12 @@ export default function CatalogInventoryModal({items,onClose}:{items:InventoryCh
                 <button type="button" disabled={command.blocked||!command.connected||!item||destination===item.container||!item.destinations.some(row=>row.id===destination)} onClick={()=>void move.run('move',{itemId,destination})}>Move item</button>
             </>}
             {mode==='add'&&<>
+                <label>Search items <input type="search" aria-label="Search items" placeholder="Search available items…" maxLength={200} value={search} disabled={command.blocked} onChange={e=>{setSearch(e.target.value);setPage(1);setUuid('');}}/></label>
+                <label>Source <select aria-label="Item source" value={source} disabled={command.blocked} onChange={e=>{setSource(e.target.value);setPage(1);setUuid('');}}><option value="all">All available sources</option><option value="world">World items</option>{packs.map(pack=><option key={pack.id} value={pack.id}>{pack.label} ({pack.id})</option>)}</select></label>
                 <label>Source item <select aria-label="Source item" value={uuid} disabled={loading||command.blocked} onChange={e=>setUuid(e.target.value)}><option value="">Choose item</option>{sources.map(row=><option key={row.uuid} value={row.uuid}>{row.name} · {row.type} · {row.uuid.startsWith('Item.')?'World':row.uuid.split('.').slice(1,3).join('.')}</option>)}</select></label>
-                <p><button type="button" disabled={loading||page===1||command.blocked} onClick={()=>setPage(n=>n-1)}>Previous</button> Page {page} <button type="button" disabled={loading||!more||command.blocked} onClick={()=>setPage(n=>n+1)}>Next</button></p>
-                {loading&&<p role="status">Loading available items…</p>}{error&&<p role="alert">{error}</p>}
-                {!loading&&!error&&!sources.length&&<p>No identified physical items on this page.</p>}
+                <p><button type="button" disabled={loading||page===1||command.blocked} onClick={()=>{setUuid('');setPage(n=>n-1);}}>Previous</button> Page {page} <button type="button" disabled={loading||!more||command.blocked} onClick={()=>{setUuid('');setPage(n=>n+1);}}>Next</button></p>
+                {loading&&<p role="status">Loading available items…</p>}{error&&<p role="alert">{error} <button type="button" disabled={command.blocked} onClick={()=>setRetry(n=>n+1)}>Try again</button></p>}
+                {!loading&&!error&&!sources.length&&<p>{search?'No matching items. Try another name or source.':'No identified physical items in this source.'}</p>}
                 <p>Adds a separate, unequipped copy with its existing mechanics and artwork.</p>
             </>}
             {(mode==='create'||mode==='edit')&&<label>Name <input aria-label="Item name" maxLength={200} value={name} disabled={command.blocked} onChange={e=>setName(e.target.value)}/></label>}

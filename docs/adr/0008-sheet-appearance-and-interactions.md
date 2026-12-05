@@ -1,6 +1,6 @@
 # ADR-0008: Sheet appearance and play interactions
 
-**Status:** Accepted — implementation in checkpoints
+**Status:** Implemented — selected sheet refinements; final operator review pending
 **Date:** 2026-12-05
 
 ## Evidence and decision
@@ -34,6 +34,20 @@ fresh-state validation, the command journal and uncertain-write recovery remain.
    picking, direct editing and inline recoverable errors across document types.
 5. Appearance/responsive review: martial and caster, light/dark, desktop/phone,
    keyboard, busy/error/reconnect. Preserve every covered command and variant.
+
+## Current checkpoint disposition
+
+This summary supersedes the intermediate “next/open” notes in the dated history
+below. Checkpoints1–4 are implemented: character appearance, Cast/Use, rest,
+shared inspectors/direct edits and searchable inventory picking. Checkpoint5 has
+isolated responsive/interaction evidence; final operator visual review is pending.
+The user accepted themes, filtering, slot controls and selectable rests before the
+last management pass. Automated checks do not imply native acceptance of every rule.
+
+Backdrops/additional portrait-frame choices remain a separate, unselected design
+idea requiring agreement with Core's world background. Scene/time/concentration
+and Bastion deferrals are unchanged. They are not unfinished items in this selected
+interaction cleanup.
 
 ## Preference ownership
 
@@ -434,3 +448,34 @@ archive, manifest and checksum were produced and independently verified. The
 wrapper later exited143 after printing success; this is recorded separately from
 the verified artifact, not described as a clean packaging-process exit. No artifact
 was published.
+
+
+### Remaining management targets
+
+Inventory Add now searches names across caller-readable, declared compendium
+sources and world Items, with an optional source filter. Search is literal and
+bounded, applied before pagination; source UUIDs remain authoritative. World Items
+are filtered before paging rather than passing one-based pages to the zero-based
+SDK reader. No new source cache, privileged fallback or arbitrary pack read is added.
+The picker invalidates prior selections on query/page changes and ignores late
+responses; empty/error states cannot submit an old item. Search retries only read.
+
+Heal/Take damage opens with an amount and one action. Types, multiple amounts,
+properties, maximum-HP adjustment and multipliers remain in additional options.
+Successful actions refresh and close; a failed refresh keeps its explanation visible
+instead of silently dismissing it. Shared commands never repeat a mutation for
+this failure. No damage/rest rules or authorization were changed.
+
+Final operator review: search an optional-book/world item and add it; apply ordinary
+healing/damage and inspect typed damage options; exercise inventory move/edit/transfer,
+advanced Cast/Use and temporary HP; check phone layout and keyboard navigation.
+
+
+Management verification:84 module suites passed using the direct tsx loader;
+the standard wrapper was interrupted with exit143, so it is not counted as a
+complete run. Its9 tooling suites passed (62 checks). Explicit typing passed for
+552 files. Nine responsive sheet workflows and the command/search/HP browser
+matrix passed, including keyboard activation and failed-refresh visibility.
+Phone screenshots were inspected; all fixture browsers closed. Changed-guide
+links and whitespace checks passed. No native actor mutation or new acceptance
+claim. Final operator visual review remains outstanding.

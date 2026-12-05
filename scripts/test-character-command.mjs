@@ -75,8 +75,61 @@ try{
   await page.getByRole('option',{name:/Sword/}).waitFor({state:'attached'});
   await page.getByRole('button',{name:'Add to inventory'}).click();await page.getByText('Applied.',{exact:true}).waitFor();
   assert.equal(await page.getByLabel('Source item').count(),1);assert.equal(await page.getByRole('button',{name:/Check.*status|I have checked/}).count(),0);
-  await page.screenshot({path:join(out,`${width}-inventory.png`)});
+  await page.screenshot({animations:'disabled',path:join(out,`${width}-inventory.png`)});
   await page.getByRole('button',{name:'Close',exact:true}).click();
  }
+ await page.setViewportSize({width:390,height:850});
+ // Item search spans the source endpoint, clears stale selection, and keeps identity.
+ await reset();await page.evaluate(()=>{const f=window.commandFixture;f.inventory=true;f.render();});
+ await page.getByRole('option',{name:/Sword/}).waitFor({state:'attached'});
+ await page.getByLabel('Search items',{exact:true}).fill('slow');
+ await page.waitForFunction(()=>window.commandFixture.sourceQueries.some(url=>url.includes('search=slow')));
+ await page.getByLabel('Search items',{exact:true}).fill('amulet');
+ assert.equal(await page.getByRole('button',{name:'Add to inventory'}).isDisabled(),true);
+ await page.getByRole('option',{name:/Amulet of the Planes/}).waitFor({state:'attached'});
+ await page.waitForTimeout(800);
+ assert.equal(await page.getByLabel('Search items',{exact:true}).inputValue(),'amulet');
+ assert.equal(await page.getByRole('option',{name:/Obsolete search result/}).count(),0);
+ assert.equal(await page.getByLabel('Source item',{exact:true}).inputValue(),'Compendium.dmg.items.Item.amulet');
+ await page.getByLabel('Item source',{exact:true}).selectOption('world');
+ await page.getByRole('option',{name:/World amulet/}).waitFor({state:'attached'});
+ await page.getByRole('button',{name:'Add to inventory'}).click();await page.getByText('Applied.',{exact:true}).waitFor();
+ assert.equal(await page.evaluate(()=>window.commandFixture.calls.at(-1).uuid),'Item.worldAmulet');
+ await page.getByLabel('Search items',{exact:true}).fill('nothing');
+ await page.getByText('No matching items. Try another name or source.').waitFor();
+ assert.equal(await page.getByRole('button',{name:'Add to inventory'}).isDisabled(),true);
+ await page.getByLabel('Search items',{exact:true}).fill('failure');
+ await page.getByRole('button',{name:'Try again',exact:true}).waitFor();
+ assert.equal(await page.getByRole('button',{name:'Add to inventory'}).isDisabled(),true);
+ // A completed write with failed refresh must leave its explanation visible.
+ await reset();await page.evaluate(()=>{const f=window.commandFixture;f.damage=true;f.mode='refresh-failed';f.render();});
+ await page.getByLabel('Amount 1',{exact:true}).fill('4');
+ await page.getByRole('button',{name:'Apply damage',exact:true}).click();
+ await page.getByText('Action completed, but the character could not refresh. Reopen the sheet to see the changes.').waitFor();
+ assert.equal(await page.getByRole('dialog').count(),1);
+ assert.equal(await page.evaluate(()=>window.commandFixture.calls.length),1);
+ await page.getByRole('button',{name:'Cancel',exact:true}).click();
+ // HP common actions need only an amount, while typed/multiple changes remain available.
+ for(const healing of [false,true]){
+  await reset();await page.evaluate(healing=>{const f=window.commandFixture;f.damage=true;f.healing=healing;f.render();},healing);
+  assert.equal(await page.getByLabel('Type 1',{exact:true}).count(),0);
+  await page.getByLabel('Amount 1',{exact:true}).fill('7');
+  await page.screenshot({animations:'disabled',path:join(out,`390-${healing?'heal':'damage'}.png`)});
+  assert.equal(await page.evaluate(()=>window.commandFixture.calls.length),0);
+  await page.getByRole('button',{name:healing?'Heal':'Apply damage',exact:true}).focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('dialog').waitFor({state:'detached'});
+  assert.deepEqual(await page.evaluate(()=>window.commandFixture.calls.map(({action,rows,multiplier})=>({action,rows,multiplier}))),[{action:'apply',rows:[{type:healing?'healing':'untyped',amount:7,properties:[]}],multiplier:1}]);
+ }
+ await reset();await page.evaluate(()=>{const f=window.commandFixture;f.damage=true;f.render();});
+ await page.getByRole('button',{name:'Damage types & other options',exact:true}).click();
+ await page.getByLabel('Type 1',{exact:true}).selectOption('fire');await page.getByLabel('Amount 1',{exact:true}).fill('8');
+ await page.getByRole('button',{name:'Add another amount',exact:true}).click();
+ await page.getByLabel('Type 2',{exact:true}).selectOption('cold');await page.getByLabel('Amount 2',{exact:true}).fill('3');
+ await page.getByLabel('Amount multiplier',{exact:true}).selectOption('0.5');
+ await page.screenshot({animations:'disabled',path:join(out,'390-typed-damage.png')});
+ await page.getByRole('button',{name:'Apply changes',exact:true}).click();await page.getByRole('dialog').waitFor({state:'detached'});
+ assert.deepEqual(await page.evaluate(()=>window.commandFixture.calls.at(-1).rows.map(row=>[row.type,row.amount])),[['fire',8],['cold',3]]);
+ assert.equal(await page.evaluate(()=>window.commandFixture.calls.at(-1).multiplier),.5);
  assert.deepEqual(errors,[]);process.stdout.write(`PASS one-action lifecycle and inventory; screenshots ${out}\n`);
 }finally{await browser.close();}

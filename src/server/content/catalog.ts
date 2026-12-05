@@ -30,9 +30,14 @@ function allowed(runtime: CallerContentRuntime, packId: string) {
 function readablePacks(runtime: CallerContentRuntime) {
     return runtime.access!.packs().filter(pack => pack.type === 'Item' && runtime.access!.canReadPack(pack.id));
 }
-export async function callerCatalog(runtime: CallerContentRuntime, options: { page?: number; pageSize?: number; packId?: string; inventoryOnly?: boolean } = {}) {
+export async function callerCatalog(runtime: CallerContentRuntime, options: { page?: number; pageSize?: number; packId?: string; inventoryOnly?: boolean; search?: string; worldOnly?: boolean } = {}) {
     const page = options.page ?? 1, pageSize = options.pageSize ?? 50;
     if (!Number.isSafeInteger(page) || page < 1 || page > 10000 || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 100) throw new SdkError('validation', 'Invalid content page');
+    if (options.search !== undefined && (typeof options.search !== 'string' || options.search.length > 200)) throw new SdkError('validation', 'Search must be at most 200 characters');
+    if (options.worldOnly && options.packId) throw new SdkError('validation', 'Choose one content source');
+    const search = (options.search ?? '').trim().toLocaleLowerCase('en');
+    const matches = (summary: ReturnType<typeof itemSummary>) => (!options.inventoryOnly || summary.identified && INVENTORY_TYPES.has(String(summary.type)))
+        && (!search || summary.name.toLocaleLowerCase('en').includes(search));
     const { context, policy } = begin(runtime);
     const selected = options.packId;
     const initialPacks = readablePacks(runtime);
@@ -41,7 +46,7 @@ export async function callerCatalog(runtime: CallerContentRuntime, options: { pa
         id: pack.id, label: pack.label, type: pack.type,
         availability: policy[pack.id] === false ? 'excluded-by-native-policy' : declared.has(pack.id) ? 'declared' : 'external-dependency-E01',
     }));
-    const readable = new Set(packs.filter(pack => pack.availability === 'declared' && (!selected || pack.id === selected)).map(pack => pack.id));
+    const readable = new Set(packs.filter(pack => !options.worldOnly && pack.availability === 'declared' && (!selected || pack.id === selected)).map(pack => pack.id));
     // Public reader is static declared scope. No fallback reads, privileged adapter
     // cache, guessed pack IDs, persistent index or second world lifecycle.
     const raw = readable.size ? await runtime.compendium.findAll('Item') : [];
@@ -60,19 +65,21 @@ export async function callerCatalog(runtime: CallerContentRuntime, options: { pa
         }
         try {
             const summary = itemSummary(row, uuid);
-            if(options.inventoryOnly && (!summary.identified || !INVENTORY_TYPES.has(String(summary.type))))return [];
+            if (!matches(summary)) return [];
             return [{ ...summary, defaultSelected: summary.edition === '2024' }];
         } catch {
             unavailable.push({ uuid, reason: 'invalid-content-source' });
             return []; // Invalid identities are never repaired by name or array position.
         }
-    }).sort((a, b) => a.uuid.localeCompare(b.uuid, 'en'));
+    }).sort((a, b) => a.name.localeCompare(b.name, 'en') || a.uuid.localeCompare(b.uuid, 'en'));
     // World Items need detail-level permission; parent/list visibility is not enough.
-    const world = selected ? { rows: [], total: 0 } : await runtime.documents.list('Item', { page, pageSize }, { minOwnership: 'observer' });
+    // Filter authorized metadata before paging. SDK list pages are zero-based;
+    // using the public reader's unpaged result also avoids searching just one page.
+    const world = selected ? { rows: [], total: 0 } : await runtime.documents.list('Item', undefined, { minOwnership: 'observer' });
     const worldItems = world.rows.flatMap(row => {
         if (typeof row._id !== 'string') return [];
-        try { const summary=itemSummary(row, `Item.${row._id}`);return options.inventoryOnly && (!summary.identified || !INVENTORY_TYPES.has(String(summary.type)))?[]:[summary]; } catch { return []; }
-    });
+        try { const summary=itemSummary(row, `Item.${row._id}`);return matches(summary) ? [summary] : []; } catch { return []; }
+    }).sort((a, b) => a.name.localeCompare(b.name, 'en') || a.uuid.localeCompare(b.uuid, 'en'));
     revalidate(runtime, context);
     const finalAccess = new Set(readablePacks(runtime).map(pack => pack.id));
     const visibleItems = items.filter(row => finalAccess.has(documentIdentity(row.uuid)!.packId!));
@@ -82,7 +89,7 @@ export async function callerCatalog(runtime: CallerContentRuntime, options: { pa
         catalog: { rows: visibleItems.slice((page - 1) * pageSize, page * pageSize),
             total: visibleItems.length, page, pageSize,
             unavailable: unavailable.filter(row => finalAccess.has(documentIdentity(row.uuid)!.packId!)) },
-        world: { rows: worldItems, total: world.total, page, pageSize },
+        world: { rows: worldItems.slice((page - 1) * pageSize, page * pageSize), total: worldItems.length, page, pageSize },
         limitations: ['E01: optional undeclared packs cannot be read through the current public contract', 'Metadata only; native descriptions and creation choices are not implemented'],
     };
 }

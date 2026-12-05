@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Search inventory item sources
+- Simplify healing and damage
+
 - Separate developer sheet diagnostics
 
 - Streamline resource and HP actions

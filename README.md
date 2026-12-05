@@ -23,7 +23,7 @@ Support is still in development.
 - Spell filters, consumed-slot boxes and resource-aware Cast/Use controls.
 - Category filters across actions, inventory, features, background and notes.
 - Editable biography, characteristics and shared character notes.
-- Import gear, edit inventory, and transfer stacks or filled containers between characters you own.
+- Search available item sources, add gear, edit inventory, and transfer stacks or filled containers between characters you own.
 - Item-granted spells with refresh, replacement, upcasting and alternate costs; fixed-level scroll actions.
 - Permanent item/spell enchantments with casting-level previews and local activity, effect, item and linked-spell grants.
 - Permanent configured forms with switching and optional reversion.

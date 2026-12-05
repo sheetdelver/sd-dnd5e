@@ -111,7 +111,7 @@ world-edition Long Rest recovery. Daily/max-HP options are contextual; server ru
 remain authoritative. Shared one-action handling now reconciles internally across inventory/HP/forms/
 effects and related controls. Reviewed costs and temporary HP now use one action with shared internal
 reconciliation. Developer diagnostics now require explicit `?dnd5eDiagnostics=1` on the sheet URL.
-The selected interaction audit is implemented and ready for operator review;
+The remaining management targets now include searchable caller-authorized inventory sources and simple HP amount entry with advanced options retained. ADR0008 checkpoints1–4 are implemented; checkpoint5 has isolated responsive evidence and awaits final operator review. The selected interaction audit is implemented and ready for operator review;
 isolated fixtures do not imply native acceptance. This supersedes the earlier resource-prompt deferral. No new
 coverage claim.
 

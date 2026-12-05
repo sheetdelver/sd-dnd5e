@@ -1224,3 +1224,5 @@
 .sdk-module--dnd5e .dnd5e-modal .dnd-rest-die[data-selected="true"] { outline:2px solid var(--theme-primary); outline-offset:1px; }
 
 .sdk-module--dnd5e .dnd-command-feedback:not(:empty) { display: block; margin-top: 0.5rem; }
+
+.sdk-module--dnd5e .dnd-health-component { border:1px solid var(--surface-elevated); border-radius:var(--block-radius); margin:12px 0; padding:12px; background:var(--surface-bg); }

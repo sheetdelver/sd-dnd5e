@@ -61,12 +61,13 @@ export function useCharacterOperation(endpoint:string,namespace:string,onConfirm
             :result?.phase==='unavailable'||result?.phase==='unaffordable'?'The required resources are unavailable. Nothing was spent.'
             :result?.phase==='rejected-zero-write'?String(playerMessage(result.message)??'Nothing changed. Please try again with your current character.')
             :'The action could not be fully confirmed. Your character is being refreshed; it has not been repeated.');
-        try{await refresh(result??undefined);}catch{if(current())setMessage(result?.phase==='confirmed'
+        let refreshed=true;
+        try{await refresh(result??undefined);}catch{refreshed=false;if(current())setMessage(result?.phase==='confirmed'
             ?'Action completed, but the character could not refresh. Reopen the sheet to see the changes.'
             :'The action could not be confirmed and the character could not refresh. Reopen the sheet before trying again.');}
         // A result retained from an earlier dialog must not close or redirect a
         // newly opened form. Only this form's submitted action owns completion.
-        if(current()&&initiated.current===id&&result&&['confirmed','no-cost'].includes(result.phase))callback.current?.(result);
+        if(refreshed&&current()&&initiated.current===id&&result&&['confirmed','no-cost'].includes(result.phase))callback.current?.(result);
         return result??undefined;
     }
     async function reconcile(id:string){

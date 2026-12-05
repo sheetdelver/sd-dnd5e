@@ -15,6 +15,8 @@ export const contentRoutes = {
         pageSize: url.searchParams.has('pageSize') ? Number(url.searchParams.get('pageSize')) : undefined,
         packId: url.searchParams.get('packId') ?? undefined,
         inventoryOnly: url.searchParams.get('inventoryOnly') === 'true',
+        search: url.searchParams.get('search') ?? undefined,
+        worldOnly: url.searchParams.get('worldOnly') === 'true',
     })),
     'content/detail': readRoute((req, url) => callerItemDetail(req.runtime, url.searchParams.get('uuid') ?? '')),
 };

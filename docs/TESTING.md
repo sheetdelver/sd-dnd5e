@@ -174,3 +174,12 @@ reveals only data already authorized for the current user; it is not a permissio
 or environment gate. Mounted fixtures verify hidden-by-default detail, explicit
 opt-in and removal, while unresolved action buttons remain disabled. The existing
 activity test now expects the accepted `Bonus Action` group capitalization.
+
+
+Remaining management fixtures: `content.test.ts` covers literal search beyond the
+first page, world-only/pack selection, bounded input, first/second world pages and
+late permission revocation. `test-character-command.mjs` covers stale search replies,
+source changes, empty/error results, actual item UUID submission, one-click HP actions,
+keyboard activation, typed/multiple amounts and completed-write/failed-refresh feedback.
+Inspect its phone screenshots with animations disabled. These are mocked transports;
+final live visual acceptance belongs to the operator.

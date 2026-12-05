@@ -123,3 +123,33 @@ assert.deepEqual(lostAccess.catalog.rows, [], 'pack revocation during world Item
 assert.equal(lostAccess.catalog.total, 0);
 assert.deepEqual(lostAccess.packs, []);
 console.log('R: large inventory catalog bounded enumeration and late revocation: PASS');
+
+// Search is literal, caller-scoped and applied before pagination in both sources.
+available = true; snapshot = world();
+const namedEquipment = equipment.map((row, i) => ({...row, name: i === 1400 ? 'Amulet of the Planes' : `Gear ${i}`}));
+largeRuntime.compendium = {...runtime.compendium, findAll: async () => namedEquipment};
+const worldGear = Array.from({length:105}, (_,i) => ({...item(`world${i}`, equipmentPack), uuid:`Item.world${i}`, type:'equipment', name:`World gear ${String(i).padStart(3,'0')}`}));
+worldGear[104].name='Amulet (World)';
+largeRuntime.documents = {...runtime.documents, list: async (_type, query, opts) => {
+    assert.equal(query, undefined, 'Search must not be limited to one host page');
+    assert.equal(opts?.minOwnership, 'observer');
+    return {rows:worldGear, total:worldGear.length};
+}};
+const searched = await callerCatalog(largeRuntime, {inventoryOnly:true, search:' AMULET ', pageSize:1});
+assert.deepEqual(searched.catalog.rows.map(row=>row.name), ['Amulet of the Planes']);
+assert.equal(searched.catalog.total,1);
+assert.deepEqual(searched.world.rows.map(row=>row.name), ['Amulet (World)']);
+assert.equal(searched.world.total,1);
+assert.equal((await callerCatalog(largeRuntime, {search:'.*'})).catalog.total,0, 'Search is not a regular expression');
+const worldFirst=await callerCatalog(largeRuntime,{worldOnly:true,inventoryOnly:true,pageSize:100});
+const worldNext=await callerCatalog(largeRuntime,{worldOnly:true,inventoryOnly:true,pageSize:100,page:2});
+assert.equal(worldFirst.catalog.total,0);
+assert.equal(worldFirst.world.rows.length,100);
+assert.equal(worldNext.world.rows.length,5);
+assert.equal(new Set([...worldFirst.world.rows,...worldNext.world.rows].map(row=>row.uuid)).size,105);
+assert.equal((await callerCatalog(largeRuntime,{packId:equipmentPack,search:'amulet'})).world.total,0);
+await assert.rejects(callerCatalog(largeRuntime,{search:'a'.repeat(201)}),/200 characters/);
+await assert.rejects(callerCatalog(largeRuntime,{worldOnly:true,packId:equipmentPack}),/one content source/);
+largeRuntime.documents = {...largeRuntime.documents, list: async () => {available=false;return {rows:[],total:0};}};
+assert.equal((await callerCatalog(largeRuntime,{search:'amulet'})).catalog.total,0, 'Search does not bypass late pack revocation');
+console.log('R: authorized item search, source selection and world pagination: PASS');
