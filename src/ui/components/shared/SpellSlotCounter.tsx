@@ -15,9 +15,10 @@ export default function SpellSlotCounter({ cell, onEdit, locked = false }: {
         && pool.current! >= 0 && pool.maximum! >= 0 && !['missing','pending'].includes(cell.state);
     const current = valid ? pool.current! : 0, maximum = valid ? pool.maximum! : 0;
     const count = Math.max(current, maximum);
-    async function toggle(available: boolean) {
+    const consumed = count - current;
+    async function toggle(spent: boolean) {
         if (inFlight.current || locked || !valid || !onEdit || !cell.edit) return;
-        const value = editValue(cell.edit, current + (available ? -1 : 1));
+        const value = editValue(cell.edit, current + (spent ? 1 : -1));
         if (value === null) return;
         inFlight.current = true; setBusy(true); setError('');
         try { await onEdit(cell.edit, value); }
@@ -28,9 +29,9 @@ export default function SpellSlotCounter({ cell, onEdit, locked = false }: {
         <span>{cell.id === 'pact' ? 'Pact slots:' : 'Slots:'}</span>
         {!valid ? <span>Unavailable</span> : count === 0 ? <span>—</span> : <>
             {Array.from({length:Math.min(count,128)}, (_, index) => <button type="button" key={index} className="dnd-slot-box"
-                aria-label={`${cell.label}, slot ${index + 1}: ${index < current ? 'available' : 'consumed'}`}
-                title={index < current ? 'Spend one slot' : 'Restore one slot'} aria-pressed={index < current}
-                disabled={!onEdit || !cell.edit || busy || locked} onClick={() => void toggle(index < current)}/>)}
+                aria-label={`${cell.label}, slot ${index + 1}: ${index < consumed ? 'consumed' : 'available'}`}
+                title={index < consumed ? 'Restore one slot' : 'Spend one slot'} aria-pressed={index < consumed}
+                disabled={!onEdit || !cell.edit || busy || locked} onClick={() => void toggle(index < consumed)}/>)}
             {count > 128 && <span>+{count - 128}</span>}
         </>}
         {error && <span role="alert">{error}</span>}

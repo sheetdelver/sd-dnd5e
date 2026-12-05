@@ -97,7 +97,7 @@ widths. The consumption suite checks the quick-cast policy against actual shared
 plans, including pact/upcast pools, exhausted slots, extra costs and deletions.
 These isolated mocks do not establish operator acceptance of a live cast.
 
-Slot-box checks verify filled/empty counts, direct spend/restore, unchanged counts
+Slot-box checks verify filled consumed/empty available counts, direct spend/restore, unchanged counts
 on failed saves and no edit modal. A held casting response verifies the row spinner
 and asserts showModal is never called during a successful ordinary cast; complex
 review and lost-response recovery retain their existing checks.

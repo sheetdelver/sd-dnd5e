@@ -199,8 +199,8 @@ These are isolated fixtures; live operator casting acceptance remains pending.
 ### Operator correction — slot boxes and inline casting
 
 The initial numeric slot control and available/consumed prose were rejected.
-Headers now show Slots followed by one box per slot (filled available, empty
-consumed); direct toggles spend/restore one through the existing SDK edit path.
+Headers now show Slots followed by one box per slot (filled consumed, empty
+available; corrected after operator review); direct toggles spend/restore one through the existing SDK edit path.
 Separate pact pools and inline save failures remain. The previous modal editor
 is no longer the level-header interaction.
 

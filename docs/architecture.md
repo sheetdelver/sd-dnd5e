@@ -35,7 +35,7 @@ are not replaced. Further use/rest flow changes remain ADR-0008 checkpoints.
 ## Spell controls
 
 `CatalogSpells` filters evaluated spell cells and displays level-specific slot
-pool metadata supplied by the shared casting evaluator. Slot counters are compact filled/empty boxes and retain separate pact pools.
+pool metadata supplied by the shared casting evaluator. Slot counters show consumed slots filled and available slots empty, retaining separate pact pools.
 Clicking a box spends or restores one slot through the existing validated edit
 descriptor and SDK Actor mutation. Errors stay inline, pending writes disable the
 pool, and authoritative actor updates determine the display. Cantrips remain at will.
