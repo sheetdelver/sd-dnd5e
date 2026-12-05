@@ -154,3 +154,14 @@ default (persisted value `theme` unchanged). Its canvas, panels and preview tile
 respond to the host light/dark attribute; explicit character Light/Dark remain
 independent overrides. No duplicate preference store, subscriptions or Core changes.
 This supersedes the earlier statement that Theme-default always uses a light canvas.
+
+
+### Dark class palettes — supersedes shared gray surfaces
+
+User review rejected the generic dark-gray override because it erased class fills
+and made the canvas darker than panels. Dark and system-inherited Dark now reuse
+each class’s original card/header/control colors and use its lighter raised shade
+for the canvas. Cleric has a silver/slate dark variant because its original palette
+is white. The chooser still follows Core; Light alpha behavior is unchanged.
+Mounted checks verify twelve distinct dark panel colors and a lighter canvas than
+card for every class, alongside host-default inheritance and explicit overrides.

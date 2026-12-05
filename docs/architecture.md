@@ -18,7 +18,9 @@ panels and controls, on a neutral sheet canvas without a page-wide theme gradien
 It does not mix those colors with white; text retains the original theme palette. The appearance
 chooser follows Core’s player appearance tokens and light/dark setting, independently
 of character theme. System default follows Core’s current light/dark appearance. Explicit Light and
-Dark remain character overrides with neutral light/dark canvases respectively.
+Dark remain character overrides. Light keeps its neutral canvas; Dark retains
+each class’s colors with a lighter canvas shade around darker panels. Cleric uses
+a silver/slate dark variant of its normally white/silver palette.
 The persisted default value remains `theme`; existing characters need no migration. Preview exteriors show that canvas, while their ability cards
 show the theme surface. Only the card and accent colors belong to the character.
 

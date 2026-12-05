@@ -85,3 +85,6 @@ exteriors match the sheet canvas; inner cards reflect the selected theme/surface
 System-default surface checks switch host light/dark and verify the character
 canvas, ability card and previews follow it. Explicit Light/Dark remain unchanged
 when the host setting differs. The saved `theme` value remains backward-compatible.
+
+Dark appearance retains distinct class panel colors and a lighter canvas than
+the panels; a shared gray fill must not replace all class palettes.

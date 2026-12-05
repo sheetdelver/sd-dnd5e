@@ -1002,19 +1002,29 @@
 }
 .sdk-module--dnd5e [data-appearance="dark"],
 .sdk-module--dnd5e [data-appearance="theme"]:where([data-sd-appearance="dark"] *) {
-    --sheet-canvas: #181b22;
+    /* Retain each class palette; the canvas is its lighter raised shade. */
+    --sheet-canvas: var(--class-surface-elevated);
     --sheet-canvas-text: #f4f1e9;
-    --surface-bg: #181b22;
-    --surface-card: #232731;
-    --surface-elevated: #303643;
-    --surface-header: #1c2028;
+    --surface-bg: var(--class-surface-bg);
+    --surface-card: var(--class-surface-card);
+    --surface-elevated: var(--class-surface-elevated);
+    --surface-header: var(--class-surface-header);
     --text-primary: #f4f1e9;
     --text-secondary: #bfc5d1;
     --text-muted: #a8afbe;
     --text-on-accent: #171a20;
-    --theme-primary: color-mix(in srgb, var(--theme-border) 55%, #fff);
-    --theme-accent: var(--theme-primary);
     color-scheme: dark;
+}
+/* Cleric's default palette is white/silver; its dark variant stays silver/slate. */
+.sdk-module--dnd5e [data-theme="cleric"][data-appearance="dark"],
+.sdk-module--dnd5e [data-theme="cleric"][data-appearance="theme"]:where([data-sd-appearance="dark"] *) {
+    --sheet-canvas: #485362;
+    --surface-bg: #25303e;
+    --surface-card: #293542;
+    --surface-elevated: #3d4b5c;
+    --surface-header: #202c38;
+    --theme-primary: #c4ccd5;
+    --theme-accent: #e3e8ed;
 }
 .sdk-module--dnd5e .dnd-character-sheet {
     --block-radius: 12px 3px;
