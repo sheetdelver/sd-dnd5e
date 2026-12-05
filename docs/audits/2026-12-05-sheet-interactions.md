@@ -1,0 +1,90 @@
+# Sheet interaction audit — December 5, 2026
+
+Scope: current catalog character sheet and its reachable dialogs, under
+[ADR-0008](../adr/0008-sheet-appearance-and-interactions.md). This is a source/flow
+audit informed by the operator's rest screenshots, not a claim of native acceptance
+for every command. Legacy unused modal implementations are not acceptance evidence.
+
+## Decision
+
+The player chooses a game action and its genuine inputs. The application owns
+preparation, validation, freshness, permissions, request identity, execution,
+reconciliation and view refresh. Do not expose journal phases, operation references,
+status checks, or acknowledgement of manual inspection as normal controls.
+
+Opening a dialog loads current choices automatically. Closing discards the visible
+draft; reopening shows current character data rather than a prior operation screen.
+Submission has one action-specific button with progress. Success updates the sheet
+and retires the completed receipt automatically. A lost reply may trigger a read-only
+status lookup; it must not automatically repeat a roll, spend, transfer or deletion.
+A genuinely unfinished action gets a concise failure message and useful retry path,
+not a request that the player investigate backend state. A new deliberate action is
+new intent, not replay of an earlier receipt.
+
+Keep meaningful choices: target, item, quantity, amount/type of damage, spell level,
+resource alternative, hit die, effect/form, and consent to a clearly described
+removal/replacement. Do not ask the player to supply decisions already determined
+by their data/rules or to click Review merely to let the server validate them.
+
+## Findings by ownership
+
+1. `useCharacterOperation` already submits one action and clears confirmed receipts,
+   but its consumers replace controls with manual status/inspection steps after
+   failures or reopens. It also returns raw server messages to players.
+2. `useReviewedOperation` exposes review, execute, status and receipt clearing
+   directly to dialogs. It formerly retained even confirmed rest receipts until
+   Done, causing Short and Long Rest to show the same previous result.
+3. `TemporaryHpModal` owns a separate review/status implementation. This is a third
+   interaction path with its own retirement and acknowledgement wording.
+4. Automatic effect/response previews exist, but Refresh preview buttons and
+   duplicate status controls make backend maintenance appear to be a player task.
+5. Some rule workflows are intentionally separate (resource spending, attack roll,
+   target effects). Simply hiding buttons or chaining every command would change
+   behavior. A future combined action must use the existing shared rule descriptors
+   and server execution contract, with an explicit coverage boundary.
+6. Technical rule diagnostics are rendered directly in the production sheet.
+   Developer detail must be separated from short, contextual player limitations.
+
+## Reachable surfaces and planned treatment
+
+| Surface / source | Current friction | Player-facing target | Disposition |
+| --- | --- | --- | --- |
+| Rest: `CatalogRecoveryModal`, recovery route/commands | Review → Apply; retained previous result; Check status / inspected | Automatically loaded Short/Long Rest summary; Hit Dice in short-rest context; Take Rest once | First implementation checkpoint; isolated checks recorded in ADR |
+| Hit Dice, death saves: `HitDieControl`, `DeathSaveControl` | Status button and “I have checked” replace ordinary action | Spend die / Roll save; automatic refresh and reconciliation | Next shared-command checkpoint |
+| HP: `CatalogDamageModal`, `TemporaryHpModal`, `TemporaryHpControl` | Generic component editor; separate temp-HP review pipeline; status/inspection prompts | Heal/Damage with amount and relevant advanced inputs; direct temp-HP edit | Consolidate command handling before layout polish |
+| Casting/resources: `CatalogConsumptionModal`, `CatalogView` | Simple Cast/Use is direct, but advanced choices lead to Review → Apply and manual recovery | Relevant level/resource choices and one Cast/Use button; costs visible before commit | Preserve accepted quick casts; simplify remaining flows |
+| Inventory: `CatalogInventoryModal` | Pending move/edit/transfer can hijack entire dialog; Check inventory / inspected | Add/Move/Save/Transfer/Remove with meaningful destination/quantity choices | Reuse shared command handling; preserve removal/transfer semantics |
+| Linked spells: `CatalogSpellCacheModal` | Load/refresh/replacement steps expose cache maintenance | Resolve required linked content automatically where possible; meaningful replacement consent only | Separate prerequisite loading from player action |
+| Effects/responses: `ActivityEffectControl`, `ActivityResponseControl` | Refresh preview/status; raw unavailable reasons | Target/profile/level where needed, then Apply/Roll | Refresh previews automatically; reuse command handling |
+| Enchantments: `CatalogEnchantmentModal` | Refresh linked profiles/status; repeated configuration | Pick eligible target/profile, then Apply/Remove | Preserve grants/removal descriptions; automate prerequisites |
+| Forms: `FormControl` | Apply then status; resource spending separate | Select form and apply; show genuine unsupported behavior | Shared-command cleanup; combined costs require explicit server support |
+| Rolls: `RollModal`, `InitiativeModal` | Specialized D&D choices; manual total now present | Retain genuine roll choices, saved audience and manual input | Current controls retained; audit error/reconnect behavior alongside shared actions |
+| Editing: `CatalogEditModal`, narrative editors, appearance, slot boxes | Direct save/toggle paths already exist | Keep direct updates, busy states and inline actionable errors | Preserve and use as baseline; no gratuitous review step |
+| Diagnostics: `PreparationDiagnostics`, `CatalogView`, list/inspector notes | Pending-rule counts and technical interpretation explanations in player UI | Contextual unavailable value/action notice; technical detail outside normal sheet | Presentation/diagnostic separation checkpoint; never fabricate valid totals |
+
+## Implementation order and acceptance
+
+1. Complete and verify Rest as the reference flow. Read-only preview creates no
+   journal, a fresh server review validates on submit, and displayed removals/random
+   recovery remain visible before the one commit. Do not revive legacy RestModal's
+   unimplemented controls or add unsupported edition overrides.
+2. Consolidate automatic receipt/status handling for the one-action family; adopt
+   it in HP, Hit Dice, death saves, forms, inventory, effects and responses. Keep
+   one owner for reconnect and retry behavior; avoid separate timers per dialog.
+3. Simplify reviewed resource operations and linked prerequisites, then remove the
+   separate temporary-HP interaction implementation where its contracts permit.
+   Reuse existing authoritative planners and journal safeguards.
+4. Separate developer diagnostics and remove technical workflow vocabulary from
+   player-facing errors. Preserve specific permission failures and unavailable
+   mechanics that actually affect the attempted action.
+5. Run one interaction matrix across affected families: opening/cancelling writes
+   nothing; one normal click executes once; double click cannot duplicate; confirmed
+   outcomes do not reopen; lost reply checks without replay; stale choices refresh;
+   permission/world changes retire stale work; uncertain partial results are never
+   reported as success. Review short/long rest and a representative management flow
+   visually on desktop/phone. Test the shared mechanism, not every field permutation.
+
+Server authorization, source freshness and request identity remain mandatory.
+Their existence does not require player acknowledgement. This audit does not
+implement deferred scene Summon/Transform, timed-effect automation, concentration
+cleanup or Bastions, and does not increase rules-coverage estimates.

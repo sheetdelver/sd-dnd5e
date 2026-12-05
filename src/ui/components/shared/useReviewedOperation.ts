@@ -19,46 +19,51 @@ export function useReviewedOperation<T extends DocumentChanges>(endpoint: string
         setOperationId(remembered); setSubmitted(Boolean(remembered)); setOutcome(undefined); setError('');
     }, [key]);
     useEffect(() => () => { latest.current = null; }, []);
-    async function request(action: 'review' | 'execute' | 'status', executeIf?: (preview: T) => boolean) {
+    async function request(action: 'preview' | 'review' | 'execute' | 'status', executeIf?: (preview: T) => boolean) {
         if (inFlight.current || !key || !sdk?.isConnected || !isOwner || action === 'execute' && (submitted || outcome?.phase !== 'reviewed')) return;
         if (executeIf && operationId) return; // Never replace or replay a remembered operation.
         inFlight.current = true; setBusy(true); setError(''); if (action === 'execute') setSubmitted(true);
         let executing = action === 'execute';
         try {
             const response = await sdk.fetchWithAuth(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action, actorId, ...(action === 'review' ? choices : { operationId }) }) });
+                body: JSON.stringify({ action, actorId, ...(['preview', 'review'].includes(action) ? choices : { operationId }) }) });
             const payload = await response.json();
+            if (latest.current !== key) return;
+            if (action === 'status' && response.status === 404) { setError(payload.error ?? 'Operation not found'); return null; } // No retained server operation.
             if (!response.ok) throw new Error(payload.error ?? 'Operation failed');
             const next = payload.operation as ReviewedOutcome<T>;
-            if (next.actorId !== actorId || action !== 'review' && next.operationId !== operationId) throw new Error('Operation identity changed');
+            if (next.actorId !== actorId || !['preview', 'review'].includes(action) && next.operationId !== operationId) throw new Error('Operation identity changed');
             if (latest.current !== key) return;
             if (action === 'review' && next.operationId) {
                 localStorage.setItem(key, next.operationId);
                 if (localStorage.getItem(key) !== next.operationId) throw new Error('Could not retain the operation reference; nothing was applied');
             }
+            let result = next;
             setOutcome(next); setOperationId(next.operationId);
-            // One user gesture may confirm an exact, non-destructive cost after
+            // One user gesture may confirm the caller-approved plan after
             // server review. Keep the same journal receipt and in-flight lock.
             if (action === 'review' && next.phase === 'reviewed' && next.operationId && executeIf?.(next.preview)) {
                 executing = true; setSubmitted(true);
                 const applied = await sdk.fetchWithAuth(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ action: 'execute', actorId, operationId: next.operationId }) });
-                const result = await applied.json();
-                if (!applied.ok) throw new Error(result.error ?? 'Operation failed');
-                const confirmed = result.operation as ReviewedOutcome<T>;
+                const appliedPayload = await applied.json();
+                if (!applied.ok) throw new Error(appliedPayload.error ?? 'Operation failed');
+                const confirmed = appliedPayload.operation as ReviewedOutcome<T>;
                 if (confirmed.actorId !== actorId || confirmed.operationId !== next.operationId) throw new Error('Operation identity changed');
                 if (latest.current !== key) return;
+                result = confirmed;
                 setOutcome(confirmed);
                 sdk.documents.invalidate('Actor', actorId); await sdk.documents.refresh('Actor', actorId);
             }
             // A persisted review is initially status-only. Server confirmation
             // that execution never started makes it safe to confirm or cancel it.
             if (action === 'status' && next.phase === 'reviewed') setSubmitted(false);
-            if (action !== 'review') { sdk.documents.invalidate('Actor', actorId); await sdk.documents.refresh('Actor', actorId); }
+            if (!['preview', 'review'].includes(action)) { sdk.documents.invalidate('Actor', actorId); await sdk.documents.refresh('Actor', actorId); }
+            return latest.current === key ? result : undefined;
         } catch (cause) { if (latest.current === key) setError(`${executing ? 'Check status before attempting another operation. ' : ''}${cause instanceof Error ? cause.message : 'Operation unavailable'}`); }
         finally { inFlight.current = false; setBusy(false); }
     }
     const connected = Boolean(key && sdk?.isConnected && isOwner);
-    const clear = () => { if (key) localStorage.removeItem(key); };
+    const clear = () => { if (key) localStorage.removeItem(key); setOperationId(null); setSubmitted(false); setOutcome(undefined); setError(''); };
     return { actorId, operationId, outcome, setOutcome, busy, error, setError, submitted, connected, request, clear };
 }

@@ -74,6 +74,43 @@ try {
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${row.id}/${width}/${tab}: overflow`);
    }
    if(row.id==='martial') {
+    const restDialog=page.getByRole('dialog');
+    await page.getByRole('button',{name:'Short rest',exact:true}).click();
+    await restDialog.getByRole('heading',{name:'Short Rest',exact:true}).waitFor();
+    await page.waitForFunction(()=>document.querySelector('dialog')?.textContent.includes('Second Wind:'));
+    assert.equal(await restDialog.getByRole('button',{name:/Check.*status|Review recovery|Apply listed/}).count(),0);
+    await restDialog.getByRole('button',{name:'Cancel',exact:true}).click();
+    assert.equal(await page.evaluate(()=>window.catalogFixture.restOperations.some(r=>r.action==='review'||r.action==='execute')),false,'Opening a rest is read-only');
+    await page.getByRole('button',{name:'Long rest',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('dialog')?.textContent.includes('Hit points:'));
+    await page.screenshot({path:join(out,`${width}-long-rest.png`),animations:'disabled'});
+    await restDialog.getByRole('button',{name:'Take Long Rest',exact:true}).click();
+    await restDialog.waitFor({state:'hidden'});
+    assert.equal(await page.evaluate(()=>window.catalogFixture.restOperations.filter(r=>r.action==='execute').length),1);
+    assert.equal(await page.evaluate(()=>localStorage.getItem(window.catalogFixture.restKey())),null,'Completed rest reference is retired without Done');
+    // A retained old long-rest result is resolved internally, never shown as a short rest.
+    await page.evaluate(()=>localStorage.setItem(window.catalogFixture.restKey(),'rest-fixture'));
+    await page.getByRole('button',{name:'Short rest',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('dialog')?.textContent.includes('Second Wind:'));
+    assert.equal(await restDialog.getByRole('heading',{name:'Short Rest',exact:true}).count(),1);
+    assert.equal(await restDialog.getByText(/Hit points:/).count(),0);
+    await page.screenshot({path:join(out,`${width}-short-rest.png`),animations:'disabled'});
+    await restDialog.getByRole('button',{name:'Cancel',exact:true}).click();
+    await page.evaluate(()=>{window.catalogFixture.restMode='lost';});
+    await page.getByRole('button',{name:'Long rest',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('dialog')?.textContent.includes('Hit points:'));
+    await restDialog.getByRole('button',{name:'Take Long Rest',exact:true}).click();
+    await page.waitForFunction(()=>window.catalogFixture.restOperations.filter(r=>r.action==='status').length===2 && localStorage.getItem(window.catalogFixture.restKey())===null);
+    assert.equal(await page.evaluate(()=>window.catalogFixture.restOperations.filter(r=>r.action==='execute').length),2,'Lost reply triggers status, never another execution');
+    await restDialog.waitFor({state:'hidden'});
+    await page.evaluate(()=>{window.catalogFixture.restMode='changed';});
+    await page.getByRole('button',{name:'Long rest',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('dialog')?.textContent.includes('Hit points:'));
+    await restDialog.getByRole('button',{name:'Take Long Rest',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('dialog')?.textContent.includes('Recovery has been updated'));
+    assert.equal(await page.evaluate(()=>window.catalogFixture.restOperations.filter(r=>r.action==='execute').length),2,'Changed recovery is displayed before applying it');
+    await restDialog.getByRole('button',{name:'Cancel',exact:true}).click();
+    await page.evaluate(()=>{window.catalogFixture.restMode='normal';});
     const chooseFilter=async (name,label)=>page.getByRole('navigation',{name,exact:true}).getByRole('button',{name:label,exact:true}).click();
     await select('Actions');
     const actionCount=await page.locator('.dnd-section-list .dnd-list-name').count();

@@ -317,3 +317,41 @@ as did548-file typing and nine mounted workflow cases at390/820/1440. Inventory
 category/search behavior and preserved Action/Attack overlap were exercised.
 Desktop/phone inventory captures reviewed; isolated browsers closed. No live
 character writes or Core/configuration changes.
+
+## Sheet-wide interaction policy — December 5 operator clarification
+
+The user rejected status/review/inspection controls as player workflow across the
+sheet, not only in Rest. The [interaction audit](../audits/2026-12-05-sheet-interactions.md)
+inventories reachable dialogs, identifies three overlapping command interaction
+paths, and sequences shared cleanup. Players choose game actions and genuine
+inputs; validation, receipt reconciliation and refresh belong behind the scenes.
+Completed operations must retire automatically. Closing/reopening shows a fresh
+form. Lost responses must not silently replay mutations, and genuine uncertainty
+must not be misreported as success. Keep meaningful destructive consequences
+visible in the action's form rather than adding generic review steps.
+
+This selects interaction consolidation within checkpoints2–5. It does not authorize
+new rules, Core/SDK changes or hiding unreliable values. Rest is the first reference
+implementation; other rows in the audit remain open until independently verified.
+
+
+### Rest reference checkpoint
+
+Short/Long Rest now open distinct, automatically loaded recovery summaries. Short
+Rest includes existing Hit Dice spending in context. One Take Rest action performs
+a fresh review and applies an unchanged plan; a changed plan refreshes the visible
+choices before another deliberate submission. Opening/cancelling creates no
+journal or writes. Completed receipts retire automatically, including when a lost
+response is confirmed by an internal lookup. Old results no longer replace a new
+rest. Pending execution is queried without replay; partial/uncertain results stay
+explicitly incomplete and reload current character values. This does not implement
+the shared Hit Dice control's interrupted-operation cleanup, which remains next.
+
+Verification: shared recovery/expiry/exhaustion regressions and548-file typing
+passed. Nine mounted cases at390/820/1440 passed, covering read-only opening,
+one-click execution, old Long Rest → fresh Short Rest, lost response without
+re-execution, changed plans and existing casting/filter/roll/appearance behavior.
+Stable phone Short Rest and desktop Long Rest captures were inspected; opening
+animation is disabled in captures. Test browsers closed, all transport mocked.
+No native rest or production character mutation was performed. Native/operator
+acceptance and the remaining interaction audit rows remain open.

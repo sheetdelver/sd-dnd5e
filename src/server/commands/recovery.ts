@@ -22,11 +22,20 @@ function recovery(plan: Readonly<CommandPlan>): RecoveryPlan {
 }
 export class RecoveryCommands {
     constructor(private journal: CommandJournal = commandJournal) {}
-    async review(req: ModuleServerRequest, actorId: string, type: 'short' | 'long', newDay: boolean) {
+    private async prepare(req: ModuleServerRequest, actorId: string, type: 'short' | 'long', newDay: boolean) {
         if (!['short', 'long'].includes(type) || typeof newDay !== 'boolean') throw new SdkError('validation', 'Choose a short or long rest and whether a day passed');
         const rules = settings(req), actor = await owned(req, actorId);
         req.runtime.world!.assertRevision(rules.identity!.contextRevision);
         const preview = planRecovery(actor, catalogOptions(rules), type, newDay);
+        return {actor, preview};
+    }
+    /** Read-only recovery display; opening/closing a dialog creates no journal. */
+    async preview(req: ModuleServerRequest, actorId: string, type: 'short' | 'long', newDay: boolean) {
+        const {preview} = await this.prepare(req, actorId, type, newDay);
+        return {operationId:null, actorId, phase:'preview', preview, completed:[] as string[]};
+    }
+    async review(req: ModuleServerRequest, actorId: string, type: 'short' | 'long', newDay: boolean) {
+        const {actor, preview} = await this.prepare(req, actorId, type, newDay);
         if (!preview.effectChanges?.length && !preview.changes.length && !preview.rolls?.length && !preview.deletions?.length && !preview.effectDeletions?.length && !preview.activityDeletions?.length) return { operationId: null, actorId, phase: 'nothing-to-recover', preview, completed: [] as string[] };
         const expiryItems=new Set(preview.expiryOrder?.filter(step=>step.kind==='delete-item').map(step=>step.summary)??[]);
         const targets = [...new Set([...preview.changes.map(change => change.itemId),...(preview.deletions??[]).map(row=>row.itemId), ...(preview.rolls ?? []).map(roll => roll.itemId)])].filter(target=>!target||!expiryItems.has(target));

@@ -4,11 +4,17 @@ import { flushSync } from 'react-dom';
 import { createMockSdkContext, MockSDKProvider } from '@sheet-delver/sdk/testing';
 import type { PreparedActorData } from '@sheet-delver/sdk';
 import Sheet from '../../src/ui/Sheet';
+import { healthRecoveryKey } from '../../src/ui/components/shared/TemporaryHpControl';
 import { DnD5eAdapter } from '../../src/logic/adapter';
 
 const root = createRoot(document.getElementById('root')!);
 const adapter = new DnD5eAdapter();
 const fixture = {
+    restOperations: [] as Array<Record<string, any>>,
+    restMode: 'normal',
+    restChanged: false,
+    restStored: null as any,
+    restKey: () => healthRecoveryKey(fixture.actor, sdk.currentUser?.id)?.replace('dnd5e-temp-hp-v1','dnd5e-rest-v1') ?? '',
     failAppearance: false,
     failSlot: false,
     holdCast: false,
@@ -32,6 +38,24 @@ const fixture = {
 };
 const sdk = createMockSdkContext({moduleId: 'dnd5e', overrides: {
     fetchWithAuth: async (url, init) => {
+        if (url === '/api/modules/dnd5e/recovery') {
+            const body = JSON.parse(String(init?.body)); fixture.restOperations.push(body);
+            if (body.action === 'preview' || body.action === 'review') {
+                if (body.action === 'review' && fixture.restMode === 'changed') fixture.restChanged = true;
+                const preview = {type:body.type,newDay:body.newDay,changes:[{itemId:null,path:'system.attributes.hp.value',
+                    before:5,after:fixture.restChanged?11:10,label:body.type==='short'?'Second Wind':'Hit points'}],exclusions:[],rolls:[],deletions:[]};
+                const operation={operationId:body.action==='preview'?null:'rest-fixture',actorId:body.actorId,
+                    phase:body.action==='preview'?'preview':'reviewed',preview,completed:[]};
+                if(body.action==='review')fixture.restStored=operation;
+                return new Response(JSON.stringify({operation}),{status:200});
+            }
+            if (!fixture.restStored) return new Response(JSON.stringify({error:'Rest review not found'}),{status:404});
+            if(body.action==='execute') {
+                fixture.restStored={...fixture.restStored,phase:'confirmed',completed:[body.actorId]};
+                if(fixture.restMode==='lost')throw Error('Lost acknowledgement');
+            }
+            return new Response(JSON.stringify({operation:fixture.restStored}),{status:200});
+        }
         if (url !== '/api/modules/dnd5e/consumption') throw Error('Unexpected server request');
         const body = JSON.parse(String(init?.body)); fixture.operations.push(body);
         if (body.action === 'review' && fixture.holdCast) await new Promise<void>(resolve => {fixture.releaseCast = () => {fixture.holdCast=false;resolve();};});

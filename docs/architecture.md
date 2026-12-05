@@ -98,6 +98,27 @@ Details retains all original cells. Condition previews show active and unresolve
 entries, including levels; excluded/immune entries remain inspectable. No display
 selection changes preparation, authorization, resource spending or stored data.
 
+## Player action flow
+
+[The interaction audit](audits/2026-12-05-sheet-interactions.md) defines the remaining
+sheet-wide cleanup. Player controls express game intent; journal phases and status
+reconciliation are internal. Three existing interaction paths still need convergence;
+the rest implementation is the first checkpoint, not blanket completion.
+
+Rest opens a read-only server preview with distinct Short/Long Rest titles and
+inline short-rest Hit Dice. Take Rest rebuilds the plan and executes behind one
+button if it matches the displayed recovery. Changes to the plan refresh the form
+before applying it. Confirmed results are cleared automatically; closing/reopening
+does not display the previous rest. Retained receipts are queried automatically,
+never replayed. Old confirmed/rejected/abandoned reviews are discarded from the UI;
+partial/uncertain results refresh current values and remain explicitly incomplete.
+A new rest requires another deliberate click. Exact authorization, fingerprints,
+random recovery receipts and expiry ordering remain in the server journal.
+
+The shared reviewed-operation hook now supports read-only preview and returns its
+result to the caller. Its clear operation resets both storage and mounted state.
+Other dialogs retain their current confirmation policies until audited adoption.
+
 ## Roll configuration and manual totals
 
 The D&D sheet retains its configuration dialog for prepared ability, weapon,

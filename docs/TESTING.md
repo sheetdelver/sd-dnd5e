@@ -127,3 +127,15 @@ Slot-box checks verify filled consumed/empty available counts, direct spend/rest
 on failed saves and no edit modal. A held casting response verifies the row spinner
 and asserts showModal is never called during a successful ordinary cast; complex
 review and lost-response recovery retain their existing checks.
+
+
+Rest interactions: the recovery suite verifies read-only previews share the
+execution planner and ownership gates without writes or rolls. The mounted
+workflow checks distinct Short/Long summaries, opening/cancelling without a
+journal, one-click execution, retirement of an old completed Long Rest before
+opening Short Rest, automatic lost-reply reconciliation without replay, and
+changed recovery requiring fresh consent. A confirmed lost reply closes the form
+as success rather than presenting another rest. Phone/tablet/desktop captures
+stop opening animations. Short-rest Hit Dice reuse the existing spend control;
+its interrupted-operation cleanup remains in the shared-command audit checkpoint.
+All browser responses are isolated fixtures; native rest acceptance is separate.

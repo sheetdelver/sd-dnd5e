@@ -102,7 +102,13 @@ Actor mutations, preserving character ownership and visible failure handling.
 Do not add a generic Settings tab for appearance. SDK tabs remain available for
 future general D&D settings, with Core-owned panel styling. Shared visual changes span tabs and
 modals. Cast/use/rest simplification retains journal validation and uncertainty
-recovery; do not equate spending with target/roll execution. No new coverage claim.
+recovery internally; do not equate spending with target/roll execution. December5
+operator clarification selects sheet-wide interaction cleanup in
+[the interaction audit](docs/audits/2026-12-05-sheet-interactions.md): game choices
+belong to players; review/status/receipt/inspection bookkeeping does not. Rest is
+the first implemented reference; shared command handling and remaining dialogs
+are still open. This supersedes the earlier resource-prompt deferral. No new
+coverage claim.
 
 ## Current UI refinement
 

@@ -61,7 +61,11 @@ function runtime() {
 }
 {
     const f = runtime(), c = new RecoveryCommands(new CommandJournal());
+    const preview = await c.preview(f.req, 'hero', 'long', true);
+    assert.equal(preview.operationId, null); assert.equal(preview.phase, 'preview');
+    assert.equal(f.calls(), 0); assert.equal(f.rolls(), 0, 'Opening rest neither writes nor rolls');
     const review = await c.review(f.req, 'hero', 'long', true);
+    assert.deepEqual({...preview.preview,kind:'rest'}, review.preview);
     assert.equal(review.phase, 'reviewed'); assert.equal(f.calls(), 0);
     const done = await c.execute(f.req, 'hero', review.operationId!);
     assert.equal(done.phase, 'confirmed'); assert.equal(f.calls(), 5, 'Actor, three fixed recoveries and rolled wand recovery');
@@ -82,6 +86,7 @@ function runtime() {
 }
 {
     const f = runtime(), c = new RecoveryCommands(new CommandJournal()); f.owner(false);
+    await assert.rejects(c.preview(f.req, 'hero', 'long', false), /ownership/);
     await assert.rejects(c.review(f.req, 'hero', 'long', false), /ownership/); assert.equal(f.calls(), 0);
 }
 {
