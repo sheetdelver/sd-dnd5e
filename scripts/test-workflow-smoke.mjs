@@ -110,6 +110,7 @@ try {
   const sheet=page.locator('.dnd-character-sheet');
   assert.equal(await sheet.getAttribute('data-theme'),'cleric');
   await page.getByRole('button',{name:'Theme',exact:true}).click();
+  const chooserColor = await page.locator('.dnd-appearance-modal').evaluate(node=>getComputedStyle(node).backgroundColor);
   const textColor = selector => page.locator(selector).first().evaluate(node=>getComputedStyle(node).color);
   const clericPreview = '.dnd-theme-choice[data-theme="cleric"] .dnd-theme-preview strong';
   const bardPreview = '.dnd-theme-choice[data-theme="bard"] .dnd-theme-preview strong';
@@ -122,6 +123,7 @@ try {
   await page.waitForFunction(()=>document.querySelector('.dnd-character-sheet').dataset.theme==='rogue');
   assert.equal(await textColor(statButton),await textColor('.dnd-theme-choice[data-theme="rogue"] .dnd-theme-preview strong'),'Dark sheet values match its preview');
   assert.notEqual(await textColor(clericPreview),await textColor(bardPreview),'Light preview retains its own palette inside a dark sheet');
+  assert.equal(await page.locator('.dnd-appearance-modal').evaluate(node=>getComputedStyle(node).backgroundColor),chooserColor,'Chooser frame remains neutral when theme changes');
   await page.getByRole('dialog').getByLabel('Surface',{exact:true}).selectOption('dark');
   await page.waitForFunction(()=>document.querySelector('.dnd-character-sheet').dataset.appearance==='dark');
   await page.screenshot({path:join(out,`${width}-appearance.png`),fullPage:true,animations:'disabled'});

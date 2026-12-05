@@ -12,7 +12,7 @@ export interface ThemeModalProps {
 /** Edits only this character’s saved appearance through the sheet update contract. */
 export default function ThemeModal({ current, onClose }: ThemeModalProps) {
     const preference = useAppearancePreference();
-    return <BaseModal open onClose={onClose} title="Sheet appearance" maxWidth={580}>
+    return <BaseModal open className="dnd-appearance-modal" onClose={onClose} title="Sheet appearance" maxWidth={580}>
         <p className="dnd-appearance-note">Saved to this character. Other character sheets keep their own appearance.</p>
         <div className="dnd-appearance-controls">
             <label>Surface <select aria-label="Surface" disabled={preference.pending || !preference.editable} value={preference.appearance}

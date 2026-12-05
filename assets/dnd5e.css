@@ -85,9 +85,12 @@
 
     /* Background surfaces */
     --surface-bg: #1a1a2e;
-    --surface-card: #222236;
-    --surface-elevated: #2a2a42;
-    --surface-header: #16162a;
+    --class-surface-card: #222236;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #2a2a42;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #16162a;
+    --surface-header: var(--class-surface-header);
 
     /* Text */
     --text-primary: #f0f0f0;
@@ -160,9 +163,12 @@
     --theme-accent: #f1948a;
     --theme-glow: rgba(231, 76, 60, 0.15);
     --surface-bg: #1f1414;
-    --surface-card: #2a1a1a;
-    --surface-elevated: #382020;
-    --surface-header: #150a0a;
+    --class-surface-card: #2a1a1a;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #382020;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #150a0a;
+    --surface-header: var(--class-surface-header);
 }
 
 .sdk-module--dnd5e [data-theme="bard"] {
@@ -171,9 +177,12 @@
     --theme-accent: #ce93d8;
     --theme-glow: rgba(171, 71, 188, 0.15);
     --surface-bg: #1d152a;
-    --surface-card: #271d38;
-    --surface-elevated: #322648;
-    --surface-header: #150e1d;
+    --class-surface-card: #271d38;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #322648;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #150e1d;
+    --surface-header: var(--class-surface-header);
 }
 
 /* Cleric — LIGHT theme. Silver/holy palette with darker primary for contrast
@@ -184,9 +193,12 @@
     --theme-accent: #34495e;
     --theme-glow: rgba(149, 165, 166, 0.20);
     --surface-bg: #f0f1f4;
-    --surface-card: #ffffff;
-    --surface-elevated: #e6e8ee;
-    --surface-header: #d8dce4;
+    --class-surface-card: #ffffff;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #e6e8ee;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #d8dce4;
+    --surface-header: var(--class-surface-header);
     --text-primary: #1a1a2e;
     --text-secondary: #4a4a5c;
     --text-muted: #88889a;
@@ -199,9 +211,12 @@
     --theme-accent: #a9c47f;
     --theme-glow: rgba(109, 143, 78, 0.15);
     --surface-bg: #161e15;
-    --surface-card: #1e271c;
-    --surface-elevated: #2a3525;
-    --surface-header: #0f150e;
+    --class-surface-card: #1e271c;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #2a3525;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #0f150e;
+    --surface-header: var(--class-surface-header);
 }
 
 .sdk-module--dnd5e [data-theme="fighter"] {
@@ -210,9 +225,12 @@
     --theme-accent: #cd853f;
     --theme-glow: rgba(160, 82, 45, 0.15);
     --surface-bg: #1f1813;
-    --surface-card: #2a2118;
-    --surface-elevated: #382b1f;
-    --surface-header: #15100b;
+    --class-surface-card: #2a2118;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #382b1f;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #15100b;
+    --surface-header: var(--class-surface-header);
 }
 
 /* Monk — slightly lighter dark theme with cool blue undertones. */
@@ -222,9 +240,12 @@
     --theme-accent: #aed6f1;
     --theme-glow: rgba(93, 173, 226, 0.18);
     --surface-bg: #1a2030;
-    --surface-card: #232a3c;
-    --surface-elevated: #2d3550;
-    --surface-header: #131826;
+    --class-surface-card: #232a3c;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #2d3550;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #131826;
+    --surface-header: var(--class-surface-header);
 }
 
 /* Paladin — gold default. Slightly warm-tinted dark surfaces. */
@@ -234,9 +255,12 @@
     --theme-accent: #e8d48b;
     --theme-glow: rgba(200, 164, 78, 0.15);
     --surface-bg: #1d1a14;
-    --surface-card: #26221a;
-    --surface-elevated: #322c20;
-    --surface-header: #14110b;
+    --class-surface-card: #26221a;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #322c20;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #14110b;
+    --surface-header: var(--class-surface-header);
 }
 
 .sdk-module--dnd5e [data-theme="ranger"] {
@@ -245,9 +269,12 @@
     --theme-accent: #a0e5db;
     --theme-glow: rgba(69, 197, 181, 0.16);
     --surface-bg: #102322;
-    --surface-card: #17312e;
-    --surface-elevated: #20413c;
-    --surface-header: #0a1918;
+    --class-surface-card: #17312e;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #20413c;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #0a1918;
+    --surface-header: var(--class-surface-header);
 }
 
 /* Rogue — darkest theme, almost pure shadow. */
@@ -257,9 +284,12 @@
     --theme-accent: #d5dbdb;
     --theme-glow: rgba(170, 183, 196, 0.12);
     --surface-bg: #0e1117;
-    --surface-card: #161a22;
-    --surface-elevated: #20252f;
-    --surface-header: #080a0e;
+    --class-surface-card: #161a22;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #20252f;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #080a0e;
+    --surface-header: var(--class-surface-header);
 }
 
 .sdk-module--dnd5e [data-theme="sorcerer"] {
@@ -268,9 +298,12 @@
     --theme-accent: #ffd0a0;
     --theme-glow: rgba(255, 155, 66, 0.18);
     --surface-bg: #29180c;
-    --surface-card: #352211;
-    --surface-elevated: #462e17;
-    --surface-header: #1d1007;
+    --class-surface-card: #352211;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #462e17;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #1d1007;
+    --surface-header: var(--class-surface-header);
 }
 
 /* Warlock — magenta/plum, distinct from Bard violet. */
@@ -280,9 +313,12 @@
     --theme-accent: #f5b3d8;
     --theme-glow: rgba(237, 121, 188, 0.18);
     --surface-bg: #26111e;
-    --surface-card: #341a29;
-    --surface-elevated: #472237;
-    --surface-header: #190b14;
+    --class-surface-card: #341a29;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #472237;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #190b14;
+    --surface-header: var(--class-surface-header);
 }
 
 .sdk-module--dnd5e [data-theme="wizard"] {
@@ -291,9 +327,12 @@
     --theme-accent: #c6c8ff;
     --theme-glow: rgba(146, 149, 255, 0.18);
     --surface-bg: #14152d;
-    --surface-card: #20213e;
-    --surface-elevated: #2d2e55;
-    --surface-header: #0d0e20;
+    --class-surface-card: #20213e;
+    --surface-card: var(--class-surface-card);
+    --class-surface-elevated: #2d2e55;
+    --surface-elevated: var(--class-surface-elevated);
+    --class-surface-header: #0d0e20;
+    --surface-header: var(--class-surface-header);
 }
 
 /* ------------------------------------------------------------------ */
@@ -940,12 +979,12 @@
 /* ADR-0008: original shared sheet frames and play controls. Appearance is character-owned. */
 .sdk-module--dnd5e [data-appearance="light"] {
     --surface-bg: #f2efe8;
-    --surface-card: color-mix(in srgb, var(--theme-border) 18%, #fffdf8);
-    --surface-elevated: color-mix(in srgb, var(--theme-border) 26%, #fffdf8);
-    --surface-header: color-mix(in srgb, var(--theme-border) 12%, #fffdf8);
+    --surface-card: color-mix(in srgb, var(--class-surface-card) 45%, #fff);
+    --surface-elevated: color-mix(in srgb, var(--class-surface-elevated) 40%, #fff);
+    --surface-header: color-mix(in srgb, var(--class-surface-header) 45%, #fff);
     --text-primary: #23252b;
-    --text-secondary: #545760;
-    --text-muted: #626570;
+    --text-secondary: #393b42;
+    --text-muted: #41434b;
     --text-on-accent: #fff;
     --theme-primary: color-mix(in srgb, var(--theme-border) 65%, #151515);
     --theme-accent: var(--theme-primary);
@@ -1094,3 +1133,21 @@
 
 .sdk-module--dnd5e .dnd-sheet-ability > span:has(.dnd-rules-stub) { border: 0; box-shadow: none; padding: 0; }
 .sdk-module--dnd5e .dnd-sheet-ability .dnd-rules-stub { padding: 2px; font-size: 10px; }
+
+
+/* The chooser is a neutral frame; nested theme tiles own their palettes. */
+.sdk-module--dnd5e .dnd-appearance-modal {
+    --surface-bg: #f0f1f4;
+    --surface-card: #f8f9fb;
+    --surface-elevated: #e6e8ee;
+    --surface-header: #e2e5eb;
+    --text-primary: #23252b;
+    --text-secondary: #4a4f59;
+    --text-muted: #59616e;
+    --theme-primary: #4e5b6d;
+    --theme-border: #95a0af;
+    --theme-accent: #34495e;
+    --theme-glow: transparent;
+    --text-on-accent: #fff;
+    color-scheme: light;
+}

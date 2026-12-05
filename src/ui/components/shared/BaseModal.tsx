@@ -22,9 +22,10 @@ interface Props {
     /** Optional max-width override; defaults to 480px for typical settings. */
     maxWidth?: number | string;
     labelledBy?: string;
+    className?: string;
 }
 
-export default function BaseModal({ open, onClose, title, children, maxWidth = 480, labelledBy }: Props) {
+export default function BaseModal({ open, onClose, title, children, maxWidth = 480, labelledBy, className = '' }: Props) {
     const sdk = useContext(SDKContext);
     // A native top-layer dialog escapes its ancestor's inert state. Close its
     // presentation during host recovery, retaining the draft for same-world return.
@@ -74,7 +75,7 @@ export default function BaseModal({ open, onClose, title, children, maxWidth = 4
             ref={ref}
             aria-labelledby={titleId}
             onClick={handleClick}
-            className="dnd5e-modal"
+            className={`dnd5e-modal ${className}`}
             style={{
                 maxWidth: typeof maxWidth === 'number' ? `${maxWidth}px` : maxWidth,
                 width: '90vw',

@@ -109,3 +109,16 @@ of relying on thin colored borders. The main sheet canvas remains neutral and
 has no theme-glow gradient. Preview tiles show the same panel fill. Reviewed all
 class previews and confirmed the light canvas resolves to the neutral background
 with no background image. Character preference storage is unchanged.
+
+
+### Original-color lightening and neutral chooser
+
+Further operator review rejected accent-derived pastel fills. Light mode now mixes
+white into each class’s original card/control/header surface colors; the original
+class surfaces remain separately named tokens so no new palette is invented.
+The neutral sheet canvas remains unchanged. The appearance chooser alone has a
+neutral frame, controls and text independent of the selected character theme;
+preview tiles retain their own theme boundaries. Other dialogs retain normal sheet
+styling. Explicit typing and nine mounted cases passed, including an assertion
+that changing themes leaves the chooser background unchanged. Visually reviewed
+the chooser and palette comparison; native/operator acceptance remains separate.
