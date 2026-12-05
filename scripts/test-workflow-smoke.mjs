@@ -22,7 +22,10 @@ const spell=caster.source.items.find(item=>item.type==='spell') as any;
 spell.system.properties=['vocal','concentration'];spell.system.method='spell';spell.system.prepared=1;
 const cantrip=structuredClone(spell);cantrip._id='CantripProbe';cantrip.name='Practice cantrip';cantrip.system.level=0;cantrip.system.properties=['vocal'];
 const ritual=structuredClone(spell);ritual._id='RitualProbe';ritual.name='Practice ritual';ritual.system.level=2;ritual.system.properties=['ritual'];
-caster.source.items.push(cantrip,ritual);
+const granted=structuredClone(spell);granted._id='GrantedProbe';granted.name='Granted healing';granted.system.properties=[];
+granted.system.uses={max:'1',spent:0,recovery:[{period:'lr'}]};
+for(const activity of Object.values(granted.system.activities) as any[])activity.consumption={spellSlot:false,targets:[{type:'itemUses',value:'1'}]};
+caster.source.items.push(cantrip,ritual,granted);
 Object.assign(rows[0].source.system.abilities,{str:{value:16},dex:{value:12}});
 rows[0].source.items.push({_id:'scalingAxe',name:'Practice axe',type:'weapon',system:{
  type:{value:'simpleM'},properties:['lgt','thr'],
@@ -82,6 +85,29 @@ try {
     assert.equal(await page.getByRole('dialog').count(),0,'Slot edits do not open a modal');
     await slots.getByTitle('Restore one slot',{exact:true}).first().click();
     await page.waitForFunction(()=>document.querySelectorAll('[aria-label="Level 1 slots"] [aria-pressed="true"]').length===1);
+    const castButton=page.getByRole('button',{name:'Cast Context spell',exact:true});
+    // Spend the remaining base slots while higher levels remain available.
+    for(let remaining=3;remaining>0;remaining--){
+     await slots.getByTitle('Spend one slot',{exact:true}).first().click();
+     await page.waitForFunction(n=>document.querySelectorAll('[aria-label="Level 1 slots"] [aria-pressed="true"]').length===n,5-remaining);
+    }
+    assert.equal(await castButton.isDisabled(),true,'Exhausted base Cast is disabled despite available higher levels');
+    const useButton=page.getByRole('button',{name:'Use Granted healing',exact:true});
+    assert.equal(await useButton.isEnabled(),true,'Granted use is independent of slot exhaustion');
+    await page.evaluate(()=>{window.catalogFixture.consumptionMode='limited';window.catalogFixture.operations=[];window.catalogFixture.holdCast=true;});
+    await useButton.click();await useButton.locator('.dnd-cast-spinner').waitFor();
+    assert.equal(await page.getByRole('dialog').count(),0,'Use keeps loading in the button');
+    await page.waitForFunction(()=>!!window.catalogFixture.releaseCast);
+    await page.evaluate(()=>window.catalogFixture.releaseCast());
+    await page.getByText(/Granted healing.*use spent/).waitFor();
+    assert.equal(await useButton.isDisabled(),true,'Spent daily use disables the button');
+    assert.deepEqual(await page.evaluate(()=>window.catalogFixture.operations.map(o=>[o.action,o.slot])),[['review',''],['execute',undefined]]);
+    for(let consumed=4;consumed>1;consumed--){
+     await slots.getByTitle('Restore one slot',{exact:true}).first().click();
+     await page.waitForFunction(n=>document.querySelectorAll('[aria-label="Level 1 slots"] [aria-pressed="true"]').length===n,consumed-1);
+    }
+    assert.equal(await castButton.isEnabled(),true,'Restored slots re-enable Cast');
+    assert.equal(await useButton.isDisabled(),true,'Restoring slots does not restore a daily use');
     await page.evaluate(()=>{window.catalogFixture.failSlot=true;});
     await slots.getByTitle('Spend one slot',{exact:true}).first().click();
     await slots.getByRole('alert').waitFor();
@@ -248,7 +274,7 @@ try {
   assert.equal(await page.getByRole('dialog').getByLabel('Surface',{exact:true}).isDisabled(),true);
   await page.getByRole('dialog').getByRole('button',{name:'Done',exact:true}).click();
   assert.equal(await page.evaluate(()=>window.catalogFixture.writes.filter(path=>path.includes(':flags.')).length),3);
-  assert.deepEqual(await page.evaluate(()=>window.catalogFixture.writes.filter(path=>path.includes(':system.spells.')).map(path=>path.split(':').at(-1))),['2','3','2','3']);
+  assert.deepEqual(await page.evaluate(()=>window.catalogFixture.writes.filter(path=>path.includes(':system.spells.')).map(path=>path.split(':').at(-1))),['2','3','2','1','0','1','2','3','2','3']);
   assert.deepEqual(errors,[]);
   await page.screenshot({path:join(out,`${width}.png`),fullPage:true});
   await context.close();

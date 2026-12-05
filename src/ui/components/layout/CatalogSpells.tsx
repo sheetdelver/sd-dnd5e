@@ -47,9 +47,13 @@ export default function CatalogSpells({ group, slots, foundryUrl, renderCell, re
                 if (level === 0) return <span className="dnd-spell-cast-label">At will</span>;
                 const choices = (section.related ?? []).flatMap(action => action.consumption ? [action.consumption] : []);
                 if (level === undefined || !choices.length) return null;
+                const available = choices.filter(choice => choice.quick?.available);
+                const label = choices.every(choice => choice.quick?.label === 'Use') ? 'Use' : 'Cast';
                 const active = choices.some(choice => choice.itemId === casting?.itemId && choice.activityId === casting?.activityId);
-                return <button type="button" className="dnd-spell-cast" disabled={!onCast || !isConnected || !!casting} aria-busy={active} aria-label={`Cast ${section.title}`} onClick={() => choices.length === 1 ? onCast?.(choices[0]) : inspect()}>
-                    {active ? <><span className="dnd-cast-spinner" aria-hidden="true"/><span className="dnd-sr-only">Casting</span></> : 'Cast'}
+                return <button type="button" className="dnd-spell-cast" disabled={!onCast || !isConnected || !!casting || !available.length} aria-busy={active} aria-label={`${label} ${section.title}`}
+                    title={!available.length ? choices.map(choice => choice.quick?.reason).filter(Boolean).join(' ') : undefined}
+                    onClick={() => choices.length === 1 ? onCast?.({...choices[0], defaultSlot: choices[0].quick!.slot}) : inspect()}>
+                    {active ? <><span className="dnd-cast-spinner" aria-hidden="true"/><span className="dnd-sr-only">{label === 'Use' ? 'Using' : 'Casting'}</span></> : label}
                 </button>;
             }}/>
         {levels.filter(level => !sections.some(section => levelOf(section) === level) && (filter === 'all' || filter === String(level))).map(level => <section key={level} className="dnd-list-group dnd-spell-group" aria-label={`Level ${level}`}>

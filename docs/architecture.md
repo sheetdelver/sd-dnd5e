@@ -39,11 +39,18 @@ pool metadata supplied by the shared casting evaluator. Slot counters show consu
 Clicking a box spends or restores one slot through the existing validated edit
 descriptor and SDK Actor mutation. Errors stay inline, pending writes disable the
 pool, and authoritative actor updates determine the display. Cantrips remain at will.
-`simpleSlotCast` is a UI confirmation policy: only an exact one-slot decrement
-without extra costs can execute immediately after server review. The shared
+Spell shortcuts receive their Cast/Use label and availability from the shared
+consumption planner. Ordinary Cast stays at the spell's base level or designated
+pact pool and disables when depleted; it does not offer higher slots automatically.
+Granted spells use their configured costs: free limited uses spend the owning
+item/activity counter, while explicit slot costs still spend slots. Neither the
+spell name nor a feat/background origin implies a cost. Exhausted Use stays
+disabled even if slots remain; deliberate alternate casting stays in the inspector.
+`simpleSpellConsumption` is a UI confirmation policy: an exact one-slot decrement
+or single non-destructive use can execute immediately after server review. The shared
 operation hook retains its in-flight lock and receipt across review/execute,
 refreshes the Actor, and preserves interrupted operations for status recovery.
-Ordinary casting shows a spinner inside the initiating Cast button; the review
+Ordinary casting/use shows a spinner inside the initiating button; the review
 dialog is not mounted during simple loading/success. It opens only for actual
 review, choices or recovery.
 Server authorization, fingerprints and command-journal write authority are

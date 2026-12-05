@@ -18,7 +18,7 @@ Support is still in development.
 - Hit-die healing, reviewed activity costs/recovery and short/long rest recovery and local effect expiry.
 - Item descriptions, artwork, effects, container movement/capacity and condition inspection.
 - Contextual spell, action, feature and inventory rows with tabbed detail dialogs.
-- Spell filters, per-level slot counters and direct single-slot casting.
+- Spell filters, consumed-slot boxes and resource-aware Cast/Use controls.
 - Editable biography, characteristics and shared character notes.
 - Import gear, edit inventory, and transfer stacks or filled containers between characters you own.
 - Item-granted spells with refresh, replacement, upcasting and alternate costs; fixed-level scroll actions.

@@ -97,6 +97,14 @@ widths. The consumption suite checks the quick-cast policy against actual shared
 plans, including pact/upcast pools, exhausted slots, extra costs and deletions.
 These isolated mocks do not establish operator acceptance of a live cast.
 
+Cast/Use resource regressions include exhausted base slots with higher/pact slots
+remaining, restored-slot re-enabling, native-shaped cached feat grants, item and
+activity daily uses, and explicit slot-consuming grants. The shared planner suites
+assert exact writes and no slot charge for free grants. Mounted checks verify Use
+loading inline, disabling after a use, and remaining disabled when slots restore.
+Browser responses are mocked; native grant rules are covered by planner fixtures,
+not inferred from the mock transport.
+
 Slot-box checks verify filled consumed/empty available counts, direct spend/restore, unchanged counts
 on failed saves and no edit modal. A held casting response verifies the row spinner
 and asserts showModal is never called during a successful ordinary cast; complex

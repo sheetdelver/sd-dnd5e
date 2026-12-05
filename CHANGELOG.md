@@ -8,6 +8,7 @@ Historical entries are reconstructed from [published releases](https://github.co
 - Add direct slot toggles
 - Keep casting feedback inline
 - Streamline single-slot casting
+- Respect granted spell resources
 
 - Add character appearance controls
 - Refine shared sheet frames

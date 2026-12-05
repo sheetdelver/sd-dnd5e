@@ -19,7 +19,7 @@ import { itemName, number, pathValue, record, text } from '../shared/source';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 
 export interface ConsumptionRoll {key:string;formula:string;label:string;total?:number}
-export interface ConsumptionPlan extends DocumentChanges { cause?:string; castLevel?: string; scaling?: string; rolls:ConsumptionRoll[]; targets:(string|null)[]; weaponChoice:string; label: string; issues: string[]; itemId: string; activityId: string; slot: string }
+export interface ConsumptionPlan extends DocumentChanges { slotCost?: boolean; cause?:string; castLevel?: string; scaling?: string; rolls:ConsumptionRoll[]; targets:(string|null)[]; weaponChoice:string; label: string; issues: string[]; itemId: string; activityId: string; slot: string }
 const safeId = (id: unknown): id is string => typeof id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(id);
 const valid = (n: number | null): n is number => n !== null && Number.isSafeInteger(n) && n >= 0 && n <= 1e9;
 const METHODS = new Set(['', 'spell', 'pact', 'innate', 'atwill', 'ritual']);
@@ -66,6 +66,20 @@ export function consumptionDescriptor(context: RulesContext, item: Record<string
         defaultSlot: slots.find(pool => pool.value === (method === 'pact' ? 'pact' : `spell${level}`))?.value ?? slots[0]?.value ?? '' };
 }
 
+/** Evaluate the row shortcut through the same cost planner as server review.
+ * Ordinary casting stays at its own level (or its pact pool). Deliberate
+ * upcasting remains in the inspector; exhaustion never selects another pool.
+ * Linked spells inherit their configured grant costs, not their origin's name. */
+export function spellQuickConsumption(context: RulesContext, source: RulesContext, item: Record<string, unknown>, descriptor: RuleConsumption, actorIssues: string[]): NonNullable<RuleConsumption['quick']> {
+    const data = record(item.system);
+    const slot = descriptor.requiresSlot ? spellMethod(data) === 'pact' ? 'pact' : `spell${number(data.level) ?? 0}` : '';
+    const plan = planConsumption(context, source, descriptor.itemId, descriptor.activityId, slot, actorIssues,
+        descriptor.defaultWeaponChoice ?? '', {}, descriptor.defaultCastLevel ?? '',
+        String(descriptor.scaling?.initialValue ?? descriptor.scaling?.values[0] ?? ''));
+    return {label: plan.slotCost ? 'Cast' : 'Use', slot, available: !plan.issues.length,
+        ...(plan.issues.length ? {reason: plan.issues.join(' ')} : {})};
+}
+
 /** Native6.1.2 ConsumptionTargetData/mixin. Coordinates deterministic source costs only. */
 export function planConsumption(context: RulesContext, source: RulesContext, itemId: string, activityId: string, slot: string, actorIssues: string[] = [], weaponChoice = '',resolvedCosts:Record<string,number>={}, requestedLevel = '', requestedScaling = '',cause = ''): ConsumptionPlan {
     const result: ConsumptionPlan = { label: 'Activity resources', cause, itemId, activityId, slot, weaponChoice, castLevel: requestedLevel, scaling: requestedScaling, rolls:[], targets:[], changes: [], deletions: [], issues: [] };
@@ -80,6 +94,7 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
     if (unavailable) {issue(unavailable); return result;}
     const casting = evaluateCasting(context), descriptor = consumptionDescriptor(context, item, activity, activityId, casting), data = record(item.system), consume = record(activity.consumption);
     result.label = descriptor?.label ?? itemName(item);
+    result.slotCost = descriptor?.requiresSlot === true;
     if (context.itemIssues?.[itemId]?.length || actorIssues.length) issue('Effects affecting this activity or its resource limits need interpretation.');
     const flags = record(record(item.flags).dnd5e), linked = linkedSpell(context, item);
     if (linked.reason) issue(linked.reason);
@@ -218,12 +233,14 @@ export function planConsumption(context: RulesContext, source: RulesContext, ite
             } else if (type === 'attribute') {
                 // Only resource counters, never arbitrary Actor fields or derived stats.
                 if(/^spells\.(?:pact|spell[1-9])\.value$/.test(target)){
+                    result.slotCost = cost > 0 || result.rolls.some(roll => roll.key === costKey && roll.total === undefined) || result.slotCost;
                     const pool=casting.slots.find(pool=>pool.key===target.split('.')[1]);
                     if(!pool||pool.maximum===null||pool.current===null)issue('The configured spell-slot pool is unavailable.');
                     else spend(null,`system.${target}`,cost,pool.label,0);
                 } else if (!/^(?:resources\.[A-Za-z0-9_-]+\.value|attributes\.hp\.(?:value|temp)|currency\.(?:pp|gp|ep|sp|cp))$/.test(target)) issue('This attribute cost is not a mapped source resource.');
                 else spend(null, `system.${target}`, cost, target);
             } else if (type === 'spellSlots') {
+                result.slotCost = cost > 0 || result.rolls.some(roll => roll.key === costKey && roll.total === undefined) || result.slotCost;
                 touch(null);
                 const level = scaledConsumptionValue(target,scaling.formula,mode==='level'?increase:0,group.bindings), key = level === null ? '' : `spell${Math.min(9, Math.max(1, level))}`;
                 const pool = casting.slots.find(pool => pool.key === key);

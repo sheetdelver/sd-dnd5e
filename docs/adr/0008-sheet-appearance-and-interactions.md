@@ -213,3 +213,26 @@ Correction verification:546-file typing and nine mounted viewport/character case
 passed. Direct slot writes, failed persistence, inline spinner, zero modal opens
 for ordinary casts and existing complex/recovery flows were checked. Desktop
 slot-box rendering reviewed; live operator acceptance remains pending.
+
+### Operator correction — Cast/Use availability
+
+The row shortcut now uses the shared resource planner for its label and enabled
+state. Ordinary Cast spends its base-level pool (or configured pact pool); when
+that pool is empty it disables, regardless of higher slots. Deliberate upcasting
+remains available in the inspector without an automatic alternate-level prompt.
+
+Configured free grants show Use and consume their granting item/activity's uses,
+without an added caster slot. Depleted uses disable the button. Grants explicitly
+requiring slots retain those costs; origin and name do not imply a free cast.
+One non-destructive use follows the existing inline spinner and journal flow.
+Multiple/random/destructive costs still review, and uncertain writes still recover
+by operation status. This changes presentation and confirmation policy, not the
+underlying grant-consumption rules or any Core/SDK contract.
+
+Verification: shared consumption and linked-spell regression suites passed,
+including exact free-use versus slot-required writes and depletion boundaries.
+Nine isolated mounted cases passed at390/820/1440: Cast disables with higher
+slots available, Use runs with no slots, then stays disabled when slots restore.
+Inline spinner, complex review and lost-response status recovery still pass.
+Desktop/phone captures checked; test browsers closed. Native/operator acceptance
+of this shortcut refinement remains separate.

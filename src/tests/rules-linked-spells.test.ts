@@ -11,6 +11,7 @@ import {ConsumptionCommands} from '../server/commands/consumption';
 import {CommandJournal} from '../server/commands/journal';
 import {temporaryHpRuntime} from './fixtures/temporary-hp-runtime';
 import {setProjectedValue} from '../rules/effects/project';
+import {simpleSlotCast,simpleLimitedUse} from '../rules/shared/quick-cast';
 
 // Native6.1.2 CastActivity cache shape and ActivityMixin consumption semantics.
 // These fixtures model an already-created cache, not a native use-hook execution.
@@ -54,6 +55,30 @@ assert.equal(formulaRoll(damage), '3d6'); assert.equal(formulaRoll(damage, {dama
 assert.equal(damage.choices, undefined, 'Use the granting activity level; do not offer unrelated caster levels');
 assert.equal(rollFormula(findRoll(model, 'attack:cache:attack')!), '1d20+7');
 assert.equal(JSON.stringify(actor), before, 'Calculations and review preserve all native source');
+
+// A native cached spell uses the granting activity's daily counter. Its own
+// method remains "spell"; that is not permission to charge a caster slot.
+{
+    const a=structuredClone(actor),grant=a.items[1],spell=a.items[2];
+    grant.type='feat';grant.name='Magic Initiate';spell.name='Cure Wounds';spell.system.sourceItem='feat:wand';
+    grant.system.activities.cast.spell.level=1;
+    grant.system.activities.cast.consumption={targets:[{type:'itemUses',value:'1'}]};
+    grant.system.uses={max:'1',spent:0,recovery:[{period:'lr'}]};
+    spell.system.activities.attack.consumption.targets=[];
+    const quick=()=>evaluateCharacter(a,options).groups.find(g=>g.id==='spells')!.sections.find(s=>s.itemId==='cache')!.related!.find(s=>s.consumption)!.consumption!.quick!;
+    assert.deepEqual(quick(),{label:'Use',slot:'',available:true});
+    assert.deepEqual(plan(a).changes.map(c=>[c.itemId,c.path,c.after]),[['wand','system.uses.spent',1]]);
+    assert.equal(simpleLimitedUse(plan(a)),true);
+    grant.system.uses.spent=1;
+    assert.equal(quick().available,false);assert.equal(quick().label,'Use');
+    assert.deepEqual(plan(a).changes,[]);
+    grant.system.activities.cast.consumption={targets:[{type:'spellSlots',target:'1',value:'1'}]};
+    assert.deepEqual(quick(),{label:'Cast',slot:'',available:true});
+    assert.equal(simpleSlotCast(plan(a)),true,'A grant may explicitly cost a slot without a selectable slot field');
+    assert.deepEqual(plan(a).changes.map(c=>[c.itemId,c.path,c.after]),[[null,'system.spells.spell1.value',3]]);
+    a.system.spells.spell1.value=0;
+    assert.equal(quick().available,false);assert.equal(quick().label,'Cast');
+}
 
 // Native linked consumption resolves the granting activity itself, not a scaled
 // clone of the spell. Its roll data and configured Cast level stay source-owned;

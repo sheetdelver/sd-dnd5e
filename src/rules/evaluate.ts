@@ -39,6 +39,7 @@ import { sourceEffects, conditionSection } from './effects/source';
 import { planEffects } from './effects/plan';
 import { numericEffectSection } from './effects/numeric';
 import { evaluateActivities } from './activities/evaluate';
+import { spellQuickConsumption } from './activities/consumption';
 import { projectEffects } from './effects/project';
 import { effectiveMaximumHP, hitDicePools } from './shared/health';
 import { attachSourceControls, itemControls } from './shared/controls';
@@ -61,7 +62,7 @@ function section(table: RuleTable, source: unknown, context: RulesContext, id = 
 
 /** Reads immutable, authorized source documents. Does not use legacy prepared totals or apply grants. */
 export function evaluateCharacter(source: unknown, options: CatalogOptions = {}): CharacterRulesModel {
-    const { context, sourceContext, sourceEffectsPlan, effects, projection, final } = prepareCharacterContext(source, options);
+    const { context, sourceContext, sourceEffectsPlan, effects, projection, final, actorIssues } = prepareCharacterContext(source, options);
     const { actor, owned } = context;
     const overview = characterTables.map(table => section(table, actor, context));
     const health = overview.find(entry => entry.ruleId === 'character/health');
@@ -150,6 +151,9 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             groups[2].sections.push(section(table, item, context, id, title));
         } else if (item.type === 'spell') {
             const spell = section(spellTable, item, context, id, title, activities.byItem.get(item));
+            for (const action of spell.related ?? []) if (action.consumption) {
+                action.consumption.quick = spellQuickConsumption(context, sourceContext, item, action.consumption, actorIssues);
+            }
             spell.cells.push(...(casting.spells.get(item) ?? []), ...actionContextCells(item, undefined, context), ...spellDetailCells(item));
             const school=spell.cells.find(cell=>cell.id==='school');
             if(school&&typeof school.value==='string')school.displayValue=spellSchools[school.value]??school.value;

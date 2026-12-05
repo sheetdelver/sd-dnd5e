@@ -36,12 +36,18 @@ const sdk = createMockSdkContext({moduleId: 'dnd5e', overrides: {
         const body = JSON.parse(String(init?.body)); fixture.operations.push(body);
         if (body.action === 'review' && fixture.holdCast) await new Promise<void>(resolve => {fixture.releaseCast = () => {fixture.holdCast=false;resolve();};});
         if (body.action === 'review') fixture.consumptionPreview = {
-            label: 'Context spell', slot: body.slot, itemId: body.itemId, activityId: body.activityId,
-            changes: [{itemId:null,path:`system.spells.${body.slot}.value`,before:3,after:2,label:'Slots'},
+            label: fixture.consumptionMode === 'limited' ? 'Granted healing' : 'Context spell', slot: body.slot, itemId: body.itemId, activityId: body.activityId,
+            changes: [fixture.consumptionMode === 'limited' ? {itemId:body.itemId,path:'system.uses.spent',before:0,after:1,label:'Uses'} : {itemId:null,path:`system.spells.${body.slot}.value`,before:3,after:2,label:'Slots'},
                 ...(fixture.consumptionMode === 'complex' ? [{itemId:body.itemId,path:'system.uses.spent',before:0,after:1,label:'Uses'}] : [])],
             deletions:[],rolls:[],issues:[],targets:[null],weaponChoice:''
         };
         if (body.action === 'execute' && fixture.consumptionMode === 'lost') throw Error('Lost acknowledgement');
+        if (body.action === 'execute' && fixture.consumptionMode === 'limited') {
+            const actor=fixture.actor! as any;
+            const spell=actor.derived.catalogCharacter.groups.find((g:any)=>g.id==='spells').sections.find((s:any)=>s.itemId===fixture.consumptionPreview.itemId);
+            for(const action of spell.related??[])if(action.consumption?.quick)action.consumption.quick.available=false;
+            fixture.render({...actor});
+        }
         return new Response(JSON.stringify({operation:{operationId:'cast-fixture',actorId:body.actorId,
             phase:body.action === 'review' ? 'reviewed' : 'confirmed',preview:fixture.consumptionPreview,completed:body.action === 'review' ? [] : [body.actorId]}}),{status:200});
     },
@@ -57,6 +63,9 @@ sdk.documents.mutate = type => ({ ...originalMutate(type), patch: async (id, upd
             const actor=fixture.actor! as any, key=path.split('.')[2];
             const cell=actor.derived.catalogCharacter.groups.find((g:any)=>g.id==='overview').sections.find((s:any)=>s.ruleId==='character/casting-slots').cells.find((c:any)=>c.id===key);
             cell.slotPool.current=value;cell.edit.value=value;cell.value=`${value} / ${cell.slotPool.maximum}`;
+            for(const spell of actor.derived.catalogCharacter.groups.find((g:any)=>g.id==='spells').sections){
+                for(const action of spell.related??[])if(action.consumption?.quick?.slot===key)action.consumption.quick.available=Number(value)>0;
+            }
             fixture.render({...actor});
             continue;
         }

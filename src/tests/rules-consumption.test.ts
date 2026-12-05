@@ -1,7 +1,7 @@
 import activityLimitNative from '../../docs/audits/evidence/2026-12-01-activity-scaling-limits.json';
 import activityCostNative from '../../docs/audits/evidence/2026-12-01-activity-cost-context.json';
 import assert from 'node:assert/strict';
-import { simpleSlotCast } from '../rules/shared/quick-cast';
+import { simpleSlotCast, simpleLimitedUse, simpleSpellConsumption } from '../rules/shared/quick-cast';
 import scrollNative from '../../docs/audits/evidence/2026-12-01-fixed-scroll.json';
 import presetNative from '../../docs/audits/evidence/2026-12-01-preset-scaling.json';
 import restorationNative from '../../docs/audits/evidence/2026-12-01-resource-restoration.json';
@@ -62,6 +62,43 @@ function plan(actor = source, slot = 'pact', id = 'spell') {
     assert.equal(simpleSlotCast({...simple,changes:[{...simple.changes[0],after:0}]}),false);
     actor.system.spells.spell1.value=0;
     assert.equal(simpleSlotCast(plan(actor,'spell1')),false,'Exhausted slots cannot be spent');
+}
+// Row shortcuts follow evaluated costs, not the spell name or granting class.
+{
+    const actor=structuredClone(source), spell=actor.items[4];
+    const quick=()=>evaluateCharacter(actor,{rulesVersion:'modern'}).groups.find(group=>group.id==='spells')!.sections.find(section=>section.itemId==='spell')!.related!.find(action=>action.consumption)!.consumption!.quick!;
+    spell.system.activities.cast.consumption.targets=[];
+    assert.deepEqual(quick(),{label:'Cast',slot:'spell1',available:true});
+    actor.system.spells.spell1.value=0;
+    assert.equal(quick().available,false,'Higher slots and pact slots do not replace the exhausted base pool');
+    assert.equal(quick().slot,'spell1');
+    spell.system.method='pact';
+    assert.deepEqual(quick(),{label:'Cast',slot:'pact',available:true});
+    actor.system.spells.pact.value=0;assert.equal(quick().available,false);
+    spell.system.method='spell';spell.system.sourceItem='feat:power';
+    spell.name='Cure Wounds';
+    spell.system.activities.cast.consumption={spellSlot:false,targets:[{type:'itemUses',target:'power',value:'1'}]};
+    actor.items[2].system.uses={max:'1',spent:0,recovery:[{period:'lr'}]};
+    assert.deepEqual(quick(),{label:'Use',slot:'',available:true});
+    const free=plan(actor,'');
+    assert.deepEqual(free.changes.map(c=>[c.itemId,c.path,c.after]),[['power','system.uses.spent',1]]);
+    assert.equal(simpleLimitedUse(free),true);assert.equal(simpleSpellConsumption(free),true);
+    assert.equal(simpleLimitedUse({...free,rolls:[{key:'cost',label:'Cost',formula:'1d4'}]}),false);
+    assert.equal(simpleLimitedUse({...free,deletions:[{itemId:'power',label:'Remove'}]}),false);
+    assert.equal(simpleLimitedUse({...free,changes:[{...free.changes[0],after:2}]}),false);
+    actor.items[2].system.uses.spent=1;
+    assert.equal(quick().available,false);assert.equal(quick().label,'Use');
+    assert.deepEqual(plan(actor,'').changes,[],'Depleted grant cannot fall back to any slot');
+    actor.items[2].system.uses.spent=0;
+    spell.system.activities.cast.consumption={spellSlot:true,targets:[]};
+    assert.equal(quick().label,'Cast');assert.equal(quick().available,false,'Feat origin does not override explicit slot consumption');
+    actor.system.spells.spell1.value=1;
+    assert.equal(quick().available,true);
+    assert.deepEqual(plan(actor,'spell1').changes.map(c=>[c.itemId,c.path,c.after]),[[null,'system.spells.spell1.value',0]]);
+    spell.system.activities.cast.consumption={spellSlot:false,targets:[{type:'activityUses',value:'1'}]};
+    spell.system.activities.cast.uses={max:'1',spent:0,recovery:[{period:'lr'}]};
+    assert.equal(simpleLimitedUse(plan(actor,'')),true);
+    spell.system.activities.cast.uses.spent=1;assert.equal(quick().available,false);
 }
 const before = JSON.stringify(source), combined = plan();
 assert.deepEqual(combined.issues, []);
