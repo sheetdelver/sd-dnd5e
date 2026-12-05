@@ -139,3 +139,15 @@ as success rather than presenting another rest. Phone/tablet/desktop captures
 stop opening animations. Short-rest Hit Dice reuse the existing spend control;
 its interrupted-operation cleanup remains in the shared-command audit checkpoint.
 All browser responses are isolated fixtures; native rest acceptance is separate.
+
+
+Selectable rest dice: the recovery suite executes cumulative/multiclass batches,
+per-die formulas and healing caps, manual HP application, full/half long-rest
+restoration, contextual maximum-HP reset and daily controls, malformed/overspent
+selections, duplicate execution and lost-roll no-replay. The standalone Hit Die
+regression also runs: its existing full-HP availability behavior is unchanged.
+Mounted fixtures select two boxes, spend with manual healing, roll another die,
+verify exhausted boxes after reopening and restoration after Long Rest. They also
+check conditional options/defaults and keep the earlier rest/status regressions.
+Transport fixtures establish interaction behavior; backend runtime fixtures establish
+exact writes. Neither is native/operator acceptance of a live rest.

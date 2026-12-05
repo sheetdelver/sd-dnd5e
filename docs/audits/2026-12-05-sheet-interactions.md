@@ -49,7 +49,7 @@ by their data/rules or to click Review merely to let the server validate them.
 
 | Surface / source | Current friction | Player-facing target | Disposition |
 | --- | --- | --- | --- |
-| Rest: `CatalogRecoveryModal`, recovery route/commands | Review → Apply; retained previous result; Check status / inspected | Automatically loaded Short/Long Rest summary; Hit Dice in short-rest context; Take Rest once | First implementation checkpoint; isolated checks recorded in ADR |
+| Rest: `CatalogRecoveryModal`, recovery route/commands | Review → Apply; retained previous result; Check status / inspected | Automatically loaded Short/Long Rest summary; class Hit Dice selection and healing options; Take Rest once | Implemented reference plus selectable dice refinement; isolated checks recorded in ADR |
 | Hit Dice, death saves: `HitDieControl`, `DeathSaveControl` | Status button and “I have checked” replace ordinary action | Spend die / Roll save; automatic refresh and reconciliation | Next shared-command checkpoint |
 | HP: `CatalogDamageModal`, `TemporaryHpModal`, `TemporaryHpControl` | Generic component editor; separate temp-HP review pipeline; status/inspection prompts | Heal/Damage with amount and relevant advanced inputs; direct temp-HP edit | Consolidate command handling before layout polish |
 | Casting/resources: `CatalogConsumptionModal`, `CatalogView` | Simple Cast/Use is direct, but advanced choices lead to Review → Apply and manual recovery | Relevant level/resource choices and one Cast/Use button; costs visible before commit | Preserve accepted quick casts; simplify remaining flows |

@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Add selectable rest Hit Dice
+
 - Simplify rest interaction flow
 
 - Align inventory category filters

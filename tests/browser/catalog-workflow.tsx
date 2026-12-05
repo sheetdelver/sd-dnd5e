@@ -13,6 +13,10 @@ const fixture = {
     restOperations: [] as Array<Record<string, any>>,
     restMode: 'normal',
     restChanged: false,
+    restSpent: 0,
+    restHP: 5,
+    restResettable: false,
+    restDaily: false,
     restStored: null as any,
     restKey: () => healthRecoveryKey(fixture.actor, sdk.currentUser?.id)?.replace('dnd5e-temp-hp-v1','dnd5e-rest-v1') ?? '',
     failAppearance: false,
@@ -42,8 +46,13 @@ const sdk = createMockSdkContext({moduleId: 'dnd5e', overrides: {
             const body = JSON.parse(String(init?.body)); fixture.restOperations.push(body);
             if (body.action === 'preview' || body.action === 'review') {
                 if (body.action === 'review' && fixture.restMode === 'changed') fixture.restChanged = true;
-                const preview = {type:body.type,newDay:body.newDay,changes:[{itemId:null,path:'system.attributes.hp.value',
-                    before:5,after:fixture.restChanged?11:10,label:body.type==='short'?'Second Wind':'Hit points'}],exclusions:[],rolls:[],deletions:[]};
+                const selected=body.options?.hitDice?.reduce((sum:number,row:any)=>sum+row.count,0)??0;
+                const preview = {type:body.type,newDay:body.newDay,changes:body.options?.onlyHitDice?[]:[{itemId:null,path:'system.attributes.hp.value',
+                    before:5,after:fixture.restChanged?11:10,label:body.type==='short'?'Second Wind':'Hit points'}],exclusions:[],rolls:[],deletions:[],
+                    rest:{choices:body.options,canResetMaximum:fixture.restResettable,maximumAdjustment:fixture.restResettable?5:0,canRecoverDaily:fixture.restDaily,
+                        pools:[{classId:'fixture-sorcerer',label:'Sorcerer',formula:'1d6+2',total:3,spent:fixture.restSpent,available:3-fixture.restSpent,
+                            ...(fixture.restSpent===3?{unavailable:'No available mapped hit die in this class.'}:{})}],
+                        rolls:Array.from({length:selected},()=>({classId:'fixture-sorcerer',formula:'max(1,1d6+(2))',spent:fixture.restSpent,hp:fixture.restHP,maximum:20}))}};
                 const operation={operationId:body.action==='preview'?null:'rest-fixture',actorId:body.actorId,
                     phase:body.action==='preview'?'preview':'reviewed',preview,completed:[]};
                 if(body.action==='review')fixture.restStored=operation;
@@ -51,6 +60,10 @@ const sdk = createMockSdkContext({moduleId: 'dnd5e', overrides: {
             }
             if (!fixture.restStored) return new Response(JSON.stringify({error:'Rest review not found'}),{status:404});
             if(body.action==='execute') {
+                const rest=fixture.restStored.preview.rest,selected=rest?.choices?.hitDice.reduce((sum:number,row:any)=>sum+row.count,0)??0;
+                fixture.restSpent=fixture.restStored.preview.type==='long'?0:fixture.restSpent+selected;
+                if(rest?.choices.applyHealing)fixture.restHP=Math.min(20,fixture.restHP+selected*4);
+                if(rest)rest.results=Array.from({length:selected},()=>({total:4,healed:rest.choices.applyHealing?4:0}));
                 fixture.restStored={...fixture.restStored,phase:'confirmed',completed:[body.actorId]};
                 if(fixture.restMode==='lost')throw Error('Lost acknowledgement');
             }

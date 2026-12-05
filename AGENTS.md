@@ -106,7 +106,9 @@ recovery internally; do not equate spending with target/roll execution. December
 operator clarification selects sheet-wide interaction cleanup in
 [the interaction audit](docs/audits/2026-12-05-sheet-interactions.md): game choices
 belong to players; review/status/receipt/inspection bookkeeping does not. Rest is
-the first implemented reference; shared command handling and remaining dialogs
+the first implemented reference, now with selectable per-class Hit Dice and
+world-edition Long Rest recovery. Daily/max-HP options are contextual; server rules
+remain authoritative. Shared command handling and remaining dialogs
 are still open. This supersedes the earlier resource-prompt deferral. No new
 coverage claim.
 

@@ -19,14 +19,14 @@ export function useReviewedOperation<T extends DocumentChanges>(endpoint: string
         setOperationId(remembered); setSubmitted(Boolean(remembered)); setOutcome(undefined); setError('');
     }, [key]);
     useEffect(() => () => { latest.current = null; }, []);
-    async function request(action: 'preview' | 'review' | 'execute' | 'status', executeIf?: (preview: T) => boolean) {
+    async function request(action: 'preview' | 'review' | 'execute' | 'status', executeIf?: (preview: T) => boolean, requestChoices:Record<string,unknown>=choices) {
         if (inFlight.current || !key || !sdk?.isConnected || !isOwner || action === 'execute' && (submitted || outcome?.phase !== 'reviewed')) return;
         if (executeIf && operationId) return; // Never replace or replay a remembered operation.
         inFlight.current = true; setBusy(true); setError(''); if (action === 'execute') setSubmitted(true);
         let executing = action === 'execute';
         try {
             const response = await sdk.fetchWithAuth(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action, actorId, ...(['preview', 'review'].includes(action) ? choices : { operationId }) }) });
+                body: JSON.stringify({ action, actorId, ...(['preview', 'review'].includes(action) ? requestChoices : { operationId }) }) });
             const payload = await response.json();
             if (latest.current !== key) return;
             if (action === 'status' && response.status === 404) { setError(payload.error ?? 'Operation not found'); return null; } // No retained server operation.

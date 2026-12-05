@@ -267,7 +267,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
         {consumption && <CatalogConsumptionModal value={consumption} quickCast={quickCast} onClose={message => {setConsumption(undefined); if (message) setCastMessage(message);}}/>}
         {inventoryOpen&&<CatalogInventoryModal items={model.inventory??[]} onClose={()=>setInventoryOpen(false)}/>}
         {damageType && <CatalogDamageModal initialType={damageType} onClose={() => setDamageType(undefined)}/>}
-        {restType && <CatalogRecoveryModal hitDice={section('hit-dice')?.cells.filter(cell => cell.hitDie).map(cell => <p key={cell.id}>{cell.label}: <Value cell={cell}/> <HitDieControl value={cell.hitDie!}/></p>)} initialType={restType} onClose={() => setRestType(undefined)}/>}
+        {restType && <CatalogRecoveryModal initialType={restType} onClose={() => setRestType(undefined)}/>}
         {themeOpen && <ThemeModal current={theme} onClose={() => setThemeOpen(false)}/>}
     </div>;
 }

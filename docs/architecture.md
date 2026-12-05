@@ -106,7 +106,7 @@ reconciliation are internal. Three existing interaction paths still need converg
 the rest implementation is the first checkpoint, not blanket completion.
 
 Rest opens a read-only server preview with distinct Short/Long Rest titles and
-inline short-rest Hit Dice. Take Rest rebuilds the plan and executes behind one
+selectable class Hit Dice. Take Rest rebuilds the plan and executes behind one
 button if it matches the displayed recovery. Changes to the plan refresh the form
 before applying it. Confirmed results are cleared automatically; closing/reopening
 does not display the previous rest. Retained receipts are queried automatically,
@@ -118,6 +118,41 @@ random recovery receipts and expiry ordering remain in the server journal.
 The shared reviewed-operation hook now supports read-only preview and returns its
 result to the caller. Its clear operation resets both storage and mounted state.
 Other dialogs retain their current confirmation policies until audited adoption.
+
+The rest preview supplies class labels, per-die formulas, total/spent/available
+counts and contextual recovery controls. UI submits only class IDs/counts and
+healing/reset choices. The server bounds and validates selections, derives every
+formula from the shared hit-die planner, and includes per-die roll receipts and
+class/HP updates in the existing rest journal. Constitution, healing defenses and
+HP caps apply per die; multiclass pools remain separate. Batch selections are
+bounded to40 dice per operation, with the existing64-step journal limit retained.
+
+Take Short Rest spends the selection and completes resource recovery once. The
+optional Roll selected Hit Dice action spends/heals without finishing the rest,
+allowing another die after a result without recovering class resources again.
+Automatic healing defaults on; turning it off still spends and rolls dice but
+leaves HP untouched (unless a separate maximum-HP reset was selected). Closing an
+unsubmitted selection spends nothing; completed dice rolls are not undone by Close.
+
+Long Rest writes the same class spent counters used by Short Rest. Recovery follows
+the authoritative world rulesVersion: modern restores all; legacy restores up to
+half the total, minimum one. No player edition override is exposed. The long-rest
+summary presents available dice before/after, rather than internal spent counters.
+
+Reset maximum HP is offered only for a recognized nonzero stored tempmax adjustment
+whose prepared/effective values agree. It clears that adjustment and clamps HP if
+needed; it never edits/removes arbitrary effects. The option defaults off for Short
+Rest and on for an eligible Long Rest. Ongoing effect expiry keeps its existing
+shared rules and explicit coverage limits. The initial preview loads without an
+implicit reset, then selects the supported Long Rest default.
+
+The former always-visible new-day checkbox is removed. Recover daily uses appears
+only for a spent, identified daily/dawn/dusk resource when the world calendar allows
+manual recovery. It is unchecked by default: a rest does not prove a daily recharge
+time passed, and no calendar time is advanced. Calendar-managed resources remain
+owned by their existing mechanism. Existing callers without rest options retain
+the previous command contract; no public SDK/API floor changes.
+
 
 ## Roll configuration and manual totals
 

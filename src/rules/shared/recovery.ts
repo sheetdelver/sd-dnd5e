@@ -1,3 +1,4 @@
+import {prepareRestSelection, type RestChoices, type RestSelection} from './rest-hit-dice';
 import {itemFormulaContext} from './item-proficiency';
 import {ownedItemDependency} from '../effects/dependency';
 import {preparedActivityContext} from '../activities/context';
@@ -10,7 +11,7 @@ import {alterDiceExpression,diceExtreme} from './dice-expression';
 import type {DocumentDeletion,DocumentEffectChange,DocumentEffectDeletion,DocumentActivityDeletion} from './changes';
 import type { CatalogOptions } from '../model';
 import { prepareCharacterContext } from '../evaluate';
-import { classHitDice,baseMaximumHP } from './health';
+import { classHitDice,baseMaximumHP,effectiveMaximumHP } from './health';
 import { evaluateCasting } from './casting';
 import { number, record, text, itemName, pathValue } from './source';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
@@ -18,7 +19,7 @@ import {boundFormula, simpleRollFormula} from '../activities/formulas';
 
 export interface RecoveryChange { itemId: string | null; path: string; before: unknown; after: number; label: string }
 export interface RecoveryRoll { destroyOnDepletion?:boolean;itemId: string; path: string; before: unknown; spent: number; maximum: number; label: string; formula: string; total?: number}
-export interface RecoveryPlan { effectChanges?:DocumentEffectChange[]; expiryOrder?: {kind:'delete-effect'|'delete-item'|'delete-activity';summary:string}[]; type: 'short' | 'long'; newDay: boolean; effectDeletions?:DocumentEffectDeletion[];activityDeletions?:DocumentActivityDeletion[]; deletions?:DocumentDeletion[]; changes: RecoveryChange[]; exclusions: string[]; rolls?: RecoveryRoll[] }
+export interface RecoveryPlan { rest?:RestSelection; effectChanges?:DocumentEffectChange[]; expiryOrder?: {kind:'delete-effect'|'delete-item'|'delete-activity';summary:string}[]; type: 'short' | 'long'; newDay: boolean; effectDeletions?:DocumentEffectDeletion[];activityDeletions?:DocumentActivityDeletion[]; deletions?:DocumentDeletion[]; changes: RecoveryChange[]; exclusions: string[]; rolls?: RecoveryRoll[] }
 const valid = (n: number | null): n is number => n !== null && Number.isSafeInteger(n) && n >= 0 && n <= 1e9;
 
 export function rolledRecoveryChange(roll: RecoveryRoll, total: number): RecoveryChange {
@@ -28,7 +29,7 @@ export function rolledRecoveryChange(roll: RecoveryRoll, total: number): Recover
 }
 
 /** Native 6.1.2 rest defaults and UsesField recovery. Pure plans; the SDK rolls during execution. */
-export function planRecovery(source: unknown, options: CatalogOptions, type: 'short' | 'long', newDay: boolean): RecoveryPlan {
+export function planRecovery(source: unknown, options: CatalogOptions, type: 'short' | 'long', newDay: boolean, choices?:RestChoices): RecoveryPlan {
     const { context, sourceContext, actorIssues } = prepareCharacterContext(source, options);
     const original = sourceContext.actor, system = record(context.actor.system), attrs = record(system.attributes);
     const result: RecoveryPlan = { type, newDay, changes: [], deletions:[], exclusions: [], rolls:[] };
@@ -40,6 +41,21 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
         if (before !== after) result.changes.push({ itemId, path, before, after, label });
     };
     const unresolved = actorIssues.length > 0;
+    const selected=choices?prepareRestSelection(context,sourceContext,type,choices,unresolved):undefined;
+    if(selected)result.rest=selected;
+    const resetMaximum=choices?.resetMaximum??type==='long';
+    if(type==='short' && selected){
+        if(resetMaximum && selected.canResetMaximum){
+            add('Maximum HP adjustment','system.attributes.hp.tempmax',0);
+            const maximum=baseMaximumHP(context).value,hp=number(record(attrs.hp).value);
+            if(maximum!==null && hp!==null && hp>maximum)add('Hit points','system.attributes.hp.value',maximum);
+        }
+        for(const row of selected.choices.hitDice){
+            const die=selected.rolls.find(die=>die.classId===row.classId)!;
+            add(`${selected.pools.find(pool=>pool.classId===row.classId)!.label} hit dice spent`,'system.hd.spent',die.spent+row.count,row.classId);
+        }
+        if(choices?.onlyHitDice)return result;
+    }
     if (type === 'long') {
         // Native conditionEffects maps these properties to status IDs; the property
         // names themselves are not stored statuses.
@@ -65,7 +81,7 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
         if (unresolved) excluded('Hit points', 'unmapped effects may change the recovery maximum.');
         else {
             // Native computes HP recovery from the pre-rest actor, before exhaustion updates.
-            const maximum = baseMaximumHP(context).value;
+            const maximum = (resetMaximum?baseMaximumHP(context):effectiveMaximumHP(context)).value;
             add('Hit points', 'system.attributes.hp.value', maximum);
             if (number(record(attrs.hp).value) === 0 && valid(maximum) && maximum > 0) {
                 add('Death successes', 'system.attributes.death.success', 0);
@@ -73,7 +89,7 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
             }
         }
         add('Temporary HP', 'system.attributes.hp.temp', 0);
-        add('Temporary maximum HP', 'system.attributes.hp.tempmax', 0);
+        if(resetMaximum)add('Temporary maximum HP', 'system.attributes.hp.tempmax', 0);
         const classes = context.owned.filter(item => item.type === 'class' && record(item.system).identified !== false);
         const pools = classes.map(item => {
             const pool=classHitDice(context,item);
@@ -87,7 +103,7 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
                 if (recovered && text(pool.item._id)) add(`${itemName(pool.item)} hit dice spent`, 'system.hd.spent', pool.spent! - recovered, String(pool.item._id));
             }
         }
-    } else excluded('Hit-die healing', 'roll and apply healing separately; this recovery does not spend hit dice.');
+    } else if(!selected)excluded('Hit-die healing', 'roll and apply healing separately; this recovery does not spend hit dice.');
 
     for (const cell of evaluateCasting(context).sections.find(section => section.ruleId === 'character/casting-slots')?.cells ?? []) {
         if (type === 'short' && cell.id !== 'pact' || !cell.edit?.max) continue;
@@ -119,6 +135,7 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
             const rows = Array.isArray(pool.uses.recovery) ? pool.uses.recovery.map(record) : [];
             const periodOf = (row: Record<string, unknown>) => { const p = text(row.period) ?? 'lr'; return p.startsWith('@scale.') ? executionPeriods(context)[p.slice(1)] : p; };
             if (rows.some(row => !periodOf(row))) { excluded(pool.name, 'recovery period needs a resolved class scale.'); continue; }
+            if(selected && options.manualDailyRecovery===true && (number(pool.uses.spent??0)??0)>0 && rows.some(row=>['day','dawn','dusk'].includes(periodOf(row)??'')))selected.canRecoverDaily=true;
             const period = periods.find(p => rows.some(row => periodOf(row) === p));
             const row = rows.find(row => periodOf(row) === period);
             if (!period || !row || !/^[\w.-]+$/.test(pool.path)) continue;
@@ -159,6 +176,7 @@ export function planRecovery(source: unknown, options: CatalogOptions, type: 'sh
     result.exclusions.push(...expiry.exclusions);
     result.changes=result.changes.filter(change=>!result.deletions!.some(row=>row.itemId===change.itemId));
     result.rolls=result.rolls?.filter(roll=>!result.deletions!.some(row=>row.itemId===roll.itemId));
+    if(selected?.rolls.some(die=>result.deletions?.some(item=>item.itemId===die.classId)))throw Error('A selected class would be removed by this rest');
     result.exclusions = [...new Set(result.exclusions)];
     return result;
 }

@@ -6,14 +6,14 @@ import { number, record } from './source';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 export interface HitDiePlan {classId:string;label:string;formula:string;spent:number;hp:number;maximum:number;healingBonus:number;immune:boolean;resistant:boolean;vulnerable:boolean;threshold:number;death:{success:number;failure:number}|null}
 /** Native6.1.2 Actor5e.rollHitDie and healing branch of calculateDamage. */
-export function hitDiePlan(context:RulesContext,classId:string):{plan?:HitDiePlan;reason?:string} {
+export function hitDiePlan(context:RulesContext,classId:string,options:{allowFullHP?:boolean}={}):{plan?:HitDiePlan;reason?:string} {
     const cls=context.owned.find(i=>i._id===classId&&i.type==='class'&&record(i.system).identified!==false);
     if(!cls||context.itemIssues?.[classId]?.length)return {reason:'This class hit-die pool needs interpretation.'};
     const pool=classHitDice(context,cls),die=pool?.die,spent=pool?.spent;
     const currentBindings=executionBindings(context),con=currentBindings['abilities.con.mod'],system=record(executionContext(context).actor.system),hp=record(record(system.attributes).hp),value=number(hp.value),maximum=effectiveMaximumHP(context).value;
     if(!pool||!die||!/^d(?:4|6|8|10|12|20)$/.test(die)||spent===undefined||pool.remaining===0)return {reason:'No available mapped hit die in this class.'};
     if(con===undefined||value===null||maximum===null||!Number.isInteger(value)||value<0||!context.options.rulesVersion)return {reason:'HP, Constitution or rules edition is unavailable.'};
-    if(value>=maximum)return {reason:'Already at maximum HP.'};
+    if(value>=maximum&&!options.allowFullHP)return {reason:'Already at maximum HP.'};
     const traits=record(system.traits),bonus=formula(record(record(traits.dm).amount).healing??'',currentBindings),threshold=number(hp.dt??0);
     if(bonus===null||threshold===null)return {reason:'Healing adjustments need interpretation.'};
     const death=record(record(system.attributes).death),success=number(death.success??0),failure=number(death.failure??0);

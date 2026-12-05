@@ -16,7 +16,7 @@ Support is still in development.
 - Ability checks, saves, attacks and damage/healing rolls with weapon, ammunition and cast-level/critical choices.
 - Saved roll audience and manual final totals for ordinary sheet rolls.
 - Damage/healing and maximum-HP adjustments, death saves, hit dice and spell-slot controls.
-- Hit-die healing, configured activity costs, short/long rest summaries with one Take Rest action, and local effect expiry.
+- Selectable rest Hit Dice, optional automatic healing, edition-aware long-rest recovery, configured activity costs and local effect expiry.
 - Item descriptions, artwork, effects, container movement/capacity and condition inspection.
 - Contextual spell, action, feature and inventory rows with tabbed detail dialogs.
 - Spell filters, consumed-slot boxes and resource-aware Cast/Use controls.

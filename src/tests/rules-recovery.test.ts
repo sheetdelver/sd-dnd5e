@@ -250,3 +250,87 @@ console.log('Native condition exhaustion recovery: exact effect updates, removal
  assert.equal(JSON.stringify(actor),before);
  assert.equal(recoverySummary({recovery:[{period:'lr',type:'unmapped'}]},{},{}).state,'pending');
 }
+
+// Player rest selections use the same durable class pools and per-die rules.
+const restOptions={hitDice:[] as {classId:string;count:number}[],applyHealing:true,resetMaximum:false,onlyHitDice:false};
+const replenish=(f:ReturnType<typeof runtime>)=>{
+    for(const item of f.actor().items!.filter(item=>item.type==='class'))record(record(item.system).hd).spent=0;
+};
+{
+    const f=runtime(),c=new RecoveryCommands(new CommandJournal());replenish(f);
+    const options={...restOptions,hitDice:[{classId:'fighter',count:2},{classId:'warlock',count:1}]};
+    const preview=await c.preview(f.req,'hero','short',false,options);
+    assert.equal(preview.preview.rest?.pools[0].formula,'1d10+2');
+    assert.equal(preview.preview.rest?.rolls.length,3);
+    assert.ok(preview.preview.rest?.rolls.every(row=>row.formula.includes('+(2)')),'Constitution applies to every die');
+    assert.equal(f.rolls(),0);assert.equal(f.calls(),0);
+    const review=await c.review(f.req,'hero','short',false,options),done=await c.execute(f.req,'hero',review.operationId!);
+    assert.equal(done.phase,'confirmed');assert.equal(f.rolls(),3);
+    assert.equal(record(record(f.actor().system).attributes).hp && record(record(record(f.actor().system).attributes).hp).value,16);
+    assert.equal(record(record(f.actor().items![0].system).hd).spent,2);
+    assert.equal(record(record(f.actor().items![1].system).hd).spent,1);
+    await c.execute(f.req,'hero',review.operationId!);assert.equal(f.rolls(),3,'Duplicate submit never rerolls');
+    const next=await c.preview(f.req,'hero','short',false,restOptions);
+    assert.equal(next.preview.rest?.pools[0].available,1);
+    assert.equal(next.preview.rest?.pools[1].available,1);
+    const windBefore=record(record(f.actor().items![2].system).uses).spent;
+    const extra=await c.review(f.req,'hero','short',false,{...restOptions,hitDice:[{classId:'fighter',count:1}],onlyHitDice:true});
+    assert.equal((await c.execute(f.req,'hero',extra.operationId!)).phase,'confirmed');
+    assert.equal(record(record(f.actor().items![2].system).uses).spent,windBefore,'Rolling another die does not recover class resources twice');
+    assert.equal((await c.preview(f.req,'hero','short',false,restOptions)).preview.rest?.pools[0].available,0);
+    await assert.rejects(c.review(f.req,'hero','short',false,{...restOptions,hitDice:[{classId:'fighter',count:1}]}),/no longer available/);
+    const long=await c.review(f.req,'hero','long',false,{...restOptions,resetMaximum:true});
+    assert.equal((await c.execute(f.req,'hero',long.operationId!)).phase,'confirmed');
+    const restored=await c.preview(f.req,'hero','short',false,restOptions);
+    assert.deepEqual(restored.preview.rest?.pools.map(row=>row.available),[3,2],'Modern long rest restores the short-rest pools');
+}
+{
+    const f=runtime(),c=new RecoveryCommands(new CommandJournal());replenish(f);
+    const review=await c.review(f.req,'hero','short',false,{...restOptions,applyHealing:false,hitDice:[{classId:'fighter',count:2}]});
+    assert.equal((await c.execute(f.req,'hero',review.operationId!)).phase,'confirmed');
+    assert.equal(record(record(record(f.actor().system).attributes).hp).value,4,'Manual application leaves HP unchanged');
+    assert.equal(record(record(f.actor().items![0].system).hd).spent,2);assert.equal(f.rolls(),2);
+}
+{
+    const f=runtime(),c=new RecoveryCommands(new CommandJournal());replenish(f);
+    record(record(record(f.actor().system).attributes).hp).value=34;
+    const preview=await c.preview(f.req,'hero','short',false,restOptions);
+    assert.equal(preview.preview.rest?.maximumAdjustment,5);assert.equal(preview.preview.rest?.canResetMaximum,true);
+    const review=await c.review(f.req,'hero','short',false,{...restOptions,resetMaximum:true,onlyHitDice:true,hitDice:[{classId:'fighter',count:1}]});
+    assert.equal((await c.execute(f.req,'hero',review.operationId!)).phase,'confirmed');
+    assert.equal(record(record(record(f.actor().system).attributes).hp).value,30);
+    assert.equal(record(record(record(f.actor().system).attributes).hp).tempmax,0);
+    assert.equal(record(record(f.actor().items![0].system).hd).spent,1);
+}
+{
+    const f=runtime(),c=new RecoveryCommands(new CommandJournal());replenish(f);f.total(30);
+    const review=await c.review(f.req,'hero','short',false,{...restOptions,hitDice:[{classId:'fighter',count:2}]});
+    assert.equal((await c.execute(f.req,'hero',review.operationId!)).phase,'confirmed');
+    assert.equal(record(record(record(f.actor().system).attributes).hp).value,35,'Batch healing caps cumulatively at the effective maximum');
+}
+{
+    const f=runtime(),c=new RecoveryCommands(new CommandJournal());
+    (f.world().settings as any)['dnd5e.rulesVersion']={status:'world',value:'legacy'};
+    const review=await c.review(f.req,'hero','long',false,{...restOptions,resetMaximum:false});
+    assert.equal((await c.execute(f.req,'hero',review.operationId!)).phase,'confirmed');
+    assert.deepEqual((await c.preview(f.req,'hero','short',false,restOptions)).preview.rest?.pools.map(row=>row.available),[2,0],'Legacy long rest restores half the total dice');
+    assert.equal(record(record(record(f.actor().system).attributes).hp).tempmax,5);
+    assert.equal(record(record(record(f.actor().system).attributes).hp).value,35,'Keeping an adjustment preserves effective maximum on long rest');
+}
+{
+    const f=runtime(),c=new RecoveryCommands(new CommandJournal());replenish(f);
+    assert.equal((await c.preview(f.req,'hero','short',false,restOptions)).preview.rest?.canRecoverDaily,true);
+    (f.world().settings as any)['dnd5e.calendarConfig']={status:'world',value:{enabled:true,dailyRecovery:'calendar'}};
+    assert.equal((await c.preview(f.req,'hero','short',false,restOptions)).preview.rest?.canRecoverDaily,false);
+    for(const options of [{...restOptions,hitDice:[{classId:'fighter',count:-1}]},{...restOptions,hitDice:[{classId:'fighter',count:1},{classId:'fighter',count:1}]},{...restOptions,formula:'100d20'},{...restOptions,hitDice:[{classId:'fighter',count:41}]}])
+        await assert.rejects(c.review(f.req,'hero','short',false,options));
+    await assert.rejects(c.review(f.req,'hero','long',false,{...restOptions,hitDice:[{classId:'fighter',count:1}]}));
+    assert.equal(f.calls(),0);assert.equal(f.rolls(),0);
+}
+{
+    const f=runtime(),c=new RecoveryCommands(new CommandJournal());replenish(f);
+    const review=await c.review(f.req,'hero','short',false,{...restOptions,hitDice:[{classId:'fighter',count:2}]});
+    f.loseRoll();assert.equal((await c.execute(f.req,'hero',review.operationId!)).phase,'uncertain');
+    await c.execute(f.req,'hero',review.operationId!);assert.equal(f.rolls(),1);assert.equal(f.calls(),0,'A lost Hit Die roll is not replayed');
+}
+console.log('Rest selections: cumulative/multiclass dice, manual healing, HP caps/reset, daily context and edition-aware long recovery PASS');

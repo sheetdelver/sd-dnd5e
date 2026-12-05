@@ -355,3 +355,35 @@ Stable phone Short Rest and desktop Long Rest captures were inspected; opening
 animation is disabled in captures. Test browsers closed, all transport mocked.
 No native rest or production character mutation was performed. Native/operator
 acceptance and the remaining interaction audit rows remain open.
+
+
+### Rest selection refinement
+
+The operator selected Beyond-style Hit Dice boxes and recovery options for both
+rests. Short Rest presents one class row per pool with formula/total and persisted
+consumed boxes. Select available dice, then Take Short Rest to roll/spend/heal and
+recover eligible resources. Roll selected Hit Dice optionally handles incremental
+spending within the same rest without repeating short-rest resource recovery.
+Automatic healing defaults on; manual application retains rolls and consumed dice.
+Long Rest restores the same pools according to the active Foundry world's edition,
+not a per-rest player override. The next Short Rest reads those restored counts.
+
+The always-visible new-day control is superseded by conditional daily recovery,
+unchecked unless the player elects it for an applicable manual-calendar resource.
+A contextual maximum-HP option resets only a recognized stored adjustment, never
+arbitrary ongoing effects; off by default for Short Rest, on for eligible Long Rest.
+Selections and fresh plans remain authorized/fingerprinted/journaled server-side.
+This extends module-owned rest interaction; scene/timer/Core deferrals stay parked.
+
+Recovery and standalone Hit Die regressions pass, including separate class pools,
+manual healing, per-die Constitution/cumulative caps, modern/legacy restoration,
+invalid/overspent selections and duplicate/lost-response behavior. Nine mounted
+phone/tablet/desktop cases pass. Native/operator rest acceptance remains separate;
+remaining sheet-wide interaction audit items are not closed by this refinement.
+
+Final phone/desktop review passed six mounted cases after tightening the dice-only
+freshness comparison and expressing Long Rest dice recovery as available counts.
+Settled Short/Long Rest captures were inspected. An initial narrowed visual runner
+omitted characters required by its later assertions; that harness attempt failed,
+then passed with the required fixture set restored. No application regression was
+inferred from that harness error. Test browsers closed; native rest remains untested.
