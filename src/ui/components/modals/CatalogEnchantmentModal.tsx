@@ -1,4 +1,5 @@
 'use client';
+import {playerMessage} from '../../preparationIssues';
 import React, {useContext,useEffect,useRef,useState} from 'react';
 import {SDKContext} from '@sheet-delver/sdk/react';
 import {useSheet} from '../shared/SheetContext';
@@ -44,16 +45,16 @@ export default function CatalogEnchantmentModal({choice:initialChoice, onClose}:
         {<>
             {choice.levels&&<label>Casting level <select value={choice.selectedLevel} disabled={previewing||command.blocked||!command.connected} onChange={event=>void changeLevel(event.target.value)}>{choice.levels.map(level=><option key={level.value} value={level.value}>{level.label}</option>)}</select></label>}
             {previewing&&<p role="status">Updating enchantment preview…</p>}
-            {previewError&&<p role="alert">{previewError}</p>}
+            {previewError&&<p role="alert">{playerMessage(previewError)}</p>}
             {previewError&&choice.sourcePreview&&<button type="button" disabled={previewing||command.blocked||!command.connected} onClick={()=>void changeLevel(choice.selectedLevel??'')}>Try again</button>}
             <label>Item or spell <select value={targetId} disabled={command.blocked} onChange={event => setTargetId(event.target.value)}><option value="">Choose item or spell</option>{choice.targets.map(target => <option key={target.id} value={target.id}>{target.label}</option>)}</select></label>
-            {target?.applied.map(effect => <div key={effect.id}><p>{effect.label} is applied.</p>{effect.unavailable && <p>{effect.unavailable}</p>}
+            {target?.applied.map(effect => <div key={effect.id}><p>{effect.label} is applied.</p>{effect.unavailable && <p>{playerMessage(effect.unavailable)}</p>}
                 {effect.removalSummary && <p>{effect.removalSummary}</p>}
                 <button type="button" disabled={previewing || !!previewError || command.blocked || !command.connected || !!effect.unavailable} onClick={() => void run('remove', effect.profileId)}>Remove {effect.label}</button></div>)}
             {!target?.applied.length && <>
                 <label>Enchantment <select value={profileId} disabled={command.blocked} onChange={event => setProfileId(event.target.value)}><option value="">Choose enchantment</option>{choice.profiles.map(profile => <option key={profile.id} value={profile.id}>{profile.label}</option>)}</select></label>
                 {changes.length ? <ul>{changes.map((change, index) => <li key={index}>{change}</li>)}</ul> : null}
-                {blocked && <p role="alert">{blocked}</p>}
+                {blocked && <p role="alert">{playerMessage(blocked)}</p>}
                 {!choice.profiles.length && <p>No enchantment profiles are available at the selected level.</p>}
                 <button type="button" disabled={previewing || !!previewError || command.blocked || !command.connected || !!blocked || !!choice.sourcePreview&&!choice.sourceToken || !target || !profile} onClick={() => void run('apply')}>Apply enchantment</button>
             </>}

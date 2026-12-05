@@ -1,5 +1,6 @@
 'use client';
 
+import {playerMessage} from '../../preparationIssues';
 import React, { useMemo, useRef, useState } from 'react';
 import RollModalFrame, { ConfigRow, AdvantageButton, inputStyle, selectStyle } from './RollModalFrame';
 import { ABILITY_FULL_NAME } from '../shared/abilityNames';
@@ -187,7 +188,7 @@ export default function RollModal({
                     color: 'var(--text-primary)',
                     fontVariantNumeric: 'tabular-nums',
                 }}>
-                    {displayedFormula ?? `Unavailable: ${configured?.unavailableReason??configured?.defaultUnavailableReason??'situational bonus outside the supported numeric profile'}`}
+                    {displayedFormula ?? `Unavailable: ${playerMessage(configured?.unavailableReason??configured?.defaultUnavailableReason)??'Enter a supported bonus or choose another roll mode.'}`}
                 </span>
                 <span style={{
                     fontSize: '11px',
@@ -281,7 +282,7 @@ export default function RollModal({
                     <small>Include all modifiers. No dice are rolled or bonuses added.</small>
                 </label>}
             </div>}
-            {error && <p role="alert">{error}</p>}
+            {error && <p role="alert">{playerMessage(error)}</p>}
             {manual ? <AdvantageButton primary disabled={busy || !manualValid || !modeAvailable('normal')}
                 onClick={() => submit('normal')}>{busy ? 'Sending…' : 'Send Result'}</AdvantageButton> : <>
             {/* Advantage / Normal / Disadvantage — each submits the roll */}

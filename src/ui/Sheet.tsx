@@ -1,5 +1,6 @@
 'use client';
 
+import {DeveloperDiagnosticsProvider} from './components/shared/DeveloperDiagnostics';
 import React, { useState, useEffect, useId } from 'react';
 import {PreparationDiagnostics,PreparationDiagnosticScope} from './components/shared/PreparationDiagnostics';
 import type { ActorSheetData, FoundryItem } from '@sheet-delver/sdk';
@@ -89,7 +90,7 @@ export default function Sheet({ actor, onRoll, onUpdate, foundryUrl, isOwner }: 
 
     // --- Render the appropriate layout ---
     return (
-        <SheetProvider
+        <DeveloperDiagnosticsProvider><SheetProvider
             actor={actor}
             onUpdate={onUpdate}
             isOwner={isOwner}
@@ -100,6 +101,6 @@ export default function Sheet({ actor, onRoll, onUpdate, foundryUrl, isOwner }: 
                 <PreparationDiagnostics actor={actor} id={diagnosticsId}/>
                 {isMobile ? <MobileView {...viewProps} /> : <StandardView {...viewProps} />}
             </PreparationDiagnosticScope.Provider>}
-        </SheetProvider>
+        </SheetProvider></DeveloperDiagnosticsProvider>
     );
 }

@@ -1,5 +1,6 @@
 'use client';
 import React, { useState } from 'react';
+import {useDiagnosticText} from '../shared/DeveloperDiagnostics';
 import CatalogFilters from '../shared/CatalogFilters';
 import {matchesSectionFilter, type SheetFilter} from '../../../rules/shared/section-filters';
 import { resolveImage } from '@sheet-delver/sdk';
@@ -19,6 +20,7 @@ const conciseLabel = (label: string) => label.replace(/ \((?:base|source|stored|
 
 /** All sheet lists consume the same model summaries and open the same detail surface. */
 export default function CatalogSectionList({ group, foundryUrl, renderCell, renderActions, searchable = true, grouped = true, groupHeader, leading, filters }: Props) {
+    const diagnosticText=useDiagnosticText();
     const [filter, setFilter] = useState('all');
     const [query, setQuery] = useState(''), [selected, setSelected] = useState<string>();
     const detail = group.sections.find(section => section.id === selected);
@@ -38,9 +40,9 @@ export default function CatalogSectionList({ group, foundryUrl, renderCell, rend
                 return <li key={section.id}>
                     <div className={`dnd-list-row ${section.list?.kind === 'spell' ? 'dnd-spell-row' : ''}`}>
                         <div className="dnd-list-identity">{leading?.(section, () => setSelected(section.id))}<button type="button" className="dnd-list-name" aria-label={`View ${section.title}`} onClick={() => setSelected(section.id)}>
-                            {section.img && <img src={resolveImage(section.img, foundryUrl)} alt=""/>}<span><strong>{section.title}</strong>{!!section.list?.context?.length && <small>{section.list.context.join(' · ')}</small>}{pending && <small>Details & limitations</small>}</span>
+                            {section.img && <img src={resolveImage(section.img, foundryUrl)} alt=""/>}<span><strong>{section.title}</strong>{!!section.list?.context?.length && <small>{section.list.context.join(' · ')}</small>}{pending && <small>Some actions unavailable</small>}</span>
                         </button></div>
-                        <dl>{cells.map(cell => <div key={cell.id} title={[cell.label,cell.note].filter(Boolean).join(' · ')}><dt>{conciseLabel(cell.label)}</dt><dd>{cell.state === 'missing' || cell.value === 'No configured limit' ? <span title="Not recorded or not applicable">—</span> : renderCell(cell)}</dd></div>)}
+                        <dl>{cells.map(cell => <div key={cell.id} title={[cell.label,diagnosticText(cell.note)].filter(Boolean).join(' · ')}><dt>{conciseLabel(cell.label)}</dt><dd>{cell.state === 'missing' || cell.value === 'No configured limit' ? <span title="Not recorded or not applicable">—</span> : renderCell(cell)}</dd></div>)}
                             {(quickRolls.length > 0 || section.list?.kind === 'spell') && <div className="dnd-row-shortcuts"><dt>{primary.name ?? 'Rolls'}</dt><dd>
                                 {quickRolls.map(({action,cell,label,shortLabel}) => <span key={`${action.id}:${cell.id}`} title={label}><small>{shortLabel}</small>{renderCell(cell)}</span>)}
                                 {!quickRolls.length && '—'}

@@ -1,4 +1,5 @@
 'use client';
+import {playerMessage} from '../../preparationIssues';
 import React,{useEffect,useState} from 'react';
 import type {FormChoice} from '../../../rules/activities/forms';
 import CharacterOperationFeedback from './CharacterOperationFeedback';
@@ -20,7 +21,7 @@ function FormDialog({choice,onClose}:{choice:FormChoice;onClose:()=>void}){
                 {choice.profiles.map(row=><option key={row.id} value={row.id}>{row.label}</option>)}
             </select></label>
             {!!profile?.changes.length&&<ul>{profile.changes.map((change,index)=><li key={index}>{change}</li>)}</ul>}
-            {blocked&&<p role="alert">{blocked}</p>}
+            {blocked&&<p role="alert">{playerMessage(blocked)}</p>}
             <button type="button" disabled={command.blocked||!command.connected||!!blocked||(!profile&&!choice.formless)} onClick={()=>void command.run('apply',{itemId:choice.itemId,activityId:choice.activityId,profileId:selected})}>Apply form</button>
         </>}
         <CharacterOperationFeedback command={command}/>

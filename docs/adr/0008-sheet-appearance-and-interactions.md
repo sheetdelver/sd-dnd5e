@@ -411,3 +411,26 @@ review IDs and reconciles lost replies without replay; temporary HP reuses it fo
 one Save. Linked spell prerequisites resolve on opening, with replacement consent
 preserved. Consumption/temp-HP backend and mounted workflows pass; native
 acceptance and diagnostic presentation remain separate.
+
+### Player-facing diagnostic separation
+
+The selected sheet interaction audit is implemented and ready for operator review.
+Technical calculation counts, rule references and preparation detail require the
+explicit `?dnd5eDiagnostics=1` sheet URL switch. Ordinary users retain unavailable
+values/actions with short explanations; no rule is bypassed or hidden data fetched.
+Character reference fields remain reachable as Character details. The switch is
+local presentation only, not authorization, and works in development or production.
+Normal sheet controls never ask the player to clear or inspect a command receipt.
+Broader backdrop/portrait ideas and parked rule work remain outside this cleanup.
+
+Final selected-interaction verification:84 module suites,9 tooling suites,
+552-file typing,9 mounted sheet cases and the shared command/tempHP matrix passed.
+Old receipt completion cannot close/redirect a newly opened form. One stale
+heading-capitalization assertion was corrected without dropping its coverage.
+Local guide links/whitespace checks passed. Test browsers closed; no native writes.
+
+Module validation and logic/UI/server bundles succeeded. The isolated package
+archive, manifest and checksum were produced and independently verified. The
+wrapper later exited143 after printing success; this is recorded separately from
+the verified artifact, not described as a clean packaging-process exit. No artifact
+was published.

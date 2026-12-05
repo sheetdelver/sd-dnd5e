@@ -166,3 +166,11 @@ then matches the authoritative review, and denies nonowners. Mounted workflow
 covers complex-cost display followed by one Cast, automatic lost acknowledgement
 recovery and no modal during simple casting. The command runner includes real
 temporary-HP Save with server-issued review identity and lost execute reply.
+
+
+Developer diagnostics: append `?dnd5eDiagnostics=1` to a sheet URL to show technical
+calculation details and rule references. Remove it to test ordinary play. This
+reveals only data already authorized for the current user; it is not a permission
+or environment gate. Mounted fixtures verify hidden-by-default detail, explicit
+opt-in and removal, while unresolved action buttons remain disabled. The existing
+activity test now expects the accepted `Bonus Action` group capitalization.

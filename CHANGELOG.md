@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Separate developer sheet diagnostics
+
 - Streamline resource and HP actions
 
 - Automate sheet action reconciliation

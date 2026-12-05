@@ -31,6 +31,7 @@ import CatalogSpells from './CatalogSpells';
 import {ACTION_FILTERS, FEATURE_FILTERS, type SheetFilter} from '../../../rules/shared/section-filters';
 import CatalogSectionList from './CatalogSectionList';
 import CatalogDetailModal from './CatalogDetailModal';
+import {DeveloperOnly,useDiagnosticText} from '../shared/DeveloperDiagnostics';
 import BaseModal from '../shared/BaseModal';
 import { sheetHealthPresentation, conditionPreview } from '../../../rules/shared/presentation';
 
@@ -45,8 +46,9 @@ function Value({ cell, signed = false }: { cell?: RuleCell; signed?: boolean }) 
 
 type CellActions = { onEnchant?: (value: EnchantmentChoice) => void; onSpellCache?: (value: SpellCacheChoice) => void; onConsume?: (value: RuleConsumption) => void; onFormula?: (roll: RuleFormula) => void; onRoll?: (roll: RuleRoll) => void; onEdit?: (edit: RuleEdit) => void };
 function CellValue({ cell, signed, onRoll, onEdit, onFormula }: CellActions & { cell?: RuleCell; signed?: boolean }) {
+    const diagnosticText=useDiagnosticText();
     if (onRoll && cell?.roll?.operation==='death-save') return <DeathSaveControl roll={cell.roll}><Value cell={cell} signed={signed}/></DeathSaveControl>;
-    if (onRoll && cell?.roll) return <button type="button" className="dnd-catalog-roll" disabled={!rollAvailable(cell)} title={cell.roll.check.unavailableReason ?? cell.roll.label} aria-label={`Roll ${cell.roll.label}`} onClick={() => onRoll(cell.roll!)}><Value cell={cell} signed={signed}/></button>;
+    if (onRoll && cell?.roll) return <button type="button" className="dnd-catalog-roll" disabled={!rollAvailable(cell)} title={diagnosticText(cell.roll.check.unavailableReason) ?? cell.roll.label} aria-label={`Roll ${cell.roll.label}`} onClick={() => onRoll(cell.roll!)}><Value cell={cell} signed={signed}/></button>;
     if (onFormula && cell?.formulaRoll) return <button type="button" className="dnd-catalog-roll" aria-label={`Roll ${cell.formulaRoll.label}`} onClick={() => onFormula(cell.formulaRoll!)}><Value cell={cell}/></button>;
     if (onEdit && cell?.hitDie) return <>{cell.edit?<button type="button" className="dnd-catalog-roll" aria-label={`Edit ${cell.edit.label}`} onClick={() => onEdit(cell.edit!)}><Value cell={cell} signed={signed}/></button>:<Value cell={cell} signed={signed}/>} <HitDieControl value={cell.hitDie}/></>;
     if (onEdit && cell?.edit) return <button type="button" className="dnd-catalog-roll" aria-label={`Edit ${cell.edit.label}`} onClick={() => onEdit(cell.edit!)}><Value cell={cell} signed={signed}/></button>;
@@ -54,21 +56,23 @@ function CellValue({ cell, signed, onRoll, onEdit, onFormula }: CellActions & { 
 }
 
 function SectionActions({ section, onEnchant, onSpellCache, onConsume }: CellActions & { section: RuleSection }) {
+    const diagnosticText=useDiagnosticText();
     return <>
                 {section.effectApplication && onConsume && <ActivityEffectControl choice={section.effectApplication}/>}
                 {section.form && onConsume && <FormControl choice={section.form}/>}
                 {section.response && onConsume && <ActivityResponseControl choice={section.response}/>}
                 {section.enchantment && onEnchant && <button type="button" className="dnd-catalog-roll" onClick={() => onEnchant(section.enchantment!)}>Item enchantment</button>}
-                {section.spellCache && onSpellCache && <button type="button" className="dnd-catalog-roll" disabled={!!section.spellCache.unavailable} title={section.spellCache.unavailable} onClick={() => onSpellCache(section.spellCache!)}>{section.spellCache.replacement ? 'Replace spell' : section.spellCache.needsRefresh ? 'Refresh spell' : section.spellCache.cached ? 'View spell' : 'Add to spells'}</button>}
-                {section.spellCache?.unavailable && <p className="dnd-rules-muted">{section.spellCache.unavailable}</p>}
+                {section.spellCache && onSpellCache && <button type="button" className="dnd-catalog-roll" disabled={!!section.spellCache.unavailable} title={diagnosticText(section.spellCache.unavailable)} onClick={() => onSpellCache(section.spellCache!)}>{section.spellCache.replacement ? 'Replace spell' : section.spellCache.needsRefresh ? 'Refresh spell' : section.spellCache.cached ? 'View spell' : 'Add to spells'}</button>}
+                {section.spellCache?.unavailable && <p className="dnd-rules-muted">{diagnosticText(section.spellCache.unavailable)}</p>}
                 {section.consumption && !section.spellCache && onConsume && <button type="button" className="dnd-catalog-roll" onClick={() => onConsume(section.consumption!)}>{section.consumption.quick?.label??(section.consumption.requiresSlot?'Cast':'Use')}</button>}
     </>;
 }
 
 export function CatalogGroup({ group, onRoll, onEdit, onFormula, onConsume, onEnchant, onSpellCache, foundryUrl, descriptionOpen = false }: CellActions & { group: RuleGroup; foundryUrl?: string; descriptionOpen?: boolean }) {
-    const rows = (cells: RuleCell[], compact = false) => <dl>{cells.map(cell => <div key={cell.id} className={`dnd-rules-cell dnd-rules-${cell.state}`} title={compact ? cell.note : undefined}>
+    const diagnosticText=useDiagnosticText();
+    const rows = (cells: RuleCell[], compact = false) => <dl>{cells.map(cell => <div key={cell.id} className={`dnd-rules-cell dnd-rules-${cell.state}`} title={compact ? diagnosticText(cell.note) : undefined}>
         <dt>{cell.label}{cell.detail && <span className="dnd-check-detail">{cell.detail}</span>}</dt><dd><CellValue cell={cell} onRoll={onRoll} onEdit={onEdit} onFormula={onFormula}/></dd>
-        {cell.note && (!compact || cell.state === 'pending') && <small>{cell.note}</small>}
+        {cell.note && (!compact || cell.state === 'pending') && <small>{diagnosticText(cell.note)}</small>}
     </div>)}</dl>;
     return <div className="dnd-rules-grid">
         {!group.sections.length && <p className="dnd-rules-empty">No {group.title.toLowerCase()} recorded.</p>}
@@ -81,8 +85,8 @@ export function CatalogGroup({ group, onRoll, onEdit, onFormula, onConsume, onEn
                 {section.description && <details open={descriptionOpen} className="dnd-catalog-description"><summary>Description</summary><div dangerouslySetInnerHTML={{ __html: processHtmlContent(section.description, foundryUrl ?? '') }}/></details>}
                 {rows(primary, true)}
                 <SectionActions section={section} onEnchant={onEnchant} onSpellCache={onSpellCache} onConsume={onConsume}/>
-                <details className="dnd-rules-reference"><summary>Details and limitations</summary>
-                    {rows(secondary)}<code>{section.ruleId}</code>
+                <details className="dnd-rules-reference"><summary>Details</summary>
+                    {rows(secondary)}<DeveloperOnly><code>{section.ruleId}</code></DeveloperOnly>
                 </details>
             </section>;
         })}
@@ -91,13 +95,14 @@ export function CatalogGroup({ group, onRoll, onEdit, onFormula, onConsume, onEn
 
 /** Compact sheet rows consume the same section cells used by detailed inspection. */
 function CheckRows({ section, title, onRoll, onEdit }: CellActions & { section?: RuleSection; title: string }) {
+    const diagnosticText=useDiagnosticText();
     const saves = section?.ruleId === 'character/saves';
     const checks = saves || section?.ruleId === 'character/skills' || section?.ruleId === 'character/tools';
     return <section className={`block-card dnd-check-block${saves ? ' dnd-save-block' : ''}`}>
         <h2 className="block-heading">{title}</h2>
         {!section ? <span className="dnd-rules-stub">Unavailable</span> : !section.cells.length ? <p className="dnd-rules-muted">None recorded</p>
-            : <dl>{section.cells.map(cell => <div key={cell.id} className="dnd-check-row" title={[cell.detail, cell.note].filter(Boolean).join(' · ')}>
-                <dt>{checks && <ProficiencyIndicator value={cell.checkContext?.training} label={`${cell.label} training`} unavailableDescription={cell.note ?? 'Training is unavailable.'}/>}
+            : <dl>{section.cells.map(cell => <div key={cell.id} className="dnd-check-row" title={[cell.detail, diagnosticText(cell.note)].filter(Boolean).join(' · ')}>
+                <dt>{checks && <ProficiencyIndicator value={cell.checkContext?.training} label={`${cell.label} training`} unavailableDescription={diagnosticText(cell.note) ?? 'Training is unavailable.'}/>}
                     {checks && !saves && <abbr title={ABILITY_FULL_NAME[cell.checkContext?.ability ?? '']}>{cell.checkContext?.ability?.toUpperCase()}</abbr>}
                     <span>{saves ? cell.id.toUpperCase() : cell.label}</span>
                     {!checks && cell.detail && <small>{cell.detail}</small>}</dt>
@@ -114,6 +119,7 @@ const MOBILE_TABS = TABS;
 
 /** Restores the established sheet composition; never reads Actor source or computes rules. */
 export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner = false, registerBottomNavigation }: { registerBottomNavigation?: (element: HTMLElement) => () => void; model: CharacterRulesModel; foundryUrl?: string; isOwner?: boolean; onEdit?: (edit: RuleEdit, value: string | number | boolean) => Promise<void>; onRoll?: (type: string, key: string, options?: Record<string, unknown>) => Promise<void> }) {
+    const diagnosticText=useDiagnosticText();
     const [inspectedId, setInspectedId] = useState<string>();
     const [checksOpen, setChecksOpen] = useState(false);
     const bottomNavigation = useRef<HTMLElement>(null);
@@ -165,7 +171,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
     const abilities = <section aria-label="Ability scores" className="dnd-sheet-abilities">
         {ABILITY_KEYS.map(key => <div className="block-card dnd-sheet-ability" key={key}>
             <h2>{ABILITY_FULL_NAME[key]}</h2>
-            <strong aria-label={`${ABILITY_FULL_NAME[key]} ${basis} modifier`}><button type="button" className="dnd-catalog-roll" disabled={!chooseRoll || !rollAvailable(cell('abilities', `${key}-mod`))} aria-label={`Roll ${ABILITY_FULL_NAME[key]} Check`} title={cell('abilities', `${key}-mod`)?.roll?.check.unavailableReason} onClick={() => chooseRoll?.(cell('abilities', `${key}-mod`)!.roll!)}><Value cell={cell('abilities', `${key}-mod`)} signed/></button></strong>
+            <strong aria-label={`${ABILITY_FULL_NAME[key]} ${basis} modifier`}><button type="button" className="dnd-catalog-roll" disabled={!chooseRoll || !rollAvailable(cell('abilities', `${key}-mod`))} aria-label={`Roll ${ABILITY_FULL_NAME[key]} Check`} title={diagnosticText(cell('abilities', `${key}-mod`)?.roll?.check.unavailableReason)} onClick={() => chooseRoll?.(cell('abilities', `${key}-mod`)!.roll!)}><Value cell={cell('abilities', `${key}-mod`)} signed/></button></strong>
             <span aria-label={`${ABILITY_FULL_NAME[key]} ${basis} score`}><Value cell={cell('abilities', key)}/></span>
         </div>)}
     </section>;
@@ -224,7 +230,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
             case 'features': return renderList({id:'features',title:'Features & Traits',sections:[...group('classes').sections, ...group('species').sections, ...group('features').sections.filter(entry => !entry.ruleId.startsWith('backgrounds/'))]},true,true,FEATURE_FILTERS);
             case 'background': return <CatalogNarrative key="background" kind="background" background={renderSections('background', 'Background', group('features').sections.filter(entry => entry.ruleId.startsWith('backgrounds/')))} entries={(model.narrative ?? []).filter(entry => entry.group !== 'notes')} foundryUrl={foundryUrl} onEdit={isOwner ? onEdit : undefined}/>;
             case 'notes': return <><p className="dnd-sheet-footnote">These notes are saved with the character and shared with readers of its details.</p><CatalogNarrative key="notes" kind="notes" entries={(model.narrative ?? []).filter(entry => entry.group === 'notes')} foundryUrl={foundryUrl} onEdit={isOwner ? onEdit : undefined}/></>;
-            default: return <>{renderSections('conditions', 'Conditions', [section('conditions')])}{renderList(group('effects'))}<details className="dnd-sheet-mapping"><summary>All source values and mapping status</summary>{renderList({...overview,title:'Character reference'},true,false)}</details></>;
+            default: return <>{renderSections('conditions', 'Conditions', [section('conditions')])}{renderList(group('effects'))}<details className="dnd-sheet-mapping"><summary>Character details</summary>{renderList({...overview,title:'Character reference'},true,false)}</details></>;
 
         }
     };
@@ -244,8 +250,8 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
             </div>
             <nav className="dnd-sheet-tabs dnd-play-tabs" aria-label="Character sections">{TABS.map(([id, title]) => <button type="button" key={id} aria-pressed={selected === id} onClick={() => select(id)}>{title}</button>)}</nav>
             <main className="dnd-play-content" aria-label={TABS.find(([id]) => id === selected)?.[1]}>{content(selected)}</main>
-            {!!model.calculation?.issues.length && <details className="dnd-sheet-mapping"><summary>Calculation details · {model.calculation.issues.length} pending rule(s)</summary>
-                <ul>{model.calculation.issues.map(issue => <li key={issue}>{issue}</li>)}</ul></details>}
+            <DeveloperOnly>{!!model.calculation?.issues.length && <details className="dnd-sheet-mapping"><summary>Calculation details · {model.calculation.issues.length} pending rule(s)</summary>
+                <ul>{model.calculation.issues.map(issue => <li key={issue}>{issue}</li>)}</ul></details>}</DeveloperOnly>
         </div>
         <nav ref={bottomNavigation} className="dnd-sheet-bottom-nav dnd-play-bottom-nav" aria-label="Mobile character sections">
             <button type="button" aria-pressed={selected === 'overview'} onClick={() => select('overview')}>Overview</button>

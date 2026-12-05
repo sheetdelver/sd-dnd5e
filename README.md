@@ -29,7 +29,7 @@ Support is still in development.
 - Permanent configured forms with switching and optional reversion.
 - Supported effect bonuses, advantage, die limits and late ability/proficiency and progression adjustments.
 - Critical feature bonuses and weapon mastery choices in item details.
-- Explicit explanations for unfinished rule mappings.
+- Contextual unavailable-action guidance and opt-in developer diagnostics.
 
 Requires **SheetDelver Core 0.24.0 or later** (native world context and caller-safe content contracts).
 

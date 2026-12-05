@@ -1244,8 +1244,8 @@ and ADR-0001 amendment supersede the historical next-matrix queue. The current
 source retains partial preparation. The October23 repair admits verified native
 migration bookkeeping and empty outgoing dependency lists without stripping source
 flags. Real dependencies, temporary states and unknown mechanics remain gated.
-A shared, collapsed sheet diagnostic attributes unavailable fields to their source;
-compact indicators and shrinkable grids keep both layouts readable. Complete player
+A shared diagnostic attributes unavailable fields to their source; ADR0008 now
+places that technical detail behind an explicit developer display switch. Compact indicators and shrinkable grids keep both layouts readable. Complete player
 operations, with proportional regression checks, are the progress measure.
 
 Installed authorized documents/settings are the content authority. Versioned
@@ -3683,3 +3683,15 @@ before execution, retires declined reviews via status and never reuses them as n
 intent. Temporary HP uses this path too; it no longer owns a separate UI recovery
 machine. Rest retains its specialized selection/preview orchestration. No Core
 or public SDK contract changed.
+
+
+### Developer detail versus player feedback
+
+`DeveloperDiagnosticsProvider` reads only the local sheet query parameter
+`dnd5eDiagnostics=1`. `DeveloperOnly` gates calculation issue counts/rule IDs and
+legacy preparation diagnostics. Contextual notes use `playerMessage` to translate
+implementation limits while leaving gameplay instructions intact. Unknown values
+stay unknown and their actions stay disabled; all character reference fields remain
+reachable. This is not an authorization boundary: it adds no endpoint or source
+access and never changes world/actor settings. Developers can remove the parameter
+to review the normal player experience in either build mode.

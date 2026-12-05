@@ -1,3 +1,4 @@
+import {useDeveloperDiagnostics} from './DeveloperDiagnostics';
 import React,{createContext,useContext} from 'react';
 import {preparationIssues,unavailableTitle} from '../../preparationIssues';
 export {unavailableTitle} from '../../preparationIssues';
@@ -7,7 +8,7 @@ export function UnavailableNote({reason}:{reason?:string}){
  return reason?<small className="dnd5e-unavailable-note" title={unavailableTitle(reason)} aria-describedby={id}>Unavailable</small>:null;
 }
 export function PreparationDiagnostics({actor,id}:{actor:Record<string,any>;id:string}){
- const issues=preparationIssues(actor);if(!issues.length)return null;
+ const enabled=useDeveloperDiagnostics(),issues=preparationIssues(actor);if(!enabled||!issues.length)return null;
  return <section id={id} className="dnd5e-preparation-diagnostics" aria-label="Sheet diagnostics" tabIndex={-1}>
   <details><summary><span role="status">Some values or actions are unavailable</span> · View details</summary>
    <p>Available values remain usable. Unavailable values are shown as —. Stored values are not substitutes for effective values.</p>

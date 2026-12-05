@@ -1,6 +1,7 @@
 'use client';
 import {useContext,useEffect,useRef,useState} from 'react';
 import {SDKContext} from '@sheet-delver/sdk/react';
+import {playerMessage} from '../../preparationIssues';
 import {useSheet} from './SheetContext';
 import {healthRecoveryKey,rememberedHealthOperation} from './TemporaryHpControl';
 
@@ -18,6 +19,7 @@ export function useCharacterOperation(endpoint:string,namespace:string,onConfirm
     const [operation,setOperation]=useState(()=>rememberedHealthOperation(key));
     const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[retryNeeded,setRetryNeeded]=useState(false);
     const [result,setResult]=useState<Result>();
+    const initiated=useRef<string|null>(null);
     const latest=useRef({key,connected,epoch:0}),mounted=useRef(true),inFlight=useRef(false);
     const callback=useRef(onConfirmed),describe=useRef<(result:Result)=>string>(result=>String(result.message??'Completed.'));
     if(latest.current.key!==key||latest.current.connected!==connected)latest.current={key,connected,epoch:latest.current.epoch+1};
@@ -57,12 +59,14 @@ export function useCharacterOperation(endpoint:string,namespace:string,onConfirm
         setMessage(result?.phase==='confirmed'?describe.current(result)
             :result?.phase==='no-cost'?'No resource changes are needed.'
             :result?.phase==='unavailable'||result?.phase==='unaffordable'?'The required resources are unavailable. Nothing was spent.'
-            :result?.phase==='rejected-zero-write'?String(result.message??'Nothing changed. Please try again with your current character.')
+            :result?.phase==='rejected-zero-write'?String(playerMessage(result.message)??'Nothing changed. Please try again with your current character.')
             :'The action could not be fully confirmed. Your character is being refreshed; it has not been repeated.');
         try{await refresh(result??undefined);}catch{if(current())setMessage(result?.phase==='confirmed'
             ?'Action completed, but the character could not refresh. Reopen the sheet to see the changes.'
             :'The action could not be confirmed and the character could not refresh. Reopen the sheet before trying again.');}
-        if(current()&&result&&['confirmed','no-cost'].includes(result.phase))callback.current?.(result);
+        // A result retained from an earlier dialog must not close or redirect a
+        // newly opened form. Only this form's submitted action owns completion.
+        if(current()&&initiated.current===id&&result&&['confirmed','no-cost'].includes(result.phase))callback.current?.(result);
         return result??undefined;
     }
     async function reconcile(id:string){
@@ -101,6 +105,7 @@ export function useCharacterOperation(endpoint:string,namespace:string,onConfirm
             setOperation(id);
             if(description)describe.current=description;
             if(prior||action==='status'||retained)return await reconcile(id);
+            initiated.current=id;
             if(review){
                 // Review creates no game changes. Keep the server-issued identity
                 // before execution, then use the same recovery path as direct actions.
@@ -112,7 +117,7 @@ export function useCharacterOperation(endpoint:string,namespace:string,onConfirm
                 if(prepared.operationId){
                     localStorage.setItem(key,prepared.operationId);
                     if(localStorage.getItem(key)!==prepared.operationId)throw Error('Unable to retain action');
-                    id=prepared.operationId;setOperation(id);
+                    id=prepared.operationId;initiated.current=id;setOperation(id);
                 }
                 if(terminal.has(prepared.phase))return await finish(id,prepared);
                 if(prepared.phase!=='reviewed'||!prepared.operationId)throw Error('Action preparation unavailable');

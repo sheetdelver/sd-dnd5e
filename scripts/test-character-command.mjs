@@ -43,7 +43,7 @@ try{
  assert.equal(await page.evaluate(()=>window.commandFixture.calls.length),1,'Reopen waits for the pending request');
  await page.evaluate(()=>{const f=window.commandFixture;f.mode='normal';f.release();});await settle();
  assert.deepEqual(await page.evaluate(()=>window.commandFixture.calls.map(row=>row.action)),['apply','status']);
- assert.equal(await page.evaluate(()=>window.commandFixture.completions),1);
+ assert.equal(await page.evaluate(()=>window.commandFixture.completions),0,'Prior receipt cannot close or redirect a reopened form');
  // A result from an old world or user never refreshes/notifies the new context.
  for(const scope of ['world','user','owner']){
   await reset();await page.evaluate(()=>{window.commandFixture.mode='hold';window.commandFixture.release=null;});
@@ -78,5 +78,5 @@ try{
   await page.screenshot({path:join(out,`${width}-inventory.png`)});
   await page.getByRole('button',{name:'Close',exact:true}).click();
  }
- assert.deepEqual(errors,[]);console.log(`PASS one-action lifecycle and inventory; screenshots ${out}`);
+ assert.deepEqual(errors,[]);process.stdout.write(`PASS one-action lifecycle and inventory; screenshots ${out}\n`);
 }finally{await browser.close();}

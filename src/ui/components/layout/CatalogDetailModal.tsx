@@ -4,6 +4,7 @@ import { resolveImage } from '@sheet-delver/sdk';
 import type { RuleCell, RuleSection } from '../../../rules/model';
 import { inspectorSummary } from '../../../rules/shared/presentation';
 import CatalogProse from './CatalogProse';
+import {DeveloperOnly,useDiagnosticText} from '../shared/DeveloperDiagnostics';
 import BaseModal from '../shared/BaseModal';
 
 export type DetailRenderer = {
@@ -16,7 +17,7 @@ const cleanLabel = (value: string) => value.replace(/ \((?:base|source|stored|co
 export default function CatalogDetailModal({ section, foundryUrl, onClose, renderCell, renderActions }: DetailRenderer & {
     section: RuleSection; foundryUrl?: string; onClose: () => void;
 }) {
-    const id = useId();
+    const id = useId(),diagnosticText=useDiagnosticText();
     const hasOwnActions = section.ruleId.startsWith('activities/') || !!(section.enchantment || section.spellCache || section.consumption);
     const actions = [...(hasOwnActions ? [section] : []), ...(section.related ?? [])];
     const tabs = [
@@ -30,7 +31,7 @@ export default function CatalogDetailModal({ section, foundryUrl, onClose, rende
     const summary = inspectorSummary(section);
     const fields = (cells: RuleCell[]) => <dl className="dnd-inspector-fields">{cells.map(cell => <div key={cell.id} className={cell.state === 'pending' ? 'dnd-inspector-unavailable' : undefined}>
         <dt>{cleanLabel(cell.label)}{cell.detail && <small>{cell.detail}</small>}</dt><dd>{renderCell(cell)}</dd>
-        {cell.note && <small>{cell.note}</small>}
+        {cell.note && <small>{diagnosticText(cell.note)}</small>}
     </div>)}</dl>;
     const activity = (entry: RuleSection, index: number) => {
         const primary = entry.cells.filter(cell => cell.summary || cell.roll || cell.formulaRoll || cell.edit || cell.hitDie);
@@ -38,7 +39,7 @@ export default function CatalogDetailModal({ section, foundryUrl, onClose, rende
         return <details className="dnd-inspector-action" key={entry.id} open={actions.length === 1 || index === 0}>
             <summary>{entry.title}</summary>
             {fields(primary)}<div className="dnd-inspector-controls">{renderActions(entry)}</div>
-            {!!remaining.length && <details className="dnd-inspector-reference"><summary>Details and limitations</summary>{fields(remaining)}</details>}
+            {!!remaining.length && <details className="dnd-inspector-reference"><summary>Details</summary>{fields(remaining)}</details>}
         </details>;
     };
     return <BaseModal open title={section.title.replace(/ \(base\)/g, '')} onClose={onClose} maxWidth={720}>
@@ -58,7 +59,7 @@ export default function CatalogDetailModal({ section, foundryUrl, onClose, rende
                 {active === 'effects' && section.effects?.map(effect => <details className="dnd-inspector-action" key={effect.id} open>
                     <summary>{effect.title}</summary>{fields(effect.cells)}
                 </details>)}
-                {active === 'details' && <>{fields(section.cells)}<details className="dnd-inspector-reference"><summary>Calculation reference</summary><code>{section.ruleId}</code></details></>}
+                {active === 'details' && <>{fields(section.cells)}<DeveloperOnly><details className="dnd-inspector-reference"><summary>Calculation reference</summary><code>{section.ruleId}</code></details></DeveloperOnly></>}
             </section>
         </div>
     </BaseModal>;

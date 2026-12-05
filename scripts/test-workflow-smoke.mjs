@@ -421,6 +421,15 @@ try {
   await page.getByRole('dialog').getByRole('button',{name:'Done',exact:true}).click();
   assert.equal(await page.evaluate(()=>window.catalogFixture.writes.filter(path=>path.includes(':flags.')).length),3);
   assert.deepEqual(await page.evaluate(()=>window.catalogFixture.writes.filter(path=>path.includes(':system.spells.')).map(path=>path.split(':').at(-1))),['2','3','2','1','0','1','2','3','2','3']);
+  // Developer details are opt-in; changing presentation does not change rules.
+  await page.evaluate(()=>{const f=window.catalogFixture,actor=structuredClone(f.actor);actor.derived.catalogCharacter.calculation={...actor.derived.catalogCharacter.calculation,issues:['Quarterstaff: Effect duration requires an authoritative world-time/combat snapshot.']};f.render(actor);});
+  assert.equal(await page.getByText(/Calculation details/).count(),0);
+  assert.equal(await page.getByText(/authoritative world-time/).count(),0);
+  await page.evaluate(()=>{history.replaceState(null,'','?dnd5eDiagnostics=1');dispatchEvent(new PopStateEvent('popstate'));});
+  await page.getByText(/Calculation details/).waitFor();await page.getByText(/Calculation details/).click();
+  await page.getByText(/authoritative world-time/).waitFor();
+  await page.evaluate(()=>{history.replaceState(null,'','/');dispatchEvent(new PopStateEvent('popstate'));});
+  await page.getByText(/Calculation details/).waitFor({state:'detached'});
   assert.deepEqual(errors,[]);
   await page.screenshot({path:join(out,`${width}.png`),fullPage:true});
   await context.close();

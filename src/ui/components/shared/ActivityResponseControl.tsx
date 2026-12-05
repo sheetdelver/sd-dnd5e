@@ -1,4 +1,5 @@
 'use client';
+import {playerMessage} from '../../preparationIssues';
 import React,{useContext,useEffect,useState} from 'react';
 import {SDKContext} from '@sheet-delver/sdk/react';
 import type {RuleResponse,RuleRoll} from '../../../rules/model';
@@ -48,7 +49,7 @@ function ResponseDialog({choice,onClose}:{choice:RuleResponse;onClose:()=>void})
             {loading&&<p role="status">Preparing response…</p>}
             {preview?.rolls.map(roll=><button type="button" className="dnd-catalog-roll" key={roll.key} disabled={loading||command.blocked||!command.connected||!rollFormula(roll)} title={roll.check.unavailableReason} onClick={()=>setActive(roll)}>{roll.label}</button>)}
         </>}
-        {error&&<p role="alert">{error}</p>}
+        {error&&<p role="alert">{playerMessage(error)}</p>}
         <CharacterOperationFeedback command={command}/>
     </div></BaseModal>;
 }

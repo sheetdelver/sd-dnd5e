@@ -1,4 +1,5 @@
 'use client';
+import {playerMessage} from '../../preparationIssues';
 import React,{useContext,useEffect,useState} from 'react';
 import {SDKContext} from '@sheet-delver/sdk/react';
 import type {RuleResponse} from '../../../rules/model';
@@ -40,11 +41,11 @@ function EffectDialog({choice,onClose}:{choice:RuleResponse;onClose:()=>void}){
             {preview&&<label>Effect <select value={profileId} disabled={command.blocked||loading} onChange={event=>setProfile(event.target.value)}><option value="">Choose effect</option>{preview.choice.profiles.map(row=><option key={row.id} value={row.id}>{row.label}</option>)}</select></label>}
             {!!profile?.changes.length&&<ul>{profile.changes.map((change,index)=><li key={index}>{change}</li>)}</ul>}
             {profile?.existingId&&<p>This effect is already on the character. Applying it re-enables its existing changes.</p>}
-            {blocked&&<p role="alert">{blocked}</p>}
+            {blocked&&<p role="alert">{playerMessage(blocked)}</p>}
             {error&&<button type="button" disabled={!command.connected||command.blocked||loading} onClick={()=>setRefresh(value=>value+1)}>Try again</button>}
             <button type="button" disabled={!preview||!profile||!!blocked||loading||command.blocked||!command.connected} onClick={()=>void command.run('apply',{itemId:choice.itemId,activityId:choice.activityId,targetId,level,profileId,token:preview!.token})}>{profile?.existingId?'Re-enable effect':'Apply effect'}</button>
         </>}
-        {loading&&<p role="status">Preparing effect…</p>}{error&&<p role="alert">{error}</p>}
+        {loading&&<p role="status">Preparing effect…</p>}{error&&<p role="alert">{playerMessage(error)}</p>}
         <CharacterOperationFeedback command={command}/>
     </div></BaseModal>;
 }

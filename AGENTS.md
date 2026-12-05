@@ -110,7 +110,9 @@ the first implemented reference, now with selectable per-class Hit Dice and
 world-edition Long Rest recovery. Daily/max-HP options are contextual; server rules
 remain authoritative. Shared one-action handling now reconciles internally across inventory/HP/forms/
 effects and related controls. Reviewed costs and temporary HP now use one action with shared internal
-reconciliation. Developer diagnostic presentation remains open. This supersedes the earlier resource-prompt deferral. No new
+reconciliation. Developer diagnostics now require explicit `?dnd5eDiagnostics=1` on the sheet URL.
+The selected interaction audit is implemented and ready for operator review;
+isolated fixtures do not imply native acceptance. This supersedes the earlier resource-prompt deferral. No new
 coverage claim.
 
 ## Current UI refinement

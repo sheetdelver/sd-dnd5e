@@ -9,7 +9,7 @@ export function preparationMessage(reason:string):string {
  if(/formula|expression|reference/i.test(reason))return 'A required formula or reference is not supported or is missing.';
  return 'Some required data or rules are unavailable for this part of the sheet.';
 }
-export const unavailableTitle=(reason?:string)=>reason?preparationMessage(reason)+' See sheet diagnostics.':undefined;
+export const unavailableTitle=(reason?:string)=>reason?preparationMessage(reason):undefined;
 const fieldNames:Record<string,string>={characterFacts:'Level and proficiency',hp:'Hit points',hitDice:'Hit dice',armorClass:'Armor class',initiativeFacts:'Initiative',movement:'Movement',senses:'Senses',defenses:'Defenses',training:'Training',abilities:'Abilities and saving throws',skills:'Skills',tools:'Tools'};
 export function preparationIssues(actor:Record<string,any>):PreparationIssue[]{
  const d=actor.derived??{},groups=new Map<string,PreparationIssue>();
@@ -22,4 +22,14 @@ export function preparationIssues(actor:Record<string,any>):PreparationIssue[]{
  for(const key of ['characterFacts','hp','hitDice','armorClass','initiativeFacts','movement','senses','defenses','training','abilities','skills','tools'])visit(d[key],key);
  for(const item of Object.values(d.ownedItems?.items??{})as any[]){const label=`Item ${item.name??'Unnamed item'} (${item.id})`;for(const key of ['uses','weight','quantity','proficiency'])visit(item[key],key,label);for(const activity of item.activities??[])visit(activity.common,`Activity ${activity.name??activity.id}`,label);}
  return [...groups.values()];
+}
+
+/** Preserve gameplay guidance, translate implementation limitations for players. */
+export function playerMessage(reason?:string):string|undefined {
+ if(!reason)return reason;
+ if(/snapshot|authoritative.*time|world[- ]time|duration requires|timed effect/i.test(reason))return "This effect’s timing is unavailable to this sheet.";
+ if(/fingerprint|context.*changed|source.*changed|preview changed|fresh review|refresh.*preview|current ownership, context/i.test(reason))return 'The character changed. Please try again with its current values.';
+ if(/journal|receipt|dispatch|replay|inspect.*before|check.*status/i.test(reason))return 'The action could not be completed. Please try again when the character is connected.';
+ if(/not mapped|mapping|qualified|schema|native|interpretation|rule context|rules? unavailable|effect.*dependenc|rider|prepared.*source/i.test(reason))return 'This value or action is unavailable for the current character.';
+ return reason;
 }

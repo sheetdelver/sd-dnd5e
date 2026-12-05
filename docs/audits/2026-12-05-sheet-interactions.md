@@ -60,7 +60,7 @@ by their data/rules or to click Review merely to let the server validate them.
 | Forms: `FormControl` | Apply then status; resource spending separate | Select form and apply; show genuine unsupported behavior | Shared cleanup implemented; combined costs still require explicit server support |
 | Rolls: `RollModal`, `InitiativeModal` | Specialized D&D choices; manual total now present | Retain genuine roll choices, saved audience and manual input | Current controls retained; audit error/reconnect behavior alongside shared actions |
 | Editing: `CatalogEditModal`, narrative editors, appearance, slot boxes | Direct save/toggle paths already exist | Keep direct updates, busy states and inline actionable errors | Preserve and use as baseline; no gratuitous review step |
-| Diagnostics: `PreparationDiagnostics`, `CatalogView`, list/inspector notes | Pending-rule counts and technical interpretation explanations in player UI | Contextual unavailable value/action notice; technical detail outside normal sheet | Presentation/diagnostic separation checkpoint; never fabricate valid totals |
+| Diagnostics: `PreparationDiagnostics`, `CatalogView`, list/inspector notes | Pending-rule counts and technical interpretation explanations in player UI | Contextual unavailable value/action notice; technical detail outside normal sheet | Implemented player messages and explicit developer opt-in; unavailable values preserved |
 
 ## Implementation order and acceptance
 
@@ -129,3 +129,38 @@ write fences. Mounted temporary-HP Save/lost-reply cases and9 full sheet workflo
 pass. Unexpected combined costs display before execution; ordinary casts open no
 modal; lost replies reconcile automatically. All transport is mocked. Diagnostic
 separation is the remaining selected checkpoint; native operator checks remain.
+
+## Player/developer presentation checkpoint
+
+Calculation issue counts, rule IDs and preparation diagnostics are hidden during
+ordinary play. Developers can explicitly append `?dnd5eDiagnostics=1` to the sheet
+URL to inspect already-authorized detail; this is a display switch, not an access
+control or a Foundry setting. Removing it returns the ordinary view. Contextual
+unavailable values/actions remain unavailable, with concise timing/data/change
+explanations. The character-reference fields and their controls remain accessible
+under Character details. No rule result is fabricated and no sheet coverage is
+removed. Journal/status wording is translated in command feedback.
+
+The selected interaction cleanup is implemented and ready for operator review.
+The current browser matrix passes at390/820/1440, including opt-in diagnostics,
+ordinary cast without a modal and existing rest/appearance/filter/roll behavior.
+Shared command and temporary-HP lifecycle cases pass. Server rules and permission
+checks remain in place; no Core/SDK/floor/version changes or native test writes.
+One full-suite test still expected the earlier lowercase action-group heading;
+its assertion now matches the accepted Bonus Action heading, retaining the check.
+Broader ADR appearance ideas and parked rules are not reopened by this closeout.
+
+
+Final verification:84 module suites and9 tooling suites passed;552-file explicit
+typing passed. Nine full mounted sheet workflows and the separate command/tempHP
+matrix passed. Completion callbacks are tied to the submitting form, so an old
+receipt cannot close/redirect a newly opened form. Phone inventory feedback was
+visually checked after this guard. Local guide links and whitespace checks passed.
+The test runner uses stdout to satisfy the module logging boundary. All browser
+instances created by these fixtures closed; no live Foundry mutation occurred.
+
+Module validation and logic/UI/server bundles succeeded. The isolated package
+archive, manifest and checksum were produced and independently verified. The
+wrapper later exited143 after printing success; this is recorded separately from
+the verified artifact, not described as a clean packaging-process exit. No artifact
+was published.
