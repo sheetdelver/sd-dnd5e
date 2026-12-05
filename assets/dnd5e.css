@@ -996,7 +996,7 @@
 .sdk-module--dnd5e [data-appearance="theme"]:where([data-sd-appearance="light"] *) {
     /* Preserve RGB channels; only panel alpha changes. Do not mix in white. */
     --surface-bg: rgb(from var(--class-surface-bg) r g b / .85);
-    --surface-card: rgb(from var(--class-surface-card) r g b / .85);
+    --surface-card: rgb(from var(--class-surface-card) r g b / 80%);
     --surface-elevated: rgb(from var(--class-surface-elevated) r g b / .85);
     --surface-header: rgb(from var(--class-surface-header) r g b / .85);
 }

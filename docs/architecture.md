@@ -13,8 +13,8 @@ public SDK Actor mutations, which preserve permission checks and reject failures
 A failed save remains visible without changing the selected theme or falling back
 to a global browser setting. Late saves cannot update another displayed character.
 Other legacy sheet settings retain their existing behavior. Theme default preserves
-the class surface; Light and Dark override only that character's surface. Light preserves each class’s original surface RGB channels at85% alpha for
-panels and controls, on a neutral sheet canvas without a page-wide theme gradient.
+the class surface; Light and Dark override only that character's surface. Light preserves each class’s original surface RGB channels at80% alpha for
+card surfaces and85% for other surfaces, on a neutral sheet canvas without a page-wide theme gradient.
 It does not mix those colors with white; text retains the original theme palette. The appearance
 chooser follows Core’s player appearance tokens and light/dark setting, independently
 of character theme. System default follows Core’s current light/dark appearance. Explicit Light and

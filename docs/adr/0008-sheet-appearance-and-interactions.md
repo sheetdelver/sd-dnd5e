@@ -165,3 +165,6 @@ for the canvas. Cleric has a silver/slate dark variant because its original pale
 is white. The chooser still follows Core; Light alpha behavior is unchanged.
 Mounted checks verify twelve distinct dark panel colors and a lighter canvas than
 card for every class, alongside host-default inheritance and explicit overrides.
+
+Light-card opacity tuning: the December5 operator review requests80% alpha for
+card surfaces, retaining the original RGB channels; other light surfaces remain85%.
