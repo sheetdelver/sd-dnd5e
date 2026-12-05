@@ -90,3 +90,13 @@ roll/edit values use the same foreground token as preview values. Accent borders
 and labels remain themed. Mounted checks compare preview/character foregrounds
 and nested light/dark palettes at all three viewports; nine cases passed. This
 corrects presentation only, with no character or persistence changes.
+
+
+### Class palette distinction
+
+Operator review identified four similar pairs. Sorcerer now uses amber-orange,
+Warlock magenta/plum, Ranger teal and Wizard indigo. Barbarian red, Bard violet,
+Druid olive and Monk sky blue remain. Updated accents, borders, glow and tinted
+surfaces together; saved class theme IDs are unchanged. Reviewed the actual CSS
+rendered across all twelve choices in theme-default, light and dark surfaces.
+No behavioral changes or additional rules tests are needed for these color values.

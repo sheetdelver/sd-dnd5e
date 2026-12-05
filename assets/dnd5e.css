@@ -240,14 +240,14 @@
 }
 
 .sdk-module--dnd5e [data-theme="ranger"] {
-    --theme-primary: #27ae60;
-    --theme-border: #1e8449;
-    --theme-accent: #82e0aa;
-    --theme-glow: rgba(39, 174, 96, 0.15);
-    --surface-bg: #131e18;
-    --surface-card: #1c2820;
-    --surface-elevated: #25362c;
-    --surface-header: #0c1410;
+    --theme-primary: #45c5b5;
+    --theme-border: #269e91;
+    --theme-accent: #a0e5db;
+    --theme-glow: rgba(69, 197, 181, 0.16);
+    --surface-bg: #102322;
+    --surface-card: #17312e;
+    --surface-elevated: #20413c;
+    --surface-header: #0a1918;
 }
 
 /* Rogue — darkest theme, almost pure shadow. */
@@ -263,37 +263,37 @@
 }
 
 .sdk-module--dnd5e [data-theme="sorcerer"] {
-    --theme-primary: #ff6b6b;
-    --theme-border: #cb4335;
-    --theme-accent: #ffb3b3;
-    --theme-glow: rgba(255, 107, 107, 0.18);
-    --surface-bg: #1f1316;
-    --surface-card: #2a1a1d;
-    --surface-elevated: #382227;
-    --surface-header: #160a0d;
+    --theme-primary: #ff9b42;
+    --theme-border: #e87921;
+    --theme-accent: #ffd0a0;
+    --theme-glow: rgba(255, 155, 66, 0.18);
+    --surface-bg: #29180c;
+    --surface-card: #352211;
+    --surface-elevated: #462e17;
+    --surface-header: #1d1007;
 }
 
-/* Warlock — deepest purple, eldritch dark. */
+/* Warlock — magenta/plum, distinct from Bard violet. */
 .sdk-module--dnd5e [data-theme="warlock"] {
-    --theme-primary: #b67ad6;
-    --theme-border: #7d3c98;
-    --theme-accent: #d5b3e6;
-    --theme-glow: rgba(182, 122, 214, 0.18);
-    --surface-bg: #16101e;
-    --surface-card: #1f172a;
-    --surface-elevated: #2a2038;
-    --surface-header: #0f0a16;
+    --theme-primary: #ed79bc;
+    --theme-border: #c94b91;
+    --theme-accent: #f5b3d8;
+    --theme-glow: rgba(237, 121, 188, 0.18);
+    --surface-bg: #26111e;
+    --surface-card: #341a29;
+    --surface-elevated: #472237;
+    --surface-header: #190b14;
 }
 
 .sdk-module--dnd5e [data-theme="wizard"] {
-    --theme-primary: #5dade2;
-    --theme-border: #2471a3;
-    --theme-accent: #85c1e9;
-    --theme-glow: rgba(93, 173, 226, 0.16);
-    --surface-bg: #131a2a;
-    --surface-card: #1c2438;
-    --surface-elevated: #263050;
-    --surface-header: #0c121e;
+    --theme-primary: #9295ff;
+    --theme-border: #777de8;
+    --theme-accent: #c6c8ff;
+    --theme-glow: rgba(146, 149, 255, 0.18);
+    --surface-bg: #14152d;
+    --surface-card: #20213e;
+    --surface-elevated: #2d2e55;
+    --surface-header: #0d0e20;
 }
 
 /* ------------------------------------------------------------------ */
