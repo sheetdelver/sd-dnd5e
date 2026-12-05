@@ -145,6 +145,15 @@
  * Light themes (cleric) ALSO override the four --text-* tokens so the dark
  * base text stays readable on light surfaces. */
 
+/* Every theme boundary owns its text palette, including nested chooser previews.
+ * Otherwise a dark preview inside the light Cleric sheet inherits dark text. */
+.sdk-module--dnd5e [data-theme] {
+    --text-primary: #f0f0f0;
+    --text-secondary: #a0a0b8;
+    --text-muted: #6a6a82;
+    --text-on-accent: #1a1a2e;
+}
+
 .sdk-module--dnd5e [data-theme="barbarian"] {
     --theme-primary: #e74c3c;
     --theme-border: #c0392b;
@@ -594,7 +603,7 @@
 
 /* Shared-model roll triggers preserve the sheet's stat typography. */
 .sdk-module--dnd5e .dnd-catalog-roll {
-    color: var(--theme-primary); font: inherit; font-weight: inherit;
+    color: var(--text-primary); font: inherit; font-weight: inherit;
     border: 1px solid var(--theme-border); border-radius: 4px;
     background: var(--surface-elevated); padding: 2px 7px; cursor: pointer;
 }

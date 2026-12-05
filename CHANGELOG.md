@@ -6,6 +6,7 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 - Add character appearance controls
 - Refine shared sheet frames
+- Isolate theme preview colors
 
 - Prioritize inspector play details
 - Clarify contextual action rows

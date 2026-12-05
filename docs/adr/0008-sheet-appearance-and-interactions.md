@@ -79,3 +79,14 @@ are isolated fixtures, not native command or operator acceptance.
 Operator visual review remains pending. Checkpoints2–5 remain open; resource
 spending, rests and inventory execution have not been simplified here. No rules
 coverage estimate changed. Backdrop/frame options remain a later decision.
+
+
+### Theme contrast correction
+
+Operator review found nested dark preview tiles inherited Cleric's dark text,
+while clickable sheet values used accent text instead of the preview foreground.
+Each theme boundary now declares its own text palette before class/surface overrides;
+roll/edit values use the same foreground token as preview values. Accent borders
+and labels remain themed. Mounted checks compare preview/character foregrounds
+and nested light/dark palettes at all three viewports; nine cases passed. This
+corrects presentation only, with no character or persistence changes.
