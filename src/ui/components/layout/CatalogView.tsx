@@ -28,6 +28,7 @@ import CatalogInventoryModal from '../modals/CatalogInventoryModal';
 import CatalogNarrative from './CatalogNarrative';
 import CatalogInventory from './CatalogInventory';
 import CatalogSpells from './CatalogSpells';
+import {ACTION_FILTERS, FEATURE_FILTERS, type SheetFilter} from '../../../rules/shared/section-filters';
 import CatalogSectionList from './CatalogSectionList';
 import CatalogDetailModal from './CatalogDetailModal';
 import BaseModal from '../shared/BaseModal';
@@ -154,7 +155,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
     const renderActions = (value: RuleSection) => <SectionActions section={value} {...actions}/>;
     const healthDisplay = sheetHealthPresentation(model.groups);
     const inspected = section(inspectedId ?? '');
-    const renderList = (entry: RuleGroup, searchable = true, grouped = true) => <CatalogSectionList key={entry.id} group={entry} foundryUrl={foundryUrl} searchable={searchable} grouped={grouped}
+    const renderList = (entry: RuleGroup, searchable = true, grouped = true, filters?: readonly SheetFilter[]) => <CatalogSectionList filters={filters} key={entry.id} group={entry} foundryUrl={foundryUrl} searchable={searchable} grouped={grouped}
         renderCell={renderCell} renderActions={renderActions}/>;
     const renderSections = (id: string, title: string, sections: (RuleSection | undefined)[], searchable = false, grouped = false) =>
         renderList({id,title,sections:sections.filter((entry): entry is RuleSection => !!entry)},searchable,grouped);
@@ -214,15 +215,15 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
                 <div className="dnd-overview-columns"><aside className="dnd-sheet-stack">{side}</aside><section className="dnd-sheet-stack">{skills}</section></div>
             </div>;
             case 'actions': return <>
-                <p className="dnd-sheet-footnote">Rolls and resource spending are separate. Open an action for its description and limitations.</p>{renderList({...group('activities'),title:'Actions'})}</>;
+                <p className="dnd-sheet-footnote">Rolls and resource spending are separate. Open an action for its description and limitations.</p>{renderList({...group('activities'),title:'Actions'},true,true,ACTION_FILTERS)}</>;
             case 'spells': return <>{renderSections('spellcasting', 'Spellcasting', overview.sections.filter(entry => entry.ruleId === 'character/casting-class'))}{castMessage && <p className="dnd-sheet-footnote" role="status">{castMessage}</p>}<CatalogSpells group={group('spells')} slots={section('casting-slots')?.cells ?? []} foundryUrl={foundryUrl} renderCell={renderCell} renderActions={renderActions} onCast={castSpell} casting={quickCast ? consumption : undefined} onSlotEdit={isOwner ? onEdit : undefined}/></>;
             case 'inventory': return <CatalogInventory items={group('inventory').sections} currency={section('currency')} carrying={section('carrying')} foundryUrl={foundryUrl}
                 onManage={isOwner ? () => setInventoryOpen(true) : undefined}
                 renderCell={entry => <CellValue cell={entry} onEdit={chooseEdit} onRoll={chooseRoll} onFormula={chooseFormula}/>}
                 renderActions={renderActions}/>;
-            case 'features': return renderSections('features', 'Features & traits', [...group('classes').sections, ...group('species').sections, ...group('features').sections.filter(entry => !entry.ruleId.startsWith('backgrounds/'))],true,true);
-            case 'background': return <>{renderSections('background', 'Background', group('features').sections.filter(entry => entry.ruleId.startsWith('backgrounds/')))}<CatalogNarrative entries={(model.narrative ?? []).filter(entry => entry.group !== 'notes')} foundryUrl={foundryUrl} onEdit={isOwner ? onEdit : undefined}/></>;
-            case 'notes': return <><p className="dnd-sheet-footnote">These notes are saved with the character and shared with readers of its details.</p><CatalogNarrative entries={(model.narrative ?? []).filter(entry => entry.group === 'notes')} foundryUrl={foundryUrl} onEdit={isOwner ? onEdit : undefined}/></>;
+            case 'features': return renderList({id:'features',title:'Features & Traits',sections:[...group('classes').sections, ...group('species').sections, ...group('features').sections.filter(entry => !entry.ruleId.startsWith('backgrounds/'))]},true,true,FEATURE_FILTERS);
+            case 'background': return <CatalogNarrative key="background" kind="background" background={renderSections('background', 'Background', group('features').sections.filter(entry => entry.ruleId.startsWith('backgrounds/')))} entries={(model.narrative ?? []).filter(entry => entry.group !== 'notes')} foundryUrl={foundryUrl} onEdit={isOwner ? onEdit : undefined}/>;
+            case 'notes': return <><p className="dnd-sheet-footnote">These notes are saved with the character and shared with readers of its details.</p><CatalogNarrative key="notes" kind="notes" entries={(model.narrative ?? []).filter(entry => entry.group === 'notes')} foundryUrl={foundryUrl} onEdit={isOwner ? onEdit : undefined}/></>;
             default: return <>{renderSections('conditions', 'Conditions', [section('conditions')])}{renderList(group('effects'))}<details className="dnd-sheet-mapping"><summary>All source values and mapping status</summary>{renderList({...overview,title:'Character reference'},true,false)}</details></>;
 
         }

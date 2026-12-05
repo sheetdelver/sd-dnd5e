@@ -5,6 +5,8 @@ import { useSDK } from '@sheet-delver/sdk/react';
 import { useSheet } from '../shared/SheetContext';
 import SpellSlotCounter from '../shared/SpellSlotCounter';
 import CatalogSectionList from './CatalogSectionList';
+import CatalogFilters from '../shared/CatalogFilters';
+import type {SheetFilter} from '../../../rules/shared/section-filters';
 
 const known = (cell?: RuleCell) => cell && !['missing', 'pending'].includes(cell.state);
 const levelOf = (section: RuleSection) => {
@@ -26,7 +28,7 @@ export default function CatalogSpells({ group, slots, foundryUrl, renderCell, re
     const scope = JSON.stringify([worldId, actor?._id ?? actor?.id]);
     const levels = [...new Set([...group.sections.map(levelOf), ...slots.filter(cell => (cell.slotPool?.maximum ?? 0) > 0).map(cell => cell.slotPool!.level)])]
         .filter((level): level is number => typeof level === 'number' && level > 0 && level <= 9).sort((a,b) => a-b);
-    const filters = [['all','All'], ['0','Cantrips'], ...levels.map(level => [String(level), `Level ${level}`]), ['concentration','Concentration'], ['ritual','Ritual']];
+    const filters: SheetFilter[] = [['all','All'], ['0','Cantrips'], ...levels.map((level): SheetFilter => [String(level), `Level ${level}`]), ['concentration','Concentration'], ['ritual','Ritual']];
     const sections = group.sections.filter(section => {
         if (filter === 'all') return true;
         if (filter === 'concentration' || filter === 'ritual') {
@@ -39,7 +41,7 @@ export default function CatalogSpells({ group, slots, foundryUrl, renderCell, re
         return <SpellSlotCounter key={`${scope}:${cell.id}`} cell={cell} onEdit={isConnected ? onSlotEdit : undefined} locked={!!casting}/>;
     });
     return <div className="dnd-spells">
-        <nav className="dnd-spell-filters" aria-label="Spell filters">{filters.map(([id,label]) => <button type="button" key={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>{label}</button>)}</nav>
+        <CatalogFilters label="Spell filters" options={filters} value={filter} onChange={setFilter}/>
         <CatalogSectionList group={{...group, sections}} foundryUrl={foundryUrl} renderCell={renderCell} renderActions={renderActions}
             groupHeader={(_, entries) => counters(levelOf(entries[0]) ?? -1)}
             leading={(section, inspect) => {

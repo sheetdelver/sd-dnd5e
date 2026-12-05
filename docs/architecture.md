@@ -59,6 +59,26 @@ casting a resource never implicitly rolls or applies target effects.
 
 ## Play presentation
 
+`CatalogFilters` provides the same pressed-button control across Spells, Actions,
+Inventory, Features & Traits, Background and Notes. Filtering only selects existing
+descriptors; All retains every entry, including unsupported/custom data. Search
+intersects the selected category, and filtered entries keep their inspectors and
+commands. Filters are local to the mounted tab, with no Actor preference writes.
+
+Shared evaluators provide action-economy, attack, limited-resource and feature-origin
+facets. Categories can overlap (for example, an attack may be a bonus action).
+Limited Use includes configured costs and bounded use pools, even when exhausted.
+Explicit feat types take precedence over class/species grant roots, preserving
+feats selected through class advancement. Inventory Equipment means equipped gear;
+Backpack means remaining carried inventory, including containers/contents;
+Attunement overlaps either and includes eligible unattuned items. Other retains
+custom/unidentified entries without revealing hidden equipment properties.
+
+Background separates biography/background documents, personality/alignment/faith,
+and physical appearance fields. Notes keeps the existing character-owned shared
+Organizations, Allies, Enemies, Backstory and Other flag fields. These are not
+private Foundry GM notes; the underlying editor paths and permissions are unchanged.
+
 ADR-0007 refines the existing catalog sheet without changing rule or command
 contracts. Desktop statistics remain mounted across tabs. Below 1024px, HP and
 compact play statistics remain available while ability cards appear on Overview;

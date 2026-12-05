@@ -80,3 +80,52 @@ const emptyDice=structuredClone(diceSource);emptyDice.items=[];emptyDice.effects
 const emptyDiceBindings=executionBindings(prepareCharacterContext(emptyDice).context);
 assert.deepEqual(['value','max','pct','smallestFace','largestFace'].map(key=>emptyDiceBindings[`attributes.hd.${key}`]),[0,0,0,0,0]);
 console.log('Aggregate hit dice: native getters, late formulas, immutable capacities and unknown boundaries PASS');
+
+// Sheet filters classify source semantics once, without hiding unsupported rows
+// from All or exposing unidentified item properties.
+{
+    const {evaluateCharacter}=await import('../rules/evaluate');
+    const {matchesSectionFilter,narrativeFilterTag}=await import('../rules/shared/section-filters');
+    const actor:any={_id:'facets',type:'character',system:{details:{biography:{value:'Biography'},trait:'Patient',eyes:'Blue'}},items:[
+        {_id:'fighter',type:'class',system:{identifier:'fighter',levels:3}},
+        {_id:'elf',type:'race',system:{identifier:'elf'}},
+        {_id:'talent',type:'feat',name:'A chosen feat',flags:{dnd5e:{advancementOrigin:'fighter.levelFeat'}},system:{type:{value:'feat'},sourceItem:'class:fighter'}},
+        {_id:'classFeature',type:'feat',name:'Class feature',system:{type:{value:'class'}}},
+        {_id:'racial',type:'feat',name:'Species feature',system:{type:{value:'race'}}},
+        {_id:'legacy',type:'feat',name:'Older class feature',flags:{dnd5e:{advancementOrigin:'fighter.levelFeature'}},system:{sourceItem:'class:fighter'}},
+        {_id:'sword',type:'weapon',name:'Sword',system:{equipped:true,activities:{
+            hit:{type:'attack',activation:{type:'action'}},
+            quick:{type:'attack',activation:{type:'bonus'}},
+            react:{type:'utility',activation:{type:'reaction'},uses:{max:'1',spent:1}},
+            other:{type:'utility',activation:{type:'minute',value:1}}
+        }}},
+        {_id:'bag',type:'container',name:'Backpack',system:{equipped:false}},
+        {_id:'gem',type:'loot',name:'Gem',system:{container:'bag',quantity:1}},
+        {_id:'ring',type:'equipment',name:'Ring',system:{equipped:false,attunement:'required',attuned:false,properties:['mgc']}},
+        {_id:'mystery',type:'equipment',name:'Mystery',system:{identified:false,equipped:true,attunement:'required',properties:['mgc']}},
+        {_id:'custom',type:'custom',name:'Custom',system:{}}
+    ]};
+    const original=structuredClone(actor),model=evaluateCharacter(actor);
+    const rows=(id:string)=>model.groups.find(g=>g.id===id)!.sections;
+    const filtered=(id:string,filter:string)=>rows(id).filter(s=>matchesSectionFilter(s,filter));
+    assert.deepEqual(filtered('activities','attack').map(s=>s.activityId),['hit','quick']);
+    assert.deepEqual(filtered('activities','action').map(s=>s.activityId),['hit']);
+    assert.deepEqual(filtered('activities','bonus').map(s=>s.activityId),['quick']);
+    assert.deepEqual(filtered('activities','reaction').map(s=>s.activityId),['react']);
+    assert.deepEqual(filtered('activities','other').map(s=>s.activityId),['other']);
+    assert.deepEqual(filtered('activities','limited').map(s=>s.activityId),['react'],'Spent uses stay discoverable');
+    assert.deepEqual(filtered('features','class').map(s=>s.itemId),['classFeature','legacy']);
+    assert.deepEqual(filtered('features','species').map(s=>s.itemId),['racial']);
+    assert.deepEqual(filtered('features','feat').map(s=>s.itemId),['talent'],'Explicit feats remain feats even when granted by a class');
+    assert.deepEqual(filtered('inventory','equipment').map(s=>s.title),['Sword']);
+    assert.deepEqual(filtered('inventory','backpack').map(s=>s.title),['Backpack','Gem','Ring']);
+    assert.deepEqual(filtered('inventory','attunement').map(s=>s.title),['Ring'],'Not-yet-attuned candidates are included');
+    assert.deepEqual(filtered('inventory','other').map(s=>s.title),['Unidentified item','Custom']);
+    assert.equal(filtered('inventory','all').length,6);
+    assert.deepEqual(model.narrative!.filter(n=>narrativeFilterTag(n)==='background').map(n=>n.id),['biography']);
+    assert.deepEqual(model.narrative!.filter(n=>narrativeFilterTag(n)==='characteristics').map(n=>n.id),['trait','ideal','bond','flaw','alignment','faith']);
+    assert.deepEqual(model.narrative!.filter(n=>narrativeFilterTag(n)==='appearance').map(n=>n.id),['eyes','height','hair','weight','gender','skin','age']);
+    assert.deepEqual(model.narrative!.filter(n=>n.group==='notes').map(narrativeFilterTag),['orgs','allies','enemies','backstory','other']);
+    assert.deepEqual(actor,original,'Filters do not mutate character source');
+    console.log('Sheet facets: action economy, limited uses, feature origins, inventory privacy and narrative categories PASS');
+}

@@ -4,6 +4,7 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Add sheet-wide category filters
 - Add spell filters/counters
 - Add direct slot toggles
 - Keep casting feedback inline

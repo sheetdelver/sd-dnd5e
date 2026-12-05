@@ -19,6 +19,7 @@ Support is still in development.
 - Item descriptions, artwork, effects, container movement/capacity and condition inspection.
 - Contextual spell, action, feature and inventory rows with tabbed detail dialogs.
 - Spell filters, consumed-slot boxes and resource-aware Cast/Use controls.
+- Category filters across actions, inventory, features, background and notes.
 - Editable biography, characteristics and shared character notes.
 - Import gear, edit inventory, and transfer stacks or filled containers between characters you own.
 - Item-granted spells with refresh, replacement, upcasting and alternate costs; fixed-level scroll actions.

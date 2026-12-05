@@ -38,6 +38,8 @@ export interface RuleSection {
     effects?: RuleSection[];
     list?: { group: string; order: number; cells: string[]; kind?: 'spell'; context?: string[] };
     related?: RuleSection[];
+    /** Presentation facets supplied by shared evaluators; never resource authority. */
+    filterTags?: string[];
     inventoryCategory?: string;
     containerLabel?: string;
     effectApplication?: RuleResponse;

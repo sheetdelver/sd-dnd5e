@@ -1,11 +1,14 @@
 'use client';
 import React, { useState } from 'react';
+import CatalogFilters from '../shared/CatalogFilters';
+import {matchesSectionFilter, type SheetFilter} from '../../../rules/shared/section-filters';
 import { resolveImage } from '@sheet-delver/sdk';
 import type { RuleCell, RuleGroup, RuleSection } from '../../../rules/model';
 import { primaryActionPresentation } from '../../../rules/shared/presentation';
 import CatalogDetailModal from './CatalogDetailModal';
 
 type Props = {
+    filters?: readonly SheetFilter[];
     group: RuleGroup; foundryUrl?: string; searchable?: boolean; grouped?: boolean;
     groupHeader?: (label: string, sections: RuleSection[]) => React.ReactNode;
     leading?: (section: RuleSection, inspect: () => void) => React.ReactNode;
@@ -15,13 +18,15 @@ type Props = {
 const conciseLabel = (label: string) => label.replace(/ \((?:base|source|stored|configured)\)/g, '').replace('Preparation state (0 unprepared, 1 prepared, 2 always)', 'Preparation');
 
 /** All sheet lists consume the same model summaries and open the same detail surface. */
-export default function CatalogSectionList({ group, foundryUrl, renderCell, renderActions, searchable = true, grouped = true, groupHeader, leading }: Props) {
+export default function CatalogSectionList({ group, foundryUrl, renderCell, renderActions, searchable = true, grouped = true, groupHeader, leading, filters }: Props) {
+    const [filter, setFilter] = useState('all');
     const [query, setQuery] = useState(''), [selected, setSelected] = useState<string>();
     const detail = group.sections.find(section => section.id === selected);
-    const visible = group.sections.filter(section => `${section.title} ${section.list?.group ?? ''} ${section.list?.context?.join(' ') ?? ''}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+    const visible = group.sections.filter(section => (!filters || matchesSectionFilter(section, filter)) && `${section.title} ${section.list?.group ?? ''} ${section.list?.context?.join(' ') ?? ''}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
     const groups = [...new Set(visible.map(section => grouped ? section.list?.group ?? group.title : group.title))];
     groups.sort((a,b) => (visible.find(section => section.list?.group === a)?.list?.order ?? 0) - (visible.find(section => section.list?.group === b)?.list?.order ?? 0));
     return <div className="dnd-section-list" aria-label={group.title}>
+        {filters && <CatalogFilters label={`${group.title} filters`} options={filters} value={filter} onChange={setFilter}/>}
         {searchable && group.sections.length > 0 && <input type="search" aria-label={`Search ${group.title.toLocaleLowerCase()}`} placeholder={`Search ${group.title.toLocaleLowerCase()}…`} value={query} onChange={event => setQuery(event.target.value)}/>}
         {!visible.length && <p className="dnd-list-empty" role="status">{group.sections.length ? 'No matches.' : `No ${group.title.toLocaleLowerCase()} recorded.`}</p>}
         {groups.map(label => <section className={`dnd-list-group ${group.id === 'spells' ? 'dnd-spell-group' : ''}`} key={label} aria-label={label}>

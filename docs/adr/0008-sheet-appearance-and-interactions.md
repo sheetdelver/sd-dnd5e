@@ -236,3 +236,26 @@ slots available, Use runs with no slots, then stays disabled when slots restore.
 Inline spinner, complex review and lost-response status recovery still pass.
 Desktop/phone captures checked; test browsers closed. Native/operator acceptance
 of this shortcut refinement remains separate.
+
+### Sheet-wide category filtering
+
+The user accepted Cast/Use and requested matching filters on the remaining content
+tabs. A shared control now covers Actions (All, Attack, Action, Bonus Action,
+Reaction, Other, Limited Use), Inventory (All, Equipment, Backpack, Attunement,
+Other), Features & Traits (All, Class Features, Species Traits, Feats), Background
+(All, Background, Characteristics, Appearance) and Notes (All, Orgs, Allies,
+Enemies, Backstory, Other). Spells reuses that same control.
+
+Filters select evaluated descriptors without changing commands, rules, visibility
+or saved values. Actions may match multiple categories. Explicit feat types win
+over advancement origins. Equipped/carried inventory and attunement are separate
+facets; custom and unidentified items remain reachable under All/Other. Narrative
+categories use existing biography/characteristic and shared character-note fields,
+not new or private Foundry data. Search remains combined with category selection.
+No coverage increase, SDK change or saved preference is introduced.
+
+Verification:548-file typing and shared host-presentation/facet regressions passed.
+Nine mounted cases passed at390/820/1440, selecting all new filters, intersecting
+inventory search, restoring All, and retaining spell/inspector/appearance checks.
+Desktop and phone action-filter captures reviewed; test browsers closed. All
+requests were mocked. Operator acceptance of the new categories remains pending.

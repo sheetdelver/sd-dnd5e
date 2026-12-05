@@ -28,12 +28,19 @@ for(const activity of Object.values(granted.system.activities) as any[])activity
 caster.source.items.push(cantrip,ritual,granted);
 Object.assign(rows[0].source.system.abilities,{str:{value:16},dex:{value:12}});
 rows[0].source.items.push({_id:'scalingAxe',name:'Practice axe',type:'weapon',system:{
- type:{value:'simpleM'},properties:['lgt','thr'],
+ type:{value:'simpleM'},properties:['lgt','thr'],equipped:true,
  damage:{base:{number:1,denomination:6,scaling:{mode:'whole',number:1}}},uses:{max:'10',spent:0},
- activities:{attack:{type:'attack',damage:{includeBase:true},consumption:{
+ activities:{attack:{type:'attack',activation:{type:'action'},damage:{includeBase:true},consumption:{
   scaling:{allowed:true,max:'3'},targets:[{type:'itemUses',value:'1',scaling:{mode:'amount'}}]
  }}}
 }} as any);
+rows[0].source.items.push(
+ {_id:'filterClass',name:'Filter class feature',type:'feat',system:{type:{value:'class'},activities:{bonus:{name:'Bonus',type:'utility',activation:{type:'bonus'}}}}},
+ {_id:'filterSpecies',name:'Filter species trait',type:'feat',system:{type:{value:'race'},activities:{reaction:{name:'Reaction',type:'utility',activation:{type:'reaction'}}}}},
+ {_id:'filterFeat',name:'Filter feat',type:'feat',system:{type:{value:'feat'},activities:{other:{name:'Other',type:'utility',activation:{type:'minute',value:1}}}}},
+ {_id:'filterBag',name:'Filter backpack',type:'container',system:{equipped:false}},
+ {_id:'filterRing',name:'Filter ring',type:'equipment',system:{equipped:false,properties:['mgc'],attunement:'required',attuned:false}},
+ {_id:'filterUnknown',name:'Filter unknown',type:'custom',system:{}});
 writeFileSync(${JSON.stringify(join(out,'states.json'))},JSON.stringify(rows.map(row=>({...row,actor:adapter.prepareActorData(row.source,row.context)}))));`);
 const prepared=spawnSync(process.execPath,[join(core,'node_modules/tsx/dist/cli.mjs'),'--tsconfig',join(core,'tsconfig.json'),join(out,'prepare.ts')],{cwd:core,encoding:'utf8'});
 assert.equal(prepared.status,0,prepared.stderr||prepared.stdout);
@@ -64,6 +71,46 @@ try {
     assert.equal(await page.locator('.dnd-sheet-abilities').isVisible(),width>=1024||tab==='Overview','Mobile abilities stay on Overview');
     if(['martial','caster'].includes(row.id)&&['Inventory','Spells','Features & Traits','Effects'].includes(tab)) await page.screenshot({path:join(out,`${width}-${row.id}-${tab.toLowerCase().replaceAll(' ','-')}.png`),fullPage:true});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${row.id}/${width}/${tab}: overflow`);
+   }
+   if(row.id==='martial') {
+    const chooseFilter=async (name,label)=>page.getByRole('navigation',{name,exact:true}).getByRole('button',{name:label,exact:true}).click();
+    await select('Actions');
+    const actionCount=await page.locator('.dnd-section-list .dnd-list-name').count();
+    await chooseFilter('Actions filters','Attack');
+    assert.equal(await page.getByRole('button',{name:'View Filter class feature · Bonus',exact:true}).count(),0);
+    assert.equal(await page.getByRole('button',{name:'View Practice axe · attack',exact:true}).count(),1);
+    for(const [filter,title] of [['Action','Practice axe · attack'],['Bonus Action','Filter class feature · Bonus'],['Reaction','Filter species trait · Reaction'],['Other','Filter feat · Other'],['Limited Use','Practice axe · attack']]){
+     await chooseFilter('Actions filters',filter);assert.equal(await page.getByRole('button',{name:'View '+title,exact:true}).count(),1);
+    }
+    await chooseFilter('Actions filters','All');assert.equal(await page.locator('.dnd-section-list .dnd-list-name').count(),actionCount);
+    await page.screenshot({path:join(out,`${width}-action-filters.png`),fullPage:true});
+    await select('Inventory');
+    await chooseFilter('Inventory filters','Equipment');assert.equal(await page.getByRole('button',{name:'View Practice axe',exact:true}).count(),1);
+    assert.equal(await page.getByRole('button',{name:'View Filter backpack',exact:true}).count(),0);
+    await chooseFilter('Inventory filters','Backpack');assert.equal(await page.getByRole('button',{name:'View Filter backpack',exact:true}).count(),1);
+    await chooseFilter('Inventory filters','Attunement');assert.equal(await page.getByRole('button',{name:'View Filter ring',exact:true}).count(),1);
+    await page.getByRole('searchbox',{name:'Search inventory',exact:true}).fill('missing item');
+    assert.equal(await page.getByRole('button',{name:'View Filter ring',exact:true}).count(),0);
+    await page.getByRole('searchbox',{name:'Search inventory',exact:true}).fill('');
+    assert.equal(await page.getByRole('button',{name:'View Filter ring',exact:true}).count(),1);
+    await chooseFilter('Inventory filters','Other');assert.equal(await page.getByRole('button',{name:'View Filter unknown',exact:true}).count(),1);
+    await chooseFilter('Inventory filters','All');
+    await select('Features & Traits');
+    for(const [filter,title] of [['Class Features','Filter class feature'],['Species Traits','Filter species trait'],['Feats','Filter feat']]){
+     await chooseFilter('Features & Traits filters',filter);
+     for(const name of ['Filter class feature','Filter species trait','Filter feat'])assert.equal(await page.getByRole('button',{name:'View '+name,exact:true}).count(),name===title?1:0);
+    }
+    await chooseFilter('Features & Traits filters','All');
+    await select('Background');
+    await chooseFilter('Background filters','Background');assert.equal(await page.getByRole('heading',{name:'Biography',exact:true}).count(),1);assert.equal(await page.getByRole('heading',{name:'Eyes',exact:true}).count(),0);
+    await chooseFilter('Background filters','Characteristics');assert.equal(await page.getByRole('heading',{name:'Personality traits',exact:true}).count(),1);assert.equal(await page.getByRole('heading',{name:'Biography',exact:true}).count(),0);
+    await chooseFilter('Background filters','Appearance');assert.equal(await page.getByRole('heading',{name:'Eyes',exact:true}).count(),1);assert.equal(await page.getByRole('heading',{name:'Personality traits',exact:true}).count(),0);
+    await select('Notes');
+    for(const [filter,title] of [['Orgs','Organizations'],['Allies','Allies'],['Enemies','Enemies'],['Backstory','Backstory'],['Other','Other notes']]){
+     await chooseFilter('Notes filters',filter);assert.equal(await page.locator('.dnd-narrative h2').count(),1);assert.equal(await page.getByRole('heading',{name:title,exact:true}).count(),1);
+    }
+    await chooseFilter('Notes filters','All');assert.equal(await page.locator('.dnd-narrative h2').count(),5);
+    await select('Overview');
    }
    if(row.id==='caster') {
     await select('Spells');

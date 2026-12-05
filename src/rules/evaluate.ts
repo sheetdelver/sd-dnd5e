@@ -39,6 +39,7 @@ import { sourceEffects, conditionSection } from './effects/source';
 import { planEffects } from './effects/plan';
 import { numericEffectSection } from './effects/numeric';
 import { evaluateActivities } from './activities/evaluate';
+import { featureFilterTag, inventoryFilterTags } from './shared/section-filters';
 import { spellQuickConsumption } from './activities/consumption';
 import { projectEffects } from './effects/project';
 import { effectiveMaximumHP, hitDicePools } from './shared/health';
@@ -141,14 +142,16 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             const table = classes.find(entry => entry.identifiers.includes(identifier ?? '')) ?? genericClass;
             const result = section(table, item, context, id, title);
             result.cells.push(...(context.scales.get(item) ?? []).map(scale => scale.cell));
+            result.filterTags = ['class'];
             groups[1].sections.push(result);
         } else if (item.type === 'subclass') {
             const result = section(subclassTable, item, context, id, title);
             result.cells.push(...(context.scales.get(item) ?? []).map(scale => scale.cell));
+            result.filterTags = ['class'];
             groups[1].sections.push(result);
         } else if (item.type === 'race' || item.type === 'species') {
             const table = species.find(entry => entry.identifiers.includes(identifier ?? '')) ?? genericSpecies;
-            groups[2].sections.push(section(table, item, context, id, title));
+            groups[2].sections.push({...section(table, item, context, id, title), filterTags:['species']});
         } else if (item.type === 'spell') {
             const spell = section(spellTable, item, context, id, title, activities.byItem.get(item));
             for (const action of spell.related ?? []) if (action.consumption) {
@@ -161,6 +164,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
         } else if (item.type === 'background' || item.type === 'feat') {
             const result = section(item.type === 'background' ? backgroundTable : featureTable, item, context, id, title, activities.byItem.get(item));
             result.cells.push(...(context.scales.get(item) ?? []).map(scale => scale.cell));
+            result.filterTags = [item.type === 'background' ? 'background' : featureFilterTag(item, context)];
             groups[5].sections.push(result);
         } else {
             const armorType = text(record(data.type).value);
@@ -180,7 +184,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
         }
     }
     if (!groups[2].sections.length) groups[2].sections.push({
-        id: 'species-unresolved', title: 'Species', ruleId: genericSpecies.id,
+        id: 'species-unresolved', title: 'Species', ruleId: genericSpecies.id, filterTags:['species'],
         cells: [{ id: 'identity', label: 'Species', state: 'missing', value: null, note: 'No owned species document is available. Source IDs are not used as names.' }],
     });
     attachCheckRolls(context, groups);
@@ -197,6 +201,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
             }
         }
     }
+    for (const item of groups[3].sections) item.filterTags = inventoryFilterTags(item);
     attachListPresentation(groups);
     attachReadableDescriptions(groups);
     const hpValue = health?.cells.find(cell => cell.id === 'hp')?.value, hpMaximum = health?.cells.find(cell => cell.id === 'max')?.value;

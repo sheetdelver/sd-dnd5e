@@ -5,6 +5,8 @@ import { resolveImage } from '@sheet-delver/sdk';
 import type { RuleCell, RuleSection } from '../../../rules/model';
 import { primaryActionPresentation } from '../../../rules/shared/presentation';
 import CatalogDetailModal from './CatalogDetailModal';
+import CatalogFilters from '../shared/CatalogFilters';
+import {INVENTORY_FILTERS, matchesSectionFilter} from '../../../rules/shared/section-filters';
 
 type Props = {
     items: RuleSection[];
@@ -21,12 +23,14 @@ const find = (section: RuleSection | undefined, id: string) => section?.cells.fi
 /** Presentation only: grouping metadata, calculated weights and edit descriptors come from the shared model. */
 export default function CatalogInventory({ items, currency, carrying, foundryUrl, renderCell, renderActions, onManage }: Props) {
     const [query, setQuery] = useState('');
+    const [filter, setFilter] = useState('all');
     const [selected, setSelected] = useState<string>();
     const detail = [...items, ...(carrying ? [carrying] : [])].find(item => item.id === selected);
-    const visible = items.filter(item => `${item.title} ${item.inventoryCategory ?? ''} ${item.containerLabel ?? ''}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+    const visible = items.filter(item => matchesSectionFilter(item,filter) && `${item.title} ${item.inventoryCategory ?? ''} ${item.containerLabel ?? ''}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
     const value = (cell?: RuleCell) => cell ? renderCell(cell) : <span aria-label="Not applicable">—</span>;
     const optional = (cell?: RuleCell) => cell && cell.state !== 'missing' && cell.value !== 'No configured limit' ? value(cell) : <span aria-label="Not applicable">—</span>;
     return <div className="dnd-inventory">
+        <CatalogFilters label="Inventory filters" options={INVENTORY_FILTERS} value={filter} onChange={setFilter}/>
         <div className="dnd-inventory-wallet block-card" aria-label="Currency">
             {currency?.cells.map(cell => <label key={cell.id}><span>{cell.label}</span>{value(cell)}</label>)}
         </div>
@@ -37,7 +41,7 @@ export default function CatalogInventory({ items, currency, carrying, foundryUrl
             <input type="search" aria-label="Search inventory" placeholder="Search inventory…" value={query} onChange={event => setQuery(event.target.value)}/>
             {onManage && <button type="button" className="dnd-sheet-action" onClick={onManage}>Manage inventory</button>}
         </div>
-        {!visible.length && <p role="status">{items.length ? 'No items match your search.' : 'No inventory items.'}</p>}
+        {!visible.length && <p role="status">{items.length ? 'No items match your filters.' : 'No inventory items.'}</p>}
         {CATEGORIES.map(category => {
             const entries = visible.filter(item => (item.inventoryCategory ?? 'Other items') === category);
             if (!entries.length) return null;
