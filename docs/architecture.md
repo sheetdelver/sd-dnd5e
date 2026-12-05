@@ -1,5 +1,20 @@
 # D&D 5e module architecture
 
+## Play presentation
+
+ADR-0007 refines the existing catalog sheet without changing rule or command
+contracts. Desktop statistics remain mounted across tabs. Below 1024px, HP and
+compact play statistics remain available while ability cards appear on Overview;
+Checks & saves stays in the header. Spell groups share desktop headings and keep
+per-field labels on narrower layouts and for assistive technology.
+
+`rules/shared/presentation.ts` selects cells for rows and inspectors. A shortcut
+pair comes from one named activity, and additional variants remain in Actions.
+Inspector headers prioritize those same action descriptors and evaluated context;
+Details retains all original cells. Condition previews show active and unresolved
+entries, including levels; excluded/immune entries remain inspectable. No display
+selection changes preparation, authorization, resource spending or stored data.
+
 ## Current rules architecture
 
 

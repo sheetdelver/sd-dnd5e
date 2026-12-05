@@ -93,6 +93,16 @@ across the sheet rather than stopping after one tab. Biography, characteristics 
 spell loading was user-verified; enchantment application was not. This UI pass
 does not raise rule-coverage estimates or close native enchantment acceptance.
 
+## Current UI refinement
+
+December 4 user selected ADR-0007 after the live Beyond/Foundry/SheetDelver visual
+comparison. Preserve desktop statistics, equal-height top panels, prominent tabs
+and shared SDK navigation. Mobile keeps compact play statistics with ability cards
+on Overview and Checks & saves in the header. Shared row/inspector summaries retain
+activity identity, pending values and every variant; numeric conditions remain
+numeric. Visual refinement changes no rules or coverage estimates. Close only the
+browser instances opened for review and leave user windows/services intact.
+
 ## Scope and repository ownership
 
 Latest November30 direction: resume module-owned rules after the accepted

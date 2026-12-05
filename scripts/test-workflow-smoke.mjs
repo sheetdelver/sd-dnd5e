@@ -52,7 +52,7 @@ try {
     await select(tab);
     assert.equal(await hp.evaluate(node=>node.isConnected),true,'Statistics stay mounted across tabs');
     assert.equal(await page.locator('.dnd-sheet-abilities').isVisible(),width>=1024||tab==='Overview','Mobile abilities stay on Overview');
-    if(row.id==='martial'&&tab==='Inventory') await page.screenshot({path:join(out,`${width}-inventory.png`),fullPage:true});
+    if(['martial','caster'].includes(row.id)&&['Inventory','Spells','Features & Traits','Effects'].includes(tab)) await page.screenshot({path:join(out,`${width}-${row.id}-${tab.toLowerCase().replaceAll(' ','-')}.png`),fullPage:true});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${row.id}/${width}/${tab}: overflow`);
    }
    const button=page.getByRole('button',{name:'Roll Wisdom Check',exact:true});
@@ -68,6 +68,19 @@ try {
    }
    evidence.push({id:row.id,width,tabs:8,persistentStatistics:true,rollAvailable:row.id!=='unknown-mechanics'});
    if(row.id==='martial'){
+    await select('Inventory');
+    const itemButton=page.getByRole('button',{name:'View Practice axe',exact:true});
+    await itemButton.click();
+    const inspector=page.getByRole('dialog');
+    await inspector.waitFor();
+    assert.ok(await inspector.locator('.dnd-inspector-summary').getByRole('button',{name:/Roll/}).count(),'Play summary retains executable action descriptors');
+    for(const name of ['Actions (1)','Details']) {
+     await inspector.getByRole('button',{name,exact:true}).click();
+     await page.screenshot({path:join(out,`${width}-inspector-${name.split(' ')[0].toLowerCase()}.png`),fullPage:true});
+    }
+    await page.keyboard.press('Escape');
+    await inspector.waitFor({state:'hidden'});
+    assert.equal(await itemButton.evaluate(node=>node===document.activeElement),true,'Inspector restores opener focus');
     await select('Actions');
     await page.getByRole('button',{name:'Roll Practice axe · Damage formula',exact:true}).click();
     const dialog=page.getByRole('dialog');

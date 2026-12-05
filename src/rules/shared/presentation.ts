@@ -85,7 +85,8 @@ export function listActionCells(section: RuleSection) {
 /** Keep one named activity together; never imply that different variants are one use. */
 export function primaryActionPresentation(section: RuleSection) {
     const all = listActionCells(section), action = all[0]?.action;
-    const entries = all.filter(entry => entry.action === action).slice(0, 2);
+    const priority = (entry: typeof all[number]) => ['attack','dc'].includes(entry.cell.id) ? 0 : entry.cell.formulaRoll ? 1 : 2;
+    const entries = all.filter(entry => entry.action === action).sort((a,b)=>priority(a)-priority(b)).slice(0, 2);
     return {entries, name: entries[0]?.actionLabel, more: all.length > entries.length};
 }
 

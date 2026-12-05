@@ -4,6 +4,7 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Prioritize inspector play details
 - Clarify contextual action rows
 - Compact responsive play summary
 

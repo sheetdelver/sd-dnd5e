@@ -2,6 +2,7 @@
 import React, { useId, useState } from 'react';
 import { resolveImage } from '@sheet-delver/sdk';
 import type { RuleCell, RuleSection } from '../../../rules/model';
+import { inspectorSummary } from '../../../rules/shared/presentation';
 import CatalogProse from './CatalogProse';
 import BaseModal from '../shared/BaseModal';
 
@@ -9,7 +10,7 @@ export type DetailRenderer = {
     renderCell: (cell: RuleCell) => React.ReactNode;
     renderActions: (section: RuleSection) => React.ReactNode;
 };
-const label = (cell: RuleCell) => cell.label.replace(/ \((?:base|source|stored|configured)\)/g, '').replace('Preparation state (0 unprepared, 1 prepared, 2 always)', 'Prepared');
+const cleanLabel = (value: string) => value.replace(/ \((?:base|source|stored|configured)\)/g, '').replace('Preparation state (0 unprepared, 1 prepared, 2 always)', 'Prepared');
 
 /** One inspector over evaluated sections. No document preparation or new commands. */
 export default function CatalogDetailModal({ section, foundryUrl, onClose, renderCell, renderActions }: DetailRenderer & {
@@ -26,9 +27,9 @@ export default function CatalogDetailModal({ section, foundryUrl, onClose, rende
     ];
     const [selected, setSelected] = useState(tabs[0][0]);
     const active = tabs.some(([key]) => key === selected) ? selected : tabs[0][0];
-    const summary = section.cells.filter(cell => section.list?.cells.includes(cell.id) || cell.summary).slice(0, 4);
+    const summary = inspectorSummary(section);
     const fields = (cells: RuleCell[]) => <dl className="dnd-inspector-fields">{cells.map(cell => <div key={cell.id} className={cell.state === 'pending' ? 'dnd-inspector-unavailable' : undefined}>
-        <dt>{label(cell)}{cell.detail && <small>{cell.detail}</small>}</dt><dd>{renderCell(cell)}</dd>
+        <dt>{cleanLabel(cell.label)}{cell.detail && <small>{cell.detail}</small>}</dt><dd>{renderCell(cell)}</dd>
         {cell.note && <small>{cell.note}</small>}
     </div>)}</dl>;
     const activity = (entry: RuleSection, index: number) => {
@@ -44,12 +45,12 @@ export default function CatalogDetailModal({ section, foundryUrl, onClose, rende
         <div className="dnd-inspector">
             <div className="dnd-inspector-summary">
                 {section.img && <img src={resolveImage(section.img, foundryUrl)} alt=""/>}
-                <div>{section.list?.group && <p className="dnd-inspector-kind">{section.list.group}</p>}
-                    {!!summary.length && <dl>{summary.map(cell => <div key={cell.id}><dt>{label(cell)}</dt><dd>{renderCell(cell)}</dd></div>)}</dl>}
+                <div>{section.list?.group && <p className="dnd-inspector-kind">{section.list.group}{section.list.context?.length ? ` · ${section.list.context.join(' · ')}` : ''}</p>}
+                    {!!summary.length && <dl>{summary.map(({key,label,cell}) => <div key={key}><dt>{cleanLabel(label)}</dt><dd>{renderCell(cell)}</dd></div>)}</dl>}
                 </div>
             </div>
             <nav className="dnd-inspector-tabs" aria-label="Detail sections">
-                {tabs.map(([key, name]) => <button type="button" key={key} aria-pressed={active === key} aria-controls={id} onClick={() => setSelected(key)}>{name}{key === 'effects' ? ` (${section.effects!.length})` : ''}</button>)}
+                {tabs.map(([key, name]) => <button type="button" key={key} aria-pressed={active === key} aria-controls={id} onClick={() => setSelected(key)}>{name}{key === 'effects' ? ` (${section.effects!.length})` : key === 'actions' ? ` (${actions.length})` : ''}</button>)}
             </nav>
             <section id={id} className="dnd-inspector-panel" aria-label={tabs.find(([key]) => key === active)?.[1]}>
                 {active === 'description' && <><CatalogProse html={section.description ?? ''} foundryUrl={foundryUrl}/>{section.descriptionNotice && <p className="dnd-sheet-footnote">{section.descriptionNotice}</p>}</>}

@@ -58,3 +58,11 @@ Outstanding feature coverage belongs to the [rules audit](audits/2026-11-27-rule
 rich-text editor at phone/desktop widths. Network is blocked. It verifies direct
 editing, pending protection, rejected-save draft retention, retry and close.
 Playwright stays external to runtime dependencies; no running Foundry is required.
+
+
+ADR-0007's maintained browser workflow checks all eight tabs at 390/820/1440px,
+retained HP nodes, mobile ability visibility, no horizontal page overflow, existing
+roll options/permissions and inspector Escape/focus restoration. It captures list
+and inspector layouts for visual review. These fixtures are not native acceptance.
+For live review, ensure the asset endpoint serves the same checkout as the UI:
+a temporary copied module directory can otherwise pair old CSS with new components.

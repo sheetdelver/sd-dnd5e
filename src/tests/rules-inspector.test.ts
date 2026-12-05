@@ -168,6 +168,14 @@ console.log('Spell details match installed native property preparation and decla
     const primary=primaryActionPresentation(parent);
     assert.ok(primary.entries.every(entry=>entry.action===attack));
     assert.equal(primary.more,true);
+    const saveAction={...attack,cells:[
+        {id:'dc',label:'Save DC',value:15,state:'calculated' as const},
+        {...attack.cells.find(cell=>cell.roll)!,id:'response'},
+        {id:'damage-0',label:'Damage',value:'8d6',state:'calculated' as const,formulaRoll:{key:'damage',label:'Damage',formula:'8d6'}}
+    ]};
+    const saveSummary=primaryActionPresentation({...first,related:[saveAction]});
+    assert.deepEqual(saveSummary.entries.map(entry=>entry.cell.id),['dc','damage-0'],'Save DC and damage precede the optional self-response shortcut');
+    assert.equal(saveSummary.more,true,'Self-response remains available in Actions');
     assert.ok(inspectorSummary(parent).some(entry=>entry.cell===attack.cells.find(cell=>cell.roll)));
     assert.ok(!inspectorSummary(hidden).some(entry=>entry.key.includes('attack')),'Unidentified content stays hidden');
     const conditions={id:'conditions',title:'Conditions',ruleId:'character/conditions',cells:[
