@@ -16,6 +16,13 @@ import {DnD5eAdapter} from ${JSON.stringify(join(moduleRoot,'src/logic/adapter.t
 import {playerCorpus} from ${JSON.stringify(join(moduleRoot,'src/tests/fixtures/player-corpus.ts'))};
 const adapter=new DnD5eAdapter();
 const rows=playerCorpus().filter(row=>['martial','caster','unknown-mechanics'].includes(row.id));
+const caster=rows.find(row=>row.id==='caster')!;
+(caster.source.system as any).spells={spell1:{value:3},spell2:{value:2},spell3:{value:1}};
+const spell=caster.source.items.find(item=>item.type==='spell') as any;
+spell.system.properties=['vocal','concentration'];spell.system.method='spell';spell.system.prepared=1;
+const cantrip=structuredClone(spell);cantrip._id='CantripProbe';cantrip.name='Practice cantrip';cantrip.system.level=0;cantrip.system.properties=['vocal'];
+const ritual=structuredClone(spell);ritual._id='RitualProbe';ritual.name='Practice ritual';ritual.system.level=2;ritual.system.properties=['ritual'];
+caster.source.items.push(cantrip,ritual);
 Object.assign(rows[0].source.system.abilities,{str:{value:16},dex:{value:12}});
 rows[0].source.items.push({_id:'scalingAxe',name:'Practice axe',type:'weapon',system:{
  type:{value:'simpleM'},properties:['lgt','thr'],
@@ -54,6 +61,42 @@ try {
     assert.equal(await page.locator('.dnd-sheet-abilities').isVisible(),width>=1024||tab==='Overview','Mobile abilities stay on Overview');
     if(['martial','caster'].includes(row.id)&&['Inventory','Spells','Features & Traits','Effects'].includes(tab)) await page.screenshot({path:join(out,`${width}-${row.id}-${tab.toLowerCase().replaceAll(' ','-')}.png`),fullPage:true});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${row.id}/${width}/${tab}: overflow`);
+   }
+   if(row.id==='caster') {
+    await select('Spells');
+    const filters=page.getByRole('navigation',{name:'Spell filters'});
+    await filters.getByRole('button',{name:'Cantrips',exact:true}).click();
+    assert.equal(await page.getByRole('button',{name:'View Practice cantrip',exact:true}).count(),1);
+    assert.equal(await page.getByRole('button',{name:/^Cast /}).count(),0,'Cantrips have no Cast button');
+    await filters.getByRole('button',{name:'Concentration',exact:true}).click();
+    assert.equal(await page.getByRole('button',{name:'View Context spell',exact:true}).count(),1);
+    assert.equal(await page.getByRole('button',{name:'View Practice ritual',exact:true}).count(),0);
+    await filters.getByRole('button',{name:'Ritual',exact:true}).click();
+    assert.equal(await page.getByRole('button',{name:'View Practice ritual',exact:true}).count(),1);
+    await filters.getByRole('button',{name:'Level 1',exact:true}).click();
+    assert.match(await page.locator('.dnd-slot-counter').innerText(),/3 available · 1 consumed/);
+    await page.evaluate(()=>{window.catalogFixture.consumptionMode='simple';window.catalogFixture.operations=[];});
+    await page.getByRole('button',{name:'Cast Context spell',exact:true}).click();
+    await page.getByText(/Context spell.*slot spent/).waitFor();
+    assert.deepEqual(await page.evaluate(()=>window.catalogFixture.operations.map(o=>o.action)),['review','execute'],'One gesture reviews and executes once');
+    await page.evaluate(()=>{window.catalogFixture.consumptionMode='complex';window.catalogFixture.operations=[];});
+    await page.getByRole('button',{name:'Cast Context spell',exact:true}).click();
+    const dialog=page.getByRole('dialog');
+    await dialog.getByRole('button',{name:'Apply listed changes',exact:true}).waitFor();
+    assert.deepEqual(await page.evaluate(()=>window.catalogFixture.operations.map(o=>o.action)),['review'],'Extra costs require explicit review');
+    await dialog.getByRole('button',{name:'Cancel review',exact:true}).click();
+    await page.evaluate(()=>{window.catalogFixture.consumptionMode='lost';window.catalogFixture.operations=[];});
+    await page.getByRole('button',{name:'Cast Context spell',exact:true}).click();
+    await dialog.getByRole('alert').waitFor();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button',{name:'Cast Context spell',exact:true}).click();
+    await dialog.getByRole('button',{name:'Check status',exact:true}).click();
+    await page.getByText(/Context spell.*slot spent/).waitFor();
+    assert.deepEqual(await page.evaluate(()=>window.catalogFixture.operations.map(o=>o.action)),['review','execute','status'],'Lost acknowledgement is recovered without another execution');
+    await filters.getByRole('button',{name:'All',exact:true}).click();
+    assert.ok(await page.getByRole('button',{name:'View Context spell',exact:true}).evaluate(n=>n.getBoundingClientRect().width)>120,'Spell names retain readable width beside Cast');
+    await page.screenshot({path:join(out,`${width}-spell-controls.png`),fullPage:true});
+    await select('Overview');
    }
    const button=page.getByRole('button',{name:'Roll Wisdom Check',exact:true});
    if(row.id==='unknown-mechanics')assert.equal(await button.isDisabled(),true,'Unresolved check bonus stays unavailable');

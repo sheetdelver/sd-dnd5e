@@ -27,6 +27,7 @@ import CatalogSpellCacheModal from '../modals/CatalogSpellCacheModal';
 import CatalogInventoryModal from '../modals/CatalogInventoryModal';
 import CatalogNarrative from './CatalogNarrative';
 import CatalogInventory from './CatalogInventory';
+import CatalogSpells from './CatalogSpells';
 import CatalogSectionList from './CatalogSectionList';
 import CatalogDetailModal from './CatalogDetailModal';
 import BaseModal from '../shared/BaseModal';
@@ -120,7 +121,10 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
     }, [registerBottomNavigation]);
     const [inventoryOpen,setInventoryOpen]=useState(false);
     const [consumption, setConsumption] = useState<RuleConsumption>();
-    const chooseConsumption = isOwner ? setConsumption : undefined;
+    const [quickCast, setQuickCast] = useState(false);
+    const [castMessage, setCastMessage] = useState('');
+    const chooseConsumption = isOwner ? (value: RuleConsumption) => { setQuickCast(false); setConsumption(value); } : undefined;
+    const castSpell = isOwner ? (value: RuleConsumption) => { setCastMessage(''); setQuickCast(true); setConsumption(value); } : undefined;
     const [enchantment, setEnchantment] = useState<EnchantmentChoice>();
     const chooseEnchantment = isOwner ? setEnchantment : undefined;
     const [spellCache, setSpellCache] = useState<SpellCacheChoice>();
@@ -211,7 +215,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
             </div>;
             case 'actions': return <>
                 <p className="dnd-sheet-footnote">Rolls and resource spending are separate. Open an action for its description and limitations.</p>{renderList({...group('activities'),title:'Actions'})}</>;
-            case 'spells': return <>{renderSections('spellcasting', 'Spellcasting', overview.sections.filter(entry => ['character/casting-slots','character/casting-class'].includes(entry.ruleId)))}{renderList(group('spells'))}</>;
+            case 'spells': return <>{renderSections('spellcasting', 'Spellcasting', overview.sections.filter(entry => entry.ruleId === 'character/casting-class'))}{castMessage && <p className="dnd-sheet-footnote" role="status">{castMessage}</p>}<CatalogSpells group={group('spells')} slots={section('casting-slots')?.cells ?? []} foundryUrl={foundryUrl} renderCell={renderCell} renderActions={renderActions} onCast={castSpell}/></>;
             case 'inventory': return <CatalogInventory items={group('inventory').sections} currency={section('currency')} carrying={section('carrying')} foundryUrl={foundryUrl}
                 onManage={isOwner ? () => setInventoryOpen(true) : undefined}
                 renderCell={entry => <CellValue cell={entry} onEdit={chooseEdit} onRoll={chooseRoll} onFormula={chooseFormula}/>}
@@ -259,7 +263,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
         {activeRoll && onRoll && <RollModal rollType="catalog-check" rollKey={activeRoll.key} label={activeRoll.label} subtitle={model.name} preparedDefaultMode={activeRoll.check.sourceMode} resolveFormula={options => rollFormula(activeRoll, options)} configFields={[...(activeRoll.choices ? [{...activeRoll.choices,options:activeRoll.choices.options.map(({value,label})=>({value,label}))}] : []),...(activeRoll.contexts?.fields??[])]} resolveCheck={options => selectedRollCheck(activeRoll,options)} onConfirm={options => onRoll('catalog-check', activeRoll.key, options)} onClose={() => setActiveRoll(undefined)}/>}
         {enchantment && <CatalogEnchantmentModal choice={enchantment} onClose={() => setEnchantment(undefined)}/>}
         {spellCache && <CatalogSpellCacheModal choice={spellCache} onClose={() => setSpellCache(undefined)} onReady={() => {setSpellCache(undefined); setSelected('spells');}}/>}
-        {consumption && <CatalogConsumptionModal value={consumption} onClose={() => setConsumption(undefined)}/>}
+        {consumption && <CatalogConsumptionModal value={consumption} quickCast={quickCast} onClose={message => {setConsumption(undefined); if (message) setCastMessage(message);}}/>}
         {inventoryOpen&&<CatalogInventoryModal items={model.inventory??[]} onClose={()=>setInventoryOpen(false)}/>}
         {damageType && <CatalogDamageModal initialType={damageType} onClose={() => setDamageType(undefined)}/>}
         {restType && <CatalogRecoveryModal onHitDice={() => setInspectedId('hit-dice')} initialType={restType} onClose={() => setRestType(undefined)}/>}

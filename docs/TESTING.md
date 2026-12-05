@@ -88,3 +88,11 @@ when the host setting differs. The saved `theme` value remains backward-compatib
 
 Dark appearance retains distinct class panel colors and a lighter canvas than
 the panels; a shared gray fill must not replace all class palettes.
+
+
+Spell controls: the mounted workflow checks level/Concentration/Ritual filters,
+at-will cantrips, available/consumed slot counts, one-gesture review/execute,
+complex-cost review and lost-response status recovery at desktop/tablet/phone
+widths. The consumption suite checks the quick-cast policy against actual shared
+plans, including pact/upcast pools, exhausted slots, extra costs and deletions.
+These isolated mocks do not establish operator acceptance of a live cast.

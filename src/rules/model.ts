@@ -11,6 +11,7 @@ export interface RuleFormula {
 export interface RuleRoll { contexts?: { fields: {key:string;label:string;initialValue:string;options:{value:string;label:string}[]}[]; profiles: Record<string,CatalogD20> };  operation?:'death-save'; key: string; label: string; check: CatalogD20; choices?: {key:string;label:string;initialValue:string;options:{value:string;label:string;check:CatalogD20}[]} }
 export interface RuleEdit { label: string; path: string; itemId?: string; kind: 'number' | 'boolean' | 'text'; value: string | number | boolean; min?: number; max?: number; reverseMax?: number }
 export interface RuleCell {
+    slotPool?: { level: number; current: number | null; maximum: number | null };
     hitDie?: {classId:string;label:string;unavailable?:string};
     summary?: boolean;
     displayValue?: string;

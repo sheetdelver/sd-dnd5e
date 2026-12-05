@@ -1,11 +1,12 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { RuleConsumption } from '../../../rules/model';
 import type { ConsumptionPlan } from '../../../rules/activities/consumption';
+import { simpleSlotCast } from '../../../rules/shared/quick-cast';
 import BaseModal from '../shared/BaseModal';
 import { useReviewedOperation } from '../shared/useReviewedOperation';
 
-export default function CatalogConsumptionModal({ value, onClose }: { value: RuleConsumption; onClose: () => void }) {
+export default function CatalogConsumptionModal({ value, onClose, quickCast = false }: { value: RuleConsumption; onClose: (message?: string) => void; quickCast?: boolean }) {
     const [slot, setSlot] = useState(value.defaultSlot),[weaponChoice,setWeaponChoice]=useState(value.defaultWeaponChoice??'');
     const [scaling, setScaling] = useState(String(value.scaling?.initialValue ?? value.scaling?.values[0] ?? ''));
     const [cause,setCause]=useState('');
@@ -16,7 +17,18 @@ export default function CatalogConsumptionModal({ value, onClose }: { value: Rul
     const [castLevel, setCastLevel] = useState(value.defaultCastLevel ?? '');
     const { actorId, operationId, outcome, setOutcome, busy, error, setError, submitted, connected, request, clear } = useReviewedOperation<ConsumptionPlan>(
         '/api/modules/dnd5e/consumption', 'dnd5e-consumption-v1', { itemId: value.itemId, activityId: value.activityId, slot,...(value.weaponChoices?{weaponChoice}:{}),...(castLevels||value.castLevels?{castLevel}:{}),...(amountOptions||value.scaling?{scaling}:{}),...(value.causes?{cause}:{}) });
-    return <BaseModal open onClose={onClose} title="Review resources" maxWidth={600}><div className="dnd5e-recovery-review">
+    const started = useRef(false);
+    useEffect(() => {
+        if (!quickCast || started.current || !connected) return;
+        started.current = true;
+        if (!operationId) void request('review', simpleSlotCast);
+    }, [quickCast, connected, operationId, request]);
+    useEffect(() => {
+        if (quickCast && !busy && !error && outcome?.phase === 'confirmed') {
+            try { clear(); onClose(`${outcome.preview.label}: ${simpleSlotCast(outcome.preview) ? 'slot spent' : 'resources updated'}.`); } catch { setError('Unable to clear the operation reference'); }
+        }
+    }, [quickCast, busy, error, outcome, clear, onClose, setError, value.label]);
+    return <BaseModal open onClose={() => onClose()} title={quickCast ? "Cast spell" : "Review resources"} maxWidth={600}><div className="dnd5e-recovery-review">
         <h3>{outcome?.preview.label ?? value.label}</h3>
         <p>Review this activity’s resource costs and recovery. Roll separately; target effects and concentration are handled separately.</p>
         {!operationId && <>

@@ -168,3 +168,29 @@ card for every class, alongside host-default inheritance and explicit overrides.
 
 Light-card opacity tuning: the December5 operator review requests80% alpha for
 card surfaces, retaining the original RGB channels; other light surfaces remain85%.
+
+
+## Checkpoint 2a — spell navigation and casting
+
+The operator accepted appearance and selected Beyond-style spell controls. The
+Spells tab filters All, Cantrips, available levels, Concentration and Ritual using
+evaluated cells. Level headers show the matching normal/pact slot pools, available
+and consumed counts, and retain the existing counter editor. Unknown values remain
+unavailable; cantrips show At will and have no Cast button.
+
+A leveled spell's Cast button uses its existing activity consumption descriptor.
+One unambiguous activity reviews through the server journal and automatically
+executes only an exact one-slot decrement. Additional costs, deletions, random
+costs and unresolved requirements stay in the review flow. Multiple activities
+open the inspector for selection; upcasting and special casting choices remain
+available in the activity resource controls. A lost acknowledgement retains the
+operation reference for status recovery and is never automatically replayed.
+Rolls and target effects remain separate. No new rule execution or Core contract.
+
+Appearance acceptance does not close remaining use/rest/inspector refinements.
+
+Verification: explicit module typing, shared consumption/journal regressions and
+host-presentation checks passed. Nine mounted character/viewport cases passed,
+including filter selection, direct casting, complex-cost review and lost-response
+recovery. Desktop and phone captures were visually reviewed; test browsers closed.
+These are isolated fixtures; live operator casting acceptance remains pending.

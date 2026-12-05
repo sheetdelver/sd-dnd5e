@@ -30,7 +30,20 @@ reason to register an empty panel or change Core's mechanism.
 
 The sheet uses original CSS frames and stat silhouettes, existing licensed fonts
 and shared focus/disabled controls. Core's world background and settings surface
-are not replaced. Further casting/rest flow changes remain ADR-0008 checkpoints.
+are not replaced. Further use/rest flow changes remain ADR-0008 checkpoints.
+
+## Spell controls
+
+`CatalogSpells` filters evaluated spell cells and displays level-specific slot
+pool metadata supplied by the shared casting evaluator. Slot counters reuse the
+existing editor and retain separate pact pools. Cantrips remain at will.
+`simpleSlotCast` is a UI confirmation policy: only an exact one-slot decrement
+without extra costs can execute immediately after server review. The shared
+operation hook retains its in-flight lock and receipt across review/execute,
+refreshes the Actor, and preserves interrupted operations for status recovery.
+Server authorization, fingerprints and command-journal write authority are
+unchanged. Complex costs and multiple activities retain explicit selection/review;
+casting a resource never implicitly rolls or applies target effects.
 
 ## Play presentation
 

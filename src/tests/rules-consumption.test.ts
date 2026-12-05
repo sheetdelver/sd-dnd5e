@@ -1,6 +1,7 @@
 import activityLimitNative from '../../docs/audits/evidence/2026-12-01-activity-scaling-limits.json';
 import activityCostNative from '../../docs/audits/evidence/2026-12-01-activity-cost-context.json';
 import assert from 'node:assert/strict';
+import { simpleSlotCast } from '../rules/shared/quick-cast';
 import scrollNative from '../../docs/audits/evidence/2026-12-01-fixed-scroll.json';
 import presetNative from '../../docs/audits/evidence/2026-12-01-preset-scaling.json';
 import restorationNative from '../../docs/audits/evidence/2026-12-01-resource-restoration.json';
@@ -48,6 +49,19 @@ const source: any = { _id: 'hero', type: 'character', system: {
 function plan(actor = source, slot = 'pact', id = 'spell') {
     const p = prepareCharacterContext(actor, {rulesVersion:'modern'});
     return planConsumption(p.context, p.sourceContext, id, 'cast', slot, p.actorIssues);
+}
+// Direct Cast may skip a second confirmation only for one exact slot decrement.
+{
+    const actor=structuredClone(source);actor.items[4].system.activities.cast.consumption.targets=[];
+    for (const slot of ['spell1','spell2','pact']) assert.equal(simpleSlotCast(plan(actor,slot)),true);
+    assert.equal(simpleSlotCast(plan()),false,'Additional uses require review');
+    const simple=plan(actor,'spell1');
+    assert.equal(simpleSlotCast({...simple,rolls:[{key:'cost',formula:'1d4',label:'Cost'}]}),false);
+    assert.equal(simpleSlotCast({...simple,deletions:[{itemId:'gem',label:'Gem'}]}),false);
+    assert.equal(simpleSlotCast({...simple,issues:['Unavailable']}),false);
+    assert.equal(simpleSlotCast({...simple,changes:[{...simple.changes[0],after:0}]}),false);
+    actor.system.spells.spell1.value=0;
+    assert.equal(simpleSlotCast(plan(actor,'spell1')),false,'Exhausted slots cannot be spent');
 }
 const before = JSON.stringify(source), combined = plan();
 assert.deepEqual(combined.issues, []);

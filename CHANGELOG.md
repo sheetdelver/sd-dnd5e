@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Add spell filters/counters
+- Streamline single-slot casting
+
 - Add character appearance controls
 - Refine shared sheet frames
 - Isolate theme preview colors

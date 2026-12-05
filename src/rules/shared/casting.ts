@@ -115,6 +115,7 @@ export function evaluateCasting(context: RulesContext): CastingResult {
     const rows = Array.from({ length: 9 }, (_, i) => slotCell(context,`spell${i + 1}`, `Level ${i + 1} slots`, spells[`spell${i + 1}`], slots === null ? null : slots[i] ?? 0));
     const pactData = record(spells.pact), pactMax = slotOverride(pactData).value ?? pact?.slots ?? 0;
     rows.push(slotCell(context,'pact', `Pact slots${pactLevel === null ? '' : pactMax ? ` · level ${pact?.tier ?? 1}` : ''}`, pactData, pactLevel === null ? null : pact?.slots ?? 0, true));
+    for (const row of rows) row.slotPool = { level: row.id === 'pact' ? pact?.tier ?? 1 : Number(row.id.slice(5)), maximum: row.edit?.max ?? null, current: typeof row.edit?.value === 'number' ? row.edit.value : null };
     const pool: RuleSection = { id: 'casting-slots', title: 'Spell slots (base)', ruleId: 'character/casting-slots', cells: rows };
     const mapped = spellContexts(context, all);
     const classes = all.filter(c => c.reason || c.progression !== 'none').map((caster, index) => {
