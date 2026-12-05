@@ -51,6 +51,8 @@ try {
    for(const tab of ['Actions','Spells','Inventory','Features & Traits','Background','Notes','Effects','Overview']){
     await select(tab);
     assert.equal(await hp.evaluate(node=>node.isConnected),true,'Statistics stay mounted across tabs');
+    assert.equal(await page.locator('.dnd-sheet-abilities').isVisible(),width>=1024||tab==='Overview','Mobile abilities stay on Overview');
+    if(row.id==='martial'&&tab==='Inventory') await page.screenshot({path:join(out,`${width}-inventory.png`),fullPage:true});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${row.id}/${width}/${tab}: overflow`);
    }
    const button=page.getByRole('button',{name:'Roll Wisdom Check',exact:true});

@@ -221,7 +221,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
 
         }
     };
-    return <div className="dnd-rules-sheet dnd-character-sheet" data-theme={theme}>
+    return <div className="dnd-rules-sheet dnd-character-sheet" data-theme={theme} data-section={selected}>
         <header className="dnd-sheet-header"><div className="dnd-sheet-header-inner">
             {model.img && <img src={resolveImage(model.img, foundryUrl)} alt="" />}
             <div className="dnd-sheet-identity"><div><h1>{model.name}</h1><button type="button" onClick={() => setThemeOpen(true)}>Theme</button></div>
