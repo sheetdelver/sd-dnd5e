@@ -78,5 +78,6 @@ Theme contrast checks compare nested light/dark preview foregrounds with the
 rendered character's roll/edit values. A light active sheet must not recolor dark
 preview text, and vice versa; visual captures disable opening animations.
 
-The appearance chooser frame must keep the same neutral background when the
-character theme changes; preview tiles continue to reflect the selected surface.
+The chooser must follow Core appearance tokens when the host changes light/dark,
+while retaining that host background when the character theme changes. Preview
+exteriors match the sheet canvas; inner cards reflect the selected theme/surface.

@@ -110,13 +110,25 @@ try {
   const sheet=page.locator('.dnd-character-sheet');
   assert.equal(await sheet.getAttribute('data-theme'),'cleric');
   await page.getByRole('button',{name:'Theme',exact:true}).click();
+  await page.evaluate(()=>{
+   document.body.style.setProperty('--sd-ui-surface-raised','#1c3048');
+   document.body.style.setProperty('--sd-ui-text','#f1f5fb');
+  });
+  assert.equal(await page.locator('.dnd-appearance-modal').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(28, 48, 72)','Chooser follows Core dark surface');
+  await page.screenshot({path:join(out,`${width}-chooser-core-dark.png`),fullPage:true,animations:'disabled'});
+  await page.evaluate(()=>{
+   document.body.style.setProperty('--sd-ui-surface-raised','#fafdff');
+   document.body.style.setProperty('--sd-ui-text','#17283c');
+  });
+  assert.equal(await page.locator('.dnd-appearance-modal').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(250, 253, 255)','Chooser reacts to Core light surface');
   const chooserColor = await page.locator('.dnd-appearance-modal').evaluate(node=>getComputedStyle(node).backgroundColor);
   const textColor = selector => page.locator(selector).first().evaluate(node=>getComputedStyle(node).color);
   const clericPreview = '.dnd-theme-choice[data-theme="cleric"] .dnd-theme-preview strong';
   const bardPreview = '.dnd-theme-choice[data-theme="bard"] .dnd-theme-preview strong';
   const statButton = '.dnd-sheet-ability strong .dnd-catalog-roll';
   assert.notEqual(await textColor(clericPreview),await textColor(bardPreview),'Dark preview must not inherit light-sheet text');
-  assert.equal(await textColor('.dnd-theme-choice[data-theme="bard"]'),await textColor(bardPreview),'Preview label and value use their own palette');
+  assert.notEqual(await textColor('.dnd-theme-choice[data-theme="bard"]'),await textColor(bardPreview),'Canvas label and dark card use separate foregrounds');
+  assert.equal(await page.locator('.dnd-theme-choice[data-theme="bard"]').evaluate(n=>getComputedStyle(n).backgroundColor),await sheet.evaluate(n=>getComputedStyle(n).backgroundColor),'Preview exterior matches the sheet canvas');
   assert.equal(await textColor(statButton),await textColor(clericPreview),'Light sheet values match its preview');
   await page.screenshot({path:join(out,`${width}-appearance-light.png`),fullPage:true,animations:'disabled'});
   await page.getByRole('button',{name:'Rogue theme',exact:true}).click();

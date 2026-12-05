@@ -152,6 +152,8 @@
 /* Every theme boundary owns its text palette, including nested chooser previews.
  * Otherwise a dark preview inside the light Cleric sheet inherits dark text. */
 .sdk-module--dnd5e [data-theme] {
+    --sheet-canvas: #f2efe8;
+    --sheet-canvas-text: #23252b;
     --text-primary: #f0f0f0;
     --text-secondary: #a0a0b8;
     --text-muted: #6a6a82;
@@ -998,6 +1000,8 @@
     --surface-header: rgb(from var(--class-surface-header) r g b / .85);
 }
 .sdk-module--dnd5e [data-appearance="dark"] {
+    --sheet-canvas: #181b22;
+    --sheet-canvas-text: #f4f1e9;
     --surface-bg: #181b22;
     --surface-card: #232731;
     --surface-elevated: #303643;
@@ -1013,7 +1017,7 @@
 .sdk-module--dnd5e .dnd-character-sheet {
     --block-radius: 12px 3px;
     --block-shadow: 0 2px 5px #0002;
-    background: linear-gradient(135deg, var(--theme-glow), transparent 42%), var(--surface-bg);
+    background: var(--sheet-canvas);
     line-height: 1.45;
 }
 /* Light mode keeps color inside panels, not across the sheet canvas. */
@@ -1111,12 +1115,10 @@
 .sdk-module--dnd5e .dnd-theme-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 .sdk-module--dnd5e .dnd-theme-choice {
     position: relative; display: grid; justify-items: center; gap: 10px; min-width: 0;
-    padding: 12px 6px; background: var(--surface-bg); color: var(--text-primary);
+    padding: 12px 6px; background: var(--sheet-canvas); color: var(--sheet-canvas-text);
     border: 1px solid var(--theme-border); border-radius: 10px 3px; cursor: pointer;
     font: 600 12px var(--font-body);
 }
-/* The preview tile is itself a panel, so show the light panel tint too. */
-.sdk-module--dnd5e .dnd-theme-choice[data-appearance="light"] { background: var(--surface-card); }
 .sdk-module--dnd5e .dnd-theme-choice[aria-pressed="true"] { outline: 3px solid var(--theme-primary); outline-offset: 2px; }
 .sdk-module--dnd5e .dnd-theme-preview {
     display: grid; justify-items: center; gap: 3px; min-width: 66px; padding: 9px 12px;
@@ -1142,23 +1144,27 @@
 .sdk-module--dnd5e .dnd-sheet-ability .dnd-rules-stub { padding: 2px; font-size: 10px; }
 
 
-/* The chooser is a neutral frame; nested theme tiles own their palettes. */
+/* Follow Core appearance without letting a character theme recolor the chooser. */
 .sdk-module--dnd5e .dnd-appearance-modal {
-    --surface-bg: #f0f1f4;
-    --surface-card: #f8f9fb;
-    --surface-elevated: #e6e8ee;
-    --surface-header: #e2e5eb;
-    --text-primary: #23252b;
-    --text-secondary: #4a4f59;
-    --text-muted: #59616e;
-    --theme-primary: #4e5b6d;
-    --theme-border: #95a0af;
-    --theme-accent: #34495e;
+    --surface-bg: var(--sd-ui-canvas, #eaf1f8);
+    --surface-card: var(--sd-ui-surface-raised, #fafdff);
+    --surface-elevated: var(--sd-ui-surface-hover, #e3edf9);
+    --surface-header: var(--sd-ui-surface, #fff);
+    --text-primary: var(--sd-ui-text, #17283c);
+    --text-secondary: var(--sd-ui-muted, #4c6179);
+    --text-muted: var(--sd-ui-muted, #4c6179);
+    --theme-primary: var(--sd-ui-text, #17283c);
+    --theme-border: var(--sd-ui-border-strong, #95a0af);
+    --theme-accent: var(--sd-ui-accent, #825113);
     --theme-glow: transparent;
-    --text-on-accent: #fff;
-    color-scheme: light;
+    --text-on-accent: var(--sd-ui-accent-contrast, #fffaf1);
+}
+.sdk-module--dnd5e .dnd-appearance-modal::backdrop { background: var(--sd-ui-backdrop, #0009); }
+
+
+.sdk-module--dnd5e .dnd-character-sheet :is(.dnd-sheet-mapping, .dnd-sheet-footnote) {
+    color: var(--sheet-canvas-text);
 }
 
-.sdk-module--dnd5e .dnd-character-sheet[data-appearance="light"] :is(.dnd-sheet-mapping, .dnd-sheet-footnote) {
-    color: #4a4f59;
-}
+.sdk-module--dnd5e .dnd-appearance-modal:where([data-sd-appearance="dark"] *) { color-scheme: dark; }
+.sdk-module--dnd5e .dnd-appearance-modal:where([data-sd-appearance="light"] *) { color-scheme: light; }

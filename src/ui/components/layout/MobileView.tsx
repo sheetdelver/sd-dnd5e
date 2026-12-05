@@ -115,7 +115,7 @@ export default function MobileView({
         <ModalProvider>
         <div data-theme={theme} data-appearance={appearance} style={{
             fontFamily: 'var(--font-body)',
-            background: 'var(--surface-bg)',
+            background: 'var(--sheet-canvas)',
             color: 'var(--text-primary)',
             minHeight: '100vh',
             paddingBottom: '64px', /* Space for bottom nav */

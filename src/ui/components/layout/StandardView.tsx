@@ -100,7 +100,7 @@ export default function StandardView({
         <ModalProvider>
         <div data-theme={theme} data-appearance={appearance} style={{
             fontFamily: 'var(--font-body)',
-            background: 'var(--surface-bg)',
+            background: 'var(--sheet-canvas)',
             color: 'var(--text-primary)',
             minHeight: '100vh',
         }}>

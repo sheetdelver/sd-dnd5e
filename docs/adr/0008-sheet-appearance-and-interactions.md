@@ -133,3 +133,14 @@ white-mix and accent-tint decisions above are historical, superseded proposals.
 Palette rendering was visually reviewed across all choices; the computed Bard
 background was checked against its original source color and alpha. No opacity
 is applied to text or the whole card.
+
+
+### Host-aware chooser and representative canvas
+
+User clarified neutral means Core’s selected light/dark appearance, not fixed white.
+The chooser now consumes inherited Core player surface/text/border tokens and its
+native control color scheme follows the host appearance attribute. It does not
+persist or duplicate a Core preference. Each preview exterior represents the sheet
+canvas, with class colors confined to the inner ability card. Theme-default/Light
+canvases are neutral light; explicit Dark canvas is neutral dark. Actual catalog
+and fallback sheet canvases use the same token. Original panel RGB/alpha remain.
