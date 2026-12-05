@@ -84,7 +84,8 @@
     --theme-glow: rgba(200, 164, 78, 0.15);
 
     /* Background surfaces */
-    --surface-bg: #1a1a2e;
+    --class-surface-bg: #1a1a2e;
+    --surface-bg: var(--class-surface-bg);
     --class-surface-card: #222236;
     --surface-card: var(--class-surface-card);
     --class-surface-elevated: #2a2a42;
@@ -162,7 +163,8 @@
     --theme-border: #c0392b;
     --theme-accent: #f1948a;
     --theme-glow: rgba(231, 76, 60, 0.15);
-    --surface-bg: #1f1414;
+    --class-surface-bg: #1f1414;
+    --surface-bg: var(--class-surface-bg);
     --class-surface-card: #2a1a1a;
     --surface-card: var(--class-surface-card);
     --class-surface-elevated: #382020;
@@ -176,7 +178,8 @@
     --theme-border: #8e24aa;
     --theme-accent: #ce93d8;
     --theme-glow: rgba(171, 71, 188, 0.15);
-    --surface-bg: #1d152a;
+    --class-surface-bg: #1d152a;
+    --surface-bg: var(--class-surface-bg);
     --class-surface-card: #271d38;
     --surface-card: var(--class-surface-card);
     --class-surface-elevated: #322648;
@@ -192,7 +195,8 @@
     --theme-border: #95a5a6;
     --theme-accent: #34495e;
     --theme-glow: rgba(149, 165, 166, 0.20);
-    --surface-bg: #f0f1f4;
+    --class-surface-bg: #f0f1f4;
+    --surface-bg: var(--class-surface-bg);
     --class-surface-card: #ffffff;
     --surface-card: var(--class-surface-card);
     --class-surface-elevated: #e6e8ee;
@@ -210,7 +214,8 @@
     --theme-border: #5a7a3e;
     --theme-accent: #a9c47f;
     --theme-glow: rgba(109, 143, 78, 0.15);
-    --surface-bg: #161e15;
+    --class-surface-bg: #161e15;
+    --surface-bg: var(--class-surface-bg);
     --class-surface-card: #1e271c;
     --surface-card: var(--class-surface-card);
     --class-surface-elevated: #2a3525;
@@ -224,7 +229,8 @@
     --theme-border: #8b4513;
     --theme-accent: #cd853f;
     --theme-glow: rgba(160, 82, 45, 0.15);
-    --surface-bg: #1f1813;
+    --class-surface-bg: #1f1813;
+    --surface-bg: var(--class-surface-bg);
     --class-surface-card: #2a2118;
     --surface-card: var(--class-surface-card);
     --class-surface-elevated: #382b1f;
@@ -239,7 +245,8 @@
     --theme-border: #2e86c1;
     --theme-accent: #aed6f1;
     --theme-glow: rgba(93, 173, 226, 0.18);
-    --surface-bg: #1a2030;
+    --class-surface-bg: #1a2030;
+    --surface-bg: var(--class-surface-bg);
     --class-surface-card: #232a3c;
     --surface-card: var(--class-surface-card);
     --class-surface-elevated: #2d3550;
@@ -254,7 +261,8 @@
     --theme-border: #c8a44e;
     --theme-accent: #e8d48b;
     --theme-glow: rgba(200, 164, 78, 0.15);
-    --surface-bg: #1d1a14;
+    --class-surface-bg: #1d1a14;
+    --surface-bg: var(--class-surface-bg);
     --class-surface-card: #26221a;
     --surface-card: var(--class-surface-card);
     --class-surface-elevated: #322c20;
@@ -268,7 +276,8 @@
     --theme-border: #269e91;
     --theme-accent: #a0e5db;
     --theme-glow: rgba(69, 197, 181, 0.16);
-    --surface-bg: #102322;
+    --class-surface-bg: #102322;
+    --surface-bg: var(--class-surface-bg);
     --class-surface-card: #17312e;
     --surface-card: var(--class-surface-card);
     --class-surface-elevated: #20413c;
@@ -283,7 +292,8 @@
     --theme-border: #5d6d7e;
     --theme-accent: #d5dbdb;
     --theme-glow: rgba(170, 183, 196, 0.12);
-    --surface-bg: #0e1117;
+    --class-surface-bg: #0e1117;
+    --surface-bg: var(--class-surface-bg);
     --class-surface-card: #161a22;
     --surface-card: var(--class-surface-card);
     --class-surface-elevated: #20252f;
@@ -297,7 +307,8 @@
     --theme-border: #e87921;
     --theme-accent: #ffd0a0;
     --theme-glow: rgba(255, 155, 66, 0.18);
-    --surface-bg: #29180c;
+    --class-surface-bg: #29180c;
+    --surface-bg: var(--class-surface-bg);
     --class-surface-card: #352211;
     --surface-card: var(--class-surface-card);
     --class-surface-elevated: #462e17;
@@ -312,7 +323,8 @@
     --theme-border: #c94b91;
     --theme-accent: #f5b3d8;
     --theme-glow: rgba(237, 121, 188, 0.18);
-    --surface-bg: #26111e;
+    --class-surface-bg: #26111e;
+    --surface-bg: var(--class-surface-bg);
     --class-surface-card: #341a29;
     --surface-card: var(--class-surface-card);
     --class-surface-elevated: #472237;
@@ -326,7 +338,8 @@
     --theme-border: #777de8;
     --theme-accent: #c6c8ff;
     --theme-glow: rgba(146, 149, 255, 0.18);
-    --surface-bg: #14152d;
+    --class-surface-bg: #14152d;
+    --surface-bg: var(--class-surface-bg);
     --class-surface-card: #20213e;
     --surface-card: var(--class-surface-card);
     --class-surface-elevated: #2d2e55;
@@ -978,17 +991,11 @@
 
 /* ADR-0008: original shared sheet frames and play controls. Appearance is character-owned. */
 .sdk-module--dnd5e [data-appearance="light"] {
-    --surface-bg: #f2efe8;
-    --surface-card: color-mix(in srgb, var(--class-surface-card) 45%, #fff);
-    --surface-elevated: color-mix(in srgb, var(--class-surface-elevated) 40%, #fff);
-    --surface-header: color-mix(in srgb, var(--class-surface-header) 45%, #fff);
-    --text-primary: #23252b;
-    --text-secondary: #393b42;
-    --text-muted: #41434b;
-    --text-on-accent: #fff;
-    --theme-primary: color-mix(in srgb, var(--theme-border) 65%, #151515);
-    --theme-accent: var(--theme-primary);
-    color-scheme: light;
+    /* Preserve RGB channels; only panel alpha changes. Do not mix in white. */
+    --surface-bg: rgb(from var(--class-surface-bg) r g b / .85);
+    --surface-card: rgb(from var(--class-surface-card) r g b / .85);
+    --surface-elevated: rgb(from var(--class-surface-elevated) r g b / .85);
+    --surface-header: rgb(from var(--class-surface-header) r g b / .85);
 }
 .sdk-module--dnd5e [data-appearance="dark"] {
     --surface-bg: #181b22;
@@ -1011,7 +1018,7 @@
 }
 /* Light mode keeps color inside panels, not across the sheet canvas. */
 .sdk-module--dnd5e .dnd-character-sheet[data-appearance="light"] {
-    background: var(--surface-bg);
+    background: #f2efe8;
 }
 .sdk-module--dnd5e .dnd-character-sheet .block-card {
     position: relative;
@@ -1150,4 +1157,8 @@
     --theme-glow: transparent;
     --text-on-accent: #fff;
     color-scheme: light;
+}
+
+.sdk-module--dnd5e .dnd-character-sheet[data-appearance="light"] :is(.dnd-sheet-mapping, .dnd-sheet-footnote) {
+    color: #4a4f59;
 }

@@ -122,3 +122,14 @@ preview tiles retain their own theme boundaries. Other dialogs retain normal she
 styling. Explicit typing and nine mounted cases passed, including an assertion
 that changing themes leaves the chooser background unchanged. Visually reviewed
 the chooser and palette comparison; native/operator acceptance remains separate.
+
+
+### Alpha correction — supersedes white-mix lightening
+
+The user explicitly rejected mixing white into the original surfaces. Light mode
+now preserves original RGB channels with85% alpha using relative rgb(), retaining
+original theme text/accents. The neutral canvas and chooser are unchanged. Earlier
+white-mix and accent-tint decisions above are historical, superseded proposals.
+Palette rendering was visually reviewed across all choices; the computed Bard
+background was checked against its original source color and alpha. No opacity
+is applied to text or the whole card.
