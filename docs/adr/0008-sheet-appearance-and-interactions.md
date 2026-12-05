@@ -259,3 +259,9 @@ Nine mounted cases passed at390/820/1440, selecting all new filters, intersectin
 inventory search, restoring All, and retaining spell/inspector/appearance checks.
 Desktop and phone action-filter captures reviewed; test browsers closed. All
 requests were mocked. Operator acceptance of the new categories remains pending.
+
+Saving-throw alignment correction: each ability label and roll button now share
+one column; the larger proficiency marker occupies a separate reserved column,
+centered across both rows. Description-list semantics and training indicators
+are retained. Isolated rendered geometry checks passed at390/820/1440, with desktop
+and phone captures reviewed. No rule, roll or resource behavior changed.

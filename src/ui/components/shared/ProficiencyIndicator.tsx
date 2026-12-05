@@ -14,7 +14,7 @@ export default function ProficiencyIndicator({value,label,reason,unavailableDesc
     const display=typeof value==='number'?displays[String(value)]:undefined;
     return <span aria-label={label} data-proficiency={display?String(value):'unavailable'}
         title={display?.description??unavailableDescription??unavailableTitle(reason??'Prepared roll proficiency unavailable')}
-        style={{fontSize:value===1.5?'10px':'inherit',color:display?.color??'var(--text-muted)'}}>
+        style={{fontSize:value===1.5?'10px':undefined,color:display?.color??'var(--text-muted)'}}>
         {display?.glyph??'—'}
     </span>;
 }
