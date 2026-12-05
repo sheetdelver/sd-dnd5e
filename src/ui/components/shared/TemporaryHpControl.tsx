@@ -23,5 +23,5 @@ export default function TemporaryHpControl(){
  if(actor?.derived?.lifecycle?.profile!=='2024'&&!pending)return null;
  const reason=!connected?'Connect to this world to edit temporary HP.':!isOwner?'Current Actor ownership required.':edit?.reason??unavailableTitle(actor?.derived?.hp?.reason)??'Temporary HP editing unavailable for this profile.';
  return <button type="button" disabled={!isOwner||!connected||!ready&&!pending} title={ready?undefined:reason} style={{fontSize:'11px',maxWidth:'100%',whiteSpace:'normal'}}
-  onClick={()=>openModal('temporary-hp',{signature:healthEditSignature(actor),recoveryKey:key,operationId:pending})}>{pending?'Recover temp HP edit':'Edit temp HP'}</button>;
+  onClick={()=>openModal('temporary-hp',{signature:healthEditSignature(actor),recoveryKey:key,operationId:pending})}>{'Edit temp HP'}</button>;
 }

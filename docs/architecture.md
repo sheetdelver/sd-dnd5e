@@ -3674,3 +3674,12 @@ retry. They do not ask players to inspect journals or clear receipts. Confirmed
 callbacks are scoped to the current connection/owner identity. Partial/uncertain
 outcomes stay fenced server-side and are never reported as success or replayed;
 only the UI reference is retired. A new deliberate click creates new intent.
+
+The same helper can wrap module-private reviewed commands. `consumption.preview`
+uses the existing owner-gated planner without creating a journal or rolling; its
+route accepts exactly the same player choices as review. A fresh review is compared
+to displayed costs before execution. The helper persists the server-issued ID
+before execution, retires declined reviews via status and never reuses them as new
+intent. Temporary HP uses this path too; it no longer owns a separate UI recovery
+machine. Rest retains its specialized selection/preview orchestration. No Core
+or public SDK contract changed.

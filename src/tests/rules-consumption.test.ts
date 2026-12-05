@@ -236,6 +236,15 @@ function runtime() {
     const response = await consumptionRoutes.consumption(f.req,{params:Promise.resolve({systemId:'dnd5e',route:['consumption']})}) as {status:number};
     assert.equal(response.status,400);assert.equal(f.calls(),0);
 }
+{
+    const f=runtime(),journal=new CommandJournal(),c=new ConsumptionCommands(journal);
+    let reviews=0;const review=journal.review.bind(journal);journal.review=async(...args)=>{reviews++;return review(...args);};
+    const preview=await c.preview(f.req,'hero','spell','cast','pact');
+    assert.equal(preview.operationId,null);assert.equal(preview.phase,'preview');assert.equal(reviews,0);assert.equal(f.calls(),0);
+    const prepared=await c.review(f.req,'hero','spell','cast','pact');
+    assert.deepEqual(preview.preview.changes,prepared.preview.changes);assert.equal(reviews,1);
+    f.owner(false);await assert.rejects(c.preview(f.req,'hero','spell','cast','pact'),/ownership/);
+}
 console.log('Shared consumption: combined costs, slots, linked resources, depletion, ownership, stale reviews and replay protection PASS');
 
 // Random costs are rolled once, then the combined bill is checked before any write.

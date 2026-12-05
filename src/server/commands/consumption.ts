@@ -21,11 +21,19 @@ function consumption(plan: Readonly<CommandPlan>): ConsumptionPlan {
 }
 export class ConsumptionCommands {
     constructor(private journal: CommandJournal = commandJournal) {}
-    async review(req: ModuleServerRequest, actorId: string, itemId: string, activityId: string, slot: string,weaponChoice = '',castLevel = '', scaling = '',cause = '') {
+    private async prepare(req: ModuleServerRequest, actorId: string, itemId: string, activityId: string, slot: string,weaponChoice = '',castLevel = '', scaling = '',cause = '') {
         const rules = settings(req), actor = await ownedCharacter(req, actorId);
         req.runtime.world!.assertRevision(rules.identity!.contextRevision);
         const prepared = prepareCharacterContext(actor, catalogOptions(rules));
         const preview = planConsumption(prepared.context, prepared.sourceContext, itemId, activityId, slot, prepared.actorIssues,weaponChoice,{},castLevel,scaling,cause);
+        return {actor,preview};
+    }
+    async preview(req: ModuleServerRequest, actorId: string, itemId: string, activityId: string, slot: string,weaponChoice = '',castLevel = '', scaling = '',cause = '') {
+        const {preview}=await this.prepare(req,actorId,itemId,activityId,slot,weaponChoice,castLevel,scaling,cause);
+        return {operationId:null,actorId,phase:'preview',preview,completed:[] as string[]};
+    }
+    async review(req: ModuleServerRequest, actorId: string, itemId: string, activityId: string, slot: string,weaponChoice = '',castLevel = '', scaling = '',cause = '') {
+        const {actor,preview}=await this.prepare(req,actorId,itemId,activityId,slot,weaponChoice,castLevel,scaling,cause);
         if (preview.issues.length || !preview.changes.length && !preview.deletions?.length && !preview.rolls.length) return { operationId: null, actorId, phase: preview.issues.length ? 'unavailable' : 'no-cost', preview, completed: [] as string[] };
         const targets=preview.targets;
         const plan: CommandPlan = { intent: { kind: 'consumption', ...preview } as unknown as Json, fingerprints: { source: characterFingerprint(actor) }, steps: [

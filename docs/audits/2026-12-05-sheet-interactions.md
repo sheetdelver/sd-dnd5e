@@ -51,10 +51,10 @@ by their data/rules or to click Review merely to let the server validate them.
 | --- | --- | --- | --- |
 | Rest: `CatalogRecoveryModal`, recovery route/commands | Review → Apply; retained previous result; Check status / inspected | Automatically loaded Short/Long Rest summary; class Hit Dice selection and healing options; Take Rest once | Implemented reference plus selectable dice refinement; isolated checks recorded in ADR |
 | Hit Dice, death saves: `HitDieControl`, `DeathSaveControl` | Status button and “I have checked” replace ordinary action | Spend die / Roll save; automatic refresh and reconciliation | Implemented shared automatic reconciliation |
-| HP: `CatalogDamageModal`, `TemporaryHpModal`, `TemporaryHpControl` | Generic component editor; separate temp-HP review pipeline; status/inspection prompts | Heal/Damage with amount and relevant advanced inputs; direct temp-HP edit | Consolidate command handling before layout polish |
-| Casting/resources: `CatalogConsumptionModal`, `CatalogView` | Simple Cast/Use is direct, but advanced choices lead to Review → Apply and manual recovery | Relevant level/resource choices and one Cast/Use button; costs visible before commit | Preserve accepted quick casts; simplify remaining flows |
+| HP: `CatalogDamageModal`, `TemporaryHpModal`, `TemporaryHpControl` | Generic component editor; separate temp-HP review pipeline; status/inspection prompts | Heal/Damage with amount and relevant advanced inputs; direct temp-HP edit | Implemented shared HP/temp-HP commands; layout polish separate |
+| Casting/resources: `CatalogConsumptionModal`, `CatalogView` | Simple Cast/Use is direct, but advanced choices lead to Review → Apply and manual recovery | Relevant level/resource choices and one Cast/Use button; costs visible before commit | Implemented automatic costs and one Cast/Use action |
 | Inventory: `CatalogInventoryModal` | Pending move/edit/transfer can hijack entire dialog; Check inventory / inspected | Add/Move/Save/Transfer/Remove with meaningful destination/quantity choices | Implemented shared handling; removal/transfer semantics retained |
-| Linked spells: `CatalogSpellCacheModal` | Load/refresh/replacement steps expose cache maintenance | Resolve required linked content automatically where possible; meaningful replacement consent only | Separate prerequisite loading from player action |
+| Linked spells: `CatalogSpellCacheModal` | Load/refresh/replacement steps expose cache maintenance | Resolve required linked content automatically where possible; meaningful replacement consent only | Linked loading/refresh runs on opening; replacement consent retained |
 | Effects/responses: `ActivityEffectControl`, `ActivityResponseControl` | Refresh preview/status; raw unavailable reasons | Target/profile/level where needed, then Apply/Roll | Implemented automatic previews and shared handling |
 | Enchantments: `CatalogEnchantmentModal` | Refresh linked profiles/status; repeated configuration | Pick eligible target/profile, then Apply/Remove | Shared handling implemented; grants/removal consent preserved |
 | Forms: `FormControl` | Apply then status; resource spending separate | Select form and apply; show genuine unsupported behavior | Shared cleanup implemented; combined costs still require explicit server support |
@@ -108,3 +108,24 @@ retry. Real inventory dialogs were inspected at390/1100px with mocked transport.
 No native character mutation was performed. Rest was accepted by the operator;
 this does not imply native acceptance for all remaining action families.
 Reviewed costs, temporary HP and diagnostic separation remain the next steps.
+
+## Reviewed-resource checkpoint
+
+The shared action helper also supports server-issued review IDs: prepare, retain
+that ID, compare the displayed choices, then execute once. A changed plan retires
+its unused review internally and displays current choices; it never silently
+accepts unexpected costs. Ordinary quick Cast/Use remains inline. Advanced dialogs
+load a read-only cost preview automatically and submit once, including visible
+random costs and item deletion. The new module-private consumption preview uses
+the same owner-gated planner without a journal, roll or game write. Temporary HP
+now uses the shared helper and a single Save, replacing its separate state machine.
+Linked spell load/refresh starts automatically after its sheet action; replacing an
+edited spell still needs explicit consent. No attack/target-effect actions are
+implicitly combined with resource spending.
+
+Consumption and temporary-HP server regressions pass, including zero-write
+preview ownership, random-cost affordability, field preservation and stale/lost
+write fences. Mounted temporary-HP Save/lost-reply cases and9 full sheet workflows
+pass. Unexpected combined costs display before execution; ordinary casts open no
+modal; lost replies reconcile automatically. All transport is mocked. Diagnostic
+separation is the remaining selected checkpoint; native operator checks remain.

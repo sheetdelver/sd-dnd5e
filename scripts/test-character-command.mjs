@@ -60,6 +60,15 @@ try{
  assert.equal(await page.evaluate(()=>localStorage.length),1);
  await page.evaluate(()=>{window.commandFixture.mode='normal';});await page.getByRole('button',{name:'Try again'}).click();await settle();
  assert.equal(await page.evaluate(()=>window.commandFixture.calls.filter(row=>row.action==='apply').length),1);
+ // Temporary HP uses the same lifecycle around server-issued review IDs.
+ for(const mode of ['normal','lost']){
+  await reset();await page.evaluate(mode=>{const f=window.commandFixture;f.mode=mode;f.temporary=true;f.actor.derived.hp={temp:5,temporaryEdit:{status:'ready',value:5}};f.render();},mode);
+  await page.getByLabel('New temporary HP').fill('8');
+  assert.equal(await page.evaluate(()=>window.commandFixture.calls.length),0,'Typing/opening temporary HP writes nothing');
+  await page.getByRole('button',{name:'Save',exact:true}).click();await page.getByRole('dialog').waitFor({state:'detached'});
+  assert.deepEqual(await page.evaluate(()=>window.commandFixture.calls.map(row=>row.action)),mode==='normal'?['review','execute']:['review','execute','status']);
+  assert.equal(await page.evaluate(()=>localStorage.length),0);
+ }
  // Inventory exercises the same helper with the real multi-command modal.
  for(const width of [390,1100]){
   await reset();await page.setViewportSize({width,height:850});await page.evaluate(()=>{const f=window.commandFixture;f.inventory=true;f.render();});

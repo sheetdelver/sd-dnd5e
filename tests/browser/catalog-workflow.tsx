@@ -26,6 +26,7 @@ const fixture = {
     consumptionMode: 'simple',
     operations: [] as Array<Record<string, any>>,
     consumptionPreview: null as any,
+    consumptionExecuted:false,
     actor: null as PreparedActorData | null,
     worldId: 'appearance-world',
     writes: [] as string[],
@@ -72,12 +73,14 @@ const sdk = createMockSdkContext({moduleId: 'dnd5e', overrides: {
         if (url !== '/api/modules/dnd5e/consumption') throw Error('Unexpected server request');
         const body = JSON.parse(String(init?.body)); fixture.operations.push(body);
         if (body.action === 'review' && fixture.holdCast) await new Promise<void>(resolve => {fixture.releaseCast = () => {fixture.holdCast=false;resolve();};});
-        if (body.action === 'review') fixture.consumptionPreview = {
+        if (body.action === 'review') fixture.consumptionExecuted=false;
+        if (body.action === 'review'||body.action==='preview') fixture.consumptionPreview = {
             label: fixture.consumptionMode === 'limited' ? 'Granted healing' : 'Context spell', slot: body.slot, itemId: body.itemId, activityId: body.activityId,
             changes: [fixture.consumptionMode === 'limited' ? {itemId:body.itemId,path:'system.uses.spent',before:0,after:1,label:'Uses'} : {itemId:null,path:`system.spells.${body.slot}.value`,before:3,after:2,label:'Slots'},
                 ...(fixture.consumptionMode === 'complex' ? [{itemId:body.itemId,path:'system.uses.spent',before:0,after:1,label:'Uses'}] : [])],
             deletions:[],rolls:[],issues:[],targets:[null],weaponChoice:''
         };
+        if (body.action === 'execute')fixture.consumptionExecuted=true;
         if (body.action === 'execute' && fixture.consumptionMode === 'lost') throw Error('Lost acknowledgement');
         if (body.action === 'execute' && fixture.consumptionMode === 'limited') {
             const actor=fixture.actor! as any;
@@ -85,8 +88,8 @@ const sdk = createMockSdkContext({moduleId: 'dnd5e', overrides: {
             for(const action of spell.related??[])if(action.consumption?.quick)action.consumption.quick.available=false;
             fixture.render({...actor});
         }
-        return new Response(JSON.stringify({operation:{operationId:'cast-fixture',actorId:body.actorId,
-            phase:body.action === 'review' ? 'reviewed' : 'confirmed',preview:fixture.consumptionPreview,completed:body.action === 'review' ? [] : [body.actorId]}}),{status:200});
+        return new Response(JSON.stringify({operation:{operationId:body.action==='preview'?null:'cast-fixture',actorId:body.actorId,
+            phase:body.action==='preview'?'preview':body.action === 'review' ? 'reviewed' : body.action==='status'&&!fixture.consumptionExecuted?'rejected-zero-write':'confirmed',preview:fixture.consumptionPreview,completed:body.action === 'review' ? [] : [body.actorId]}}),{status:200});
     },
 }});
 const originalMutate = sdk.documents.mutate.bind(sdk.documents);

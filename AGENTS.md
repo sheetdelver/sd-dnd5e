@@ -109,8 +109,8 @@ belong to players; review/status/receipt/inspection bookkeeping does not. Rest i
 the first implemented reference, now with selectable per-class Hit Dice and
 world-edition Long Rest recovery. Daily/max-HP options are contextual; server rules
 remain authoritative. Shared one-action handling now reconciles internally across inventory/HP/forms/
-effects and related controls. Reviewed costs, temporary HP and diagnostic
-separation remain open. This supersedes the earlier resource-prompt deferral. No new
+effects and related controls. Reviewed costs and temporary HP now use one action with shared internal
+reconciliation. Developer diagnostic presentation remains open. This supersedes the earlier resource-prompt deferral. No new
 coverage claim.
 
 ## Current UI refinement

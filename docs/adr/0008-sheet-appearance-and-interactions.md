@@ -399,3 +399,15 @@ incomplete results are visibly unsuccessful, never replayed. Server journals,
 permissions and rules remain unchanged. Effect/profile previews refresh internally;
 only actual read failures expose a retry. Mounted shared lifecycle and phone/desktop
 inventory checks passed with mocked SDK transport; native acceptance is separate.
+
+### Reviewed costs and temporary HP
+
+Advanced resource dialogs now load costs automatically and use one Cast/Use action.
+A read-only consumption preview shares the authorized planner; fresh review is
+compared to displayed costs before execution. Unexpected costs remain visible and
+require a deliberate action, not a technical Review/Apply sequence. Random rolls
+and destructive costs stay explicit. The shared command helper retains server-issued
+review IDs and reconciles lost replies without replay; temporary HP reuses it for
+one Save. Linked spell prerequisites resolve on opening, with replacement consent
+preserved. Consumption/temp-HP backend and mounted workflows pass; native
+acceptance and diagnostic presentation remain separate.

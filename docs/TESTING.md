@@ -160,3 +160,9 @@ single dispatch/double click, lost/non-JSON replies, missing receipts, partial a
 uncertain outcomes, close/reopen while pending, old world/user/ownership results,
 status-only retry and current recipient refresh. Phone/desktop screenshots are
 written to its printed temporary directory. Browsers close in `finally`.
+
+Reviewed-resource fixtures now check read-only preview creates no journal/write,
+then matches the authoritative review, and denies nonowners. Mounted workflow
+covers complex-cost display followed by one Cast, automatic lost acknowledgement
+recovery and no modal during simple casting. The command runner includes real
+temporary-HP Save with server-issued review identity and lost execute reply.
