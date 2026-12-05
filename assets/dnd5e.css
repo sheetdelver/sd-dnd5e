@@ -940,9 +940,9 @@
 /* ADR-0008: original shared sheet frames and play controls. Appearance is character-owned. */
 .sdk-module--dnd5e [data-appearance="light"] {
     --surface-bg: #f2efe8;
-    --surface-card: #fffdf8;
-    --surface-elevated: #e9e5dc;
-    --surface-header: #e5e0d6;
+    --surface-card: color-mix(in srgb, var(--theme-border) 18%, #fffdf8);
+    --surface-elevated: color-mix(in srgb, var(--theme-border) 26%, #fffdf8);
+    --surface-header: color-mix(in srgb, var(--theme-border) 12%, #fffdf8);
     --text-primary: #23252b;
     --text-secondary: #545760;
     --text-muted: #626570;
@@ -969,6 +969,10 @@
     --block-shadow: 0 2px 5px #0002;
     background: linear-gradient(135deg, var(--theme-glow), transparent 42%), var(--surface-bg);
     line-height: 1.45;
+}
+/* Light mode keeps color inside panels, not across the sheet canvas. */
+.sdk-module--dnd5e .dnd-character-sheet[data-appearance="light"] {
+    background: var(--surface-bg);
 }
 .sdk-module--dnd5e .dnd-character-sheet .block-card {
     position: relative;
@@ -1065,6 +1069,8 @@
     border: 1px solid var(--theme-border); border-radius: 10px 3px; cursor: pointer;
     font: 600 12px var(--font-body);
 }
+/* The preview tile is itself a panel, so show the light panel tint too. */
+.sdk-module--dnd5e .dnd-theme-choice[data-appearance="light"] { background: var(--surface-card); }
 .sdk-module--dnd5e .dnd-theme-choice[aria-pressed="true"] { outline: 3px solid var(--theme-primary); outline-offset: 2px; }
 .sdk-module--dnd5e .dnd-theme-preview {
     display: grid; justify-items: center; gap: 3px; min-width: 66px; padding: 9px 12px;

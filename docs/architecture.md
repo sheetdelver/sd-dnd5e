@@ -13,7 +13,8 @@ public SDK Actor mutations, which preserve permission checks and reject failures
 A failed save remains visible without changing the selected theme or falling back
 to a global browser setting. Late saves cannot update another displayed character.
 Other legacy sheet settings retain their existing behavior. Theme default preserves
-the class surface; Light and Dark override only that character's surface.
+the class surface; Light and Dark override only that character's surface. Light uses class-tinted
+panels and controls on a neutral sheet canvas, without a page-wide theme gradient.
 
 No generic D&D Settings tab is registered for character appearance. SDK settings
 panels remain available for future genuinely general D&D settings; there is no

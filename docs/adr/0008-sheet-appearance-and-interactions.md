@@ -100,3 +100,12 @@ Druid olive and Monk sky blue remain. Updated accents, borders, glow and tinted
 surfaces together; saved class theme IDs are unchanged. Reviewed the actual CSS
 rendered across all twelve choices in theme-default, light and dark surfaces.
 No behavioral changes or additional rules tests are needed for these color values.
+
+
+### Light surface treatment
+
+Light mode now uses visible class-tinted panel, control and header fills instead
+of relying on thin colored borders. The main sheet canvas remains neutral and
+has no theme-glow gradient. Preview tiles show the same panel fill. Reviewed all
+class previews and confirmed the light canvas resolves to the neutral background
+with no background image. Character preference storage is unchanged.
