@@ -1,4 +1,5 @@
 import { contextLabel } from './action-context';
+import { ACTION_FILTERS } from './section-filters';
 import type { RuleGroup, RuleSection } from '../model';
 
 const FIELDS: Record<string, string[]> = {
@@ -9,7 +10,6 @@ const FIELDS: Record<string, string[]> = {
     'spells/shared': ['prepared', 'time', 'range', 'target', 'uses'],
     'feats/shared': ['origin', 'uses', 'recovery'],
 };
-const ACTION_GROUPS: Record<string, string> = { attack: 'Attacks', damage: 'Damage', heal: 'Healing', save: 'Saving throws', utility: 'Utility', enchant: 'Enchantments', cast: 'Granted spells', forward: 'Linked actions' };
 const usable = (cell: RuleSection['cells'][number]) => cell.state !== 'missing' && cell.value !== 'No configured limit';
 
 /** Contextual health display over evaluated values; roll eligibility stays in session rules. */
@@ -47,7 +47,13 @@ export function attachListPresentation(groups: RuleGroup[]): void {
             const level = section.cells.find(cell => cell.id === 'level')?.value;
             order = typeof level === 'number' ? level : 99;
             label = typeof level !== 'number' ? 'Other spells' : level === 0 ? 'Cantrips' : `Level ${level}`;
-        } else if (group.id === 'activities') label = String(section.cells.find(cell => cell.id === 'time')?.value ?? ACTION_GROUPS[section.ruleId.split('/')[1]] ?? 'Other actions');
+        } else if (group.id === 'activities') {
+            // The first matching filter owns the row in All: attacks precede
+            // their action economy. Overlapping filters still find that row.
+            order = ACTION_FILTERS.findIndex(([id]) => id !== 'all' && section.filterTags?.includes(id));
+            if (order < 0) order = ACTION_FILTERS.findIndex(([id]) => id === 'other');
+            label = ACTION_FILTERS[order][1];
+        }
         else if (type === 'classes' || type === 'subclasses') label = 'Classes';
         else if (type === 'species') label = 'Species';
         else if (type === 'backgrounds') label = 'Background';

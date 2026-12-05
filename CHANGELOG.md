@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Match action/filter ordering
+
 - Respect saved roll audience
 - Add manual sheet totals
 

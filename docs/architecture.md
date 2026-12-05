@@ -68,6 +68,10 @@ commands. Filters are local to the mounted tab, with no Actor preference writes.
 Shared evaluators provide action-economy, attack, limited-resource and feature-origin
 facets. Categories can overlap (for example, an attack may be a bonus action).
 Limited Use includes configured costs and bounded use pools, even when exhausted.
+Actions list groups use the same order and labels as the filter definitions. Each
+row appears once under its first matching category, putting Attack before Action,
+Bonus Action, Reaction, Other and Limited Use. Overlapping filters still include
+the row; this changes neither its action cost nor its resource behavior.
 Explicit feat types take precedence over class/species grant roots, preserving
 feats selected through class advancement. Inventory Equipment means equipped gear;
 Backpack means remaining carried inventory, including containers/contents;

@@ -290,3 +290,11 @@ manual totals without duplicate modifiers. The checks caught an opening-time
 Public Roll flash; reading the preference during dialog initialization corrected
 it before acceptance. Desktop/phone manual-input captures reviewed; test browsers
 closed. Native chat delivery and operator acceptance remain unverified here.
+
+
+Action ordering correction: group labels/order now come from the same filter
+definitions, replacing activation-text grouping with source-order ties. Attack
+comes first, followed by Action, Bonus Action, Reaction, Other and Limited Use.
+Rows belong to their first matching group and remain discoverable in overlapping
+filters, without duplication or changes to action costs. Shared presentation/facet
+checks passed; rendered group ordering checked at390/820/1440.
