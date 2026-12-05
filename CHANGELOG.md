@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Respect saved roll audience
+- Add manual sheet totals
+
 - Add sheet-wide category filters
 - Add spell filters/counters
 - Add direct slot toggles

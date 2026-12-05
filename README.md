@@ -14,6 +14,7 @@ Support is still in development.
 - Activity checks, saves and permanent effects for owned characters, with casting-level choices and linked profiles.
 - Skill/tool checks with ability, combined-training and travel-pace choices.
 - Ability checks, saves, attacks and damage/healing rolls with weapon, ammunition and cast-level/critical choices.
+- Saved roll audience and manual final totals for ordinary sheet rolls.
 - Damage/healing and maximum-HP adjustments, death saves, hit dice and spell-slot controls.
 - Hit-die healing, reviewed activity costs/recovery and short/long rest recovery and local effect expiry.
 - Item descriptions, artwork, effects, container movement/capacity and condition inspection.

@@ -265,3 +265,28 @@ the label and bonus right and was rejected in review. Both now center on the ful
 tile, with the larger proficiency marker absolutely positioned at the upper left.
 Description-list semantics and training indicators are retained. Isolated rendered
 geometry checks passed at390/820/1440. No rule, roll or resource behavior changed.
+
+
+### Roll dialog audience and manual input
+
+Operator review found D&D's custom configuration dialog hardcoded Public Roll and
+omitted manual input. The dialog now reads/writes the same browser preference as
+Core's SDK roller. It keeps D&D's prepared ability/weapon/scaling/critical fields,
+which the generic SDK modal cannot currently render. Execution/chat remain shared
+Core services; no separate dice transport or engine is introduced.
+
+Ordinary catalog rolls offer a clearly labeled manual final total. The module
+adapter first validates the current supported descriptor and choices, then reports
+the numeric constant as Manual total, without adding bonuses or rolling dice.
+Empty/non-finite values and unsupported choices cannot bypass the normal gates.
+Journaled death saves and activity responses retain their execution contracts;
+a final total cannot substitute for the natural die needed by death-save outcomes.
+Initiative's existing SDK manual total remains unchanged. No new rule-coverage
+claim, Core change or compatibility/version increase.
+
+Verification: shared roll regressions and548-file typing passed. Nine isolated
+mounted cases passed at390/820/1440, including inherited/persisted audience and
+manual totals without duplicate modifiers. The checks caught an opening-time
+Public Roll flash; reading the preference during dialog initialization corrected
+it before acceptance. Desktop/phone manual-input captures reviewed; test browsers
+closed. Native chat delivery and operator acceptance remain unverified here.

@@ -20,6 +20,12 @@ prints selection without execution. Playwright is an optional development tool,
 never an application dependency. The browser seam does not prove host routing,
 SDK sanitization, server authorization or native Foundry behavior.
 
+The roll workflow verifies the saved Core audience on opening/reopening, audience
+persistence, empty manual input rejection, and final totals without double-counting
+bonuses. `src/tests/rules-rolls.test.ts` also checks invalid manual values, unsupported
+profiles/choices and stale lifecycle rejection at the adapter boundary. Browser
+requests are mocked; native chat delivery remains an operator check.
+
 ## What to test
 
 - Shared catalog calculations: a representative valid result, the relevant

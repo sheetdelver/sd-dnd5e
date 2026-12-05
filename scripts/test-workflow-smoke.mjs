@@ -200,12 +200,31 @@ try {
    if(row.id==='unknown-mechanics')assert.equal(await button.isDisabled(),true,'Unresolved check bonus stays unavailable');
    else {
     const count=await page.evaluate(()=>window.catalogFixture.calls.length);
+    await page.evaluate(()=>localStorage.setItem('sheetdelver_roll_mode','gmroll'));
     await button.click();await page.getByRole('dialog').waitFor();
-    await page.getByRole('dialog').getByRole('button',{name:'Normal',exact:true}).click();
+    const rollDialog=page.getByRole('dialog');
+    assert.equal(await rollDialog.getByLabel('Roll Mode',{exact:true}).inputValue(),'gmroll','Dialog inherits Core selected audience');
+    await rollDialog.getByLabel('Roll Mode',{exact:true}).selectOption('selfroll');
+    await rollDialog.getByRole('button',{name:'Normal',exact:true}).click();
     await page.waitForFunction(n=>window.catalogFixture.calls.length===n+1,count);
     const call=await page.evaluate(()=>window.catalogFixture.calls.at(-1));
     assert.equal(call.type,'catalog-check');assert.equal(call.key,'ability:wis');assert.ok(call.formula);
+    assert.equal(call.options.rollMode,'selfroll');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('sheetdelver_roll_mode')),'selfroll');
     await page.getByRole('dialog').waitFor({state:'hidden'});
+    await button.click();await rollDialog.waitFor();
+    assert.equal(await rollDialog.getByLabel('Roll Mode',{exact:true}).inputValue(),'selfroll','Reopened dialog retains audience');
+    await rollDialog.getByLabel('Situational bonus',{exact:true}).fill('3');
+    await rollDialog.getByRole('button',{name:'Manual Input',exact:true}).click();
+    assert.equal(await rollDialog.getByRole('button',{name:'Send Result',exact:true}).isDisabled(),true,'Empty input is not zero');
+    await rollDialog.getByLabel('Final total',{exact:true}).fill('19');
+    await page.screenshot({path:join(out,`${width}-${row.id}-manual-roll.png`),fullPage:true});
+    await rollDialog.getByRole('button',{name:'Send Result',exact:true}).click();
+    await page.waitForFunction(n=>window.catalogFixture.calls.length===n+2,count);
+    const manualCall=await page.evaluate(()=>window.catalogFixture.calls.at(-1));
+    assert.equal(manualCall.formula,'19');assert.equal(manualCall.options.manualValue,19);
+    assert.equal(manualCall.options.rollMode,'selfroll');assert.equal(manualCall.options.situationalBonus,undefined);
+    await rollDialog.waitFor({state:'hidden'});
    }
    evidence.push({id:row.id,width,tabs:8,persistentStatistics:true,rollAvailable:row.id!=='unknown-mechanics'});
    if(row.id==='martial'){

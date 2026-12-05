@@ -318,6 +318,21 @@ export class DnD5eAdapter extends BaseSystemAdapter {
         // A retained catalog is presentation data, not permission to roll after
         // the native rules context becomes unavailable. All entry points agree.
         if (lifecycle?.status !== 'supported') return null;
+        // Manual input is a reported final total, not a replacement formula or
+        // a natural die. Only ordinary catalog rolls support it; journaled
+        // death-save/activity outcomes retain their own execution contracts.
+        if (_options && Object.hasOwn(_options, 'manualValue')) {
+            const { manualValue, ...options } = _options;
+            if (!['catalog-check', 'catalog-formula'].includes(type)
+                || typeof manualValue !== 'number' || !Number.isFinite(manualValue)
+                || Math.abs(manualValue) > Number.MAX_SAFE_INTEGER
+                || options.situationalBonus !== undefined
+                || options.advantage !== undefined && options.advantage !== 'normal') return null;
+            const resolved = this.getRollData(actor, type, key, options);
+            if (!resolved) return null;
+            return { formula: String(manualValue), label: `${resolved.label} (Manual total)`,
+                flags: { dnd5e: { isManual: true } } };
+        }
         if (type === 'catalog-formula') {
             const roll = findFormulaRoll(actor.derived.catalogCharacter as CharacterRulesModel | undefined, key);
             const formula = roll && formulaRoll(roll, _options);

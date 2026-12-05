@@ -92,6 +92,26 @@ Details retains all original cells. Condition previews show active and unresolve
 entries, including levels; excluded/immune entries remain inspectable. No display
 selection changes preparation, authorization, resource spending or stored data.
 
+## Roll configuration and manual totals
+
+The D&D sheet retains its configuration dialog for prepared ability, weapon,
+scaling and critical choices. Core's generic SDK RollDialog lacks those extension
+fields. Both use Core's `sheetdelver_roll_mode` browser preference; D&D reads it
+when opening and saves audience changes. Invalid/missing storage falls back to
+Public Roll. There is no additional preference store or Foundry connection.
+
+Ordinary catalog checks and damage/healing formulas accept Manual Input as a final
+total, including modifiers. The adapter validates the current lifecycle, descriptor
+and selected choices before returning a numeric constant with a Manual total label
+and `dnd5e.isManual` flag. No dice or additional bonuses are applied. Core's existing
+authorized actor-roll route posts it to chat using the selected audience. Non-finite
+values, unknown choices, formula injection and unsupported descriptors are rejected.
+
+Automated death-save and activity-response journal commands do not expose this
+final-total input: their outcome contracts remain separate, and a total does not
+supply the natural die required for death saves. HUD initiative retains its existing
+SDK manual-final-total contract. No Core/SDK contract or compatibility floor changes.
+
 ## Current rules architecture
 
 
