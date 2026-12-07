@@ -9,9 +9,9 @@ export const consumptionRoutes: ModuleRouteTable = {
         try {
             const body = record(await req.json()), action = body.action;
             if(action==='roll-follow-through'){
-                const fields=['action','actorId','operationId','key','options'];
-                if(Object.keys(body).length!==fields.length||Object.keys(body).some(key=>!fields.includes(key))||['actorId','operationId','key'].some(key=>typeof body[key]!=='string')||!body.options||typeof body.options!=='object'||Array.isArray(body.options))throw new SdkError('validation','Exact use and roll choices required');
-                return json({operation:await useFollowThroughCommands.roll(req,String(body.actorId),String(body.operationId),String(body.key),record(body.options))});
+                const fields=['action','actorId','operationId','key','options',...(Object.hasOwn(body,'invocationId')?['invocationId']:[])];
+                if(Object.keys(body).length!==fields.length||Object.keys(body).some(key=>!fields.includes(key))||['actorId','operationId','key'].some(key=>typeof body[key]!=='string')||Object.hasOwn(body,'invocationId')&&typeof body.invocationId!=='string'||!body.options||typeof body.options!=='object'||Array.isArray(body.options))throw new SdkError('validation','Exact use and roll choices required');
+                return json({operation:await useFollowThroughCommands.roll(req,String(body.actorId),String(body.operationId),String(body.key),record(body.options),body.invocationId as string|undefined)});
             }
             const preparing=action==='preview'||action==='review';
             const keys = preparing ? ['action', 'actorId', 'itemId', 'activityId', 'slot',...['weaponChoice','castLevel','scaling','cause'].filter(key=>Object.hasOwn(body,key))] : ['action', 'actorId', 'operationId'];

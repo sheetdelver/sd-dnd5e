@@ -465,3 +465,20 @@ slot and free casting), the full affected consumption suite, explicit typing and
 nine responsive fixtures. This partially implements AF-03. Automatic original-hit
 association, other additional-damage families, required-effect composition and
 recurring/retarget flows remain separate. Deferred lifecycle boundaries stand.
+
+
+## December 7 — AF-05 repeat-damage checkpoint
+
+Qualified 2024 Hex/Hunter's Mark casts retain their explicit cost-free bonus-damage
+activity in the current-use panel. Each deliberate roll has its own idempotent
+child receipt; the cast is not repeated and no further slot is consumed. Critical
+uses the shared formula compiler. Changed source/cost declarations and world
+transitions invalidate later rolls; lost replies are not automatically replayed.
+No target-save workflow is imposed on the caster.
+
+This partially addresses repeat use, not automatic active-mark tracking. The panel
+states that the spell's continued activity is resolved at the table. Move/retarget
+cost declarations are verified slot-free but target application, concentration,
+expiry, target death and dependency cleanup remain deferred/separate. Explicit
+native source fixtures, the complete consumption regression and responsive browser
+cases cover this checkpoint. Core/SDK contracts and live actors are unchanged.

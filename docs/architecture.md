@@ -3859,3 +3859,29 @@ attempt, marks only the chosen roll as rolled, and leaves dismissal/reconnect
 behavior unchanged. These are module-internal descriptors, not SDK changes.
 This does not add automated attack association, scene targets, recurrent damage,
 timed/concentration processing or a generic required-effect executor.
+
+
+### Repeat bonus damage (AF-05)
+
+The supported 2024 Hex/Hunter's Mark initial utility cast can retain the explicitly
+cost-free bonus-damage activity in its transient use panel. The mapping requires
+the canonical identifier/edition, the single matching unscaled damage part, and
+an empty current cost plan. It does not infer relationships from names. Moving a
+mark is not an initial cast and does not create this continuation. No source or
+recipient effect is changed by rolling.
+
+A repeatable roll requires a fresh `invocationId` (128-bit random hexadecimal or
+UUIDv4) at the existing module `roll-follow-through` route. Its child journal key
+includes that identity. Retries of the same event cannot roll twice; a later
+explicit roll has another identity. Non-repeatable rolls reject this parameter,
+so it cannot bypass single-use damage alternatives. Fresh ownership, paid context,
+current free-cost qualification, descriptor and world checks apply before each
+new event. The browser uses getRandomValues so local HTTP does not depend on the
+secure-context-only randomUUID method. It re-enables the control only after a
+confirmed roll; an uncertain reply stays blocked without automatic retry.
+
+This panel is a shortcut for table-resolved uses, not an authoritative active-spell
+or target record. The player determines qualifying hits and whether the spell is
+still active. Dismissal or identity/disconnection clears it. Concentration, expiry,
+retargeting, target death, automatic damage application and scene/NPC permissions
+remain unchanged. Other families retain existing ordinary controls.

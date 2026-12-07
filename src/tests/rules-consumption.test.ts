@@ -1,3 +1,4 @@
+import repeatSources from './fixtures/repeat-damage-2024.json';
 import smiteSource from './fixtures/divine-smite-2024.json';
 import activityLimitNative from '../../docs/audits/evidence/2026-12-01-activity-scaling-limits.json';
 import activityCostNative from '../../docs/audits/evidence/2026-12-01-activity-cost-context.json';
@@ -736,3 +737,41 @@ console.log('Divine Smite free use, changed sibling costs and edition isolation 
  assert.match(formula,/3d8/);assert.equal(spell.system.uses.spent,1);assert.equal(JSON.stringify(s.system.spells),slots);
 }
 console.log('Persisted forwarding: ordinary slot and free-use alternatives stay in their own payment groups PASS');
+
+
+// Repeat bonus damage uses new roll receipts, not another initial cast/payment.
+{
+ const {randomUUID}=await import('node:crypto');const {UseFollowThroughCommands}=await import('../server/commands/use-follow-through');
+ for(const fixture of repeatSources){
+  const f=runtime(),s=f.actor() as any,j=new CommandJournal(),costs=new ConsumptionCommands(j),uses=new UseFollowThroughCommands(j);
+  const spell:any={...structuredClone(fixture),system:{...structuredClone(fixture.system),method:'spell',sourceItem:'class:wizard'}};s.items.push(spell);
+  const initial=Object.entries(spell.system.activities).find(([,raw])=>{const a=raw as any;return a.type==='utility'&&a.consumption.spellSlot!==false;})![0];
+  const moving=Object.entries(spell.system.activities).find(([,raw])=>{const a=raw as any;return a.type==='utility'&&a.consumption.spellSlot===false;})![0];
+  const review=await costs.review(f.req,'hero',spell._id,initial,'spell1');assert.equal(review.phase,'reviewed');
+  const next=review.preview.followThrough!.rolls[0];assert.equal(next.repeatable,true);assert.ok(next.formula&&!next.roll);
+  await costs.execute(f.req,'hero',review.operationId!);const writes=f.calls();let rolled=0,formula='';
+  f.req.runtime.rolls={roll:async(value:string)=>{rolled++;formula=value;return {formula:value,total:4};}} as any;
+  await assert.rejects(uses.roll(f.req,'hero',review.operationId!,next.key,{}),/roll identity/);
+  const first=randomUUID().replaceAll('-','');await uses.roll(f.req,'hero',review.operationId!,next.key,{},first);assert.match(formula,/1d6/);
+  await uses.roll(f.req,'hero',review.operationId!,next.key,{},first);assert.equal(rolled,1);
+  await uses.roll(f.req,'hero',review.operationId!,next.key,{damageMode:'critical'},randomUUID());assert.match(formula,/2d6/);assert.equal(rolled,2);assert.equal(f.calls(),writes);
+  const move=await costs.preview(f.req,'hero',spell._id,moving,'');assert.equal(move.preview.changes.length,0);assert.equal(move.preview.followThrough,undefined,'Moving a mark is not another initial cast');
+  spell.system.activities[next.key.split(':')[2]].consumption.spellSlot=true;
+  await assert.rejects(uses.roll(f.req,'hero',review.operationId!,next.key,{},randomUUID()),/changed|unavailable/);assert.equal(rolled,2);
+ }
+}
+console.log('Hex/Mark: initial spend, repeat and critical damage, receipt idempotency, changed costs and free retarget costs PASS');
+
+{
+ const {randomUUID}=await import('node:crypto');const {UseFollowThroughCommands}=await import('../server/commands/use-follow-through');
+ const f=runtime(),s=f.actor() as any,j=new CommandJournal(),costs=new ConsumptionCommands(j),uses=new UseFollowThroughCommands(j);
+ const spell:any={...structuredClone(repeatSources[0]),system:{...structuredClone(repeatSources[0].system),method:'spell',sourceItem:'class:wizard'}};s.items.push(spell);
+ const initial=Object.entries(spell.system.activities).find(([,raw])=>{const a=raw as any;return a.type==='utility'&&a.consumption.spellSlot!==false;})![0];
+ const review=await costs.review(f.req,'hero',spell._id,initial,'spell1');await costs.execute(f.req,'hero',review.operationId!);const next=review.preview.followThrough!.rolls[0];
+ const id=randomUUID();let rolls=0;f.req.runtime.rolls={roll:async()=>{rolls++;throw Error('Lost repeat reply');}} as any;
+ assert.equal((await uses.roll(f.req,'hero',review.operationId!,next.key,{},id)).phase,'uncertain');
+ assert.equal((await uses.roll(f.req,'hero',review.operationId!,next.key,{},id)).phase,'uncertain');assert.equal(rolls,1);
+ (f.world().identity as {runtimeEpoch:number}).runtimeEpoch++;
+ await assert.rejects(uses.roll(f.req,'hero',review.operationId!,next.key,{},randomUUID()),/different world context/);assert.equal(rolls,1);
+}
+console.log('Repeat damage uncertain replies and world transition remain fenced PASS');

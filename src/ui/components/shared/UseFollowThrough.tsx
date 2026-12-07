@@ -18,10 +18,13 @@ export default function UseFollowThrough({operationId,plan,onClose}:{operationId
         if(!active||attempted.current.has(active.choiceGroup??active.key)||!sdk?.isConnected)return;
         const key=active.key,stateKey=active.choiceGroup??key;attempted.current.add(stateKey);setStates(rows=>({...rows,[key]:'Sending…'}));
         try{
-            const response=await sdk.fetchWithAuth('/api/modules/dnd5e/consumption',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'roll-follow-through',actorId:actor!._id,operationId,key,options:{...options,...active.options}})});
+            const response=await sdk.fetchWithAuth('/api/modules/dnd5e/consumption',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'roll-follow-through',actorId:actor!._id,operationId,key,...(active.repeatable?{invocationId:Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('')}:{}),options:{...options,...active.options}})});
             const data=await response.json();
             if(!response.ok||data.operation?.actorId!==actor!._id||data.operation?.phase!=='confirmed')throw Error('The roll could not be confirmed. It has not been repeated.');
-            if(live.current)setStates(rows=>({...rows,[key]:'Rolled'}));
+            if(live.current){
+                if(active.repeatable){attempted.current.delete(stateKey);setStates(rows=>{const next={...rows};delete next[key];return next;});}
+                else setStates(rows=>({...rows,[key]:'Rolled'}));
+            }
         }catch{
             if(live.current){setStates(rows=>({...rows,[key]:'Unconfirmed'}));setMessage('The roll could not be confirmed. It has not been repeated; any completed resource spending remains.');}
         }
@@ -30,7 +33,7 @@ export default function UseFollowThrough({operationId,plan,onClose}:{operationId
     const fields=descriptor?[...(descriptor.choices?[{...descriptor.choices,options:descriptor.choices.options.map(row=>({value:row.value,label:row.label}))}]:[]),...(descriptor.contexts?.fields??[])].filter(field=>!Object.hasOwn(active!.options,field.key)):[];
     return <section className="block-card dnd-use-follow-through" aria-label="Current activity">
         <h3 className="block-heading">{plan.label}{plan.level?` · Level ${plan.level}`:''}</h3>
-        <p>Choose a roll.</p>
+        {plan.rolls.length>1&&<p>{plan.rolls.some(row=>row.choiceGroup)?'Choose one damage option.':'Choose a roll.'}</p>}
         {plan.condition&&<p>{plan.condition}</p>}
         {plan.notice&&<p>{plan.notice}</p>}
         <div className="dnd-inspector-controls">{plan.rolls.map(row=><button className="dnd-catalog-roll" type="button" key={row.key} disabled={attempted.current.has(row.choiceGroup??row.key)||!sdk?.isConnected} onClick={()=>setActive(row)}>{states[row.key]??`Roll ${row.label}`}</button>)}<button className="dnd-catalog-roll" type="button" onClick={onClose}>Done</button></div>

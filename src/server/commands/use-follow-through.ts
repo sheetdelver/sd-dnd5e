@@ -15,7 +15,7 @@ import {CommandJournal,commandJournal,type CommandRecord,type Json} from './jour
  * never spend again or repeat an ambiguous roll. No client formulas or patches. */
 export class UseFollowThroughCommands {
     constructor(private journal:CommandJournal=commandJournal){}
-    async roll(req:ModuleServerRequest,actorId:string,parentId:string,key:string,options:Record<string,unknown>){
+    async roll(req:ModuleServerRequest,actorId:string,parentId:string,key:string,options:Record<string,unknown>,invocationId?:string){
         await ownedCharacter(req,actorId);
         const parent=await this.journal.inspect(req,actorId,parentId);
         if(!parent||record(parent.plan.intent).kind!=='consumption'||parent.phase!=='confirmed')throw new SdkError('conflict','A confirmed use is required.');
@@ -25,7 +25,10 @@ export class UseFollowThroughCommands {
         if(index<0||index>=64)throw new SdkError('validation','This roll is not part of that use.');
         const group=plan.followThrough!.rolls[index].choiceGroup;
         const receiptIndex=group?plan.followThrough!.rolls.findIndex(row=>row.choiceGroup===group):index;
-        const operationId=`${parentId}-roll-${receiptIndex}`;
+        const repeatable=plan.followThrough!.rolls[index].repeatable===true;
+        if(repeatable&&!/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/i.test(invocationId??''))throw new SdkError('validation','A repeat damage request needs its own roll identity.');
+        if(!repeatable&&invocationId!==undefined)throw new SdkError('validation','This use permits one roll only.');
+        const operationId=`${parentId}-roll-${receiptIndex}${repeatable?`-${invocationId}`:''}`;
         const existing=await this.journal.inspect(req,actorId,operationId);
         if(existing){
             const intent=record(existing.plan.intent);
@@ -40,7 +43,7 @@ export class UseFollowThroughCommands {
         const source=await ownedCharacter(req,actorId),prepared=prepareCharacterContext(source,catalogOptions(rules));
         if(prepared.actorIssues.length)throw new SdkError('not_ready','This character has unresolved roll calculations.');
         const choice=useFollowThrough(prepared.context,plan)?.rolls.find(row=>row.key===key);
-        if(!choice||choice.choiceGroup!==group)throw new SdkError('not_ready','This activity changed or its roll is unavailable.');
+        if(!choice||choice.choiceGroup!==group||!!choice.repeatable!==repeatable)throw new SdkError('not_ready','This activity changed or its roll is unavailable.');
         // Casting level, scaling and weapon mode belong to the paid use, not new
         // client selections. Other ordinary roll options use the shared compiler.
         const paidOptions=plan.followThrough!.rolls[index].options;

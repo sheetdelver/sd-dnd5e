@@ -274,3 +274,15 @@ The browser fixture covers both alternatives and critical selection at
 390/820/1440; after one roll, both choices disable while only the selected one
 says Rolled. Existing simple continuation checks remain. Fixture provenance is
 [recorded here](../src/tests/fixtures/divine-smite-2024.md).
+
+
+## Repeat damage checkpoint
+
+Native 2024 Hex/Hunter's Mark fixtures exercise one initial payment followed by
+two separate bonus rolls, retained critical choice, same-event replay prevention,
+changed resource declarations, lost replies and world transitions. Move-mark cost
+previews remain empty and do not create another paid-use continuation. The browser
+fixture rolls twice after one cast, verifies distinct invocation identities and
+one resource execution at all three widths, using its intercepted HTTP origin.
+See [repeat fixture provenance](../src/tests/fixtures/repeat-damage-2024.md).
+No test here establishes automatic mark state, target movement or timed expiry.

@@ -620,3 +620,13 @@ receipt prevents executing both alternatives, including races and lost replies.
 The copied persisted Krusky profile is verified alongside native source fixtures.
 No automatic hit detection, new attack, target requirement or SDK change follows.
 The interaction audit retains the remaining families and lifecycle deferrals.
+
+
+## December 7 — repeat damage without recasting
+
+AF-05 now retains explicitly cost-free 2024 Hex/Hunter's Mark bonus rolls after the
+initial payment. Per-event identities reuse the existing journal and shared roller;
+retries cannot repeat an event and later deliberate rolls do not recast. This is
+a table-resolved shortcut, not authoritative mark/concentration/expiry tracking.
+Move-mark applications and other target lifecycle work remain separate. The
+interaction audit and testing guide record verification and unchanged boundaries.

@@ -24,6 +24,7 @@ Support is still in development.
 - Spell filters, consumed-slot boxes and resource-aware Cast/Use controls.
 - Supported 2024 True Strike profiles offer owned-weapon selection, spellcasting attacks and separate radiant damage without changing the weapon.
 - Supported 2024 Divine Smite uses offer normal or Fiend/Undead additional damage for one cast, retaining its paid level or free use.
+- Supported 2024 Hex and Hunter’s Mark casts offer repeat bonus-damage rolls without spending another slot.
 - Simple paid uses retain their level and offer the activity’s follow-up rolls without spending again.
 - Category filters across actions, inventory, features, background and notes.
 - Editable biography, characteristics and shared character notes.

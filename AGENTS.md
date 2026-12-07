@@ -436,3 +436,8 @@ journal. Keep free/slot methods separate and mutually exclusive damage choices
 under one child receipt. Do not infer hits, creature types or trigger eligibility
 from totals or prose. The current mapping covers qualified 2024 Divine Smite;
 other profiles retain their existing controls, not blanket restrictions.
+
+Repeat-damage shortcuts do not prove active spells or targets. Requalify the exact
+cost-free source activity on every new event and bind retries to the same journal
+identity. Never allow a repeat identity to bypass single-use alternative groups.
+Keep concentration/expiry/retarget automation separate from table-resolved rolls.

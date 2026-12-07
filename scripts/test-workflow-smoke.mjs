@@ -352,6 +352,20 @@ try {
     assert.equal(await page.evaluate(()=>window.catalogFixture.operations.filter(o=>o.action==='execute').length),1);
     await continuation.getByRole('button',{name:'Done',exact:true}).click();
     await continuation.waitFor({state:'hidden'});
+    await page.evaluate(()=>{window.catalogFixture.consumptionMode='repeat';window.catalogFixture.operations=[];});
+    await page.getByRole('button',{name:'Cast Context spell',exact:true}).click();
+    for(let roll=0;roll<2;roll++){
+     await continuation.getByRole('button',{name:'Roll Bonus damage',exact:true}).click();
+     await page.getByRole('dialog').getByRole('button',{name:'Normal',exact:true}).click();
+     await page.getByRole('dialog').waitFor({state:'hidden'});
+    }
+    const repeats=await page.evaluate(()=>window.catalogFixture.operations.filter(o=>o.action==='roll-follow-through'));
+    assert.equal(repeats.length,2);assert.notEqual(repeats[0].invocationId,repeats[1].invocationId);
+    assert.equal(await page.evaluate(()=>window.catalogFixture.operations.filter(o=>o.action==='execute').length),1,'Repeat damage does not recast');
+    await page.screenshot({path:join(out,`${width}-repeat-damage.png`),fullPage:true});
+    await continuation.getByRole('button',{name:'Done',exact:true}).click();
+    await continuation.waitFor({state:'hidden'});
+
     await filters.getByRole('button',{name:'All',exact:true}).click();
     assert.ok(await page.getByRole('button',{name:'View Context spell',exact:true}).evaluate(n=>n.getBoundingClientRect().width)>120,'Spell names retain readable width beside Cast');
     await page.screenshot({path:join(out,`${width}-spell-controls.png`),fullPage:true});
