@@ -1,3 +1,4 @@
+import {applicationPayments,applicationUse} from './fixtures/application-payments';
 import {restExpiry} from '../rules/shared/rest-expiry';
 import assert from 'node:assert/strict';
 import {enchantmentChoice, enchantmentPlan,enchantmentTargetChoices} from '../rules/activities/enchantment';
@@ -909,3 +910,33 @@ console.log('Owned container grants preserve complete membership, remap parent I
  assert.deepEqual(enchantmentTargetChoices(spellChoice).map(target=>target.id),['spellTarget'],'Explicit spell targets are not globally forbidden');
 }
 console.log('Shared enchantment target presentation and unchanged apply validation PASS');
+
+for(const cost of ['1','1d2'])for(const bundled of [false,true]){
+ const f=bundled?riderFixture():fixture(),pay=applicationPayments(f,'infusion','enchant',cost),commands=new EnchantmentCommands(new CommandJournal());
+ const preview=await commands.preview(f.req,'hero','infusion','enchant','',applicationUse);
+ const result=await commands.apply(f.req,'hero','paid-enchant','infusion','enchant','armor','profile','apply',preview.selectedLevel??'',preview.sourceToken??'',applicationUse,preview.useToken);
+ assert.equal(result.phase,'confirmed',JSON.stringify(result));assert.equal(pay.payments(),1);
+ assert.equal(record(pay.item.system).uses&&record(record(pay.item.system).uses).spent,cost==='1'?1:2);
+ await commands.apply(f.req,'hero','paid-enchant','infusion','enchant','armor','profile','apply',preview.selectedLevel??'',preview.sourceToken??'',applicationUse,preview.useToken);
+ assert.equal(pay.payments(),1);
+ assert.equal((await commands.apply(f.req,'hero','remove-paid-enchant','infusion','enchant','armor','profile','remove')).phase,'confirmed');
+ assert.equal(pay.payments(),1,'Removal does not charge again');
+}
+for(const fault of ['lost-cost','lost-effect','stale','unsupported','unaffordable']){
+ const f=fixture(),pay=applicationPayments(f,'infusion','enchant',fault==='unaffordable'?'1d2':'1'),commands=new EnchantmentCommands(new CommandJournal());
+ if(fault==='unaffordable')record(pay.item.system).uses={max:'1',spent:0};
+ if(fault==='unsupported')(pay.item.effects as any[])[0].duration={seconds:60};
+ const preview=await commands.preview(f.req,'hero','infusion','enchant','',applicationUse);
+ if(fault==='stale')f.actor().name='Changed';if(fault==='lost-cost')pay.loseCost();if(fault==='lost-effect')f.lose();
+ const apply=()=>commands.apply(f.req,'hero','paid-fault','infusion','enchant','armor','profile','apply',preview.selectedLevel??'',preview.sourceToken??'',applicationUse,preview.useToken);
+ if(fault==='unsupported'){await assert.rejects(apply());assert.equal(pay.payments(),0);continue;}
+ const result=await apply();
+ assert.equal(result.phase,fault==='lost-cost'?'uncertain':fault==='lost-effect'?'partial':fault==='unaffordable'?'unaffordable':'rejected-zero-write',JSON.stringify(result));
+ assert.equal(pay.payments(),['stale','unaffordable'].includes(fault)?0:1);assert.equal(f.writes(),fault==='lost-effect'?1:0);
+ await apply();assert.equal(pay.payments(),['stale','unaffordable'].includes(fault)?0:1);
+}
+console.log('Composed enchantments: simple/bundled, deterministic/random costs, preflight, partial replies, no replay and free removal PASS');
+for(const extra of [{use:{...applicationUse,forged:'x'}},{use:{...applicationUse,cause:4}},{use:applicationUse,useToken:'unexpected'}]){
+ const f=fixture();Object.assign(f.req,{method:'POST',json:async()=>({action:'preview',actorId:'hero',itemId:'infusion',activityId:'enchant',level:'',...extra})});
+ const response=await enchantmentRoutes.enchantment(f.req,{params:Promise.resolve({systemId:'dnd5e',route:['enchantment']})}) as {status:number};assert.equal(response.status,400);assert.equal(f.writes(),0);
+}

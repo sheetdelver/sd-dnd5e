@@ -333,3 +333,12 @@ random/destructive costs, unavailable profiles before spending, partial replies,
 owner/world changes and paid-parent child identity. The workflow browser fixture
 checks effect preflight and already-paid application at390/820/1440px, including
 read-only recovery without a second spend. No live characters are mutated.
+
+
+Form/enchantment composition regressions exercise payment plus the real existing
+application drivers, including random costs, source deletion, granted bundles,
+upcast form flags, stale previews, ownership/world loss and uncertain replies.
+Malformed route choices reject before writes. The mounted workflow covers form,
+enchantment and effect selection before payment at phone/tablet/desktop sizes;
+network is intercepted and every temporary browser closes in `finally`. These
+checks establish module behavior, not live Foundry hook or arbitrary spell parity.

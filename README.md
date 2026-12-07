@@ -25,7 +25,8 @@ Support is still in development.
 - Supported 2024 True Strike profiles offer owned-weapon selection, spellcasting attacks and separate radiant damage without changing the weapon.
 - Supported 2024 Divine Smite uses offer normal or Fiend/Undead additional damage for one cast, retaining its paid level or free use.
 - Supported 2024 Hex and Hunter’s Mark casts offer repeat bonus-damage rolls without spending another slot.
-- Simple paid uses retain their level and offer the activity’s follow-up rolls without spending again.
+- Confirmed uses retain paid choices and follow-up rolls, including last charges and consumed items.
+- Supported effects, forms and item enchantments apply with their configured costs in one action.
 - Category filters across actions, inventory, features, background and notes.
 - Editable biography, characteristics and shared character notes.
 - Search available item sources, add gear, edit inventory, and transfer stacks or filled containers between characters you own.
@@ -42,7 +43,7 @@ See the [releases](https://github.com/sheetdelver/sd-dnd5e/releases),
 [changelog](CHANGELOG.md), [module architecture](docs/architecture.md) and
 [working guidance](AGENTS.md).
 
-Ordinary rolls remain independent; confirmed non-destructive uses can retain a bounded roll continuation. Complete spell/feature orchestration is not implemented. Time/combat effects, cross-actor dependencies and advanced use hooks remain unfinished;
+Ordinary roll buttons remain independent; confirmed uses retain their supported follow-through. Automatic hit/target resolution, time/combat effects, cross-actor dependency cleanup and arbitrary use hooks remain outside the implemented flow;
 the module is not yet accepted as table-ready. See the [development plan](docs/audits/2026-11-27-rules-catalog.md).
 Native admission does not imply complete rules parity.
 
@@ -61,7 +62,3 @@ Native system minimum: **6.0.6**. Newer versions are admitted subject to data
 validation; tested baselines are recorded in the module documentation.
 
 The unreleased system-contract update targets Core 0.24.0; see [adoption notes](docs/adr/0006-system-contract-adoption.md) for compatibility and publication order.
-
-Supported actor effects can apply with their configured costs in one action, or
-continue from an already-paid cast without spending again. Timed and scene-driven
-effect automation remains outside the currently supported sheet workflow.

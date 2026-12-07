@@ -467,3 +467,12 @@ Supported actor-effect applications now compose costs and effects in one journal
 paid continuations use exact server-issued child identities. Preserve recipient
 preflight, post-payment rider evaluation and no-replay handling. Forms/item
 enchantment payment composition remains a separate current follow-through check.
+
+
+December7 follow-through closeout supersedes earlier partial AF-01–08 notes:
+selected module-owned use composition is implemented for operator review. Form and
+enchantment dialogs preflight/apply their declared costs through the shared driver;
+removal remains separate and free. Use one journal/actor lock, preserve source and
+recipient checks, and never replay uncertain costs or writes. Retain qualified
+semantic mappings and the existing time/concentration/scene deferrals. Do not turn
+this bounded closeout into a full-native-parity or every-spell completion claim.

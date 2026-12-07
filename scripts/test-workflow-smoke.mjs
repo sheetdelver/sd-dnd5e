@@ -57,7 +57,7 @@ const browser=await chromium.launch({headless:true,executablePath:option(args,'-
 try {
  for(const width of [390,820,1440]) {
   const context=await browser.newContext({viewport:{width,height:1000}}),page=await context.newPage(),errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
+  page.on('pageerror',e=>{errors.push(e.message);process.stderr.write(`Browser fixture: ${e.message}\n`);});
   await page.route('**/*',route=>route.request().url()==='http://catalog.invalid/'
    ?route.fulfill({contentType:'text/html',body:'<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><main class="sdk-module--dnd5e host"><div id="root"></div></main></body></html>'}):route.abort());
   await page.goto('http://catalog.invalid/');
@@ -397,6 +397,28 @@ try {
     assert.deepEqual(composed.use,{slot:'',castLevel:'',scaling:'',cause:'',weaponChoice:''});assert.equal(composed.paidUse,undefined);
     assert.equal(await page.evaluate(()=>window.catalogFixture.operations.length),0,'Combined endpoint owns payment/application, no nested cost request');
     await dialog.getByRole('button',{name:'Close',exact:true}).click();
+
+    for(const kind of ['form','enchantment']){
+     await page.evaluate(kind=>{
+       const f=window.catalogFixture;f.operations=[];f.applicationOperations=[];
+       const spell=f.actor.derived.catalogCharacter.groups.find(g=>g.id==='spells').sections.find(s=>s.title==='Context spell');
+       const action=spell.related.find(s=>s.consumption);delete action.consumption.application;delete action.form;delete action.enchantment;
+       action[kind]={itemId:action.itemId,activityId:action.activityId,label:kind==='form'?'Change stance':'Enduring enchantment',profiles:[{id:'profile',label:'Strength',changes:['Strength +1']}],
+         ...(kind==='form'?{formless:true,current:[]}:{targets:[{id:'staff',label:'Quarterstaff',type:'weapon',eligible:true,profiles:[{id:'profile',label:'Strength',changes:['Strength +1']}],applied:[]}]})};
+       f.render({...f.actor});
+     },kind);
+     await page.getByRole('button',{name:'Cast Context spell',exact:true}).click();
+     await dialog.getByText('Uses: 2 → 1',{exact:true}).waitFor();
+     if(kind==='form')await dialog.getByRole('combobox',{name:'Form',exact:true}).selectOption('profile');
+     assert.equal(await page.evaluate(()=>window.catalogFixture.operations.length),0);
+     await page.screenshot({path:join(out,`${width}-composed-${kind}.png`),animations:'disabled'});
+     await dialog.getByRole('button',{name:kind==='form'?'Apply form':'Apply enchantment',exact:true}).click();
+     await dialog.getByText(kind==='form'?'Form changed.':'Enchantment applied.',{exact:true}).waitFor();
+     const submitted=await page.evaluate(()=>window.catalogFixture.applicationOperations.filter(o=>o.action==='apply'));
+     assert.equal(submitted.length,1);assert.deepEqual(submitted[0].use,{slot:'',castLevel:'',scaling:'',cause:'',weaponChoice:''});
+     assert.equal(await page.evaluate(()=>window.catalogFixture.operations.length),0,'Application endpoint owns payment');
+     await dialog.getByRole('button',{name:'Close',exact:true}).click();
+    }
 
     await filters.getByRole('button',{name:'All',exact:true}).click();
     assert.ok(await page.getByRole('button',{name:'View Context spell',exact:true}).evaluate(n=>n.getBoundingClientRect().width)>120,'Spell names retain readable width beside Cast');

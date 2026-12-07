@@ -1,4 +1,6 @@
 'use client';
+import {FormDialog} from '../shared/FormControl';
+import type {FormChoice} from '../../../rules/activities/forms';
 import {sheetActionSections,isPlayableActivity} from '../../../rules/shared/presentation';
 
 import WeaponSpellControl from '../shared/WeaponSpellControl';
@@ -72,7 +74,7 @@ function SectionActions({ section, onEnchant, onSpellCache, onConsume, onRoll, o
                 {!section.weaponSpell && section.enchantment && onEnchant && <button type="button" className="dnd-catalog-roll" onClick={() => onEnchant(section.enchantment!)}>Item enchantment</button>}
                 {section.spellCache && onSpellCache && <button type="button" className="dnd-catalog-roll" disabled={!!section.spellCache.unavailable} title={diagnosticText(section.spellCache.unavailable)} onClick={() => onSpellCache(section.spellCache!)}>{section.spellCache.replacement ? 'Replace spell' : section.spellCache.needsRefresh ? 'Refresh spell' : section.spellCache.cached ? 'View spell' : 'Add to spells'}</button>}
                 {section.spellCache?.unavailable && <p className="dnd-rules-muted">{diagnosticText(section.spellCache.unavailable)}</p>}
-                {section.consumption && !section.consumption.application && !section.weaponSpell && !section.spellCache && onConsume && <button type="button" className="dnd-catalog-roll" onClick={() => onConsume(section.consumption!)}>{section.consumption.quick?.label??(section.consumption.requiresSlot?'Cast':'Use')}</button>}
+                {section.consumption && !section.consumption.application && !(section.form&&!section.form.unavailable&&section.form.profiles.some(row=>!row.unavailable)) && !(section.enchantment&&!section.enchantment.unavailable&&section.enchantment.profiles.some(row=>!row.unavailable)) && !section.weaponSpell && !section.spellCache && onConsume && <button type="button" className="dnd-catalog-roll" onClick={() => onConsume(section.consumption!)}>{section.consumption.quick?.label??(section.consumption.requiresSlot?'Cast':'Use')}</button>}
     </>;
 }
 
@@ -131,7 +133,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
     const sdk=useContext(SDKContext),{actor}=useSheet();
     const useScope=JSON.stringify([actor?.derived?.lifecycle?.identity,actor?._id,sdk?.currentUser?.id]);
     const [used,setUsed]=useState<{operationId:string;plan:UsePlan;scope:string}>();
-    useEffect(()=>{setUsed(undefined);setEffectUse(undefined);},[useScope,sdk?.isConnected,isOwner]);
+    useEffect(()=>{setUsed(undefined);setEffectUse(undefined);setFormUse(undefined);setEnchantment(undefined);},[useScope,sdk?.isConnected,isOwner]);
     const [inspectedId, setInspectedId] = useState<string>();
     const [checksOpen, setChecksOpen] = useState(false);
     const bottomNavigation = useRef<HTMLElement>(null);
@@ -140,11 +142,20 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
     }, [registerBottomNavigation]);
     const [inventoryOpen,setInventoryOpen]=useState(false);
     const [effectUse,setEffectUse]=useState<RuleResponse>();
+    const [formUse,setFormUse]=useState<FormChoice>();
     const [consumption, setConsumption] = useState<RuleConsumption>();
     const [quickCast, setQuickCast] = useState(false);
     const [castMessage, setCastMessage] = useState('');
-    const chooseConsumption = isOwner ? (value: RuleConsumption) => { if(value.application){setEffectUse(value.application);return;} setQuickCast(false); setConsumption(value); } : undefined;
-    const castSpell = isOwner ? (value: RuleConsumption) => { if(value.application){setEffectUse(value.application);return;} setCastMessage(''); setQuickCast(true); setConsumption(value); } : undefined;
+    const chooseApplication=(value:RuleConsumption)=>{
+        const sections=model.groups.flatMap(group=>group.sections.flatMap(section=>[section,...(section.related??[])]));
+        const section=sections.find(row=>row.itemId===value.itemId&&row.activityId===value.activityId);
+        if(section?.form&&!section.form.unavailable&&section.form.profiles.some(row=>!row.unavailable)){setFormUse(section.form);return true;}
+        if(section?.enchantment&&!section.enchantment.unavailable&&section.enchantment.profiles.some(row=>!row.unavailable)){setEnchantment(section.enchantment);return true;}
+        if(value.application){setEffectUse(value.application);return true;}
+        return false;
+    };
+    const chooseConsumption = isOwner ? (value: RuleConsumption) => { if(chooseApplication(value))return; setQuickCast(false); setConsumption(value); } : undefined;
+    const castSpell = isOwner ? (value: RuleConsumption) => { if(chooseApplication(value))return; setCastMessage(''); setQuickCast(true); setConsumption(value); } : undefined;
     const [enchantment, setEnchantment] = useState<EnchantmentChoice>();
     const chooseEnchantment = isOwner ? setEnchantment : undefined;
     const [spellCache, setSpellCache] = useState<SpellCacheChoice>();
@@ -234,7 +245,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
                 <div className="dnd-overview-columns"><aside className="dnd-sheet-stack">{side}</aside><section className="dnd-sheet-stack">{skills}</section></div>
             </div>;
             case 'actions': return <>
-                <p className="dnd-sheet-footnote">Rolls and resource spending are separate. Open an action for its description and limitations.</p>{renderList({...group('activities'),title:'Actions',sections:sheetActionSections(group('activities').sections)},true,true,ACTION_FILTERS)}</>;
+                <p className="dnd-sheet-footnote">Use an activity to apply its costs and supported effects. Individual roll buttons roll only.</p>{renderList({...group('activities'),title:'Actions',sections:sheetActionSections(group('activities').sections)},true,true,ACTION_FILTERS)}</>;
             case 'spells': return <>{renderSections('spellcasting', 'Spellcasting', overview.sections.filter(entry => entry.ruleId === 'character/casting-class'))}{castMessage && <p className="dnd-sheet-footnote" role="status">{castMessage}</p>}<CatalogSpells group={group('spells')} slots={section('casting-slots')?.cells ?? []} foundryUrl={foundryUrl} renderCell={renderCell} renderActions={renderActions} onCast={castSpell} casting={quickCast ? consumption : undefined} onSlotEdit={isOwner ? onEdit : undefined}/></>;
             case 'inventory': return <CatalogInventory items={group('inventory').sections} currency={section('currency')} carrying={section('carrying')} foundryUrl={foundryUrl}
                 onManage={isOwner ? () => setInventoryOpen(true) : undefined}
@@ -284,6 +295,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
         {activeRoll && onRoll && <RollModal manualAvailable rollType="catalog-check" rollKey={activeRoll.key} label={activeRoll.label} subtitle={model.name} preparedDefaultMode={activeRoll.check.sourceMode} resolveFormula={options => rollFormula(activeRoll, options)} configFields={[...(activeRoll.choices ? [{...activeRoll.choices,options:activeRoll.choices.options.map(({value,label})=>({value,label}))}] : []),...(activeRoll.contexts?.fields??[])]} resolveCheck={options => selectedRollCheck(activeRoll,options)} onConfirm={options => onRoll('catalog-check', activeRoll.key, options)} onClose={() => setActiveRoll(undefined)}/>}
         {enchantment && <CatalogEnchantmentModal choice={enchantment} onClose={() => setEnchantment(undefined)}/>}
         {spellCache && <CatalogSpellCacheModal choice={spellCache} onClose={() => setSpellCache(undefined)} onReady={() => {setSpellCache(undefined); setSelected('spells');}}/>}
+        {formUse&&<FormDialog choice={formUse} onClose={()=>setFormUse(undefined)}/>}
         {effectUse&&<EffectDialog choice={effectUse} onClose={()=>setEffectUse(undefined)}/>}
         {consumption && <CatalogConsumptionModal value={consumption} quickCast={quickCast} onUsed={(operationId,plan)=>setUsed({operationId,plan,scope:useScope})} onClose={message => {setConsumption(undefined); if (message) setCastMessage(message);}}/>}
         {inventoryOpen&&<CatalogInventoryModal items={model.inventory??[]} onClose={()=>setInventoryOpen(false)}/>}

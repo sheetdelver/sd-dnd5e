@@ -1,4 +1,5 @@
 'use client';
+import ApplicationCostControls from './ApplicationCostControls';
 import {preferredProfileId} from '../../../rules/shared/presentation';
 import {playerMessage} from '../../preparationIssues';
 import React,{useContext,useEffect,useState} from 'react';
@@ -39,19 +40,14 @@ export function EffectDialog({choice,onClose,paidUse}:{choice:RuleResponse;onClo
         return ()=>{valid=false;};
     },[sdk,sdk?.currentUser?.id,command.connected,actor,choice.itemId,choice.activityId,targetId,level,useKey,paidUse,refresh]);
     const profile=preview?.choice.profiles.find(row=>row.id===profileId),blocked=preview?.choice.unavailable??profile?.unavailable;
-    const resources=preview?.resources,method=resources?.causes?.find(row=>row.value===use.cause),levels=method?.value?method.castLevels:resources?.castLevels,amount=method?.value?method.scaling:resources?.scaling;
+    const resources=preview?.resources;
     const choose=(patch:Partial<EffectUseChoices>)=>{setPreview(null);setUse(current=>({...current,...patch}));};
     return <BaseModal open title="Apply activity effect" onClose={onClose} maxWidth={580}><div className="dnd5e-recovery-review">
         <p>{choice.label}</p><p>{paidUse?'Choose a character you own. Casting costs are already paid.':'Choose a character you own. Listed costs are paid once when you apply the effect.'}</p>
         {<>
             <label>Character <select value={targetId} disabled={!command.connected||command.blocked} onChange={event=>{setPreview(null);setTarget(event.target.value);}}><option value="">Choose character</option>{targets.map(target=><option key={target.id} value={target.id}>{target.name}</option>)}</select></label>
             {!!preview&&!paidUse&&!resources&&preview.choice.levels.length>1&&<label>Casting level <select value={level||preview.choice.selectedLevel} disabled={command.blocked||loading} onChange={event=>{setPreview(null);setLevel(event.target.value);}}>{preview.choice.levels.map(row=><option key={row.value} value={row.value}>{row.label}</option>)}</select></label>}
-            {resources?.causes&&<label>Casting method <select value={use.cause} disabled={command.blocked||loading} onChange={event=>choose({cause:event.target.value,castLevel:'',scaling:''})}>{resources.causes.map(row=><option key={row.value} value={row.value}>{row.label}</option>)}</select></label>}
-            {resources?.requiresSlot&&<label>Spell slot <select value={use.slot||preview?.use?.slot} disabled={command.blocked||loading} onChange={event=>choose({slot:event.target.value})}>{resources.slots.map(row=><option key={row.value} value={row.value}>{row.label}</option>)}</select></label>}
-            {!!levels?.length&&<label>Cast level <select value={use.castLevel||preview?.use?.castLevel} disabled={command.blocked||loading} onChange={event=>choose({castLevel:event.target.value})}>{levels.map(row=><option key={row.value} value={row.value}>{row.label}</option>)}</select></label>}
-            {!!amount?.values.length&&<label>Amount <select value={use.scaling||preview?.payment?.scaling} disabled={command.blocked||loading} onChange={event=>choose({scaling:event.target.value})}>{amount.values.map(value=><option key={value} value={value}>{value}</option>)}</select></label>}
-            {resources?.weaponChoices&&<label>Weapon setup <select value={use.weaponChoice||preview?.use?.weaponChoice} disabled={command.blocked||loading} onChange={event=>choose({weaponChoice:event.target.value})}>{resources.weaponChoices.map(row=><option key={row.value} value={row.value}>{row.label}</option>)}</select></label>}
-            {preview?.payment&&!!(preview.payment.changes.length||preview.payment.deletions?.length||preview.payment.rolls.length)&&<section><h3>Cost</h3><ul>{preview.payment.changes.map((row,index)=><li key={index}>{row.label}: {String(row.before??'—')} → {row.after}</li>)}{preview.payment.deletions?.map(row=><li key={row.itemId}>{row.label}</li>)}{preview.payment.rolls.map(row=><li key={row.key}>{row.label}: {row.formula}</li>)}</ul></section>}
+            {preview?.payment&&preview.use&&<ApplicationCostControls preview={{payment:preview.payment,resources:preview.resources,use:preview.use}} use={use} onChange={next=>choose(next)} disabled={command.blocked||loading}/>}
             {preview&&<label>Effect <select value={profileId} disabled={command.blocked||loading} onChange={event=>setProfile(event.target.value)}><option value="">Choose effect</option>{preview.choice.profiles.map(row=><option key={row.id} value={row.id}>{row.label}{row.unavailable?' (unavailable)':''}</option>)}</select></label>}
             {!!profile?.changes.length&&<ul>{profile.changes.map((change,index)=><li key={index}>{change}</li>)}</ul>}
             {profile?.existingId&&<p>This effect is already on the character. Applying it re-enables its existing changes.</p>}

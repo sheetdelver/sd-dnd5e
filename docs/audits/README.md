@@ -5,14 +5,16 @@ It extends ADR-0007 without changing the rules-coverage ledger. The sheet’s Th
 dialog edits character-owned appearance; no general Settings tab is added. The [sheet interaction audit](2026-12-05-sheet-interactions.md) inventories reachable
 workflows and sequences removal of player-facing backend bookkeeping. Rest, shared command handling, advanced casting, management and developer
 diagnostic separation are implemented. Searchable inventory sources and simplified HP entry complete the selected management targets. The individual-control cleanup has isolated evidence; operator review exposed
-additional end-to-end activity gaps (AF-01–08 in the interaction audit). A bounded
-simple-use roll continuation and clearer effect inspection are implemented; the
-bounded 2024 True Strike weapon picker is also implemented. Other weapon profiles,
-2024 Divine Smite now has one-use damage alternatives. Automatic hit association,
-other additional-damage families and required-step composition stay open. Explicit
-Hex/Hunter’s Mark repeat bonus rolls are connected without recasting; target/expiry
-tracking and retarget application remain separate. Native
-acceptance and complete spell execution are not established by those checks. The December7 addendum records shared template/action classification, target eligibility and unavailable-profile explanations following operator feedback.
+additional end-to-end activity gaps (AF-01–08 in the interaction audit). The selected
+module-owned follow-through work is now implemented for operator review: paid
+choices and last-charge/consumed-source rolls, qualified2024 True Strike, Divine
+Smite alternatives, Hex/Hunter’s Mark repeat damage, and composed supported actor
+effects/forms/enchantments. Hits, criticals and trigger eligibility remain table
+choices. Numeric timers, concentration/target cleanup and scene/NPC automation
+retain their existing deferrals. This is bounded coverage of the audited families,
+not native parity or orchestration of every published spell. See the audit’s final
+disposition and acceptance checklist; historical partial checkpoints remain dated.
+
 
 The current plan is [Rules catalog and playable sheet](2026-11-27-rules-catalog.md),
 with [ADR-0004](../adr/0004-data-driven-character-rules.md). The user selected a

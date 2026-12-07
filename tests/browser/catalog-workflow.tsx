@@ -26,6 +26,7 @@ const fixture = {
     consumptionMode: 'simple',
     effectOperations: [] as Array<Record<string, any>>,
     effectLost: false,
+    applicationOperations: [] as Array<Record<string, any>>,
     operations: [] as Array<Record<string, any>>,
     consumptionPreview: null as any,
     consumptionExecuted:false,
@@ -72,11 +73,21 @@ const sdk = createMockSdkContext({moduleId: 'dnd5e', overrides: {
             }
             return new Response(JSON.stringify({operation:fixture.restStored}),{status:200});
         }
+        if(url==='/api/modules/dnd5e/forms'||url==='/api/modules/dnd5e/enchantment'){
+            const body=JSON.parse(String(init?.body));fixture.applicationOperations.push({endpoint:url,...body});
+            const cost={resources:{slots:[],requiresSlot:false},use:body.use,payment:{changes:[{label:'Uses',before:2,after:1}],deletions:[],rolls:[],issues:[]}};
+            if(body.action==='preview'){
+                const choice={itemId:body.itemId,activityId:body.activityId,label:url.endsWith('/forms')?'Change stance':'Enduring enchantment',profiles:[{id:'profile',label:'Strength',changes:['Strength +1']}],
+                    ...(url.endsWith('/forms')?{formless:true,current:[]}:{targets:[{id:'staff',label:'Quarterstaff',eligible:true,type:'weapon',profiles:[{id:'profile',label:'Strength',changes:['Strength +1']}],applied:[]}],selectedLevel:body.level})};
+                return new Response(JSON.stringify(url.endsWith('/forms')?{preview:{choice,...cost,token:'form-token'}}:{choice:{...choice,...cost,useToken:'enchantment-token'}}));
+            }
+            return new Response(JSON.stringify({operation:{actorId:body.actorId,operationId:body.operationId,phase:'confirmed',message:url.endsWith('/forms')?'Form changed.':'Enchantment applied.'}}));
+        }
         if(url === '/api/modules/dnd5e/inventory/recipients')return new Response(JSON.stringify({actors:[{id:fixture.actor!._id,name:'Fixture character'}]}));
         if(url === '/api/modules/dnd5e/activity/effects'){
             const body=JSON.parse(String(init?.body));fixture.effectOperations.push(body);
             if(body.action==='preview')return new Response(JSON.stringify({preview:{token:'effect-token',choice:{label:'Enduring gift',profiles:[{id:'gift-profile',label:'Enduring gift',changes:['Strength +1']}],levels:[],selectedLevel:''},
-                ...(body.paidUse?{commandIds:{'gift-profile':'paid-effect-child'}}:{use:body.use,resources:{slots:[],requiresSlot:false},payment:{changes:[{label:'Uses',before:2,after:1}],deletions:[],rolls:[]}})}}));
+                ...(body.paidUse?{commandIds:{'gift-profile':'paid-effect-child'}}:{use:body.use,resources:{slots:[],requiresSlot:false},payment:{changes:[{label:'Uses',before:2,after:1}],deletions:[],rolls:[],issues:[]}})}}));
             if(body.action==='apply'&&fixture.effectLost)throw Error('Lost application reply');
             return new Response(JSON.stringify({operation:{actorId:body.actorId,operationId:body.operationId,phase:'confirmed',message:'Enduring gift applied.'}}));
         }

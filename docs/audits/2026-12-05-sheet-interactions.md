@@ -5,6 +5,10 @@ Scope: current catalog character sheet and its reachable dialogs, under
 audit informed by the operator's rest screenshots, not a claim of native acceptance
 for every command. Legacy unused modal implementations are not acceptance evidence.
 
+Current status: the selected module-owned follow-through checkpoints are implemented
+and await final operator review. The final disposition below supersedes the dated
+partial-checkpoint notes; it does not close deferred lifecycle work.
+
 ## Decision
 
 The player chooses a game action and its genuine inputs. The application owns
@@ -488,10 +492,10 @@ cases cover this checkpoint. Core/SDK contracts and live actors are unchanged.
 
 | Finding | Current disposition |
 | --- | --- |
-| AF-01 | Confirmed-use roll continuation implemented for simple, combined, dice-based, variable-linked and destructive costs. Depleted/deleted sources retain paid roll descriptors bound to the confirmed post-use character. Required-effect composition remains open; individual costs/applications are still separate. |
+| AF-01 | Confirmed-use roll continuation implemented for simple, combined, dice-based, variable-linked and destructive costs. Depleted/deleted sources retain paid roll descriptors bound to the confirmed post-use character. Supported actor-effect, configured-form and item-enchantment applications now compose their costs under one journal. Unsupported lifecycle profiles retain their documented boundaries. |
 | AF-02 | Qualified 2024 True Strike weapon flow implemented, including persisted visibility defaults and bundled profile provenance. Other weapon-spell semantics are not inferred from this mapping. |
-| AF-03 | Qualified 2024 Divine Smite alternatives share one paid-use receipt, including forwarded free casting. Table-resolved hit/critical choices supported; automatic original-hit association and other families remain open. |
-| AF-04 | Numeric-duration weapon buffs remain within the existing time/combat deferral. Ordinary weapon use and supported permanent applications remain available separately. |
+| AF-03 | Qualified 2024 Divine Smite alternatives share one paid-use receipt, including forwarded free casting. Table-resolved hit/critical choices supported. Ordinary other damage activities remain available; arbitrary prose-trigger interpretation and automatic original-hit/target association are not claimed. |
+| AF-04 | Numeric-duration weapon buffs remain within the existing time/combat deferral. Ordinary weapon use remains independent; supported permanent/rest applications compose their declared costs. Numeric timing is not converted into permanent behavior. |
 | AF-05 | Qualified Hex/Hunter's Mark repeat damage connected without recasting. Move-mark costs remain zero; authoritative active-mark/recipient/retarget cleanup is not implemented. |
 | AF-06 | Existing individual damage/save controls remain; automatic turn/save/effect/lifecycle composition remains deferred/separate. |
 | AF-07 | Player effect inspection separates definitions, application and current applicability; technical raw fields remain opt-in. |
@@ -570,3 +574,65 @@ and paid continuation, lost replies, stable identity and no extra cost requests.
 Phone/desktop dialogs were visually inspected; this is fixture evidence, not live
 Foundry acceptance. Forms and item enchantment cost composition remain under
 review; this checkpoint does not close the entire follow-through audit.
+
+
+## December 7 — selected follow-through implementation closeout
+
+The four proposed checkpoints now have implementations and representative flow
+coverage. This closes the selected module-owned implementation pass, pending the
+operator’s visual/table review. It does not expand the rules catalog’s coverage
+percentage or claim every spell, feature or native hook is executable.
+
+1. **Activity identity:** ordinary versus qualified enhanced weapon choices remain
+   distinct; inert templates and uncertain applicability are inspectable without
+   disabling normal attacks. Qualified2024 True Strike retains weapon selection,
+   spellcasting attack and damage. The operator confirmed the persisted-source fix.
+2. **Connected use:** paid slot/method/level/amount stays attached to validated roll
+   descriptors, including combined/random costs, final charges and consumed items.
+   Child receipts prevent replay. Supported utility effects, configured forms and
+   enchantments preflight their choices before charging, then apply under the same
+   journal. Already-paid actor-effect continuation does not spend again.
+3. **Additional/repeat damage:** qualified2024 Divine Smite alternatives share one
+   paid choice; Hex/Hunter’s Mark bonus rolls create deliberate repeat events without
+   recasting. Ordinary Sneak Attack/other damage descriptors remain rollable. Hit,
+   critical and trigger eligibility are table choices; no target AC/hit inference
+   or arbitrary prose automation is introduced.
+4. **Application boundary:** supported permanent/rest/display profiles, form
+   replacement/reversion, enchantment bundles and their local removal retain the
+   existing planners and SDK writes. Random costs resolve once; lost/partial replies
+   stop before later writes and cannot replay. Removal of an enchantment is free.
+   World/ownership loss halts application; upcast forms retain the paid level.
+
+The unchanged deferrals still prevent automated timed Shillelagh/Magic Weapon,
+Searing Smite turn effects, Spirit Guardians recurring target resolution, and
+Hex/Hunter’s Mark concentration/retarget cleanup. Summon/creature Transform, general
+NPC/scene actors, Bastions and the native-runtime experiment remain deferred.
+Independent casting/rolling remains available where applicable. Unrecognized
+custom mechanics require an explicit mapping, never a spell-name fallback.
+
+Final operator checks:
+- Zanna: normal Quarterstaff versus True Strike weapon attack/damage.
+- Cast/upcast and limited free use: correct pool once, paid-level follow-up rolls.
+- Divine Smite: choose normal or Fiend/Undead damage, including Critical hit.
+- Hex/Hunter’s Mark: repeated bonus damage without another initial payment.
+- A supported effect/form/enchantment: choose its target/profile, apply once, verify
+  the cost and resulting character/item together; cancel before submission changes
+  nothing. Enchantment removal must not consume another use.
+- Switch world/character or disconnect with a dialog open: no old use may execute
+  in the new scope. Uncertain completion refreshes without an automatic second use.
+
+Verification distinguishes isolated module/browser evidence from native/operator
+acceptance. The maintained deep suite passed86 module and9 tooling suites. New
+focused form/enchantment/effect checks include malformed resource inputs, stale
+previews, payment readback loss and interruption. Responsive fixtures passed at
+390/820/1440px, with phone/desktop application dialogs visually inspected. No live
+character, Core configuration, module version or compatibility floor was changed.
+
+
+Delivery validation also passed explicit typing of567 module files, isolated
+manifest/import/logging/navigation/world-state checks and packaging of all three
+entry points. Final responsive run passed9 cases; temporary browsers were closed.
+Changed Markdown links and whitespace checks passed. Public Core SDK/API contracts,
+module authoring/manifest/UI guides and compatibility versions are unchanged.
+README, architecture, testing guidance, changelog, audit index and this ADR/audit
+were reconciled together; no embedded screenshot or release metadata was changed.

@@ -4,7 +4,7 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
-- Connected effect application
+- Compose effect/form/enchantment costs
 - Retain depleted-source use rolls
 
 - Connect resolved resource-cost rolls

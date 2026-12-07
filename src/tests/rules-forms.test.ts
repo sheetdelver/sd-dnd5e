@@ -1,3 +1,4 @@
+import {applicationPayments,applicationUse} from './fixtures/application-payments';
 import {restExpiry} from '../rules/shared/rest-expiry';
 import assert from 'node:assert/strict';
 import evidence from '../../docs/audits/evidence/2026-12-01-forms.json';
@@ -201,4 +202,53 @@ for(const score of [10,12]){
  assert.equal((await commands.apply(f.req,'hero',`conditional-form-${score}`,'stances','form','strong')).phase,'confirmed');
  assert.equal(f.writes(),score===10?2:1);
  assert.equal(context(a).bindings['abilities.str.value'],score===10?14:12,'Form applicability reads the base phase, and neither existing nor form bonuses are doubled');
+}
+
+for(const cost of ['1','1d2'])for(const fault of ['none','lost-cost','lost-form','unaffordable','stale','unsupported']){
+ const f=runtime(),pay=applicationPayments(f,'stances','form',cost),commands=new FormCommands(new CommandJournal());
+ if(fault==='unaffordable')(pay.item.system as any).uses.spent=2;
+ if(fault==='unsupported')(pay.item.effects as any[])[0].duration={seconds:60};
+ const preview=await commands.preview(f.req,'hero','stances','form',applicationUse);
+ if(fault==='stale')f.actor().name='Changed';
+ if(fault==='lost-cost')pay.loseCost();if(fault==='lost-form')f.lose();
+ const result=await commands.apply(f.req,'hero','composed','stances','form','strong',applicationUse,preview.token);
+ assert.equal(result.phase,fault==='none'?'confirmed':fault==='lost-cost'?(cost==='1d2'?'partial':'uncertain'):fault==='lost-form'?'partial':fault==='unaffordable'&&cost==='1d2'?'unaffordable':'rejected-zero-write',JSON.stringify(result));
+ assert.equal(pay.payments(),['none','lost-cost','lost-form'].includes(fault)?1:0);
+ assert.equal(f.writes(),['none','lost-form'].includes(fault)?1:0);
+ await commands.apply(f.req,'hero','composed','stances','form','strong',applicationUse,preview.token);
+ assert.equal(pay.payments(),['none','lost-cost','lost-form'].includes(fault)?1:0);
+}
+{
+ const f=runtime(),pay=applicationPayments(f,'stances','form','2'),commands=new FormCommands(new CommandJournal());
+ (pay.item.system as any).uses.autoDestroy=true;
+ const preview=await commands.preview(f.req,'hero','stances','form',applicationUse);
+ assert.equal((await commands.apply(f.req,'hero','consumed-form','stances','form','strong',applicationUse,preview.token)).phase,'confirmed');
+ assert.equal(f.actor().items!.some(row=>row._id==='stances'),false);assert.equal(f.writes(),1);
+}
+console.log('Composed forms: preflight, deterministic/random/deleted costs, stale source, partial replies and no replay PASS');
+{
+ const f=runtime(),commands=new FormCommands(new CommandJournal()),a=f.actor() as any;
+ a.items=[{_id:'wizard',type:'class',system:{identifier:'wizard',levels:5,spellcasting:{progression:'full',ability:'int'}}},a.items.find((row:any)=>row._id==='stances')];
+ a.system.abilities.int={value:16};a.system.spells={spell1:{value:4},spell2:{value:3},spell3:{value:2}};
+ const spell=a.items[1];spell.type='spell';Object.assign(spell.system,{level:1,method:'spell',prepared:1,sourceClass:'wizard'});
+ spell.system.activities.form.consumption={spellSlot:true,targets:[]};
+ f.req.runtime.documents.patch=async(_type,_id,patch)=>{for(const [path,value]of Object.entries(patch)){const key=path.split('.')[2];a.system.spells[key].value=value;}return structuredClone(a);};
+ const use={...applicationUse,slot:'spell2'},preview=await commands.preview(f.req,'hero','stances','form',use);
+ assert.equal(preview.payment.issues.length,0,JSON.stringify(preview.payment.issues));
+ assert.equal((await commands.apply(f.req,'hero','upcast-form','stances','form','strong',use,preview.token)).phase,'confirmed');
+ assert.equal(a.system.spells.spell2.value,2);assert.equal(a.system.spells.spell1.value,4);
+ assert.equal(a.effects[0].flags.dnd5e.scaling,1,'Form application retains the paid upcast');
+ assert.equal(spell.flags,undefined,'Use scaling does not alter the source spell');
+}
+for(const extra of [{use:{...applicationUse,forged:'x'}},{use:{...applicationUse,cause:4}},{use:applicationUse,token:'unexpected'}]){
+ const f=runtime();Object.assign(f.req,{method:'POST',json:async()=>({action:'preview',actorId:'hero',itemId:'stances',activityId:'form',...extra})});
+ const response=await formRoutes.forms(f.req,{params:Promise.resolve({systemId:'dnd5e',route:['forms']})}) as {status:number};assert.equal(response.status,400);assert.equal(f.writes(),0);
+}
+console.log('Form composition retains paid level and rejects injected resource choices PASS');
+for(const interruption of ['world','owner']){
+ const f=runtime(),pay=applicationPayments(f,'stances','form'),commands=new FormCommands(new CommandJournal());
+ const preview=await commands.preview(f.req,'hero','stances','form',applicationUse),update=f.req.runtime.documents.items.update;
+ f.req.runtime.documents.items.update=async(...args)=>{const result=await update(...args);if(interruption==='owner')f.owner(false);else Object.assign(f.world().identity,{contextRevision:f.world().identity.contextRevision+1});return result;};
+ const result=await commands.apply(f.req,'hero','interrupted-use','stances','form','strong',applicationUse,preview.token);
+ assert.ok(['partial','uncertain'].includes(result.phase),'Scope loss can prevent cost readback or the next step; neither is successful');assert.equal(pay.payments(),1);assert.equal(f.writes(),0,'No form write after scope loss');
 }

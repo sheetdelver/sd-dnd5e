@@ -3931,3 +3931,23 @@ Paid-use continuations bind the parent cast to one child per recipient/profile;
 client IDs cannot create another application of that same paid choice. Cost dice
 and partial outcomes retain their original receipts. Existing timed/concentration/
 scene boundaries remain; this is not transaction rollback or target automation.
+
+
+### Form and enchantment cost composition
+
+`application-cost.ts` composes the shared consumption driver with an existing
+application driver under one journal and actor lock. Form/enchantment previews
+return semantic choices, declared costs and a source/world-bound token. The client
+sends only selected resource IDs/amounts; the server reconstructs the payment and
+application. Neither endpoint accepts a client patch, effect payload or formula.
+
+Costs finish before application, with exact acknowledgement/readback. The
+application driver initializes from the confirmed post-payment character; form
+riders re-evaluate recipient applicability with reserved canonical identities.
+Qualified form upcasts keep their paid level in the private application projection.
+Enchantment bundles retain disabled staging, authorized grant sources, exact
+copy receipts and final activation. An enchantment cannot consume its own target.
+A rolled unaffordable cost skips application; partial/unknown outcomes never
+replay and are not transaction rollback. Enchantment removal remains cost-free.
+Legacy explicit application-only command signatures remain compatible; the current
+sheet supplies the composed use choices. Numeric lifecycle restrictions are unchanged.
