@@ -386,3 +386,34 @@ console.log('Linked activity cost contexts preserve separate modifiers and use c
     assert.ok(linkedSpell(broken,broken.owned[2]).reason,'Unknown limit cannot widen available casting levels');
 }
 console.log('Activity scaling limits: shared ordinary/Cast/Forward contexts and unavailable bounds PASS');
+
+// A paid fixed alternate keeps the cached spell's prepared challenge but its own
+// casting level, even when the normal Cast activity is configured at level two.
+{
+ const {UseFollowThroughCommands}=await import('../server/commands/use-follow-through');
+ const a=structuredClone(actor),grant=a.items[1];grant.system.uses.max='1';
+ grant.system.activities.alternate={type:'forward',name:'Base-level cast',activity:{id:'cast'},consumption:{targets:[{type:'itemUses',value:'1'}]}};
+ const f=temporaryHpRuntime();Object.assign(f.actor(),a);let writes=0,rolls=0,lastFormula='';
+ f.req.runtime.documents.items={create:async()=>{throw Error('Unexpected create');},delete:async()=>{throw Error('Unexpected delete');},update:async(_parent,id,patch)=>{
+  writes++;const item=record(f.actor().items!.find(i=>i._id===id));for(const[path,value]of Object.entries(patch))setProjectedValue(item,path,value);return structuredClone(item);
+ }};
+ f.req.runtime.rolls={roll:async(formula:string)=>{rolls++;lastFormula=formula;return {formula,total:10};}} as any;
+ const j=new CommandJournal(),costs=new ConsumptionCommands(j),uses=new UseFollowThroughCommands(j);
+ const reviewed=await costs.review(f.req,'hero','cache','attack','','','','','alternate');
+ assert.ok(reviewed.preview.followThrough,'Fixed alternate casting keeps its follow-up controls');
+ const next=reviewed.preview.followThrough!.rolls;
+ assert.equal(reviewed.preview.followThrough!.level,'1');
+ assert.equal((await costs.execute(f.req,'hero',reviewed.operationId!)).phase,'confirmed');assert.equal(writes,1);
+ const hit=next.find(row=>row.roll)!,damage=next.find(row=>row.formula)!;
+ assert.equal((await uses.roll(f.req,'hero',reviewed.operationId!,hit.key,{})).phase,'confirmed');assert.equal(lastFormula,'1d20+7');
+ await assert.rejects(uses.roll(f.req,'hero',reviewed.operationId!,damage.key,{castLevel:'2'}),/choices from this use/);
+ assert.equal((await uses.roll(f.req,'hero',reviewed.operationId!,damage.key,{})).phase,'confirmed');assert.equal(lastFormula,'2d6');
+ await uses.roll(f.req,'hero',reviewed.operationId!,damage.key,{});assert.equal(rolls,2);assert.equal(writes,1);
+ assert.equal(record(record(f.actor().system.spells).spell1).value,4,'Alternate does not consume a caster slot');
+ record(record(f.actor().items![1].system).uses).spent=0; // A new fixture use after recovery.
+ const stale=await costs.review(f.req,'hero','cache','attack','','','','','alternate');await costs.execute(f.req,'hero',stale.operationId!);
+ delete record(record(f.actor().items![1].system).activities).alternate;
+ await assert.rejects(uses.roll(f.req,'hero',stale.operationId!,damage.key,{}),/changed|unavailable/);
+ assert.equal(rolls,2,'Removed alternate cannot fall back to normal casting');
+}
+console.log('Fixed linked casting continuation: paid level, native cached challenge, alternate-only payment and stale-method rejection PASS');

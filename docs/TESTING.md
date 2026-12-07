@@ -297,3 +297,14 @@ Repeating the roll request does not spend or roll again. A lost second payment
 reply leaves the compound use incomplete and cannot authorize a roll. Unresolved,
 random, destructive and unpaid plans remain excluded. These are synthetic SDK
 execution tests of orchestration, not a new claim of native spell-rule parity.
+
+
+## Fixed alternate casting continuation
+
+The linked-spell suite reproduces missing follow-up controls and verifies a fixed
+base-level Forward method against a canonical Cast configured at level two. It
+spends the final charge once, retains the cached +7 attack, rolls base 2d6 rather
+than canonical 3d6, rejects a replacement level, and rejects a removed cause.
+Retries do not duplicate dice or costs, and caster slots remain untouched. These
+are synthetic execution tests using the existing native-shaped cache fixture;
+no live character or independent native roll is claimed.

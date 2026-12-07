@@ -488,7 +488,7 @@ cases cover this checkpoint. Core/SDK contracts and live actors are unchanged.
 
 | Finding | Current disposition |
 | --- | --- |
-| AF-01 | Deterministic non-destructive confirmed-use roll continuation implemented, including multiple charges and combined costs. General required-effect composition and linked/random/destructive continuations remain open; individual costs/applications are still separate. |
+| AF-01 | Deterministic non-destructive confirmed-use roll continuation implemented, including multiple charges and combined costs. Fixed linked methods also retain paid levels; general required-effect composition and variable-linked/random/destructive continuations remain open; individual costs/applications are still separate. |
 | AF-02 | Qualified 2024 True Strike weapon flow implemented, including persisted visibility defaults and bundled profile provenance. Other weapon-spell semantics are not inferred from this mapping. |
 | AF-03 | Qualified 2024 Divine Smite alternatives share one paid-use receipt, including forwarded free casting. Table-resolved hit/critical choices supported; automatic original-hit association and other families remain open. |
 | AF-04 | Numeric-duration weapon buffs remain within the existing time/combat deferral. Ordinary weapon use and supported permanent applications remain available separately. |
@@ -517,3 +517,14 @@ Random costs, deleted source items, alternate linked casting and required-effect
 composition remain open. The affected consumption suite includes a before/after
 regression, paid-level retention, no duplicate spending/rolling and a lost second
 payment reply. No UI, Core contract or live character changes are required.
+
+
+## December 7 — AF-01 fixed alternate casting
+
+Fixed Forward methods now retain the canonical cached spell's challenge and the
+selected payment's level, including after the final charge. Existing eligibility
+and exact method identity are rechecked; a missing method cannot become standard
+casting. The linked-spell regression covers attack/damage, paid-level rejection,
+last-charge use, unchanged slots and duplicate requests. Variable-charge methods
+still require pre-spend capacity handling; random/destructive and required-effect
+composition remain open.

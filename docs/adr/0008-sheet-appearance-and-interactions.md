@@ -639,3 +639,11 @@ multi-charge and combined costs. Eligibility is separate from quick-cast review
 policy. Full payment confirmation remains mandatory. Linked/random/destructive
 continuations and required-effect composition are still open; no lifecycle
 deferral or contract version changes. See the current interaction audit.
+
+
+### December 7 — fixed alternate casting
+
+AF-01 now connects fixed linked Forward payments to the cached spell's existing
+rolls. Paid level and challenge are retained without recasting. Variable linked
+capacity, random/destructive source handling and required-effect composition
+remain open; Core/SDK contracts are unchanged.

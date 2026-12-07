@@ -3769,7 +3769,7 @@ Cast/Use shortcut policy. Every payment step must confirm before rolling. The
 consumption preview retains the selected level, scaling and weapon mode. The
 sheet presents these rolls inline; completing or dismissing them does not spend
 again or refund a completed use. This is a bounded continuation of existing costs,
-not a complete spell executor. Linked casting causes, random costs,
+not a complete spell executor. Variable linked casting causes, random costs,
 destructive uses, target responses and effect applications are not composed.
 
 The module's POST `consumption` route accepts `roll-follow-through` with exact
@@ -3887,3 +3887,15 @@ or target record. The player determines qualifying hits and whether the spell is
 still active. Dismissal or identity/disconnection clears it. Concentration, expiry,
 retargeting, target death, automatic damage application and scene/NPC permissions
 remain unchanged. Other families retain existing ordinary controls.
+
+
+### Fixed alternate casting continuation
+
+A fixed linked Forward method can retain its existing cached spell's attack and
+damage controls after payment. The exact cause must remain eligible and its fixed
+level must match the recorded payment; cached challenge overrides remain shared
+with ordinary rolls. The paid level overrides the canonical Cast default in the
+roll options. No cache is recreated and no slot or charge is spent twice. A lost
+method never falls back to standard casting. Variable linked methods remain
+excluded until their pre-spend capacity can be retained without allowing new
+choices after payment.

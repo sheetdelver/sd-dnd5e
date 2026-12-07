@@ -5,6 +5,7 @@ import type {RulesContext} from '../shared/context';
 import type {ConsumptionPlan} from './consumption';
 import {evaluateActivities} from './evaluate';
 import {evaluateCasting} from '../shared/casting';
+import {linkedResourceCauses} from './linked-spell';
 import {record,text} from '../shared/source';
 import {formulaRoll} from './formulas';
 import {rollFormula} from '../shared/rolls';
@@ -28,9 +29,13 @@ export function useFollowThrough(context:RulesContext,plan:ConsumptionPlan):UseF
     const item=context.owned.find(row=>row._id===plan.itemId);
     if(!item)return;
     const casting=evaluateCasting(context),activity=record(record(record(item.system).activities)[plan.activityId]);
-    // Linked casting methods can select a different granted formula context.
-    // Do not silently substitute the standard method until that binding is mapped.
-    if(plan.cause)return;
+    // A fixed Forward method keeps the canonical cache/challenge but pays for
+    // its own level. Never fall back to standard casting if that method vanished.
+    // Variable methods need a retained capacity snapshot after spending.
+    if(plan.cause){
+        const method=linkedResourceCauses(context,item,activity).find(row=>row.value===plan.cause);
+        if(!method?.fixed||method.defaultCastLevel!==plan.castLevel||plan.scaling)return;
+    }
     const sections=evaluateActivities(context,casting).byItem.get(item)??[];
     const section=sections.find(row=>row.activityId===plan.activityId);
     if(!section||section.activityPresentation?.role!=='action')return;

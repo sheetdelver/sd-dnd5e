@@ -447,3 +447,7 @@ Confirmed deterministic multi-charge and combined costs may retain their activit
 rolls. Keep continuation eligibility independent of the quick-cast UI predicate;
 partial payment never authorizes rolling. Random/destructive source handling and
 required-effect composition remain separate open work.
+
+Fixed linked Forward casting may continue through the canonical cached spell's
+rolls with its paid level. Never substitute the standard method when the selected
+cause disappears. Variable methods still need pre-spend capacity handling.
