@@ -318,3 +318,12 @@ Status returns the same final plan, and retries repeat neither costs nor damage.
 An unaffordable 1d6 result and a lost cost-roll reply both prevent payment and
 follow-up damage. These are command-journal tests with synthetic SDK drivers,
 not native transport acceptance.
+
+
+## Depleted and consumed sources
+
+Consumption tests cover deleting the last healing potion, rolling its retained
+2d4+2 once, and preserving the deletion on retries. Linked-spell tests cover a
+variable charge-based limit dropping to zero after payment while the paid
+level-three 4d6 remains usable; replacement level and external actor changes are
+rejected. Both use synthetic SDK execution; no live source is mutated.

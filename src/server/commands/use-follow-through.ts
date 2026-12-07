@@ -40,9 +40,17 @@ export class UseFollowThroughCommands {
         if(typeof mode!=='string'||!['publicroll','gmroll','blindroll','selfroll'].includes(mode))throw new SdkError('validation','Invalid roll visibility.');
         const rules=resolveRulesContext(req.runtime.world?.snapshot());
         if(rules.status!=='supported')throw new SdkError('not_ready','World rules are unavailable.');
-        const source=await ownedCharacter(req,actorId),prepared=prepareCharacterContext(source,catalogOptions(rules));
-        if(prepared.actorIssues.length)throw new SdkError('not_ready','This character has unresolved roll calculations.');
-        const choice=useFollowThrough(prepared.context,plan)?.rolls.find(row=>row.key===key);
+        const source=await ownedCharacter(req,actorId);
+        let choice:NonNullable<typeof plan.followThrough>['rolls'][number]|undefined;
+        if(plan.followThrough?.retained){
+            const receipt=parent.steps.find(step=>step.id==='retain-use'&&step.state==='confirmed')?.receipt;
+            if(record(receipt?.details).source!==characterFingerprint(source))throw new SdkError('conflict','The character changed after this use. Start a new action from the current sheet.');
+            choice=plan.followThrough.rolls[index];
+        }else{
+            const prepared=prepareCharacterContext(source,catalogOptions(rules));
+            if(prepared.actorIssues.length)throw new SdkError('not_ready','This character has unresolved roll calculations.');
+            choice=useFollowThrough(prepared.context,plan)?.rolls.find(row=>row.key===key);
+        }
         if(!choice||choice.choiceGroup!==group||!!choice.repeatable!==repeatable)throw new SdkError('not_ready','This activity changed or its roll is unavailable.');
         // Casting level, scaling and weapon mode belong to the paid use, not new
         // client selections. Other ordinary roll options use the shared compiler.

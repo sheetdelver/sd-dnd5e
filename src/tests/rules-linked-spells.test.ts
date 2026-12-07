@@ -417,3 +417,26 @@ console.log('Activity scaling limits: shared ordinary/Cast/Forward contexts and 
  assert.equal(rolls,2,'Removed alternate cannot fall back to normal casting');
 }
 console.log('Fixed linked casting continuation: paid level, native cached challenge, alternate-only payment and stale-method rejection PASS');
+
+// Variable Forward limits can depend on remaining charges. Paying the last
+// charge must not erase the already selected casting level from that use.
+{
+ const {UseFollowThroughCommands}=await import('../server/commands/use-follow-through');
+ const a=structuredClone(actor),grant=a.items[1];grant.system.uses.max='3';grant.system.activities.cast.spell.level=1;
+ grant.system.activities.alternate={type:'forward',name:'Charged casting',activity:{id:'cast'},consumption:{scaling:{allowed:true,max:'@item.uses.value'},targets:[{type:'itemUses',value:'1',scaling:{mode:'amount'}}]}};
+ const f=temporaryHpRuntime();Object.assign(f.actor(),a);let writes=0;
+ f.req.runtime.documents.items={create:async()=>{throw Error('Unexpected create');},delete:async()=>{throw Error('Unexpected delete');},update:async(_parent,id,patch)=>{
+  writes++;const item=record(f.actor().items!.find(i=>i._id===id));for(const[path,value]of Object.entries(patch))setProjectedValue(item,path,value);return structuredClone(item);
+ }};
+ const j=new CommandJournal(),costs=new ConsumptionCommands(j),uses=new UseFollowThroughCommands(j);
+ const reviewed=await costs.review(f.req,'hero','cache','attack','','','3','','alternate');
+ assert.equal(reviewed.phase,'reviewed');assert.ok(reviewed.preview.followThrough,'Variable paid casting retains the selected roll context');
+ assert.equal((await costs.execute(f.req,'hero',reviewed.operationId!)).phase,'confirmed');assert.equal(record(record(f.actor().items![1].system).uses).spent,3);
+ let rolls=0;f.req.runtime.rolls={roll:async(formula:string)=>{rolls++;assert.equal(formula,'4d6');return {formula,total:14};}} as any;
+ const next=reviewed.preview.followThrough!.rolls.find(row=>row.formula)!;
+ await assert.rejects(uses.roll(f.req,'hero',reviewed.operationId!,next.key,{castLevel:'9'}),/choices from this use/);
+ assert.equal((await uses.roll(f.req,'hero',reviewed.operationId!,next.key,{})).phase,'confirmed');assert.equal(rolls,1);assert.equal(writes,1);
+ const hit=reviewed.preview.followThrough!.rolls.find(row=>row.roll)!;
+ f.actor().name='Changed after casting';
+ await assert.rejects(uses.roll(f.req,'hero',reviewed.operationId!,hit.key,{}),/changed/);assert.equal(rolls,1);
+}

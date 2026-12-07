@@ -800,7 +800,7 @@ for (const slot of ['', 'spell2']) {
  const {useFollowThrough}=await import('../rules/activities/use-follow-through');
  const s=structuredClone(source);s.items[4].system.activities.cast={type:'damage',consumption:{spellSlot:true,targets:[]},damage:{parts:[{number:1,denomination:8,types:['radiant']}]}};
  const p=prepareCharacterContext(s,{rulesVersion:'modern'}),base=plan(s,'spell1');
- for(const blocked of [{...base,issues:['Unavailable']},{...base,rolls:[{key:'cost',formula:'1d4',label:'Random cost'}]},{...base,deletions:[{itemId:'spell',label:'Consume scroll'}]},{...base,changes:[]}])assert.equal(useFollowThrough(p.context,blocked),undefined,'Unresolved, destructive or unpaid operations do not acquire a continuation');
+ for(const blocked of [{...base,issues:['Unavailable']},{...base,rolls:[{key:'cost',formula:'1d4',label:'Random cost'}]},{...base,changes:[]}])assert.equal(useFollowThrough(p.context,blocked),undefined,'Unresolved or unpaid operations do not acquire a continuation');
 }
 {
  const {UseFollowThroughCommands}=await import('../server/commands/use-follow-through');
@@ -843,3 +843,18 @@ for(const failure of ['unaffordable','uncertain'] as const){
  await costs.execute(f.req,'hero',reviewed.operationId!);assert.equal(rolls,1,'Failed random cost cannot replay or authorize damage');
 }
 console.log('Unaffordable and uncertain cost dice cannot authorize damage or replay PASS');
+
+// A consumed source remains a single-use roll authority, never a recreated item.
+{
+ const {UseFollowThroughCommands}=await import('../server/commands/use-follow-through');
+ const f=runtime(),s=f.actor() as any,j=new CommandJournal(),costs=new ConsumptionCommands(j),uses=new UseFollowThroughCommands(j);
+ s.items.push({_id:'potion',type:'consumable',name:'Healing potion',system:{quantity:1,uses:{max:'1',spent:0,autoDestroy:true},activities:{drink:{type:'heal',consumption:{spellSlot:false,targets:[{type:'itemUses',value:'1'}]},healing:{number:2,denomination:4,bonus:'2',types:['healing']}}}}});
+ const reviewed=await costs.review(f.req,'hero','potion','drink','');
+ assert.ok(reviewed.preview.followThrough,'The last potion retains its healing roll');
+ assert.equal((await costs.execute(f.req,'hero',reviewed.operationId!)).phase,'confirmed');
+ assert.equal(s.items.some((i:any)=>i._id==='potion'),false);
+ let rolls=0,lastFormula='';f.req.runtime.rolls={roll:async(formula:string)=>{rolls++;lastFormula=formula;return {formula,total:7};}} as any;
+ const next=reviewed.preview.followThrough!.rolls[0],writes=f.calls();
+ assert.equal((await uses.roll(f.req,'hero',reviewed.operationId!,next.key,{})).phase,'confirmed');
+ assert.equal(lastFormula,'2d4 + 2');await uses.roll(f.req,'hero',reviewed.operationId!,next.key,{});assert.equal(rolls,1);assert.equal(f.calls(),writes);assert.equal(s.items.some((i:any)=>i._id==='potion'),false);
+}

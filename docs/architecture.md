@@ -3763,13 +3763,13 @@ creating normal/affected choices; source presence alone is insufficient.
 ### Confirmed-use roll continuation
 
 `rules/activities/use-follow-through.ts` connects an exact activity's ordinary
-roll/formula descriptors to confirmed, resolved, non-destructive resource changes.
+roll/formula descriptors to confirmed, resolved resource changes.
 Multiple charges and combined slot/use costs qualify independently of the simple
 Cast/Use shortcut policy. Every payment step must confirm before rolling. The
 consumption preview retains the selected level, scaling and weapon mode. The
 sheet presents these rolls inline; completing or dismissing them does not spend
 again or refund a completed use. This is a bounded continuation of existing costs,
-not a complete spell executor. Variable linked casting causes, destructive uses, target responses and effect applications are not composed.
+not a complete spell executor. Target responses and effect applications are not composed in this roll handler.
 
 The module's POST `consumption` route accepts `roll-follow-through` with exact
 `actorId`, parent `operationId`, catalog `key` and `options`. The server verifies
@@ -3908,3 +3908,16 @@ confirm every spending step. Both status/UI and follow-up authorization read tha
 receipted final plan, never reroll costs or use the unresolved preview. Unaffordable
 results contain no continuation. Uncertain cost rolls or partial writes cannot
 authorize follow-up dice. Deleted source items still require separate handling.
+
+
+### Depleted and consumed use sources
+
+Variable casting and destructive costs retain server-built roll descriptors from
+the reviewed/resolved use. A final read-only journal step binds them to the exact
+confirmed post-payment character fingerprint. Follow-up authorization checks that
+fingerprint, current ownership and the original world/caller context, then compiles
+only the retained descriptor with paid choices fixed. It never restores a consumed
+item, rereads a missing source as a different item, or recomputes an exhausted
+scaling range. External character changes reject this retained continuation.
+Ordinary non-retained uses still rebuild current descriptors. Grouped/one-use
+receipts and repeat identity rules remain unchanged.

@@ -50,6 +50,7 @@ export class ConsumptionCommands {
             ...preview.rolls.map((roll,i)=>({id:`roll-${i}`,kind:'roll',summary:roll.label})),
             ...(preview.rolls.length?[{id:'resolve-cost',kind:'resolve-cost',summary:'Resolve all resource costs'}]:[]),
             ...targets.map((target,i)=>({id:`spend-${i}`,kind:target?'item':'actor',summary:target??actorId})),
+            ...((preview.followThrough?.retained||preview.rolls.length)?[{id:'retain-use',kind:'retain-use',summary:'Retain confirmed use context'}]:[]),
         ] };
         return this.view(await this.journal.review(req, actorId, randomUUID(), plan));
     }
@@ -60,6 +61,7 @@ export class ConsumptionCommands {
             const totals:Record<string,number>={};let resolved:ConsumptionPlan|undefined;
             const actualStep=(step:{id:string;kind:string;summary:string})=>changes.deletions.some(row=>row.itemId===step.summary)?{...step,kind:'delete-item'}:step;
             return {...driver,dispatch:async(step):Promise<CommandReceipt>=>{
+                if(step.kind==='retain-use')return {ids:[`Actor.${actorId}`],details:{source:characterFingerprint(await ownedCharacter(req,actorId))}};
                 if(step.kind==='roll'){
                     const profile=preview.rolls[Number(step.id.slice(5))];
                     if(!profile)throw new SdkError('conflict','Unknown resource roll');
@@ -79,7 +81,9 @@ export class ConsumptionCommands {
                 const target=step.kind==='item'?step.summary:null;
                 if(!changes.changes.some(change=>change.itemId===target)&&!changes.deletions.some(row=>row.itemId===target))return {ids:[`Actor.${actorId}`],details:{matches:true}};
                 return driver.dispatch(actualStep(step));
-            },confirm:async(step,receipt)=>step.kind==='roll'
+            },confirm:async(step,receipt)=>step.kind==='retain-use'
+                ?await driver.revalidate(plan)===null&&record(receipt.details).source===characterFingerprint(await ownedCharacter(req,actorId))
+                :step.kind==='roll'
                 ?record(receipt.details).total===totals[preview.rolls[Number(step.id.slice(5))].key]
                 :step.kind==='resolve-cost'?!!resolved:driver.confirm(actualStep(step),receipt)};
         }));

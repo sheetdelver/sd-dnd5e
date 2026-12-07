@@ -457,3 +457,8 @@ receipt, with full parent payment confirmation. UI/status and server authorizati
 share that receipt. Do not reroll costs or use unresolved previews to continue.
 This supersedes the random-cost continuation exclusion; deleted source items and
 required-effect composition remain open.
+
+Variable/deleted use sources now retain reviewed roll descriptors, bound to a
+confirmed post-payment fingerprint and original owner/world context. Never
+recreate a consumed item or recompute exhausted capacity to continue that use.
+This supersedes variable/destructive roll exclusions, not lifecycle deferrals.

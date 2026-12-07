@@ -488,7 +488,7 @@ cases cover this checkpoint. Core/SDK contracts and live actors are unchanged.
 
 | Finding | Current disposition |
 | --- | --- |
-| AF-01 | Resolved non-destructive confirmed-use roll continuation implemented, including multiple charges, combined costs and dice-based costs. Fixed linked methods also retain paid levels; general required-effect composition and variable-linked/destructive continuations remain open; individual costs/applications are still separate. |
+| AF-01 | Confirmed-use roll continuation implemented for simple, combined, dice-based, variable-linked and destructive costs. Depleted/deleted sources retain paid roll descriptors bound to the confirmed post-use character. Required-effect composition remains open; individual costs/applications are still separate. |
 | AF-02 | Qualified 2024 True Strike weapon flow implemented, including persisted visibility defaults and bundled profile provenance. Other weapon-spell semantics are not inferred from this mapping. |
 | AF-03 | Qualified 2024 Divine Smite alternatives share one paid-use receipt, including forwarded free casting. Table-resolved hit/critical choices supported; automatic original-hit association and other families remain open. |
 | AF-04 | Numeric-duration weapon buffs remain within the existing time/combat deferral. Ordinary weapon use and supported permanent applications remain available separately. |
@@ -539,3 +539,14 @@ a follow-up roll. Status and execution share the same receipt reader. Focused
 regressions reproduce the former missing continuation and verify final scaling,
 no replay, unavailable funds and uncertainty. Variable linked capacity, destructive
 source handling and required-effect composition remain open.
+
+
+## December 7 — depleted and consumed sources
+
+Variable/last-charge casting and consumed items now retain validated use descriptors
+through a final post-payment fingerprint receipt. The deleted item is not restored;
+current ownership/context and unchanged post-use source are mandatory. Paid options
+cannot be replaced and the existing child receipts prevent duplicate rolls.
+Focused regressions cover a last potion, exhausted variable range, replacement
+levels and external edits. Required-effect composition remains the open AF-01
+application boundary; timing/scene automation stays explicitly deferred.

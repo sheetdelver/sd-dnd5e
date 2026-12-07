@@ -15,6 +15,8 @@ export interface UseFollowThrough {
     level:string;
     condition?:string;
     notice?:string;
+    /** Roll descriptors retained for a source deleted/depleted by this use. */
+    retained?:boolean;
     rolls:{repeatable?:boolean;choiceGroup?:string;key:string;label:string;options:Record<string,string>;roll?:RuleRoll;formula?:RuleFormula}[];
 }
 /** Connect confirmed resolved costs to this exact activity's rolls. Does not
@@ -23,18 +25,20 @@ export interface UseFollowThrough {
 export function useFollowThrough(context:RulesContext,plan:ConsumptionPlan):UseFollowThrough|undefined {
     // Whether a cost needs review is a UI policy, not a limit on what a confirmed
     // payment can roll. Random costs need their confirmed resolution receipt;
-    // destructive operations still need separate source handling.
-    if(plan.issues.length||!plan.changes.length||plan.rolls.some(roll=>!Number.isFinite(roll.total))||plan.deletions?.length
+    // Destructive/variable uses retain validated descriptors before payment.
+    if(plan.issues.length||!plan.changes.length&&!plan.deletions?.length||plan.rolls.some(roll=>!Number.isFinite(roll.total))
         ||plan.effectChanges?.length||plan.effectDeletions?.length||plan.activityDeletions?.length)return;
     const item=context.owned.find(row=>row._id===plan.itemId);
     if(!item)return;
     const casting=evaluateCasting(context),activity=record(record(record(item.system).activities)[plan.activityId]);
     // A fixed Forward method keeps the canonical cache/challenge but pays for
     // its own level. Never fall back to standard casting if that method vanished.
-    // Variable methods need a retained capacity snapshot after spending.
+    let retained=!!plan.deletions?.length||!!plan.scaling;
     if(plan.cause){
         const method=linkedResourceCauses(context,item,activity).find(row=>row.value===plan.cause);
-        if(!method?.fixed||method.defaultCastLevel!==plan.castLevel||plan.scaling)return;
+        if(!method||(method.castLevels??[{value:method.defaultCastLevel}]).every(row=>row.value!==plan.castLevel))return;
+        if(plan.scaling&&!method.scaling?.values.includes(Number(plan.scaling)))return;
+        retained||=!method.fixed;
     }
     const sections=evaluateActivities(context,casting).byItem.get(item)??[];
     const section=sections.find(row=>row.activityId===plan.activityId);
@@ -60,7 +64,7 @@ export function useFollowThrough(context:RulesContext,plan:ConsumptionPlan):UseF
     if(!rolls.length||alternatives&&rolls.length!==alternatives.length)return;
     const activation=record(item.type==='spell'&&record(activity.activation).override!==true?record(item.system).activation:activity.activation);
     // Round-trip removes optional undefined descriptor fields before journal JSON.
-    return JSON.parse(JSON.stringify({label:section.title,level,rolls,
+    return JSON.parse(JSON.stringify({label:section.title,level,rolls,...(retained?{retained:true}:{}),
         ...(text(activation.condition)?{condition:String(activation.condition)}:{}),
         ...(repeats.length?{notice:'Roll bonus damage on a qualifying hit while the spell is active.'}:alternatives?{notice:'For the attack that just hit: choose one damage option. Select Critical hit if that attack was critical.'}:section.effectApplication||section.form||section.enchantment?{notice:'Effects are separate; these controls roll only.'}:{})})) as UseFollowThrough;
 }

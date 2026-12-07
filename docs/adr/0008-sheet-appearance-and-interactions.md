@@ -655,3 +655,12 @@ AF-01 now retains follow-up rolls in the final resolve-cost receipt. Only fully
 confirmed payments can use them; unaffordable/uncertain costs do not continue.
 Random-cost continuation is no longer an open boundary. Variable linked methods,
 destructive source handling and required-effect composition remain open.
+
+
+### December 7 — depleted-source continuity
+
+AF-01 now retains server-validated roll descriptors for variable/depleted and
+deleted use sources. The confirmed post-payment fingerprint plus existing
+owner/world checks bind this continuation; no consumed item is recreated.
+Required-effect composition remains open; prior variable/destructive exclusions
+are superseded. No Core/SDK contract change.
