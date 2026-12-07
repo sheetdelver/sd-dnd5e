@@ -228,3 +228,24 @@ should spend once, show its available follow-up roll inline, and retain its paid
 level when rolling. Closing the continuation keeps the completed cost. Ordinary
 roll controls remain independent. True Strike's complete weapon workflow, post-hit
 association, recurring marks and timed/scene effects are not accepted by this test.
+
+
+## Weapon-spell checkpoint
+
+`rules-weapon-spell.test.ts` covers renamed 2024 source admission, edition/graph
+rejection, proficiency and value requirements, base/spell attacks coexisting,
+scaling at levels 1/5/11/17, critical radiant dice, permanent magic and Poisoned,
+unchanged source, stale/deleted targets, rejected forged/offhand options, exact
+prior-source replacement and unrelated timed-effect gates. Missing base damage or
+an unresolved additional damage part cannot produce a partial playable attack.
+See [fixture provenance](../src/tests/fixtures/true-strike-2024.md).
+
+The responsive workflow fixture selects a weapon and radiant damage, submits an
+attack and critical extra damage through the shared roller at 390/820/1440 pixels,
+and closes the picker. All requests are intercepted; no native actor is mutated.
+The saved native Zanna source also evaluates to +7 with her spellcasting ability,
+weapon damage plus 4 and one extra radiant die. That is a source-fixture result,
+not native 6.1.2 runtime acceptance. Live acceptance should compare both her normal
+weapon attack and the spell picker without treating source effect presence as a
+record of casting. Ammunition/cost-bearing weapons and other spells remain outside
+this bounded path.

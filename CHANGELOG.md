@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Connect True Strike weapon rolls
+
 - Connect paid activity rolls
 - Clarify effect applicability
 

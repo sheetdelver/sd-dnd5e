@@ -3792,3 +3792,35 @@ stored source flags. Player fields distinguish Stored definition, Not applied,
 Inactive, Unresolved, Active (qualified item enchantments), and Eligible (character
 effect eligibility only). None describes cast history. Raw change keys, disabled
 flags and technical eligibility are opt-in developer diagnostics.
+
+
+### Bounded weapon-spell projection (AF-02)
+
+`rules/activities/weapon-spell.ts` maps the 2024 `true-strike` identifier only when
+its native enchantment/two-rider graph matches the supported definition. Display
+names are irrelevant to admission. The pinned 6.0.6 source is recorded in the
+fixture provenance; this does not establish current native runtime parity.
+
+The shared catalog offers proficient, valued owned weapons with supported base
+weapon attacks. It privately projects the origin spell's casting ability, the
+selected base damage type and level-scaled radiant part, then runs ordinary
+character preparation and attack/damage evaluation. Permanent bonuses, conditions,
+critical handling and supported handed/thrown choices remain in those shared
+compilers. Offhand bonus-attack choices are excluded. An unresolved required
+damage part makes the whole choice unavailable. No spell slot, item, effect or
+actor is written. A previous application with this exact actor/item/activity
+origin is suppressed only in the private new-use calculation; unrelated unknown
+or timed enchantments retain their gates. This is not expiration handling.
+
+`catalogRollCells` exposes these descriptors to the existing authorized ordinary
+roll lookup. Roll keys include spell, activity, weapon, weapon activity and damage
+type. Fresh server evaluation rejects deleted/ineligible weapons and unsupported
+options; clients do not submit formulas. The picker uses the shared sheet roller,
+including its audience/manual-total behavior, and clears on actor/world identity
+changes. Players decide whether the attack hit and whether damage is critical.
+
+Ammunition spending, additional costs, altered/unknown profiles, missing weapon
+value/proficiency, flat or non-base weapon attacks remain unavailable. A maximum
+of 32 weapons/variants bounds evaluation. This path is not generic enchantment
+application, paid-use composition, target damage application, an on-hit receipt,
+recurring effects, or a timer/concentration/scene workflow.

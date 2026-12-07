@@ -417,3 +417,11 @@ complete spell executor: required-effect composition, True Strike weapon flow,
 on-hit association, recurring/retarget behavior and deferred lifecycle remain
 open. Ordinary sheet manual totals remain separate. Effect inspection distinguishes
 current applicability from stored flags; raw changes require developer diagnostics.
+
+December7 AF-02 adds a bounded 2024 True Strike weapon-use projection. Admission
+requires canonical identifier/edition and the supported native activity/effect
+graph; never infer spell semantics from names or enchantment type. Reuse ordinary
+preparation and server-rebuilt catalog roll keys. No effect is persisted or expired
+by this flow; only the exact prior source application is replaced inside its
+private calculation. Unrelated timed effects remain gated. Ammunition, extra
+weapon/casting costs, unknown profiles and hit/trigger orchestration stay separate.

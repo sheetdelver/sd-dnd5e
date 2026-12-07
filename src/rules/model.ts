@@ -33,6 +33,7 @@ export interface RuleCell {
 export interface RuleConsumption { quick?: {label: "Cast" | "Use"; slot: string; available: boolean; reason?: string}; causes?:{value:string;label:string;fixed:boolean;scaling?:{values:number[];initialValue?:number;note?:string};castLevels?:{value:string;label:string}[];defaultCastLevel?:string}[]; scaling?:{values:number[];initialValue?:number;note?:string}; castLevels?:{value:string;label:string}[]; defaultCastLevel?:string; weaponChoices?:{value:string;label:string}[]; defaultWeaponChoice?:string; itemId: string; activityId: string; label: string; slots: {value:string;label:string}[]; defaultSlot: string; requiresSlot: boolean }
 export interface RuleResponse { itemId:string; activityId:string; label:string }
 export interface RuleSection {
+    weaponSpell?: import('./activities/weapon-spell').WeaponSpellChoice;
     response?: RuleResponse;
     /** Exact authorized owning Item; never inferred from its display name. */
     itemId?: string;

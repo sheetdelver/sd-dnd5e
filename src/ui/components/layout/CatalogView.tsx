@@ -1,6 +1,7 @@
 'use client';
 import {sheetActionSections,isPlayableActivity} from '../../../rules/shared/presentation';
 
+import WeaponSpellControl from '../shared/WeaponSpellControl';
 import {ActivityEffectControl} from '../shared/ActivityEffectControl';
 import {FormControl} from '../shared/FormControl';
 import React, { useEffect, useContext, useLayoutEffect, useRef, useState } from 'react';
@@ -60,17 +61,18 @@ function CellValue({ cell, signed, onRoll, onEdit, onFormula }: CellActions & { 
     return <Value cell={cell} signed={signed}/>;
 }
 
-function SectionActions({ section, onEnchant, onSpellCache, onConsume }: CellActions & { section: RuleSection }) {
+function SectionActions({ section, onEnchant, onSpellCache, onConsume, onRoll, onFormula }: CellActions & { section: RuleSection }) {
     const diagnosticText=useDiagnosticText();
     if(!isPlayableActivity(section))return null;
     return <>
                 {section.effectApplication && onConsume && <ActivityEffectControl choice={section.effectApplication}/>}
                 {section.form && onConsume && <FormControl choice={section.form}/>}
                 {section.response && onConsume && <ActivityResponseControl choice={section.response}/>}
-                {section.enchantment && onEnchant && <button type="button" className="dnd-catalog-roll" onClick={() => onEnchant(section.enchantment!)}>Item enchantment</button>}
+                {section.weaponSpell && onRoll && onFormula && <WeaponSpellControl choice={section.weaponSpell} renderCell={cell=><CellValue cell={cell} onRoll={onRoll} onFormula={onFormula}/>}/> }
+                {!section.weaponSpell && section.enchantment && onEnchant && <button type="button" className="dnd-catalog-roll" onClick={() => onEnchant(section.enchantment!)}>Item enchantment</button>}
                 {section.spellCache && onSpellCache && <button type="button" className="dnd-catalog-roll" disabled={!!section.spellCache.unavailable} title={diagnosticText(section.spellCache.unavailable)} onClick={() => onSpellCache(section.spellCache!)}>{section.spellCache.replacement ? 'Replace spell' : section.spellCache.needsRefresh ? 'Refresh spell' : section.spellCache.cached ? 'View spell' : 'Add to spells'}</button>}
                 {section.spellCache?.unavailable && <p className="dnd-rules-muted">{diagnosticText(section.spellCache.unavailable)}</p>}
-                {section.consumption && !section.spellCache && onConsume && <button type="button" className="dnd-catalog-roll" onClick={() => onConsume(section.consumption!)}>{section.consumption.quick?.label??(section.consumption.requiresSlot?'Cast':'Use')}</button>}
+                {section.consumption && !section.weaponSpell && !section.spellCache && onConsume && <button type="button" className="dnd-catalog-roll" onClick={() => onConsume(section.consumption!)}>{section.consumption.quick?.label??(section.consumption.requiresSlot?'Cast':'Use')}</button>}
     </>;
 }
 

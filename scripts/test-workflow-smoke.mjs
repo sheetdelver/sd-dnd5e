@@ -14,6 +14,7 @@ writeFileSync(join(out,'prepare.ts'),`
 import {writeFileSync} from 'node:fs';
 import {DnD5eAdapter} from ${JSON.stringify(join(moduleRoot,'src/logic/adapter.ts'))};
 import {playerCorpus} from ${JSON.stringify(join(moduleRoot,'src/tests/fixtures/player-corpus.ts'))};
+import weaponSpell from ${JSON.stringify(join(moduleRoot,'src/tests/fixtures/true-strike-2024.json'))};
 const adapter=new DnD5eAdapter();
 const rows=playerCorpus().filter(row=>['martial','caster','unknown-mechanics'].includes(row.id));
 rows[0].source.items.push({_id:'TemporaryStaff',name:'Temporary staff',type:'weapon',system:{identified:true,equipped:true,type:{value:'simpleM'},proficient:1,quantity:1,damage:{base:{number:1,denomination:6,types:['bludgeoning']}},activities:{hit:{type:'attack',name:'Strike',activation:{type:'action'},attack:{type:{value:'melee',classification:'weapon'}},damage:{includeBase:true}}}},effects:[{_id:'timed',name:'Temporary infusion',type:'enchantment',transfer:true,duration:{turns:1},system:{changes:[{key:'activities[attack].attack.ability',type:'override',value:'int'}]}}]} as any);
@@ -27,6 +28,9 @@ const granted=structuredClone(spell);granted._id='GrantedProbe';granted.name='Gr
 granted.system.uses={max:'1',spent:0,recovery:[{period:'lr'}]};
 for(const activity of Object.values(granted.system.activities) as any[])activity.consumption={spellSlot:false,targets:[{type:'itemUses',value:'1'}]};
 caster.source.items.push(cantrip,ritual,granted);
+caster.source.items.push({...structuredClone(weaponSpell),system:{...structuredClone(weaponSpell.system),method:'spell',ability:'int'}},
+ {_id:'SpellStaff',name:'Spell staff',type:'weapon',system:{type:{value:'simpleM'},proficient:1,quantity:1,price:{value:2,denomination:'sp'},properties:['ver'],
+ damage:{base:{number:1,denomination:6,types:['bludgeoning']},versatile:{number:1,denomination:8}},activities:{hit:{name:'Attack',type:'attack',attack:{type:{value:'melee',classification:'weapon'}},damage:{includeBase:true}}}}} as any);
 Object.assign(rows[0].source.system.abilities,{str:{value:16},dex:{value:12}});
 rows[0].source.items.push({_id:'scalingAxe',name:'Practice axe',type:'weapon',system:{
  type:{value:'simpleM'},properties:['lgt','thr'],equipped:true,
@@ -221,6 +225,24 @@ try {
     await select('Overview');
    }
    if(row.id==='caster') {
+    await select('Actions');
+    await page.getByRole('button',{name:'Attack with weapon',exact:true}).click();
+    const weaponDialog=page.getByRole('dialog',{name:'Renamed insight',exact:true});
+    await weaponDialog.getByLabel('Weapon and damage type').selectOption({label:'Spell staff · Attack · radiant'});
+    assert.equal(await weaponDialog.getByRole('button',{name:/Item enchantment/}).count(),0);
+    await page.screenshot({path:join(out,`${width}-weapon-spell-picker.png`),animations:'disabled'});
+    await weaponDialog.getByRole('button',{name:'Roll Renamed insight · Spell staff · Attack',exact:true}).click();
+    const weaponRoll=page.getByRole('dialog',{name:'Renamed insight · Spell staff · Attack',exact:true});
+    await weaponRoll.getByRole('button',{name:'Normal',exact:true}).click();
+    await weaponRoll.waitFor({state:'hidden'});
+    assert.match((await page.evaluate(()=>window.catalogFixture.calls.at(-1))).key,/^weapon-spell:trueStrike:.*:SpellStaff:hit:radiant:attack:/);
+    await weaponDialog.getByRole('button',{name:'Roll Renamed insight · Spell staff · Extra radiant damage (radiant)',exact:true}).click();
+    const spellDamage=page.getByRole('dialog',{name:'Renamed insight · Spell staff · Extra radiant damage (radiant)',exact:true});
+    await spellDamage.getByLabel('Damage',{exact:true}).selectOption('critical');
+    await spellDamage.getByRole('button',{name:'Normal',exact:true}).click();
+    await spellDamage.waitFor({state:'hidden'});
+    assert.equal((await page.evaluate(()=>window.catalogFixture.calls.at(-1))).options.damageMode,'critical');
+    await weaponDialog.getByRole('button',{name:'Done',exact:true}).click();
     await select('Spells');
     const filters=page.getByRole('navigation',{name:'Spell filters'});
     await filters.getByRole('button',{name:'Cantrips',exact:true}).click();

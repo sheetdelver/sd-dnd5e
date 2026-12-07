@@ -585,3 +585,20 @@ This is partial AF-01 and the AF-07 inspection correction, not full spell execut
 or native parity. The [interaction audit](../audits/2026-12-05-sheet-interactions.md)
 retains the open weapon, on-hit, recurring-use and lifecycle boundaries and the
 remaining acceptance work. Existing ordinary roll controls remain available.
+
+
+## December 7 — bounded weapon-spell continuation
+
+AF-02 now admits the explicit 2024 True Strike graph, offering a proficient owned
+weapon, damage-type choice and shared attack/base/extra-radiant rollers. This
+supersedes the earlier missing picker for that supported graph only. A private
+preparation projection retains ordinary weapon use and unrelated effect gates;
+it does not write an enchantment, expire effects or imply a known hit. The same
+server-rebuilt catalog authority validates its roll keys. Source identity and
+mechanical structure, not display labels, admit this mapping.
+
+Unknown/modified profiles, ammunition, extra costs and unresolved damage remain
+unavailable. Isolated rule and responsive browser verification is recorded in the
+[interaction audit](../audits/2026-12-05-sheet-interactions.md); native/operator
+acceptance and the broader AF-01–08 flows remain open. Core/API versions and
+release metadata are unchanged.

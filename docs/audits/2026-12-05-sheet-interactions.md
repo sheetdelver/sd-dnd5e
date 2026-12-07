@@ -399,3 +399,31 @@ inline dismissal and nontechnical effect details. Server tests cover exhausted
 resources, free-use versus slot spending, changed class level, forged choices, owner loss, receipt privacy,
 uncertain replay and world transition. These are isolated checks; current native
 6.1.2 end-to-end acceptance and operator visual acceptance remain outstanding.
+
+
+## December 7 — AF-02 bounded weapon-spell checkpoint
+
+2024 True Strike now has an owned-weapon picker and ordinary shared attack/damage
+rolls when its canonical identifier, edition and two-rider profile graph match the
+supported source. This supersedes the earlier absence of weapon selection for
+that bounded case; AF-02 remains partial. It is not a generic buff/timer executor.
+Weapon proficiency/value, spellcasting ability, permanent bonuses, conditions and
+level-scaled radiant damage are evaluated centrally. The player chooses normal
+weapon damage or radiant, then rolls the attack and damage if it hits. Ordinary
+weapon controls remain independent. No persisted enchantment or resource is changed.
+Only a prior effect with the exact casting-source identity is replaced privately;
+unrelated unresolved effects do not become active or silently disappear.
+
+Modified profiles, extra costs, ammunition spending, missing weapon requirements,
+flat/non-base attacks and incomplete damage remain explicitly unavailable. Fresh
+server catalog lookup is the same authority as ordinary rolls. No new route,
+Core contract, compatibility floor or source mutation is introduced.
+
+Evidence: focused rules and existing weapon/activity/consumption/roll/workflow
+regressions, explicit module typing, and nine responsive fixture cases. The picker
+was inspected at phone/desktop sizes. Saved pinned native Zanna source produces
++7, weapon damage using Intelligence +4, and 1d6 extra radiant damage; her ordinary
+attack remains distinct. This is not a live native 6.1.2 comparison. Current
+operator/native acceptance, other weapon-spell profiles, paid required-step
+composition, hit/critical association, recurring uses and deferred lifecycle
+remain open. AF-01/03–06/08 are not closed by this checkpoint.

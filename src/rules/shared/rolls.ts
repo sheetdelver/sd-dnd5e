@@ -1,3 +1,4 @@
+import {catalogRollCells} from './catalog-cells';
 import { executionBindings, executionContext } from './phase-values';
 import {rollRules} from '../effects/roll-rules';
 import {ruleScopes606} from '../../logic/preparation/applied-rules';
@@ -113,7 +114,7 @@ export function rollFormula(roll: RuleRoll, options: Record<string, unknown> = {
     return catalogD20Roll(check, inputs);
 }
 export function findRoll(model: CharacterRulesModel | undefined, key: string): RuleRoll | undefined {
-    return model?.groups.flatMap(group => group.sections).flatMap(section => section.cells).find(cell => cell.roll?.key === key)?.roll;
+    return catalogRollCells(model).find(cell => cell.roll?.key === key)?.roll;
 }
 export function rollLabel(roll: RuleRoll, options: Record<string, unknown> = {}): string {
     const check = selectedRollCheck(roll, options);

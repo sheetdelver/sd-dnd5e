@@ -22,6 +22,7 @@ Support is still in development.
 - Weapons with temporary enchantments offer separate normal and affected attack choices; normal rolls retain permanent bonuses without changing effect state.
 - Contextual spell, action, feature and inventory rows with tabbed detail dialogs. Actions retains spell attacks; templates and inactive or unresolved effect variants stay in Details.
 - Spell filters, consumed-slot boxes and resource-aware Cast/Use controls.
+- Supported 2024 True Strike profiles offer owned-weapon selection, spellcasting attacks and separate radiant damage without changing the weapon.
 - Simple paid uses retain their level and offer the activity’s follow-up rolls without spending again.
 - Category filters across actions, inventory, features, background and notes.
 - Editable biography, characteristics and shared character notes.

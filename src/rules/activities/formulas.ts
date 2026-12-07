@@ -1,3 +1,4 @@
+import {catalogRollCells} from '../shared/catalog-cells';
 import {diceAtoms,diceExtreme,boundedRollFormula,alterDiceExpression,resolveDiceOperands,formulaAnnotationData} from '../shared/dice-expression';
 import type { CharacterRulesModel, RuleFormula } from '../model';
 import type { CatalogOptions } from '../model';
@@ -47,7 +48,7 @@ export function formulaRoll(roll: RuleFormula, options: Record<string, unknown> 
     return selected && simpleRollFormula(selected) ? selected : null;
 }
 export function findFormulaRoll(model: CharacterRulesModel | undefined, key: string): RuleFormula | undefined {
-    return model?.groups.flatMap(group => group.sections).flatMap(section => section.cells).find(cell => cell.formulaRoll?.key === key)?.formulaRoll;
+    return catalogRollCells(model).find(cell => cell.formulaRoll?.key === key)?.formulaRoll;
 }
 /** Native6.1.2 DamageRoll term-wise critical scaling, preserving multiplication and groups. */
 export function criticalDamageFormula(source: string, options: CatalogOptions, bonusDice: number | null = 0, bonusDamage = ''): string | null {
