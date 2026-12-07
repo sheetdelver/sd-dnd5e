@@ -3713,3 +3713,24 @@ retain all previously covered typed/multiple/property/multiplier/max-HP inputs.
 The same server planner applies defenses and validates the operation. Shared command
 completion only closes its initiating form after a successful character refresh;
 otherwise its completed-but-not-refreshed explanation remains visible.
+
+
+### Activity roles and target presentation (ADR0008 December7)
+
+`isActivityTemplate` reads exact local membership in `flags.dnd5e.riders.activity`,
+effect `system.rider.activities` and activity-effect reference `riders.activity`.
+It is shared by execution availability and the evaluated section's
+`activityPresentation` (`role`, `source`, resolved `type`). Names are never a
+classification rule. Copied activities have their receiving-item identity and
+retain normal dependency validation. The complete activities group and per-item
+related sections remain available; `sheetActionSections` selects the play list.
+Template definitions render without controls under inspector Details and cannot
+become list roll shortcuts. Non-attack spell activities stay in Spells inspectors.
+
+Enchantment target entries expose optional `type` and `eligible` plus the choice's
+`targetType`, derived from the existing authoritative restriction checks. The UI
+filters ineligible targets except already-applied effects, whose removal remains
+reachable. This is presentation, not authorization; apply/remove rebuild their plan.
+`preferredProfileId` selects the first usable profile, otherwise the first profile,
+allowing the existing unavailable reason to render in enchantment/effect/form
+pickers. No transport, SDK or compatibility-floor changes are required.

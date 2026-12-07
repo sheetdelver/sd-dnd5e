@@ -5,7 +5,7 @@ It extends ADR-0007 without changing the rules-coverage ledger. The sheet’s Th
 dialog edits character-owned appearance; no general Settings tab is added. The [sheet interaction audit](2026-12-05-sheet-interactions.md) inventories reachable
 workflows and sequences removal of player-facing backend bookkeeping. Rest, shared command handling, advanced casting, management and developer
 diagnostic separation are implemented. Searchable inventory sources and simplified HP entry complete the selected management targets. The selected interaction cleanup is ready
-for operator review; native acceptance is distinct from isolated checks.
+for operator review; native acceptance is distinct from isolated checks. The December7 addendum records shared template/action classification, target eligibility and unavailable-profile explanations following operator feedback.
 
 The current plan is [Rules catalog and playable sheet](2026-11-27-rules-catalog.md),
 with [ADR-0004](../adr/0004-data-driven-character-rules.md). The user selected a

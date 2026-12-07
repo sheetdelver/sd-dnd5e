@@ -1,4 +1,5 @@
 'use client';
+import {preferredProfileId} from '../../../rules/shared/presentation';
 import {playerMessage} from '../../preparationIssues';
 import React,{useEffect,useState} from 'react';
 import type {FormChoice} from '../../../rules/activities/forms';
@@ -8,7 +9,7 @@ import {useCharacterOperation} from './useCharacterOperation';
 
 /** Presentation only: the server rebuilds the selected form and its changes. */
 function FormDialog({choice,onClose}:{choice:FormChoice;onClose:()=>void}){
-    const initial=()=>choice.current[0]?.profileId??(choice.formless?'':choice.profiles.find(row=>!row.unavailable)?.id??'');
+    const initial=()=>choice.current[0]?.profileId??(choice.formless?'':preferredProfileId(choice.profiles));
     const [selected,setSelected]=useState(initial),command=useCharacterOperation('/api/modules/dnd5e/forms','dnd5e-forms-v1');
     useEffect(()=>{setSelected(initial());},[choice]);
     const profile=choice.profiles.find(row=>row.id===selected),blocked=choice.unavailable??profile?.unavailable;

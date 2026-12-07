@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Distinguish playable activity controls
+- Clarify effect target choices
+
 - Search inventory item sources
 - Simplify healing and damage
 

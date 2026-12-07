@@ -19,7 +19,9 @@ export default function CatalogDetailModal({ section, foundryUrl, onClose, rende
 }) {
     const id = useId(),diagnosticText=useDiagnosticText();
     const hasOwnActions = section.ruleId.startsWith('activities/') || !!(section.enchantment || section.spellCache || section.consumption);
-    const actions = [...(hasOwnActions ? [section] : []), ...(section.related ?? [])];
+    const entries = [...(hasOwnActions ? [section] : []), ...(section.related ?? [])];
+    const actions = entries.filter(entry=>entry.activityPresentation?.role!=='template');
+    const templates = entries.filter(entry=>entry.activityPresentation?.role==='template');
     const tabs = [
         ...(section.description ? [['description', 'Description']] : []),
         ...(actions.length ? [['actions', 'Actions']] : []),
@@ -59,7 +61,7 @@ export default function CatalogDetailModal({ section, foundryUrl, onClose, rende
                 {active === 'effects' && section.effects?.map(effect => <details className="dnd-inspector-action" key={effect.id} open>
                     <summary>{effect.title}</summary>{fields(effect.cells)}
                 </details>)}
-                {active === 'details' && <>{fields(section.cells)}<DeveloperOnly><details className="dnd-inspector-reference"><summary>Calculation reference</summary><code>{section.ruleId}</code></details></DeveloperOnly></>}
+                {active === 'details' && <>{fields(section.cells)}{templates.length>0&&<details className="dnd-inspector-reference"><summary>Attached activity templates ({templates.length})</summary><p>These definitions are used on the receiving item or form after their granting effect is applied. They are not separate actions on this source.</p>{templates.map(entry=><div key={entry.id}><h3>{entry.title}</h3>{fields(entry.cells.map(({roll,formulaRoll,edit,hitDie,...cell})=>cell))}</div>)}</details>}<DeveloperOnly><details className="dnd-inspector-reference"><summary>Calculation reference</summary><code>{section.ruleId}</code></details></DeveloperOnly></>}
             </section>
         </div>
     </BaseModal>;

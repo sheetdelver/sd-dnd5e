@@ -77,7 +77,7 @@ export function attachListPresentation(groups: RuleGroup[]): void {
 
 /** Named shortcuts retain their owning action; every variant stays in the inspector. */
 export function listActionCells(section: RuleSection) {
-    return (section.related ?? []).flatMap(action => action.cells
+    return (section.related ?? []).filter(action=>action.activityPresentation?.role!=='template').flatMap(action => action.cells
         .filter(cell => cell.roll || cell.formulaRoll || cell.id === 'dc')
         .map(cell => {
             const name = action.title.startsWith(section.title + ' · ') ? action.title.slice(section.title.length + 3) : action.title;
@@ -117,4 +117,17 @@ export function inspectorSummary(section: RuleSection) {
     }
     if(!entries.length) for(const cell of section.cells.filter(cell => cell.summary || section.list?.cells.includes(cell.id)).slice(0,4)) entries.push({key:cell.id,label:cell.label,cell});
     return entries;
+}
+
+
+/** The Actions tab is a play list; owning-item inspectors retain every activity. */
+export function sheetActionSections(sections:RuleSection[]):RuleSection[] {
+    return sections.filter(section=>section.activityPresentation?.role!=='template'
+        &&(section.activityPresentation?.source!=='spell'||section.activityPresentation.type==='attack'));
+}
+
+
+/** Keep an unavailable profile selected when none can run, so its reason is visible. */
+export function preferredProfileId(profiles:readonly {id:string;unavailable?:string}[]):string {
+    return (profiles.find(profile=>!profile.unavailable)??profiles[0])?.id??'';
 }

@@ -1,4 +1,5 @@
 'use client';
+import {preferredProfileId} from '../../../rules/shared/presentation';
 import {playerMessage} from '../../preparationIssues';
 import React,{useContext,useEffect,useState} from 'react';
 import {SDKContext} from '@sheet-delver/sdk/react';
@@ -28,7 +29,7 @@ function EffectDialog({choice,onClose}:{choice:RuleResponse;onClose:()=>void}){
         setLoading(true);setError('');
         void sdk!.fetchWithAuth('/api/modules/dnd5e/activity/effects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'preview',actorId:actor!._id,itemId:choice.itemId,activityId:choice.activityId,targetId,level})}).then(async response=>{
             const payload=await response.json();if(!response.ok)throw Error(payload.error??'Effect preview unavailable');
-            if(valid){setPreview(payload.preview);setProfile(current=>payload.preview.choice.profiles.some((row:{id:string;unavailable?:string})=>row.id===current&&!row.unavailable)?current:payload.preview.choice.profiles.find((row:{unavailable?:string})=>!row.unavailable)?.id??'');}
+            if(valid){setPreview(payload.preview);setProfile(current=>payload.preview.choice.profiles.some((row:{id:string;unavailable?:string})=>row.id===current&&!row.unavailable)?current:preferredProfileId(payload.preview.choice.profiles));}
         }).catch(cause=>{if(valid)setError(cause instanceof Error?cause.message:'Effect preview unavailable');}).finally(()=>{if(valid)setLoading(false);});
         return ()=>{valid=false;};
     },[sdk,sdk?.currentUser?.id,command.connected,actor,choice.itemId,choice.activityId,targetId,level,refresh]);
@@ -38,9 +39,10 @@ function EffectDialog({choice,onClose}:{choice:RuleResponse;onClose:()=>void}){
         {<>
             <label>Character <select value={targetId} disabled={!command.connected||command.blocked} onChange={event=>{setPreview(null);setTarget(event.target.value);}}><option value="">Choose character</option>{targets.map(target=><option key={target.id} value={target.id}>{target.name}</option>)}</select></label>
             {!!preview&&preview.choice.levels.length>1&&<label>Casting level <select value={level||preview.choice.selectedLevel} disabled={command.blocked||loading} onChange={event=>{setPreview(null);setLevel(event.target.value);}}>{preview.choice.levels.map(row=><option key={row.value} value={row.value}>{row.label}</option>)}</select></label>}
-            {preview&&<label>Effect <select value={profileId} disabled={command.blocked||loading} onChange={event=>setProfile(event.target.value)}><option value="">Choose effect</option>{preview.choice.profiles.map(row=><option key={row.id} value={row.id}>{row.label}</option>)}</select></label>}
+            {preview&&<label>Effect <select value={profileId} disabled={command.blocked||loading} onChange={event=>setProfile(event.target.value)}><option value="">Choose effect</option>{preview.choice.profiles.map(row=><option key={row.id} value={row.id}>{row.label}{row.unavailable?' (unavailable)':''}</option>)}</select></label>}
             {!!profile?.changes.length&&<ul>{profile.changes.map((change,index)=><li key={index}>{change}</li>)}</ul>}
             {profile?.existingId&&<p>This effect is already on the character. Applying it re-enables its existing changes.</p>}
+            {preview&&!preview.choice.profiles.length&&<p>No effect profiles are available for these choices.</p>}
             {blocked&&<p role="alert">{playerMessage(blocked)}</p>}
             {error&&<button type="button" disabled={!command.connected||command.blocked||loading} onClick={()=>setRefresh(value=>value+1)}>Try again</button>}
             <button type="button" disabled={!preview||!profile||!!blocked||loading||command.blocked||!command.connected} onClick={()=>void command.run('apply',{itemId:choice.itemId,activityId:choice.activityId,targetId,level,profileId,token:preview!.token})}>{profile?.existingId?'Re-enable effect':'Apply effect'}</button>

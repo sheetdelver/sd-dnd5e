@@ -479,3 +479,33 @@ matrix passed, including keyboard activation and failed-refresh visibility.
 Phone screenshots were inspected; all fixture browsers closed. Changed-guide
 links and whitespace checks passed. No native actor mutation or new acceptance
 claim. Final operator visual review remains outstanding.
+
+
+### December7 operator addendum — shared activity semantics
+
+The True Strike screenshots exposed generic presentation issues, selecting the
+cross-family audit in [the interaction audit](../audits/2026-12-05-sheet-interactions.md).
+Activities now carry source kind and template/action role from explicit metadata.
+The Actions tab retains spell attacks and non-spell actions, with other spells in
+Spells. Source templates move to inert definitions under their owner's Details;
+real granted activities remain playable when existing rules permit. No original
+activity is removed from the shared model or inspector.
+
+Enchantment choices use the source activity's type/category/property/magical
+restrictions, retain already-applied effects for removal and label the target
+contextually. They do not globally forbid spell targets or promise permanence.
+Effect/enchantment/form dialogs show an unavailable profile's reason instead of a
+blank selection when none can run. No named-content exception or expansion of
+scene/time/concentration coverage is introduced. Automated evidence and operator
+acceptance remain distinct; this addendum supersedes the earlier “no remaining
+selected issue identified” statement for the operator's new findings.
+
+
+December7 verification: nine affected rules/presentation suites passed; explicit
+module typing checked552 files successfully. Nine responsive sheet workflows and
+the shared command browser matrix passed. The latter verifies that rejected spell
+targets are absent from a weapon-only picker, a blocked timed profile shows its
+reason with Apply disabled and no request sent, and attached templates remain
+inspectable without action controls. Phone output was visually inspected. These
+are isolated synthetic fixtures, not exhaustive published-content or native
+acceptance. No live source/actor writes or service changes were performed.

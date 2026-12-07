@@ -12,6 +12,19 @@ function malformedConsumptionTarget(value: unknown): boolean {
         || target.value !== undefined && !['string', 'number'].includes(typeof target.value);
 }
 
+/** Stored rider membership identifies templates, not independent actions.
+ * Active copies live on their receiving item with a different activity identity. */
+export function isActivityTemplate(item:Record<string,unknown>,activityId:string):boolean {
+    const flags=record(record(item.flags).dnd5e),riders=record(flags.riders).activity;
+    if(Array.isArray(riders)&&riders.includes(activityId))return true;
+    const effects=Array.isArray(item.effects)?item.effects:[];
+    if(effects.some(effect=>{const ids=record(record(record(effect).system).rider).activities;return Array.isArray(ids)&&ids.includes(activityId);}))return true;
+    return Object.values(record(record(item.system).activities)).some(activity=>{
+        const refs=record(activity).effects;
+        return Array.isArray(refs)&&refs.some(ref=>{const ids=record(record(ref).riders).activity;return Array.isArray(ids)&&ids.includes(activityId);});
+    });
+}
+
 /** Native6.1.2 ActivityMixin.isHidden / dependentOrigin and BaseActivityData.isRider.
  * A copied rider is an ordinary owned activity tied to its exact parent effect;
  * the template remaining on the granting item cannot be used independently. */
@@ -30,11 +43,10 @@ export function activityUnavailable(context: RulesContext, item: Record<string, 
         || consumption.spellSlot !== undefined && typeof consumption.spellSlot !== 'boolean')
         return 'The activity’s consumption data is malformed; repair it in Foundry.';
 
-    const flags = record(record(item.flags).dnd5e), riders = record(flags.riders).activity;
     if (data.identified === false) return 'This activity belongs to an unidentified item.';
     const itemDependency=ownedItemDependency(context,item);
     if(itemDependency&&itemDependency.status!=='active')return itemDependency.reason;
-    if (Array.isArray(riders) && riders.includes(activityId)) return 'This is an attached-activity template; use its copy on the enchanted item.';
+    if (isActivityTemplate(item,activityId)) return 'This is an attached-activity template; use its copy on the enchanted item.';
     const dependency = localEffectDependency(context, item, record(record(activity.flags).dnd5e).dependentOn);
     if (dependency && dependency.status !== 'active') return dependency.reason;
     const visibility = record(activity.visibility);

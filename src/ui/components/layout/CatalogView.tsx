@@ -1,4 +1,5 @@
 'use client';
+import {sheetActionSections} from '../../../rules/shared/presentation';
 
 import {ActivityEffectControl} from '../shared/ActivityEffectControl';
 import {FormControl} from '../shared/FormControl';
@@ -57,6 +58,7 @@ function CellValue({ cell, signed, onRoll, onEdit, onFormula }: CellActions & { 
 
 function SectionActions({ section, onEnchant, onSpellCache, onConsume }: CellActions & { section: RuleSection }) {
     const diagnosticText=useDiagnosticText();
+    if(section.activityPresentation?.role==='template')return null;
     return <>
                 {section.effectApplication && onConsume && <ActivityEffectControl choice={section.effectApplication}/>}
                 {section.form && onConsume && <FormControl choice={section.form}/>}
@@ -221,7 +223,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
                 <div className="dnd-overview-columns"><aside className="dnd-sheet-stack">{side}</aside><section className="dnd-sheet-stack">{skills}</section></div>
             </div>;
             case 'actions': return <>
-                <p className="dnd-sheet-footnote">Rolls and resource spending are separate. Open an action for its description and limitations.</p>{renderList({...group('activities'),title:'Actions'},true,true,ACTION_FILTERS)}</>;
+                <p className="dnd-sheet-footnote">Rolls and resource spending are separate. Open an action for its description and limitations.</p>{renderList({...group('activities'),title:'Actions',sections:sheetActionSections(group('activities').sections)},true,true,ACTION_FILTERS)}</>;
             case 'spells': return <>{renderSections('spellcasting', 'Spellcasting', overview.sections.filter(entry => entry.ruleId === 'character/casting-class'))}{castMessage && <p className="dnd-sheet-footnote" role="status">{castMessage}</p>}<CatalogSpells group={group('spells')} slots={section('casting-slots')?.cells ?? []} foundryUrl={foundryUrl} renderCell={renderCell} renderActions={renderActions} onCast={castSpell} casting={quickCast ? consumption : undefined} onSlotEdit={isOwner ? onEdit : undefined}/></>;
             case 'inventory': return <CatalogInventory items={group('inventory').sections} currency={section('currency')} carrying={section('carrying')} foundryUrl={foundryUrl}
                 onManage={isOwner ? () => setInventoryOpen(true) : undefined}

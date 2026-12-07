@@ -131,5 +131,26 @@ try{
  await page.getByRole('button',{name:'Apply changes',exact:true}).click();await page.getByRole('dialog').waitFor({state:'detached'});
  assert.deepEqual(await page.evaluate(()=>window.commandFixture.calls.at(-1).rows.map(row=>[row.type,row.amount])),[['fire',8],['cold',3]]);
  assert.equal(await page.evaluate(()=>window.commandFixture.calls.at(-1).multiplier),.5);
+ // All-unavailable profiles explain their limitation; incompatible targets are absent.
+ await reset();await page.evaluate(()=>{const f=window.commandFixture;f.enchantment=true;f.render();});
+ await page.getByRole('dialog').waitFor();
+ await page.screenshot({animations:'disabled',path:join(out,'enchantment-open.png')});
+ await page.getByLabel('Weapon',{exact:true}).waitFor();
+ assert.equal(await page.getByRole('option',{name:'Spell target',exact:true}).count(),0);
+ assert.equal(await page.getByLabel('Enchantment',{exact:true}).inputValue(),'timed');
+ assert.ok((await page.getByRole('alert').innerText()).length>0);
+ assert.equal(await page.getByRole('button',{name:'Apply enchantment',exact:true}).isDisabled(),true);
+ assert.equal(await page.getByText(/permanent enchantment/).count(),0);
+ await page.screenshot({animations:'disabled',path:join(out,'390-enchantment-unavailable.png')});
+ assert.equal(await page.evaluate(()=>window.commandFixture.calls.length),0);
+ // Templates remain in Details, never as an executable action on their source.
+ await reset();await page.evaluate(()=>{const f=window.commandFixture;f.inspection=true;f.render();});
+ await page.getByRole('button',{name:'Actions (1)',exact:true}).click();
+ assert.equal(await page.getByRole('button',{name:'Use grant',exact:true}).count(),1);
+ assert.equal(await page.getByRole('button',{name:'Use template',exact:true}).count(),0);
+ await page.getByRole('button',{name:'Details',exact:true}).click();
+ await page.getByText('Attached activity templates (1)',{exact:true}).click();
+ await page.getByText('Melee weapon attack',{exact:true}).waitFor();
+ assert.equal(await page.getByRole('button',{name:'Use template',exact:true}).count(),0);
  assert.deepEqual(errors,[]);process.stdout.write(`PASS one-action lifecycle and inventory; screenshots ${out}\n`);
 }finally{await browser.close();}

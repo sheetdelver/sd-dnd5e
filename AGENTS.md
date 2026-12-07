@@ -115,6 +115,8 @@ The remaining management targets now include searchable caller-authorized invent
 isolated fixtures do not imply native acceptance. This supersedes the earlier resource-prompt deferral. No new
 coverage claim.
 
+December7 operator findings select shared activity-role and target-presentation corrections in ADR0008. Use explicit source metadata, never spell-name exceptions: templates remain inert in inspector Details, ordinary spell attacks remain in Actions, and other spells stay in Spells. Target eligibility comes from the shared restrictions, with applied effects retained for removal. All-unavailable profiles must show a reason. This does not reopen timed/scene/concentration execution.
+
 ## Current UI refinement
 
 December 4 user selected ADR-0007 after the live Beyond/Foundry/SheetDelver visual

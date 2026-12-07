@@ -6,21 +6,27 @@ import {SheetProvider} from '../../src/ui/components/shared/SheetContext';
 import {useCharacterOperation} from '../../src/ui/components/shared/useCharacterOperation';
 import CharacterOperationFeedback from '../../src/ui/components/shared/CharacterOperationFeedback';
 import TemporaryHpModal from '../../src/ui/components/modals/TemporaryHpModal';
+import CatalogEnchantmentModal from '../../src/ui/components/modals/CatalogEnchantmentModal';
+import CatalogDetailModal from '../../src/ui/components/layout/CatalogDetailModal';
+import type {EnchantmentChoice} from '../../src/rules/activities/enchantment';
+import type {RuleSection} from '../../src/rules/model';
 import CatalogDamageModal from '../../src/ui/components/modals/CatalogDamageModal';
 import CatalogInventoryModal from '../../src/ui/components/modals/CatalogInventoryModal';
 import {healthRecoveryKey} from '../../src/ui/components/shared/TemporaryHpControl';
+const enchantment:EnchantmentChoice={itemId:'spell',activityId:'enchant',label:'Weapon effect',targetType:'weapon',profiles:[{id:'timed',label:'One-turn effect',changes:[],unavailable:'Effect duration requires an authoritative world-time/combat snapshot.'}],targets:[{id:'weapon',type:'weapon',eligible:true,label:'Practice sword',profiles:[],applied:[]},{id:'spellTarget',type:'spell',eligible:false,label:'Spell target',profiles:[],applied:[],unavailable:'This item has the wrong type.'}]};
+const inspection:RuleSection={id:'source',title:'Granting spell',ruleId:'spells/shared',cells:[],related:[{id:'grant',title:'Apply weapon effect',ruleId:'activities/enchant',cells:[]},{id:'template',title:'Attached strike',ruleId:'activities/attack',activityPresentation:{role:'template',source:'spell',type:'attack'},cells:[{id:'type',label:'Type',value:'Melee weapon attack',state:'source'}]}]};
 const root=createRoot(document.getElementById('root')!);
 const fixture={
  mode:'normal',phase:'confirmed',calls:[] as any[],refreshes:[] as string[],completions:0,
  actor:{_id:'actorA',flags:{},derived:{lifecycle:{identity:{instanceId:'instance',worldId:'worldA'}}}},
- user:'ownerA',connected:true,owner:true,open:true,inventory:false,temporary:false,damage:false,healing:false,sourceQueries:[] as string[],
+ user:'ownerA',connected:true,owner:true,open:true,inventory:false,temporary:false,damage:false,healing:false,enchantment:false,inspection:false,sourceQueries:[] as string[],
  release:null as null|(()=>void),
  key:()=>healthRecoveryKey(fixture.actor,fixture.user)!.replace('dnd5e-temp-hp-v1','fixture-command'),
  render(){flushSync(()=>root.render(<MockSDKProvider context={{...sdk,isConnected:fixture.connected,currentUser:{...sdk.currentUser!,id:fixture.user}}}>
    <SheetProvider actor={fixture.actor} isOwner={fixture.owner}>
-     {fixture.open?(fixture.damage?<CatalogDamageModal initialType={fixture.healing?'healing':'untyped'} onClose={()=>{fixture.open=false;fixture.render();}}/>:fixture.temporary?<TemporaryHpModal onClose={()=>{fixture.open=false;fixture.render();}}/>:fixture.inventory?<CatalogInventoryModal items={[]} onClose={()=>{fixture.open=false;fixture.render();}}/>:<Probe/>):null}
+     {fixture.open?(fixture.enchantment?<CatalogEnchantmentModal choice={enchantment} onClose={()=>{fixture.open=false;fixture.render();}}/>:fixture.inspection?<CatalogDetailModal section={inspection} onClose={()=>{fixture.open=false;fixture.render();}} renderCell={cell=><span>{String(cell.value)}</span>} renderActions={section=><button>Use {section.id}</button>}/>:fixture.damage?<CatalogDamageModal initialType={fixture.healing?'healing':'untyped'} onClose={()=>{fixture.open=false;fixture.render();}}/>:fixture.temporary?<TemporaryHpModal onClose={()=>{fixture.open=false;fixture.render();}}/>:fixture.inventory?<CatalogInventoryModal items={[]} onClose={()=>{fixture.open=false;fixture.render();}}/>:<Probe/>):null}
    </SheetProvider></MockSDKProvider>));},
- reset(){fixture.open=false;fixture.render();localStorage.clear();fixture.calls=[];fixture.refreshes=[];fixture.completions=0;fixture.mode='normal';fixture.phase='confirmed';fixture.user='ownerA';fixture.connected=true;fixture.owner=true;fixture.actor={_id:'actorA',flags:{},derived:{lifecycle:{identity:{instanceId:'instance',worldId:'worldA'}}}};fixture.inventory=false;fixture.temporary=false;fixture.damage=false;fixture.healing=false;fixture.sourceQueries=[];fixture.open=true;fixture.render();}
+ reset(){fixture.open=false;fixture.render();localStorage.clear();fixture.calls=[];fixture.refreshes=[];fixture.completions=0;fixture.mode='normal';fixture.phase='confirmed';fixture.user='ownerA';fixture.connected=true;fixture.owner=true;fixture.actor={_id:'actorA',flags:{},derived:{lifecycle:{identity:{instanceId:'instance',worldId:'worldA'}}}};fixture.inventory=false;fixture.temporary=false;fixture.damage=false;fixture.healing=false;fixture.enchantment=false;fixture.inspection=false;fixture.sourceQueries=[];fixture.open=true;fixture.render();}
 };
 const sdk=createMockSdkContext({moduleId:'dnd5e',overrides:{fetchWithAuth:async(url,init)=>{
  if(String(url).includes('/content?')){

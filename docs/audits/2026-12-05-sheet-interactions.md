@@ -191,3 +191,49 @@ matrix passed, including keyboard activation and failed-refresh visibility.
 Phone screenshots were inspected; all fixture browsers closed. Changed-guide
 links and whitespace checks passed. No native actor mutation or new acceptance
 claim. Final operator visual review remains outstanding.
+
+
+## December7 — activity semantics across the sheet
+
+The operator reported duplicate unavailable True Strike attacks and an enchantment
+picker labeled “Item or spell.” The follow-up explicitly selects a shared audit,
+not a named-spell exception. Current shared source, command gates, presentation
+builders and representative fixtures were inspected. The retained example-character
+snapshot contains95 distinct name/type pairs and9 activity kinds; that historical
+sample is supporting evidence, not an exhaustive or current native-content audit.
+No live character/source was modified during this review.
+
+| Family | Finding | Shared correction / boundary |
+| --- | --- | --- |
+| Direct attack/save/damage/heal/utility | Every spell activity entered Actions, duplicating Spells | Actions keeps ordinary spell attacks and non-spell activities; all spell activities remain in their owning inspector |
+| Enchantment and other attached activities | Source templates appeared as unavailable independent actions | Exact rider membership from flags, profile or reference metadata identifies templates; shared availability blocks them, Actions/shortcuts exclude them, Details retains inert definitions |
+| Granted/copied activities | Could be confused with their source templates | Receiving-item identities remain distinct; ordinary granted attacks stay in Actions, subject to existing dependency gates |
+| Item enchantment targets | Picker exposed targets later rejected by type/category/property/magical restrictions | Evaluated eligibility drives picker choices; applied effects remain available for removal after eligibility changes; server validation remains authoritative |
+| Spell/feature targets | A global weapon-only fix would reject legitimate configured targets | Use each activity's declaration; explicitly permitted spell/feature targets remain supported |
+| Effect, enchantment and form profiles | All-unavailable profiles left a blank default and no reason | Prefer a usable profile, otherwise select the first unavailable profile so its limitation is visible; execution stays disabled |
+| Duration/concentration/rest expiry | Generic “permanent” wording contradicted profile behavior | Neutral effect wording and actual profile limitations; no new timer/combat/concentration execution |
+| Cast/Forward | Source and resolved activities have different roles | Existing resolution/cost identity retained; resolved spell attack type drives the shortcut, exact templates never independently spend resources |
+| Summon/Transform | Scene-changing and configured-form behaviors differ | Preserve existing form controls and inspector data; deferred scene workflows stay unavailable |
+
+No names, classes, spell IDs or source-pack lists select these behaviors. Unavailable
+ordinary actions are not treated as templates merely because they are blocked.
+Internal definitions are retained for inspection rather than deleted or counted as
+new rule support. Existing read/ownership, fresh-preview and command-journal gates
+are unchanged. Declared template detection also prevents standalone consumption
+when raw source has rider references but lacks a precomputed flags list.
+
+The 2024 [True Strike reference](https://www.dndbeyond.com/spells/2619204-true-strike)
+includes a weapon attack and instantaneous spell duration; Foundry's stored timed
+rider is a separate implementation concern. This correction does not implement a
+combined True Strike weapon-selection/attack workflow or timed-effect execution.
+Final live/operator verification of these presentation corrections remains pending.
+
+
+December7 verification: nine affected rules/presentation suites passed; explicit
+module typing checked552 files successfully. Nine responsive sheet workflows and
+the shared command browser matrix passed. The latter verifies that rejected spell
+targets are absent from a weapon-only picker, a blocked timed profile shows its
+reason with Apply disabled and no request sent, and attached templates remain
+inspectable without action controls. Phone output was visually inspected. These
+are isolated synthetic fixtures, not exhaustive published-content or native
+acceptance. No live source/actor writes or service changes were performed.

@@ -183,3 +183,14 @@ source changes, empty/error results, actual item UUID submission, one-click HP a
 keyboard activation, typed/multiple amounts and completed-write/failed-refresh feedback.
 Inspect its phone screenshots with animations disabled. These are mocked transports;
 final live visual acceptance belongs to the operator.
+
+
+Activity semantics: `rules-activity-availability` covers exact template membership
+in flags/profiles/references, standalone spending rejection and receiving-copy
+identity. `presentation` covers the Actions/Spells split, retained inspector
+activities and unavailable-profile defaults. `rules-enchantment-application`
+checks type/category restrictions, explicit spell targeting and removal after
+eligibility changes. The mounted command fixture checks weapon-only choices,
+blocked-profile explanations and inert template Details; existing actor-effect,
+form, linked-spell and cache suites retain execution-boundary coverage. These are
+synthetic checks, not an exhaustive native spell-content certification.

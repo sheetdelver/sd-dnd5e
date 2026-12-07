@@ -1,6 +1,6 @@
 import {restExpiry} from '../rules/shared/rest-expiry';
 import assert from 'node:assert/strict';
-import {enchantmentChoice, enchantmentPlan} from '../rules/activities/enchantment';
+import {enchantmentChoice, enchantmentPlan,enchantmentTargetChoices} from '../rules/activities/enchantment';
 import {prepareCharacterContext, evaluateCharacter} from '../rules/evaluate';
 import {EnchantmentCommands} from '../server/commands/enchantment';
 import {CommandJournal} from '../server/commands/journal';
@@ -890,3 +890,22 @@ for(const fault of ['denied','changed','lost','cycle','unidentified','depth','co
  }
 }
 console.log('Owned container grants preserve complete membership, remap parent IDs and clean only their own contents without replay PASS');
+
+
+// Picker eligibility follows the same source restrictions as server application.
+{
+ const a=structuredClone(actor);
+ a.items.push({_id:'spellTarget',type:'spell',name:'Spell target',system:{}},
+    {_id:'wrongCategory',type:'equipment',name:'Ring',system:{type:{value:'trinket'}}});
+ const c=context(a),choice=enchantmentChoice(c,c.owned[1],'enchant')!;
+ assert.equal(choice.targetType,'equipment');
+ assert.deepEqual(enchantmentTargetChoices(choice).map(target=>target.id),['armor']);
+ assert.throws(()=>enchantmentPlan(c,'infusion','enchant','spellTarget','profile','apply'),/wrong type/);
+ assert.throws(()=>enchantmentPlan(c,'infusion','enchant','wrongCategory','profile','apply'),/wrong category/);
+ const appliedChoice=enchantmentChoice(projected,projected.owned[1],'enchant')!;
+ assert.ok(enchantmentTargetChoices(appliedChoice).some(target=>target.id==='armor'),'Applied effect remains removable after eligibility changes');
+ const spellSource=structuredClone(a);spellSource.items[1].system.activities.enchant.restrictions={type:'spell',allowMagical:true};
+ const sc=context(spellSource),spellChoice=enchantmentChoice(sc,sc.owned[1],'enchant')!;
+ assert.deepEqual(enchantmentTargetChoices(spellChoice).map(target=>target.id),['spellTarget'],'Explicit spell targets are not globally forbidden');
+}
+console.log('Shared enchantment target presentation and unchanged apply validation PASS');

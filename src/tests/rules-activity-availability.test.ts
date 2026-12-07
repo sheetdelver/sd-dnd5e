@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {evaluateCharacter, prepareCharacterContext} from '../rules/evaluate';
 import {findRoll} from '../rules/shared/rolls';
 import {planConsumption} from '../rules/activities/consumption';
-import {activityUnavailable} from '../rules/activities/availability';
+import {activityUnavailable,isActivityTemplate} from '../rules/activities/availability';
 
 const actor:any={type:'character',system:{abilities:{str:{value:16}}},items:[{_id:'class',type:'class',system:{identifier:'warlock',levels:3}},
     {_id:'blade',type:'weapon',name:'Pact Weapon',system:{type:{value:'simpleM'},proficient:1,properties:['mgc'],attuned:false,uses:{max:'3',spent:0},activities:{
@@ -77,3 +77,20 @@ console.log('Malformed activity fields block only their activity and forwarded a
  const t=prepareCharacterContext(timed,{}).context;assert.match(activityUnavailable(t,t.owned[1],'hit')!,/duration|expiry/);
 }
 console.log('Granted item dependencies: exact local parent, active/disabled effects/actions/rest, local enchantments and external/timed boundaries PASS');
+
+
+// Native rider metadata is shared across spell/feature/item sources, never names.
+for(const kind of ['flags','profile','reference']){
+    const input=structuredClone(actor),weapon=input.items[1];
+    if(kind==='flags')weapon.flags={dnd5e:{riders:{activity:['hit']}}};
+    if(kind==='profile')weapon.effects=[{_id:'grant',system:{rider:{activities:['hit']}}}];
+    if(kind==='reference')weapon.system.activities.grant={type:'enchant',effects:[{_id:'grant',riders:{activity:['hit']}}]};
+    assert.equal(isActivityTemplate(weapon,'hit'),true);
+    assert.equal(isActivityTemplate(weapon,'forward'),false);
+    const before=JSON.stringify(input),p=prepareCharacterContext(input,{proficiencyMode:'bonus'});
+    assert.match(activityUnavailable(p.context,p.context.owned.find(item=>item._id==='blade')!,'hit')!,/template/);
+    assert.equal(planConsumption(p.context,p.sourceContext,'blade','hit','').changes.length,0);
+    assert.equal(JSON.stringify(input),before);
+}
+assert.equal(isActivityTemplate({system:{activities:{copy:{flags:{dnd5e:{dependentOn:'parent'}}}}}},'copy'),false,'Granted copy is not the source template');
+console.log('Rider metadata: flag/profile/reference membership and granted-copy distinction PASS');

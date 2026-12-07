@@ -19,7 +19,7 @@ Support is still in development.
 - Direct sheet actions with automatic interrupted-reply handling.
 - Selectable rest Hit Dice, optional automatic healing, edition-aware long-rest recovery, configured activity costs and local effect expiry.
 - Item descriptions, artwork, effects, container movement/capacity and condition inspection.
-- Contextual spell, action, feature and inventory rows with tabbed detail dialogs.
+- Contextual spell, action, feature and inventory rows with tabbed detail dialogs. Actions retains spell attacks; source templates stay in Details.
 - Spell filters, consumed-slot boxes and resource-aware Cast/Use controls.
 - Category filters across actions, inventory, features, background and notes.
 - Editable biography, characteristics and shared character notes.

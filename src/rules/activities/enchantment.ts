@@ -15,11 +15,12 @@ function profileEffect(item:Record<string,unknown>,ref:Record<string,unknown>,so
     return uuid?sources.get(uuid)?.effect:effects(item).find(effect=>effect._id===ref._id);
 }
 export interface EnchantmentChoice {
+    targetType?:string;
     sourcePreview?:boolean; sourceToken?:string;
     itemId: string; activityId: string; label: string;
     levels?: {value:string;label:string}[]; selectedLevel?:string;
     profiles: {id: string; label: string; changes: string[]; unavailable?: string}[];
-    targets: {id: string; label: string; unavailable?: string; profiles: {id:string; label:string; changes:string[]; unavailable?:string}[]; applied: {id: string; profileId: string; label: string; unavailable?: string; removalSummary?:string}[]}[];
+    targets: {id: string; type?:string; eligible?:boolean; label: string; unavailable?: string; profiles: {id:string; label:string; changes:string[]; unavailable?:string}[]; applied: {id: string; profileId: string; label: string; unavailable?: string; removalSummary?:string}[]}[];
     unavailable?: string;
 }
 const physical = new Set(['weapon', 'equipment', 'consumable', 'tool', 'loot', 'container']);
@@ -85,11 +86,11 @@ function baseEnchantmentChoice(context: RulesContext, item: Record<string, unkno
                 ...(removalIssue ? {unavailable: removalIssue} : removal&&removal.order.length>1
                     ? {removalSummary:`Removing it also removes ${removal.order.length-1} attached effects, activities or items.`}: {})}] : [];
         });
-        const unavailable = context.itemIssues?.[id]?.length ? 'This item has unresolved enchantment calculations.'
-            : !restrictions.allowMagical && physical.has(String(target.type)) && properties.includes('mgc') ? 'This activity requires a nonmagical item.'
+        const restrictionIssue = !restrictions.allowMagical && physical.has(String(target.type)) && properties.includes('mgc') ? 'This activity requires a nonmagical item.'
                 : restrictions.type && target.type !== restrictions.type ? 'This item has the wrong type.'
                     : restrictions.type && categories.length && !categories.includes(String(record(system.type).value)) ? 'This item has the wrong category.'
                         : restrictions.type && required.length && !required.some(p => properties.includes(p)) ? 'This item lacks a required property.' : undefined;
+        const unavailable = context.itemIssues?.[id]?.length ? 'This item has unresolved enchantment calculations.' : restrictionIssue;
         const applications=profiles.map(profile=>{
             try {
                 if(profile.unavailable)return {...profile,changes:[]};
@@ -104,14 +105,14 @@ function baseEnchantmentChoice(context: RulesContext, item: Record<string, unkno
                     })]};
             } catch(error) { return {id:profile.id,label:profile.label,changes:[],unavailable:(error as Error).message}; }
         });
-        return [{id, label: itemName(target), applied, profiles:applications, ...(unavailable ? {unavailable} : {})}];
+        return [{id, type:String(target.type), eligible:!restrictionIssue, label: itemName(target), applied, profiles:applications, ...(unavailable ? {unavailable} : {})}];
     });
     const duration = record(activity.duration), itemDuration = record(data.duration);
     const unavailable = activityUnavailable(context, item, activityId) ?? (context.itemIssues?.[itemId]?.length ? 'The granting item has unresolved effects.'
         : relevant.reason ? relevant.reason
             : duration.concentration || (!duration.override && itemDuration.concentration) || list(data.properties).includes('concentration') ? 'Concentration-linked enchantments must be applied in Foundry.'
                 : [duration, ...(item.type === 'spell' && !duration.override ? [itemDuration] : [])].some(d => text(d.units) && !['inst', 'perm'].includes(String(d.units))) ? 'This activity has a duration; apply it in Foundry until duration tracking is supported.' : undefined);
-    return {...(refs.some(ref=>text(ref.uuid))?{sourcePreview:true}:{}),itemId, activityId, label: text(activity.name) ?? itemName(item), profiles, targets, ...(unavailable ? {unavailable} : {})};
+    return {...(text(restrictions.type)?{targetType:String(restrictions.type)}:{}),...(refs.some(ref=>text(ref.uuid))?{sourcePreview:true}:{}),itemId, activityId, label: text(activity.name) ?? itemName(item), profiles, targets, ...(unavailable ? {unavailable} : {})};
 }
 
 export function enchantmentPlan(context: RulesContext, itemId: string, activityId: string, targetId: string, profileId: string, action: 'apply' | 'remove',requestedLevel='',sources:EnchantmentSources=new Map()) {
@@ -141,4 +142,10 @@ export function enchantmentPlan(context: RulesContext, itemId: string, activityI
     payload.flags = {...record(payload.flags), dnd5e: {...record(record(payload.flags).dnd5e), enchantmentProfile: profileId}};
     payload.system = {...record(payload.system), changes:enchantmentApplicationChanges(context,item,context.owned.find(target=>target._id===targetId)!,record(payload.system).changes,activity), origin: {activity: origin(context, itemId, activityId), profile: profileId}};
     return {action, targetId, payload, riders, label: `Apply ${profile.label} to ${target.label}`};
+}
+
+
+/** Presentation only: retain applied effects for removal even if eligibility changed. */
+export function enchantmentTargetChoices(choice:EnchantmentChoice) {
+    return choice.targets.filter(target=>target.applied.length||target.eligible!==false&&(!choice.targetType||target.type===choice.targetType));
 }
