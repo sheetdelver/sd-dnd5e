@@ -3745,3 +3745,13 @@ or template attacks are excluded. Original rows and effect records remain intact
 The alternate carries no source-edit/resource/effect commands. Existing catalog
 lookup, actor authorization and fresh prepared model ownership remain authoritative.
 No effect expiration, source mutation or new cache is implied.
+
+
+Activity presentation roles also distinguish inactive and unresolved dependencies.
+`activityDependencyState` reuses exact local/owning-item dependency resolution;
+missing or external parents are unresolved for display. `isPlayableActivity`
+centralizes filtering for Actions, inspector controls and list shortcuts. Inert
+Details preserve definitions and explicit reasons. These roles are presentation
+metadata; native roll eligibility/command validation remain separate authorities.
+Normal weapon alternatives check the current prepared dependency state before
+creating normal/affected choices; source presence alone is insufficient.

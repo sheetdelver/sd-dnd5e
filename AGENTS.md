@@ -403,3 +403,8 @@ blocks affected rolls. Preserve the source-copy projection, permanent magic and
 actor conditions; never turn granted/template attacks into normal ones or mutate
 effect state as a side effect of rolling. `normal:` keys use the ordinary catalog
 authority. This selection does not reopen timed lifecycle automation.
+
+Operator clarification: effect presence is not active applicability. Keep inactive
+and unresolved effect-dependent variants out of play controls; retain inert
+Details with distinct states. Confirmed-active variants stay in Actions. Do not
+turn unknown timing into an assertion of expiry or remove underlying source data.

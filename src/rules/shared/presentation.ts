@@ -77,7 +77,7 @@ export function attachListPresentation(groups: RuleGroup[]): void {
 
 /** Named shortcuts retain their owning action; every variant stays in the inspector. */
 export function listActionCells(section: RuleSection) {
-    return (section.related ?? []).filter(action=>action.activityPresentation?.role!=='template').flatMap(action => action.cells
+    return (section.related ?? []).filter(action=>isPlayableActivity(action)).flatMap(action => action.cells
         .filter(cell => cell.roll || cell.formulaRoll || cell.id === 'dc')
         .map(cell => {
             const name = action.title.startsWith(section.title + ' · ') ? action.title.slice(section.title.length + 3) : action.title;
@@ -122,7 +122,7 @@ export function inspectorSummary(section: RuleSection) {
 
 /** The Actions tab is a play list; owning-item inspectors retain every activity. */
 export function sheetActionSections(sections:RuleSection[]):RuleSection[] {
-    return sections.filter(section=>section.activityPresentation?.role!=='template'
+    return sections.filter(section=>isPlayableActivity(section)
         &&(section.activityPresentation?.source!=='spell'||section.activityPresentation.type==='attack'));
 }
 
@@ -130,4 +130,10 @@ export function sheetActionSections(sections:RuleSection[]):RuleSection[] {
 /** Keep an unavailable profile selected when none can run, so its reason is visible. */
 export function preferredProfileId(profiles:readonly {id:string;unavailable?:string}[]):string {
     return (profiles.find(profile=>!profile.unavailable)??profiles[0])?.id??'';
+}
+
+
+/** Inactive/unknown effect variants are inspectable definitions, not play controls. */
+export function isPlayableActivity(section:RuleSection):boolean {
+    return !section.activityPresentation||section.activityPresentation.role==='action';
 }

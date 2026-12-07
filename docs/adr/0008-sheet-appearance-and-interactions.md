@@ -541,3 +541,29 @@ affected action, and showing both inspector choices at390/820/1440px. Phone outp
 was visually inspected. A final focused pass also verifies malformed effect flags
 do not create a normal-use exemption. All evidence is isolated; native source
 state was not changed and final operator review remains separate.
+
+
+### December7 clarification — stored is not active
+
+The operator clarified that unapplied effects must not advertise affected attacks.
+Activity presentation now distinguishes action, template, inactive and unresolved
+dependency states using exact effect references. Only confirmed-active dependency
+variants enter Actions, shortcuts and the inspector's Actions tab. Inactive and
+unresolved definitions remain inert under Details with distinct explanations.
+Unknown timing is never labeled inactive or silently treated as an expired effect.
+
+Normal weapon alternatives consult current dependency applicability: disabled,
+unapplied and confirmed-expired enchantments do not create extra With effects
+choices. An applied but unresolved temporary enchantment can still offer the
+explicit Normal alternative selected above; its affected definition stays in
+Details. Confirmed-active affected variants remain playable. This refines the
+prior checkpoint's presentation without changing native state, expiry execution,
+server eligibility or resource commands. Missing local/external parent references
+are unresolved for presentation, not proof of an active grant.
+
+
+Applicability follow-up verification:10 affected rules/presentation suites passed;
+explicit typing checked554 files; nine responsive browser cases passed. Tests
+cover disabled/unapplied/confirmed-expired parents, active variants, normal roll
+submission and moving unresolved variants into inert Details. Phone output was
+inspected. No live actor changes or new timed-expiration acceptance is claimed.

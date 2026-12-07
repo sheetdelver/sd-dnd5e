@@ -84,13 +84,15 @@ try {
     await page.getByRole('dialog').getByRole('button',{name:'Normal',exact:true}).click();
     await page.getByRole('dialog').waitFor({state:'hidden'});
     assert.equal(await page.evaluate(()=>window.catalogFixture.calls.at(-1).key),'normal:attack:TemporaryStaff:hit','UI submits the distinct authoritative normal descriptor');
-    assert.equal(await affectedRow.getByRole('button',{name:/^Roll /}).count(),0,'Affected attack stays unavailable');
+    assert.equal(await affectedRow.count(),0,'Unresolved affected attack is absent from the play list');
     await select('Inventory');
     const inventoryRow=page.locator('tr').filter({has:page.getByRole('button',{name:'View Temporary staff',exact:true})});
     await inventoryRow.getByRole('button',{name:'Roll Temporary staff Attack (Normal)',exact:true}).waitFor();
     await inventoryRow.getByRole('button',{name:'View Temporary staff',exact:true}).click();
-    await page.getByRole('dialog').getByRole('button',{name:'Actions (2)',exact:true}).click();
+    await page.getByRole('dialog').getByRole('button',{name:'Actions (1)',exact:true}).click();
     await page.getByRole('dialog').getByText('Temporary staff · Strike (Normal)',{exact:true}).waitFor();
+    await page.getByRole('dialog').getByRole('button',{name:'Details',exact:true}).click();
+    await page.getByRole('dialog').getByText('Inactive or unresolved activities (1)',{exact:true}).click();
     await page.getByRole('dialog').getByText('Temporary staff · Strike (With effects)',{exact:true}).waitFor();
     await page.screenshot({path:join(out,`${width}-weapon-use-choices.png`),animations:'disabled'});
     await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();

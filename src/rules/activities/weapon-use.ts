@@ -4,12 +4,13 @@ import type {EffectPlan} from '../effects/plan';
 import {record,text} from '../shared/source';
 import {evaluateCasting} from '../shared/casting';
 import {evaluateActivities} from './evaluate';
+import {localEffectDependency} from '../effects/dependency';
 import {isActivityTemplate} from './availability';
 
 /** A deliberate normal-weapon roll, not a claim that an applied effect expired.
  * Reprepare from source with only this weapon's temporary enchantments omitted.
  * Permanent magic, actor effects, other items and the affected action stay intact. */
-export function separateWeaponUses(source:RulesContext,plan:EffectPlan,activities:ReturnType<typeof evaluateActivities>,prepare:(actor:Record<string,unknown>)=>RulesContext):void {
+export function separateWeaponUses(source:RulesContext,current:RulesContext,plan:EffectPlan,activities:ReturnType<typeof evaluateActivities>,prepare:(actor:Record<string,unknown>)=>RulesContext):void {
     for(const [item,entries] of activities.byItem){
         if(item.type!=='weapon')continue;
         const original=source.owned.find(candidate=>candidate._id===item._id);
@@ -18,8 +19,9 @@ export function separateWeaponUses(source:RulesContext,plan:EffectPlan,activitie
             &&entry.reason==='Item enchantment; not a direct character effect.'&&entry.source.transfer===true
             &&(entry.source.disabled===undefined||entry.source.disabled===false)&&text(entry.source._id)
             &&isTemporary(entry.source));
-        if(!temporary.length)continue;
-        const ids=new Set(temporary.map(entry=>String(entry.source._id)));
+        const applicable=temporary.filter(entry=>localEffectDependency(current,item,entry.source._id)?.status!=='inactive');
+        if(!applicable.length)continue;
+        const ids=new Set(applicable.map(entry=>String(entry.source._id)));
         const sourceEffects=Array.isArray(original.effects)?original.effects.map(record):[];
         if([...ids].some(id=>sourceEffects.filter(effect=>effect._id===id).length!==1))continue;
         const normalIds=new Set(Object.entries(record(record(original.system).activities)).filter(([id,raw])=>{
@@ -32,7 +34,7 @@ export function separateWeaponUses(source:RulesContext,plan:EffectPlan,activitie
         weapon.effects=sourceEffects.map(effect=>({...structuredClone(effect),...(ids.has(String(effect._id))?{disabled:true}:{})}));
         const normalContext=prepare(copy),normalWeapon=normalContext.owned.find(candidate=>candidate._id===item._id);
         if(!normalWeapon)continue;
-        const names=temporary.map(entry=>entry.name).join(', ');
+        const names=applicable.map(entry=>entry.name).join(', ');
         const note=`Normal weapon use without ${names}. Permanent weapon bonuses and character effects still apply. This does not remove or expire the effects.`;
         const normal=evaluateActivities(normalContext,evaluateCasting(normalContext)).byItem.get(normalWeapon)?.filter(entry=>normalIds.has(entry.activityId??'')).map(entry=>{
             const cells=entry.cells.map(({edit,...cell})=>({...cell,
@@ -45,7 +47,11 @@ export function separateWeaponUses(source:RulesContext,plan:EffectPlan,activitie
             return {...section,id:`normal-${entry.id}`,title:`${entry.title} (Normal)`,cells} satisfies RuleSection;
         })??[];
         if(!normal.length)continue;
-        for(const entry of entries)if(normalIds.has(entry.activityId??''))entry.title+=' (With effects)';
+        for(const entry of entries)if(normalIds.has(entry.activityId??'')){
+            entry.title+=' (With effects)';
+            const unresolved=applicable.map(effect=>localEffectDependency(current,item,effect.source._id)).find(state=>state?.status==='unavailable');
+            if(unresolved&&entry.activityPresentation)entry.activityPresentation={...entry.activityPresentation,role:'unresolved',reason:unresolved.reason};
+        }
         const position=activities.sections.findIndex(entry=>entries.includes(entry));
         if(position>=0)activities.sections.splice(position,0,...normal);
         activities.byItem.set(item,[...normal,...entries]);

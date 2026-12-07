@@ -649,3 +649,10 @@ Distinct `normal:` attack/formula keys use the existing catalog roll lookup.
 This deliberate alternative does not claim an enchantment expired or change its
 persisted state. Affected rolls and resource/effect commands retain their normal
 validation. Numeric duration execution remains deferred.
+
+
+The play list only includes confirmed-active effect-dependent variants. Inactive
+(disabled, unapplied, confirmed-expired) and unresolved (including missing parent
+or unknown timing) variants remain inert in inspector Details. Normal alternatives
+are not manufactured for confirmed-inactive temporary enchantments. No effect is
+removed or marked expired by this presentation decision.

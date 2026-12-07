@@ -35,7 +35,7 @@ export interface RuleSection {
     /** Exact authorized owning Item; never inferred from its display name. */
     itemId?: string;
     activityId?: string;
-    activityPresentation?: {role: 'template' | 'action'; source: 'spell' | 'item'; type: string};
+    activityPresentation?: {role: 'template' | 'action' | 'inactive' | 'unresolved'; reason?: string; source: 'spell' | 'item'; type: string};
     effects?: RuleSection[];
     list?: { group: string; order: number; cells: string[]; kind?: 'spell'; context?: string[] };
     related?: RuleSection[];

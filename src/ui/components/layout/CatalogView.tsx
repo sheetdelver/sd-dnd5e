@@ -1,5 +1,5 @@
 'use client';
-import {sheetActionSections} from '../../../rules/shared/presentation';
+import {sheetActionSections,isPlayableActivity} from '../../../rules/shared/presentation';
 
 import {ActivityEffectControl} from '../shared/ActivityEffectControl';
 import {FormControl} from '../shared/FormControl';
@@ -58,7 +58,7 @@ function CellValue({ cell, signed, onRoll, onEdit, onFormula }: CellActions & { 
 
 function SectionActions({ section, onEnchant, onSpellCache, onConsume }: CellActions & { section: RuleSection }) {
     const diagnosticText=useDiagnosticText();
-    if(section.activityPresentation?.role==='template')return null;
+    if(!isPlayableActivity(section))return null;
     return <>
                 {section.effectApplication && onConsume && <ActivityEffectControl choice={section.effectApplication}/>}
                 {section.form && onConsume && <FormControl choice={section.form}/>}

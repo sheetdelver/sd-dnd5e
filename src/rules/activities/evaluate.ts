@@ -7,7 +7,7 @@ import {formulaAnnotationData} from '../shared/dice-expression';
 import {activityResponseCells} from './responses';
 import {creatureProfileCells} from './creature-profiles';
 import { actionContextCells } from '../shared/action-context';
-import {activityUnavailable,isActivityTemplate} from './availability';
+import {activityUnavailable,isActivityTemplate,activityDependencyState} from './availability';
 import {enchantmentChoice} from './enchantment';
 import {spellCacheChoice} from './spell-cache';
 import {linkedRollLevels,linkedSpell,itemRollLevel} from './linked-spell';
@@ -74,6 +74,8 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
         const data = record(item.system), linked = linkedSpell(context, item), rollLevel=itemRollLevel(context,item,linked), defaultLevel = rollLevel.level ?? 0;
         const entries = Object.entries(record(data.activities)).map(([key, raw]): RuleSection => {
             const unavailable = activityUnavailable(context, item, key);
+            const dependency=activityDependencyState(context,item,key);
+            const role=isActivityTemplate(item,key)?'template':dependency?.status==='inactive'?'inactive':dependency?.status==='unavailable'?'unresolved':'action';
             const forwarded=resolveForward(item,raw);
             const activity = forwarded.activity, type = text(activity.type) ?? 'unknown', isSpell = item.type === 'spell';
             const rollLevels=linkedRollLevels(context,item,activity,linked,defaultLevel);
@@ -285,7 +287,7 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             const configuredCosts = [record(activity.consumption), record(linked.activity?.consumption)].some(cost => Array.isArray(cost.targets) && cost.targets.length > 0);
             const limitedPool = [activity.uses, data.uses, record(linked.item?.system).uses].some(pool => { const max=record(pool).max; return max !== undefined && max !== null && max !== '' && max !== 0 && max !== '0'; });
             if (consumption?.requiresSlot || configuredCosts || limitedPool) filterTags.push('limited');
-            return { activityPresentation:{role:isActivityTemplate(item,key)?'template':'action',source:isSpell?'spell':'item',type}, response: !itemIssues.length && cells.some(cell=>cell.roll?.key.startsWith('response:')) ? {itemId:String(item._id),activityId:key,label:`${itemName(item)} · ${text(activity.name)??type}`} : undefined, itemId: text(item._id) ?? undefined, activityId: key, description, effectApplication: hasApplicableEffectProfiles(item,key)?{itemId:String(item._id),activityId:key,label:`${itemName(item)} · ${text(activity.name)??type}`}:undefined, form: formChoice(context, item, key), enchantment: enchantmentChoice(context, item, key), spellCache: spellCacheChoice(context, item, forwarded.targetId && record(record(data.activities)[forwarded.targetId]).type==='cast'?forwarded.targetId:key), consumption, filterTags, presentation: 'compact', img: text(item.img) ?? undefined, id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${record(raw).type==='forward'?'forward':type}`, cells };
+            return { activityPresentation:{role,source:isSpell?'spell':'item',type,...(role==='inactive'||role==='unresolved'?{reason:dependency?.reason}:{})}, response: !itemIssues.length && cells.some(cell=>cell.roll?.key.startsWith('response:')) ? {itemId:String(item._id),activityId:key,label:`${itemName(item)} · ${text(activity.name)??type}`} : undefined, itemId: text(item._id) ?? undefined, activityId: key, description, effectApplication: hasApplicableEffectProfiles(item,key)?{itemId:String(item._id),activityId:key,label:`${itemName(item)} · ${text(activity.name)??type}`}:undefined, form: formChoice(context, item, key), enchantment: enchantmentChoice(context, item, key), spellCache: spellCacheChoice(context, item, forwarded.targetId && record(record(data.activities)[forwarded.targetId]).type==='cast'?forwarded.targetId:key), consumption, filterTags, presentation: 'compact', img: text(item.img) ?? undefined, id: `activity-${itemIndex}-${key}`, title: `${itemName(item)} · ${text(activity.name) ?? type}`, ruleId: `activities/${record(raw).type==='forward'?'forward':type}`, cells };
         });
         byItem.set(item, entries);
         return entries;

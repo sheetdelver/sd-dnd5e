@@ -264,3 +264,22 @@ affected action, and showing both inspector choices at390/820/1440px. Phone outp
 was visually inspected. A final focused pass also verifies malformed effect flags
 do not create a normal-use exemption. All evidence is isolated; native source
 state was not changed and final operator review remains separate.
+
+
+### December7 follow-up — activity visibility follows applicability
+
+Stored effect/grant data alone is not evidence of an active affected action.
+Disabled, unapplied and confirmed-expired parents now keep their granted
+activities out of play lists and shortcuts. Unknown timing, unresolved parents
+and unresolved dependency chains stay distinctly unresolved. Both categories
+remain inspectable under Details, with roll/edit/use controls removed there.
+Confirmed-active variants remain in Actions. Normal weapon preparation no longer
+creates an extra affected choice for a confirmed-inactive temporary enchantment.
+This corrects the previous checkpoint's display semantics, not expiry rules.
+
+
+Applicability follow-up verification:10 affected rules/presentation suites passed;
+explicit typing checked554 files; nine responsive browser cases passed. Tests
+cover disabled/unapplied/confirmed-expired parents, active variants, normal roll
+submission and moving unresolved variants into inert Details. Phone output was
+inspected. No live actor changes or new timed-expiration acceptance is claimed.

@@ -202,3 +202,10 @@ selection, immutable source, and stale/hidden/template/permanent-error boundarie
 The responsive workflow fixture includes a timed-enchanted weapon, exercises its
 normal roll and verifies that Inventory and the inspector expose separate choices.
 These are synthetic source/UI tests, not a live enchantment-expiry oracle.
+
+
+Weapon-use coverage also asserts that disabled, unapplied and confirmed-expired
+effects create no normal/affected pair, and their granted attacks stay out of
+play lists. Unresolved variants remain only in Details; confirmed-active variants
+remain actionable. The responsive fixture verifies that distinction while still
+submitting the normal weapon roll.

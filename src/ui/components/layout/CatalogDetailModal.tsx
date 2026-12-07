@@ -2,7 +2,8 @@
 import React, { useId, useState } from 'react';
 import { resolveImage } from '@sheet-delver/sdk';
 import type { RuleCell, RuleSection } from '../../../rules/model';
-import { inspectorSummary } from '../../../rules/shared/presentation';
+import { inspectorSummary,isPlayableActivity } from '../../../rules/shared/presentation';
+import {playerMessage} from '../../preparationIssues';
 import CatalogProse from './CatalogProse';
 import {DeveloperOnly,useDiagnosticText} from '../shared/DeveloperDiagnostics';
 import BaseModal from '../shared/BaseModal';
@@ -20,7 +21,8 @@ export default function CatalogDetailModal({ section, foundryUrl, onClose, rende
     const id = useId(),diagnosticText=useDiagnosticText();
     const hasOwnActions = section.ruleId.startsWith('activities/') || !!(section.enchantment || section.spellCache || section.consumption);
     const entries = [...(hasOwnActions ? [section] : []), ...(section.related ?? [])];
-    const actions = entries.filter(entry=>entry.activityPresentation?.role!=='template');
+    const actions = entries.filter(isPlayableActivity);
+    const inactive = entries.filter(entry=>['inactive','unresolved'].includes(entry.activityPresentation?.role??''));
     const templates = entries.filter(entry=>entry.activityPresentation?.role==='template');
     const tabs = [
         ...(section.description ? [['description', 'Description']] : []),
@@ -61,7 +63,7 @@ export default function CatalogDetailModal({ section, foundryUrl, onClose, rende
                 {active === 'effects' && section.effects?.map(effect => <details className="dnd-inspector-action" key={effect.id} open>
                     <summary>{effect.title}</summary>{fields(effect.cells)}
                 </details>)}
-                {active === 'details' && <>{fields(section.cells)}{templates.length>0&&<details className="dnd-inspector-reference"><summary>Attached activity templates ({templates.length})</summary><p>These definitions are used on the receiving item or form after their granting effect is applied. They are not separate actions on this source.</p>{templates.map(entry=><div key={entry.id}><h3>{entry.title}</h3>{fields(entry.cells.map(({roll,formulaRoll,edit,hitDie,...cell})=>cell))}</div>)}</details>}<DeveloperOnly><details className="dnd-inspector-reference"><summary>Calculation reference</summary><code>{section.ruleId}</code></details></DeveloperOnly></>}
+                {active === 'details' && <>{fields(section.cells)}{templates.length>0&&<details className="dnd-inspector-reference"><summary>Attached activity templates ({templates.length})</summary><p>These definitions are used on the receiving item or form after their granting effect is applied. They are not separate actions on this source.</p>{templates.map(entry=><div key={entry.id}><h3>{entry.title}</h3>{fields(entry.cells.map(({roll,formulaRoll,edit,hitDie,...cell})=>cell))}</div>)}</details>}{inactive.length>0&&<details className="dnd-inspector-reference"><summary>Inactive or unresolved activities ({inactive.length})</summary>{inactive.map(entry=><div key={entry.id}><h3>{entry.title}</h3><p>{entry.activityPresentation?.role==='inactive'?'Inactive':'Status unresolved'} · {playerMessage(entry.activityPresentation?.reason)}</p>{fields(entry.cells.map(({roll,formulaRoll,edit,hitDie,...cell})=>cell))}</div>)}</details>}<DeveloperOnly><details className="dnd-inspector-reference"><summary>Calculation reference</summary><code>{section.ruleId}</code></details></DeveloperOnly></>}
             </section>
         </div>
     </BaseModal>;

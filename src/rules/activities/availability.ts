@@ -67,3 +67,22 @@ export function activityUnavailable(context: RulesContext, item: Record<string, 
     if ((min !== null || max !== null) && (level == null || min !== null && level < min || max !== null && level > max)) return 'This activity is unavailable at the current class, character or spell level.';
     if (activity.type === 'forward') return activityUnavailable(context, item, text(record(activity.activity).id) ?? '', seen);
 }
+
+
+/** Presentation state for effect-granted activities. Unknown is not active.
+ * Native roll eligibility remains owned by activityUnavailable. */
+export function activityDependencyState(context:RulesContext,item:Record<string,unknown>,activityId:string,seen=new Set<string>()):ReturnType<typeof localEffectDependency> {
+    if(seen.has(activityId)||seen.size>=64)return {status:'unavailable',reason:'The activity chain cannot be resolved.'};
+    seen.add(activityId);
+    const owner=ownedItemDependency(context,item);
+    if(owner&&owner.status!=='active')return owner;
+    const activity=record(record(record(item.system).activities)[activityId]);
+    const reference=record(record(activity.flags).dnd5e).dependentOn;
+    if(reference){
+        const state=localEffectDependency(context,item,reference);
+        if(!state)return {status:'unavailable',reason:'The granting effect is not present on this item.'};
+        if(state.status!=='active')return state;
+    }
+    if(activity.type==='forward')return activityDependencyState(context,item,text(record(activity.activity).id)??'',seen);
+    return {status:'active',reason:'No inactive or unresolved granting effect.'};
+}
