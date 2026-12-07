@@ -61,3 +61,7 @@ Native system minimum: **6.0.6**. Newer versions are admitted subject to data
 validation; tested baselines are recorded in the module documentation.
 
 The unreleased system-contract update targets Core 0.24.0; see [adoption notes](docs/adr/0006-system-contract-adoption.md) for compatibility and publication order.
+
+Supported actor effects can apply with their configured costs in one action, or
+continue from an already-paid cast without spending again. Timed and scene-driven
+effect automation remains outside the currently supported sheet workflow.

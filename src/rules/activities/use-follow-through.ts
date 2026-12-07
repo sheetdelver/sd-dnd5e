@@ -1,3 +1,5 @@
+import {activityEffectChoice} from './effect-application';
+import type {RuleResponse} from '../model';
 import {repeatDamageActivities} from './repeat-damage';
 import {additionalDamageAlternatives} from './additional-damage';
 import type {RuleFormula,RuleRoll,RuleSection} from '../model';
@@ -17,6 +19,7 @@ export interface UseFollowThrough {
     notice?:string;
     /** Roll descriptors retained for a source deleted/depleted by this use. */
     retained?:boolean;
+    application?:RuleResponse;
     rolls:{repeatable?:boolean;choiceGroup?:string;key:string;label:string;options:Record<string,string>;roll?:RuleRoll;formula?:RuleFormula}[];
 }
 /** Connect confirmed resolved costs to this exact activity's rolls. Does not
@@ -61,10 +64,15 @@ export function useFollowThrough(context:RulesContext,plan:ConsumptionPlan):UseF
         if(cell.roll?!rollFormula(cell.roll,options):!formulaRoll(cell.formulaRoll!,options))continue;
         rolls.push({...(repeats.includes(candidate.section?.activityId??'')?{repeatable:true}:{}),...(alternatives?{choiceGroup:'additional-damage'}:{}),key:descriptor.key,label:candidate.label??cell.label.replace(/ \(base\)/g,''),options,...(cell.roll?{roll:cell.roll}:{formula:cell.formulaRoll!})});
     }
-    if(!rolls.length||alternatives&&rolls.length!==alternatives.length)return;
+    let application:RuleResponse|undefined;
+    if(section.effectApplication&&!plan.deletions?.some(row=>row.itemId===plan.itemId))try{
+        const choice=activityEffectChoice(context,context,plan.itemId,plan.activityId,level);
+        if(!choice.unavailable&&choice.profiles.some(row=>!row.unavailable))application=section.effectApplication;
+    }catch{/* Unsupported lifecycle and external profiles keep their separate controls. */}
+    if(!rolls.length&&!application||alternatives&&rolls.length!==alternatives.length)return;
     const activation=record(item.type==='spell'&&record(activity.activation).override!==true?record(item.system).activation:activity.activation);
     // Round-trip removes optional undefined descriptor fields before journal JSON.
-    return JSON.parse(JSON.stringify({label:section.title,level,rolls,...(retained?{retained:true}:{}),
+    return JSON.parse(JSON.stringify({label:section.title,level,rolls,...(application?{application}:{}),...(retained?{retained:true}:{}),
         ...(text(activation.condition)?{condition:String(activation.condition)}:{}),
-        ...(repeats.length?{notice:'Roll bonus damage on a qualifying hit while the spell is active.'}:alternatives?{notice:'For the attack that just hit: choose one damage option. Select Critical hit if that attack was critical.'}:section.effectApplication||section.form||section.enchantment?{notice:'Effects are separate; these controls roll only.'}:{})})) as UseFollowThrough;
+        ...(repeats.length?{notice:'Roll bonus damage on a qualifying hit while the spell is active.'}:alternatives?{notice:'For the attack that just hit: choose one damage option. Select Critical hit if that attack was critical.'}:!application&&(section.effectApplication||section.form||section.enchantment)?{notice:'These controls roll only; resolve other effects at the table.'}:{})})) as UseFollowThrough;
 }

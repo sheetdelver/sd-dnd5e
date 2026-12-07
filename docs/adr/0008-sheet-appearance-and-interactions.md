@@ -664,3 +664,23 @@ deleted use sources. The confirmed post-payment fingerprint plus existing
 owner/world checks bind this continuation; no consumed item is recreated.
 Required-effect composition remains open; prior variable/destructive exclusions
 are superseded. No Core/SDK contract change.
+
+
+## December 7 — composed actor-effect uses
+
+Supported character-effect applications now combine the selected resource costs
+and effect/rider writes in one journal. Recipient/profile validation happens
+before spending. Cost dice resolve once; unaffordable results apply nothing.
+Conditional riders are recalculated against the post-payment recipient, with
+reserved canonical steps. Partial/lost replies never replay payment or effects.
+A confirmed cast can also retain its exact supported application; applying it
+uses a server-issued child identity and does not charge again. Utility uses with
+a supported application open that selection before payment. Unsupported timed,
+concentration and scene effects do not suppress independent ordinary casting.
+
+Consumption, linked-spell, actor-effect suites and explicit module typing pass.
+Nine isolated responsive browser cases pass, including both combined application
+and paid continuation, lost replies, stable identity and no extra cost requests.
+Phone/desktop dialogs were visually inspected; this is fixture evidence, not live
+Foundry acceptance. Forms and item enchantment cost composition remain under
+review; this checkpoint does not close the entire follow-through audit.

@@ -17,6 +17,7 @@ import { executionBindings, executionContext } from '../shared/phase-values';
 import {damageRuleBonuses, type DamageRuleBonus} from './damage-rules';
 import { ammunitionDamage } from './ammunition';
 import { weaponRollChoices, weaponDamageSource } from './weapon-modes';
+import {activityEffectChoice} from './effect-application';
 import { consumptionDescriptor,scaledConsumptionFormula } from './consumption';
 import { boundFormula, boundConstant, simpleRollFormula, scaledDamageFormula, criticalDamageFormula } from './formulas';
 import { resourceEdit } from '../shared/controls';
@@ -282,6 +283,14 @@ export function evaluateActivities(context: RulesContext, casting: CastingResult
             // Conditional instructions remain prose, not automatic extra damage.
             const description=[text(record(data.description).value),text(record(activity.description).value),text(record(activity.description).chatFlavor)].filter(Boolean).join('<hr>')||undefined;
             const consumption = consumptionDescriptor(context, item, activity, key, casting);
+            // A supported utility effect is the result of this use. Choose its
+            // recipient/profile before spending; do not turn target saves or
+            // timed/scene effects into mandatory caster-side steps.
+            if(consumption&&type==='utility'&&hasApplicableEffectProfiles(item,key))try{
+                const application=activityEffectChoice(context,context,String(item._id),key);
+                if(!application.unavailable&&application.profiles.some(row=>!row.unavailable))consumption.application={itemId:String(item._id),activityId:key,label:`${itemName(item)} · ${text(activity.name)??type}`};
+            }catch{/* Preserve ordinary table-resolved casting for unmapped applications. */}
+
             const filterTags = [typeof activation.type === 'string' && ['action','bonus','reaction'].includes(activation.type) ? activation.type : 'other'];
             if (type === 'attack') filterTags.push('attack');
             const configuredCosts = [record(activity.consumption), record(linked.activity?.consumption)].some(cost => Array.isArray(cost.targets) && cost.targets.length > 0);

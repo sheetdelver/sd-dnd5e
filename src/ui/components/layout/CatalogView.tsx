@@ -2,7 +2,7 @@
 import {sheetActionSections,isPlayableActivity} from '../../../rules/shared/presentation';
 
 import WeaponSpellControl from '../shared/WeaponSpellControl';
-import {ActivityEffectControl} from '../shared/ActivityEffectControl';
+import {ActivityEffectControl,EffectDialog,PaidActivityContext} from '../shared/ActivityEffectControl';
 import {FormControl} from '../shared/FormControl';
 import React, { useEffect, useContext, useLayoutEffect, useRef, useState } from 'react';
 import {SDKContext} from '@sheet-delver/sdk/react';
@@ -10,7 +10,7 @@ import {useSheet} from '../shared/SheetContext';
 import UseFollowThrough from '../shared/UseFollowThrough';
 import type {UseFollowThrough as UsePlan} from '../../../rules/activities/use-follow-through';
 import { resolveImage, processHtmlContent } from '@sheet-delver/sdk';
-import type { CharacterRulesModel, RuleCell, RuleGroup, RuleSection, RuleRoll, RuleEdit, RuleFormula, RuleConsumption } from '../../../rules/model';
+import type { CharacterRulesModel, RuleCell, RuleGroup, RuleSection, RuleRoll, RuleEdit, RuleFormula, RuleConsumption, RuleResponse } from '../../../rules/model';
 import { useSheetSetting } from '../shared/useSheetSetting';
 import { ABILITY_KEYS, ABILITY_FULL_NAME } from '../shared/abilityNames';
 import ProficiencyIndicator from '../shared/ProficiencyIndicator';
@@ -72,7 +72,7 @@ function SectionActions({ section, onEnchant, onSpellCache, onConsume, onRoll, o
                 {!section.weaponSpell && section.enchantment && onEnchant && <button type="button" className="dnd-catalog-roll" onClick={() => onEnchant(section.enchantment!)}>Item enchantment</button>}
                 {section.spellCache && onSpellCache && <button type="button" className="dnd-catalog-roll" disabled={!!section.spellCache.unavailable} title={diagnosticText(section.spellCache.unavailable)} onClick={() => onSpellCache(section.spellCache!)}>{section.spellCache.replacement ? 'Replace spell' : section.spellCache.needsRefresh ? 'Refresh spell' : section.spellCache.cached ? 'View spell' : 'Add to spells'}</button>}
                 {section.spellCache?.unavailable && <p className="dnd-rules-muted">{diagnosticText(section.spellCache.unavailable)}</p>}
-                {section.consumption && !section.weaponSpell && !section.spellCache && onConsume && <button type="button" className="dnd-catalog-roll" onClick={() => onConsume(section.consumption!)}>{section.consumption.quick?.label??(section.consumption.requiresSlot?'Cast':'Use')}</button>}
+                {section.consumption && !section.consumption.application && !section.weaponSpell && !section.spellCache && onConsume && <button type="button" className="dnd-catalog-roll" onClick={() => onConsume(section.consumption!)}>{section.consumption.quick?.label??(section.consumption.requiresSlot?'Cast':'Use')}</button>}
     </>;
 }
 
@@ -131,7 +131,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
     const sdk=useContext(SDKContext),{actor}=useSheet();
     const useScope=JSON.stringify([actor?.derived?.lifecycle?.identity,actor?._id,sdk?.currentUser?.id]);
     const [used,setUsed]=useState<{operationId:string;plan:UsePlan;scope:string}>();
-    useEffect(()=>{setUsed(undefined);},[useScope,sdk?.isConnected,isOwner]);
+    useEffect(()=>{setUsed(undefined);setEffectUse(undefined);},[useScope,sdk?.isConnected,isOwner]);
     const [inspectedId, setInspectedId] = useState<string>();
     const [checksOpen, setChecksOpen] = useState(false);
     const bottomNavigation = useRef<HTMLElement>(null);
@@ -139,11 +139,12 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
         if (bottomNavigation.current && typeof registerBottomNavigation === 'function') return registerBottomNavigation(bottomNavigation.current);
     }, [registerBottomNavigation]);
     const [inventoryOpen,setInventoryOpen]=useState(false);
+    const [effectUse,setEffectUse]=useState<RuleResponse>();
     const [consumption, setConsumption] = useState<RuleConsumption>();
     const [quickCast, setQuickCast] = useState(false);
     const [castMessage, setCastMessage] = useState('');
-    const chooseConsumption = isOwner ? (value: RuleConsumption) => { setQuickCast(false); setConsumption(value); } : undefined;
-    const castSpell = isOwner ? (value: RuleConsumption) => { setCastMessage(''); setQuickCast(true); setConsumption(value); } : undefined;
+    const chooseConsumption = isOwner ? (value: RuleConsumption) => { if(value.application){setEffectUse(value.application);return;} setQuickCast(false); setConsumption(value); } : undefined;
+    const castSpell = isOwner ? (value: RuleConsumption) => { if(value.application){setEffectUse(value.application);return;} setCastMessage(''); setQuickCast(true); setConsumption(value); } : undefined;
     const [enchantment, setEnchantment] = useState<EnchantmentChoice>();
     const chooseEnchantment = isOwner ? setEnchantment : undefined;
     const [spellCache, setSpellCache] = useState<SpellCacheChoice>();
@@ -246,7 +247,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
 
         }
     };
-    return <div className="dnd-rules-sheet dnd-character-sheet" data-theme={theme} data-appearance={appearance.appearance} data-section={selected}>
+    return <PaidActivityContext.Provider value={used?.scope===useScope?{operationId:used.operationId,application:used.plan.application}:undefined}><div className="dnd-rules-sheet dnd-character-sheet" data-theme={theme} data-appearance={appearance.appearance} data-section={selected}>
         <header className="dnd-sheet-header"><div className="dnd-sheet-header-inner">
             {model.img && <img src={resolveImage(model.img, foundryUrl)} alt="" />}
             <div className="dnd-sheet-identity"><div><h1>{model.name}</h1><button type="button" onClick={() => setThemeOpen(true)}>Theme</button></div>
@@ -283,10 +284,11 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
         {activeRoll && onRoll && <RollModal manualAvailable rollType="catalog-check" rollKey={activeRoll.key} label={activeRoll.label} subtitle={model.name} preparedDefaultMode={activeRoll.check.sourceMode} resolveFormula={options => rollFormula(activeRoll, options)} configFields={[...(activeRoll.choices ? [{...activeRoll.choices,options:activeRoll.choices.options.map(({value,label})=>({value,label}))}] : []),...(activeRoll.contexts?.fields??[])]} resolveCheck={options => selectedRollCheck(activeRoll,options)} onConfirm={options => onRoll('catalog-check', activeRoll.key, options)} onClose={() => setActiveRoll(undefined)}/>}
         {enchantment && <CatalogEnchantmentModal choice={enchantment} onClose={() => setEnchantment(undefined)}/>}
         {spellCache && <CatalogSpellCacheModal choice={spellCache} onClose={() => setSpellCache(undefined)} onReady={() => {setSpellCache(undefined); setSelected('spells');}}/>}
+        {effectUse&&<EffectDialog choice={effectUse} onClose={()=>setEffectUse(undefined)}/>}
         {consumption && <CatalogConsumptionModal value={consumption} quickCast={quickCast} onUsed={(operationId,plan)=>setUsed({operationId,plan,scope:useScope})} onClose={message => {setConsumption(undefined); if (message) setCastMessage(message);}}/>}
         {inventoryOpen&&<CatalogInventoryModal items={model.inventory??[]} onClose={()=>setInventoryOpen(false)}/>}
         {damageType && <CatalogDamageModal initialType={damageType} onClose={() => setDamageType(undefined)}/>}
         {restType && <CatalogRecoveryModal initialType={restType} onClose={() => setRestType(undefined)}/>}
         {themeOpen && <ThemeModal current={theme} onClose={() => setThemeOpen(false)}/>}
-    </div>;
+    </div></PaidActivityContext.Provider>;
 }

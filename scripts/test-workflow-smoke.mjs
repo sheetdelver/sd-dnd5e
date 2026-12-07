@@ -366,6 +366,38 @@ try {
     await continuation.getByRole('button',{name:'Done',exact:true}).click();
     await continuation.waitFor({state:'hidden'});
 
+    await page.evaluate(()=>{window.catalogFixture.consumptionMode='effect';window.catalogFixture.operations=[];window.catalogFixture.effectOperations=[];window.catalogFixture.effectLost=true;});
+    await page.getByRole('button',{name:'Cast Context spell',exact:true}).click();
+    await continuation.getByRole('button',{name:'Apply effect',exact:true}).click();
+    await dialog.getByText('Choose a character you own. Casting costs are already paid.',{exact:true}).waitFor();
+    await dialog.getByRole('button',{name:'Apply effect',exact:true}).click();
+    await dialog.getByText('Enduring gift applied.',{exact:true}).waitFor();
+    const effects=await page.evaluate(()=>window.catalogFixture.effectOperations);
+    const applied=effects.find(o=>o.action==='apply');
+    assert.equal(applied.operationId,'paid-effect-child');assert.equal(applied.paidUse,'cast-fixture');assert.equal(applied.use,undefined);
+    assert.equal(effects.filter(o=>o.action==='apply').length,1);assert.equal(effects.filter(o=>o.action==='status').length,1,'Lost effect reply is reconciled without replay');
+    assert.equal(await page.evaluate(()=>window.catalogFixture.operations.filter(o=>o.action==='execute').length),1,'Applying a paid effect never recasts');
+    await page.screenshot({path:join(out,`${width}-paid-effect.png`),animations:'disabled'});
+    await dialog.getByRole('button',{name:'Close',exact:true}).click();
+    await continuation.getByRole('button',{name:'Done',exact:true}).click();
+    await page.evaluate(()=>{
+      const f=window.catalogFixture;f.effectLost=false;f.operations=[];f.effectOperations=[];
+      const spell=f.actor.derived.catalogCharacter.groups.find(g=>g.id==='spells').sections.find(s=>s.title==='Context spell');
+      const consumption=spell.related.find(s=>s.consumption).consumption;
+      consumption.application={itemId:consumption.itemId,activityId:consumption.activityId,label:'Enduring gift'};
+      f.render({...f.actor});
+    });
+    await page.getByRole('button',{name:'Cast Context spell',exact:true}).click();
+    await dialog.getByText('Uses: 2 → 1',{exact:true}).waitFor();
+    assert.equal(await page.evaluate(()=>window.catalogFixture.operations.length),0,'Effect and recipient are selected before payment');
+    await page.screenshot({path:join(out,`${width}-composed-effect.png`),animations:'disabled'});
+    await dialog.getByRole('button',{name:'Apply effect',exact:true}).click();
+    await dialog.getByText('Enduring gift applied.',{exact:true}).waitFor();
+    const composed=await page.evaluate(()=>window.catalogFixture.effectOperations.find(o=>o.action==='apply'));
+    assert.deepEqual(composed.use,{slot:'',castLevel:'',scaling:'',cause:'',weaponChoice:''});assert.equal(composed.paidUse,undefined);
+    assert.equal(await page.evaluate(()=>window.catalogFixture.operations.length),0,'Combined endpoint owns payment/application, no nested cost request');
+    await dialog.getByRole('button',{name:'Close',exact:true}).click();
+
     await filters.getByRole('button',{name:'All',exact:true}).click();
     assert.ok(await page.getByRole('button',{name:'View Context spell',exact:true}).evaluate(n=>n.getBoundingClientRect().width)>120,'Spell names retain readable width beside Cast');
     await page.screenshot({path:join(out,`${width}-spell-controls.png`),fullPage:true});

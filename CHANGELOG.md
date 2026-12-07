@@ -4,6 +4,7 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Connected effect application
 - Retain depleted-source use rolls
 
 - Connect resolved resource-cost rolls

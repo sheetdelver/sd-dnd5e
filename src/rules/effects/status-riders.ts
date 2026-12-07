@@ -6,6 +6,22 @@ import type {EffectApplicationProbe} from './application-state';
 
 export const statusRiderSummary=(rider:Record<string,unknown>):string=>
     `Also applies ${rider.name}${record(rider.system).type==='exhaustion'?' (level 1)':''} as a separate condition.`;
+/** Reserve journal identities only; actual applicability is still evaluated
+ * against the recipient after payment. Never authorizes creation by itself. */
+export function potentialStatusRiders(effect:Record<string,unknown>):string[]{
+    const explicit=record(record(effect.system).rider).statuses;
+    const requested=new Set<string>(Array.isArray(explicit)?explicit:[]);
+    for(const status of Array.isArray(effect.statuses)?effect.statuses:[])
+        for(const child of conditionPresetRiders(status))requested.add(child);
+    const result:string[]=[];
+    for(const status of requested){
+        const preset=independentConditionPreset(status);
+        if(!preset)throw Error('Unmapped status rider.');
+        result.push(String(preset._id));
+        for(const child of conditionPresetRiders(status))requested.add(child);
+    }
+    return result;
+}
 const changesImmunity=(source:Record<string,unknown>):boolean=>
     [source.changes,record(source.system).changes].some(changes=>Array.isArray(changes)
         &&changes.some(change=>/^system\.traits\.ci(?:\.|$)/.test(String(record(change).key))));

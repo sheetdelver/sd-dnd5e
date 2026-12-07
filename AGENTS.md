@@ -462,3 +462,8 @@ Variable/deleted use sources now retain reviewed roll descriptors, bound to a
 confirmed post-payment fingerprint and original owner/world context. Never
 recreate a consumed item or recompute exhausted capacity to continue that use.
 This supersedes variable/destructive roll exclusions, not lifecycle deferrals.
+
+Supported actor-effect applications now compose costs and effects in one journal;
+paid continuations use exact server-issued child identities. Preserve recipient
+preflight, post-payment rider evaluation and no-replay handling. Forms/item
+enchantment payment composition remains a separate current follow-through check.

@@ -327,3 +327,9 @@ Consumption tests cover deleting the last healing potion, rolling its retained
 variable charge-based limit dropping to zero after payment while the paid
 level-three 4d6 remains usable; replacement level and external actor changes are
 rejected. Both use synthetic SDK execution; no live source is mutated.
+
+The actor-effect suite covers composed self/other applications, deterministic/
+random/destructive costs, unavailable profiles before spending, partial replies,
+owner/world changes and paid-parent child identity. The workflow browser fixture
+checks effect preflight and already-paid application at390/820/1440px, including
+read-only recovery without a second spend. No live characters are mutated.

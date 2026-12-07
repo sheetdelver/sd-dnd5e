@@ -13,6 +13,7 @@ import originModifier from '../../docs/audits/evidence/2026-12-01-origin-activit
 import evidence from '../../docs/audits/evidence/2026-12-01-activity-effects.json';
 import {activityEffectChoice,activityEffectPlan} from '../rules/activities/effect-application';
 import {prepareCharacterContext,evaluateCharacter} from '../rules/evaluate';
+import {ConsumptionCommands} from '../server/commands/consumption';
 import {ActivityEffectCommands} from '../server/commands/activity-effects';
 import {activityEffectRoutes} from '../server/routes/activity-effects';
 import {CommandJournal} from '../server/commands/journal';
@@ -604,3 +605,82 @@ for(const phase of ['initial','final'])for(const remove of [false,true]){
  assert.deepEqual(friend.effects.filter((e:any)=>e.type==='condition').map((e:any)=>e.system.type),remove?['unconscious','prone']:['unconscious']);
 }
 console.log('Prospective condition immunity: initial/final add/remove and native rider cascade PASS');
+
+const emptyUse={slot:'',castLevel:'',scaling:'',cause:'',weaponChoice:''};
+function paidEffectFixture(cost='1',destroy=false){
+ const f=fixture();let payments=0,failPayment=false;
+ const item=f.actors.get('hero').items.at(-1);item.system.uses={max:'2',spent:0,autoDestroy:destroy};item.system.quantity=1;
+ item.system.activities.give.consumption={spellSlot:false,targets:[{type:'itemUses',value:cost}]};
+ item.effects[0].system.rider={statuses:['prone']};
+ f.req.runtime.documents.items={create:async()=>{throw Error('Unexpected item creation');},update:async(_parent,id,patch)=>{
+  payments++;const item=f.actors.get('hero').items.find((row:any)=>row._id===id);for(const[path,value]of Object.entries(patch))setProjectedValue(item,path,value);if(failPayment)throw Error('Lost payment reply');return structuredClone(item);
+ },delete:async(_parent,id)=>{payments++;f.actors.get('hero').items=f.actors.get('hero').items.filter((row:any)=>row._id!==id);if(failPayment)throw Error('Lost deletion reply');}};
+ f.req.runtime.rolls={roll:async(formula:string)=>({formula,total:2})} as any;
+ return {...f,payments:()=>payments,failPayment:()=>{failPayment=true;}};
+}
+for(const targetId of ['hero','friend'])for(const cost of ['1','1d2']){
+ const f=paidEffectFixture(cost),commands=new ActivityEffectCommands(new CommandJournal()),selected={...selection,targetId,use:emptyUse};
+ const preview=await commands.preview(f.req,'hero',selected);
+ assert.equal(preview.choice.unavailable,undefined);assert.ok(preview.payment);
+ const result=await commands.apply(f.req,'hero','paid-effect',selected,'profile',preview.token);
+ assert.equal(result.phase,'confirmed',JSON.stringify(result));assert.equal(f.payments(),1);assert.equal(f.writes(),2,'Root and independent Prone rider');
+ assert.equal(f.actors.get('hero').items.at(-1).system.uses.spent,cost==='1'?1:2);
+ await commands.apply(f.req,'hero','paid-effect',selected,'profile',preview.token);assert.equal(f.payments(),1);assert.equal(f.writes(),2);
+}
+{
+ const f=paidEffectFixture('2',true),commands=new ActivityEffectCommands(new CommandJournal()),selected={...selection,use:emptyUse};
+ const preview=await commands.preview(f.req,'hero',selected);
+ assert.equal((await commands.apply(f.req,'hero','consumed-effect',selected,'profile',preview.token)).phase,'confirmed');
+ assert.equal(f.actors.get('hero').items.some((row:any)=>row._id==='gift'),false);assert.equal(f.payments(),1);assert.equal(f.writes(),2);
+}
+for(const fault of ['timed','cost-lost','effect-lost','unaffordable','owner'] as const){
+ const f=paidEffectFixture(fault==='unaffordable'?'1d2':'1'),commands=new ActivityEffectCommands(new CommandJournal()),selected={...selection,use:emptyUse};
+ if(fault==='timed')f.actors.get('hero').items.at(-1).effects[0].duration={seconds:60};
+ if(fault==='unaffordable')f.actors.get('hero').items.at(-1).system.uses.max='1';
+ const preview=await commands.preview(f.req,'hero',selected);
+ if(fault==='cost-lost')f.failPayment();if(fault==='effect-lost')f.fault('lost');if(fault==='owner')f.owners.delete('friend');
+ if(fault==='owner'){await assert.rejects(commands.apply(f.req,'hero','bad-effect',selected,'profile',preview.token),/ownership/);assert.equal(f.payments(),0);continue;}
+ const result=await commands.apply(f.req,'hero','bad-effect',selected,'profile',preview.token);
+ assert.equal(result.phase,fault==='timed'?'rejected-zero-write':fault==='unaffordable'?'unaffordable':fault==='cost-lost'?'uncertain':'partial',JSON.stringify(result));
+ assert.equal(f.payments(),['timed','unaffordable'].includes(fault)?0:1);
+ assert.equal(f.writes(),fault==='effect-lost'?1:0);
+ if(fault!=='timed'){await commands.apply(f.req,'hero','bad-effect',selected,'profile',preview.token);assert.equal(f.payments(),fault==='unaffordable'?0:1);assert.equal(f.writes(),fault==='effect-lost'?1:0);}
+}
+console.log('Composed effects: one payment/application, self/other recipients, random/deleted sources, riders, preflight and no replay PASS');
+
+// A cast receipt authorizes only its own supported application, never a second
+// payment or arbitrary client operation identity.
+for(const targetId of ['hero','friend']){
+ const f=paidEffectFixture(),journal=new CommandJournal(),effects=new ActivityEffectCommands(journal),costs=new ConsumptionCommands(journal);
+ const reviewed=await costs.review(f.req,'hero','gift','give','');
+ assert.ok(reviewed.operationId);assert.ok(reviewed.preview.followThrough?.application);
+ assert.equal((await costs.execute(f.req,'hero',reviewed.operationId!)).phase,'confirmed');
+ const selected={...selection,targetId,paidUse:reviewed.operationId!};
+ const preview=await effects.preview(f.req,'hero',selected),id=preview.commandIds!.profile;
+ assert.equal(preview.payment,undefined);
+ assert.equal((await effects.apply(f.req,'hero','arbitrary-child',selected,'profile',preview.token)).phase,'rejected-zero-write');
+ assert.equal(f.writes(),0);
+ assert.equal((await effects.apply(f.req,'hero',id,selected,'profile',preview.token)).phase,'confirmed');
+ assert.equal(f.payments(),1);assert.equal(f.writes(),2);
+ assert.equal((await effects.apply(f.req,'hero',id,selected,'profile',preview.token)).phase,'confirmed');
+ assert.equal(f.payments(),1);assert.equal(f.writes(),2);
+ await assert.rejects(effects.preview(f.req,'hero',{...selected,itemId:'another'}),/not part/);
+ await assert.rejects(effects.preview(f.req,'hero',{...selected,paidUse:'missing'}),/confirmed use/);
+ Object.assign(f.world().identity,{contextRevision:f.world().identity.contextRevision+1});
+ await assert.rejects(effects.preview(f.req,'hero',selected));
+}
+for(const extra of [{use:{...emptyUse,forged:'x'}},{use:{...emptyUse,slot:5}},{use:emptyUse,paidUse:'cast'},{use:{...emptyUse,cause:'x'.repeat(129)}}]){
+ const f=fixture();Object.assign(f.req,{method:'POST',json:async()=>({action:'preview',actorId:'hero',...selection,...extra})});
+ const response=await activityEffectRoutes['activity/effects'](f.req,{params:Promise.resolve({systemId:'dnd5e',route:['activity','effects']})}) as {status:number};
+ assert.equal(response.status,400);assert.equal(f.writes(),0);
+}
+{
+ const f=paidEffectFixture(),a=f.actors.get('hero');
+ let section=evaluateCharacter(a,{proficiencyMode:'bonus'}).groups.flatMap(g=>g.sections).find(s=>s.effectApplication?.itemId==='gift')!;
+ assert.ok(section.consumption?.application,'Supported utility use selects the effect before payment');
+ a.items.at(-1).effects[0].duration={seconds:60};
+ section=evaluateCharacter(a,{proficiencyMode:'bonus'}).groups.flatMap(g=>g.sections).find(s=>s.effectApplication?.itemId==='gift')!;
+ assert.equal(section.consumption?.application,undefined,'Timed applications do not block independent ordinary casting');
+ assert.ok(section.consumption);
+}
+console.log('Paid effect continuations: no second payment, exact child identity, source/world scope and utility preflight PASS');

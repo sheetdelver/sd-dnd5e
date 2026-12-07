@@ -3921,3 +3921,13 @@ item, rereads a missing source as a different item, or recomputes an exhausted
 scaling range. External character changes reject this retained continuation.
 Ordinary non-retained uses still rebuild current descriptors. Grouped/one-use
 receipts and repeat identity rules remain unchanged.
+
+### Connected actor-effect uses
+
+The activity-effects command may compose the shared consumption driver with
+owned-character effect/rider steps under one journal lock. It preflights before
+payment and recalculates creation-only riders against the confirmed recipient.
+Paid-use continuations bind the parent cast to one child per recipient/profile;
+client IDs cannot create another application of that same paid choice. Cost dice
+and partial outcomes retain their original receipts. Existing timed/concentration/
+scene boundaries remain; this is not transaction rollback or target automation.

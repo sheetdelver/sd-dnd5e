@@ -84,7 +84,7 @@ export function useCharacterOperation(endpoint:string,namespace:string,onConfirm
         }
         if(current()){setRetryNeeded(true);setMessage('Unable to confirm this action yet. Reconnect or try again; the action will not be repeated.');}
     }
-    async function perform(action:string,choices:Record<string,unknown>={},description?:(result:Result)=>string){
+    async function perform(action:string,choices:Record<string,unknown>={},description?:(result:Result)=>string,commandId?:string){
         if(inFlight.current||!key||!connected)return;
         inFlight.current=true;setBusy(true);setRetryNeeded(false);setMessage('');setResult(undefined);
         let release:undefined|(()=>void),pending:Promise<void>|undefined;
@@ -98,7 +98,8 @@ export function useCharacterOperation(endpoint:string,namespace:string,onConfirm
             if(prior||action==='status'||id){
                 if(!id){setOperation(null);return;}
             }else{
-                id=Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('');
+                if(commandId!==undefined&&!/^[A-Za-z0-9_-]{1,128}$/.test(commandId))throw Error('Invalid action identity');
+                id=commandId??Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('');
                 localStorage.setItem(key,id);
                 if(localStorage.getItem(key)!==id)throw Error('Unable to retain action');
             }
@@ -153,6 +154,6 @@ export function useCharacterOperation(endpoint:string,namespace:string,onConfirm
         checked.current=`${key}:${id}`;
         void perform('status');
     },[key,connected,busy]);
-    const run=(action:string,choices:Record<string,unknown>={},description?:(result:Result)=>string)=>perform(action,choices,description);
+    const run=(action:string,choices:Record<string,unknown>={},description?:(result:Result)=>string,commandId?:string)=>perform(action,choices,description,commandId);
     return {operation,busy,blocked:busy||!!operation,message,result,retryNeeded,connected,run,retry:()=>perform('status')};
 }

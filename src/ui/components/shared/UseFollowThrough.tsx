@@ -5,6 +5,7 @@ import type {UseFollowThrough as UsePlan} from '../../../rules/activities/use-fo
 import {formulaRoll} from '../../../rules/activities/formulas';
 import {rollFormula,selectedRollCheck} from '../../../rules/shared/rolls';
 import {useSheet} from './SheetContext';
+import {ActivityEffectControl} from './ActivityEffectControl';
 import RollModal from '../modals/RollModal';
 
 /** Inline continuation, not another resource dialog. An ambiguous roll is never
@@ -37,6 +38,7 @@ export default function UseFollowThrough({operationId,plan,onClose}:{operationId
         {plan.condition&&<p>{plan.condition}</p>}
         {plan.notice&&<p>{plan.notice}</p>}
         <div className="dnd-inspector-controls">{plan.rolls.map(row=><button className="dnd-catalog-roll" type="button" key={row.key} disabled={attempted.current.has(row.choiceGroup??row.key)||!sdk?.isConnected} onClick={()=>setActive(row)}>{states[row.key]??`Roll ${row.label}`}</button>)}<button className="dnd-catalog-roll" type="button" onClick={onClose}>Done</button></div>
+        {plan.application&&<ActivityEffectControl choice={plan.application} paidUse={operationId}/>}
         {message&&<p role="alert">{message}</p>}
         {active&&<RollModal manualAvailable={false} label={plan.label} rollType={active.roll?'catalog-check':'catalog-formula'} rollKey={active.key}
             subtitle={active.label} configFields={[...fields,...(active.formula&&Object.hasOwn(active.formula,'critical')?[{key:'damageMode',label:'Damage',initialValue:'normal',options:[{value:'normal',label:'Normal'},{value:'critical',label:'Critical hit'}]}]:[])]}

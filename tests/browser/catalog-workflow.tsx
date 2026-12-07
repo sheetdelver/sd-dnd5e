@@ -24,6 +24,8 @@ const fixture = {
     holdCast: false,
     releaseCast: null as (() => void) | null,
     consumptionMode: 'simple',
+    effectOperations: [] as Array<Record<string, any>>,
+    effectLost: false,
     operations: [] as Array<Record<string, any>>,
     consumptionPreview: null as any,
     consumptionExecuted:false,
@@ -70,6 +72,14 @@ const sdk = createMockSdkContext({moduleId: 'dnd5e', overrides: {
             }
             return new Response(JSON.stringify({operation:fixture.restStored}),{status:200});
         }
+        if(url === '/api/modules/dnd5e/inventory/recipients')return new Response(JSON.stringify({actors:[{id:fixture.actor!._id,name:'Fixture character'}]}));
+        if(url === '/api/modules/dnd5e/activity/effects'){
+            const body=JSON.parse(String(init?.body));fixture.effectOperations.push(body);
+            if(body.action==='preview')return new Response(JSON.stringify({preview:{token:'effect-token',choice:{label:'Enduring gift',profiles:[{id:'gift-profile',label:'Enduring gift',changes:['Strength +1']}],levels:[],selectedLevel:''},
+                ...(body.paidUse?{commandIds:{'gift-profile':'paid-effect-child'}}:{use:body.use,resources:{slots:[],requiresSlot:false},payment:{changes:[{label:'Uses',before:2,after:1}],deletions:[],rolls:[]}})}}));
+            if(body.action==='apply'&&fixture.effectLost)throw Error('Lost application reply');
+            return new Response(JSON.stringify({operation:{actorId:body.actorId,operationId:body.operationId,phase:'confirmed',message:'Enduring gift applied.'}}));
+        }
         if (url !== '/api/modules/dnd5e/consumption') throw Error('Unexpected server request');
         const body = JSON.parse(String(init?.body)); fixture.operations.push(body);
         if(body.action==='roll-follow-through') return new Response(JSON.stringify({operation:{actorId:body.actorId,operationId:'cast-fixture-roll-0',phase:'confirmed'}}),{status:200});
@@ -84,6 +94,7 @@ const sdk = createMockSdkContext({moduleId: 'dnd5e', overrides: {
         };
         if((body.action==='review'||body.action==='preview')&&fixture.consumptionMode==='alternatives')fixture.consumptionPreview.followThrough={label:'Divine Smite',level:'2',notice:'For the attack that just hit: choose one damage option. Select Critical hit if that attack was critical.',rolls:[{key:'smite-normal',label:'Additional damage',choiceGroup:'additional-damage',options:{},formula:{key:'smite-normal',label:'Additional damage',formula:'3d8',critical:'6d8'}},{key:'smite-unholy',label:'Fiend or Undead damage',choiceGroup:'additional-damage',options:{},formula:{key:'smite-unholy',label:'Fiend or Undead damage',formula:'4d8',critical:'8d8'}}]};
         if((body.action==='review'||body.action==='preview')&&fixture.consumptionMode==='repeat')fixture.consumptionPreview.followThrough={label:'Hex',level:'1',notice:'Roll bonus damage on a qualifying hit while the spell is active.',rolls:[{key:'hex-bonus',label:'Bonus damage',repeatable:true,options:{},formula:{key:'hex-bonus',label:'Bonus damage',formula:'1d6',critical:'2d6'}}]};
+        if((body.action==='review'||body.action==='preview')&&fixture.consumptionMode==='effect')fixture.consumptionPreview.followThrough={label:'Context spell',level:'1',rolls:[],application:{itemId:body.itemId,activityId:body.activityId,label:'Enduring gift'}};
         if (body.action === 'execute')fixture.consumptionExecuted=true;
         if (body.action === 'execute' && fixture.consumptionMode === 'lost') throw Error('Lost acknowledgement');
         if (body.action === 'execute' && fixture.consumptionMode === 'limited') {
