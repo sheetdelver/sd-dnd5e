@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Connect compound-cost activity rolls
+
 - Retain repeat-damage casting context
 
 - Connect alternate Smite damage

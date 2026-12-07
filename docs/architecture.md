@@ -3763,11 +3763,13 @@ creating normal/affected choices; source presence alone is insufficient.
 ### Confirmed-use roll continuation
 
 `rules/activities/use-follow-through.ts` connects an exact activity's ordinary
-roll/formula descriptors to a simple, confirmed slot or limited-use spend. The
+roll/formula descriptors to confirmed deterministic, non-destructive resource changes.
+Multiple charges and combined slot/use costs qualify independently of the simple
+Cast/Use shortcut policy. Every payment step must confirm before rolling. The
 consumption preview retains the selected level, scaling and weapon mode. The
 sheet presents these rolls inline; completing or dismissing them does not spend
 again or refund a completed use. This is a bounded continuation of existing costs,
-not a complete spell executor. Linked casting causes, random/compound costs,
+not a complete spell executor. Linked casting causes, random costs,
 destructive uses, target responses and effect applications are not composed.
 
 The module's POST `consumption` route accepts `roll-follow-through` with exact

@@ -630,3 +630,12 @@ retries cannot repeat an event and later deliberate rolls do not recast. This is
 a table-resolved shortcut, not authoritative mark/concentration/expiry tracking.
 Move-mark applications and other target lifecycle work remain separate. The
 interaction audit and testing guide record verification and unchanged boundaries.
+
+
+### December 7 — compound-cost continuation
+
+AF-01 now also retains an activity's rolls after deterministic, non-destructive
+multi-charge and combined costs. Eligibility is separate from quick-cast review
+policy. Full payment confirmation remains mandatory. Linked/random/destructive
+continuations and required-effect composition are still open; no lifecycle
+deferral or contract version changes. See the current interaction audit.

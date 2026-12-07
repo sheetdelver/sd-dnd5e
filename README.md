@@ -42,7 +42,7 @@ See the [releases](https://github.com/sheetdelver/sd-dnd5e/releases),
 [changelog](CHANGELOG.md), [module architecture](docs/architecture.md) and
 [working guidance](AGENTS.md).
 
-Ordinary rolls remain independent; simple paid uses can retain a bounded roll continuation. Complete spell/feature orchestration is not implemented. Time/combat effects, cross-actor dependencies and advanced use hooks remain unfinished;
+Ordinary rolls remain independent; confirmed non-destructive uses can retain a bounded roll continuation. Complete spell/feature orchestration is not implemented. Time/combat effects, cross-actor dependencies and advanced use hooks remain unfinished;
 the module is not yet accepted as table-ready. See the [development plan](docs/audits/2026-11-27-rules-catalog.md).
 Native admission does not imply complete rules parity.
 

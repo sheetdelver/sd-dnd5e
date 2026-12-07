@@ -286,3 +286,14 @@ fixture rolls twice after one cast, verifies distinct invocation identities and
 one resource execution at all three widths, using its intercepted HTTP origin.
 See [repeat fixture provenance](../src/tests/fixtures/repeat-damage-2024.md).
 No test here establishes automatic mark state, target movement or timed expiry.
+
+
+## Compound-cost continuation checkpoint
+
+The consumption regression first reproduces the missing continuation for a
+multi-charge use and a combined slot/use payment. Both retain their exact roll
+and paid level after full confirmation, without weakening shortcut eligibility.
+Repeating the roll request does not spend or roll again. A lost second payment
+reply leaves the compound use incomplete and cannot authorize a roll. Unresolved,
+random, destructive and unpaid plans remain excluded. These are synthetic SDK
+execution tests of orchestration, not a new claim of native spell-rule parity.

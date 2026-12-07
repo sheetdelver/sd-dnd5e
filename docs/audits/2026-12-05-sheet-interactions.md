@@ -488,7 +488,7 @@ cases cover this checkpoint. Core/SDK contracts and live actors are unchanged.
 
 | Finding | Current disposition |
 | --- | --- |
-| AF-01 | Simple confirmed-use roll continuation implemented. General required-effect composition and linked/random/compound/destructive continuations remain open; individual costs/applications are still separate. |
+| AF-01 | Deterministic non-destructive confirmed-use roll continuation implemented, including multiple charges and combined costs. General required-effect composition and linked/random/destructive continuations remain open; individual costs/applications are still separate. |
 | AF-02 | Qualified 2024 True Strike weapon flow implemented, including persisted visibility defaults and bundled profile provenance. Other weapon-spell semantics are not inferred from this mapping. |
 | AF-03 | Qualified 2024 Divine Smite alternatives share one paid-use receipt, including forwarded free casting. Table-resolved hit/critical choices supported; automatic original-hit association and other families remain open. |
 | AF-04 | Numeric-duration weapon buffs remain within the existing time/combat deferral. Ordinary weapon use and supported permanent applications remain available separately. |
@@ -505,3 +505,15 @@ profiles specify turn-start expiry. They cannot be treated as permanent merely
 to connect their buttons. This is source evidence for the existing deferral, not
 permission to defer unrelated module-owned work or a claim that all coverage is
 complete. Operator acceptance of the new connected flows remains outstanding.
+
+
+## December 7 — AF-01 compound-cost continuation
+
+Roll continuation no longer uses the single-slot/single-use shortcut predicate.
+An exact activity's damage/healing controls can follow a fully confirmed
+deterministic multi-charge or combined resource payment. Existing cost review and
+execution remain authoritative; partial payment cannot authorize the roll.
+Random costs, deleted source items, alternate linked casting and required-effect
+composition remain open. The affected consumption suite includes a before/after
+regression, paid-level retention, no duplicate spending/rolling and a lost second
+payment reply. No UI, Core contract or live character changes are required.

@@ -775,3 +775,41 @@ console.log('Hex/Mark: initial spend, repeat and critical damage, receipt idempo
  await assert.rejects(uses.roll(f.req,'hero',review.operationId!,next.key,{},randomUUID()),/different world context/);assert.equal(rolls,1);
 }
 console.log('Repeat damage uncertain replies and world transition remain fenced PASS');
+
+// Continuation eligibility is independent of the one-slot/one-use UI shortcut.
+for (const slot of ['', 'spell2']) {
+ const {UseFollowThroughCommands}=await import('../server/commands/use-follow-through');
+ const f=runtime(),s=f.actor() as any,j=new CommandJournal(),costs=new ConsumptionCommands(j),uses=new UseFollowThroughCommands(j);
+ const spell=s.items.find((i:any)=>i._id==='spell');
+ spell.system.activities.cast={type:'damage',consumption:{spellSlot:!!slot,targets:[{type:'itemUses',target:'power',value:'2'}]},damage:{parts:[{number:2,denomination:8,types:['radiant'],scaling:{mode:'whole',number:1}}]}};
+ const reviewed=await costs.review(f.req,'hero','spell','cast',slot);
+ assert.equal(reviewed.phase,'reviewed');assert.equal(simpleSpellConsumption(reviewed.preview),false,'Complex costs retain their existing UI policy');
+ assert.ok(reviewed.preview.followThrough,'Multiple charges/combined deterministic costs keep their roll continuation');
+ let rolls=0,lastFormula='';f.req.runtime.rolls={roll:async(formula:string)=>{rolls++;lastFormula=formula;return {formula,total:9};}} as any;
+ const next=reviewed.preview.followThrough!.rolls[0];
+ const completed=await costs.execute(f.req,'hero',reviewed.operationId!);assert.equal(completed.phase,'confirmed',JSON.stringify(completed));
+ assert.equal(s.items.find((i:any)=>i._id==='power').system.uses.spent,3);
+ assert.equal(s.system.spells.spell2.value,slot?1:2);
+ const writes=f.calls();
+ assert.equal((await uses.roll(f.req,'hero',reviewed.operationId!,next.key,{})).phase,'confirmed');
+ assert.match(lastFormula,slot?/3d8/:/2d8/);
+ await uses.roll(f.req,'hero',reviewed.operationId!,next.key,{});
+ assert.equal(rolls,1);assert.equal(f.calls(),writes,'No second payment when following through or retrying');
+}
+{
+ const {useFollowThrough}=await import('../rules/activities/use-follow-through');
+ const s=structuredClone(source);s.items[4].system.activities.cast={type:'damage',consumption:{spellSlot:true,targets:[]},damage:{parts:[{number:1,denomination:8,types:['radiant']}]}};
+ const p=prepareCharacterContext(s,{rulesVersion:'modern'}),base=plan(s,'spell1');
+ for(const blocked of [{...base,issues:['Unavailable']},{...base,rolls:[{key:'cost',formula:'1d4',label:'Random cost'}]},{...base,deletions:[{itemId:'spell',label:'Consume scroll'}]},{...base,changes:[]}])assert.equal(useFollowThrough(p.context,blocked),undefined,'Unresolved, destructive or unpaid operations do not acquire a continuation');
+}
+{
+ const {UseFollowThroughCommands}=await import('../server/commands/use-follow-through');
+ const f=runtime(),s=f.actor() as any,j=new CommandJournal(),costs=new ConsumptionCommands(j),uses=new UseFollowThroughCommands(j);
+ s.items[4].system.activities.cast={type:'damage',consumption:{spellSlot:true,targets:[{type:'itemUses',target:'power',value:'2'}]},damage:{parts:[{number:1,denomination:8,types:['radiant']}]}};
+ const reviewed=await costs.review(f.req,'hero','spell','cast','spell1');f.lose(2);
+ assert.equal((await costs.execute(f.req,'hero',reviewed.operationId!)).phase,'partial');
+ let rolls=0;f.req.runtime.rolls={roll:async()=>{rolls++;throw Error('Unexpected roll');}} as any;
+ await assert.rejects(uses.roll(f.req,'hero',reviewed.operationId!,reviewed.preview.followThrough!.rolls[0].key,{}),/confirmed use/);
+ assert.equal(rolls,0,'Partially confirmed compound payments cannot continue');
+}
+console.log('Compound deterministic use: confirmed payment, retained scaling, idempotent roll and existing review/destruction boundaries PASS');

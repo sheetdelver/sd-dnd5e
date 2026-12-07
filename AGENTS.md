@@ -441,3 +441,9 @@ Repeat-damage shortcuts do not prove active spells or targets. Requalify the exa
 cost-free source activity on every new event and bind retries to the same journal
 identity. Never allow a repeat identity to bypass single-use alternative groups.
 Keep concentration/expiry/retarget automation separate from table-resolved rolls.
+
+
+Confirmed deterministic multi-charge and combined costs may retain their activity
+rolls. Keep continuation eligibility independent of the quick-cast UI predicate;
+partial payment never authorizes rolling. Random/destructive source handling and
+required-effect composition remain separate open work.
