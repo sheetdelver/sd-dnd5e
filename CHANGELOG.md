@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Accept persisted weapon-spell defaults
+
 - Connect True Strike weapon rolls
 
 - Connect paid activity rolls

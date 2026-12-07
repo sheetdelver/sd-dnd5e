@@ -3824,3 +3824,13 @@ value/proficiency, flat or non-base weapon attacks remain unavailable. A maximum
 of 32 weapons/variants bounds evaluation. This path is not generic enchantment
 application, paid-use composition, target damage application, an on-hit receipt,
 recurring effects, or a timer/concentration/scene workflow.
+
+
+Persisted native defaults are semantic defaults: an empty visibility level range
+and false requireAttunement/requireIdentification/requireMagic fields do not add
+restrictions. Actual/unknown/malformed rider gates remain distinct. Empty effect
+change conditions (`{}`) are unconditional; configured conditions are not ignored.
+Bundled actor effects may identify a compendium item rather than an owned casting
+activity. Their private replacement requires matching applied/profile effect
+provenance, the exact origin-item prefix, unchanged mechanical changes and duration,
+and no additional statuses or unknown system behavior. Names alone never match.

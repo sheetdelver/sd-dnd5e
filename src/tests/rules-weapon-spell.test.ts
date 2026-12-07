@@ -63,3 +63,28 @@ assert.ok(choice(noBase)!.targets.every(t=>t.unavailable),'An attack without wea
 const brokenPart=structuredClone(actor);brokenPart.items[2].system.activities.hit.damage.parts=[{number:1,denomination:6,types:['fire'],bonus:'@missing.weaponBonus'}];
 assert.ok(choice(brokenPart)!.targets.every(t=>t.unavailable),'A missing damage part must not leave a partial spell attack available');
 console.log('Weapon spell freshness, exact-source replacement and incomplete-damage boundaries PASS');
+
+// Native 6.1.2 persisted Zanna has these materialized defaults. They are not
+// additional visibility rules; the sparse 6.0.6 pack fixture did not expose them.
+const persisted=structuredClone(actor);
+for(const activity of Object.values(persisted.items[1].system.activities) as any[])activity.visibility={level:{},requireAttunement:false,requireIdentification:false,requireMagic:false};
+for(const effect of persisted.items[1].effects)for(const change of effect.system.changes){change.conditions='{}';change.replacement='';}
+assert.equal(choice(persisted)!.unavailable,undefined);
+assert.ok(choice(persisted)!.targets.some(t=>!t.unavailable),'Persisted neutral defaults must open the weapon picker');
+for(const visibility of [{level:{min:3}},{requireAttunement:true},{requireIdentification:true},{requireMagic:true},{unknown:false},null,[]]){
+ const a=structuredClone(persisted);a.items[1].system.activities.CiLsaHBi9F6eIXUS.visibility=visibility;
+ assert.ok(choice(a)?.unavailable,'Actual or malformed rider gates must not be ignored');
+}
+const conditionalChange=structuredClone(persisted);conditionalChange.items[1].effects[0].system.changes[0].conditions='{"foo":true}';
+assert.ok(choice(conditionalChange)?.unavailable,'A conditional effect change is not an unconditional spell mapping');
+console.log('Persisted native visibility defaults accepted; real restrictions and conditional changes remain gated PASS');
+
+const bundled=structuredClone(persisted),originItem='Compendium.test.actors.Actor.pregen.Item.spell';
+const profile=bundled.items[1].effects[0];profile._stats={compendiumSource:originItem+'.ActiveEffect.'+profile._id};
+bundled.items[2].effects=[{...structuredClone(profile),_id:'copied',transfer:true,system:{...structuredClone(profile.system),origin:{item:originItem}}}];
+assert.ok(choice(bundled)!.targets.every(t=>!t.unavailable),'Exact bundled source effect can be replaced for this casting');
+const wrongOrigin=structuredClone(bundled);wrongOrigin.items[2].effects[0].system.origin.item+='other';
+assert.ok(choice(wrongOrigin)!.targets.every(t=>t.unavailable),'Conflicting compendium identity stays gated');
+const changedBundle=structuredClone(bundled);changedBundle.items[2].effects[0].system.changes[0].value='fire';
+assert.ok(choice(changedBundle)!.targets.every(t=>t.unavailable),'Modified bundled mechanics cannot be silently replaced');
+console.log('Bundled profile provenance matched; conflicting or changed copies remain gated PASS');

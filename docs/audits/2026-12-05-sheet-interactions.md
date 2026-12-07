@@ -427,3 +427,23 @@ attack remains distinct. This is not a live native 6.1.2 comparison. Current
 operator/native acceptance, other weapon-spell profiles, paid required-step
 composition, hit/critical association, recurring uses and deferred lifecycle
 remain open. AF-01/03–06/08 are not closed by this checkpoint.
+
+
+### Operator correction — persisted native defaults and bundled provenance
+
+Operator reported that the new True Strike picker rejected Zanna with “additional
+or unresolved attack riders,” although the workflow works in Foundry. The previous
+sparse-pack fixture acceptance was insufficient. A read-only copy of the local
+Foundry6.1.2 world's persisted actor reproduced two integration mistakes: inert
+materialized visibility settings were mistaken for restrictions, and the staff's
+bundled effect origin used its compendium item rather than an owned activity UUID.
+
+Both are corrected. Empty/false visibility defaults are accepted; real restrictions
+remain checked. Exact profile/applied-effect provenance plus unchanged mechanics
+qualifies the bundled copy for replacement inside this single-use calculation.
+No world data is changed. The copied persisted Zanna now offers both dagger and
+quarterstaff at +7, weapon damage +4 and 1d6 extra radiant damage. Focused regressions
+cover neutral defaults, real/malformed restrictions, conditional changes,
+conflicting provenance and changed bundled mechanics. The browser fixture now uses
+persisted visibility defaults. This is persisted-source and isolated UI evidence;
+operator confirmation of the corrected live flow remains separate.

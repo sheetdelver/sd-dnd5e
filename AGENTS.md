@@ -425,3 +425,8 @@ preparation and server-rebuilt catalog roll keys. No effect is persisted or expi
 by this flow; only the exact prior source application is replaced inside its
 private calculation. Unrelated timed effects remain gated. Ammunition, extra
 weapon/casting costs, unknown profiles and hit/trigger orchestration stay separate.
+
+Do not equate materialized native schema fields with active restrictions. Validate
+against persisted character source as well as sparse pack fixtures. Bundled effect
+provenance may differ from post-cast owned activity origins; qualify exact source
+relationships and unchanged mechanics rather than matching effect names.

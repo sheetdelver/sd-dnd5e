@@ -602,3 +602,10 @@ unavailable. Isolated rule and responsive browser verification is recorded in th
 [interaction audit](../audits/2026-12-05-sheet-interactions.md); native/operator
 acceptance and the broader AF-01–08 flows remain open. Core/API versions and
 release metadata are unchanged.
+
+
+The operator's immediate True Strike rejection exposed invalid assumptions about
+sparse pack versus persisted native data. The follow-up accepts inert visibility
+schema defaults and exact bundled-effect provenance, while preserving actual
+mechanical restrictions. Verification now includes a read-only copy of the local
+Zanna actor, not only the older pack fixture; see the interaction audit correction.

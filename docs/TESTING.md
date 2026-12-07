@@ -249,3 +249,11 @@ not native 6.1.2 runtime acceptance. Live acceptance should compare both her nor
 weapon attack and the spell picker without treating source effect presence as a
 record of casting. Ammunition/cost-bearing weapons and other spells remain outside
 this bounded path.
+
+
+The True Strike regression additionally materializes native6.1.2 visibility
+schema defaults and bundled-compendium effect origins. Empty/false defaults must
+allow the picker; actual restrictions, conditional changes, conflicting origins
+and modified copied effects remain rejected. The responsive fixture uses those
+materialized defaults. A read-only copied local Zanna actor independently confirms
+both staff/dagger descriptors, without modifying the running world's database.

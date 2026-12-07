@@ -17,6 +17,43 @@ const list=(v:unknown):unknown[]=>Array.isArray(v)?v:[];
 const empty=(v:unknown)=>v==null||Array.isArray(v)&&v.length===0;
 const compact=(v:unknown)=>JSON.stringify(v)?.replace(/\s/g,'');
 
+// Foundry materializes this schema even when no visibility rule is configured.
+// Admit only those inert defaults, never a restriction or an unknown field.
+function defaultVisibility(value:unknown):boolean {
+    if(value===undefined)return true;
+    if(value===null||typeof value!=='object'||Array.isArray(value))return false;
+    const visibility=record(value);
+    if(Object.keys(visibility).some(key=>!['level','requireAttunement','requireIdentification','requireMagic'].includes(key)))return false;
+    if(['requireAttunement','requireIdentification','requireMagic'].some(key=>visibility[key]!==undefined&&visibility[key]!==false))return false;
+    const level=visibility.level;
+    if(level===undefined)return true;
+    if(level===null||typeof level!=='object'||Array.isArray(level))return false;
+    return Object.entries(level).every(([key,bound])=>['min','max'].includes(key)&&(bound==null||bound===''));
+}
+function unconditionalChange(value:unknown):boolean {
+    if(value===undefined||value==='')return true;
+    try { const condition=typeof value==='string'?JSON.parse(value):value;return !!condition&&typeof condition==='object'&&!Array.isArray(condition)&&Object.keys(condition).length===0; }
+    catch {return false;}
+}
+
+/** Bundled actors can retain the compendium item's origin instead of an owned
+ * activity UUID. Require both effect provenance links and unchanged mechanics;
+ * a same-name effect or an origin item alone is not sufficient. */
+function bundledSourceEffect(effect:Record<string,unknown>,spell:Record<string,unknown>,activity:Record<string,unknown>):boolean {
+    const system=record(effect.system),origin=text(record(system.origin).item),provenance=text(record(effect._stats).compendiumSource);
+    if(!origin?.startsWith('Compendium.')||!provenance?.startsWith(`${origin}.ActiveEffect.`)||effect.transfer!==true
+        ||!empty(effect.statuses)||system.isConcealed||Object.keys(system).some(key=>!['origin','changes','rider','isConcealed'].includes(key))
+        ||Object.keys(record(system.rider)).length)return false;
+    const profiles=list(activity.effects).map(record),matches=list(spell.effects).map(record).filter(profile=>
+        record(profile._stats).compendiumSource===provenance&&profiles.some(ref=>ref._id===profile._id));
+    if(matches.length!==1)return false;
+    const profile=matches[0],duration=record(effect.duration),expectedDuration=record(profile.duration);
+    if(['value','units','expiry'].some(key=>duration[key]!==expectedDuration[key]))return false;
+    const changes=(value:unknown)=>list(value).map(record).map(c=>[c.key,c.type,c.value,c.phase??'initial',c.priority??null]);
+    return list(system.changes).map(record).every(c=>unconditionalChange(c.conditions)&&!text(c.replacement))
+        &&compact(changes(system.changes))===compact(changes(record(profile.system).changes));
+}
+
 /** Versioned semantic admission: the 2024 source identifier, not its display
  * name. The native activity graph must still match the supported definition.
  * This intentionally does not generalize instantaneous buffs from their type. */
@@ -35,7 +72,7 @@ function profileGraph(item:Record<string,unknown>,activity:Record<string,unknown
             ||!['melee','ranged'].includes(kind)||kinds.has(kind)||!empty(rider.effects)||!empty(record(rider.damage).parts)
             ||record(rider.damage).includeBase!==true||text(attack.bonus)||attack.flat===true
             ||!empty(record(rider.consumption).targets)||record(record(rider.consumption).scaling).allowed===true
-            ||Object.keys(record(rider.visibility)).length||Object.keys(record(rider.flags)).length
+            ||!defaultVisibility(rider.visibility)||Object.keys(record(rider.flags)).length
             ||text(record(record(rider.damage).critical).bonus)||number(record(attack.critical).threshold)!==null
             ||number(record(ref.level).min)!==null||number(record(ref.level).max)!==null)
             return 'This spell has additional or unresolved attack riders.';
@@ -52,7 +89,7 @@ function profileGraph(item:Record<string,unknown>,activity:Record<string,unknown
             ||record(effect.duration).value!==1||record(effect.duration).units!=='turns'||record(effect.duration).expiry!=='turnStart'
             ||Object.keys(record(system.rider)).length||changes.length!==Object.keys(expected).length
             ||new Set(changes.map(c=>c.key)).size!==changes.length
-            ||changes.some(c=>!Object.hasOwn(expected,String(c.key))||compact([c.type,c.value])!==compact(expected[String(c.key)])||c.phase&&c.phase!=='initial'))
+            ||changes.some(c=>!Object.hasOwn(expected,String(c.key))||compact([c.type,c.value])!==compact(expected[String(c.key)])||c.phase&&c.phase!=='initial'||!unconditionalChange(c.conditions)||text(c.replacement)))
             return 'This spell’s enchantment changes need a separate weapon-use mapping.';
     }
 }
@@ -104,7 +141,7 @@ export function addWeaponSpellChoices(source:RulesContext,current:RulesContext,a
                         const origin=`Actor.${source.actor._id}.Item.${item._id}.Activity.${activityId}`;
                         // Only replace this exact casting source in the private projection.
                         // Unrelated timed/unknown enchantments retain their ordinary gates.
-                        target.effects=list(target.effects).map(raw=>{const e=record(raw);return record(record(e.system).origin).activity===origin&&e.type==='enchantment'?{...e,disabled:true}:e;});
+                        target.effects=list(target.effects).map(raw=>{const e=record(raw);return e.type==='enchantment'&&(record(record(e.system).origin).activity===origin||bundledSourceEffect(e,item,activity))?{...e,disabled:true}:e;});
                         const projected=record(record(system.activities)[key]);
                         projected.attack={...record(projected.attack),ability,abilities:[]};
                         const extra=[5,11,17].filter(n=>level!>=n).length;

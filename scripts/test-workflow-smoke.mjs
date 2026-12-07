@@ -28,6 +28,7 @@ const granted=structuredClone(spell);granted._id='GrantedProbe';granted.name='Gr
 granted.system.uses={max:'1',spent:0,recovery:[{period:'lr'}]};
 for(const activity of Object.values(granted.system.activities) as any[])activity.consumption={spellSlot:false,targets:[{type:'itemUses',value:'1'}]};
 caster.source.items.push(cantrip,ritual,granted);
+for(const activity of Object.values(weaponSpell.system.activities) as any[])activity.visibility={level:{},requireAttunement:false,requireIdentification:false,requireMagic:false};
 caster.source.items.push({...structuredClone(weaponSpell),system:{...structuredClone(weaponSpell.system),method:'spell',ability:'int'}},
  {_id:'SpellStaff',name:'Spell staff',type:'weapon',system:{type:{value:'simpleM'},proficient:1,quantity:1,price:{value:2,denomination:'sp'},properties:['ver'],
  damage:{base:{number:1,denomination:6,types:['bludgeoning']},versatile:{number:1,denomination:8}},activities:{hit:{name:'Attack',type:'attack',attack:{type:{value:'melee',classification:'weapon'}},damage:{includeBase:true}}}}} as any);
