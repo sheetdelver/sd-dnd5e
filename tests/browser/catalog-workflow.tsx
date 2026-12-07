@@ -22,8 +22,12 @@ const fixture = {
     failAppearance: false,
     failSlot: false,
     holdCast: false,
+    holdRefresh: false,
+    failRefresh: false,
+    releaseRefresh: null as (() => void) | null,
     releaseCast: null as (() => void) | null,
     consumptionMode: 'simple',
+    failFollowRoll: false,
     effectOperations: [] as Array<Record<string, any>>,
     effectLost: false,
     applicationOperations: [] as Array<Record<string, any>>,
@@ -93,6 +97,7 @@ const sdk = createMockSdkContext({moduleId: 'dnd5e', overrides: {
         }
         if (url !== '/api/modules/dnd5e/consumption') throw Error('Unexpected server request');
         const body = JSON.parse(String(init?.body)); fixture.operations.push(body);
+        if(body.action==='roll-follow-through'&&fixture.failFollowRoll)throw Error('Lost roll reply');
         if(body.action==='roll-follow-through') return new Response(JSON.stringify({operation:{actorId:body.actorId,operationId:'cast-fixture-roll-0',phase:'confirmed'}}),{status:200});
         if (body.action === 'review' && fixture.holdCast) await new Promise<void>(resolve => {fixture.releaseCast = () => {fixture.holdCast=false;resolve();};});
         if (body.action === 'review') fixture.consumptionExecuted=false;
@@ -118,6 +123,12 @@ const sdk = createMockSdkContext({moduleId: 'dnd5e', overrides: {
             phase:body.action==='preview'?'preview':body.action === 'review' ? 'reviewed' : body.action==='status'&&!fixture.consumptionExecuted?'rejected-zero-write':'confirmed',preview:fixture.consumptionPreview,completed:body.action === 'review' ? [] : [body.actorId]}}),{status:200});
     },
 }});
+const originalRefresh = sdk.documents.refresh.bind(sdk.documents);
+sdk.documents.refresh = async (...args) => {
+    if(fixture.holdRefresh)await new Promise<void>(resolve=>{fixture.releaseRefresh=()=>{fixture.holdRefresh=false;resolve();};});
+    if(fixture.failRefresh)throw Error("Fixture refresh failed");
+    return originalRefresh(...args);
+};
 const originalMutate = sdk.documents.mutate.bind(sdk.documents);
 sdk.documents.mutate = type => ({ ...originalMutate(type), patch: async (id, updates) => {
     if (type !== 'Actor' || id !== (fixture.actor?.id ?? fixture.actor?._id)) throw Error('Unexpected character write');

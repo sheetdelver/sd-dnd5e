@@ -636,3 +636,28 @@ Changed Markdown links and whitespace checks passed. Public Core SDK/API contrac
 module authoring/manifest/UI guides and compatibility versions are unchanged.
 README, architecture, testing guidance, changelog, audit index and this ADR/audit
 were reconciled together; no embedded screenshot or release metadata was changed.
+
+
+## December 7 operator correction — Cast and Smite
+
+Operator review found that Cast still flashed a resource dialog and Smite's cost
+and damage dialogs were too elaborate. The earlier mounted checks held review
+only; a new held Actor refresh reproduced the flash after confirmed execution.
+Cast now keeps its inline spinner during that refresh, without an application
+delay. Failed refresh feedback remains visible.
+
+Qualified additional-damage uses now show one concise form: slot or configured
+free-use method, damage alternative, critical-hit toggle and formula. “Use and
+roll damage” explicitly pays and rolls through the existing parent/child journals;
+it neither rolls the original attack nor chooses a target. Ordinary simple costs
+have no before/after accounting list, and there is no second roll dialog or
+continuation panel. Saved Core roll visibility is respected. Complex/custom costs
+retain their required choices. Paid-but-unconfirmed damage cannot be automatically
+replayed. Final operator acceptance remains pending; this corrects presentation,
+not the standing scene/time/concentration deferrals.
+
+Validation: focused consumption tests (including native paid/free Smite), explicit
+568-file typing, isolated module compliance/packaging and nine responsive fixtures
+passed. Phone/desktop Smite screenshots were inspected; temporary browsers closed.
+The refresh-delay regression failed before the display fix and passed afterward.
+No live character or production test was performed.

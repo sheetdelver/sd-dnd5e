@@ -7,6 +7,7 @@ import {rollFormula,selectedRollCheck} from '../../../rules/shared/rolls';
 import {useSheet} from './SheetContext';
 import {ActivityEffectControl} from './ActivityEffectControl';
 import RollModal from '../modals/RollModal';
+import {submitUseRoll} from './activityRollRequest';
 
 /** Inline continuation, not another resource dialog. An ambiguous roll is never
  * repeated automatically; closing this panel never refunds a completed use. */
@@ -19,9 +20,7 @@ export default function UseFollowThrough({operationId,plan,onClose}:{operationId
         if(!active||attempted.current.has(active.choiceGroup??active.key)||!sdk?.isConnected)return;
         const key=active.key,stateKey=active.choiceGroup??key;attempted.current.add(stateKey);setStates(rows=>({...rows,[key]:'Sending…'}));
         try{
-            const response=await sdk.fetchWithAuth('/api/modules/dnd5e/consumption',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'roll-follow-through',actorId:actor!._id,operationId,key,...(active.repeatable?{invocationId:Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('')}:{}),options:{...options,...active.options}})});
-            const data=await response.json();
-            if(!response.ok||data.operation?.actorId!==actor!._id||data.operation?.phase!=='confirmed')throw Error('The roll could not be confirmed. It has not been repeated.');
+            await submitUseRoll((url,init)=>sdk.fetchWithAuth(url,init),actor!._id,operationId,active,options);
             if(live.current){
                 if(active.repeatable){attempted.current.delete(stateKey);setStates(rows=>{const next={...rows};delete next[key];return next;});}
                 else setStates(rows=>({...rows,[key]:'Rolled'}));

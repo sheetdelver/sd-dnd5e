@@ -342,3 +342,13 @@ Malformed route choices reject before writes. The mounted workflow covers form,
 enchantment and effect selection before payment at phone/tablet/desktop sizes;
 network is intercepted and every temporary browser closes in `finally`. These
 checks establish module behavior, not live Foundry hook or arbitrary spell parity.
+
+
+December7 operator corrections add a held Actor-refresh fixture after a confirmed
+Cast receipt. Assert no dialog is ever mounted through that interval; a failed
+refresh still produces visible feedback without another payment. The compact
+Smite fixture checks cancellation before spending, one submit/one paid damage
+choice, critical damage, saved visibility and no second roll dialog. A lost
+damage reply must disable further submission and never repeat payment or rolling.
+The rules-consumption suite also admits native qualified paid/free Smite plans
+into that presentation, retaining its existing shared-receipt/race checks.

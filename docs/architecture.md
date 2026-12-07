@@ -51,11 +51,11 @@ or single non-destructive use can execute immediately after server review. The s
 operation hook retains its in-flight lock and receipt across review/execute,
 refreshes the Actor, and preserves interrupted operations for status recovery.
 Ordinary casting/use shows a spinner inside the initiating button; the review
-dialog is not mounted during simple loading/success. It opens only for actual
+dialog is not mounted during simple loading/success, including the interval between a confirmed payment and the Actor refresh. It opens only for actual
 review, choices or recovery.
 Server authorization, fingerprints and command-journal write authority are
 unchanged. Complex costs and multiple activities retain explicit selection/review;
-casting a resource never implicitly rolls or applies target effects.
+ordinary casting never implicitly rolls or applies target effects. Qualified additional-damage uses (currently 2024 Divine Smite) instead offer an explicit “Use and roll damage” submit. The same reviewed payment completes first, then its scoped child receipt rolls the selected damage once. Critical hit and the saved Core roll audience are retained; no target/attack automation is inferred. A failed refresh or ambiguous damage reply does not automatically repeat either step. The compact form is selected from qualified semantic descriptors, never a spell name.
 
 ## Play presentation
 

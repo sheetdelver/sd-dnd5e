@@ -476,3 +476,10 @@ removal remains separate and free. Use one journal/actor lock, preserve source a
 recipient checks, and never replay uncertain costs or writes. Retain qualified
 semantic mappings and the existing time/concentration/scene deferrals. Do not turn
 this bounded closeout into a full-native-parity or every-spell completion claim.
+
+
+December7 operator correction: simple Cast must stay inline through the confirmed
+receipt's Actor refresh, not merely through server review. Qualified additional
+damage uses present one explicit use-and-roll form, retaining the existing
+parent/child journal and saved roll audience. Do not reintroduce a second damage
+dialog, infer Smite by display name, or replay payment after a damage/refresh failure.

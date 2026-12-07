@@ -1,3 +1,4 @@
+import {additionalDamageUse} from '../rules/shared/quick-cast';
 import repeatSources from './fixtures/repeat-damage-2024.json';
 import smiteSource from './fixtures/divine-smite-2024.json';
 import activityLimitNative from '../../docs/audits/evidence/2026-12-01-activity-scaling-limits.json';
@@ -671,6 +672,7 @@ console.log('Use follow-through: paid level, exact activity, owner scope, one ro
   s.items.push({...structuredClone(smiteSource),system:{...structuredClone(smiteSource.system),method:'spell',sourceItem:'class:wizard'}});
   const review=await costs.review(f.req,'hero','smite','dnd5eactivity200','spell2');
   assert.equal(review.phase,'reviewed');const choices=review.preview.followThrough!.rolls;
+  assert.equal(additionalDamageUse(review.preview)?.length,2,'Native Smite supports the compact use-and-roll form');
   assert.equal(choices.length,2);assert.ok(choices.every(row=>row.formula&&!row.roll));
   assert.deepEqual(choices.map(row=>row.label),['Additional damage','Fiend or Undead damage']);
   assert.ok(choices.every(row=>row.options.castLevel==='2'&&row.choiceGroup==='additional-damage'));
@@ -699,7 +701,7 @@ console.log('Divine Smite: paid level, alternative/critical damage, single share
  for(const activity of Object.values(spell.system.activities) as any[])activity.consumption={spellSlot:false,targets:[{type:'itemUses',target:'power',value:'1'}]};
  s.items.push(spell);s.items.find((row:any)=>row._id==='power').system.uses={max:'1',spent:0};
  const slots=JSON.stringify(s.system.spells),review=await costs.review(f.req,'hero','smite','dnd5eactivity200','');
- assert.equal(review.preview.followThrough!.rolls.length,2);await costs.execute(f.req,'hero',review.operationId!);
+ assert.equal(review.preview.followThrough!.rolls.length,2);assert.equal(additionalDamageUse(review.preview)?.length,2,'Free Smite supports the same compact form');await costs.execute(f.req,'hero',review.operationId!);
  let rolls=0;f.req.runtime.rolls={roll:async(formula:string)=>{rolls++;return {formula,total:12};}} as any;
  const next=review.preview.followThrough!.rolls[1];await uses.roll(f.req,'hero',review.operationId!,next.key,{});
  assert.equal(rolls,1);assert.equal(JSON.stringify(s.system.spells),slots);assert.equal(s.items.find((row:any)=>row._id==='power').system.uses.spent,1);

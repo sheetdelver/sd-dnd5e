@@ -296,7 +296,7 @@ try {
     await slots.getByTitle('Restore one slot',{exact:true}).first().click();
     await page.waitForFunction(()=>document.querySelectorAll('[aria-label="Level 1 slots"] [aria-pressed="true"]').length===1);
     await page.evaluate(()=>{
-     window.catalogFixture.consumptionMode='simple';window.catalogFixture.operations=[];window.catalogFixture.holdCast=true;
+     window.catalogFixture.consumptionMode='simple';window.catalogFixture.operations=[];window.catalogFixture.holdCast=true;window.catalogFixture.holdRefresh=true;
      window.castModalCount=0;const show=HTMLDialogElement.prototype.showModal;
      HTMLDialogElement.prototype.showModal=function(){window.castModalCount++;return show.call(this);};
     });
@@ -305,9 +305,22 @@ try {
     assert.equal(await page.getByRole('dialog').count(),0,'Cast spinner stays in the row');
     await page.waitForFunction(()=>!!window.catalogFixture.releaseCast);
     await page.evaluate(()=>window.catalogFixture.releaseCast());
+    await page.waitForFunction(()=>!!window.catalogFixture.releaseRefresh);
+    await page.getByRole('button',{name:'Cast Context spell',exact:true}).locator('.dnd-cast-spinner').waitFor();
+    // Give React a painted frame while the receipt is confirmed but refresh is pending.
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert.equal(await page.getByRole('dialog').count(),0,'Confirmed cast stays inline during character refresh');
+    assert.equal(await page.evaluate(()=>window.castModalCount),0,'No transient dialog during character refresh');
+    await page.evaluate(()=>window.catalogFixture.releaseRefresh());
     await page.getByText(/Context spell.*slot spent/).waitFor();
     assert.equal(await page.evaluate(()=>window.castModalCount),0,'Ordinary cast never opens a dialog');
     assert.deepEqual(await page.evaluate(()=>window.catalogFixture.operations.map(o=>o.action)),['review','execute'],'One gesture reviews and executes once');
+    await page.evaluate(()=>{window.catalogFixture.failRefresh=true;window.catalogFixture.operations=[];});
+    await castButton.click();
+    await page.getByText('Action completed, but the character could not refresh. Reopen the sheet to see the changes.',{exact:true}).waitFor();
+    assert.equal(await page.evaluate(()=>window.catalogFixture.operations.filter(o=>o.action==='execute').length),1,'Refresh failure does not replay a cast');
+    await page.getByRole('dialog').getByRole('button',{name:'Cancel',exact:true}).click();
+    await page.evaluate(()=>{window.catalogFixture.failRefresh=false;});
     await page.evaluate(()=>{window.catalogFixture.consumptionMode='complex';window.catalogFixture.operations=[];});
     await page.getByRole('button',{name:'Cast Context spell',exact:true}).click();
     const dialog=page.getByRole('dialog');
@@ -342,16 +355,37 @@ try {
     await continuation.waitFor({state:'hidden'});
     await page.evaluate(()=>{window.catalogFixture.consumptionMode='alternatives';window.catalogFixture.operations=[];});
     await page.getByRole('button',{name:'Cast Context spell',exact:true}).click();
-    await continuation.getByRole('button',{name:'Roll Fiend or Undead damage',exact:true}).click();
-    await page.getByRole('dialog').getByRole('combobox',{name:'Damage',exact:true}).selectOption('critical');
+    const smite=page.getByRole('dialog',{name:'Divine Smite',exact:true});
+    await smite.getByRole('button',{name:'Use and roll damage',exact:true}).waitFor();
+    assert.equal(await page.evaluate(()=>window.catalogFixture.operations.filter(o=>o.action==='execute').length),0,'Smite waits for the single deliberate submission');
+    assert.equal(await smite.getByRole('heading',{name:'Resource costs'}).count(),0,'Simple Smite does not show accounting details');
+    await smite.getByRole('button',{name:'Cancel',exact:true}).click();
+    assert.equal(await page.evaluate(()=>window.catalogFixture.operations.filter(o=>o.action==='execute'||o.action==='roll-follow-through').length),0,'Cancel spends and rolls nothing');
+    await page.getByRole('button',{name:'Cast Context spell',exact:true}).click();
+    await smite.getByLabel('Damage option',{exact:true}).selectOption('smite-unholy');
+    await smite.getByLabel('Critical hit',{exact:true}).check();
+    await page.evaluate(()=>localStorage.setItem('sheetdelver_roll_mode','selfroll'));
     await page.screenshot({path:join(out,`${width}-additional-damage.png`),animations:'disabled'});
-    await page.getByRole('dialog').getByRole('button',{name:'Normal',exact:true}).click();
-    await page.getByRole('dialog').waitFor({state:'hidden'});
-    assert.equal(await continuation.getByRole('button',{name:'Rolled',exact:true}).count(),1,'Only the chosen damage alternative is marked rolled');
-    assert.equal(await continuation.getByRole('button',{name:'Roll Additional damage',exact:true}).isDisabled(),true,'Other alternative cannot roll for the same cast');
+    await smite.getByRole('button',{name:'Use and roll damage',exact:true}).click();
+    await smite.waitFor({state:'hidden'});
+    await page.getByText('Divine Smite: damage rolled.',{exact:true}).waitFor();
+    assert.equal(await page.getByRole('dialog').count(),0,'Smite opens no second roll dialog');
+    assert.equal(await continuation.count(),0,'Smite does not leave a second damage workflow');
     assert.equal(await page.evaluate(()=>window.catalogFixture.operations.filter(o=>o.action==='execute').length),1);
-    await continuation.getByRole('button',{name:'Done',exact:true}).click();
-    await continuation.waitFor({state:'hidden'});
+    const smiteRolls=await page.evaluate(()=>window.catalogFixture.operations.filter(o=>o.action==='roll-follow-through'));
+    assert.equal(smiteRolls.length,1);assert.equal(smiteRolls[0].key,'smite-unholy');
+    assert.equal(smiteRolls[0].options.damageMode,'critical');assert.equal(smiteRolls[0].options.rollMode,'selfroll');
+    await page.evaluate(()=>localStorage.setItem('sheetdelver_roll_mode','publicroll'));
+    await page.evaluate(()=>{window.catalogFixture.failFollowRoll=true;window.catalogFixture.operations=[];});
+    await castButton.click();
+    await smite.getByRole('button',{name:'Use and roll damage',exact:true}).click();
+    await smite.getByRole('alert').filter({hasText:'Resources spent, but damage could not be confirmed.'}).waitFor();
+    assert.equal(await smite.getByRole('button',{name:'Use and roll damage',exact:true}).isDisabled(),true,'Lost damage reply cannot spend or roll again');
+    assert.equal(await page.evaluate(()=>window.catalogFixture.operations.filter(o=>o.action==='execute').length),1);
+    assert.equal(await page.evaluate(()=>window.catalogFixture.operations.filter(o=>o.action==='roll-follow-through').length),1);
+    await smite.getByRole('button',{name:'Done',exact:true}).click();
+    await page.evaluate(()=>{window.catalogFixture.failFollowRoll=false;});
+
     await page.evaluate(()=>{window.catalogFixture.consumptionMode='repeat';window.catalogFixture.operations=[];});
     await page.getByRole('button',{name:'Cast Context spell',exact:true}).click();
     for(let roll=0;roll<2;roll++){
