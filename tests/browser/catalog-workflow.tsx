@@ -82,6 +82,7 @@ const sdk = createMockSdkContext({moduleId: 'dnd5e', overrides: {
             deletions:[],rolls:[],issues:[],targets:[null],weaponChoice:'',
             ...(fixture.consumptionMode==='follow'?{followThrough:{label:'Context spell',level:'2',rolls:[{key:'activity:fixture:cast:damage-0',label:'Damage',options:{castLevel:'2'},formula:{key:'activity:fixture:cast:damage-0',label:'Damage',formula:'2d8',critical:'4d8',choices:{key:'castLevel',label:'Cast level',initialValue:'1',options:[{value:'1',label:'Level 1',formula:'2d8',critical:'4d8'},{value:'2',label:'Level 2',formula:'3d8',critical:'6d8'}]}}}]}}:{})
         };
+        if((body.action==='review'||body.action==='preview')&&fixture.consumptionMode==='alternatives')fixture.consumptionPreview.followThrough={label:'Divine Smite',level:'2',notice:'For the attack that just hit: choose one damage option. Select Critical hit if that attack was critical.',rolls:[{key:'smite-normal',label:'Additional damage',choiceGroup:'additional-damage',options:{},formula:{key:'smite-normal',label:'Additional damage',formula:'3d8',critical:'6d8'}},{key:'smite-unholy',label:'Fiend or Undead damage',choiceGroup:'additional-damage',options:{},formula:{key:'smite-unholy',label:'Fiend or Undead damage',formula:'4d8',critical:'8d8'}}]};
         if (body.action === 'execute')fixture.consumptionExecuted=true;
         if (body.action === 'execute' && fixture.consumptionMode === 'lost') throw Error('Lost acknowledgement');
         if (body.action === 'execute' && fixture.consumptionMode === 'limited') {

@@ -447,3 +447,21 @@ cover neutral defaults, real/malformed restrictions, conditional changes,
 conflicting provenance and changed bundled mechanics. The browser fixture now uses
 persisted visibility defaults. This is persisted-source and isolated UI evidence;
 operator confirmation of the corrected live flow remains separate.
+
+
+## December 7 — AF-03 additional damage checkpoint
+
+Supported 2024 Divine Smite now connects one completed cast to mutually exclusive
+normal versus Fiend/Undead additional damage. Paid level and free-use forwarding
+remain attached. The player chooses the applicable damage and critical outcome;
+there is no new attack, automatic hit assertion or scene-target requirement.
+Server-generated choice groups share one journal receipt, including concurrent
+requests and uncertain replies. Real source relationships and mechanical data
+admit alternatives; names and prose do not. Unrecognized profiles retain ordinary
+separate activity behavior instead of being blocked by this mapping.
+
+Verification includes the native source fixture, copied persisted Krusky (both
+slot and free casting), the full affected consumption suite, explicit typing and
+nine responsive fixtures. This partially implements AF-03. Automatic original-hit
+association, other additional-damage families, required-effect composition and
+recurring/retarget flows remain separate. Deferred lifecycle boundaries stand.

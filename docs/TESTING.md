@@ -257,3 +257,20 @@ allow the picker; actual restrictions, conditional changes, conflicting origins
 and modified copied effects remain rejected. The responsive fixture uses those
 materialized defaults. A read-only copied local Zanna actor independently confirms
 both staff/dagger descriptors, without modifying the running world's database.
+
+
+## Additional damage alternatives
+
+The consumption suite now runs the native 2024 Divine Smite fixture through
+review, one spend and one selected damage roll. It checks paid upcasting, critical
+normal/Fiend/Undead dice, grouped concurrent requests, lost acknowledgement,
+no duplicate spending, free uses, changed sibling costs and 2014 isolation.
+Persisted-style forwarding activities verify separate slot/free payment groups.
+A read-only copy of local Krusky independently yields 2d8/3d8 alternatives for
+both ordinary first-level casting and his free casting, with distinct costs.
+This is persisted-source evaluation, not a live actor mutation/native roll oracle.
+
+The browser fixture covers both alternatives and critical selection at
+390/820/1440; after one roll, both choices disable while only the selected one
+says Rolled. Existing simple continuation checks remain. Fixture provenance is
+[recorded here](../src/tests/fixtures/divine-smite-2024.md).

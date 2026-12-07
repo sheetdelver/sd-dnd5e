@@ -609,3 +609,14 @@ sparse pack versus persisted native data. The follow-up accepts inert visibility
 schema defaults and exact bundled-effect provenance, while preserving actual
 mechanical restrictions. Verification now includes a read-only copy of the local
 Zanna actor, not only the older pack fixture; see the interaction audit correction.
+
+
+## December 7 — additional-damage alternatives
+
+The next AF-03 checkpoint connects supported 2024 Divine Smite alternatives to
+one confirmed use, retaining paid level or forwarded free use. Normal versus
+Fiend/Undead damage is a player choice; critical uses the shared roller. One child
+receipt prevents executing both alternatives, including races and lost replies.
+The copied persisted Krusky profile is verified alongside native source fixtures.
+No automatic hit detection, new attack, target requirement or SDK change follows.
+The interaction audit retains the remaining families and lifecycle deferrals.

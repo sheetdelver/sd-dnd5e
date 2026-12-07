@@ -23,7 +23,9 @@ export class UseFollowThroughCommands {
         const plan=parent.plan.intent as unknown as ConsumptionPlan;
         const index=plan.followThrough?.rolls.findIndex(row=>row.key===key)??-1;
         if(index<0||index>=64)throw new SdkError('validation','This roll is not part of that use.');
-        const operationId=`${parentId}-roll-${index}`;
+        const group=plan.followThrough!.rolls[index].choiceGroup;
+        const receiptIndex=group?plan.followThrough!.rolls.findIndex(row=>row.choiceGroup===group):index;
+        const operationId=`${parentId}-roll-${receiptIndex}`;
         const existing=await this.journal.inspect(req,actorId,operationId);
         if(existing){
             const intent=record(existing.plan.intent);
@@ -38,7 +40,7 @@ export class UseFollowThroughCommands {
         const source=await ownedCharacter(req,actorId),prepared=prepareCharacterContext(source,catalogOptions(rules));
         if(prepared.actorIssues.length)throw new SdkError('not_ready','This character has unresolved roll calculations.');
         const choice=useFollowThrough(prepared.context,plan)?.rolls.find(row=>row.key===key);
-        if(!choice)throw new SdkError('not_ready','This activity changed or its roll is unavailable.');
+        if(!choice||choice.choiceGroup!==group)throw new SdkError('not_ready','This activity changed or its roll is unavailable.');
         // Casting level, scaling and weapon mode belong to the paid use, not new
         // client selections. Other ordinary roll options use the shared compiler.
         const paidOptions=plan.followThrough!.rolls[index].options;

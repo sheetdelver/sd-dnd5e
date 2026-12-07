@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Connect alternate Smite damage
+
 - Accept persisted weapon-spell defaults
 
 - Connect True Strike weapon rolls

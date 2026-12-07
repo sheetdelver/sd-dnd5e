@@ -1,3 +1,4 @@
+import smiteSource from './fixtures/divine-smite-2024.json';
 import activityLimitNative from '../../docs/audits/evidence/2026-12-01-activity-scaling-limits.json';
 import activityCostNative from '../../docs/audits/evidence/2026-12-01-activity-cost-context.json';
 import assert from 'node:assert/strict';
@@ -658,3 +659,80 @@ console.log('Use follow-through: paid level, exact activity, owner scope, one ro
  assert.equal((await uses.roll(f.req,'hero',reviewed.operationId!,next.key,{})).phase,'confirmed');
  assert.equal(rolls,1);assert.equal(power.system.uses.spent,1);assert.equal(JSON.stringify(s.system.spells),slots);
 }
+
+
+// One paid Divine Smite has mutually exclusive damage alternatives, never a
+// second attack or second spend. Real native activities; display names renamed.
+{
+ const {UseFollowThroughCommands}=await import('../server/commands/use-follow-through');
+ for(const outcome of ['normal','critical','uncertain','race']){
+  const f=runtime(),s=f.actor() as any,j=new CommandJournal(),costs=new ConsumptionCommands(j),uses=new UseFollowThroughCommands(j);
+  s.items.push({...structuredClone(smiteSource),system:{...structuredClone(smiteSource.system),method:'spell',sourceItem:'class:wizard'}});
+  const review=await costs.review(f.req,'hero','smite','dnd5eactivity200','spell2');
+  assert.equal(review.phase,'reviewed');const choices=review.preview.followThrough!.rolls;
+  assert.equal(choices.length,2);assert.ok(choices.every(row=>row.formula&&!row.roll));
+  assert.deepEqual(choices.map(row=>row.label),['Additional damage','Fiend or Undead damage']);
+  assert.ok(choices.every(row=>row.options.castLevel==='2'&&row.choiceGroup==='additional-damage'));
+  await costs.execute(f.req,'hero',review.operationId!);const writes=f.calls();
+  let rolls=0,formula='';f.req.runtime.rolls={roll:async(value:string)=>{rolls++;formula=value;if(outcome==='uncertain')throw Error('Lost roll');return {formula:value,total:15};}} as any;
+  if(outcome==='race'){
+   const results=await Promise.allSettled(choices.map(row=>uses.roll(f.req,'hero',review.operationId!,row.key,{})));
+   assert.equal(rolls,1,'Concurrent alternate damage requests must share one receipt');assert.equal(results.filter(row=>row.status==='fulfilled').length,1);
+  }else{
+   const selected=outcome==='normal'?choices[0]:choices[1];
+   const result=await uses.roll(f.req,'hero',review.operationId!,selected.key,{damageMode:outcome==='critical'?'critical':'normal'});
+   assert.equal(result.phase,outcome==='uncertain'?'uncertain':'confirmed');
+   assert.match(formula,outcome==='normal'?/3d8/:outcome==='critical'?/8d8/:/4d8/);
+   assert.equal((await uses.roll(f.req,'hero',review.operationId!,selected.key,{})).phase,result.phase);
+   await assert.rejects(uses.roll(f.req,'hero',review.operationId!,choices.find(row=>row.key!==selected.key)!.key,{}),/identity changed/);
+  }
+  assert.equal(rolls,1);assert.equal(f.calls(),writes,'Neither damage variant spends again');
+ }
+}
+console.log('Divine Smite: paid level, alternative/critical damage, single shared receipt, race and lost reply PASS');
+
+{
+ const {UseFollowThroughCommands}=await import('../server/commands/use-follow-through');
+ const f=runtime(),s=f.actor() as any,j=new CommandJournal(),costs=new ConsumptionCommands(j),uses=new UseFollowThroughCommands(j);
+ const spell:any={...structuredClone(smiteSource),system:{...structuredClone(smiteSource.system),method:'spell',sourceItem:'feat:power'}};
+ for(const activity of Object.values(spell.system.activities) as any[])activity.consumption={spellSlot:false,targets:[{type:'itemUses',target:'power',value:'1'}]};
+ s.items.push(spell);s.items.find((row:any)=>row._id==='power').system.uses={max:'1',spent:0};
+ const slots=JSON.stringify(s.system.spells),review=await costs.review(f.req,'hero','smite','dnd5eactivity200','');
+ assert.equal(review.preview.followThrough!.rolls.length,2);await costs.execute(f.req,'hero',review.operationId!);
+ let rolls=0;f.req.runtime.rolls={roll:async(formula:string)=>{rolls++;return {formula,total:12};}} as any;
+ const next=review.preview.followThrough!.rolls[1];await uses.roll(f.req,'hero',review.operationId!,next.key,{});
+ assert.equal(rolls,1);assert.equal(JSON.stringify(s.system.spells),slots);assert.equal(s.items.find((row:any)=>row._id==='power').system.uses.spent,1);
+}
+{
+ const {UseFollowThroughCommands}=await import('../server/commands/use-follow-through');
+ const f=runtime(),s=f.actor() as any,j=new CommandJournal(),costs=new ConsumptionCommands(j),uses=new UseFollowThroughCommands(j);
+ const spell:any={...structuredClone(smiteSource),system:{...structuredClone(smiteSource.system),method:'spell',sourceItem:'class:wizard'}};s.items.push(spell);
+ const review=await costs.review(f.req,'hero','smite','dnd5eactivity200','spell1');await costs.execute(f.req,'hero',review.operationId!);
+ spell.system.activities.dnd5eactivity000.consumption.targets=[{type:'itemUses',value:'1',target:'power'}];
+ let rolls=0;f.req.runtime.rolls={roll:async()=>{rolls++;throw Error('Unexpected');}} as any;
+ await assert.rejects(uses.roll(f.req,'hero',review.operationId!,review.preview.followThrough!.rolls[1].key,{}),/changed|unavailable/);assert.equal(rolls,0);
+ const preview=await costs.preview(f.req,'hero','smite','dnd5eactivity200','spell1');
+ assert.equal(preview.preview.followThrough!.rolls.length,1,'Different payment methods are not interchangeable');
+ spell.system.source.rules='2014';spell.system.activities.dnd5eactivity000.consumption.targets=[];
+ const legacy=await costs.preview(f.req,'hero','smite','dnd5eactivity200','spell1');
+ assert.ok(legacy.preview.followThrough!.rolls.every(row=>!row.choiceGroup),'2014 mechanics are not silently mapped to 2024');
+}
+console.log('Divine Smite free use, changed sibling costs and edition isolation PASS');
+
+// Persisted Krusky carries ordinary and forwarded free-casting activities.
+{
+ const {UseFollowThroughCommands}=await import('../server/commands/use-follow-through');
+ const f=runtime(),s=f.actor() as any,j=new CommandJournal(),costs=new ConsumptionCommands(j),uses=new UseFollowThroughCommands(j);
+ const spell:any={...structuredClone(smiteSource),system:{...structuredClone(smiteSource.system),method:'spell',sourceItem:'class:wizard',uses:{max:'1',spent:0}}};
+ for(const [id,target] of [['free','dnd5eactivity200'],['freeUnholy','dnd5eactivity000']])spell.system.activities[id]={_id:id,type:'forward',activity:{id:target},consumption:{spellSlot:true,targets:[{type:'itemUses',target:'',value:'1',scaling:{}}]},visibility:{level:{},requireAttunement:false,requireIdentification:false,requireMagic:false}};
+ s.items.push(spell);
+ const paid=await costs.preview(f.req,'hero','smite','dnd5eactivity200','spell1');
+ assert.equal(paid.preview.followThrough!.rolls.length,2);assert.ok(paid.preview.followThrough!.rolls.every(row=>!row.key.includes('free')));
+ const slots=JSON.stringify(s.system.spells),review=await costs.review(f.req,'hero','smite','free','');
+ assert.equal(review.preview.followThrough!.rolls.length,2);assert.ok(review.preview.followThrough!.rolls.every(row=>row.key.includes('free')));
+ await costs.execute(f.req,'hero',review.operationId!);
+ let formula='';f.req.runtime.rolls={roll:async(value:string)=>{formula=value;return {formula:value,total:12};}} as any;
+ await uses.roll(f.req,'hero',review.operationId!,review.preview.followThrough!.rolls[1].key,{});
+ assert.match(formula,/3d8/);assert.equal(spell.system.uses.spent,1);assert.equal(JSON.stringify(s.system.spells),slots);
+}
+console.log('Persisted forwarding: ordinary slot and free-use alternatives stay in their own payment groups PASS');

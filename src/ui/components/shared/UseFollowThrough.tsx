@@ -15,8 +15,8 @@ export default function UseFollowThrough({operationId,plan,onClose}:{operationId
     const attempted=useRef(new Set<string>()),live=useRef(true);
     useEffect(()=>{live.current=true;return()=>{live.current=false;};},[]);
     const submit=async(options:Record<string,unknown>)=>{
-        if(!active||attempted.current.has(active.key)||!sdk?.isConnected)return;
-        const key=active.key;attempted.current.add(key);setStates(rows=>({...rows,[key]:'Sending…'}));
+        if(!active||attempted.current.has(active.choiceGroup??active.key)||!sdk?.isConnected)return;
+        const key=active.key,stateKey=active.choiceGroup??key;attempted.current.add(stateKey);setStates(rows=>({...rows,[key]:'Sending…'}));
         try{
             const response=await sdk.fetchWithAuth('/api/modules/dnd5e/consumption',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'roll-follow-through',actorId:actor!._id,operationId,key,options:{...options,...active.options}})});
             const data=await response.json();
@@ -33,7 +33,7 @@ export default function UseFollowThrough({operationId,plan,onClose}:{operationId
         <p>Choose a roll.</p>
         {plan.condition&&<p>{plan.condition}</p>}
         {plan.notice&&<p>{plan.notice}</p>}
-        <div className="dnd-inspector-controls">{plan.rolls.map(row=><button className="dnd-catalog-roll" type="button" key={row.key} disabled={!!states[row.key]||!sdk?.isConnected} onClick={()=>setActive(row)}>{states[row.key]??`Roll ${row.label}`}</button>)}<button className="dnd-catalog-roll" type="button" onClick={onClose}>Done</button></div>
+        <div className="dnd-inspector-controls">{plan.rolls.map(row=><button className="dnd-catalog-roll" type="button" key={row.key} disabled={attempted.current.has(row.choiceGroup??row.key)||!sdk?.isConnected} onClick={()=>setActive(row)}>{states[row.key]??`Roll ${row.label}`}</button>)}<button className="dnd-catalog-roll" type="button" onClick={onClose}>Done</button></div>
         {message&&<p role="alert">{message}</p>}
         {active&&<RollModal manualAvailable={false} label={plan.label} rollType={active.roll?'catalog-check':'catalog-formula'} rollKey={active.key}
             subtitle={active.label} configFields={[...fields,...(active.formula&&Object.hasOwn(active.formula,'critical')?[{key:'damageMode',label:'Damage',initialValue:'normal',options:[{value:'normal',label:'Normal'},{value:'critical',label:'Critical hit'}]}]:[])]}

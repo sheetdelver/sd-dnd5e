@@ -340,6 +340,18 @@ try {
     await page.screenshot({path:join(out,`${width}-use-follow-through.png`),fullPage:true});
     await continuation.getByRole('button',{name:'Done',exact:true}).click();
     await continuation.waitFor({state:'hidden'});
+    await page.evaluate(()=>{window.catalogFixture.consumptionMode='alternatives';window.catalogFixture.operations=[];});
+    await page.getByRole('button',{name:'Cast Context spell',exact:true}).click();
+    await continuation.getByRole('button',{name:'Roll Fiend or Undead damage',exact:true}).click();
+    await page.getByRole('dialog').getByRole('combobox',{name:'Damage',exact:true}).selectOption('critical');
+    await page.screenshot({path:join(out,`${width}-additional-damage.png`),animations:'disabled'});
+    await page.getByRole('dialog').getByRole('button',{name:'Normal',exact:true}).click();
+    await page.getByRole('dialog').waitFor({state:'hidden'});
+    assert.equal(await continuation.getByRole('button',{name:'Rolled',exact:true}).count(),1,'Only the chosen damage alternative is marked rolled');
+    assert.equal(await continuation.getByRole('button',{name:'Roll Additional damage',exact:true}).isDisabled(),true,'Other alternative cannot roll for the same cast');
+    assert.equal(await page.evaluate(()=>window.catalogFixture.operations.filter(o=>o.action==='execute').length),1);
+    await continuation.getByRole('button',{name:'Done',exact:true}).click();
+    await continuation.waitFor({state:'hidden'});
     await filters.getByRole('button',{name:'All',exact:true}).click();
     assert.ok(await page.getByRole('button',{name:'View Context spell',exact:true}).evaluate(n=>n.getBoundingClientRect().width)>120,'Spell names retain readable width beside Cast');
     await page.screenshot({path:join(out,`${width}-spell-controls.png`),fullPage:true});

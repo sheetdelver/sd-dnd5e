@@ -3834,3 +3834,28 @@ Bundled actor effects may identify a compendium item rather than an owned castin
 activity. Their private replacement requires matching applied/profile effect
 provenance, the exact origin-item prefix, unchanged mechanical changes and duration,
 and no additional statuses or unknown system behavior. Names alone never match.
+
+
+### Additional damage alternatives (AF-03)
+
+`activities/additional-damage.ts` recognizes the supported canonical 2024 Divine
+Smite mechanical profile. It resolves native forwarding through the existing
+helper and groups exactly two compatible 2d8/3d8 radiant damage activities with
+matching payment declarations. Extra costs, unknown formulas, altered effects or
+edition differences do not silently become alternatives. Display names and prose
+conditions are not parsed. Ordinary independent activity controls remain intact.
+
+The confirmed-use continuation offers Additional damage or Fiend/Undead damage.
+The paid casting level is frozen and the shared damage compiler handles critical
+dice. Forwarded free casts remain in their own payment group and consume their
+configured use, never a fallback slot. Players resolve the qualifying hit and
+creature type at the table; the module does not infer a hit or reroll the attack.
+
+Each alternative carries a server-generated `choiceGroup`. All rolls in that
+group use one child journal identity. Concurrent choices, uncertain replies and
+retries cannot execute both alternatives or repeat the cost. Fresh evaluation
+must still expose the same roll/group. The UI disables all alternatives after an
+attempt, marks only the chosen roll as rolled, and leaves dismissal/reconnect
+behavior unchanged. These are module-internal descriptors, not SDK changes.
+This does not add automated attack association, scene targets, recurrent damage,
+timed/concentration processing or a generic required-effect executor.

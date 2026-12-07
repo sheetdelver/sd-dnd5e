@@ -8,7 +8,8 @@ diagnostic separation are implemented. Searchable inventory sources and simplifi
 additional end-to-end activity gaps (AF-01–08 in the interaction audit). A bounded
 simple-use roll continuation and clearer effect inspection are implemented; the
 bounded 2024 True Strike weapon picker is also implemented. Other weapon profiles,
-on-hit/recurring flows and required-step composition stay open. Native
+2024 Divine Smite now has one-use damage alternatives. Automatic hit association,
+other additional-damage families, recurring flows and required-step composition stay open. Native
 acceptance and complete spell execution are not established by those checks. The December7 addendum records shared template/action classification, target eligibility and unavailable-profile explanations following operator feedback.
 
 The current plan is [Rules catalog and playable sheet](2026-11-27-rules-catalog.md),

@@ -430,3 +430,9 @@ Do not equate materialized native schema fields with active restrictions. Valida
 against persisted character source as well as sparse pack fixtures. Bundled effect
 provenance may differ from post-cast owned activity origins; qualify exact source
 relationships and unchanged mechanics rather than matching effect names.
+
+Additional-damage alternatives reuse native forwarding and the confirmed-use
+journal. Keep free/slot methods separate and mutually exclusive damage choices
+under one child receipt. Do not infer hits, creature types or trigger eligibility
+from totals or prose. The current mapping covers qualified 2024 Divine Smite;
+other profiles retain their existing controls, not blanket restrictions.
