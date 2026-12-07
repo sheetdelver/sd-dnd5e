@@ -3734,3 +3734,14 @@ reachable. This is presentation, not authorization; apply/remove rebuild their p
 `preferredProfileId` selects the first usable profile, otherwise the first profile,
 allowing the existing unavailable reason to render in enchantment/effect/form
 pickers. No transport, SDK or compatibility-floor changes are required.
+
+
+Normal weapon-use alternatives are constructed in `rules/activities/weapon-use.ts`
+after ordinary activity evaluation. Only applied temporary item enchantments
+identified by the shared effect plan select the alternate projection. A source
+copy is reprepared through the same character pipeline with those effects disabled
+for that one weapon. Inherent attacks receive `normal:` roll/formula keys; granted
+or template attacks are excluded. Original rows and effect records remain intact.
+The alternate carries no source-edit/resource/effect commands. Existing catalog
+lookup, actor authorization and fresh prepared model ownership remain authoritative.
+No effect expiration, source mutation or new cache is implied.

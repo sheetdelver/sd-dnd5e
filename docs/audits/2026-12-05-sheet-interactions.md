@@ -237,3 +237,30 @@ reason with Apply disabled and no request sent, and attached templates remain
 inspectable without action controls. Phone output was visually inspected. These
 are isolated synthetic fixtures, not exhaustive published-content or native
 acceptance. No live source/actor writes or service changes were performed.
+
+
+### December7 — separate ordinary weapon use
+
+Operator confirmed Zanna's Quarterstaff reported unavailable effect timing. A
+source-copy reproduction shows an applied one-turn enchantment blocks the weapon's
+ordinary and granted attack calculations; disabling it in a copy restores the
+ordinary attack. No live actor was changed. The older saved example has
+transfer:false, so its unmodified state is not a current-world capture.
+
+The selected correction now offers Normal and With effects rows. A source-based
+normal calculation omits only that weapon's applied temporary enchantments, keeps
+permanent magic and character modifiers, and never changes native effect state.
+Original affected/granted activities retain their existing limitations. Exact
+keys distinguish normal attack/damage rolls throughout the shared catalog path;
+no spell names or alternate privileged source reads select this behavior. The
+regular inventory shortcut uses Normal. Resource/application commands remain on
+the original activity; automatic timed execution stays deferred.
+
+
+Normal-use verification:85 module suites passed via the direct tsx loader, and
+explicit module typing checked554 files. Nine responsive browser workflows passed,
+including submitting the distinct normal attack key, retaining the unavailable
+affected action, and showing both inspector choices at390/820/1440px. Phone output
+was visually inspected. A final focused pass also verifies malformed effect flags
+do not create a normal-use exemption. All evidence is isolated; native source
+state was not changed and final operator review remains separate.

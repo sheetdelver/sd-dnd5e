@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Separate normal weapon attacks
+
 - Distinguish playable activity controls
 - Clarify effect target choices
 

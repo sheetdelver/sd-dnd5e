@@ -397,3 +397,9 @@ December4's empty-provider correction supersedes the blanket concentration-capac
 restriction: complete absence of actor-owned source providers proves count zero
 through a capacity change. A zero count alone does not; disabled/concealed or
 latent providers keep the gate. No active concentration cleanup is authorized.
+
+December7 operator selected separate normal weapon use when a temporary enchantment
+blocks affected rolls. Preserve the source-copy projection, permanent magic and
+actor conditions; never turn granted/template attacks into normal ones or mutate
+effect state as a side effect of rolling. `normal:` keys use the ordinary catalog
+authority. This selection does not reopen timed lifecycle automation.

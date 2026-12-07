@@ -637,3 +637,15 @@ container evidence in the active audit.
 providers, not absence from the active effect plan. Capacity changes can then
 retain a zero count. Existing/hidden/malformed providers and a zero capacity hiding
 an active provider still require Foundry lifecycle handling.
+
+
+### Normal weapon-use choices
+
+A weapon with an applied temporary enchantment has separate Normal and With effects
+activity rows. Normal rolls reprepare an isolated source copy without temporary
+enchantments on that weapon, preserving permanent magic, actor effects and other
+items. Only inherent attack activities qualify; copied riders/templates do not.
+Distinct `normal:` attack/formula keys use the existing catalog roll lookup.
+This deliberate alternative does not claim an enchantment expired or change its
+persisted state. Affected rolls and resource/effect commands retain their normal
+validation. Numeric duration execution remains deferred.

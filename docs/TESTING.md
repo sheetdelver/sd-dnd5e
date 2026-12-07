@@ -194,3 +194,11 @@ eligibility changes. The mounted command fixture checks weapon-only choices,
 blocked-profile explanations and inert template Details; existing actor-effect,
 form, linked-spell and cache suites retain execution-boundary coverage. These are
 synthetic checks, not an exhaustive native spell-content certification.
+
+
+`rules-weapon-use.test.ts` checks distinct normal/affected weapon roll identities,
+retained permanent magic and actor conditions, critical damage, inventory shortcut
+selection, immutable source, and stale/hidden/template/permanent-error boundaries.
+The responsive workflow fixture includes a timed-enchanted weapon, exercises its
+normal roll and verifies that Inventory and the inspector expose separate choices.
+These are synthetic source/UI tests, not a live enchantment-expiry oracle.

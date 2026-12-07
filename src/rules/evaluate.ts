@@ -1,3 +1,4 @@
+import {separateWeaponUses} from './activities/weapon-use';
 import {prepareLevel} from './shared/level';
 import {effectApplicationProbe} from './effects/application-state';
 import {prepareSpeciesAttributes} from './shared/species-attributes';
@@ -81,6 +82,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
     const casting = evaluateCasting(context);
     const physical = evaluatePhysical(context);
     const activities = evaluateActivities(context, casting);
+    separateWeaponUses(sourceContext,sourceEffectsPlan,activities,actor=>prepareCharacterContext(actor,options).context);
     overview.push(...physical.sections, ...sessionSections(context), ...checkSections(context), movement, ...casting.sections, ...traitSections(context), sensesSection(context), conditionSection(effects, context.conditions));
     const defense = overview.find(entry => entry.ruleId === 'character/defenses');
     if (defense) defense.cells.splice(1, 0, initiativeCell(context), armorClassCell(context), { ...movement.cells[0], id: 'baseSpeed' });

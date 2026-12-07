@@ -509,3 +509,35 @@ reason with Apply disabled and no request sent, and attached templates remain
 inspectable without action controls. Phone output was visually inspected. These
 are isolated synthetic fixtures, not exhaustive published-content or native
 acceptance. No live source/actor writes or service changes were performed.
+
+
+### December7 operator decision — normal weapon use
+
+An equipped Quarterstaff with a timed enchantment lost both its normal and
+effect-modified rolls because the current effect duration is unresolved. The user
+explicitly selected separate regular-use and affected actions. This supersedes
+the assumption that blocking the affected weapon calculation is sufficient UX.
+
+For weapons with applied temporary enchantments, expose a labeled Normal attack
+alongside the unchanged With effects action and any granted attacks. Normal use
+reprepares a source copy omitting only that weapon's temporary enchantments;
+permanent weapon magic, character conditions/modifiers and other item effects
+remain. It is a deliberate roll choice, not an assertion of expiry. The original
+effect records are neither changed nor deleted. Granted/template activities never
+become ordinary attacks. Unknown permanent mechanics and normal visibility gates
+still block affected calculations.
+
+Both attack and damage use distinct catalog keys consumed by the same authoritative
+roll path, including weapon modes and critical damage. Inventory shortcuts prefer
+the normal choice. Effect/resource commands stay on their original actions and
+continue rebuilding from unchanged source; this does not add automatic spending,
+timed application/expiration or a full True Strike spell-use sequence.
+
+
+Normal-use verification:85 module suites passed via the direct tsx loader, and
+explicit module typing checked554 files. Nine responsive browser workflows passed,
+including submitting the distinct normal attack key, retaining the unavailable
+affected action, and showing both inspector choices at390/820/1440px. Phone output
+was visually inspected. A final focused pass also verifies malformed effect flags
+do not create a normal-use exemption. All evidence is isolated; native source
+state was not changed and final operator review remains separate.

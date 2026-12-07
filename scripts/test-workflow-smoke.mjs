@@ -16,6 +16,7 @@ import {DnD5eAdapter} from ${JSON.stringify(join(moduleRoot,'src/logic/adapter.t
 import {playerCorpus} from ${JSON.stringify(join(moduleRoot,'src/tests/fixtures/player-corpus.ts'))};
 const adapter=new DnD5eAdapter();
 const rows=playerCorpus().filter(row=>['martial','caster','unknown-mechanics'].includes(row.id));
+rows[0].source.items.push({_id:'TemporaryStaff',name:'Temporary staff',type:'weapon',system:{identified:true,equipped:true,type:{value:'simpleM'},proficient:1,quantity:1,damage:{base:{number:1,denomination:6,types:['bludgeoning']}},activities:{hit:{type:'attack',name:'Strike',activation:{type:'action'},attack:{type:{value:'melee',classification:'weapon'}},damage:{includeBase:true}}}},effects:[{_id:'timed',name:'Temporary infusion',type:'enchantment',transfer:true,duration:{turns:1},system:{changes:[{key:'activities[attack].attack.ability',type:'override',value:'int'}]}}]} as any);
 const caster=rows.find(row=>row.id==='caster')!;
 (caster.source.system as any).spells={spell1:{value:3},spell2:{value:2},spell3:{value:1}};
 const spell=caster.source.items.find(item=>item.type==='spell') as any;
@@ -74,6 +75,26 @@ try {
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${row.id}/${width}/${tab}: overflow`);
    }
    if(row.id==='martial') {
+    await select('Actions');
+    const normalRow=page.locator('li').filter({has:page.getByRole('button',{name:'View Temporary staff · Strike (Normal)',exact:true})});
+    const affectedRow=page.locator('li').filter({has:page.getByRole('button',{name:'View Temporary staff · Strike (With effects)',exact:true})});
+    await normalRow.getByRole('button',{name:'Roll Temporary staff Attack (Normal)',exact:true}).click();
+    await page.getByRole('dialog').waitFor();
+    await page.screenshot({path:join(out,`${width}-normal-weapon-roll.png`),animations:'disabled'});
+    await page.getByRole('dialog').getByRole('button',{name:'Normal',exact:true}).click();
+    await page.getByRole('dialog').waitFor({state:'hidden'});
+    assert.equal(await page.evaluate(()=>window.catalogFixture.calls.at(-1).key),'normal:attack:TemporaryStaff:hit','UI submits the distinct authoritative normal descriptor');
+    assert.equal(await affectedRow.getByRole('button',{name:/^Roll /}).count(),0,'Affected attack stays unavailable');
+    await select('Inventory');
+    const inventoryRow=page.locator('tr').filter({has:page.getByRole('button',{name:'View Temporary staff',exact:true})});
+    await inventoryRow.getByRole('button',{name:'Roll Temporary staff Attack (Normal)',exact:true}).waitFor();
+    await inventoryRow.getByRole('button',{name:'View Temporary staff',exact:true}).click();
+    await page.getByRole('dialog').getByRole('button',{name:'Actions (2)',exact:true}).click();
+    await page.getByRole('dialog').getByText('Temporary staff · Strike (Normal)',{exact:true}).waitFor();
+    await page.getByRole('dialog').getByText('Temporary staff · Strike (With effects)',{exact:true}).waitFor();
+    await page.screenshot({path:join(out,`${width}-weapon-use-choices.png`),animations:'disabled'});
+    await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
+    await select('Overview');
     const restDialog=page.getByRole('dialog');
     await page.getByRole('button',{name:'Short rest',exact:true}).click();
     await restDialog.getByRole('heading',{name:'Short Rest',exact:true}).waitFor();
