@@ -482,3 +482,26 @@ cost declarations are verified slot-free but target application, concentration,
 expiry, target death and dependency cleanup remain deferred/separate. Explicit
 native source fixtures, the complete consumption regression and responsive browser
 cases cover this checkpoint. Core/SDK contracts and live actors are unchanged.
+
+
+## Current disposition after the December 7 checkpoints
+
+| Finding | Current disposition |
+| --- | --- |
+| AF-01 | Simple confirmed-use roll continuation implemented. General required-effect composition and linked/random/compound/destructive continuations remain open; individual costs/applications are still separate. |
+| AF-02 | Qualified 2024 True Strike weapon flow implemented, including persisted visibility defaults and bundled profile provenance. Other weapon-spell semantics are not inferred from this mapping. |
+| AF-03 | Qualified 2024 Divine Smite alternatives share one paid-use receipt, including forwarded free casting. Table-resolved hit/critical choices supported; automatic original-hit association and other families remain open. |
+| AF-04 | Numeric-duration weapon buffs remain within the existing time/combat deferral. Ordinary weapon use and supported permanent applications remain available separately. |
+| AF-05 | Qualified Hex/Hunter's Mark repeat damage connected without recasting. Move-mark costs remain zero; authoritative active-mark/recipient/retarget cleanup is not implemented. |
+| AF-06 | Existing individual damage/save controls remain; automatic turn/save/effect/lifecycle composition remains deferred/separate. |
+| AF-07 | Player effect inspection separates definitions, application and current applicability; technical raw fields remain opt-in. |
+| AF-08 | Existing owned-character permissions retained. General NPC/scene-token targeting is not added. |
+
+A follow-up read of the pinned native sources confirms Shillelagh profiles use
+60-second effects, Magic Weapon 3600 seconds, Searing Smite 60 seconds, and Spirit
+Guardians 600 seconds. Hex/Hunter's Mark profiles use 3600-second effects and
+concentration; Spirit Guardians also requires concentration. All those effect
+profiles specify turn-start expiry. They cannot be treated as permanent merely
+to connect their buttons. This is source evidence for the existing deferral, not
+permission to defer unrelated module-owned work or a claim that all coverage is
+complete. Operator acceptance of the new connected flows remains outstanding.
