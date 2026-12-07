@@ -308,3 +308,13 @@ than canonical 3d6, rejects a replacement level, and rejects a removed cause.
 Retries do not duplicate dice or costs, and caster slots remain untouched. These
 are synthetic execution tests using the existing native-shaped cache fixture;
 no live character or independent native roll is claimed.
+
+
+## Resolved random-cost continuation
+
+The consumption suite verifies that an unresolved cost offers no continuation;
+a confirmed 1d2 cost plus slot payment retains its paid-level damage afterward.
+Status returns the same final plan, and retries repeat neither costs nor damage.
+An unaffordable 1d6 result and a lost cost-roll reply both prevent payment and
+follow-up damage. These are command-journal tests with synthetic SDK drivers,
+not native transport acceptance.

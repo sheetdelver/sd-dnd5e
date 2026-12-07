@@ -647,3 +647,11 @@ AF-01 now connects fixed linked Forward payments to the cached spell's existing
 rolls. Paid level and challenge are retained without recasting. Variable linked
 capacity, random/destructive source handling and required-effect composition
 remain open; Core/SDK contracts are unchanged.
+
+
+### December 7 — resolved cost dice
+
+AF-01 now retains follow-up rolls in the final resolve-cost receipt. Only fully
+confirmed payments can use them; unaffordable/uncertain costs do not continue.
+Random-cost continuation is no longer an open boundary. Variable linked methods,
+destructive source handling and required-effect composition remain open.

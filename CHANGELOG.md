@@ -4,6 +4,8 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Connect resolved resource-cost rolls
+
 - Retain alternate casting choices
 
 - Connect compound-cost activity rolls

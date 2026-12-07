@@ -4,7 +4,7 @@ import {resolveRulesContext} from '../../logic/rules-context';
 import {catalogOptions} from '../../rules/shared/options';
 import {prepareCharacterContext} from '../../rules/evaluate';
 import {useFollowThrough} from '../../rules/activities/use-follow-through';
-import type {ConsumptionPlan} from '../../rules/activities/consumption';
+import {consumptionResult} from './consumption';
 import {formulaRoll} from '../../rules/activities/formulas';
 import {rollFormula} from '../../rules/shared/rolls';
 import {record} from '../../rules/shared/source';
@@ -20,7 +20,7 @@ export class UseFollowThroughCommands {
         const parent=await this.journal.inspect(req,actorId,parentId);
         if(!parent||record(parent.plan.intent).kind!=='consumption'||parent.phase!=='confirmed')throw new SdkError('conflict','A confirmed use is required.');
         this.journal.assertContext(req,parent);
-        const plan=parent.plan.intent as unknown as ConsumptionPlan;
+        const plan=consumptionResult(parent);
         const index=plan.followThrough?.rolls.findIndex(row=>row.key===key)??-1;
         if(index<0||index>=64)throw new SdkError('validation','This roll is not part of that use.');
         const group=plan.followThrough!.rolls[index].choiceGroup;

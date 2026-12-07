@@ -488,7 +488,7 @@ cases cover this checkpoint. Core/SDK contracts and live actors are unchanged.
 
 | Finding | Current disposition |
 | --- | --- |
-| AF-01 | Deterministic non-destructive confirmed-use roll continuation implemented, including multiple charges and combined costs. Fixed linked methods also retain paid levels; general required-effect composition and variable-linked/random/destructive continuations remain open; individual costs/applications are still separate. |
+| AF-01 | Resolved non-destructive confirmed-use roll continuation implemented, including multiple charges, combined costs and dice-based costs. Fixed linked methods also retain paid levels; general required-effect composition and variable-linked/destructive continuations remain open; individual costs/applications are still separate. |
 | AF-02 | Qualified 2024 True Strike weapon flow implemented, including persisted visibility defaults and bundled profile provenance. Other weapon-spell semantics are not inferred from this mapping. |
 | AF-03 | Qualified 2024 Divine Smite alternatives share one paid-use receipt, including forwarded free casting. Table-resolved hit/critical choices supported; automatic original-hit association and other families remain open. |
 | AF-04 | Numeric-duration weapon buffs remain within the existing time/combat deferral. Ordinary weapon use and supported permanent applications remain available separately. |
@@ -528,3 +528,14 @@ casting. The linked-spell regression covers attack/damage, paid-level rejection,
 last-charge use, unchanged slots and duplicate requests. Variable-charge methods
 still require pre-spend capacity handling; random/destructive and required-effect
 composition remain open.
+
+
+## December 7 — AF-01 resolved cost dice
+
+The confirmed resolve-cost receipt now carries follow-up descriptors built from
+the final cost and paid options. Parent confirmation still gates execution, so
+an unaffordable random result, lost cost reply or partial payment cannot produce
+a follow-up roll. Status and execution share the same receipt reader. Focused
+regressions reproduce the former missing continuation and verify final scaling,
+no replay, unavailable funds and uncertainty. Variable linked capacity, destructive
+source handling and required-effect composition remain open.

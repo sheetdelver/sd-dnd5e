@@ -451,3 +451,9 @@ required-effect composition remain separate open work.
 Fixed linked Forward casting may continue through the canonical cached spell's
 rolls with its paid level. Never substitute the standard method when the selected
 cause disappears. Variable methods still need pre-spend capacity handling.
+
+Dice-based costs retain follow-up rolls only in the confirmed final resolve-cost
+receipt, with full parent payment confirmation. UI/status and server authorization
+share that receipt. Do not reroll costs or use unresolved previews to continue.
+This supersedes the random-cost continuation exclusion; deleted source items and
+required-effect composition remain open.

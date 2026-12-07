@@ -20,6 +20,13 @@ function consumption(plan: Readonly<CommandPlan>): ConsumptionPlan {
     if (intent.kind !== 'consumption' || !Array.isArray(intent.changes) || !Array.isArray(intent.deletions) || !Array.isArray(intent.issues)) throw new SdkError('conflict', 'This is not a resource-spending review');
     return intent as unknown as ConsumptionPlan;
 }
+/** Cost dice resolve before document writes. Use the receipted final plan for
+ * both UI/status and later roll authority; never reroll a cost to reconstruct it. */
+export function consumptionResult(row:CommandRecord):ConsumptionPlan {
+    const original=consumption(row.plan);
+    const resolved=record(row.steps.find(step=>step.id==='resolve-cost'&&step.state==='confirmed')?.receipt?.details).preview as unknown as ConsumptionPlan|undefined;
+    return resolved??original;
+}
 export class ConsumptionCommands {
     constructor(private journal: CommandJournal = commandJournal) {}
     private async prepare(req: ModuleServerRequest, actorId: string, itemId: string, activityId: string, slot: string,weaponChoice = '',castLevel = '', scaling = '',cause = '') {
@@ -64,6 +71,8 @@ export class ConsumptionCommands {
                     const actor=await ownedCharacter(req,actorId),p=prepareCharacterContext(actor,catalogOptions(settings(req)));
                     resolved=planConsumption(p.context,p.sourceContext,preview.itemId,preview.activityId,preview.slot,p.actorIssues,preview.weaponChoice,totals,preview.castLevel,preview.scaling,preview.cause);
                     if(resolved.rolls.some(roll=>roll.total===undefined)||resolved.targets.some(id=>!preview.targets.includes(id)))throw new SdkError('conflict','Resource targets changed after review');
+                    const followThrough=useFollowThrough(p.context,resolved);
+                    if(followThrough)resolved.followThrough=followThrough;
                     changes.changes=resolved.changes;changes.deletions=resolved.deletions??[];
                     return {ids:[`Actor.${actorId}`],details:{preview:resolved as unknown as Json}};
                 }
@@ -82,8 +91,7 @@ export class ConsumptionCommands {
         return this.view(row);
     }
     private view(row: CommandRecord) {
-        const resolved=record(row.steps.find(step=>step.id==='resolve-cost'&&step.state==='confirmed')?.receipt?.details).preview as unknown as ConsumptionPlan|undefined;
-        const preview=resolved??consumption(row.plan);
+        const preview=consumptionResult(row);
         return { operationId: row.scope.operation, actorId: row.scope.actor, phase: row.phase==='confirmed'&&preview.issues.length?'unaffordable':row.phase, preview, completed: row.steps.filter(step => step.state === 'confirmed'&&['item','actor'].includes(step.kind)&&!preview.issues.length).map(step => step.summary), ...(row.reason ? { reason: row.reason } : {}) };
     }
 }

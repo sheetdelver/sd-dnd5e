@@ -813,3 +813,33 @@ for (const slot of ['', 'spell2']) {
  assert.equal(rolls,0,'Partially confirmed compound payments cannot continue');
 }
 console.log('Compound deterministic use: confirmed payment, retained scaling, idempotent roll and existing review/destruction boundaries PASS');
+
+// Dice-based costs connect only after the resolved cost has actually been paid.
+{
+ const {UseFollowThroughCommands}=await import('../server/commands/use-follow-through');
+ const f=runtime(),s=f.actor() as any,j=new CommandJournal(),costs=new ConsumptionCommands(j),uses=new UseFollowThroughCommands(j);
+ s.items[4].system.activities.cast={type:'damage',consumption:{spellSlot:true,targets:[{type:'itemUses',target:'power',value:'1d2'}]},damage:{parts:[{number:2,denomination:8,types:['radiant'],scaling:{mode:'whole',number:1}}]}};
+ const formulas:string[]=[];f.req.runtime.rolls={roll:async(formula:string)=>{formulas.push(formula);return {formula,total:formula==='1d2'?2:12};}} as any;
+ const reviewed=await costs.review(f.req,'hero','spell','cast','spell2');
+ assert.equal(reviewed.preview.followThrough,undefined,'Unresolved random costs do not authorize continuation');
+ const completed=await costs.execute(f.req,'hero',reviewed.operationId!);
+ assert.equal(completed.phase,'confirmed');assert.ok(completed.preview.followThrough,'Resolved and paid costs retain the activity rolls');
+ assert.equal(s.items[2].system.uses.spent,3);assert.equal(s.system.spells.spell2.value,1);
+ const writes=f.calls(),next=completed.preview.followThrough!.rolls[0];
+ assert.equal((await uses.roll(f.req,'hero',reviewed.operationId!,next.key,{})).phase,'confirmed');
+ await uses.roll(f.req,'hero',reviewed.operationId!,next.key,{});await costs.execute(f.req,'hero',reviewed.operationId!);
+ assert.deepEqual(formulas,['1d2','3d8']);assert.equal(f.calls(),writes,'Neither resolved costs nor follow-up dice replay');
+ assert.deepEqual((await costs.status(f.req,'hero',reviewed.operationId!)).preview.followThrough,completed.preview.followThrough);
+}
+console.log('Resolved random costs: no premature continuation, final paid level, durable receipt and no cost/damage replay PASS');
+for(const failure of ['unaffordable','uncertain'] as const){
+ const {UseFollowThroughCommands}=await import('../server/commands/use-follow-through');
+ const f=runtime(),s=f.actor() as any,j=new CommandJournal(),costs=new ConsumptionCommands(j),uses=new UseFollowThroughCommands(j);
+ s.items[4].system.activities.cast={type:'damage',consumption:{spellSlot:true,targets:[{type:'itemUses',target:'power',value:'1d6'}]},damage:{parts:[{number:1,denomination:8,types:['radiant']}]}};
+ let rolls=0;f.req.runtime.rolls={roll:async(formula:string)=>{rolls++;if(failure==='uncertain')throw Error('Lost cost roll reply');return {formula,total:6};}} as any;
+ const reviewed=await costs.review(f.req,'hero','spell','cast','spell1'),completed=await costs.execute(f.req,'hero',reviewed.operationId!);
+ assert.equal(completed.phase,failure);assert.equal(completed.preview.followThrough,undefined);assert.equal(f.calls(),0);
+ await assert.rejects(uses.roll(f.req,'hero',reviewed.operationId!,'activity:spell:cast:damage-0',{}),/confirmed use|not part/);
+ await costs.execute(f.req,'hero',reviewed.operationId!);assert.equal(rolls,1,'Failed random cost cannot replay or authorize damage');
+}
+console.log('Unaffordable and uncertain cost dice cannot authorize damage or replay PASS');

@@ -17,14 +17,14 @@ export interface UseFollowThrough {
     notice?:string;
     rolls:{repeatable?:boolean;choiceGroup?:string;key:string;label:string;options:Record<string,string>;roll?:RuleRoll;formula?:RuleFormula}[];
 }
-/** Connect confirmed deterministic costs to this exact activity's rolls. Does not
+/** Connect confirmed resolved costs to this exact activity's rolls. Does not
  * interpret trigger prose, pick a target, execute effects or spend a second time.
  * Formula choices are rebuilt by the server when each follow-through is used. */
 export function useFollowThrough(context:RulesContext,plan:ConsumptionPlan):UseFollowThrough|undefined {
     // Whether a cost needs review is a UI policy, not a limit on what a confirmed
-    // payment can roll. Keep random/destructive operations separate: their final
-    // source and resolved receipts need different continuation handling.
-    if(plan.issues.length||!plan.changes.length||plan.rolls.length||plan.deletions?.length
+    // payment can roll. Random costs need their confirmed resolution receipt;
+    // destructive operations still need separate source handling.
+    if(plan.issues.length||!plan.changes.length||plan.rolls.some(roll=>!Number.isFinite(roll.total))||plan.deletions?.length
         ||plan.effectChanges?.length||plan.effectDeletions?.length||plan.activityDeletions?.length)return;
     const item=context.owned.find(row=>row._id===plan.itemId);
     if(!item)return;
