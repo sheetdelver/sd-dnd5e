@@ -592,3 +592,69 @@ console.log('Activity cost context: native modifier, prepared capacity/current c
     assert.deepEqual(accepted.issues,[]);
     assert.ok(planConsumption(p.context,p.sourceContext,'limited','check','',p.actorIssues,'',{},'', '12').issues.length,'Server spending enforces the same limit');
 }
+
+// Complete simple resource use -> damage continuation, not a second cast.
+{
+ const {UseFollowThroughCommands}=await import('../server/commands/use-follow-through');
+ const f=runtime(),s=f.actor() as any,j=new CommandJournal(),costs=new ConsumptionCommands(j),uses=new UseFollowThroughCommands(j);
+ const spell=s.items.find((i:any)=>i._id==='spell');
+ s.system.spells.pact.value=1;
+ spell.system.activities.cast={type:'damage',activation:{type:'bonus',condition:'After a hit'},consumption:{spellSlot:true,targets:[]},damage:{parts:[{number:2,denomination:8,types:['radiant'],scaling:{mode:'whole',number:1}}]}};
+ let rolls=0,lastFormula='';
+ f.req.runtime.rolls={roll:async(formula:string)=>{rolls++;lastFormula=formula;return {formula,total:12};}} as any;
+ const preview=await costs.review(f.req,'hero','spell','cast','pact');
+ assert.equal(preview.phase,'reviewed');
+ assert.ok(preview.preview.followThrough,'A simple spend offers its own activity follow-through');
+ const next=preview.preview.followThrough!.rolls[0];assert.equal(next.options.castLevel,'2');
+ const spent=await costs.execute(f.req,'hero',preview.operationId!);assert.equal(spent.phase,'confirmed',JSON.stringify(spent));const writes=f.calls();
+ assert.equal(s.system.spells.pact.value,0,'The last slot is spent');
+ s.items.find((i:any)=>i._id==='warlock').system.levels=5;
+ await assert.rejects(uses.roll(f.req,'hero',preview.operationId!,next.key,{castLevel:'9'}),/choices from this use/);
+ await assert.rejects(uses.roll(f.req,'hero',preview.operationId!,'activity:other:cast:damage-0',{}),/not part/);
+ assert.equal(rolls,0);
+ assert.equal((await uses.roll(f.req,'hero',preview.operationId!,next.key,{rollMode:'blindroll'})).phase,'confirmed');
+ assert.match(lastFormula,/3d8/,'The paid second-level pool carries into damage');
+ assert.equal(rolls,1);assert.equal(f.calls(),writes,'Follow-through never spends again');
+ const repeat=await uses.roll(f.req,'hero',preview.operationId!,next.key,{});
+ assert.equal(repeat.phase,'confirmed');assert.equal(rolls,1);assert.ok(!JSON.stringify(repeat).includes('total'));
+ f.owner(false);await assert.rejects(uses.roll(f.req,'hero',preview.operationId!,next.key,{}),/ownership/);
+}
+{
+ const {UseFollowThroughCommands}=await import('../server/commands/use-follow-through');
+ const f=runtime(),s=f.actor() as any,j=new CommandJournal(),costs=new ConsumptionCommands(j),uses=new UseFollowThroughCommands(j);
+ s.items.find((i:any)=>i._id==='spell').system.activities.cast={type:'damage',consumption:{spellSlot:true,targets:[]},damage:{parts:[{number:2,denomination:8,types:['radiant']}]}};
+ const reviewed=await costs.review(f.req,'hero','spell','cast','spell1');await costs.execute(f.req,'hero',reviewed.operationId!);
+ const next=reviewed.preview.followThrough!.rolls[0];let rolls=0;
+ f.req.runtime.rolls={roll:async()=>{rolls++;throw Error('Lost acknowledgement');}} as any;
+ assert.equal((await uses.roll(f.req,'hero',reviewed.operationId!,next.key,{})).phase,'uncertain');
+ assert.equal((await uses.roll(f.req,'hero',reviewed.operationId!,next.key,{})).phase,'uncertain');assert.equal(rolls,1);
+}
+console.log('Use follow-through: paid level, exact activity, owner scope, one roll receipt, no duplicate cost or ambiguous replay PASS');
+
+// A completed use cannot authorize a roll after a world runtime transition.
+{
+ const {UseFollowThroughCommands}=await import('../server/commands/use-follow-through');
+ const f=runtime(),s=f.actor() as any,j=new CommandJournal(),costs=new ConsumptionCommands(j),uses=new UseFollowThroughCommands(j);
+ s.items.find((i:any)=>i._id==='spell').system.activities.cast={type:'damage',consumption:{spellSlot:true,targets:[]},damage:{parts:[{number:1,denomination:8,types:['radiant']}]}};
+ const reviewed=await costs.review(f.req,'hero','spell','cast','spell1');await costs.execute(f.req,'hero',reviewed.operationId!);
+ (f.world().identity as {runtimeEpoch:number}).runtimeEpoch++;
+ let rolls=0;f.req.runtime.rolls={roll:async()=>{rolls++;throw Error('Unexpected roll');}} as any;
+ await assert.rejects(uses.roll(f.req,'hero',reviewed.operationId!,reviewed.preview.followThrough!.rolls[0].key,{}),/different world context/);
+ assert.equal(rolls,0);
+}
+
+// A granted use retains its free-use payment and never turns into slot spending.
+{
+ const {UseFollowThroughCommands}=await import('../server/commands/use-follow-through');
+ const f=runtime(),s=f.actor() as any,j=new CommandJournal(),costs=new ConsumptionCommands(j),uses=new UseFollowThroughCommands(j);
+ const spell=s.items.find((i:any)=>i._id==='spell'),power=s.items.find((i:any)=>i._id==='power');
+ spell.system.sourceItem='feat:power';power.system.uses={max:'1',spent:0};
+ spell.system.activities.cast={type:'heal',consumption:{spellSlot:false,targets:[{type:'itemUses',target:'power',value:'1'}]},healing:{number:2,denomination:8,bonus:'@mod',types:['healing']}};
+ const slots=JSON.stringify(s.system.spells),reviewed=await costs.review(f.req,'hero','spell','cast','');
+ assert.equal(reviewed.phase,'reviewed');assert.ok(reviewed.preview.followThrough);
+ assert.equal((await costs.execute(f.req,'hero',reviewed.operationId!)).phase,'confirmed');
+ let rolls=0;f.req.runtime.rolls={roll:async(formula:string)=>{rolls++;return {formula,total:11};}} as any;
+ const next=reviewed.preview.followThrough!.rolls[0];
+ assert.equal((await uses.roll(f.req,'hero',reviewed.operationId!,next.key,{})).phase,'confirmed');
+ assert.equal(rolls,1);assert.equal(power.system.uses.spent,1);assert.equal(JSON.stringify(s.system.spells),slots);
+}

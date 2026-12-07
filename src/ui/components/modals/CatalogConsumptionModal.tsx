@@ -10,10 +10,10 @@ import {useCharacterOperation} from '../shared/useCharacterOperation';
 import CharacterOperationFeedback from '../shared/CharacterOperationFeedback';
 
 const signature=(plan:ConsumptionPlan)=>JSON.stringify({changes:plan.changes,deletions:plan.deletions??[],rolls:plan.rolls,issues:plan.issues,
-    slot:plan.slot,weaponChoice:plan.weaponChoice,castLevel:plan.castLevel,scaling:plan.scaling,cause:plan.cause},
+    slot:plan.slot,weaponChoice:plan.weaponChoice,castLevel:plan.castLevel,scaling:plan.scaling,cause:plan.cause,followThrough:plan.followThrough},
     (_key,value)=>value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.keys(value).sort().map(key=>[key,value[key]])):value);
 
-export default function CatalogConsumptionModal({value,onClose,quickCast=false}:{value:RuleConsumption;onClose:(message?:string)=>void;quickCast?:boolean}){
+export default function CatalogConsumptionModal({value,onClose,quickCast=false,onUsed}:{onUsed?:(operationId:string,plan:NonNullable<ConsumptionPlan['followThrough']>)=>void;value:RuleConsumption;onClose:(message?:string)=>void;quickCast?:boolean}){
     const sdk=useContext(SDKContext),{actor}=useSheet();
     const [slot,setSlot]=useState(value.defaultSlot),[weaponChoice,setWeaponChoice]=useState(value.defaultWeaponChoice??'');
     const [scaling,setScaling]=useState(String(value.scaling?.initialValue??value.scaling?.values[0]??'')),[cause,setCause]=useState('');
@@ -28,6 +28,7 @@ export default function CatalogConsumptionModal({value,onClose,quickCast=false}:
     const preview=loaded?.key===choicesKey?loaded.preview:undefined;
     const command=useCharacterOperation('/api/modules/dnd5e/consumption','dnd5e-consumption-v1',result=>{
         const plan=result.preview as ConsumptionPlan;
+        if(result.phase==='confirmed'&&typeof result.operationId==='string'&&plan.followThrough)onUsed?.(result.operationId,plan.followThrough);
         onClose(result.phase==='no-cost'?'No resource changes needed.':`${plan.label}: ${simpleSlotCast(plan)?'slot spent':simpleLimitedUse(plan)?'use spent':'resources updated'}.`);
     },result=>manual?!!preview&&signature(result.preview)===signature(preview):simpleSpellConsumption(result.preview));
     useEffect(()=>{

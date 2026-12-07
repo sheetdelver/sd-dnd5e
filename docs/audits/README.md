@@ -4,8 +4,11 @@ Current appearance/interaction work: [ADR-0008](../adr/0008-sheet-appearance-and
 It extends ADR-0007 without changing the rules-coverage ledger. The sheet’s Theme
 dialog edits character-owned appearance; no general Settings tab is added. The [sheet interaction audit](2026-12-05-sheet-interactions.md) inventories reachable
 workflows and sequences removal of player-facing backend bookkeeping. Rest, shared command handling, advanced casting, management and developer
-diagnostic separation are implemented. Searchable inventory sources and simplified HP entry complete the selected management targets. The selected interaction cleanup is ready
-for operator review; native acceptance is distinct from isolated checks. The December7 addendum records shared template/action classification, target eligibility and unavailable-profile explanations following operator feedback.
+diagnostic separation are implemented. Searchable inventory sources and simplified HP entry complete the selected management targets. The individual-control cleanup has isolated evidence; operator review exposed
+additional end-to-end activity gaps (AF-01–08 in the interaction audit). A bounded
+simple-use roll continuation and clearer effect inspection are implemented; the
+remaining connected weapon/on-hit/recurring flows stay open. Native
+acceptance and complete spell execution are not established by those checks. The December7 addendum records shared template/action classification, target eligibility and unavailable-profile explanations following operator feedback.
 
 The current plan is [Rules catalog and playable sheet](2026-11-27-rules-catalog.md),
 with [ADR-0004](../adr/0004-data-driven-character-rules.md). The user selected a

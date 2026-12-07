@@ -1,12 +1,18 @@
 import { isSdkError, SdkError } from '@sheet-delver/sdk';
 import { error, json, type ModuleRouteTable } from '@sheet-delver/sdk/server';
 import { record } from '../../rules/shared/source';
+import {useFollowThroughCommands} from '../commands/use-follow-through';
 import { consumptionCommands } from '../commands/consumption';
 export const consumptionRoutes: ModuleRouteTable = {
     consumption: async req => {
         if (req.method !== 'POST') return error('validation', 'POST required', 405);
         try {
             const body = record(await req.json()), action = body.action;
+            if(action==='roll-follow-through'){
+                const fields=['action','actorId','operationId','key','options'];
+                if(Object.keys(body).length!==fields.length||Object.keys(body).some(key=>!fields.includes(key))||['actorId','operationId','key'].some(key=>typeof body[key]!=='string')||!body.options||typeof body.options!=='object'||Array.isArray(body.options))throw new SdkError('validation','Exact use and roll choices required');
+                return json({operation:await useFollowThroughCommands.roll(req,String(body.actorId),String(body.operationId),String(body.key),record(body.options))});
+            }
             const preparing=action==='preview'||action==='review';
             const keys = preparing ? ['action', 'actorId', 'itemId', 'activityId', 'slot',...['weaponChoice','castLevel','scaling','cause'].filter(key=>Object.hasOwn(body,key))] : ['action', 'actorId', 'operationId'];
             if (Object.keys(body).length !== keys.length || Object.keys(body).some(key => !keys.includes(key)) || keys.some(key => typeof body[key] !== 'string') || !['preview','review', 'execute', 'status'].includes(String(action))) throw new SdkError('validation', 'Exact resource choices and identities required');

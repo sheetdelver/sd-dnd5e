@@ -5,7 +5,7 @@ import type { RuleCell, RuleSection } from '../../../rules/model';
 import { inspectorSummary,isPlayableActivity } from '../../../rules/shared/presentation';
 import {playerMessage} from '../../preparationIssues';
 import CatalogProse from './CatalogProse';
-import {DeveloperOnly,useDiagnosticText} from '../shared/DeveloperDiagnostics';
+import {DeveloperOnly,useDiagnosticText,useDeveloperDiagnostics} from '../shared/DeveloperDiagnostics';
 import BaseModal from '../shared/BaseModal';
 
 export type DetailRenderer = {
@@ -18,7 +18,7 @@ const cleanLabel = (value: string) => value.replace(/ \((?:base|source|stored|co
 export default function CatalogDetailModal({ section, foundryUrl, onClose, renderCell, renderActions }: DetailRenderer & {
     section: RuleSection; foundryUrl?: string; onClose: () => void;
 }) {
-    const id = useId(),diagnosticText=useDiagnosticText();
+    const id = useId(),diagnosticText=useDiagnosticText(),diagnostics=useDeveloperDiagnostics();
     const hasOwnActions = section.ruleId.startsWith('activities/') || !!(section.enchantment || section.spellCache || section.consumption);
     const entries = [...(hasOwnActions ? [section] : []), ...(section.related ?? [])];
     const actions = entries.filter(isPlayableActivity);
@@ -33,7 +33,7 @@ export default function CatalogDetailModal({ section, foundryUrl, onClose, rende
     const [selected, setSelected] = useState(tabs[0][0]);
     const active = tabs.some(([key]) => key === selected) ? selected : tabs[0][0];
     const summary = inspectorSummary(section);
-    const fields = (cells: RuleCell[]) => <dl className="dnd-inspector-fields">{cells.map(cell => <div key={cell.id} className={cell.state === 'pending' ? 'dnd-inspector-unavailable' : undefined}>
+    const fields = (cells: RuleCell[]) => <dl className="dnd-inspector-fields">{cells.filter(cell=>!cell.technical||diagnostics).map(cell => <div key={cell.id} className={cell.state === 'pending' ? 'dnd-inspector-unavailable' : undefined}>
         <dt>{cleanLabel(cell.label)}{cell.detail && <small>{cell.detail}</small>}</dt><dd>{renderCell(cell)}</dd>
         {cell.note && <small>{diagnosticText(cell.note)}</small>}
     </div>)}</dl>;

@@ -408,3 +408,12 @@ Operator clarification: effect presence is not active applicability. Keep inacti
 and unresolved effect-dependent variants out of play controls; retain inert
 Details with distinct states. Confirmed-active variants stay in Actions. Do not
 turn unknown timing into an assertion of expiry or remove underlying source data.
+
+
+December7 confirmed simple uses may retain exact activity roll descriptors and
+paid options for inline continuation. Keep the parent/child journal scope,
+fresh-source/world checks and no-replay behavior. This is partial AF-01, not a
+complete spell executor: required-effect composition, True Strike weapon flow,
+on-hit association, recurring/retarget behavior and deferred lifecycle remain
+open. Ordinary sheet manual totals remain separate. Effect inspection distinguishes
+current applicability from stored flags; raw changes require developer diagnostics.

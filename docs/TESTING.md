@@ -209,3 +209,22 @@ effects create no normal/affected pair, and their granted attacks stay out of
 play lists. Unresolved variants remain only in Details; confirmed-active variants
 remain actionable. The responsive fixture verifies that distinction while still
 submitting the normal weapon roll.
+
+
+## Confirmed-use and effect-inspection checkpoint
+
+The consumption suite exercises simple paid use through its exact activity's
+follow-up damage/healing: free-use preservation, last-slot exhaustion, frozen paid level after a class-level
+change, rejected replacement level/key, no second cost, ownership loss, blind-roll
+receipt privacy, uncertain acknowledgement without replay, and world epoch change.
+Inspector regressions distinguish definition/inactive/unapplied/unresolved/active
+states and keep raw effect changes behind diagnostics. The responsive workflow
+checks inline continuation, retained casting level, critical choice, one spend,
+finished-roll disablement, dismissal, and player-facing effect inspection at
+390/820/1440 widths. Requests are intercepted fixtures, not native parity evidence.
+
+Operator acceptance still needs a real supported paid spell/feature. Cast/Use
+should spend once, show its available follow-up roll inline, and retain its paid
+level when rolling. Closing the continuation keeps the completed cost. Ordinary
+roll controls remain independent. True Strike's complete weapon workflow, post-hit
+association, recurring marks and timed/scene effects are not accepted by this test.

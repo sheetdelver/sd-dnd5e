@@ -1,6 +1,6 @@
 # ADR-0008: Sheet appearance and play interactions
 
-**Status:** Implemented — selected sheet refinements; final operator review pending
+**Status:** Implemented — selected controls; operator follow-through gaps remain open
 **Date:** 2026-12-05
 
 ## Evidence and decision
@@ -42,7 +42,10 @@ below. Checkpoints1–4 are implemented: character appearance, Cast/Use, rest,
 shared inspectors/direct edits and searchable inventory picking. Checkpoint5 has
 isolated responsive/interaction evidence; final operator visual review is pending.
 The user accepted themes, filtering, slot controls and selectable rests before the
-last management pass. Automated checks do not imply native acceptance of every rule.
+last management pass. Automated checks do not imply native acceptance of every rule. The December7
+[end-to-end activity audit](../audits/2026-12-05-sheet-interactions.md#december-7--end-to-end-activity-flow-audit)
+records AF-01–08: complete spell/feature follow-through remains open despite the
+individual-control improvements. Its implementation sequence is proposed, not completed.
 
 Backdrops/additional portrait-frame choices remain a separate, unselected design
 idea requiring agreement with Core's world background. Scene/time/concentration
@@ -567,3 +570,18 @@ explicit typing checked554 files; nine responsive browser cases passed. Tests
 cover disabled/unapplied/confirmed-expired parents, active variants, normal roll
 submission and moving unresolved variants into inert Details. Phone output was
 inspected. No live actor changes or new timed-expiration acceptance is claimed.
+
+
+## December 7 — bounded activity continuation
+
+The selected follow-through audit now has two implemented corrections: accurate
+player-facing effect applicability and a confirmed simple Cast/Use context for
+that exact activity's existing roll descriptors. Paid choices and duplicate-roll
+fencing remain server-owned. The inline continuation clears on dismissal or
+identity/connectivity change; it never refunds a completed spend. No new Core
+contract, compatibility floor or version authority is introduced.
+
+This is partial AF-01 and the AF-07 inspection correction, not full spell execution
+or native parity. The [interaction audit](../audits/2026-12-05-sheet-interactions.md)
+retains the open weapon, on-hit, recurring-use and lifecycle boundaries and the
+remaining acceptance work. Existing ordinary roll controls remain available.

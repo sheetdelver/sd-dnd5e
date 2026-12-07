@@ -19,7 +19,7 @@ import { itemName, number, pathValue, record, text } from '../shared/source';
 import { deterministicFormula606 as formula } from '../../logic/preparation/deterministic-formula';
 
 export interface ConsumptionRoll {key:string;formula:string;label:string;total?:number}
-export interface ConsumptionPlan extends DocumentChanges { slotCost?: boolean; cause?:string; castLevel?: string; scaling?: string; rolls:ConsumptionRoll[]; targets:(string|null)[]; weaponChoice:string; label: string; issues: string[]; itemId: string; activityId: string; slot: string }
+export interface ConsumptionPlan extends DocumentChanges { followThrough?: import('./use-follow-through').UseFollowThrough; slotCost?: boolean; cause?:string; castLevel?: string; scaling?: string; rolls:ConsumptionRoll[]; targets:(string|null)[]; weaponChoice:string; label: string; issues: string[]; itemId: string; activityId: string; slot: string }
 const safeId = (id: unknown): id is string => typeof id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(id);
 const valid = (n: number | null): n is number => n !== null && Number.isSafeInteger(n) && n >= 0 && n <= 1e9;
 const METHODS = new Set(['', 'spell', 'pact', 'innate', 'atwill', 'ritual']);

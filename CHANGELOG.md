@@ -4,6 +4,9 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
+- Connect paid activity rolls
+- Clarify effect applicability
+
 - Hide inactive effect actions
 
 - Separate normal weapon attacks

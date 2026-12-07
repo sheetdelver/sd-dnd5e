@@ -3,7 +3,11 @@ import {sheetActionSections,isPlayableActivity} from '../../../rules/shared/pres
 
 import {ActivityEffectControl} from '../shared/ActivityEffectControl';
 import {FormControl} from '../shared/FormControl';
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useContext, useLayoutEffect, useRef, useState } from 'react';
+import {SDKContext} from '@sheet-delver/sdk/react';
+import {useSheet} from '../shared/SheetContext';
+import UseFollowThrough from '../shared/UseFollowThrough';
+import type {UseFollowThrough as UsePlan} from '../../../rules/activities/use-follow-through';
 import { resolveImage, processHtmlContent } from '@sheet-delver/sdk';
 import type { CharacterRulesModel, RuleCell, RuleGroup, RuleSection, RuleRoll, RuleEdit, RuleFormula, RuleConsumption } from '../../../rules/model';
 import { useSheetSetting } from '../shared/useSheetSetting';
@@ -122,6 +126,10 @@ const MOBILE_TABS = TABS;
 /** Restores the established sheet composition; never reads Actor source or computes rules. */
 export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner = false, registerBottomNavigation }: { registerBottomNavigation?: (element: HTMLElement) => () => void; model: CharacterRulesModel; foundryUrl?: string; isOwner?: boolean; onEdit?: (edit: RuleEdit, value: string | number | boolean) => Promise<void>; onRoll?: (type: string, key: string, options?: Record<string, unknown>) => Promise<void> }) {
     const diagnosticText=useDiagnosticText();
+    const sdk=useContext(SDKContext),{actor}=useSheet();
+    const useScope=JSON.stringify([actor?.derived?.lifecycle?.identity,actor?._id,sdk?.currentUser?.id]);
+    const [used,setUsed]=useState<{operationId:string;plan:UsePlan;scope:string}>();
+    useEffect(()=>{setUsed(undefined);},[useScope,sdk?.isConnected,isOwner]);
     const [inspectedId, setInspectedId] = useState<string>();
     const [checksOpen, setChecksOpen] = useState(false);
     const bottomNavigation = useRef<HTMLElement>(null);
@@ -251,6 +259,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
                 {defenses}
             </div>
             <nav className="dnd-sheet-tabs dnd-play-tabs" aria-label="Character sections">{TABS.map(([id, title]) => <button type="button" key={id} aria-pressed={selected === id} onClick={() => select(id)}>{title}</button>)}</nav>
+            {used&&used.scope===useScope&&isOwner&&sdk?.isConnected&&<UseFollowThrough key={used.operationId} {...used} onClose={()=>setUsed(undefined)}/>}
             <main className="dnd-play-content" aria-label={TABS.find(([id]) => id === selected)?.[1]}>{content(selected)}</main>
             <DeveloperOnly>{!!model.calculation?.issues.length && <details className="dnd-sheet-mapping"><summary>Calculation details · {model.calculation.issues.length} pending rule(s)</summary>
                 <ul>{model.calculation.issues.map(issue => <li key={issue}>{issue}</li>)}</ul></details>}</DeveloperOnly>
@@ -272,7 +281,7 @@ export default function CatalogView({ model, foundryUrl, onRoll, onEdit, isOwner
         {activeRoll && onRoll && <RollModal manualAvailable rollType="catalog-check" rollKey={activeRoll.key} label={activeRoll.label} subtitle={model.name} preparedDefaultMode={activeRoll.check.sourceMode} resolveFormula={options => rollFormula(activeRoll, options)} configFields={[...(activeRoll.choices ? [{...activeRoll.choices,options:activeRoll.choices.options.map(({value,label})=>({value,label}))}] : []),...(activeRoll.contexts?.fields??[])]} resolveCheck={options => selectedRollCheck(activeRoll,options)} onConfirm={options => onRoll('catalog-check', activeRoll.key, options)} onClose={() => setActiveRoll(undefined)}/>}
         {enchantment && <CatalogEnchantmentModal choice={enchantment} onClose={() => setEnchantment(undefined)}/>}
         {spellCache && <CatalogSpellCacheModal choice={spellCache} onClose={() => setSpellCache(undefined)} onReady={() => {setSpellCache(undefined); setSelected('spells');}}/>}
-        {consumption && <CatalogConsumptionModal value={consumption} quickCast={quickCast} onClose={message => {setConsumption(undefined); if (message) setCastMessage(message);}}/>}
+        {consumption && <CatalogConsumptionModal value={consumption} quickCast={quickCast} onUsed={(operationId,plan)=>setUsed({operationId,plan,scope:useScope})} onClose={message => {setConsumption(undefined); if (message) setCastMessage(message);}}/>}
         {inventoryOpen&&<CatalogInventoryModal items={model.inventory??[]} onClose={()=>setInventoryOpen(false)}/>}
         {damageType && <CatalogDamageModal initialType={damageType} onClose={() => setDamageType(undefined)}/>}
         {restType && <CatalogRecoveryModal initialType={restType} onClose={() => setRestType(undefined)}/>}

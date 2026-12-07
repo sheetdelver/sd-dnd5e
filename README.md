@@ -22,6 +22,7 @@ Support is still in development.
 - Weapons with temporary enchantments offer separate normal and affected attack choices; normal rolls retain permanent bonuses without changing effect state.
 - Contextual spell, action, feature and inventory rows with tabbed detail dialogs. Actions retains spell attacks; templates and inactive or unresolved effect variants stay in Details.
 - Spell filters, consumed-slot boxes and resource-aware Cast/Use controls.
+- Simple paid uses retain their level and offer the activity’s follow-up rolls without spending again.
 - Category filters across actions, inventory, features, background and notes.
 - Editable biography, characteristics and shared character notes.
 - Search available item sources, add gear, edit inventory, and transfer stacks or filled containers between characters you own.
@@ -38,7 +39,7 @@ See the [releases](https://github.com/sheetdelver/sd-dnd5e/releases),
 [changelog](CHANGELOG.md), [module architecture](docs/architecture.md) and
 [working guidance](AGENTS.md).
 
-Rolling and resource spending are separate. Time/combat effects, cross-actor dependencies and advanced use hooks remain unfinished;
+Ordinary rolls remain independent; simple paid uses can retain a bounded roll continuation. Complete spell/feature orchestration is not implemented. Time/combat effects, cross-actor dependencies and advanced use hooks remain unfinished;
 the module is not yet accepted as table-ready. See the [development plan](docs/audits/2026-11-27-rules-catalog.md).
 Native admission does not imply complete rules parity.
 

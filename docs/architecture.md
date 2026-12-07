@@ -102,8 +102,11 @@ selection changes preparation, authorization, resource spending or stored data.
 
 [The interaction audit](audits/2026-12-05-sheet-interactions.md) defines the remaining
 sheet-wide cleanup. Player controls express game intent; journal phases and status
-reconciliation are internal. Three existing interaction paths still need convergence;
-the rest implementation is the first checkpoint, not blanket completion.
+reconciliation are internal. Shared operation recovery now covers the selected individual controls. Cast costs,
+attack/damage rolls and effect applications still use separate operations; there
+is no shared end-to-end spell-use context. The interaction audit AF-01–08 records
+this distinction and the proposed composition work. Timed/scene/concentration
+lifecycle deferrals remain unchanged.
 
 Rest opens a read-only server preview with distinct Short/Long Rest titles and
 selectable class Hit Dice. Take Rest rebuilds the plan and executes behind one
@@ -3755,3 +3758,37 @@ Details preserve definitions and explicit reasons. These roles are presentation
 metadata; native roll eligibility/command validation remain separate authorities.
 Normal weapon alternatives check the current prepared dependency state before
 creating normal/affected choices; source presence alone is insufficient.
+
+
+### Confirmed-use roll continuation
+
+`rules/activities/use-follow-through.ts` connects an exact activity's ordinary
+roll/formula descriptors to a simple, confirmed slot or limited-use spend. The
+consumption preview retains the selected level, scaling and weapon mode. The
+sheet presents these rolls inline; completing or dismissing them does not spend
+again or refund a completed use. This is a bounded continuation of existing costs,
+not a complete spell executor. Linked casting causes, random/compound costs,
+destructive uses, target responses and effect applications are not composed.
+
+The module's POST `consumption` route accepts `roll-follow-through` with exact
+`actorId`, parent `operationId`, catalog `key` and `options`. The server verifies
+ownership, the confirmed parent, caller/world epoch/settings, and membership in
+the parent's recorded choices. It rebuilds current descriptors through the shared
+rules and freezes the original paid options. It rejects stale or unavailable rolls
+and rechecks source/context immediately before dispatch. A deterministic child
+journal receipt permits each offered roll once, including uncertain results;
+retries do not repeat the roll or cost. Core retains chat visibility and dice
+presentation; response bodies contain no roll totals. Manual totals remain on the
+ordinary sheet controls, not this journaled continuation.
+
+The inline context is transient and clears on dismissal, actor/user change,
+disconnection or world identity change. It is not another world cache. Source
+activation conditions are explanatory text, never executable rules or proof of a
+hit. Critical damage is a player choice. Cast-with-weapon, post-hit associations,
+recurring/retargeted uses, timed expiration and concentration remain distinct gaps.
+
+Effect inspection uses current prepared dependency qualification separately from
+stored source flags. Player fields distinguish Stored definition, Not applied,
+Inactive, Unresolved, Active (qualified item enchantments), and Eligible (character
+effect eligibility only). None describes cast history. Raw change keys, disabled
+flags and technical eligibility are opt-in developer diagnostics.

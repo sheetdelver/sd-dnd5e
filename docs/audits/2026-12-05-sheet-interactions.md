@@ -283,3 +283,119 @@ explicit typing checked554 files; nine responsive browser cases passed. Tests
 cover disabled/unapplied/confirmed-expired parents, active variants, normal roll
 submission and moving unresolved variants into inert Details. Phone output was
 inspected. No live actor changes or new timed-expiration acceptance is claimed.
+
+
+## December 7 — End-to-end activity flow audit
+
+**Disposition: open findings and proposed implementation sequence.** Earlier
+implemented checkpoints describe individual controls and shared operation recovery,
+not complete spell/feature execution. The operator's Zanna/True Strike and Smite
+review exposed this distinction. No rules-coverage increase, live actor mutation,
+new runtime, or reopening of deferred scene/time/concentration work follows.
+
+### Evidence and limits
+
+Read the current `activities/evaluate.ts`, `availability.ts`, `enchantment.ts`,
+`effect-application.ts`, `response-plan.ts`, `effects/duration.ts`,
+`effects/source.ts`, `CatalogView`, `CatalogConsumptionModal`,
+`ActivityEffectControl`, `ActivityResponseControl` and server consumption commands.
+Paths are under `src/rules/`, `src/ui/components/`, and `src/server/` respectively.
+
+Compared ten native source definitions at D&D release-6.0.6, commit
+`87e94dbd9f930135e0694cd7e7d49f210603cd2c`: 2024 True Strike, Shillelagh,
+Divine Smite, Searing Smite, Hex, Hunter's Mark, Magic Weapon, Spirit Guardians,
+Sneak Attack, and legacy Divine Smite. Exact source paths are the corresponding
+YAML documents under `packs/_source/spells24/`, `classes24/rogue/class-features/`
+and `classfeatures/paladin/paladin-features/`. This is a pinned representative
+source/flow review, not an exhaustive spell census or native 6.1.2 runtime test.
+No installed premium content, live combat, or every third-party activity was tested.
+
+The older bundled Zanna level-5 source already contains a Quarterstaff True Strike
+effect and copied Spellcasting Attack. Its rename change explains the native
+`Quarterstaff (True Strike)` label. Stored presence is not evidence of a player
+casting it during this session. Neither the name nor Foundry's two-choice picker
+proves that the first attack ignores the enchantment; both calculated choices
+need native verification before claiming equivalence. Do not strip item names
+by suffix or silently delete this source record.
+
+### Findings
+
+| ID / family | Verified current behavior | Missing flow or acceptance |
+| --- | --- | --- |
+| AF-01 — Cast, cost and result | Cast/Use reaches the consumption journal; its rolls are resource-cost rolls. Attack/damage, effect and form controls use separate descriptors and operations. | A successful spend is not completion of the spell. There is no shared use context carrying the selected casting method, level, weapon and completed steps into subsequent controls. Individual planners support levels; continuity across them is missing. |
+| AF-02 — Attack as part of casting | True Strike source contains an enchant activity plus two attack rider templates. Templates are now inert; eligible copied attacks are distinct activities. Normal weapon alternatives preserve ordinary rolls. | No complete weapon-selection → spell attack → damage flow. A fixed label or hiding an unresolved variant does not implement it. Instantaneous spell use must not be mistaken for a permanent buff merely because Foundry represents it using a short-lived item effect. |
+| AF-03 — Additional damage after a hit | 2024 Divine Smite has damage activities and a textual post-hit activation condition. Legacy Divine Smite has different activation metadata. Sneak Attack has a separate damage activity. | No shared follow-up connection to the original hit/critical or completed resource spend. Keep these as additional damage, not another attack. Trigger restrictions, creature-specific alternatives and edition differences require explicit supported semantics; free-text conditions are not executable rules. |
+| AF-04 — Persistent weapon modification | Shillelagh/Magic Weapon use enchantment profiles, restrictions and level variants. The enchantment planner handles qualified applications separately from costs. Numeric effect duration is gated. | Applying a buff, using the modified weapon, and ending the buff are distinct operations. Do not use True Strike's instantaneous design for all buffs, or present hypothetical affected rolls as active. Full timed application/expiry remains deferred. |
+| AF-05 — Repeat use and retargeting | Hex has Place Curse, Bonus Hex Damage and Curse New Creature; Hunter's Mark has Mark Creature, Bonus Mark Damage and Move Mark. Their activity-level cost declarations differ. | No connected ongoing-use context or target association. Reusing damage or moving a mark must not be routed through a fresh initial cast/spend. Target death, concentration and replacement/cleanup remain separate unresolved lifecycle inputs. |
+| AF-06 — Save/effect/recurring follow-through | Searing Smite includes initial damage/effect and Start of Turn Save. Spirit Guardians contains a save activity with effect metadata. Response commands calculate a responder's save/check outcome; they explicitly do not apply damage/effects/resources. | No automatic on-hit/on-save branch, repeated-turn processing or target lifecycle. A save succeeding in isolation is not a complete spell outcome. Do not impose target-save handling on a caster's ordinary Cast control. |
+| AF-07 — Effect inspection versus applicability | The inspector reads source records: Stored state is derived from disabled; Character effect eligibility excludes item enchantments. Applicability is evaluated elsewhere. | Player-visible stored/enabled/scope labels are easily mistaken for active application. Distinguish definitions, applied copies, inactive and unresolved state without claiming cast history. Raw changes belong in technical details; normal attack remains accessible. |
+| AF-08 — Target scope | Effect and response dialogs use authorized character recipients; commands prepare source and recipient independently. | This is not general NPC/scene-token targeting or automatic combat resolution. Keep ordinary sheet use independent of an enemy actor or connected Foundry browser; do not widen permissions to make a combined flow appear complete. |
+
+### Proposed checkpoints
+
+1. **Activity identity and weapon choices:** verify the two native Zanna attack
+   calculations; unify definition/application/applicability presentation. Preserve
+   weapon source identity, show explicit ordinary/enhanced choices, and keep inert
+   templates out of play controls. A stored enchantment cannot prove prior casting.
+2. **One supported use with connected follow-through:** introduce a module-owned,
+   server-validated use plan over existing descriptors/journals. Carry selected
+   source/activity, casting method/level, weapon and receipts into attack/damage or
+   another supported step. Reuse existing authorization and recovery; do not add a
+   second cache or independent write path. Do not spend a slot before discovering
+   a required step is unsupported. Closing discards a draft, not completed costs.
+3. **Additional and repeat damage:** distinguish cast-with-attack, damage-after-hit,
+   ongoing-use and retargeting. Keep only genuine choices such as hit/critical,
+   damage alternative and resource selection. A player may resolve hits at the
+   table; do not require scene combat/target AC. Never infer a hit from a roll total
+   alone, reroll an attack for Smite, or recharge/re-spend an ongoing cast.
+4. **Effects and lifecycle boundary:** compose only already-supported applications.
+   Keep numeric duration, concentration cleanup and scene automation explicitly
+   deferred; identify which specific actions still cannot complete. Listing these
+   limits is not permission to revive the deferred work or disable ordinary use.
+
+Use explicit activity relationships, restrictions and consumption declarations.
+Where meaning exists only in prose, a maintained, versioned semantic mapping is a
+separate implementation decision; neither display-name matching nor arbitrary
+condition-text interpretation is acceptable. Do not claim every spell can be
+orchestrated from its activity type alone.
+
+Acceptance should exercise a full representative flow per supported family,
+including source preservation, correct normal/enhanced formula, shared cast level,
+free-use versus slot choice, critical damage, no duplicate spending, cancellation
+before/after a completed step, and interruption/world-change recovery. An existing
+unit test for each independent operation cannot substitute for those flows.
+This audit ran no new application tests and made no application changes.
+
+
+### December 7 implementation checkpoint — bounded continuation
+
+User selected the audit's follow-through corrections. AF-07's player inspection
+change is implemented: current dependency qualification replaces misleading
+stored-enabled/character-excluded labels; raw changes remain developer-only.
+Native Zanna's two attack calculations remain unverified, so checkpoint 1 is not
+fully closed.
+
+AF-01 now has a bounded simple-cost continuation: confirmed Cast/Use offers only
+that activity's existing ordinary attack/damage/healing/utility roll descriptors.
+Paid level/scaling/weapon choices stay attached; server-owned child receipts fence
+duplicate or uncertain rolls without spending again. Ownership, current source,
+world epoch and original caller/settings are checked. Dismissal clears the UI
+context without refund; reconnect/world/actor/user changes discard it. Target
+saves are excluded. Critical is an ordinary damage choice, not a detected hit.
+
+This does **not** close AF-01–06/08 or implement the complete proposed use planner.
+No required-effect preflight/composition, linked-cause binding, random/compound
+cost continuation, True Strike weapon selection, original-hit association,
+ongoing mark/retarget context or timed/concentration/scene lifecycle was added.
+An existing effect-only Cast control still spends through its existing semantics;
+it must not be described as executing the effect. Future composition must qualify
+required steps before spending. The new continuation uses dice execution; manual
+final totals remain on ordinary sheet controls.
+
+Verification: ten affected rules/journal/presentation suites passed; explicit
+module typing (557 files) and nine responsive fixtures passed at this checkpoint.
+The fixtures cover paid level, critical choice, one spend, disabled completed roll,
+inline dismissal and nontechnical effect details. Server tests cover exhausted
+resources, free-use versus slot spending, changed class level, forged choices, owner loss, receipt privacy,
+uncertain replay and world transition. These are isolated checks; current native
+6.1.2 end-to-end acceptance and operator visual acceptance remain outstanding.

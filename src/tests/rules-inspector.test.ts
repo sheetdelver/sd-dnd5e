@@ -188,3 +188,20 @@ console.log('Spell details match installed native property preparation and decla
     assert.equal(conditions.cells.length,3,'Preview cannot remove inspectable source entries');
 }
 console.log('Play presentation retains action identity, unknown states and condition levels PASS');
+
+// A stored enchantment is not a cast receipt. Inspect current applicability while
+// keeping flags/raw patches available only as technical cells.
+{
+ const source:any={_id:'effectOwner',type:'character',system:{abilities:{str:{value:16}}},items:[{_id:'weapon',name:'Weapon',type:'weapon',system:{type:{value:'simpleM'},activities:{}},effects:[{_id:'e',name:'Infusion',type:'enchantment',transfer:true,disabled:false,system:{changes:[]}}]}]};
+ const inspect=()=>evaluateCharacter(source).groups.find(g=>g.id==='effects')!.sections.find(s=>s.itemId==='weapon')!;
+ const state=()=>inspect().cells.find(c=>c.id==='status')!.value;
+ assert.equal(state(),'Active');
+ source.items[0].effects[0].duration={turns:1};assert.equal(state(),'Unresolved');
+ source.items[0].effects[0].disabled=true;assert.equal(state(),'Inactive');
+ source.items[0].effects[0].disabled=false;source.items[0].effects[0].transfer=false;assert.equal(state(),'Not applied');
+ source.items[0].system.activities={enchant:{type:'enchant',effects:[{_id:'e'}]}};assert.equal(state(),'Stored definition');
+ assert.ok(inspect().cells.filter(c=>['state','type','eligibility'].includes(c.id)).every(c=>c.technical));
+ assert.ok(!inspect().list?.cells.includes('state'));
+ assert.ok(inspect().list?.cells.includes('status'));
+}
+console.log('Effect inspection distinguishes definitions, inactive, unapplied and unknown timing without cast-history claims PASS');

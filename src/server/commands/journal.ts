@@ -118,6 +118,13 @@ function recordValue(value: unknown, scope: Scope): CommandRecord {
  * Local operation records retain receipts on storage failure; durable executing records fence
  * after restart. No automatic resume/replay/reconciliation or cross-process atomicity promise. */
 export class CommandJournal {
+    /** Bind a continuation to the original world epoch/settings and caller. */
+    assertContext(req:ModuleServerRequest,row:CommandRecord):void {
+        const bound=this.binding(req,row.scope.actor,row.scope.operation);
+        req.runtime.world!.assertRevision(row.contextRevision);
+        if(hash(bound.scope)!==hash(row.scope)||hash(bound.identity)!==row.contextDigest)
+            throw new SdkError('conflict','The original action belongs to a different world context.');
+    }
     private readonly reviewSession = randomUUID();
     private queues = new Map<string, Promise<void>>();
     private active = new Set<string>();

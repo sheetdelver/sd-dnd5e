@@ -890,6 +890,9 @@
 .sdk-module--dnd5e .dnd-inspector-action > summary { color: var(--theme-primary); font-weight: 600; cursor: pointer; }
 .sdk-module--dnd5e .dnd-inspector-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .sdk-module--dnd5e .dnd-inspector-controls:empty { display: none; }
+.sdk-module--dnd5e .dnd-use-follow-through { color: var(--text-primary); margin-bottom: 12px; }
+.sdk-module--dnd5e .dnd-use-follow-through > p { color: var(--text-secondary); padding: 0; margin: 8px 0; font-size: 12px; }
+.sdk-module--dnd5e .dnd-use-follow-through .dnd-catalog-roll { padding: 6px 10px; font-size: 12px; }
 .sdk-module--dnd5e .dnd-inspector-reference { padding-top: 12px; color: var(--text-secondary); font-size: 12px; }
 .sdk-module--dnd5e .dnd-inspector-reference summary { cursor: pointer; }
 .sdk-module--dnd5e .dnd-inspector-reference code { display: block; margin-top: 8px; overflow-wrap: anywhere; }

@@ -94,7 +94,7 @@ export function evaluateCharacter(source: unknown, options: CatalogOptions = {})
         { id: 'inventory', title: 'Inventory', sections: [] },
         { id: 'spells', title: 'Spells', sections: [] },
         { id: 'features', title: 'Features', sections: [] },
-        { id: 'effects', title: 'Effects and actions', sections: [...sourceEffects(sourceContext, sourceEffectsPlan), numericEffectSection(projection.numeric), section(effectTable, actor, context), section(activityTable, actor, context), section(resourceTable, actor, context)] },
+        { id: 'effects', title: 'Effects and actions', sections: [...sourceEffects(sourceContext, sourceEffectsPlan, context, effects), numericEffectSection(projection.numeric), section(effectTable, actor, context), section(activityTable, actor, context), section(resourceTable, actor, context)] },
         { id: 'activities', title: 'Activity previews', sections: activities.sections },
     ];
     if (final?.numeric.length) groups.find(group => group.id === 'effects')!.sections.push({

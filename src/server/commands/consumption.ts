@@ -1,3 +1,4 @@
+import {useFollowThrough} from '../../rules/activities/use-follow-through';
 import { randomUUID } from 'node:crypto';
 import { SdkError } from '@sheet-delver/sdk';
 import type { ModuleServerRequest } from '@sheet-delver/sdk/server';
@@ -26,6 +27,8 @@ export class ConsumptionCommands {
         req.runtime.world!.assertRevision(rules.identity!.contextRevision);
         const prepared = prepareCharacterContext(actor, catalogOptions(rules));
         const preview = planConsumption(prepared.context, prepared.sourceContext, itemId, activityId, slot, prepared.actorIssues,weaponChoice,{},castLevel,scaling,cause);
+        const followThrough=useFollowThrough(prepared.context,preview);
+        if(followThrough)preview.followThrough=followThrough;
         return {actor,preview};
     }
     async preview(req: ModuleServerRequest, actorId: string, itemId: string, activityId: string, slot: string,weaponChoice = '',castLevel = '', scaling = '',cause = '') {

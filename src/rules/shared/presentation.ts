@@ -6,7 +6,7 @@ const FIELDS: Record<string, string[]> = {
     'character/identity': ['level', 'alignment', 'xp'],
     'character/health': ['hp', 'max', 'temp'],
     'character/casting-class': ['ability', 'rangedAttack', 'saveDC', 'preparedCount', 'preparation'],
-    'effects/source': ['owner', 'state', 'scope', 'eligibility'],
+    'effects/source': ['owner', 'status', 'scope'],
     'spells/shared': ['prepared', 'time', 'range', 'target', 'uses'],
     'feats/shared': ['origin', 'uses', 'recovery'],
 };
@@ -64,7 +64,7 @@ export function attachListPresentation(groups: RuleGroup[]): void {
             const cell = section.cells.find(cell => cell.id === id);
             return cell && usable(cell) && cell.value != null && !['No class link', 'Independent spell', ''].includes(String(cell.value)) ? [String(cell.displayValue ?? cell.value)] : [];
         });
-        const configured = section.cells.some(cell => cell.id === 'scope' && cell.value === 'Item enchantment') ? ['owner', 'state', 'scope'] : FIELDS[section.ruleId];
+        const configured = section.cells.some(cell => cell.id === 'scope' && cell.value === 'Item enchantment') ? ['owner', 'status', 'scope'] : FIELDS[section.ruleId];
         let cells = section.cells.filter(cell => usable(cell) && (configured ? configured.includes(cell.id) : cell.summary || cell.roll || cell.formulaRoll || cell.edit || cell.hitDie));
         if (section.ruleId === 'spells/shared') cells = ['prepared','time','range','target','uses'].flatMap(id=>section.cells.filter(cell=>cell.id===id));
         if (section.ruleId === 'character/casting-slots') cells = section.cells.filter(cell => cell.state === 'pending' || typeof cell.edit?.max === 'number' && cell.edit.max > 0);
