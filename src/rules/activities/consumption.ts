@@ -1,3 +1,4 @@
+import {additionalDamageAlternatives} from './additional-damage';
 import {fixedSpellLevel} from '../shared/fixed-spell-level';
 import {itemFormulaContext} from '../shared/item-proficiency';
 import {classHitDice} from '../shared/health';
@@ -77,7 +78,8 @@ export function spellQuickConsumption(context: RulesContext, source: RulesContex
     const plan = planConsumption(context, source, descriptor.itemId, descriptor.activityId, slot, actorIssues,
         descriptor.defaultWeaponChoice ?? '', {}, descriptor.defaultCastLevel ?? '',
         String(descriptor.scaling?.initialValue ?? descriptor.scaling?.values[0] ?? ''));
-    return {label: plan.slotCost ? 'Cast' : 'Use', slot, available: !plan.issues.length,
+    const alternatives=additionalDamageAlternatives(context,item,descriptor.activityId);
+    return {...(alternatives?{group:alternatives.map(row=>row.id).sort().join(':')} : {}),label: plan.slotCost ? 'Cast' : 'Use', slot, available: !plan.issues.length,
         ...(plan.issues.length ? {reason: plan.issues.join(' ')} : {})};
 }
 

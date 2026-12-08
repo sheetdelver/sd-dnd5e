@@ -661,3 +661,24 @@ Validation: focused consumption tests (including native paid/free Smite), explic
 passed. Phone/desktop Smite screenshots were inspected; temporary browsers closed.
 The refresh-delay regression failed before the display fix and passed afterward.
 No live character or production test was performed.
+
+
+### Operator reference correction — separate use and damage
+
+The supplied Beyond screenshot shows two Divine Smite methods: Use for the
+once-per-long-rest resource and Cast for a spell slot. This supersedes the
+preceding one-submit design. Action/bonus-action activation does not determine
+the payment label. The sheet now exposes both configured methods independently,
+collapsing qualified normal/Fiend damage alternatives only within the same payment
+group. Exhausting Use does not consume or disable available slot casting.
+
+Ordinary shortcuts spend without opening a resource modal or automatically rolling
+damage. The confirmed paid context offers optional inline damage/critical controls;
+Done discards that presentation without rolling. Arbitrary multi-activity choices
+retain their inspector. Existing visibility, owner/world checks and single-child
+receipts remain; the Cast-refresh display fix is retained.
+
+Validation: native-data consumption regressions, explicit568-file typing, isolated
+compliance/packaging and nine responsive browser cases passed. Phone methods and
+desktop optional damage were visually inspected. No live character was changed;
+operator acceptance remains pending.

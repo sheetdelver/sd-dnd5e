@@ -4,7 +4,7 @@ Historical entries are reconstructed from [published releases](https://github.co
 
 ## Unreleased
 
-- Simplify Smite use flow
+- Separate Smite casting methods
 - Prevent Cast modal flash
 
 - Compose effect/form/enchantment costs

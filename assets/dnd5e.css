@@ -1229,3 +1229,5 @@
 .sdk-module--dnd5e .dnd-command-feedback:not(:empty) { display: block; margin-top: 0.5rem; }
 
 .sdk-module--dnd5e .dnd-health-component { border:1px solid var(--surface-elevated); border-radius:var(--block-radius); margin:12px 0; padding:12px; background:var(--surface-bg); }
+
+.sdk-module--dnd5e .dnd-spell-methods { display:flex; flex-direction:column; gap:4px; flex-shrink:0; }

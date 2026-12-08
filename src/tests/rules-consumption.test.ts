@@ -672,7 +672,7 @@ console.log('Use follow-through: paid level, exact activity, owner scope, one ro
   s.items.push({...structuredClone(smiteSource),system:{...structuredClone(smiteSource.system),method:'spell',sourceItem:'class:wizard'}});
   const review=await costs.review(f.req,'hero','smite','dnd5eactivity200','spell2');
   assert.equal(review.phase,'reviewed');const choices=review.preview.followThrough!.rolls;
-  assert.equal(additionalDamageUse(review.preview)?.length,2,'Native Smite supports the compact use-and-roll form');
+  assert.equal(additionalDamageUse(review.preview)?.length,2,'Native Smite supports optional inline damage controls');
   assert.equal(choices.length,2);assert.ok(choices.every(row=>row.formula&&!row.roll));
   assert.deepEqual(choices.map(row=>row.label),['Additional damage','Fiend or Undead damage']);
   assert.ok(choices.every(row=>row.options.castLevel==='2'&&row.choiceGroup==='additional-damage'));
@@ -701,7 +701,7 @@ console.log('Divine Smite: paid level, alternative/critical damage, single share
  for(const activity of Object.values(spell.system.activities) as any[])activity.consumption={spellSlot:false,targets:[{type:'itemUses',target:'power',value:'1'}]};
  s.items.push(spell);s.items.find((row:any)=>row._id==='power').system.uses={max:'1',spent:0};
  const slots=JSON.stringify(s.system.spells),review=await costs.review(f.req,'hero','smite','dnd5eactivity200','');
- assert.equal(review.preview.followThrough!.rolls.length,2);assert.equal(additionalDamageUse(review.preview)?.length,2,'Free Smite supports the same compact form');await costs.execute(f.req,'hero',review.operationId!);
+ assert.equal(review.preview.followThrough!.rolls.length,2);assert.equal(additionalDamageUse(review.preview)?.length,2,'Free Smite supports optional inline damage controls');await costs.execute(f.req,'hero',review.operationId!);
  let rolls=0;f.req.runtime.rolls={roll:async(formula:string)=>{rolls++;return {formula,total:12};}} as any;
  const next=review.preview.followThrough!.rolls[1];await uses.roll(f.req,'hero',review.operationId!,next.key,{});
  assert.equal(rolls,1);assert.equal(JSON.stringify(s.system.spells),slots);assert.equal(s.items.find((row:any)=>row._id==='power').system.uses.spent,1);
@@ -729,6 +729,10 @@ console.log('Divine Smite free use, changed sibling costs and edition isolation 
  const spell:any={...structuredClone(smiteSource),system:{...structuredClone(smiteSource.system),method:'spell',sourceItem:'class:wizard',uses:{max:'1',spent:0}}};
  for(const [id,target] of [['free','dnd5eactivity200'],['freeUnholy','dnd5eactivity000']])spell.system.activities[id]={_id:id,type:'forward',activity:{id:target},consumption:{spellSlot:true,targets:[{type:'itemUses',target:'',value:'1',scaling:{}}]},visibility:{level:{},requireAttunement:false,requireIdentification:false,requireMagic:false}};
  s.items.push(spell);
+ const methods=evaluateCharacter(s).groups.find(row=>row.id==='spells')!.sections.find(row=>row.itemId==='smite')!.related!.map(row=>row.consumption?.quick).filter(Boolean);
+ assert.equal(methods.filter(row=>row!.label==='Use').length,2);assert.equal(methods.filter(row=>row!.label==='Cast').length,2);
+ assert.equal(new Set(methods.filter(row=>row!.label==='Use').map(row=>row!.group)).size,1);
+ assert.equal(new Set(methods.map(row=>row!.group)).size,2,'Normal/fiend damage share payment; free/slot methods do not');
  const paid=await costs.preview(f.req,'hero','smite','dnd5eactivity200','spell1');
  assert.equal(paid.preview.followThrough!.rolls.length,2);assert.ok(paid.preview.followThrough!.rolls.every(row=>!row.key.includes('free')));
  const slots=JSON.stringify(s.system.spells),review=await costs.review(f.req,'hero','smite','free','');

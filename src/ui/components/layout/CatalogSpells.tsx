@@ -49,14 +49,20 @@ export default function CatalogSpells({ group, slots, foundryUrl, renderCell, re
                 if (level === 0) return <span className="dnd-spell-cast-label">At will</span>;
                 const choices = (section.related ?? []).flatMap(action => action.consumption ? [action.consumption] : []);
                 if (level === undefined || !choices.length) return null;
-                const available = choices.filter(choice => choice.quick?.available);
-                const label = choices.every(choice => choice.quick?.label === 'Use') ? 'Use' : 'Cast';
-                const active = choices.some(choice => choice.itemId === casting?.itemId && choice.activityId === casting?.activityId);
-                return <button type="button" className="dnd-spell-cast" disabled={!onCast || !isConnected || !!casting || !available.length} aria-busy={active} aria-label={`${label} ${section.title}`}
-                    title={!available.length ? choices.map(choice => choice.quick?.reason).filter(Boolean).join(' ') : undefined}
-                    onClick={() => choices.length === 1 ? onCast?.({...choices[0], defaultSlot: choices[0].quick!.slot}) : inspect()}>
-                    {active ? <><span className="dnd-cast-spinner" aria-hidden="true"/><span className="dnd-sr-only">{label === 'Use' ? 'Using' : 'Casting'}</span></> : label}
-                </button>;
+                // Costs determine Use/Cast. Qualified damage alternatives share a
+                // payment; arbitrary activities still open their existing inspector.
+                return <span className="dnd-spell-methods">{(['Use','Cast'] as const).map(label=>{
+                    const methods=choices.filter(choice=>choice.quick?.label===label);
+                    const unique=[...new Map(methods.map(choice=>[choice.quick?.group??choice.activityId,choice])).values()];
+                    if(!unique.length)return null;
+                    const active=methods.some(choice=>choice.itemId===casting?.itemId&&choice.activityId===casting?.activityId);
+                    const available=unique.some(choice=>choice.quick?.available);
+                    return <button key={label} type="button" className="dnd-spell-cast" disabled={!onCast||!isConnected||!!casting||!available} aria-busy={active} aria-label={`${label} ${section.title}`}
+                        title={!available?unique.map(choice=>choice.quick?.reason).filter(Boolean).join(' '):label==='Use'?'Use the configured limited use':'Spend a spell slot'}
+                        onClick={()=>unique.length===1?onCast?.({...unique[0],defaultSlot:unique[0].quick!.slot}):inspect()}>
+                        {active?<><span className="dnd-cast-spinner" aria-hidden="true"/><span className="dnd-sr-only">{label==='Use'?'Using':'Casting'}</span></>:label}
+                    </button>;
+                })}</span>;
             }}/>
         {levels.filter(level => !sections.some(section => levelOf(section) === level) && (filter === 'all' || filter === String(level))).map(level => <section key={level} className="dnd-list-group dnd-spell-group" aria-label={`Level ${level}`}>
             <div className="dnd-list-heading"><h2>Level {level}</h2>{counters(level)}</div><p className="dnd-list-empty">No spells at this level.</p>

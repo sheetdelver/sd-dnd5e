@@ -346,9 +346,9 @@ checks establish module behavior, not live Foundry hook or arbitrary spell parit
 
 December7 operator corrections add a held Actor-refresh fixture after a confirmed
 Cast receipt. Assert no dialog is ever mounted through that interval; a failed
-refresh still produces visible feedback without another payment. The compact
-Smite fixture checks cancellation before spending, one submit/one paid damage
-choice, critical damage, saved visibility and no second roll dialog. A lost
-damage reply must disable further submission and never repeat payment or rolling.
-The rules-consumption suite also admits native qualified paid/free Smite plans
-into that presentation, retaining its existing shared-receipt/race checks.
+refresh still produces visible feedback without another payment. The native-data Smite fixture exposes both Use and Cast. It verifies limited-use
+exhaustion leaves slot casting available, spending opens no modal and performs no
+damage roll, optional inline critical damage preserves visibility, and an
+uncertain damage reply cannot repeat payment or damage. The consumption suite
+checks that normal/Fiend damage share a payment group while free/slot methods do
+not. These assertions supersede the prior forced use-and-roll fixture.

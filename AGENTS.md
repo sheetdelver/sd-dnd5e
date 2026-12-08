@@ -480,6 +480,7 @@ this bounded closeout into a full-native-parity or every-spell completion claim.
 
 December7 operator correction: simple Cast must stay inline through the confirmed
 receipt's Actor refresh, not merely through server review. Qualified additional
-damage uses present one explicit use-and-roll form, retaining the existing
-parent/child journal and saved roll audience. Do not reintroduce a second damage
-dialog, infer Smite by display name, or replay payment after a damage/refresh failure.
+damage uses expose configured Use and Cast methods separately, retaining the
+existing parent/child journal and saved roll audience. Damage is optional and
+inline. Do not force use-and-roll, infer costs from action type or spell name,
+or replay payment after a damage/refresh failure.

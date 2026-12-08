@@ -21,8 +21,8 @@ export function simpleLimitedUse(plan: ConsumptionPlan): boolean {
 
 export const simpleSpellConsumption = (plan: ConsumptionPlan): boolean => simpleSlotCast(plan) || simpleLimitedUse(plan);
 
-/** Compact one-submit presentation for qualified additional damage, retaining all unpaid choices. */
-export function additionalDamageUse(plan?:ConsumptionPlan){
+/** Compact optional damage controls when no additional roll choices are needed. */
+export function additionalDamageUse(plan?:Pick<ConsumptionPlan,'followThrough'>){
     const rows=plan?.followThrough?.rolls;
     if(!rows?.length||plan?.followThrough?.application)return;
     if(rows.every(row=>row.choiceGroup==='additional-damage'&&row.formula&&!row.repeatable

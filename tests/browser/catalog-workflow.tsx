@@ -97,13 +97,14 @@ const sdk = createMockSdkContext({moduleId: 'dnd5e', overrides: {
         }
         if (url !== '/api/modules/dnd5e/consumption') throw Error('Unexpected server request');
         const body = JSON.parse(String(init?.body)); fixture.operations.push(body);
+        const limited=fixture.consumptionMode==='limited'||body.itemId==='smite'&&body.activityId?.startsWith('free');
         if(body.action==='roll-follow-through'&&fixture.failFollowRoll)throw Error('Lost roll reply');
         if(body.action==='roll-follow-through') return new Response(JSON.stringify({operation:{actorId:body.actorId,operationId:'cast-fixture-roll-0',phase:'confirmed'}}),{status:200});
         if (body.action === 'review' && fixture.holdCast) await new Promise<void>(resolve => {fixture.releaseCast = () => {fixture.holdCast=false;resolve();};});
         if (body.action === 'review') fixture.consumptionExecuted=false;
         if (body.action === 'review'||body.action==='preview') fixture.consumptionPreview = {
-            label: fixture.consumptionMode === 'limited' ? 'Granted healing' : 'Context spell', slot: body.slot, itemId: body.itemId, activityId: body.activityId,
-            changes: [fixture.consumptionMode === 'limited' ? {itemId:body.itemId,path:'system.uses.spent',before:0,after:1,label:'Uses'} : {itemId:null,path:`system.spells.${body.slot}.value`,before:3,after:2,label:'Slots'},
+            label: limited ? 'Granted healing' : 'Context spell', slot: body.slot, itemId: body.itemId, activityId: body.activityId,
+            changes: [limited ? {itemId:body.itemId,path:'system.uses.spent',before:0,after:1,label:'Uses'} : {itemId:null,path:`system.spells.${body.slot}.value`,before:3,after:2,label:'Slots'},
                 ...(fixture.consumptionMode === 'complex' ? [{itemId:body.itemId,path:'system.uses.spent',before:0,after:1,label:'Uses'}] : [])],
             deletions:[],rolls:[],issues:[],targets:[null],weaponChoice:'',
             ...(fixture.consumptionMode==='follow'?{followThrough:{label:'Context spell',level:'2',rolls:[{key:'activity:fixture:cast:damage-0',label:'Damage',options:{castLevel:'2'},formula:{key:'activity:fixture:cast:damage-0',label:'Damage',formula:'2d8',critical:'4d8',choices:{key:'castLevel',label:'Cast level',initialValue:'1',options:[{value:'1',label:'Level 1',formula:'2d8',critical:'4d8'},{value:'2',label:'Level 2',formula:'3d8',critical:'6d8'}]}}}]}}:{})
@@ -113,10 +114,10 @@ const sdk = createMockSdkContext({moduleId: 'dnd5e', overrides: {
         if((body.action==='review'||body.action==='preview')&&fixture.consumptionMode==='effect')fixture.consumptionPreview.followThrough={label:'Context spell',level:'1',rolls:[],application:{itemId:body.itemId,activityId:body.activityId,label:'Enduring gift'}};
         if (body.action === 'execute')fixture.consumptionExecuted=true;
         if (body.action === 'execute' && fixture.consumptionMode === 'lost') throw Error('Lost acknowledgement');
-        if (body.action === 'execute' && fixture.consumptionMode === 'limited') {
+        if (body.action === 'execute' && fixture.consumptionPreview.changes[0]?.itemId) {
             const actor=fixture.actor! as any;
             const spell=actor.derived.catalogCharacter.groups.find((g:any)=>g.id==='spells').sections.find((s:any)=>s.itemId===fixture.consumptionPreview.itemId);
-            for(const action of spell.related??[])if(action.consumption?.quick)action.consumption.quick.available=false;
+            for(const action of spell.related??[])if(action.consumption?.quick?.label==='Use')action.consumption.quick.available=false;
             fixture.render({...actor});
         }
         return new Response(JSON.stringify({operation:{operationId:body.action==='preview'?null:'cast-fixture',actorId:body.actorId,

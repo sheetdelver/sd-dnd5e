@@ -23,7 +23,7 @@ Support is still in development.
 - Contextual spell, action, feature and inventory rows with tabbed detail dialogs. Actions retains spell attacks; templates and inactive or unresolved effect variants stay in Details.
 - Spell filters, consumed-slot boxes and resource-aware Cast/Use controls.
 - Supported 2024 True Strike profiles offer owned-weapon selection, spellcasting attacks and separate radiant damage without changing the weapon.
-- Supported 2024 Divine Smite uses combine the slot/free-use choice, damage option and critical hit in one dialog; one submit spends and rolls.
+- Supported 2024 Divine Smite exposes configured Use and Cast methods separately; damage is optional, with inline critical and Fiend/Undead choices.
 - Supported 2024 Hex and Hunter’s Mark casts offer repeat bonus-damage rolls without spending another slot.
 - Confirmed uses retain paid choices and follow-up rolls, including last charges and consumed items.
 - Supported effects, forms and item enchantments apply with their configured costs in one action.

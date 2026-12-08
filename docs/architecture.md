@@ -55,7 +55,7 @@ dialog is not mounted during simple loading/success, including the interval betw
 review, choices or recovery.
 Server authorization, fingerprints and command-journal write authority are
 unchanged. Complex costs and multiple activities retain explicit selection/review;
-ordinary casting never implicitly rolls or applies target effects. Qualified additional-damage uses (currently 2024 Divine Smite) instead offer an explicit “Use and roll damage” submit. The same reviewed payment completes first, then its scoped child receipt rolls the selected damage once. Critical hit and the saved Core roll audience are retained; no target/attack automation is inferred. A failed refresh or ambiguous damage reply does not automatically repeat either step. The compact form is selected from qualified semantic descriptors, never a spell name.
+ordinary casting never implicitly rolls or applies target effects. Qualified additional-damage uses (currently 2024 Divine Smite) expose separate Use and Cast shortcuts when both are configured. The rules projection groups damage alternatives that share one payment; it never groups free uses with slots or infers costs from bonus-action timing. Each shortcut spends only its declared resource, retaining the paid context for optional inline damage. Critical hit and the saved Core audience are respected; damage is neither required nor rolled automatically. Unknown multi-activity choices retain their inspector.
 
 ## Play presentation
 
