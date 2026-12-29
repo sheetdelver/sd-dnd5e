@@ -252,3 +252,24 @@ for(const interruption of ['world','owner']){
  const result=await commands.apply(f.req,'hero','interrupted-use','stances','form','strong',applicationUse,preview.token);
  assert.ok(['partial','uncertain'].includes(result.phase),'Scope loss can prevent cost readback or the next step; neither is successful');assert.equal(pay.payments(),1);assert.equal(f.writes(),0,'No form write after scope loss');
 }
+
+
+// Leaving a form is not another activation, even when its use pool is exhausted.
+{
+ const f=runtime(),pay=applicationPayments(f,'stances','form','2'),commands=new FormCommands(new CommandJournal());
+ const entering=await commands.preview(f.req,'hero','stances','form',applicationUse);
+ assert.equal((await commands.apply(f.req,'hero','enter-paid','stances','form','strong',applicationUse,entering.token)).phase,'confirmed');
+ const leaving=await commands.preview(f.req,'hero','stances','form',applicationUse);
+ assert.ok(leaving.payment.issues.length,'Activation is now unaffordable');
+ assert.equal((await commands.apply(f.req,'hero','stale-exit','stances','form','',applicationUse,'stale')).phase,'rejected-zero-write');
+ assert.equal(f.actor().effects!.length,1,'Stale removal cannot bypass source validation');
+ const removed=await commands.apply(f.req,'hero','exit-paid','stances','form','',applicationUse,leaving.token);
+ assert.equal(removed.phase,'confirmed');assert.equal(f.actor().effects!.length,0);
+ assert.equal(pay.payments(),1,'Removing a form never pays again');assert.equal(f.writes(),2);
+ await commands.apply(f.req,'hero','exit-paid','stances','form','',applicationUse,leaving.token);
+ assert.equal(pay.payments(),1);assert.equal(f.writes(),2,'Removal replay is idempotent');
+ const empty=await commands.preview(f.req,'hero','stances','form',applicationUse);
+ assert.equal((await commands.apply(f.req,'hero','already-empty','stances','form','',applicationUse,empty.token)).phase,'confirmed');
+ assert.equal(pay.payments(),1);assert.equal(f.writes(),2);
+}
+console.log('Paid forms: exhausted-pool removal is free, source-validated and idempotent PASS');

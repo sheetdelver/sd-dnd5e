@@ -1,5 +1,13 @@
 # D&D 5e module working agreement
 
+December12 placement clarification: retain a titled Defenses block as the bottom
+row below stats, containing only the icons. Individual defense labels stay hidden
+except for hover/accessibility. Empty defenses still omit the block; Training
+remains sheet-only. Optional SDK `section` supplies this placement without module
+CSS or moving existing active condition badges. This supersedes earlier wording
+that removed the Defenses block itself.
+
+
 Read this file, then `temp/AGENT-HANDOFF.md` when present and its current task
 references. Read [module architecture](docs/architecture.md) for technical context.
 Do not inherit another module's active audit. This module remains experimental.
@@ -95,6 +103,13 @@ does not raise rule-coverage estimates or close native enchantment acceptance.
 
 ## Appearance and interaction refinement
 
+December12 dashboard refinement removes Training and verbose Defenses blocks,
+preserving complete sheet coverage. Defense indicators use Core's optional named
+icons/colors (introduced in Core0.26.0, SDK3.11/UI3.9; previous SDK3.10/UI3.8), with hidden
+accessible/hover labels, no visible text, and existing condition badges first.
+Older hosts retain neutral fallbacks; module runtime floors are unchanged.
+Do not add module CSS to Core cards or raise floors merely for optional icons.
+
 December5 user selected ADR-0008 after the authenticated Beyond interaction audit,
 then clarified appearance belongs to each character and stays in its sheet.
 Continue on the existing feature branch. Save theme/surface through public SDK
@@ -111,11 +126,17 @@ world-edition Long Rest recovery. Daily/max-HP options are contextual; server ru
 remain authoritative. Shared one-action handling now reconciles internally across inventory/HP/forms/
 effects and related controls. Reviewed costs and temporary HP now use one action with shared internal
 reconciliation. Developer diagnostics now require explicit `?dnd5eDiagnostics=1` on the sheet URL.
-The remaining management targets now include searchable caller-authorized inventory sources and simple HP amount entry with advanced options retained. ADR0008 checkpoints1–4 are implemented; checkpoint5 has isolated responsive evidence and awaits final operator review. The selected interaction audit is implemented and ready for operator review;
+The remaining management targets now include searchable caller-authorized inventory sources and simple HP amount entry with advanced options retained. ADR0008 checkpoints1–5 are completed and operator-accepted December29, following bounded live checks and the form-removal correction. The selected interaction audit is closed for implementation/acceptance;
 isolated fixtures do not imply native acceptance. This supersedes the earlier resource-prompt deferral. No new
 coverage claim.
 
 December7 operator findings select shared activity-role and target-presentation corrections in ADR0008. Use explicit source metadata, never spell-name exceptions: templates remain inert in inspector Details, ordinary spell attacks remain in Actions, and other spells stay in Spells. Target eligibility comes from the shared restrictions, with applied effects retained for removal. All-unavailable profiles must show a reason. This does not reopen timed/scene/concentration execution.
+
+December 29 casting-detail correction: a new confirmed paid-use context dismisses
+the originating inspector to expose inline follow-through. Preserve cancellation
+and reopening after an older paid use; never trigger another payment from this
+presentation transition. Mounted and local native-world retests passed; other
+live acceptance cases remain listed in the interaction audit.
 
 ## Current UI refinement
 
@@ -350,7 +371,10 @@ Do not infer ConditionData presets or missing statuses from condition names.
 
 [ADR-0006](docs/adr/0006-system-contract-adoption.md) owns this coordinated adoption. Minimum Core
 0.19.3 → 0.24.0; module API 1.5.0 → 1.8.0; UI API 3.1.0 → 3.7.0;
-roll API 1.0 unchanged. CI/release toolchains target published Core 0.24.0.
+roll API 1.0 unchanged. CI/release toolchains now target published Core 0.27.1
+(previous pin v0.24.0) to build the optional dashboard indicator types. Runtime
+Core >=0.24.0 and API floors are unchanged; older hosts retain neutral fallback
+presentation. The owner accepted the final bottom-row Defenses block.
 Do not lower requirements to run on an older host or pre-bump module versions.
 Core must publish first. Preserve historical decisions and unrelated module work.
 
@@ -484,3 +508,21 @@ damage uses expose configured Use and Cast methods separately, retaining the
 existing parent/child journal and saved roll audience. Damage is optional and
 inline. Do not force use-and-roll, infer costs from action type or spell name,
 or replay payment after a damage/refresh failure.
+
+
+December 29 live correction: leaving a form is not another activation. Keep
+removal free even with exhausted uses, while preserving source/world token and
+ownership checks. The form dialog hides activation costs for No form and labels
+its action Remove form. Live and regression results belong in the interaction audit.
+
+
+ADR0008 closeout: the owner accepted casting and the final disposable form review
+on December29. Do not reopen dated pending notes as tasks. Git/PR publication is
+separate, and standing rule deferrals remain unchanged. The retained local review
+fixture and cleanup state are recorded only in the current handoff.
+
+
+0.5.0 release baseline: compared with published0.4.1, required Core0.18.0→0.24.0,
+module API1.1.0→1.8.0 and UI API3.1.0→3.7.0; roll API1.0.0 unchanged. Core0.24.0
+must precede module adoption. Optional icon capability versions and CI0.27.1 pin
+are not additional runtime floors. Release metadata is set by the module helper.

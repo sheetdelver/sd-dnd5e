@@ -1,5 +1,5 @@
 import { catalogOptions } from '../rules/shared/options';
-import { catalogActorCard } from './catalog-presentation';
+import { catalogActorCard, dashboardDefenses } from './catalog-presentation';
 import { findFormulaRoll, formulaRoll } from '../rules/activities/formulas';
 import { findRoll, rollFormula, rollLabel } from '../rules/shared/rolls';
 import type { CharacterRulesModel } from '../rules/model';
@@ -13,7 +13,7 @@ import { prepareHealth606, hpProjection } from './preparation/health';
 import {prepareMovement606,movementKeys,senseKeys} from './preparation/movement';
 import {prepareSpeciesIdentity606,speciesProjection,legacySpeciesIdentity} from './preparation/species-identity';
 import {prepareDefenseTraits606,defensesProjection} from './preparation/defense-traits';
-import {prepareTraining606,trainingProjection} from './preparation/training';
+import {prepareTraining606} from './preparation/training';
 import {
     BaseSystemAdapter, SdkError,
     resolveImage,
@@ -449,7 +449,6 @@ export class DnD5eAdapter extends BaseSystemAdapter {
         const facts = characterFactsProjection(actor.derived);
         const level = facts.level.value;
         const defenses=defensesProjection(actor.derived);
-        const training=trainingProjection(actor.derived);
 
         const classes = actor.items
             .filter((i: FoundryItem) => i.type === 'class')
@@ -469,6 +468,11 @@ export class DnD5eAdapter extends BaseSystemAdapter {
             name: actor.name,
             img: resolveImage(actor.img ?? ''),
             subtext: subtext || actor.type,
+            statuses: dashboardDefenses(Object.entries(defenses.categories).map(([id, category]) => ({
+                    id, label: id === 'dm' ? 'Damage adjustments' : id,
+                    state: category.status === 'ready' ? 'calculated' : 'pending',
+                    value: category.status === 'ready' ? category.display : null,
+                }))),
             blocks: [
                 {
                     title: 'HP',
@@ -489,8 +493,6 @@ export class DnD5eAdapter extends BaseSystemAdapter {
                     title: 'Prof',
                     value: facts.proficiency.display, subValue: facts.proficiency.reason??facts.proficiency.preparationNote,
                 },
-                {title:'Defenses',value:defenses.summary,subValue:defenses.reason},
-                {title:'Training',value:training.summary,subValue:training.reason},
                 {title:'Resources',value:ownedItemProjection(actor.derived).resourceSummary},
                 ...((actor.derived.lifecycle as {profile?:string}|undefined)?.profile!=='legacy-limited'?[{title:'Attunement',value:ownedItemProjection(actor.derived).attunement?.display??'Unavailable',subValue:ownedItemProjection(actor.derived).attunement?.reason}]:[]),
                 ...((actor.derived.lifecycle as {profile?:string}|undefined)?.profile!=='legacy-limited'&&actor.items.some(item=>item.type==='spell')?[{title:'Spell default DC',value:(actor.derived.combatModifiers as ReturnType<typeof prepareCombatModifiers606>|undefined)?.spell.dc.value??'—',subValue:(actor.derived.combatModifiers as ReturnType<typeof prepareCombatModifiers606>|undefined)?.spell.dc.reason}]:[]),

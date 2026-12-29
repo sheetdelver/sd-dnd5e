@@ -2,7 +2,9 @@
 
 Tests follow the shared rules catalog and public module contracts. Use a configured
 Core checkout as a read-only toolchain; no Foundry connection is needed for the
-offline suite. Run commands from this repository. Add `-- --core /path/to/core`
+offline suite. CI/release toolchains pin published Core v0.27.1, which includes
+the optional dashboard icon types introduced in Core v0.26.0. This build pin does
+not raise the manifest runtime floors. Run commands from this repository. Add `-- --core /path/to/core`
 when it is not under Core's `data/local/modules/dnd5e` directory.
 
 | Command | Purpose |
@@ -32,6 +34,13 @@ Equipment and Other items, with search intersection. Shared presentation tests
 retain unidentified-item privacy and action/attack overlap.
 
 ## What to test
+
+Dashboard presentation regressions cover omitted empty defenses/training, unchanged
+full sheet models, colored indicator descriptors, qualified/unknown summaries and
+the remaining status budget. Existing condition tests distinguish defense
+indicators from active conditions; immunity must not appear as an active condition.
+The Core ADR-0083 isolated visual check mounts actual host cards with prepared D&D
+fixtures at 390/1450px, light/dark. This is rendered evidence, not native acceptance.
 
 - Shared catalog calculations: a representative valid result, the relevant
   boundary and any proven interaction. Use independent expected values.
@@ -352,3 +361,24 @@ damage roll, optional inline critical damage preserves visibility, and an
 uncertain damage reply cannot repeat payment or damage. The consumption suite
 checks that normal/Fiend damage share a payment group while free/slot methods do
 not. These assertions supersede the prior forced use-and-roll fixture.
+
+
+### Confirmed casting from details
+
+The workflow smoke suite exercises this transition at 390, 820 and 1440 pixels:
+cancel preserves the inspector without executing; a held completion refresh keeps
+it mounted; confirmed use dismisses it and exposes inline damage. Follow-up damage
+executes without paying again, and an existing paid context permits reopening the
+inspector. The pre-fix regression timed out with the inspector still visible.
+These mounted checks use the mock SDK; live resource checks are recorded separately
+in the [interaction audit](audits/2026-12-05-sheet-interactions.md).
+
+
+### Free form removal
+
+`rules-forms.test.ts` enters a form using the last available charges, then removes
+it with no further payment. It also rejects a stale removal preview, verifies
+idempotent replay and leaves an already-empty form unchanged. The mounted workflow
+checks that an exhausted activation is disabled while No form hides activation
+costs and enables removal at 390/820/1440px. Live persisted-document evidence is
+recorded separately in the interaction audit.

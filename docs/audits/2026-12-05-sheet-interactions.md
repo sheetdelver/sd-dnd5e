@@ -1,13 +1,49 @@
 # Sheet interaction audit — December 5, 2026
 
+December12 placement clarification: retain a titled Defenses block as the bottom
+row below stats, containing only the icons. Individual defense labels stay hidden
+except for hover/accessibility. Empty defenses still omit the block; Training
+remains sheet-only. Optional SDK `section` supplies this placement without module
+CSS or moving existing active condition badges. This supersedes earlier wording
+that removed the Defenses block itself.
+
+
+## December 12 — dashboard review and compact defense indicators
+
+User verified ordinary Cast no longer flashes a modal, Divine Smite exposes Use
+and Cast, and True Strike presentation looks correct. Use exhaustion was explained
+as the configured free use per Long Rest; separate slot casting remains available.
+These observations do not establish every damage/recovery/target workflow.
+
+Selected dashboard cleanup removes Training and long Defenses blocks. Full sheet
+coverage remains unchanged. Nonempty defenses now use icon-only indicators with
+hover/accessibility labels: blue snowflake for cold, purple droplet for poison,
+red flame for fire, plus the other mapped damage types. Neutral shields cover
+custom/unknown entries and overflow without inventing a typed defense. Conditions
+retain priority within Core's eight-entry budget; empty defenses add nothing.
+
+Core ADR-0083 shipped the optional bounded glyph/color contract in Core 0.26.0
+(SDK3.10→3.11, UI3.8→3.9). On December29, module CI/release pins move
+v0.24.0→v0.27.1; runtime requirements remain unchanged. This completes the
+released-toolchain prerequisite, not the remaining interaction acceptance.
+
+Focused host-presentation/condition regressions and explicit module typing passed.
+Actual Core cards with D&D fixtures were rendered at390/1450px, light/dark; icon
+colors, visually hidden labels, compact heights and no horizontal overflow passed.
+Desktop dark and phone light captures were visually inspected after transitions
+settled. No live actors or permissions were modified; operator review of the new
+cards was subsequently confirmed by the owner, including the titled bottom-row
+Defenses block. Existing scene/time/concentration deferrals remain in force.
+
+
 Scope: current catalog character sheet and its reachable dialogs, under
 [ADR-0008](../adr/0008-sheet-appearance-and-interactions.md). This is a source/flow
 audit informed by the operator's rest screenshots, not a claim of native acceptance
 for every command. Legacy unused modal implementations are not acceptance evidence.
 
-Current status: the selected module-owned follow-through checkpoints are implemented
-and await final operator review. The final disposition below supersedes the dated
-partial-checkpoint notes; it does not close deferred lifecycle work.
+Current status: completed and operator-accepted December29. The final acceptance
+entry below supersedes dated partial/open checkpoint notes. Git/PR publication
+remains separate; deferred lifecycle work is unchanged.
 
 ## Decision
 
@@ -682,3 +718,127 @@ Validation: native-data consumption regressions, explicit568-file typing, isolat
 compliance/packaging and nine responsive browser cases passed. Phone methods and
 desktop optional damage were visually inspected. No live character was changed;
 operator acceptance remains pending.
+
+
+## December 29 local interaction checkpoint
+
+Tested the working module with Core 0.27.1 against the authorized local Foundry
+14.371 / D&D 6.1.2 world, signed in as passwordless ptest. These are SheetDelver
+interaction checks against native persisted documents, not a claim that the native
+Foundry browser was used to independently calculate every result.
+
+| Check | Observed result |
+| --- | --- |
+| Zanna normal versus True Strike | Normal Quarterstaff attack rolled `1d20+2`; True Strike rolled `1d20+7`. Normal damage preview was `1d6+(-1)`; True Strike showed `1d6+(4)` weapon damage and separate `1d6` radiant damage. Neither path changed items, effects or resources. Damage previews were inspected, not submitted. |
+| Krusky free Divine Smite | Use changed spent uses 0→1, left level-one slots at 4, disabled Use and retained Cast. Optional Fiend/Undead damage rolled `3d8`. |
+| Paid Smite | Cast changed level-one slots 4→3 with no inserted dialog observed by a DOM mutation observer. Optional critical normal damage rolled `4d8` without another payment. |
+| Cancel and upcast | Cancelling a level-two selection changed nothing. Submitting it changed level-two slots 2→1 and left level-one slots at 3. Its Fiend/Undead follow-up rolled `4d8`, retaining the paid level. |
+| Session loss | Logging out with True Strike's weapon dialog open removed the dialog; the subsequent actor request returned 401. World-switch and ownership-demotion cases were not repeated here. |
+
+All three modified resource fields were restored from the pre-test baseline.
+Krusky's system/effects and item gameplay data then matched that baseline; native
+modification timestamps changed as expected. Zanna's gameplay data was unchanged.
+Five test roll messages remain in the sandbox chat as evidence; no previous chat
+messages were removed.
+
+**Open UI follow-up:** after casting from the spell detail inspector, the inline
+paid-use damage controls are behind that still-open inspector until it is closed.
+Quick Cast/Use from the list does not have this obstruction. Correct the transition
+without losing cancellation context or repeating payment, and add mounted coverage
+before declaring the detailed casting path accepted.
+
+Still unverified live this round: repeat Hex/Hunter's Mark damage, supported
+cost-plus-effect/form/enchantment application/removal, world switching and ownership
+loss. Existing isolated evidence remains valid but is not a substitute for those
+live checks. No time/combat/concentration/scene/Bastion scope was reopened.
+
+The published-toolchain checkpoint also passed host-presentation/condition tests,
+explicit typing of 568 module files, module compliance and isolated packaging.
+Runtime minimums and module version remain unchanged.
+
+
+### December 29 follow-up — inspector transition corrected
+
+The preceding open UI finding is now corrected: `CatalogDetailModal` observes the
+existing paid-use operation identity and closes when a newly confirmed use creates
+inline follow-through. It does not close for cancellation, failed preparation or
+failed refresh, or merely because an older paid use already exists when opened.
+No command, resource rule, endpoint or retry behavior changed.
+
+The mounted regression failed before the fix with Divine Smite's inspector still
+visible after payment. The complete nine-case workflow suite then passed at
+390/820/1440 pixels, including cancellation with zero execution, delayed refresh,
+one payment and one follow-up roll, and reopening details after a completed use.
+Explicit typing of all 568 module files passed. Phone and desktop follow-up
+screenshots were inspected; these are local test artifacts, not README replacements.
+
+Live retest on the same authorized Core 0.27.1 / Foundry 14.371 / D&D 6.1.2 sandbox:
+cancel kept details open and slots at 4; deliberate casting changed slots 4→3,
+closed both dialogs, and exposed the damage controls within the viewport. The
+Fiend/Undead control rolled `3d8` while slots stayed at 3. Details reopened normally.
+The slot was restored and full system/items/effects matched the baseline. One new
+test chat roll remains. ptest was logged out after testing. This closes this UI
+finding only; the other live acceptance cases above remain open.
+
+
+### December 29 remaining acceptance checks — completed
+
+User selected all three remaining cases. Tested Core 0.27.1 / Foundry 14.371 /
+D&D 6.1.2 on the local sandbox with a disposable D&D
+character owned by ptest. The native GM browser created and cleaned up the fixture;
+ptest's authenticated module APIs performed the game operations. Hex/Hunter's Mark
+used the tracked native-source spell fixture; application profiles were purpose-built
+permanent effect/form/equipment fixtures. This verifies native persistence and
+request lifecycle, not independent native calculation parity or arbitrary spell coverage.
+
+| Acceptance case | Observed result |
+| --- | --- |
+| Repeat Hex/Hunter's Mark damage | Each initial cast spent one slot (4→3→2). Each permitted a normal `1d6` and critical `2d6` follow-up without another slot payment. Replaying an invocation created no duplicate chat roll. |
+| Cost plus actor effect | One use and one effect were applied; repeating the same operation changed neither again. |
+| Cost plus enchantment | One use and one target-item effect were applied; duplicate submission was idempotent. Removal spent nothing. Opening then closing the mounted enchantment dialog changed no resources or effects. |
+| Cost plus form | Entering spent one use and created one form; duplicate submission changed neither. The initial removal exposed a defect: it spent a second use, and depleted uses blocked leaving. The correction below passed against the same native actor. |
+| Ownership loss | Revoking ownership of only the disposable actor removed the open enchantment dialog. The held action returned 403 with gameplay state unchanged. Restoring ownership did not revive it: execution returned `rejected-zero-write`, with slots still at 2. |
+| World transition | D&D → Setup → CoC7 removed the open dialog and required login. The old D&D request returned 401. After returning to D&D and a fresh ptest login, the old reviewed action returned `rejected-zero-write`; slots remained 2 and no dialog reopened. |
+
+**Form correction:** removal now validates the source/world token and current
+ownership without requiring or spending activation resources. The UI hides
+activation costs for No form and uses a Remove form button, disabled when no form
+is present. Entering a form still pays normally. In the live retest, entering
+spent the final use (2→3); leaving removed the form with uses still at 3, despite
+the preview reporting insufficient activation uses. Replayed removal changed nothing.
+
+The new server regression failed before the fix (expected confirmed removal, got
+rejected-zero-write), then passed. It covers stale tokens, exhausted removal,
+idempotent replay and already-empty removal. The nine-case mounted workflow suite
+passed at 390/820/1440px, including disabled exhausted activation and enabled free
+removal. Explicit typing of 568 module files, compliance and isolated packaging
+also passed. The phone form screenshot was visually inspected.
+
+All temporary actor data and four new roll messages were removed. Existing
+characters and prior chat were untouched in this round. Original D&D world restored;
+owned ptest/GM sessions and test services closed. The user-owned Foundry server
+remains running. The previously reported Core behavior retaining `/actors/:id`
+while displaying No World Available was observed again; its separate deferral is
+unchanged and it did not preserve or execute the pending module action.
+
+These three selected live gates are complete. Final operator reassessment and Git/PR
+publication remain separate; ADR-0008 is not being silently closed. No new Core
+work, version/floor change or time/combat/concentration/scene scope was introduced.
+
+
+### December 29 operator acceptance and closeout
+
+The owner confirmed casting “looks good and works as expected,” then reviewed the
+disposable form fixture and confirmed it “works as intended.” The supplied test
+sequence covered Long Rest recovery, cancel-before-apply, Strong Stance Strength
+10→12→10, exhausted free removal, and Swift Stance movement30→35→30ft. This is
+operator-reported acceptance, distinct from the agent-observed live API checks.
+
+The custom fixture originally had one use with no recovery declaration. Its
+explicit Long Rest `recoverAll` rule was added so the operator could repeat the
+check; no rest implementation changed. The fixture remains in the local sandbox
+for review and has not yet been deleted. No user session/server was interrupted.
+
+ADR-0008's selected scope is now Completed. Earlier pending statements are dated
+history. Separate rule deferrals, Git/PR/CI publication and release remain outside
+this acceptance decision.

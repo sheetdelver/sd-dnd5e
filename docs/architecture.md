@@ -1,5 +1,32 @@
 # D&D 5e module architecture
 
+December12 placement clarification: retain a titled Defenses block as the bottom
+row below stats, containing only the icons. Individual defense labels stay hidden
+except for hover/accessibility. Empty defenses still omit the block; Training
+remains sheet-only. Optional SDK `section` supplies this placement without module
+CSS or moving existing active condition badges. This supersedes earlier wording
+that removed the Defenses block itself.
+
+
+## Dashboard summaries
+
+Cards use the shared evaluated model for HP, AC, level and proficiency. Training
+and long Defense blocks are omitted; the complete sheet retains all trait and
+training cells. Nonempty defenses are compact indicators with no visible label.
+Core renders named glyphs and fixed colors; labels remain accessible and on hover.
+Cold uses a blue snowflake, poison a purple droplet and fire a red flame. Other
+mapped damage types have distinct glyphs; unknown/custom or lengthy qualified
+entries use a neutral shield pointing to the sheet. Resistance, immunity and
+vulnerability remain distinct in the label, never inferred from color.
+
+Existing condition badges (including numeric exhaustion) come first. Defense
+indicators use the remaining eight-entry budget, reserving a shield for overflow.
+Unknown defenses are not shown as absent. No calculations or source data change.
+Optional icon/color presentation was introduced in Core 0.26.0 with SDK 3.11 /
+UI API 3.9 (Core ADR-0083), with neutral named-icon fallback on older hosts.
+CI/release builds pin published Core 0.27.1 (previously v0.24.0). Runtime manifest
+floors remain unchanged: Core >=0.24.0, module API >=1.8, UI API >=3.7, roll API >=1.0. No new module assets or dependencies.
+
 ## Appearance preferences
 
 ADR-0008 keeps appearance in the character sheet's Theme dialog. Theme and
@@ -12,8 +39,8 @@ The chooser previews stat tiles and stays open for comparison. Owners save throu
 public SDK Actor mutations, which preserve permission checks and reject failures.
 A failed save remains visible without changing the selected theme or falling back
 to a global browser setting. Late saves cannot update another displayed character.
-Other legacy sheet settings retain their existing behavior. Theme default preserves
-the class surface; Light and Dark override only that character's surface. Light preserves each class’s original surface RGB channels at80% alpha for
+Other legacy sheet settings retain their existing behavior. System default follows
+Core appearance; Light and Dark override only that character's surface. Light preserves each class’s original surface RGB channels at80% alpha for
 card surfaces and85% for other surfaces, on a neutral sheet canvas without a page-wide theme gradient.
 It does not mix those colors with white; text retains the original theme palette. The appearance
 chooser follows Core’s player appearance tokens and light/dark setting, independently
@@ -56,6 +83,12 @@ review, choices or recovery.
 Server authorization, fingerprints and command-journal write authority are
 unchanged. Complex costs and multiple activities retain explicit selection/review;
 ordinary casting never implicitly rolls or applies target effects. Qualified additional-damage uses (currently 2024 Divine Smite) expose separate Use and Cast shortcuts when both are configured. The rules projection groups damage alternatives that share one payment; it never groups free uses with slots or infers costs from bonus-action timing. Each shortcut spends only its declared resource, retaining the paid context for optional inline damage. Critical hit and the saved Core audience are respected; damage is neither required nor rolled automatically. Unknown multi-activity choices retain their inspector.
+
+The detail inspector observes the existing confirmed paid-use context. When a new
+operation supplies inline follow-through, the inspector closes to expose it.
+Cancellation, rejected execution and failed refresh do not create that transition.
+An inspector opened after an existing paid use stays open. This is presentation
+state only: it adds no requests, resource writes, timers or command retries.
 
 ## Play presentation
 
@@ -3948,6 +3981,8 @@ Qualified form upcasts keep their paid level in the private application projecti
 Enchantment bundles retain disabled staging, authorized grant sources, exact
 copy receipts and final activation. An enchantment cannot consume its own target.
 A rolled unaffordable cost skips application; partial/unknown outcomes never
-replay and are not transaction rollback. Enchantment removal remains cost-free.
+replay and are not transaction rollback. Form and enchantment removal remain cost-free. A composed form removal still
+validates its source/world token and current ownership, but does not require or
+spend activation resources; an exhausted pool cannot block leaving a form.
 Legacy explicit application-only command signatures remain compatible; the current
 sheet supplies the composed use choices. Numeric lifecycle restrictions are unchanged.

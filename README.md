@@ -1,64 +1,70 @@
 # SheetDelver — D&D 5e
 
+[SheetDelver website](https://sheetdelver.com/) · [Releases](https://github.com/sheetdelver/sd-dnd5e/releases) · [Changelog](CHANGELOG.md)
+
 An experimental D&D 5th Edition character-sheet module for SheetDelver.
-Support is still in development.
+The selected sheet-interaction work is operator-accepted; rules coverage remains
+bounded and does not imply complete native Foundry parity.
 
 ## Features
 
-- Themed character sheets, persistent statistics and mobile navigation.
-- Character-specific theme and light/dark surface choices in the sheet’s Theme
-  dialog. Each character retains its own saved appearance; System default follows
-  SheetDelver’s light/dark setting.
-- Shared class/species progression, stats, equipment and spellcasting calculations.
-- Consistent sheet, dashboard and combat health summaries.
-- Activity checks, saves and permanent effects for owned characters, with casting-level choices and linked profiles.
-- Skill/tool checks with ability, combined-training and travel-pace choices.
-- Ability checks, saves, attacks and damage/healing rolls with weapon, ammunition and cast-level/critical choices.
-- Saved roll audience and manual final totals for ordinary sheet rolls.
-- Damage/healing and maximum-HP adjustments, death saves, hit dice and spell-slot controls.
-- Direct sheet actions with automatic interrupted-reply handling.
-- Selectable rest Hit Dice, optional automatic healing, edition-aware long-rest recovery, configured activity costs and local effect expiry.
-- Item descriptions, artwork, effects, container movement/capacity and condition inspection.
-- Weapons with temporary enchantments offer separate normal and affected attack choices; normal rolls retain permanent bonuses without changing effect state.
-- Contextual spell, action, feature and inventory rows with tabbed detail dialogs. Actions retains spell attacks; templates and inactive or unresolved effect variants stay in Details.
-- Spell filters, consumed-slot boxes and resource-aware Cast/Use controls.
-- Supported 2024 True Strike profiles offer owned-weapon selection, spellcasting attacks and separate radiant damage without changing the weapon.
-- Supported 2024 Divine Smite exposes configured Use and Cast methods separately; damage is optional, with inline critical and Fiend/Undead choices.
-- Supported 2024 Hex and Hunter’s Mark casts offer repeat bonus-damage rolls without spending another slot.
-- Confirmed uses retain paid choices and follow-up rolls, including last charges and consumed items.
-- Supported effects, forms and item enchantments apply with their configured costs in one action.
-- Category filters across actions, inventory, features, background and notes.
-- Editable biography, characteristics and shared character notes.
-- Search available item sources, add gear, edit inventory, and transfer stacks or filled containers between characters you own.
-- Item-granted spells with refresh, replacement, upcasting and alternate costs; fixed-level scroll actions.
-- Permanent item/spell enchantments with casting-level previews and local activity, effect, item and linked-spell grants.
-- Permanent configured forms with switching and optional reversion.
-- Supported effect bonuses, advantage, die limits and late ability/proficiency and progression adjustments.
-- Critical feature bonuses and weapon mastery choices in item details.
-- Contextual unavailable-action guidance and opt-in developer diagnostics.
+- Responsive character sheets with persistent statistics, searchable category tabs
+  and character-specific themes. System-default appearance follows SheetDelver.
+- Shared class/species, equipment, spellcasting and effect calculations across
+  sheets, dashboard cards and combat health summaries.
+- Compact dashboard defense icons and active conditions, including numeric exhaustion.
+- Checks, saves, attacks and damage/healing with relevant ability, weapon,
+  ammunition, critical and casting choices; saved roll audience and manual totals.
+- Resource-aware Cast/Use buttons, consumed-slot boxes and optional follow-up rolls
+  that retain the confirmed casting choices without paying twice.
+- Supported 2024 True Strike weapon attacks, separate free/slot Divine Smite methods,
+  and repeat Hex/Hunter’s Mark bonus damage.
+- Selectable Short Rest Hit Dice, optional automatic healing and edition-aware
+  Long Rest recovery from configured resource rules.
+- Supported actor effects, configured forms and item enchantments with composed
+  costs. Returning to No form and removing enchantments do not spend another use.
+- Search available item sources, add/edit gear, transfer owned stacks or containers,
+  and inspect descriptions, artwork, conditions and granted spells.
+- Direct HP, slot, use and equipment controls; editable biography and shared notes.
+- Permission-aware actions with automatic refresh and interrupted-reply handling;
+  developer calculation diagnostics remain opt-in.
 
-Requires **SheetDelver Core 0.24.0 or later** (native world context and caller-safe content contracts).
+## Requirements and scope
 
-See the [releases](https://github.com/sheetdelver/sd-dnd5e/releases),
-[changelog](CHANGELOG.md), [module architecture](docs/architecture.md) and
-[working guidance](AGENTS.md).
+- **SheetDelver Core 0.24.0 or later.** Upgrade Core before installing this module
+  if coming from the previous release's Core0.18.0 minimum.
+- **Foundry D&D 5e system 6.0.6 or later.** Newer versions are admitted subject to
+  data validation. The latest local acceptance used Foundry14.371 / D&D6.1.2.
+- Optional owned-content packs are declared in `info.json`; installed content and
+  caller permissions determine which sources are available.
 
-Ordinary roll buttons remain independent; confirmed uses retain their supported follow-through. Automatic hit/target resolution, time/combat effects, cross-actor dependency cleanup and arbitrary use hooks remain outside the implemented flow;
-the module is not yet accepted as table-ready. See the [development plan](docs/audits/2026-11-27-rules-catalog.md).
-Native admission does not imply complete rules parity.
+Colored dashboard indicators are optional Core0.26.0 / SDK3.11 / UI3.9 capabilities;
+older compatible hosts retain fallback presentation. CI/release builds use
+Core0.27.1, which is a tested toolchain pin, not a higher runtime minimum.
+
+Ordinary roll buttons remain independent from spending; confirmed uses expose
+supported follow-through. Hit/target decisions remain with the table. Automatic
+numeric time/combat effects, concentration/cross-actor dependency cleanup,
+scene-based Summon/Transform, Bastions and arbitrary native use hooks remain
+outside the implemented scope. Configured effect-based forms are not a complete
+Wild Shape workflow. The module remains experimental and has not been certified
+for every class, spell or table workflow.
+
+## Guides
+
+- [Architecture and supported boundaries](docs/architecture.md)
+- [Testing and contribution checks](docs/TESTING.md)
+- [Accepted appearance and interaction work](docs/adr/0008-sheet-appearance-and-interactions.md)
+- [Coverage and audit index](docs/audits/README.md)
+- [Module contract adoption](docs/adr/0006-system-contract-adoption.md)
+- [Release procedure](docs/RELEASING.md)
+- [Contributor working agreement](AGENTS.md)
+
+Use this repository’s independent `npm run release:tag` helper after merging
+implementation. It prepares the numbered changelog version, validates the tag and
+publishes the validated package through separate confirmed steps.
 
 ## Font licenses
 
 The module includes Roboto, Roboto Slab and Roboto Mono.
 License details are in [assets/fonts/README.md](assets/fonts/README.md).
-
-## Release tooling
-
-Use this repository’s independent `npm run release:tag` command. It prepares the
-numbered changelog release, pushes its tag for validation, and asks separately
-before publication. See [module release instructions](docs/RELEASING.md).
-
-Native system minimum: **6.0.6**. Newer versions are admitted subject to data
-validation; tested baselines are recorded in the module documentation.
-
-The unreleased system-contract update targets Core 0.24.0; see [adoption notes](docs/adr/0006-system-contract-adoption.md) for compatibility and publication order.

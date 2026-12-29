@@ -27,20 +27,21 @@ export function FormDialog({choice:initialChoice,onClose}:{choice:FormChoice;onC
         return()=>{current=false;};
     },[sdk,actor,command.connected,choice.itemId,choice.activityId,key,retry]);
     const profile=choice.profiles.find(row=>row.id===selected),blocked=choice.unavailable??profile?.unavailable;
+    const removing=choice.formless&&selected==='';
     return <BaseModal open title="Change form" onClose={onClose} maxWidth={580}><div className="dnd5e-recovery-review">
-        <p><strong>{choice.label}</strong> · Applies to this character. Listed costs are paid once when you change form.</p>
+        <p><strong>{choice.label}</strong> · Applies to this character. {removing?'Removing a form does not spend resources.':'Listed costs are paid once when you enter a form.'}</p>
         <p>Current form: {choice.current.length?choice.current.map(row=>`${row.label}${row.disabled?' (disabled)':''}`).join(', '):'None'}</p>
         {<>
             <label>Form <select value={selected} disabled={command.blocked} onChange={event=>setSelected(event.target.value)}>
                 {choice.formless?<option value="">No form</option>:<option value="" disabled>Choose form</option>}
                 {choice.profiles.map(row=><option key={row.id} value={row.id}>{row.label}</option>)}
             </select></label>
-            {preview&&<ApplicationCostControls preview={preview} use={use} onChange={next=>{setPreview(undefined);setUse(next);}} disabled={command.blocked}/>}
+            {preview&&!removing&&<ApplicationCostControls preview={preview} use={use} onChange={next=>{setPreview(undefined);setUse(next);}} disabled={command.blocked}/>}
             {!preview&&!error&&<p role="status">Preparing form…</p>}
             {error&&<p role="alert">{error} <button type="button" onClick={()=>setRetry(n=>n+1)}>Try again</button></p>}
             {!!profile?.changes.length&&<ul>{profile.changes.map((change,index)=><li key={index}>{change}</li>)}</ul>}
             {blocked&&<p role="alert">{playerMessage(blocked)}</p>}
-            <button type="button" disabled={!preview||!!preview.payment.issues.length||command.blocked||!command.connected||!!blocked||(!profile&&!choice.formless)} onClick={()=>void command.run('apply',{itemId:choice.itemId,activityId:choice.activityId,profileId:selected,use,token:preview!.token})}>Apply form</button>
+            <button type="button" disabled={!preview||(!removing&&!!preview.payment.issues.length)||(removing&&!choice.current.length)||command.blocked||!command.connected||!!blocked||(!profile&&!choice.formless)} onClick={()=>void command.run('apply',{itemId:choice.itemId,activityId:choice.activityId,profileId:selected,use,token:preview!.token})}>{removing?'Remove form':'Apply form'}</button>
         </>}
         <CharacterOperationFeedback command={command}/>
     </div></BaseModal>;

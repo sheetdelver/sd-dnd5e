@@ -1,6 +1,14 @@
 # ADR-0008: Sheet appearance and play interactions
 
-**Status:** Implemented — selected controls and bounded follow-through; final operator review pending
+December12 placement clarification: retain a titled Defenses block as the bottom
+row below stats, containing only the icons. Individual defense labels stay hidden
+except for hover/accessibility. Empty defenses still omit the block; Training
+remains sheet-only. Optional SDK `section` supplies this placement without module
+CSS or moving existing active condition badges. This supersedes earlier wording
+that removed the Defenses block itself.
+
+
+**Status:** Completed — selected interaction scope accepted December 29, 2026
 **Date:** 2026-12-05
 
 ## Evidence and decision
@@ -37,21 +45,28 @@ fresh-state validation, the command journal and uncertain-write recovery remain.
 
 ## Current checkpoint disposition
 
-This summary supersedes the intermediate “next/open” notes in the dated history
-below. Checkpoints1–4 are implemented: character appearance, Cast/Use, rest,
-shared inspectors/direct edits and searchable inventory picking. Checkpoint5 has
-isolated responsive/interaction evidence; final operator visual review is pending.
-The user accepted themes, filtering, slot controls and selectable rests before the
-last management pass. Automated checks do not imply native acceptance of every rule. The December7
-[end-to-end activity audit](../audits/2026-12-05-sheet-interactions.md#december-7--end-to-end-activity-flow-audit)
-records the bounded AF-01–08 implementation and its retained deferrals. The
-operator corrections below address the Cast flash and Smite flow; native/operator
-acceptance remains distinct from automated coverage.
+All five selected checkpoints are complete. Earlier operator reviews accepted
+appearance, filtering, slot controls, rests and the compact bottom-row Defenses
+block. December29 live acceptance covered casting/paid follow-through, repeat
+Hex/Hunter’s Mark damage, composed effects/forms/enchantments, cancellation and
+ownership/world transitions. The final form-removal defect was corrected with
+server and responsive UI regressions and a live persisted-document retest.
 
-Backdrops/additional portrait-frame choices remain a separate, unselected design
-idea requiring agreement with Core's world background. Scene/time/concentration
-and Bastion deferrals are unchanged. They are not unfinished items in this selected
-interaction cleanup.
+The owner then confirmed casting works as expected and verified the disposable
+form review, including Long Rest replenishment, cancellation, applying a stance
+and free removal with exhausted uses. The fixture initially lacked a recovery
+rule; adding its explicit Long Rest recovery corrected the test configuration,
+not the rest implementation. These user confirmations complete the selected
+operator acceptance gate. Details and evidence limits remain in the
+[interaction audit](../audits/2026-12-05-sheet-interactions.md).
+
+This disposition supersedes dated “next/open/pending” statements below while
+preserving their history. It does not claim every published spell or independent
+native calculation parity. Commit/PR/CI publication and release are separate;
+no release or compatibility version is changed by this closeout.
+
+Backdrops/additional portrait frames remain unselected. Scene/time/concentration,
+Bastion and native-runtime deferrals are unchanged and do not block this ADR.
 
 ## Preference ownership
 
@@ -793,3 +808,54 @@ Validation: native-data consumption regressions, explicit568-file typing, isolat
 compliance/packaging and nine responsive browser cases passed. Phone methods and
 desktop optional damage were visually inspected. No live character was changed;
 operator acceptance remains pending.
+
+## December 29 resumption — published dashboard toolchain
+
+The owner accepted the final compact bottom-row Defenses block before the CoC7
+detour. Core ADR-0083 shipped in 0.26.0 (optional SDK3.11/UI3.9). Module CI/release
+pins advance **v0.24.0 → v0.27.1** to build against published supporting types.
+Runtime Core >=0.24.0, module API >=1.8, UI API >=3.7 and roll API >=1.0 remain
+unchanged; the optional presentation retains neutral fallbacks on older hosts.
+Module version remains 0.4.1. No new Core work or deferred rule scope is selected.
+Remaining operator checks are the current interaction audit's bounded use/roll,
+effect/form/enchantment and interrupted-context cases, not another dashboard review.
+
+
+### December 29 local acceptance checkpoint
+
+Core 0.27.1 / native Foundry 14.371 / D&D 6.1.2 checks passed for normal versus
+True Strike attacks, independent free/slot Smite spending, critical and upcast
+follow-up damage, cancel-before-submit and session-loss dialog retirement. Resource
+changes were restored and verified; five test chat rolls remain. Damage preview,
+native-persisted state and independent native calculation are distinguished in the
+[interaction audit](../audits/2026-12-05-sheet-interactions.md#december-29-local-interaction-checkpoint).
+
+The detailed casting path still leaves its inspector over the inline paid-damage
+controls. That UI transition is the next correction. Repeat damage, composed
+application/removal and world/ownership-transition live checks remain open; this
+checkpoint does not close ADR-0008 or revive deferred rule work.
+
+
+### December 29 inspector correction
+
+The preceding inspector obstruction is fixed using the existing confirmed paid-use
+context. A new paid continuation dismisses the inspector; cancellation preserves
+it, and later reopening remains available. No new commands or payment paths were
+introduced. Mounted regression evidence (failed before, nine responsive cases
+passed after), 568-file typing and a restored-state local native-world retest are
+recorded in the interaction audit. Other live acceptance cases remain open.
+
+
+### December 29 remaining live gates completed
+
+Repeat Hex/Hunter's Mark damage, composed effect/form/enchantment applications,
+free removal, cancellation and ownership/world transitions now have bounded live
+evidence in the [interaction audit](../audits/2026-12-05-sheet-interactions.md).
+Testing exposed one correction: form removal must bypass activation costs, including
+exhausted pools, while retaining source/world/ownership validation. Server and
+responsive UI regressions plus a native persisted-document retest passed.
+
+All disposable data and owned test sessions/services were removed; the original
+D&D world was restored. These results supersede the preceding open live-gate list,
+not the standing rule deferrals. Operator reassessment remains the next gate; this
+ADR is not closed and no release or compatibility version changes are implied.

@@ -37,6 +37,34 @@ assert.equal(block('HP').value, 25); assert.equal(block('HP').subValue, '/ 25');
 assert.equal(block('AC').value, 17); assert.equal(block('Level').value, 5); assert.equal(block('Prof').value, '+3');
 assert.deepEqual(source, original);
 
+// Dashboard summaries must not remove sheet coverage or imply empty defenses
+// when some values are unresolved.
+assert.equal(card.blocks!.some(block => ['Training', 'Defenses'].includes(block.title)), false);
+const defended = structuredClone(source);
+(defended.system as any).traits = {
+    dr: { value: ['cold'] }, di: { value: ['poison'] },
+    armorProf: { value: ['lgt', 'med', 'hvy', 'shl'] }, languages: { value: ['common', 'elvish'] },
+};
+const defendedActor = adapter.prepareActorData(defended, skillContext());
+const defendedModel = defendedActor.derived.catalogCharacter as CharacterRulesModel;
+const beforeCard = JSON.stringify(defendedModel);
+const defendedCard = adapter.getActorCardData(defendedActor);
+assert.deepEqual(defendedCard.statuses!.map(row => [row.label, row.icon, row.color, row.display]), [
+    ['Cold resistance', 'snowflake', 'blue', 'indicator'], ['Poison immunity', 'droplet', 'purple', 'indicator'],
+]);
+assert.equal(defendedCard.blocks!.some(block => block.title === 'Training'), false);
+assert.ok(defendedCard.statuses!.every(row => row.section === 'Defenses'), 'Defense icons belong in the bottom Defenses block');
+assert.equal(JSON.stringify(defendedModel), beforeCard, 'Formatting cards leaves the complete sheet model intact');
+assert.ok(defendedModel.groups[0].sections.find(section => section.ruleId === 'character/training')!.cells.some(cell => String(cell.value).includes('Common')));
+const {dashboardDefenses} = await import('../logic/catalog-presentation');
+assert.equal(dashboardDefenses([{id:'dr',label:'Resistance',state:'pending',value:null}])[0].label, 'Some defenses unavailable — see sheet');
+assert.equal(dashboardDefenses([{id:'dr',label:'Resistance',state:'source',value:'Bludgeoning (physical damage bypassed by magical weapons and silvered weapons)'}])[0].label, 'Additional defenses — see sheet', 'Never shorten away a defense qualifier');
+const many = dashboardDefenses([{id:'dr',label:'Resistance',state:'source',value:'Cold; Fire; Acid; Lightning'}], 3);
+assert.equal(many.length, 3);
+assert.equal(many[2].id, 'defense-more');
+assert.equal(dashboardDefenses([{id:'dr',label:'Resistance',state:'source',value:'Cold'}], 0).length, 0, 'Defense indicators never displace existing conditions');
+
+
 const unknown = structuredClone(source);
 (unknown.effects![0] as any).system.changes[0].value = '@origin.level';
 const unresolved = adapter.prepareActorData(unknown, skillContext());

@@ -27,8 +27,11 @@ export class FormCommands {
         if(old)return this.view(old);
         const rules=resolveRulesContext(req.runtime.world?.snapshot());
         if(rules.status!=='supported')throw new SdkError('not_ready','World rules are unavailable');
-        const cost=use?await this.preview(req,actorId,itemId,activityId,use):undefined;
-        if(cost&&(cost.token!==token||cost.payment.issues.length))return {actorId,operationId,phase:'rejected-zero-write' as const,message:cost.payment.issues[0]??'The form choices changed; reopen the form.'};
+        const preview=use?await this.preview(req,actorId,itemId,activityId,use):undefined;
+        // Leaving a form is not another activation. Retain the source/world token
+        // check, but neither require nor spend activation resources for removal.
+        const cost=profileId?preview:undefined;
+        if(preview&&(preview.token!==token||cost?.payment.issues.length))return {actorId,operationId,phase:'rejected-zero-write' as const,message:cost?.payment.issues[0]??'The form choices changed; reopen the form.'};
         let change:ReturnType<typeof formPlan>;
         try{change=formPlan(applicationLevelContext(prepareCharacterContext(actor,catalogOptions(rules)).context,cost?.payment),itemId,activityId,profileId);}
         catch(error){return {actorId,operationId,phase:'rejected-zero-write' as const,message:(error as Error).message};}

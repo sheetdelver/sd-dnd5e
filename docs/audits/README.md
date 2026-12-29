@@ -1,12 +1,12 @@
 # D&D module audits
 
-Current appearance/interaction work: [ADR-0008](../adr/0008-sheet-appearance-and-interactions.md).
+Completed appearance/interaction work (operator-accepted December29): [ADR-0008](../adr/0008-sheet-appearance-and-interactions.md).
 It extends ADR-0007 without changing the rules-coverage ledger. The sheet’s Theme
 dialog edits character-owned appearance; no general Settings tab is added. The [sheet interaction audit](2026-12-05-sheet-interactions.md) inventories reachable
 workflows and sequences removal of player-facing backend bookkeeping. Rest, shared command handling, advanced casting, management and developer
 diagnostic separation are implemented. Searchable inventory sources and simplified HP entry complete the selected management targets. The individual-control cleanup has isolated evidence; operator review exposed
 additional end-to-end activity gaps (AF-01–08 in the interaction audit). The selected
-module-owned follow-through work is now implemented for operator review: paid
+module-owned follow-through work is implemented and accepted: paid
 choices and last-charge/consumed-source rolls, qualified2024 True Strike, Divine
 Smite alternatives, Hex/Hunter’s Mark repeat damage, and composed supported actor
 effects/forms/enchantments. Hits, criticals and trigger eligibility remain table

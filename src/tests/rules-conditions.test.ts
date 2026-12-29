@@ -162,7 +162,7 @@ console.log('D&D conditions: edition-aware exhaustion, settings, checks, cover, 
 // Dashboard consumes the qualified rule model, not raw effects or HP guesses.
 const { catalogActorCard } = await import('../logic/catalog-presentation');
 const cardSource = { ...actor, effects: [{ _id: 'poison', name: 'Poisoned', type: 'base', statuses: ['poisoned'], changes: [] }] };
-const badges = (source: unknown) => catalogActorCard(evaluateCharacter(source, { rulesVersion: 'modern', disableExhaustion: false })).statuses ?? [];
+const badges = (source: unknown) => (catalogActorCard(evaluateCharacter(source, { rulesVersion: 'modern', disableExhaustion: false })).statuses ?? []).filter(row => !row.id.startsWith('defense-'));
 assert.deepEqual(badges(cardSource).map(status => status.id), ['poisoned']);
 assert.equal(badges(cardSource)[0].img, 'systems/dnd5e/icons/svg/statuses/poisoned.svg');
 assert.deepEqual(badges({ ...cardSource, effects: [{ ...cardSource.effects[0], disabled: true }] }), []);

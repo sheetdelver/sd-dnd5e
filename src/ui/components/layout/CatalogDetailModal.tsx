@@ -1,5 +1,5 @@
 'use client';
-import React, { useId, useState } from 'react';
+import React, { useContext, useEffect, useId, useRef, useState } from 'react';
 import { resolveImage } from '@sheet-delver/sdk';
 import type { RuleCell, RuleSection } from '../../../rules/model';
 import { inspectorSummary,isPlayableActivity } from '../../../rules/shared/presentation';
@@ -7,6 +7,7 @@ import {playerMessage} from '../../preparationIssues';
 import CatalogProse from './CatalogProse';
 import {DeveloperOnly,useDiagnosticText,useDeveloperDiagnostics} from '../shared/DeveloperDiagnostics';
 import BaseModal from '../shared/BaseModal';
+import {PaidActivityContext} from '../shared/ActivityEffectControl';
 
 export type DetailRenderer = {
     renderCell: (cell: RuleCell) => React.ReactNode;
@@ -19,6 +20,14 @@ export default function CatalogDetailModal({ section, foundryUrl, onClose, rende
     section: RuleSection; foundryUrl?: string; onClose: () => void;
 }) {
     const id = useId(),diagnosticText=useDiagnosticText(),diagnostics=useDeveloperDiagnostics();
+    const paidUseId = useContext(PaidActivityContext)?.operationId;
+    const initialPaidUseId = useRef(paidUseId);
+    useEffect(() => {
+        // Only a newly confirmed use moves the player to its inline follow-through.
+        // Cancellation/failed refresh retain this inspector; reopening it after a
+        // completed use must remain possible without dismissing it again.
+        if (paidUseId && paidUseId !== initialPaidUseId.current) onClose();
+    }, [paidUseId, onClose]);
     const hasOwnActions = section.ruleId.startsWith('activities/') || !!(section.enchantment || section.spellCache || section.consumption);
     const entries = [...(hasOwnActions ? [section] : []), ...(section.related ?? [])];
     const actions = entries.filter(isPlayableActivity);

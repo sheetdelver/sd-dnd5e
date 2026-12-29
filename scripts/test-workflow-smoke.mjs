@@ -373,6 +373,33 @@ try {
     assert.equal(smiteRolls[0].options.damageMode,'critical');assert.equal(smiteRolls[0].options.rollMode,'selfroll');
     await continuation.getByRole('button',{name:'Done',exact:true}).click();
     await page.evaluate(()=>{localStorage.setItem('sheetdelver_roll_mode','publicroll');window.catalogFixture.operations=[];});
+    // A confirmed use must expose the continuation behind its originating inspector.
+    await page.getByRole('button',{name:'View Divine Smite',exact:true}).click();
+    const smiteDetail=page.getByRole('dialog',{name:/^Divine Smite$/i});
+    await smiteDetail.getByRole('button',{name:/^Actions/}).click();
+    await smiteDetail.getByRole('button',{name:'Cast',exact:true}).click();
+    const detailCast=page.getByRole('dialog',{name:/^Cast Divine Smite$/i});
+    await detailCast.getByRole('button',{name:'Cancel',exact:true}).click();
+    assert.equal(await smiteDetail.isVisible(),true,'Cancellation preserves the originating inspector');
+    assert.equal(await page.evaluate(()=>window.catalogFixture.operations.filter(o=>o.action==='execute').length),0);
+    await page.evaluate(()=>{window.catalogFixture.holdRefresh=true;window.catalogFixture.releaseRefresh=null;window.catalogFixture.operations=[];});
+    await smiteDetail.getByRole('button',{name:'Cast',exact:true}).click();
+    await detailCast.getByRole('button',{name:'Cast',exact:true}).click();
+    await page.waitForFunction(()=>typeof window.catalogFixture.releaseRefresh==='function');
+    assert.equal(await smiteDetail.count(),1,'Inspector remains while completion is still refreshing');
+    await page.evaluate(()=>window.catalogFixture.releaseRefresh());
+    await smiteDetail.waitFor({state:'hidden'});
+    assert.equal(await page.getByRole('dialog').count(),0,'Confirmed use exposes inline follow-through');
+    await continuation.getByRole('button',{name:'Roll Additional damage',exact:true}).click();
+    await continuation.getByRole('button',{name:'Rolled',exact:true}).waitFor();
+    assert.equal(await page.evaluate(()=>window.catalogFixture.operations.filter(o=>o.action==='execute').length),1,'Inspector transition never pays twice');
+    assert.equal(await page.evaluate(()=>window.catalogFixture.operations.filter(o=>o.action==='roll-follow-through').length),1);
+    await page.screenshot({path:join(out,`${width}-inspector-cast-follow-through.png`),animations:'disabled'});
+    await page.getByRole('button',{name:'View Divine Smite',exact:true}).click();
+    assert.equal(await smiteDetail.isVisible(),true,'An existing paid use does not prevent reopening details');
+    await smiteDetail.getByRole('button',{name:'Close',exact:true}).click();
+    await continuation.getByRole('button',{name:'Done',exact:true}).click();
+    await page.evaluate(()=>{window.catalogFixture.operations=[];});
     // Native persisted slot and free Forward methods appear separately.
     const smiteUse=page.getByRole('button',{name:'Use Divine Smite',exact:true});
     const smiteCast=page.getByRole('button',{name:'Cast Divine Smite',exact:true});
@@ -454,8 +481,8 @@ try {
        f.render({...f.actor});
      },kind);
      await page.getByRole('button',{name:'Cast Context spell',exact:true}).click();
-     await dialog.getByText('Uses: 2 → 1',{exact:true}).waitFor();
      if(kind==='form')await dialog.getByRole('combobox',{name:'Form',exact:true}).selectOption('profile');
+     await dialog.getByText('Uses: 2 → 1',{exact:true}).waitFor();
      assert.equal(await page.evaluate(()=>window.catalogFixture.operations.length),0);
      await page.screenshot({path:join(out,`${width}-composed-${kind}.png`),animations:'disabled'});
      await dialog.getByRole('button',{name:kind==='form'?'Apply form':'Apply enchantment',exact:true}).click();
@@ -464,6 +491,21 @@ try {
      assert.equal(submitted.length,1);assert.deepEqual(submitted[0].use,{slot:'',castLevel:'',scaling:'',cause:'',weaponChoice:''});
      assert.equal(await page.evaluate(()=>window.catalogFixture.operations.length),0,'Application endpoint owns payment');
      await dialog.getByRole('button',{name:'Close',exact:true}).click();
+     if(kind==='form'){
+      await page.evaluate(()=>{window.catalogFixture.formDepleted=true;window.catalogFixture.applicationOperations=[];});
+      await page.getByRole('button',{name:'Cast Context spell',exact:true}).click();
+      await dialog.getByRole('combobox',{name:'Form',exact:true}).selectOption('profile');
+      await dialog.getByRole('alert').waitFor();
+      assert.equal(await dialog.getByRole('button',{name:'Apply form',exact:true}).isDisabled(),true);
+      await dialog.getByRole('combobox',{name:'Form',exact:true}).selectOption('');
+      assert.equal(await dialog.getByRole('heading',{name:'Cost',exact:true}).count(),0,'Removal hides activation costs');
+      await dialog.getByRole('button',{name:'Remove form',exact:true}).click();
+      await dialog.getByText('Form changed.',{exact:true}).waitFor();
+      const removal=await page.evaluate(()=>window.catalogFixture.applicationOperations.filter(o=>o.action==='apply'));
+      assert.equal(removal.length,1);assert.equal(removal[0].profileId,'');
+      await dialog.getByRole('button',{name:'Close',exact:true}).click();
+      await page.evaluate(()=>{window.catalogFixture.formDepleted=false;});
+     }
     }
 
     await filters.getByRole('button',{name:'All',exact:true}).click();

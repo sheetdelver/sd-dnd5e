@@ -30,6 +30,7 @@ const fixture = {
     failFollowRoll: false,
     effectOperations: [] as Array<Record<string, any>>,
     effectLost: false,
+    formDepleted: false,
     applicationOperations: [] as Array<Record<string, any>>,
     operations: [] as Array<Record<string, any>>,
     consumptionPreview: null as any,
@@ -79,10 +80,10 @@ const sdk = createMockSdkContext({moduleId: 'dnd5e', overrides: {
         }
         if(url==='/api/modules/dnd5e/forms'||url==='/api/modules/dnd5e/enchantment'){
             const body=JSON.parse(String(init?.body));fixture.applicationOperations.push({endpoint:url,...body});
-            const cost={resources:{slots:[],requiresSlot:false},use:body.use,payment:{changes:[{label:'Uses',before:2,after:1}],deletions:[],rolls:[],issues:[]}};
+            const cost={resources:{slots:[],requiresSlot:false},use:body.use,payment:{changes:[{label:'Uses',before:2,after:1}],deletions:[],rolls:[],issues:url.endsWith('/forms')&&fixture.formDepleted?['No uses left']:[]}};
             if(body.action==='preview'){
                 const choice={itemId:body.itemId,activityId:body.activityId,label:url.endsWith('/forms')?'Change stance':'Enduring enchantment',profiles:[{id:'profile',label:'Strength',changes:['Strength +1']}],
-                    ...(url.endsWith('/forms')?{formless:true,current:[]}:{targets:[{id:'staff',label:'Quarterstaff',eligible:true,type:'weapon',profiles:[{id:'profile',label:'Strength',changes:['Strength +1']}],applied:[]}],selectedLevel:body.level})};
+                    ...(url.endsWith('/forms')?{formless:true,current:fixture.formDepleted?[{profileId:'profile',label:'Strength',disabled:false}]:[]}:{targets:[{id:'staff',label:'Quarterstaff',eligible:true,type:'weapon',profiles:[{id:'profile',label:'Strength',changes:['Strength +1']}],applied:[]}],selectedLevel:body.level})};
                 return new Response(JSON.stringify(url.endsWith('/forms')?{preview:{choice,...cost,token:'form-token'}}:{choice:{...choice,...cost,useToken:'enchantment-token'}}));
             }
             return new Response(JSON.stringify({operation:{actorId:body.actorId,operationId:body.operationId,phase:'confirmed',message:url.endsWith('/forms')?'Form changed.':'Enchantment applied.'}}));
