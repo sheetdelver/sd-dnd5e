@@ -2,7 +2,7 @@
 
 [SheetDelver website](https://sheetdelver.com/) · [Releases](https://github.com/sheetdelver/sd-dnd5e/releases) · [Changelog](CHANGELOG.md)
 
-An experimental D&D 5th Edition character-sheet module for SheetDelver.
+A D&D 5th Edition character-sheet module for SheetDelver.
 The selected sheet-interaction work is operator-accepted; rules coverage remains
 bounded and does not imply complete native Foundry parity.
 
@@ -33,6 +33,7 @@ bounded and does not imply complete native Foundry parity.
 
 - **SheetDelver Core 0.24.0 or later.** Upgrade Core before installing this module
   if coming from the previous release's Core0.18.0 minimum.
+- **Foundry Virtual Tabletop v14, build 367 or later within v14.**
 - **Foundry D&D 5e system 6.0.6 or later.** Newer versions are admitted subject to
   data validation. The latest local acceptance used Foundry14.371 / D&D6.1.2.
 - Optional owned-content packs are declared in `info.json`; installed content and
@@ -47,8 +48,8 @@ supported follow-through. Hit/target decisions remain with the table. Automatic
 numeric time/combat effects, concentration/cross-actor dependency cleanup,
 scene-based Summon/Transform, Bastions and arbitrary native use hooks remain
 outside the implemented scope. Configured effect-based forms are not a complete
-Wild Shape workflow. The module remains experimental and has not been certified
-for every class, spell or table workflow.
+Wild Shape workflow. The 0.x release series continues to evolve; support for every
+class, spell or table workflow is not implied.
 
 ## Guides
 

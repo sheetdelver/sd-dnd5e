@@ -14,6 +14,7 @@ Release summaries; implementation history and verification limits are recorded i
 - Compact dashboard defense indicators
 - Searchable inventory and direct editing
 - Free form removal
+- Remove experimental registry restriction
 - Validated release artifact reuse
 
 Compatibility from published 0.4.1: Core minimum **0.18.0 → 0.24.0**;
@@ -26,7 +27,8 @@ in Core **0.26.0** (previous SDK3.10/UI3.8); older compatible hosts retain fallb
 presentation. CI/release builds use Core **0.27.1** (previous branch pin0.24.0).
 These optional types and build pins do not raise the runtime minimum.
 
-This remains an experimental module. ADR-0008's selected interaction scope is
+The separate experimental designation and registry flag are removed.
+ADR-0008's selected interaction scope is
 operator-accepted; automatic time/combat effects, concentration/dependency cleanup,
 scene-based transformations and Bastions remain deferred. See the
 [accepted interaction audit](docs/audits/2026-12-05-sheet-interactions.md) for

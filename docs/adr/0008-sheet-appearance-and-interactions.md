@@ -859,3 +859,11 @@ All disposable data and owned test sessions/services were removed; the original
 D&D world was restored. These results supersede the preceding open live-gate list,
 not the standing rule deferrals. Operator reassessment remains the next gate; this
 ADR is not closed and no release or compatibility version changes are implied.
+
+
+### Release designation
+
+After accepting the selected work, the owner chose0.5.0 as a usable0.x release
+without the separate experimental designation. The manifest flag is cleared so
+Core can expose the module through normal registry discovery. Specific limitations
+and compatibility gates remain documented; no deferred implementation is added.

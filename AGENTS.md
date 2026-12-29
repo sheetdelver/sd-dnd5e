@@ -10,7 +10,7 @@ that removed the Defenses block itself.
 
 Read this file, then `temp/AGENT-HANDOFF.md` when present and its current task
 references. Read [module architecture](docs/architecture.md) for technical context.
-Do not inherit another module's active audit. This module remains experimental.
+Do not inherit another module's active audit. The 0.5.0 release removes the separate experimental designation by owner direction.
 
 Current direction is [ADR-0004](docs/adr/0004-data-driven-character-rules.md)
 and the [rules catalog plan](docs/audits/2026-11-27-rules-catalog.md). On November27
@@ -261,7 +261,7 @@ outside current character-sheet coverage. Reconsider only on user selection,
 starting from Foundry D&D's facility/Order implementation; see ADR0004's scope
 addendum. It is not a prerequisite for coverage closeout or UI refinement.
 
-Keep the experimental designation and distinguish bounded supported behavior
+Distinguish bounded supported behavior
 from native preparation parity. Persisted Actor source does not contain every
 native prepared field; behavior-preserving tests are not native-rule oracles.
 Version capture profiles and expectations explicitly when investigating parity.
@@ -526,3 +526,10 @@ fixture and cleanup state are recorded only in the current handoff.
 module API1.1.0→1.8.0 and UI API3.1.0→3.7.0; roll API1.0.0 unchanged. Core0.24.0
 must precede module adoption. Optional icon capability versions and CI0.27.1 pin
 are not additional runtime floors. Release metadata is set by the module helper.
+
+
+December29 release decision: the owner considers the accepted module usable and
+wants the0.x release to carry its development status without a separate experimental
+designation. `info.json.experimental` is false for0.5.0, allowing normal registry
+discovery. Preserve explicit coverage/compatibility limits; this does not select
+any deferred rule implementation or imply full native parity.

@@ -2,7 +2,7 @@
     "id": "dnd5e",
     "version": "0.4.1",
     "title": "D&D 5th Edition",
-    "experimental": true,
+    "experimental": false,
     "manifest": {
         "ui": "module/ui",
         "logic": "module/logic",

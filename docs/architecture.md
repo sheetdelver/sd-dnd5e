@@ -873,7 +873,7 @@ arithmetic and comparison semantics before species fallback; source stays unchan
 
 [ADR0004](adr/0004-data-driven-character-rules.md) and the
 [active audit](audits/2026-11-27-rules-catalog.md) govern the catalog refactor.
-The module remains experimental. The historical implementation notes below
+The0.5.0 release removes the separate experimental designation. Historical implementation notes below
 explain retained code; they are not the current queue or current support claims.
 
 The accepted [presentation plan](adr/0005-character-sheet-presentation.md) follows
@@ -1297,8 +1297,9 @@ world-clock and concurrency capabilities. D&D minimums remain unchanged. Native
 runtime research remains parked; no Core capability is fabricated by this plan.
 
 `info.json` is the compatibility authority. The module requires Core 0.24.0, module API 1.8
-and UI API 3.7; the roll API remains 1.0. Its experimental
-designation is intentional and must not be removed as release housekeeping.
+and UI API 3.7; the roll API remains 1.0. By explicit owner direction for0.5.0,
+`experimental` is false and the module participates in normal registry discovery.
+The earlier experimental-release restriction is superseded; coverage limits remain.
 
 The adapter enters Core's deterministic preparation pipeline without writing
 derived values back to Foundry. Bounded modern numeric, health, AC/init, equipment and movement/senses domains
@@ -3126,7 +3127,7 @@ condition/time/subtype/local-effect combinations cannot use this admission.
 ## Native version admission
 
 Current native minimum: **6.0.6**, with no upper admission bound. See
-[ADR-0002](adr/0002-native-version-compatibility.md). Settings/defaults and rules-context admission use >=6.0.6. Foundry 14 build 367+, schema validation, rule-profile checks and context revision checks remain required. The module remains experimental; creation/advancement remains outside the active catalog pass.
+[ADR-0002](adr/0002-native-version-compatibility.md). Settings/defaults and rules-context admission use >=6.0.6. Foundry 14 build 367+, schema validation, rule-profile checks and context revision checks remain required. The separate experimental label is removed for0.5.0; creation/advancement remains outside the active catalog pass.
 Dated native verification does not claim parity with every future release.
 
 Owned inventory moves use shared containment choices and a server-recomputed plan

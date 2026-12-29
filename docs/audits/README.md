@@ -1,5 +1,8 @@
 # D&D module audits
 
+Release0.5.0 removes the separate experimental designation by owner direction.
+The bounded support claims and deferred rule scopes below remain unchanged.
+
 Completed appearance/interaction work (operator-accepted December29): [ADR-0008](../adr/0008-sheet-appearance-and-interactions.md).
 It extends ADR-0007 without changing the rules-coverage ledger. The sheet’s Theme
 dialog edits character-owned appearance; no general Settings tab is added. The [sheet interaction audit](2026-12-05-sheet-interactions.md) inventories reachable
