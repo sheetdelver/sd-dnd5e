@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed ActivityUsageDialog._prepareScalingContext executed offline for ordinary and linked scaling. Explicit collaborators: activity roll-data inputs, addition-only simplifyBonus, native-level labels, field option storage and display predicate. No browser, slot spending or live mutation.",
+  "rows": [
+    {
+      "input": {
+        "id": "ordinary",
+        "linked": false,
+        "mod": 5,
+        "max": 6,
+        "spent": 1,
+        "formula": "@mod + @activity.uses.max"
+      },
+      "result": {
+        "hasScaling": true,
+        "notes": [],
+        "scaling": {
+          "field": {
+            "options": {
+              "min": 1,
+              "max": 11,
+              "label": "DND5E.ScalingValue"
+            }
+          },
+          "name": "scalingValue",
+          "value": 1,
+          "max": 11,
+          "showRange": true
+        }
+      }
+    },
+    {
+      "input": {
+        "id": "linked",
+        "linked": true,
+        "mod": 0,
+        "max": 5,
+        "spent": 2,
+        "formula": "@mod + @activity.uses.value"
+      },
+      "result": {
+        "linkedActivity": {
+          "requiresSpellSlot": true,
+          "spell": {
+            "level": 2
+          },
+          "consumption": {
+            "scaling": {
+              "allowed": true,
+              "max": "@mod + @activity.uses.value"
+            }
+          }
+        },
+        "hasScaling": true,
+        "notes": [],
+        "spellSlots": {
+          "field": {
+            "options": {
+              "required": true,
+              "blank": false,
+              "label": "DND5E.SpellCastUpcast"
+            }
+          },
+          "name": "spell.slot",
+          "options": [
+            {
+              "value": "spell2",
+              "label": "2"
+            },
+            {
+              "value": "spell3",
+              "label": "3"
+            },
+            {
+              "value": "spell4",
+              "label": "4"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

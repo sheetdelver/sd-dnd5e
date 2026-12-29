@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Extract and execute installed SpellData private preparation/sourceItem migrations offline through a wrapper. Also execute native ArrayField._cast for scalar check associations with an explicit plain-object predicate. No documents, world reads or writes. Snapshot inventory is separate from functional coverage.",
+  "rows": [
+    {
+      "input": {
+        "preparation": {
+          "mode": "prepared",
+          "prepared": true
+        },
+        "sourceClass": "wizard"
+      },
+      "output": {
+        "method": "spell",
+        "prepared": 1,
+        "sourceItem": "class:wizard"
+      }
+    },
+    {
+      "input": {
+        "preparation": {
+          "mode": "always",
+          "prepared": false
+        }
+      },
+      "output": {
+        "method": "spell",
+        "prepared": 2
+      }
+    },
+    {
+      "input": {
+        "preparation": {
+          "mode": "pact",
+          "prepared": true
+        }
+      },
+      "output": {
+        "method": "pact",
+        "prepared": 1
+      }
+    },
+    {
+      "input": {
+        "preparation": {
+          "mode": "innate",
+          "prepared": true
+        }
+      },
+      "output": {
+        "method": "innate",
+        "prepared": 1
+      }
+    },
+    {
+      "input": {
+        "preparation": {
+          "mode": "always",
+          "prepared": true
+        },
+        "method": "atwill",
+        "prepared": 0
+      },
+      "output": {
+        "method": "atwill",
+        "prepared": 0
+      }
+    },
+    {
+      "input": {
+        "sourceClass": "wizard",
+        "sourceItem": "class:sorcerer"
+      },
+      "output": {
+        "sourceItem": "class:wizard"
+      }
+    },
+    {
+      "input": {
+        "sourceClass": "",
+        "sourceItem": "class:sorcerer"
+      },
+      "output": {
+        "sourceItem": "class:sorcerer"
+      }
+    }
+  ],
+  "associated": {
+    "input": "inv",
+    "output": [
+      "inv"
+    ],
+    "coreSha256": "9d5091a667e5f407e105f6317d0cbd7146b050c5382983e123293b35d67425e8"
+  },
+  "snapshot": {
+    "pack": "spells24",
+    "sha256": "e0df2752e0caa89510f3c2de7a049cca7afa9efe7516417ed17ecf30726a79c6",
+    "legacyPreparationItems": 268
+  },
+  "limits": "Valid legacy preparation objects/string sourceClass only; malformed legacy data is not repaired. Current method/prepared fields win; native nonempty sourceClass replaces sourceItem. Other old spell migrations remain separate."
+}

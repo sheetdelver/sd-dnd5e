@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed makeResourceField and Actor5e._getRestResourceRecovery executed offline. Constructors record declared schema; prepared resources are explicit inputs. Number.isNumeric collaborator only receives finite numbers. Shared numeric/Boolean/String operations retain their separately verified field mappings. No native preparation lifecycle, browser, writes or acceptance.",
+  "schema": {
+    "value": {
+      "required": true,
+      "integer": true,
+      "initial": 0,
+      "labels": "DND5E.ResourceValue"
+    },
+    "max": {
+      "required": true,
+      "integer": true,
+      "initial": 0,
+      "labels": "DND5E.ResourceMax"
+    },
+    "sr": {
+      "required": true,
+      "labels": "DND5E.REST.Short.Recovery"
+    },
+    "lr": {
+      "required": true,
+      "labels": "DND5E.REST.Long.Recovery"
+    },
+    "label": {
+      "required": true,
+      "labels": "DND5E.ResourceLabel"
+    }
+  },
+  "resources": {
+    "primary": {
+      "value": 5,
+      "max": 9,
+      "sr": false,
+      "lr": true
+    },
+    "secondary": {
+      "value": 1,
+      "max": 4,
+      "sr": true,
+      "lr": false
+    },
+    "tertiary": {
+      "value": 0,
+      "max": 2,
+      "sr": true,
+      "lr": true
+    }
+  },
+  "rows": [
+    {
+      "type": "short",
+      "updates": {
+        "system.resources.secondary.value": 4,
+        "system.resources.tertiary.value": 2
+      }
+    },
+    {
+      "type": "long",
+      "updates": {
+        "system.resources.primary.value": 9,
+        "system.resources.tertiary.value": 2
+      }
+    }
+  ]
+}

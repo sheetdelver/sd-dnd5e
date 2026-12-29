@@ -1,0 +1,980 @@
+{
+  "date": "2026-11-29",
+  "moduleHead": "6a061867634e560a6febc10b6459ce52710f758b",
+  "nativeVersion": "6.1.2",
+  "method": "Equal-weight capability rubric: implemented=1, partial=0.5, missing=0. Not code/test coverage, effort, play-frequency weighting, class-feature completeness or native parity. Implemented means the named bounded capability has shared code and established regression coverage; edge-case interactions may remain.",
+  "scope": "Character sheets, calculations and player workflows. Excludes NPC/group/vehicle sheets, GM scene/token/canvas tools, bastions, compendium authoring and third-party module scripts.",
+  "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
+  "groups": {
+    "Character preparation": {
+      "total": 8,
+      "implemented": 7,
+      "partial": 1,
+      "missing": 0,
+      "points": 7.5,
+      "percent": 93.8
+    },
+    "Class, species and casting": {
+      "total": 8,
+      "implemented": 6,
+      "partial": 2,
+      "missing": 0,
+      "points": 7.0,
+      "percent": 87.5
+    },
+    "Checks and roll calculations": {
+      "total": 8,
+      "implemented": 7,
+      "partial": 1,
+      "missing": 0,
+      "points": 7.5,
+      "percent": 93.8
+    },
+    "Equipment and inventory": {
+      "total": 7,
+      "implemented": 6,
+      "partial": 1,
+      "missing": 0,
+      "points": 6.5,
+      "percent": 92.9
+    },
+    "Actions and health": {
+      "total": 8,
+      "implemented": 5,
+      "partial": 3,
+      "missing": 0,
+      "points": 6.5,
+      "percent": 81.2
+    },
+    "Resources and rests": {
+      "total": 7,
+      "implemented": 5,
+      "partial": 2,
+      "missing": 0,
+      "points": 6.0,
+      "percent": 85.7
+    },
+    "Effects and preparation": {
+      "total": 10,
+      "implemented": 2,
+      "partial": 6,
+      "missing": 2,
+      "points": 5.0,
+      "percent": 50.0
+    },
+    "Other native activity types": {
+      "total": 7,
+      "implemented": 0,
+      "partial": 1,
+      "missing": 6,
+      "points": 0.5,
+      "percent": 7.1
+    },
+    "Character lifecycle": {
+      "total": 2,
+      "implemented": 0,
+      "partial": 0,
+      "missing": 2,
+      "points": 0,
+      "percent": 0.0
+    }
+  },
+  "summary": {
+    "routineExistingCharacter": {
+      "capabilities": 56,
+      "implemented": 38,
+      "partial": 16,
+      "missing": 2,
+      "midpoint": 82.1,
+      "partialCreditSensitivity": [
+        75.0,
+        89.3
+      ]
+    },
+    "broaderNativeCharacter": {
+      "capabilities": 65,
+      "implemented": 38,
+      "partial": 17,
+      "missing": 10,
+      "midpoint": 71.5,
+      "partialCreditSensitivity": [
+        65.0,
+        78.1
+      ]
+    }
+  },
+  "capabilities": [
+    {
+      "id": "A1",
+      "group": "Character preparation",
+      "capability": "Identity, XP and inspiration display",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/character.ts"
+      ],
+      "native": "module/data/actor/character.mjs",
+      "limit": ""
+    },
+    {
+      "id": "A2",
+      "group": "Character preparation",
+      "capability": "Ability scores and modifiers",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/context.ts"
+      ],
+      "native": "module/data/actor/templates/common.mjs: prepareAbilities",
+      "limit": ""
+    },
+    {
+      "id": "A3",
+      "group": "Character preparation",
+      "capability": "Class levels and proficiency bonus",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/context.ts",
+        "src/rules/effects/numeric.ts"
+      ],
+      "native": "module/data/actor/character.mjs: prepareBaseData",
+      "limit": ""
+    },
+    {
+      "id": "A4",
+      "group": "Character preparation",
+      "capability": "HP maximum, effective HP and hit-die pools",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/health.ts"
+      ],
+      "native": "module/data/actor/templates/attributes.mjs: prepareHitPoints",
+      "limit": ""
+    },
+    {
+      "id": "A5",
+      "group": "Character preparation",
+      "capability": "Equipped AC, alternatives and overrides",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/defenses.ts"
+      ],
+      "native": "module/data/actor/templates/attributes.mjs: prepareArmorClass",
+      "limit": ""
+    },
+    {
+      "id": "A6",
+      "group": "Character preparation",
+      "capability": "Speeds, units and recorded restrictions",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/defenses.ts"
+      ],
+      "native": "module/data/actor/templates/attributes.mjs: prepareMovement",
+      "limit": ""
+    },
+    {
+      "id": "A7",
+      "group": "Character preparation",
+      "capability": "Species sense inheritance and explicit overrides",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/traits.ts"
+      ],
+      "native": "module/data/actor/templates/attributes.mjs: prepareRace",
+      "limit": ""
+    },
+    {
+      "id": "A8",
+      "group": "Character preparation",
+      "capability": "Conditions and exhaustion composition",
+      "status": "partial",
+      "credit": 0.5,
+      "module": [
+        "src/rules/shared/conditions.ts"
+      ],
+      "native": "module/data/actor/templates/attributes.mjs: prepareExhaustionLevel",
+      "limit": "Self-scoped consequences mapped; target-dependent condition interactions and automatic status lifecycle incomplete."
+    },
+    {
+      "id": "B1",
+      "group": "Class, species and casting",
+      "capability": "Class/subclass identity and owner links",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/context.ts",
+        "src/rules/subclasses/index.ts"
+      ],
+      "native": "module/data/item/class.mjs; module/data/item/subclass.mjs",
+      "limit": ""
+    },
+    {
+      "id": "B2",
+      "group": "Class, species and casting",
+      "capability": "Owned species/background/feature grant links",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/context.ts",
+        "src/rules/shared/operations.ts"
+      ],
+      "native": "module/documents/advancement/item-grant.mjs",
+      "limit": ""
+    },
+    {
+      "id": "B3",
+      "group": "Class, species and casting",
+      "capability": "Recorded advancement choices inspection",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/operations.ts"
+      ],
+      "native": "module/documents/advancement/item-choice.mjs",
+      "limit": "Inspection only; making/applying new choices counted separately in lifecycle."
+    },
+    {
+      "id": "B4",
+      "group": "Class, species and casting",
+      "capability": "Class ScaleValue inheritance and formulas",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/progression.ts",
+        "src/rules/shared/identifiers.ts",
+        "src/tests/rules-scale-types.test.ts"
+      ],
+      "native": "module/documents/advancement/scale-value.mjs",
+      "limit": "All six native ScaleValue types, per-property inheritance, bounded modified dice, numeric/die subfields and ASCII fallback identifiers. Unqualified transliteration/formulas remain explicit."
+    },
+    {
+      "id": "B5",
+      "group": "Class, species and casting",
+      "capability": "Full/half/third and multiclass spell slots",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/classes/casting-progression.ts",
+        "src/rules/shared/casting.ts"
+      ],
+      "native": "module/documents/actor/actor.mjs: _prepareSpellcasting",
+      "limit": ""
+    },
+    {
+      "id": "B6",
+      "group": "Class, species and casting",
+      "capability": "Pact progression and independent slot pool",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/classes/casting-progression.ts",
+        "src/rules/shared/casting.ts"
+      ],
+      "native": "module/documents/actor/actor.mjs: _prepareSpellcasting",
+      "limit": ""
+    },
+    {
+      "id": "B7",
+      "group": "Class, species and casting",
+      "capability": "Spell origin, casting ability and preparation limits",
+      "status": "partial",
+      "credit": 0.5,
+      "module": [
+        "src/rules/shared/casting.ts"
+      ],
+      "native": "module/data/item/spell.mjs",
+      "limit": "Five built-in methods recognized; ordinary owned links, overrides and preparation counts work. Remaining prepared references and cached Cast-origin interactions are not comprehensively qualified."
+    },
+    {
+      "id": "B8",
+      "group": "Class, species and casting",
+      "capability": "Class/species-specific feature mechanics",
+      "status": "partial",
+      "credit": 0.5,
+      "module": [
+        "src/rules/classes/shared.ts",
+        "src/rules/species/shared.ts",
+        "src/rules/activities/evaluate.ts"
+      ],
+      "native": "module/data/item/feat.mjs; module/documents/activity/mixin.mjs",
+      "limit": "Generic owned activities/scales and selected native flags work; no feature-by-feature completion inventory. 12 class and15 species wrappers are not independent feature implementations."
+    },
+    {
+      "id": "C1",
+      "group": "Checks and roll calculations",
+      "capability": "Ability checks and saving throws",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/checks.ts"
+      ],
+      "native": "module/documents/actor/actor.mjs: rollAbilityCheck, rollSavingThrow",
+      "limit": ""
+    },
+    {
+      "id": "C2",
+      "group": "Checks and roll calculations",
+      "capability": "Skill/tool, alternate ability and combined training",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/checks.ts",
+        "src/rules/shared/rolls.ts"
+      ],
+      "native": "module/documents/actor/actor.mjs: #rollSkillTool; module/data/actor/templates/common.mjs: calculateSkillToolProficiency",
+      "limit": ""
+    },
+    {
+      "id": "C3",
+      "group": "Checks and roll calculations",
+      "capability": "Passive checks and travel-pace modifiers",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/checks.ts"
+      ],
+      "native": "module/data/actor/templates/creature.mjs: prepareSkill; module/config.mjs: skills",
+      "limit": ""
+    },
+    {
+      "id": "C4",
+      "group": "Checks and roll calculations",
+      "capability": "Initiative, fixed score and tie-breaker",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/checks.ts",
+        "src/rules/shared/rolls.ts"
+      ],
+      "native": "module/documents/actor/actor.mjs: getInitiativeRollConfig",
+      "limit": ""
+    },
+    {
+      "id": "C5",
+      "group": "Checks and roll calculations",
+      "capability": "D20 advantage, limits, Lucky and eligible Accuracy",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/d20.ts",
+        "src/rules/shared/modes.ts"
+      ],
+      "native": "module/documents/actor/actor.mjs: #rollD20Test",
+      "limit": ""
+    },
+    {
+      "id": "C6",
+      "group": "Checks and roll calculations",
+      "capability": "Proficiency-dice variants",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/d20.ts",
+        "src/tests/rules-d20.test.ts"
+      ],
+      "native": "module/documents/actor/proficiency.mjs",
+      "limit": "Native ordinary/half/fractional proficiency coefficients and bounded custom integer die sizes. Exact fractional terms pass to the SDK; native Foundry14 grammar and DiceTerm evaluation inspected."
+    },
+    {
+      "id": "C7",
+      "group": "Checks and roll calculations",
+      "capability": "Spell attack and activity DC calculation",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/casting.ts",
+        "src/rules/activities/evaluate.ts"
+      ],
+      "native": "module/data/activity/save-data.mjs; module/data/activity/check-data.mjs",
+      "limit": "DC calculation only; applying target saves is counted separately."
+    },
+    {
+      "id": "C8",
+      "group": "Checks and roll calculations",
+      "capability": "General formula and dice-expression execution",
+      "status": "partial",
+      "credit": 0.5,
+      "module": [
+        "src/rules/activities/formulas.ts",
+        "src/rules/shared/dice-expression.ts"
+      ],
+      "native": "module/documents/actor/actor.mjs: getRollData; module/documents/activity/mixin.mjs",
+      "limit": "Bounded arithmetic functions, keep/drop, one-pass rerolls and min/max dice supported. Recursive explosions, pools, arbitrary scripts and unqualified references remain gaps."
+    },
+    {
+      "id": "D1",
+      "group": "Equipment and inventory",
+      "capability": "Owned item fields, descriptions and artwork",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/items/shared.ts",
+        "src/rules/evaluate.ts"
+      ],
+      "native": "module/data/item/templates/item-description.mjs",
+      "limit": ""
+    },
+    {
+      "id": "D2",
+      "group": "Equipment and inventory",
+      "capability": "Quantity, equipment and attunement controls",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/controls.ts"
+      ],
+      "native": "module/data/item/equipment.mjs",
+      "limit": "Manual owned-item controls; native attunement use hooks are not implied."
+    },
+    {
+      "id": "D3",
+      "group": "Equipment and inventory",
+      "capability": "Nested weight, currencies and capacity thresholds",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/physical.ts"
+      ],
+      "native": "module/data/actor/templates/attributes.mjs: prepareEncumbrance",
+      "limit": "Calculation only; automatic encumbrance conditions counted under lifecycle gaps."
+    },
+    {
+      "id": "D4",
+      "group": "Equipment and inventory",
+      "capability": "Container counts, capacity and weightless contents",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/physical.ts",
+        "src/rules/items/containers/capacity.ts"
+      ],
+      "native": "module/data/item/container.mjs",
+      "limit": ""
+    },
+    {
+      "id": "D5",
+      "group": "Equipment and inventory",
+      "capability": "Move owned items among containers",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/inventory.ts",
+        "src/server/commands/inventory.ts"
+      ],
+      "native": "module/data/item/container.mjs",
+      "limit": ""
+    },
+    {
+      "id": "D6",
+      "group": "Equipment and inventory",
+      "capability": "Native-style add/import/create/remove item workflow",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/server/commands/inventory-items.ts",
+        "src/ui/components/modals/CatalogInventoryModal.tsx",
+        "src/tests/rules-inventory-items.test.ts"
+      ],
+      "native": "module/applications/actor/character-sheet.mjs",
+      "limit": "Active controls import authorized native physical items, create simple loot, edit name/quantity and remove items while preserving contents. Does not include a full arbitrary native Item editor or drag/drop presentation. Dependency-bound copies require native handling."
+    },
+    {
+      "id": "D7",
+      "group": "Equipment and inventory",
+      "capability": "Give/trade items between characters",
+      "status": "partial",
+      "credit": 0.5,
+      "module": [
+        "src/server/commands/inventory-transfer.ts",
+        "src/tests/rules-inventory-transfer.test.ts"
+      ],
+      "native": "module/documents/item.mjs",
+      "limit": "Partial/whole stacks between two caller-owned characters; acknowledged copy precedes source reduction. Nonempty containers, unowned-recipient requests and bilateral trading remain outside this workflow. Dependency-bound copies require native handling."
+    },
+    {
+      "id": "E1",
+      "group": "Actions and health",
+      "capability": "Weapon/spell attack roll profiles",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/activities/attack.ts"
+      ],
+      "native": "module/documents/activity/attack.mjs",
+      "limit": "Roll only; hit resolution and target effects separate."
+    },
+    {
+      "id": "E2",
+      "group": "Actions and health",
+      "capability": "Versatile/offhand/thrown and ammunition choices",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/activities/weapon-modes.ts",
+        "src/rules/activities/ammunition.ts"
+      ],
+      "native": "module/data/activity/attack-data.mjs",
+      "limit": ""
+    },
+    {
+      "id": "E3",
+      "group": "Actions and health",
+      "capability": "Damage and healing roll parts",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/activities/evaluate.ts"
+      ],
+      "native": "module/documents/activity/damage.mjs; module/documents/activity/heal.mjs",
+      "limit": ""
+    },
+    {
+      "id": "E4",
+      "group": "Actions and health",
+      "capability": "Critical, cantrip and cast-level scaling",
+      "status": "partial",
+      "credit": 0.5,
+      "module": [
+        "src/rules/activities/formulas.ts",
+        "src/rules/activities/evaluate.ts"
+      ],
+      "native": "module/data/activity/base-activity.mjs; module/data/activity/attack-data.mjs",
+      "limit": "Modified dice criticals duplicate terms; top-level scaling preserves modifier counts and groups. Extended roll syntax and advanced scaling choices remain incomplete."
+    },
+    {
+      "id": "E5",
+      "group": "Actions and health",
+      "capability": "Utility activity formula rolls",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/activities/evaluate.ts"
+      ],
+      "native": "module/documents/activity/utility.mjs",
+      "limit": ""
+    },
+    {
+      "id": "E6",
+      "group": "Actions and health",
+      "capability": "Native check/save activity target workflow",
+      "status": "partial",
+      "credit": 0.5,
+      "module": [
+        "src/rules/activities/evaluate.ts"
+      ],
+      "native": "module/documents/activity/check.mjs; module/documents/activity/save.mjs",
+      "limit": "DC/target metadata and damage readable; target actor roll requests, outcomes and application not implemented."
+    },
+    {
+      "id": "E7",
+      "group": "Actions and health",
+      "capability": "Typed damage/healing application and consequences",
+      "status": "partial",
+      "credit": 0.5,
+      "module": [
+        "src/rules/shared/damage.ts"
+      ],
+      "native": "module/documents/actor/actor.mjs: calculateDamage, applyDamage",
+      "limit": "Typed HP/temp/max/threshold and defenses supported. Native applyDamage itself does not automate damage-at-zero failures or massive damage. Native post-update concentration and in-combat downed/bloodied/prone lifecycle remain incomplete; see F7/G9/I2."
+    },
+    {
+      "id": "E8",
+      "group": "Actions and health",
+      "capability": "Death-save outcomes and counters",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/death-save.ts",
+        "src/server/commands/death-save.ts"
+      ],
+      "native": "module/data/actor/templates/attributes.mjs: applyDeathSaveResult",
+      "limit": "The save itself, not every downstream status/concentration side effect."
+    },
+    {
+      "id": "F1",
+      "group": "Resources and rests",
+      "capability": "Manual HP, inspiration, XP, currency and use counters",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/controls.ts"
+      ],
+      "native": "module/applications/actor/character-sheet.mjs",
+      "limit": ""
+    },
+    {
+      "id": "F2",
+      "group": "Resources and rests",
+      "capability": "Slot counters and prepared-spell controls",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/casting.ts",
+        "src/rules/shared/controls.ts"
+      ],
+      "native": "module/data/item/spell.mjs; module/documents/actor/actor.mjs: _prepareSpellcasting",
+      "limit": ""
+    },
+    {
+      "id": "F3",
+      "group": "Resources and rests",
+      "capability": "Reviewed resource spending",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/activities/consumption.ts",
+        "src/server/commands/consumption.ts"
+      ],
+      "native": "module/documents/activity/mixin.mjs",
+      "limit": "Common character activity/item/material/attribute/slot/hit-die costs; not vehicle/legendary/crew or custom types."
+    },
+    {
+      "id": "F4",
+      "group": "Resources and rests",
+      "capability": "Short/long and calendar-resource recovery",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/recovery.ts"
+      ],
+      "native": "module/documents/actor/actor.mjs: _rest",
+      "limit": "Successful-rest utility; ordinary/epic/gritty settings and bounded recovery formulas."
+    },
+    {
+      "id": "F5",
+      "group": "Resources and rests",
+      "capability": "Hit-die healing and pool spending",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/shared/hit-die.ts"
+      ],
+      "native": "module/documents/actor/actor.mjs: rollHitDie",
+      "limit": ""
+    },
+    {
+      "id": "F6",
+      "group": "Resources and rests",
+      "capability": "Rest-event effect/dependent expiry",
+      "status": "partial",
+      "credit": 0.5,
+      "module": [
+        "src/rules/shared/rest-expiry.ts",
+        "src/server/commands/recovery.ts"
+      ],
+      "native": "module/documents/actor/actor.mjs: _rest; module/documents/active-effect.mjs: getDependents",
+      "limit": "Stored actor-owned effect/item/activity graphs supported; external/runtime-only dependents excluded."
+    },
+    {
+      "id": "F7",
+      "group": "Resources and rests",
+      "capability": "Concentration check and lifecycle",
+      "status": "partial",
+      "credit": 0.5,
+      "module": [
+        "src/rules/shared/session.ts"
+      ],
+      "native": "module/documents/actor/actor.mjs: beginConcentrating, endConcentration, challengeConcentration",
+      "limit": "Check available; starting/stopping dependent effects and automatic damage challenges not complete."
+    },
+    {
+      "id": "G1",
+      "group": "Effects and preparation",
+      "capability": "Initial numeric actor effects",
+      "status": "partial",
+      "credit": 0.5,
+      "module": [
+        "src/rules/effects/numeric.ts",
+        "src/rules/effects/numeric-targets.ts"
+      ],
+      "native": "module/documents/actor/actor.mjs: applyActiveEffects",
+      "limit": "Registered targets only; registry is not whole native schema coverage."
+    },
+    {
+      "id": "G2",
+      "group": "Effects and preparation",
+      "capability": "Initial formula, Set and Boolean effects",
+      "status": "partial",
+      "credit": 0.5,
+      "module": [
+        "src/rules/effects/project.ts"
+      ],
+      "native": "module/documents/active-effect.mjs: applyChange",
+      "limit": "Mapped initial formula/Set/Boolean families; new final Boolean feature flags preserve cached-vs-live consumers. Not arbitrary native fields or scripts."
+    },
+    {
+      "id": "G3",
+      "group": "Effects and preparation",
+      "capability": "Final numeric prepared-field composition",
+      "status": "partial",
+      "credit": 0.5,
+      "module": [
+        "src/rules/effects/final.ts"
+      ],
+      "native": "module/documents/actor/actor.mjs: prepareDerivedData",
+      "limit": "Mapped HP/check/AC/movement/sense/training fields; unregistered targets still unresolved."
+    },
+    {
+      "id": "G4",
+      "group": "Effects and preparation",
+      "capability": "Final retained and live formula composition",
+      "status": "partial",
+      "credit": 0.5,
+      "module": [
+        "src/rules/effects/final-formulas.ts",
+        "src/rules/shared/phase-values.ts"
+      ],
+      "native": "module/documents/active-effect.mjs: applyChange",
+      "limit": "Registered formulas and bounded dependency resolution, not all native references."
+    },
+    {
+      "id": "G5",
+      "group": "Effects and preparation",
+      "capability": "Final defense/training/language/AC sets",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/effects/final-traits.ts"
+      ],
+      "native": "module/data/actor/templates/traits.mjs: prepareResistImmune",
+      "limit": "Named family coverage; not a claim about every SetField in the system."
+    },
+    {
+      "id": "G6",
+      "group": "Effects and preparation",
+      "capability": "Initial/final roll mode and bound composition",
+      "status": "implemented",
+      "credit": 1,
+      "module": [
+        "src/rules/effects/final-modes.ts",
+        "src/rules/effects/roll-targets.ts"
+      ],
+      "native": "module/documents/active-effect.mjs: applyChange",
+      "limit": ""
+    },
+    {
+      "id": "G7",
+      "group": "Effects and preparation",
+      "capability": "Permanent item enchantment fields",
+      "status": "partial",
+      "credit": 0.5,
+      "module": [
+        "src/rules/effects/items.ts"
+      ],
+      "native": "module/data/active-effect/enchantment.mjs",
+      "limit": "Added native attunement, weight, denomination, use-limit and activity attack/DC fields. JSON schema overrides, remaining native item fields and timed application remain incomplete."
+    },
+    {
+      "id": "G8",
+      "group": "Effects and preparation",
+      "capability": "Conditional roll rules and qualified predicates",
+      "status": "partial",
+      "credit": 0.5,
+      "module": [
+        "src/rules/effects/predicates.ts",
+        "src/rules/effects/item-predicates.ts",
+        "src/rules/effects/roll-rules.ts",
+        "src/rules/effects/replacement.ts"
+      ],
+      "native": "module/documents/active-effect.mjs: getReplacementData, getRuleConditionData, forApplication",
+      "limit": "Self/owning-item/roll and substituted origin values; derived item/scaling/target/cross-actor inputs incomplete."
+    },
+    {
+      "id": "G9",
+      "group": "Effects and preparation",
+      "capability": "Timed and combat-turn effect lifecycle",
+      "status": "missing",
+      "credit": 0,
+      "module": [
+        "src/rules/effects/plan.ts"
+      ],
+      "native": "module/documents/active-effect.mjs: _prepareDuration",
+      "limit": "Needs authoritative world-time/combat inputs; explicitly deferred host work."
+    },
+    {
+      "id": "G10",
+      "group": "Effects and preparation",
+      "capability": "Existing transformation/original-actor merges",
+      "status": "missing",
+      "credit": 0,
+      "module": [
+        "src/rules/effects/project.ts"
+      ],
+      "native": "module/documents/actor/actor.mjs: getOriginalStats",
+      "limit": "Cached sync preparation lacks original actor and its revision; host dependency design needed."
+    },
+    {
+      "id": "H1",
+      "group": "Other native activity types",
+      "capability": "Cast activity execution",
+      "status": "missing",
+      "credit": 0,
+      "module": [
+        "src/rules/activities/evaluate.ts"
+      ],
+      "native": "module/documents/activity/cast.mjs",
+      "limit": "Generic source/cost inspection is not execution of this activity. Implementation may require workflow/context design; not all seven are proven SDK blockers."
+    },
+    {
+      "id": "H2",
+      "group": "Other native activity types",
+      "capability": "Enchant activity execution",
+      "status": "missing",
+      "credit": 0,
+      "module": [
+        "src/rules/activities/evaluate.ts"
+      ],
+      "native": "module/documents/activity/enchant.mjs",
+      "limit": "Generic source/cost inspection is not execution of this activity. Implementation may require workflow/context design; not all seven are proven SDK blockers."
+    },
+    {
+      "id": "H3",
+      "group": "Other native activity types",
+      "capability": "Forward activity execution",
+      "status": "partial",
+      "credit": 0.5,
+      "module": [
+        "src/rules/activities/forward.ts",
+        "src/tests/rules-forward.test.ts"
+      ],
+      "native": "module/documents/activity/forward.mjs",
+      "limit": "Direct and chained same-item forwarding expose supported leaf rolls and outer-cause costs. Cycles/missing targets reject. Linked Cast and other unimplemented leaf-use workflows remain unavailable."
+    },
+    {
+      "id": "H4",
+      "group": "Other native activity types",
+      "capability": "Order activity execution",
+      "status": "missing",
+      "credit": 0,
+      "module": [
+        "src/rules/activities/evaluate.ts"
+      ],
+      "native": "module/documents/activity/order.mjs",
+      "limit": "Generic source/cost inspection is not execution of this activity. Implementation may require workflow/context design; not all seven are proven SDK blockers."
+    },
+    {
+      "id": "H5",
+      "group": "Other native activity types",
+      "capability": "Summon activity execution",
+      "status": "missing",
+      "credit": 0,
+      "module": [
+        "src/rules/activities/evaluate.ts"
+      ],
+      "native": "module/documents/activity/summon.mjs",
+      "limit": "Generic source/cost inspection is not execution of this activity. Implementation may require workflow/context design; not all seven are proven SDK blockers."
+    },
+    {
+      "id": "H6",
+      "group": "Other native activity types",
+      "capability": "Teleport activity execution",
+      "status": "missing",
+      "credit": 0,
+      "module": [
+        "src/rules/activities/evaluate.ts"
+      ],
+      "native": "module/documents/activity/teleport.mjs",
+      "limit": "Generic source/cost inspection is not execution of this activity. Implementation may require workflow/context design; not all seven are proven SDK blockers."
+    },
+    {
+      "id": "H7",
+      "group": "Other native activity types",
+      "capability": "Transform activity execution",
+      "status": "missing",
+      "credit": 0,
+      "module": [
+        "src/rules/activities/evaluate.ts"
+      ],
+      "native": "module/documents/activity/transform.mjs",
+      "limit": "Generic source/cost inspection is not execution of this activity. Implementation may require workflow/context design; not all seven are proven SDK blockers."
+    },
+    {
+      "id": "I1",
+      "group": "Character lifecycle",
+      "capability": "Character creation and applying advancement choices",
+      "status": "missing",
+      "credit": 0,
+      "module": [
+        "src/rules/shared/operations.ts"
+      ],
+      "native": "module/documents/advancement/item-choice.mjs; module/documents/advancement/item-grant.mjs",
+      "limit": "Parked earlier lifecycle implementation is not an active accepted catalog workflow."
+    },
+    {
+      "id": "I2",
+      "group": "Character lifecycle",
+      "capability": "Level-up/rebuild and automatic derived status lifecycle",
+      "status": "missing",
+      "credit": 0,
+      "module": [
+        "src/rules/shared/progression.ts",
+        "src/rules/shared/physical.ts"
+      ],
+      "native": "module/documents/actor/actor.mjs: updateBloodied, updateDowned, updateEncumbrance; module/documents/advancement/scale-value.mjs",
+      "limit": "Reading scales is not applying advancement; automatic statuses also retain integration gaps."
+    }
+  ],
+  "baseline": "2026-11-29-capability-coverage.json",
+  "moduleState": "Uncommitted coverage implementation on feat/adr-0001-character-lifecycle; moduleHead is the base, not the implementation commit.",
+  "implementationFiles": {
+    "src/rules/README.md": "47a88de26d423ccfaa44a129a06e37537bb7689074e39d89c36ab4e011ed5baf",
+    "src/rules/activities/consumption.ts": "dbbeb4aa8e844f7f00eefd769f897ae86ac1ce1e85a5ba36f885b938aa054c1f",
+    "src/rules/activities/evaluate.ts": "3f986d645cb1b6ebe0cfb35a86e0e2f0f6df943a8066eb98eaccee322119a109",
+    "src/rules/activities/formulas.ts": "9534aaaa750acdedd716e3c8226c8475e67bf24ce115cf6971a6aef416339966",
+    "src/rules/activities/forward.ts": "990be3587649fc34608def5efe27d0fcb25cf95f340c4d0f5d6580f9dac83c3b",
+    "src/rules/activities/weapon-modes.ts": "35c443b91226d16f29c51cef4ce0c35c8b2bcdbf58bce8c96b8e8fdc88fb299f",
+    "src/rules/effects/final-flags.ts": "1ccdf6803fa7862afd9a9801f8cebffcefa7cfb854841889587c0b2bd29f2720",
+    "src/rules/effects/final.ts": "d442d5b3f4a1b472c19a3f0ad35f6fe437c6ce8d56990df3acc03ada58fa1192",
+    "src/rules/effects/items.ts": "2caae01facb5c4457e5bf07ab4137521c78b427f6a826a94bc54fc5eee472461",
+    "src/rules/evaluate.ts": "490aa746af828451e40d928200024c9d179e6075f9d69e53e6d043098e47a309",
+    "src/rules/shared/context.ts": "6c62dba37a3d796d5bfbb8c2e576e3d852e81cdc17d62ea4d1b6d9b41bedb1a2",
+    "src/rules/shared/d20.ts": "cffca2287800dda7d333ee024db490cfdc0fb5fd1435b66ce825dde7cf144fe0",
+    "src/rules/shared/dice-expression.ts": "fd373439f50e699985fb763c4333389f1d92034504dea256f1ea0ee181302164",
+    "src/rules/shared/identifiers.ts": "249033aaa4d959be24ac87546fe182640194dfd5f3c1b25d263e20fd2caf99f4",
+    "src/rules/shared/inventory.ts": "619d680a5b32545f5f5007b37412c4ffaa4aba5184b4af2c74aee60f306f976b",
+    "src/rules/shared/normalize.ts": "edc37d39936f3f063fa66d2d5270e1baf508422bbe9fc7a812ba6394e8ddaa53",
+    "src/rules/shared/progression.ts": "031ac4b3548d46713db270d6adc934610581419b477946bbb06cdb5d7ab7192f",
+    "src/rules/shared/rolls.ts": "b54e6024bacaa7c890d230138159d7dd8eb32d30331d6eb8c2ec54b17a14fa6b",
+    "src/rules/shared/session.ts": "d23c42ebbd2d975e6a84d2ceeb4e145d5295814b08dea36c87319665c3076cc7",
+    "src/server/commands/inventory-items.ts": "73235bb6b4577eab531334ecc2705d0150f719fbf3edcd245b6cf33d0e2e476c",
+    "src/server/commands/inventory-transfer.ts": "b2707ba883ce2230b3f835b509172b29ad85aa1a8ad233814e1ee34fb83c4f7a",
+    "src/server/content/catalog.ts": "7c71ebea6890be98b496936f8f231710fb2fcf637755992bb1bd1d2f8f8d4d29",
+    "src/server/routes/content.ts": "891fe577e744bbc76dc800130ae4196b0ed3475e3ee6d254474c1239e25735f4",
+    "src/server/routes/inventory.ts": "162c2bc2904a5769fc71580f32d501436accf49dcff3f27afcd17604a28a4e6f",
+    "src/tests/rules-catalog.test.ts": "3eda6c428d8d922c1d4c3e9cb9c9ddef3ceab149084eded8075800ce58f930dd",
+    "src/tests/rules-d20.test.ts": "faae5bc0f58af35579cf0486e00db5203e9e7d95d3b2e0d180b3d5661b5e4657",
+    "src/tests/rules-dice-expressions.test.ts": "e42891c8c6331d8c6e5a34aef4e4e2ce310c8e192b5557a088cd1d370603ef35",
+    "src/tests/rules-final-flags.test.ts": "b1a04cb4c4d00bf41965a76b5e424f70cf0179873541bd8e52376f3bd90833b1",
+    "src/tests/rules-forward.test.ts": "9299ba12a6b2be039b87d5e754b1f86e6baaa1993e8e3e08672e4902383381ff",
+    "src/tests/rules-inventory-items.test.ts": "58ec89291855075880e5b15d200ec65b99ada4e15cb54b6fbd7af5bc74349440",
+    "src/tests/rules-inventory-transfer.test.ts": "ec10e11038346841cb5794c710cd0c13a741e0702c9ce36d7b42ddec4b991a8a",
+    "src/tests/rules-item-fields.test.ts": "2f5f8332211b4baddf8f5f053f12489abeff4dd77eb42f7802142163c2afb3d0",
+    "src/tests/rules-scale-types.test.ts": "9999ad58c0d8d31b852efc94461ee8f8c59a52142aefb6504769643ca6d05054",
+    "src/tests/rules-scaling.test.ts": "b420ded134cb8d90e846f4ccb65fb895b88394985c9c8dcd13ae7370d8ba4909",
+    "src/ui/components/layout/CatalogView.tsx": "58bded278ddcab3dfabc106c6a4fb72c5b7fee486894dfb327204a5746d7f11e",
+    "src/ui/components/modals/CatalogInventoryModal.tsx": "f21d205026b2e9977c3ee708c0b13d668d76dd35b0749fdbe0d7b308ccaacaa9",
+    "src/ui/components/shared/useCharacterOperation.ts": "1bf0d452ada39eca88fbde7ef33d86720b19b49ecac66234049fea64ba57ac09"
+  },
+  "verification": {
+    "catalogSuites": 55,
+    "typecheckedFiles": 518,
+    "browserWidths": [
+      360,
+      820,
+      1280
+    ],
+    "browserScope": "Isolated mocked SDK, all six inventory controls and both-actor refresh; no Foundry integration acceptance.",
+    "nativeExecution": "Not rerun; prior Krusky/Zanna core-value evidence remains historical."
+  },
+  "corrections": [
+    "E7 baseline over-attributed damage-at-zero and massive-damage automation to native applyDamage; source inspection corrected this without awarding additional credit.",
+    "C6 now explicitly supports fractional native proficiency counts; general fractional custom-damage terms remain out of scope.",
+    "A failing spell-enchantment fixture exposed explicit empty save.dc.calculation being treated as missing; the shared activity builder now preserves the fixed DC formula."
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "methods": [
+    "BaseAttackActivityData.defineSchema/prepareFinalData",
+    "BaseCheckActivityData.defineSchema",
+    "BaseSaveActivityData.defineSchema/ability/prepareFinalData",
+    "FormulaField._applyChangeAdd"
+  ],
+  "method": "Installed methods executed offline. Constructors record schema options; prepared ability DC15 and constant formula simplification are supplied. Attack final label/roll collaborators are placeholders; only base-part insertion and save DC are asserted. No native dice, documents or browser acceptance.",
+  "schema": {
+    "threshold": {
+      "integer": true,
+      "positive": true
+    },
+    "includeBase": {
+      "initial": true
+    },
+    "saveBonus": {
+      "deterministic": true,
+      "persisted": false
+    },
+    "checkAssociated": true,
+    "saveAbilities": true
+  },
+  "save": {
+    "bonus": "2",
+    "dc": 17
+  },
+  "baseDamage": [
+    {
+      "includeBase": true,
+      "count": 1
+    },
+    {
+      "includeBase": false,
+      "count": 0
+    }
+  ]
+}

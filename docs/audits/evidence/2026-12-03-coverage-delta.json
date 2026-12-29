@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-03",
+  "moduleHead": "ac00989",
+  "nativeVersion": "6.1.2",
+  "baseline": "2026-11-30-resumed-coverage.json",
+  "method": "Targeted reassessment of changed condition/application/recovery paths and one corrected scope exclusion. Not a new full-system parity audit. Existing broad category credit is not increased for subfeature fixes or test totals.",
+  "checkpoints": [
+    "502d3ed",
+    "2c23f11",
+    "d38d3fd",
+    "ac00989"
+  ],
+  "covered": [
+    {
+      "ids": [
+        "A8",
+        "B8",
+        "E6",
+        "H7"
+      ],
+      "change": "Sixteen independent native presets: eleven ordinary binary, initial-level Exhaustion and four concentration-qualified Incapacitated/Paralyzed/Petrified/Stunned presets. Raw Unconscious base profiles retain independent Prone creation. Activity effects and configured forms share table, previews and existing journals.",
+      "remaining": "Explicit Unconscious cascade and Dead presets; conditional/custom riders, timed/concentration/dependency workflows; native live write acceptance."
+    },
+    {
+      "ids": [
+        "A8",
+        "F4"
+      ],
+      "change": "Native 16-character Exhaustion identity now serves creation, canonical formula lookup and long-rest reduction/removal. Older fixtures repeated a wrong 17-character ID; real-ID regression failed before correction.",
+      "remaining": "No stored-data migration, native operator acceptance or broader automatic condition lifecycle implied."
+    },
+    {
+      "ids": [
+        "A8",
+        "F7",
+        "G8"
+      ],
+      "change": "Constant native condition filters qualify concentration count; nonconstant/timed/hidden providers and changing capacity remain unavailable. Incapacitating applications that change capacity are rejected before any write.",
+      "remaining": "Ending active concentration, external/synthetic dependencies and unknown applicability still need separate handling."
+    }
+  ],
+  "scopeCorrection": {
+    "id": "H4",
+    "previousClaim": "Native Order sends token control/companion commands; deferred VTT orchestration.",
+    "verifiedBehavior": "OrderActivity manages Bastion facilities: build, craft/harvest, enlarge, trade and progress/cost configuration. It is not token-control/companion command orchestration.",
+    "sources": [
+      "module/documents/activity/order.mjs",
+      "module/data/activity/order-data.mjs"
+    ],
+    "sourceSha256": {
+      "order.mjs": "a9f2325620839c0d5be80451a61513938227b9f74e4664ff59ad52af514623b0",
+      "order-data.mjs": "94f76bbc7633c484b26c90c8796a29fb9e30119705a386f9eaa66c0b0e5634f4"
+    },
+    "disposition": "Deferred by explicit user direction on2026-12-03 as DND-BASTION-01. Outside current character-sheet coverage and not a UI/closeout prerequisite; future value remains undecided. Reconsider only when selected, using existing Foundry D&D facilities/OrderActivity as the initial reference.",
+    "ifSeparateLaterFeature": {
+      "activeFamilies": 59,
+      "implemented": 39,
+      "partial": 19,
+      "missing": 1,
+      "midpoint": 82.2
+    },
+    "ifIncludedNow": {
+      "activeFamilies": 60,
+      "implemented": 39,
+      "partial": 19,
+      "missing": 2,
+      "midpoint": 80.8
+    },
+    "previousDisposition": "Unimplemented; user scope clarification requested. Do not reuse the incorrect VTT rationale or count it as implemented.",
+    "decisionReference": "docs/adr/0004-data-driven-character-rules.md#bastion-scope--december3",
+    "selectedAssessment": "ifSeparateLaterFeature"
+  },
+  "remainingWork": [
+    "Advanced predicates/formulas and effect fields",
+    "Target response/application workflows",
+    "Active concentration and external dependent cleanup",
+    "Complete item-enchantment rider workflows",
+    "Creature summon/transform preparation and application"
+  ],
+  "hostOrPreviouslyDeferred": [
+    "Clock/combat preparation context and invalidation",
+    "Scene and synthetic/original-actor integration",
+    "Automatic time/combat lifecycle",
+    "Creation/advancement/rebuild",
+    "Inventory recovery UX and broader visual refinement",
+    "Bastion facility management (DND-BASTION-01 / H4), explicitly user-deferred; no implementation credit"
+  ],
+  "validation": {
+    "d38d3fd": "84 module suites, 9 tooling suites, 540-file typing, isolated contract/package validation; no live native acceptance.",
+    "ac00989": "Three affected suites, 540-file typing and177 local documentation links; full/package results belong to preceding checkpoint."
+  },
+  "implementationFiles": {
+    "src/rules/effects/condition-presets.ts": "241fd5f0edf679e094fa68808624cff7a3f916a04f248810214956372fc15984",
+    "src/rules/effects/status-riders.ts": "7a46dc5ffce3f34a953c7cd06f82acc8b1d2b9fa21277c09900c21c5fd4f388c",
+    "src/rules/effects/permanent.ts": "149bfb2aea5f74869580a6ab9d049dd1575c99b0a766b32c9dbb68aa87e633a3",
+    "src/rules/shared/conditions.ts": "8cb714974cc7184c9713d77c7c9b354193286565b3fc32ed10476a6b45f793b0",
+    "src/rules/shared/recovery.ts": "5b81ad224f7c787f03c1e4abb703a729c260727fbf409b9dc7af0e91a7d49180",
+    "src/rules/activities/forms.ts": "9890dff44fc3d7a7de2b7cd528355613689593da213bdcab71fd733f58b8ddfa",
+    "src/rules/activities/effect-application.ts": "040c82df7c2931adcf2e5d920d252990b92bfe48011d5b5d38693fe9198cdf9a"
+  },
+  "readyForCoverageCloseout": false
+}

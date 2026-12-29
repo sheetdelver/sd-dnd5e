@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "moduleBase": "45a3848",
+  "method": "Offline mapping diagnostic over copied native non-enchantment effect rows. Each candidate was enabled as a separate Actor effect on a synthetic level20 Fighter with its source item. Profiles with nonzero numeric duration entries were skipped. This deliberately does not simulate correct class acquisition, source application, target selection or native effect outcomes. Zero issues is not a passing feature test. No live Foundry access or source mutation.",
+  "probeSha256": "cd3b37984d714d8ff9214c54e0323e1ac129d22879e78c3f908eba42fc3c4103",
+  "before": {
+    "profiles": 306,
+    "exceptions": [],
+    "flaggedProfiles": [
+      {
+        "pack": "classes24",
+        "owner": "Divine Order: Thaumaturge",
+        "effect": "Thaumaturge",
+        "id": "7fucT9vgkryEEoxI",
+        "issues": [
+          "system.scale.cleric.cantrips-known.value: Target rule is not mapped yet."
+        ]
+      },
+      {
+        "pack": "classes24",
+        "owner": "Primal Order: Magician",
+        "effect": "Magician Checks & Cantrip",
+        "id": "IqjrvuQ2ORv65hxB",
+        "issues": [
+          "system.scale.druid.cantrips-known.value: Target rule is not mapped yet."
+        ]
+      },
+      {
+        "pack": "classes24",
+        "owner": "Arid Land",
+        "effect": "Nature's Ward: Arid",
+        "id": "VY9krQjxNNVHcdyN",
+        "issues": [
+          "system.traits.dr.value: Effect condition requires a prepared rule snapshot."
+        ]
+      },
+      {
+        "pack": "classes24",
+        "owner": "Polar Land",
+        "effect": "Nature's Ward: Polar",
+        "id": "n8mNpKpvixE4tmtv",
+        "issues": [
+          "system.traits.dr.value: Effect condition requires a prepared rule snapshot."
+        ]
+      },
+      {
+        "pack": "classes24",
+        "owner": "Temperate Land",
+        "effect": "Nature's Ward: Temperate",
+        "id": "rfHt5AtvIIHEXs0M",
+        "issues": [
+          "system.traits.dr.value: Effect condition requires a prepared rule snapshot."
+        ]
+      },
+      {
+        "pack": "classes24",
+        "owner": "Tropical Land",
+        "effect": "Nature's Ward: Tropical",
+        "id": "GLGBXj8MomiWXIlu",
+        "issues": [
+          "system.traits.dr.value: Effect condition requires a prepared rule snapshot."
+        ]
+      },
+      {
+        "pack": "classes24",
+        "owner": "Aura of Protection",
+        "effect": "Protected",
+        "id": "WOJ5r71FCDRmElea",
+        "issues": [
+          "system.rolls.ability.save.bonus: Origin replacement context needed."
+        ]
+      },
+      {
+        "pack": "classes24",
+        "owner": "Sacred Weapon",
+        "effect": "Sacred Weapon Light",
+        "id": "8uzTs90613ZVnU0w",
+        "issues": [
+          "token.light.bright: Target rule is not mapped yet.",
+          "token.light.dim: Target rule is not mapped yet."
+        ]
+      }
+    ]
+  },
+  "after": {
+    "profiles": 306,
+    "exceptions": [],
+    "flaggedProfiles": [
+      {
+        "pack": "classes24",
+        "owner": "Divine Order: Thaumaturge",
+        "effect": "Thaumaturge",
+        "id": "7fucT9vgkryEEoxI",
+        "issues": [
+          "system.scale.cleric.cantrips-known.value: Target rule is not mapped yet."
+        ]
+      },
+      {
+        "pack": "classes24",
+        "owner": "Primal Order: Magician",
+        "effect": "Magician Checks & Cantrip",
+        "id": "IqjrvuQ2ORv65hxB",
+        "issues": [
+          "system.scale.druid.cantrips-known.value: Target rule is not mapped yet."
+        ]
+      },
+      {
+        "pack": "classes24",
+        "owner": "Aura of Protection",
+        "effect": "Protected",
+        "id": "WOJ5r71FCDRmElea",
+        "issues": [
+          "system.rolls.ability.save.bonus: Origin replacement context needed."
+        ]
+      },
+      {
+        "pack": "classes24",
+        "owner": "Sacred Weapon",
+        "effect": "Sacred Weapon Light",
+        "id": "8uzTs90613ZVnU0w",
+        "issues": [
+          "token.light.bright: Target rule is not mapped yet.",
+          "token.light.dim: Target rule is not mapped yet."
+        ]
+      }
+    ]
+  },
+  "disposition": {
+    "Nature ward class conditions": "Confirmed module false block; absent classes now compare with native undefined semantics. Covered independently by installed Filter evidence and full shared-model regressions.",
+    "Cleric/Druid cantrip scales": "The synthetic Fighter has no referenced class advancement; no missing scale value is invented.",
+    "Aura of Protection": "Unapplied source template requests origin replacement; application-context substitution is a separate established path. This scan supplies no origin.",
+    "Sacred Weapon token lighting": "Scene/token behavior remains explicitly deferred host scope."
+  }
+}

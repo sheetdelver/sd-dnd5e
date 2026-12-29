@@ -41,13 +41,12 @@ export function run(): void {
 
     assert.equal(prepared._id, 'hero');
     assert.equal(prepared.id, 'hero');
-    assert.equal((prepared.derived.level as number), 3);
-    assert.equal((prepared.derived.hp as { value: number }).value, 17);
-    assert.deepEqual(prepared.categorizedItems?.weapons.map(item => item.name), ['Quarterstaff']);
-    assert.deepEqual(prepared.categorizedItems?.features.map(item => item.name), ['Wizard', 'Human']);
+    assert.notEqual((prepared.derived.lifecycle as any)?.status, 'supported', 'Missing world context stays unavailable');
+    assert.equal(new DnD5eAdapter().getRollData(prepared, 'skill', 'prc'), null);
+    assert.equal((source.system.attributes as any).hp.value,17,'Source HP remains unchanged');
     assert.equal(source.items[0].name, 'Wizard');
 
-    console.log('dnd5e prepared Actor parity: PASS');
+    console.log('Adapter identity, unavailable context and source preservation PASS');
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) run();

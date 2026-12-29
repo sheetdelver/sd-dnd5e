@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "methods": [
+    "UsesField.prepareData/recoverUses",
+    "ConsumptionTargetData._usesConsumption"
+  ],
+  "method": "Execute installed methods offline with prepared numeric formulas, constant costs/recovery rolls, schema-owned uses, Item identity and a short-rest period. Effect numeric/formula composition is independently covered by the numeric-wrapper oracle and existing formula tests. No Foundry connection or live write.",
+  "cases": [
+    {
+      "id": "item",
+      "prepared": {
+        "max": 7,
+        "spent": 3,
+        "value": 4
+      },
+      "consume": {
+        "spent": 4
+      },
+      "recovery": {
+        "updates": {
+          "spent": 1
+        },
+        "rolls": []
+      }
+    },
+    {
+      "id": "activity",
+      "prepared": {
+        "max": 4,
+        "spent": 2,
+        "value": 2
+      },
+      "consume": {
+        "spent": 3
+      },
+      "recovery": {
+        "updates": {
+          "spent": 0
+        },
+        "rolls": []
+      }
+    },
+    {
+      "id": "insufficient",
+      "prepared": {
+        "max": 2,
+        "spent": 2,
+        "value": 0
+      },
+      "consume": {
+        "error": "DND5E.CONSUMPTION.Warning.None"
+      },
+      "recovery": false
+    }
+  ],
+  "limits": "Registers spent counters and maximum formulas only for native ActivitiesTemplate item types and existing native activities. Does not infer resource pools on containers/loot/classes or custom activity types, run clocks, or invert effects to alter native source-write semantics."
+}

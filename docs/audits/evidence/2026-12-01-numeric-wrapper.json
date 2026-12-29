@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "foundryVersion": "14.371",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "fieldsSha256": "9d5091a667e5f407e105f6317d0cbd7146b050c5382983e123293b35d67425e8",
+  "methods": [
+    "ActiveEffect5e.applyChangeField",
+    "DataField add/override",
+    "NumberField subtract/multiply/upgrade/downgrade/_cleanType"
+  ],
+  "method": "Execute the installed D&D wrapper and native primitive field methods in an offline VM. Explicit dotted lookup, scalar replacement, bounded numeric arithmetic, schema options and superclass dispatch are collaborators. No native Roll parser, document persistence, hooks or live acceptance.",
+  "cases": [
+    {
+      "id": "bounded-range",
+      "field": "range",
+      "before": 20,
+      "operation": "add",
+      "delta": "10 <= 25",
+      "options": {
+        "min": 0
+      },
+      "value": 25
+    },
+    {
+      "id": "already-above",
+      "field": "range",
+      "before": 30,
+      "operation": "add",
+      "delta": "10 <= 25",
+      "options": {
+        "min": 0
+      },
+      "value": 30
+    },
+    {
+      "id": "bounded-quantity",
+      "field": "quantity",
+      "before": 5,
+      "operation": "subtract",
+      "delta": "4 >= 3",
+      "options": {
+        "min": 0,
+        "integer": true
+      },
+      "value": 3
+    },
+    {
+      "id": "already-below",
+      "field": "quantity",
+      "before": 2,
+      "operation": "subtract",
+      "delta": "4 >= 3",
+      "options": {
+        "min": 0,
+        "integer": true
+      },
+      "value": 2
+    },
+    {
+      "id": "empty-upgrade",
+      "field": "nullable range",
+      "before": null,
+      "operation": "upgrade",
+      "delta": -2,
+      "options": {
+        "min": 0
+      },
+      "value": 0
+    },
+    {
+      "id": "empty-downgrade",
+      "field": "nullable dex",
+      "before": null,
+      "operation": "downgrade",
+      "delta": 2,
+      "options": {
+        "integer": true
+      },
+      "value": 2
+    },
+    {
+      "id": "ability-maximum",
+      "field": "actor maximum",
+      "before": null,
+      "operation": "upgrade",
+      "delta": -2,
+      "options": {
+        "min": 0,
+        "integer": true
+      },
+      "value": 0
+    },
+    {
+      "id": "damage-count",
+      "field": "damage count",
+      "before": null,
+      "operation": "downgrade",
+      "delta": 3,
+      "options": {
+        "min": 0,
+        "integer": true
+      },
+      "value": 3
+    },
+    {
+      "id": "bounded-reference",
+      "field": "damage count",
+      "before": 1,
+      "operation": "add",
+      "delta": "@prof <= 4",
+      "bindings": {
+        "prof": 2
+      },
+      "options": {
+        "min": 0,
+        "integer": true
+      },
+      "value": 3
+    },
+    {
+      "id": "nullable-override",
+      "field": "nullable dex",
+      "before": 2,
+      "operation": "override",
+      "delta": null,
+      "options": {
+        "integer": true
+      },
+      "value": null
+    }
+  ],
+  "limits": "The earlier item-numeric primitive oracle correctly captured bare Foundry NumberField behavior, but omitted the D&D wrapper that overrides empty upgrade/downgrade inputs and handles bounded add/subtract. These cases supersede that primitive result when describing D&D effects. Unqualified or nondeterministic inputs remain unavailable in the module rather than silently unchanged."
+}

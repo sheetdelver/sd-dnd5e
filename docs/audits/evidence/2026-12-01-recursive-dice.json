@@ -1,0 +1,189 @@
+{
+  "date": "2026-12-01",
+  "foundryVersion": "14.371",
+  "coreVersion": "0.22.4",
+  "minimumCore": "0.19.3",
+  "nativeDieSha256": "4ee06da06320aeec60737405a94955d352229e4f274f78700d3518e5c52b9184",
+  "nativeDiceTermSha256": "5727aeb15a888b6dd27d447a9934572faf4dca3e214b832dbf2d37842700df23",
+  "hostHashes": {
+    "Roll.ts": {
+      "current": "953991de3e4efea3df74c31b344c8be1b6b1eda85ff617906482bc4856ffdbea",
+      "minimum": "953991de3e4efea3df74c31b344c8be1b6b1eda85ff617906482bc4856ffdbea"
+    },
+    "FoundryDieRules.ts": {
+      "current": "ff4a8c7ecd133c73ed36d7ff18b4cdf37557a4f2e14268c2999bda8cdf7e83a9",
+      "minimum": "ff4a8c7ecd133c73ed36d7ff18b4cdf37557a4f2e14268c2999bda8cdf7e83a9"
+    }
+  },
+  "method": "Installed native Die modifier methods and DiceTerm helpers executed with fixed minimum/maximum physical faces; 1000-result SDK bound imposed. Compare with actual local Core evaluator and module static compiler. No socket, native browser, character, chat or live mutation. Host files at minimum tag have matching hashes.",
+  "rows": [
+    {
+      "expression": "2d6xo",
+      "maximize": false,
+      "native": 2,
+      "core": 2,
+      "module": 2
+    },
+    {
+      "expression": "2d6xo",
+      "maximize": true,
+      "native": 24,
+      "core": 24,
+      "module": 24
+    },
+    {
+      "expression": "2d6x3=6",
+      "maximize": false,
+      "native": 2,
+      "core": 2,
+      "module": 2
+    },
+    {
+      "expression": "2d6x3=6",
+      "maximize": true,
+      "native": 30,
+      "core": 30,
+      "module": 30
+    },
+    {
+      "expression": "2d6rr2=1",
+      "maximize": false,
+      "native": 2,
+      "core": 2,
+      "module": 2
+    },
+    {
+      "expression": "2d6rr2=1",
+      "maximize": true,
+      "native": 12,
+      "core": 12,
+      "module": 12
+    },
+    {
+      "expression": "2d6cs>=4xo",
+      "maximize": false,
+      "native": 0,
+      "core": 0,
+      "module": 0
+    },
+    {
+      "expression": "2d6cs>=4xo",
+      "maximize": true,
+      "native": 14,
+      "core": 14,
+      "module": 14
+    },
+    {
+      "expression": "2d6x2=6cs>=4",
+      "maximize": false,
+      "native": 0,
+      "core": 0,
+      "module": 0
+    },
+    {
+      "expression": "2d6x2=6cs>=4",
+      "maximize": true,
+      "native": 4,
+      "core": 4,
+      "module": 4
+    },
+    {
+      "expression": "2d6x2=6kh1",
+      "maximize": false,
+      "native": 1,
+      "core": 1,
+      "module": 1
+    },
+    {
+      "expression": "2d6x2=6kh1",
+      "maximize": true,
+      "native": 6,
+      "core": 6,
+      "module": 6
+    },
+    {
+      "expression": "2d6min3xo",
+      "maximize": false,
+      "native": 6,
+      "core": 6,
+      "module": 6
+    },
+    {
+      "expression": "2d6min3xo",
+      "maximize": true,
+      "native": 24,
+      "core": 24,
+      "module": 24
+    },
+    {
+      "expression": "2d6cs>=4rr2=6",
+      "maximize": false,
+      "native": 0,
+      "core": 0,
+      "module": 0
+    },
+    {
+      "expression": "2d6cs>=4rr2=6",
+      "maximize": true,
+      "native": 12,
+      "core": 12,
+      "module": 12
+    },
+    {
+      "expression": "1d6x",
+      "maximize": false,
+      "native": 1,
+      "core": 1,
+      "module": 1
+    },
+    {
+      "expression": "1d6x",
+      "maximize": true,
+      "native": null,
+      "core": null,
+      "module": null
+    },
+    {
+      "expression": "1d6rr1",
+      "maximize": false,
+      "native": null,
+      "core": null,
+      "module": null
+    },
+    {
+      "expression": "1d6rr1",
+      "maximize": true,
+      "native": 6,
+      "core": 6,
+      "module": 6
+    },
+    {
+      "expression": "2d6x2=6ms>10",
+      "maximize": false,
+      "native": -8,
+      "core": -8,
+      "module": -8
+    },
+    {
+      "expression": "2d6x2=6ms>10",
+      "maximize": true,
+      "native": 14,
+      "core": 14,
+      "module": 14
+    },
+    {
+      "expression": "2d6xo3=6sf<3",
+      "maximize": false,
+      "native": -2,
+      "core": -2,
+      "module": -2
+    },
+    {
+      "expression": "2d6xo3=6sf<3",
+      "maximize": true,
+      "native": 24,
+      "core": 24,
+      "module": 24
+    }
+  ]
+}

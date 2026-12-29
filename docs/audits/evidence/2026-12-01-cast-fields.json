@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed Cast schema and getSpellChanges executed offline. Constructors record schema metadata; prepared activity inputs are explicit collaborators. No cache I/O, browser, live writes or native preparation acceptance.",
+  "schema": {
+    "fields": {
+      "ability": {
+        "options": {},
+        "kind": "StringField$1h"
+      },
+      "challenge": {
+        "fields": {
+          "attack": {
+            "options": {
+              "deterministic": true
+            },
+            "kind": "FormulaField"
+          },
+          "save": {
+            "options": {
+              "deterministic": true
+            },
+            "kind": "FormulaField"
+          },
+          "override": {
+            "options": {},
+            "kind": "BooleanField$Q"
+          }
+        }
+      },
+      "level": {
+        "options": {},
+        "kind": "NumberField$H"
+      },
+      "properties": {
+        "element": {
+          "options": {},
+          "kind": "StringField$1h"
+        },
+        "options": {
+          "initial": [
+            "vocal",
+            "somatic",
+            "material"
+          ]
+        }
+      },
+      "spellbook": {
+        "options": {
+          "initial": true
+        },
+        "kind": "BooleanField$Q"
+      },
+      "uuid": {
+        "options": {
+          "type": "Item",
+          "validationError": "must be a spell item"
+        },
+        "kind": "DocumentUUIDField$m"
+      }
+    }
+  },
+  "changes": [
+    {
+      "key": "system.method",
+      "type": "override",
+      "value": "spell"
+    },
+    {
+      "key": "system.ability",
+      "type": "override",
+      "value": "int"
+    },
+    {
+      "key": "system.properties",
+      "type": "add",
+      "value": "-vocal"
+    },
+    {
+      "key": "system.properties",
+      "type": "add",
+      "value": "-material"
+    },
+    {
+      "key": "activities[attack].attack.bonus",
+      "type": "override",
+      "value": "8 + 2"
+    },
+    {
+      "key": "activities[attack].attack.flat",
+      "type": "override",
+      "value": true
+    },
+    {
+      "key": "activities[summon].flat.attack",
+      "type": "override",
+      "value": "8 + 2"
+    },
+    {
+      "key": "activities[save].save.dc.calculation",
+      "type": "override",
+      "value": ""
+    },
+    {
+      "key": "activities[save].save.dc.formula",
+      "type": "override",
+      "value": "16 + 1"
+    },
+    {
+      "key": "activities[summon].flat.save",
+      "type": "override",
+      "value": "16 + 1"
+    }
+  ]
+}

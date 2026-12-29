@@ -78,6 +78,7 @@ export default function MobileView({
     const [activeTab, setActiveTab] = useState<MobileTab>('abilities');
     const [menuOpen, setMenuOpen] = useState(false);
     const [theme] = useSheetSetting<string>('theme', 'paladin');
+    const [appearance] = useSheetSetting<string>('appearance', 'theme');
 
     /**
      * Renders the content for the currently active mobile tab.
@@ -112,16 +113,16 @@ export default function MobileView({
 
     return (
         <ModalProvider>
-        <div data-theme={theme} style={{
+        <div data-theme={theme} data-appearance={appearance} style={{
             fontFamily: 'var(--font-body)',
-            background: 'var(--surface-bg)',
+            background: 'var(--sheet-canvas)',
             color: 'var(--text-primary)',
             minHeight: '100vh',
             paddingBottom: '64px', /* Space for bottom nav */
             fontSize: '14px', /* Base font bump for mobile */
         }}>
             {/* ---- Mobile-specific header ---- */}
-            <MobileHeader actor={actor} derived={derived} foundryUrl={foundryUrl} />
+            <MobileHeader actor={actor} derived={derived} foundryUrl={foundryUrl} onRoll={onRoll} />
 
             {/* ---- Scrollable body: active tab content ---- */}
             <main style={{

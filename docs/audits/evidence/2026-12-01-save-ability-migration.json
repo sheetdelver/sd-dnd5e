@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "foundryVersion": "14.371",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed BaseSaveActivityData.migrateData executed offline with a no-op base migration and getType for primitive inputs. Separate read-only native pack snapshot counts identify scalar save activities; counts are not functional acceptance.",
+  "rows": [
+    {
+      "input": "dex",
+      "output": [
+        "dex"
+      ]
+    },
+    {
+      "input": "",
+      "output": []
+    },
+    {
+      "input": [
+        "dex",
+        "wis"
+      ],
+      "output": [
+        "dex",
+        "wis"
+      ]
+    },
+    {
+      "input": "unknown",
+      "output": [
+        "unknown"
+      ]
+    },
+    {
+      "input": 17,
+      "output": 17
+    }
+  ],
+  "snapshots": [
+    {
+      "pack": "classes24",
+      "sha256": "51922377cff12aea52dc656ef75a97dd76cbc8259e5e2dd1fd24b3863147e2a3",
+      "items": 280,
+      "scalarSaves": 0
+    },
+    {
+      "pack": "classfeatures",
+      "sha256": "b35abcb44161bc6f3a69e1fac3533fab0633205bd313534bf7d981a36345dff5",
+      "items": 235,
+      "scalarSaves": 16
+    },
+    {
+      "pack": "races",
+      "sha256": "0aebf7ee4a4e162f8770d3954829745463c568890b3dd9e4e855b3be0d6dd0d5",
+      "items": 35,
+      "scalarSaves": 0
+    },
+    {
+      "pack": "origins24",
+      "sha256": "692e2fb6e7beacda56c5db657224e4581406c9e2f511bec61e4ef1f36bef4368",
+      "items": 63,
+      "scalarSaves": 0
+    },
+    {
+      "pack": "equipment24",
+      "sha256": "3cc6abf80ba61144e1d713f2c3fb05210432e8d3f4a9846145a8946c64803cb0",
+      "items": 635,
+      "scalarSaves": 106
+    },
+    {
+      "pack": "spells24",
+      "sha256": "e0df2752e0caa89510f3c2de7a049cca7afa9efe7516417ed17ecf30726a79c6",
+      "items": 341,
+      "scalarSaves": 121
+    }
+  ],
+  "limits": "Only scalar-to-array Save migration. Schema validation still rejects unknown abilities. No world or pack writes, native browser, other migrations or full activity-use acceptance."
+}

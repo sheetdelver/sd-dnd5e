@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import {playerMessage} from '../../preparationIssues';
+import React, { useMemo, useRef, useState } from 'react';
 import RollModalFrame, { ConfigRow, AdvantageButton, inputStyle, selectStyle } from './RollModalFrame';
+import { ABILITY_FULL_NAME } from '../shared/abilityNames';
 
 /**
  * RollModal — pre-flight dialog for any roll, modeled on the Foundry dnd5e
@@ -38,7 +40,7 @@ export interface ConfigField {
     key: string;
     label: string;
     initialValue: string;
-    options: { value: string; label: string }[];
+    options: { value: string; label: string; disabled?:boolean }[];
 }
 
 /**
@@ -71,12 +73,18 @@ export interface RollModalProps {
      * checks where switching the ability re-derives the total).
      */
     computeFormula?: (ctx: FormulaContext) => string;
+    /** Shared prepared-rule compiler; null disables unsupported choices. */
+    preparedDefaultMode?: -1 | 0 | 1;
+    resolveFormula?: (options: Record<string, unknown>) => string | null;
+    resolveCheck?: (options:Record<string,unknown>)=>{sourceMode?:-1|0|1;fixed?:boolean;unavailableReason?:string;defaultUnavailableReason?:string;ability?:string;label?:string}|undefined;
     /** Placeholder text for the situational bonus input. */
     bonusPlaceholder?: string;
     /** Roll-type-specific dropdowns (e.g. Abilities, Attack Mode). */
     configFields?: ConfigField[];
+    /** Ordinary reported totals only; outcome-changing commands opt out. */
+    manualAvailable?: boolean;
     /**
-     * Called when one of the advantage buttons is clicked. Options carry
+     * Called when a roll or manual result is submitted. Options carry
      * advantage, rollMode, situationalBonus, and any custom configField values.
      */
     onConfirm: (options: Record<string, unknown>) => void | Promise<void>;
@@ -88,16 +96,45 @@ export default function RollModal({
     subtitle,
     formula,
     computeFormula,
+    resolveFormula,
+    resolveCheck,
+    preparedDefaultMode: initialDefaultMode = 0,
     bonusPlaceholder = 'Situational Bonus?',
     configFields = [],
+    manualAvailable = false,
     onConfirm,
     onClose,
 }: RollModalProps) {
-    const [rollMode, setRollMode] = useState<RollMode>('publicroll');
+    // Same browser preference used by Core's SDK RollDialog, DiceTray and
+    // useActorSheet. The SDK currently exposes no separate preference hook.
+    const [rollMode, setRollMode] = useState<RollMode>(() => {
+        try {
+            const saved = window.localStorage.getItem('sheetdelver_roll_mode');
+            if (ROLL_MODE_OPTIONS.some(option => option.value === saved)) return saved as RollMode;
+        } catch { /* Storage may be unavailable during rendering. */ }
+        return 'publicroll';
+    });
+    const updateRollMode = (mode: RollMode) => {
+        setRollMode(mode);
+        try { window.localStorage.setItem('sheetdelver_roll_mode', mode); } catch { /* Session-only selection. */ }
+    };
+    const [manual, setManual] = useState(false);
+    const [manualValue, setManualValue] = useState('');
+    const [busy, setBusy] = useState(false);
+    const submitting = useRef(false);
+    const [error, setError] = useState('');
+    const manualValid = manualValue.trim() !== '' && Number.isFinite(Number(manualValue))
+        && Math.abs(Number(manualValue)) <= Number.MAX_SAFE_INTEGER;
+    const [hoverMode, setHoverMode] = useState<Advantage>();
+    const [focusMode, setFocusMode] = useState<Advantage>();
+    // Keyboard activation follows focus; hover previews only in its absence.
+    const previewMode = focusMode ?? hoverMode;
     const [bonus, setBonus] = useState<string>('');
     const [configValues, setConfigValues] = useState<Record<string, string>>(() =>
         Object.fromEntries(configFields.map(f => [f.key, f.initialValue]))
     );
+    const configured=resolveCheck?.(configValues);
+    const preparedDefaultMode=configured?.sourceMode??initialDefaultMode;
 
     // Live formula recompute. If the call site passed `computeFormula`, use it
     // (skill ability swap, attack-mode-aware formulas, etc.). Otherwise, just
@@ -105,28 +142,38 @@ export default function RollModal({
     // see what they typed flowing into the roll.
     const displayedFormula = useMemo(() => {
         const ctx: FormulaContext = { ...configValues, situationalBonus: bonus };
+        if (resolveFormula) return resolveFormula({ ...configValues, ...(previewMode ? {advantage:previewMode} : {}), ...(bonus.trim() ? { situationalBonus: bonus.trim() } : {}) });
         if (computeFormula) return computeFormula(ctx);
         const base = formula ?? '1d20';
         const trimmed = bonus.trim();
         return trimmed ? `${base} + ${trimmed}` : base;
-    }, [formula, computeFormula, configValues, bonus]);
+    }, [formula, computeFormula, resolveFormula, configValues, bonus, previewMode]);
+
+    const modeAvailable = (advantage: Advantage) => !resolveFormula || resolveFormula({...configValues, advantage, ...(!manual && bonus.trim() ? {situationalBonus:bonus.trim()} : {})}) !== null;
 
     const submit = async (advantage: Advantage) => {
+        if (submitting.current || manual && !manualValid) return;
         const trimmed = bonus.trim();
         const options: Record<string, unknown> = {
             rollMode,
             advantage,
             ...configValues,
         };
-        if (trimmed) options.situationalBonus = trimmed;
-        await onConfirm(options);
-        onClose();
+        if (trimmed && !manual) options.situationalBonus = trimmed;
+        if (resolveFormula && !resolveFormula(options)) return;
+        if (manual) options.manualValue = Number(manualValue);
+        submitting.current = true;
+        setBusy(true);
+        setError('');
+        try { await onConfirm(options); onClose(); }
+        catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to submit roll'); }
+        finally { submitting.current = false; setBusy(false); }
     };
 
     return (
-        <RollModalFrame title={label ?? 'Roll'} subtitle={subtitle} onClose={onClose}>
+        <RollModalFrame title={configured?.label && configured.ability ? `${ABILITY_FULL_NAME[configured.ability]??configured.ability} (${configured.label}) Check` : label ?? 'Roll'} subtitle={subtitle} onClose={onClose}>
             {/* Formula row — live updates with bonus + config */}
-            <div style={{
+            {!manual && <div style={{
                 display: 'flex',
                 alignItems: 'baseline',
                 justifyContent: 'space-between',
@@ -141,7 +188,7 @@ export default function RollModal({
                     color: 'var(--text-primary)',
                     fontVariantNumeric: 'tabular-nums',
                 }}>
-                    {displayedFormula}
+                    {displayedFormula ?? `Unavailable: ${playerMessage(configured?.unavailableReason??configured?.defaultUnavailableReason)??'Enter a supported bonus or choose another roll mode.'}`}
                 </span>
                 <span style={{
                     fontSize: '11px',
@@ -151,16 +198,20 @@ export default function RollModal({
                 }}>
                     Formula
                 </span>
-            </div>
+            </div>}
 
+            {!manual && resolveFormula && !configured?.fixed && <small>Default: {preparedDefaultMode === 1 ? 'Advantage' : preparedDefaultMode === -1 ? 'Disadvantage' : 'Normal'}. Buttons select this roll’s mode.</small>}
             {/* Situational bonus input */}
-            <input
+            {!manual && <input
                 type="text"
+                disabled={busy || configured?.fixed}
                 value={bonus}
                 onChange={e => setBonus(e.target.value)}
                 placeholder={bonusPlaceholder}
+                aria-label="Situational bonus"
+                aria-invalid={!(['normal','adv','dis'] as Advantage[]).some(modeAvailable)}
                 style={inputStyle}
-            />
+            />}
 
             {/* CONFIGURATION header */}
             <div style={{
@@ -193,11 +244,13 @@ export default function RollModal({
                     <ConfigRow key={field.key} label={field.label}>
                         <select
                             value={configValues[field.key]}
+                            disabled={busy}
+                            aria-label={field.label}
                             onChange={e => setConfigValues(prev => ({ ...prev, [field.key]: e.target.value }))}
                             style={selectStyle}
                         >
                             {field.options.map(opt => (
-                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                <option key={opt.value} value={opt.value} disabled={opt.disabled}>{opt.label}</option>
                             ))}
                         </select>
                     </ConfigRow>
@@ -205,7 +258,9 @@ export default function RollModal({
                 <ConfigRow label="Roll Mode">
                     <select
                         value={rollMode}
-                        onChange={e => setRollMode(e.target.value as RollMode)}
+                        aria-label="Roll Mode"
+                        disabled={busy}
+                        onChange={e => updateRollMode(e.target.value as RollMode)}
                         style={selectStyle}
                     >
                         {ROLL_MODE_OPTIONS.map(opt => (
@@ -215,12 +270,28 @@ export default function RollModal({
                 </ConfigRow>
             </div>
 
+            {!manual && resolveFormula && displayedFormula !== null && !modeAvailable('adv') && <p>{configured?.fixed?'Advantage, disadvantage and situational bonuses do not apply to this roll.':'Advantage/disadvantage unavailable for this roll profile.'}</p>}
+            {manualAvailable && <div style={{ marginBottom: 'var(--space-md)' }}>
+                <button type="button" disabled={busy} aria-pressed={manual} onClick={() => {
+                    setManual(value => !value); setHoverMode(undefined); setFocusMode(undefined);
+                }}>{manual ? 'Revert to Roll' : 'Manual Input'}</button>
+                {manual && <label style={{ display: 'block', marginTop: 'var(--space-sm)' }}>
+                    Final total
+                    <input type="number" step="any" aria-label="Final total" value={manualValue} disabled={busy}
+                        onChange={event => setManualValue(event.target.value)} style={inputStyle}/>
+                    <small>Include all modifiers. No dice are rolled or bonuses added.</small>
+                </label>}
+            </div>}
+            {error && <p role="alert">{playerMessage(error)}</p>}
+            {manual ? <AdvantageButton primary disabled={busy || !manualValid || !modeAvailable('normal')}
+                onClick={() => submit('normal')}>{busy ? 'Sending…' : 'Send Result'}</AdvantageButton> : <>
             {/* Advantage / Normal / Disadvantage — each submits the roll */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-sm)' }}>
-                <AdvantageButton onClick={() => submit('adv')}>Advantage</AdvantageButton>
-                <AdvantageButton onClick={() => submit('normal')} primary>Normal</AdvantageButton>
-                <AdvantageButton onClick={() => submit('dis')}>Disadvantage</AdvantageButton>
+                <AdvantageButton primary={preparedDefaultMode === 1} disabled={busy || !modeAvailable('adv')} onPreview={() => setHoverMode('adv')} onPreviewEnd={() => setHoverMode(undefined)} onPreviewFocus={() => setFocusMode('adv')} onPreviewBlur={() => setFocusMode(undefined)} onClick={() => submit('adv')}>Advantage</AdvantageButton>
+                <AdvantageButton disabled={busy || !modeAvailable('normal')} onPreview={() => setHoverMode('normal')} onPreviewEnd={() => setHoverMode(undefined)} onPreviewFocus={() => setFocusMode('normal')} onPreviewBlur={() => setFocusMode(undefined)} onClick={() => submit('normal')} primary={preparedDefaultMode === 0}>Normal</AdvantageButton>
+                <AdvantageButton primary={preparedDefaultMode === -1} disabled={busy || !modeAvailable('dis')} onPreview={() => setHoverMode('dis')} onPreviewEnd={() => setHoverMode(undefined)} onPreviewFocus={() => setFocusMode('dis')} onPreviewBlur={() => setFocusMode(undefined)} onClick={() => submit('dis')}>Disadvantage</AdvantageButton>
             </div>
+            </>}
         </RollModalFrame>
     );
 }

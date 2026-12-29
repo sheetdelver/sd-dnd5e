@@ -1,0 +1,984 @@
+{
+  "baseline": "10a3055",
+  "policy": "Retire superseded representation matrices, not evidence or known runtime defects. Replacement suites provide representative domain coverage, not every former Cartesian case.",
+  "removedSuites": [
+    {
+      "removed": "src/tests/abilities-source.test.ts",
+      "replacements": [
+        "src/tests/rules-checks.test.ts",
+        "src/tests/rules-check-choices.test.ts",
+        "src/tests/rules-d20.test.ts",
+        "src/tests/rules-rolls.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Former checkConfiguration/Skills-block assertions and repeated selection matrices; current selected rolls and host projections are the contract."
+    },
+    {
+      "removed": "src/tests/activity-common.test.ts",
+      "replacements": [
+        "src/tests/rules-activities.test.ts",
+        "src/tests/rules-activity-availability.test.ts",
+        "src/tests/rules-consumption.test.ts",
+        "src/tests/rules-attacks.test.ts",
+        "src/tests/rules-weapon-modes.test.ts",
+        "src/tests/rules-ammunition.test.ts"
+      ],
+      "reason": "Owned-item preparation snapshots and unrelated-skill gating replaced by action-local availability, exact costs and attack descriptors."
+    },
+    {
+      "removed": "src/tests/activity-targets.test.ts",
+      "replacements": [
+        "src/tests/rules-activities.test.ts",
+        "src/tests/rules-activity-availability.test.ts",
+        "src/tests/rules-consumption.test.ts",
+        "src/tests/rules-attacks.test.ts",
+        "src/tests/rules-weapon-modes.test.ts",
+        "src/tests/rules-ammunition.test.ts"
+      ],
+      "reason": "Owned-item preparation snapshots and unrelated-skill gating replaced by action-local availability, exact costs and attack descriptors."
+    },
+    {
+      "removed": "src/tests/applied-rules.test.ts",
+      "replacements": [
+        "src/tests/rules-roll-rules.test.ts",
+        "src/tests/rules-proficiency-bonuses.test.ts",
+        "src/tests/rules-dice-bonuses.test.ts",
+        "src/tests/rules-dice-expressions.test.ts",
+        "src/tests/rules-final-inputs.test.ts",
+        "src/tests/rules-final-flags.test.ts"
+      ],
+      "reason": "Former roll restrictions and cached private fields replaced by current formulas; recent real defects remain in focused catalog regressions."
+    },
+    {
+      "removed": "src/tests/base-proficiency.test.ts",
+      "replacements": [
+        "src/tests/rules-roll-rules.test.ts",
+        "src/tests/rules-proficiency-bonuses.test.ts",
+        "src/tests/rules-dice-bonuses.test.ts",
+        "src/tests/rules-dice-expressions.test.ts",
+        "src/tests/rules-final-inputs.test.ts",
+        "src/tests/rules-final-flags.test.ts"
+      ],
+      "reason": "Former roll restrictions and cached private fields replaced by current formulas; recent real defects remain in focused catalog regressions."
+    },
+    {
+      "removed": "src/tests/bonus-effects.test.ts",
+      "replacements": [
+        "src/tests/rules-roll-rules.test.ts",
+        "src/tests/rules-proficiency-bonuses.test.ts",
+        "src/tests/rules-dice-bonuses.test.ts",
+        "src/tests/rules-dice-expressions.test.ts",
+        "src/tests/rules-final-inputs.test.ts",
+        "src/tests/rules-final-flags.test.ts"
+      ],
+      "reason": "Former roll restrictions and cached private fields replaced by current formulas; recent real defects remain in focused catalog regressions."
+    },
+    {
+      "removed": "src/tests/class-scales.test.ts",
+      "replacements": [
+        "src/tests/rules-defenses.test.ts",
+        "src/tests/rules-health-effects.test.ts",
+        "src/tests/rules-physical.test.ts",
+        "src/tests/rules-traits.test.ts",
+        "src/tests/rules-contributions.test.ts",
+        "src/tests/rules-scaling.test.ts",
+        "src/tests/rules-scale-types.test.ts",
+        "src/tests/rules-normalization.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Old card fallback and per-field preparation matrices replaced by shared sheet/card values and composed rules."
+    },
+    {
+      "removed": "src/tests/combined-checks.test.ts",
+      "replacements": [
+        "src/tests/rules-checks.test.ts",
+        "src/tests/rules-check-choices.test.ts",
+        "src/tests/rules-d20.test.ts",
+        "src/tests/rules-rolls.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Former checkConfiguration/Skills-block assertions and repeated selection matrices; current selected rolls and host projections are the contract."
+    },
+    {
+      "removed": "src/tests/condition-custom-strings.test.ts",
+      "replacements": [
+        "src/tests/rules-conditions.test.ts",
+        "src/tests/rules-health-effects.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-effect-plan.test.ts"
+      ],
+      "reason": "Repeated condition/effect permutations on old projections replaced by edition-aware composed consequences and explicit exclusion."
+    },
+    {
+      "removed": "src/tests/condition-family.test.ts",
+      "replacements": [
+        "src/tests/rules-conditions.test.ts",
+        "src/tests/rules-health-effects.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-effect-plan.test.ts"
+      ],
+      "reason": "Repeated condition/effect permutations on old projections replaced by edition-aware composed consequences and explicit exclusion."
+    },
+    {
+      "removed": "src/tests/conditions.test.ts",
+      "replacements": [
+        "src/tests/rules-conditions.test.ts",
+        "src/tests/rules-health-effects.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-effect-plan.test.ts"
+      ],
+      "reason": "Repeated condition/effect permutations on old projections replaced by edition-aware composed consequences and explicit exclusion."
+    },
+    {
+      "removed": "src/tests/constant-filters.test.ts",
+      "replacements": [
+        "src/tests/rules-predicates.test.ts",
+        "src/tests/rules-origins.test.ts",
+        "src/tests/rules-roll-rules.test.ts",
+        "src/tests/rules-effect-plan.test.ts"
+      ],
+      "reason": "Old global skill blocking and private filter snapshots replaced by phase-entry predicates and affected-result failures."
+    },
+    {
+      "removed": "src/tests/consumption-references.test.ts",
+      "replacements": [
+        "src/tests/rules-activities.test.ts",
+        "src/tests/rules-activity-availability.test.ts",
+        "src/tests/rules-consumption.test.ts",
+        "src/tests/rules-attacks.test.ts",
+        "src/tests/rules-weapon-modes.test.ts",
+        "src/tests/rules-ammunition.test.ts"
+      ],
+      "reason": "Owned-item preparation snapshots and unrelated-skill gating replaced by action-local availability, exact costs and attack descriptors."
+    },
+    {
+      "removed": "src/tests/damage-source.test.ts",
+      "replacements": [
+        "src/tests/rules-activities.test.ts",
+        "src/tests/rules-activity-availability.test.ts",
+        "src/tests/rules-consumption.test.ts",
+        "src/tests/rules-attacks.test.ts",
+        "src/tests/rules-weapon-modes.test.ts",
+        "src/tests/rules-ammunition.test.ts"
+      ],
+      "reason": "Owned-item preparation snapshots and unrelated-skill gating replaced by action-local availability, exact costs and attack descriptors."
+    },
+    {
+      "removed": "src/tests/defense-traits.test.ts",
+      "replacements": [
+        "src/tests/rules-defenses.test.ts",
+        "src/tests/rules-health-effects.test.ts",
+        "src/tests/rules-physical.test.ts",
+        "src/tests/rules-traits.test.ts",
+        "src/tests/rules-contributions.test.ts",
+        "src/tests/rules-scaling.test.ts",
+        "src/tests/rules-scale-types.test.ts",
+        "src/tests/rules-normalization.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Old card fallback and per-field preparation matrices replaced by shared sheet/card values and composed rules."
+    },
+    {
+      "removed": "src/tests/defenses-initiative.test.ts",
+      "replacements": [
+        "src/tests/rules-defenses.test.ts",
+        "src/tests/rules-health-effects.test.ts",
+        "src/tests/rules-physical.test.ts",
+        "src/tests/rules-traits.test.ts",
+        "src/tests/rules-contributions.test.ts",
+        "src/tests/rules-scaling.test.ts",
+        "src/tests/rules-scale-types.test.ts",
+        "src/tests/rules-normalization.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Old card fallback and per-field preparation matrices replaced by shared sheet/card values and composed rules."
+    },
+    {
+      "removed": "src/tests/effect-admission.test.ts",
+      "replacements": [
+        "src/tests/rules-effect-plan.test.ts",
+        "src/tests/rules-effect-numbers.test.ts",
+        "src/tests/rules-effect-scalars.test.ts",
+        "src/tests/rules-predicates.test.ts",
+        "src/tests/rules-projection.test.ts",
+        "src/tests/rules-roll-targets.test.ts",
+        "src/tests/rules-normalization.test.ts"
+      ],
+      "reason": "Former global admission gate/private effectPreparation output is not the catalog contract; mapped operations, local failures and concealment remain covered."
+    },
+    {
+      "removed": "src/tests/effect-metadata.test.ts",
+      "replacements": [
+        "src/tests/rules-effect-plan.test.ts",
+        "src/tests/rules-effect-numbers.test.ts",
+        "src/tests/rules-effect-scalars.test.ts",
+        "src/tests/rules-predicates.test.ts",
+        "src/tests/rules-projection.test.ts",
+        "src/tests/rules-roll-targets.test.ts",
+        "src/tests/rules-normalization.test.ts"
+      ],
+      "reason": "Former global admission gate/private effectPreparation output is not the catalog contract; mapped operations, local failures and concealment remain covered."
+    },
+    {
+      "removed": "src/tests/effect-modes.test.ts",
+      "replacements": [
+        "src/tests/rules-effect-plan.test.ts",
+        "src/tests/rules-effect-numbers.test.ts",
+        "src/tests/rules-effect-scalars.test.ts",
+        "src/tests/rules-predicates.test.ts",
+        "src/tests/rules-projection.test.ts",
+        "src/tests/rules-roll-targets.test.ts",
+        "src/tests/rules-normalization.test.ts"
+      ],
+      "reason": "Former global admission gate/private effectPreparation output is not the catalog contract; mapped operations, local failures and concealment remain covered."
+    },
+    {
+      "removed": "src/tests/effect-phases.test.ts",
+      "replacements": [
+        "src/tests/rules-effect-plan.test.ts",
+        "src/tests/rules-effect-numbers.test.ts",
+        "src/tests/rules-effect-scalars.test.ts",
+        "src/tests/rules-predicates.test.ts",
+        "src/tests/rules-projection.test.ts",
+        "src/tests/rules-roll-targets.test.ts",
+        "src/tests/rules-normalization.test.ts"
+      ],
+      "reason": "Former global admission gate/private effectPreparation output is not the catalog contract; mapped operations, local failures and concealment remain covered."
+    },
+    {
+      "removed": "src/tests/effect-time.test.ts",
+      "replacements": [
+        "src/tests/rules-effect-plan.test.ts",
+        "src/tests/rules-effect-numbers.test.ts",
+        "src/tests/rules-effect-scalars.test.ts",
+        "src/tests/rules-predicates.test.ts",
+        "src/tests/rules-projection.test.ts",
+        "src/tests/rules-roll-targets.test.ts",
+        "src/tests/rules-normalization.test.ts"
+      ],
+      "reason": "Former global admission gate/private effectPreparation output is not the catalog contract; mapped operations, local failures and concealment remain covered."
+    },
+    {
+      "removed": "src/tests/encumbrance.test.ts",
+      "replacements": [
+        "src/tests/rules-defenses.test.ts",
+        "src/tests/rules-health-effects.test.ts",
+        "src/tests/rules-physical.test.ts",
+        "src/tests/rules-traits.test.ts",
+        "src/tests/rules-contributions.test.ts",
+        "src/tests/rules-scaling.test.ts",
+        "src/tests/rules-scale-types.test.ts",
+        "src/tests/rules-normalization.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Old card fallback and per-field preparation matrices replaced by shared sheet/card values and composed rules."
+    },
+    {
+      "removed": "src/tests/equipment.test.ts",
+      "replacements": [
+        "src/tests/rules-defenses.test.ts",
+        "src/tests/rules-health-effects.test.ts",
+        "src/tests/rules-physical.test.ts",
+        "src/tests/rules-traits.test.ts",
+        "src/tests/rules-contributions.test.ts",
+        "src/tests/rules-scaling.test.ts",
+        "src/tests/rules-scale-types.test.ts",
+        "src/tests/rules-normalization.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Old card fallback and per-field preparation matrices replaced by shared sheet/card values and composed rules."
+    },
+    {
+      "removed": "src/tests/equippable-final.test.ts",
+      "replacements": [
+        "src/tests/rules-item-fields.test.ts",
+        "src/tests/rules-item-roll-rules.test.ts",
+        "src/tests/rules-inventory-items.test.ts",
+        "src/tests/rules-inventory.test.ts",
+        "src/tests/rules-effect-plan.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-enchantment-application.test.ts"
+      ],
+      "reason": "Former ownedItems/older-card representations replaced by exact owned-item catalog models, transfer eligibility and enchantment operations."
+    },
+    {
+      "removed": "src/tests/equippable-uses.test.ts",
+      "replacements": [
+        "src/tests/rules-activities.test.ts",
+        "src/tests/rules-activity-availability.test.ts",
+        "src/tests/rules-consumption.test.ts",
+        "src/tests/rules-attacks.test.ts",
+        "src/tests/rules-weapon-modes.test.ts",
+        "src/tests/rules-ammunition.test.ts"
+      ],
+      "reason": "Owned-item preparation snapshots and unrelated-skill gating replaced by action-local availability, exact costs and attack descriptors."
+    },
+    {
+      "removed": "src/tests/exhaustion.test.ts",
+      "replacements": [
+        "src/tests/rules-conditions.test.ts",
+        "src/tests/rules-health-effects.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-effect-plan.test.ts"
+      ],
+      "reason": "Repeated condition/effect permutations on old projections replaced by edition-aware composed consequences and explicit exclusion."
+    },
+    {
+      "removed": "src/tests/feat-custom-strings.test.ts",
+      "replacements": [
+        "src/tests/rules-item-fields.test.ts",
+        "src/tests/rules-item-roll-rules.test.ts",
+        "src/tests/rules-inventory-items.test.ts",
+        "src/tests/rules-inventory.test.ts",
+        "src/tests/rules-effect-plan.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-enchantment-application.test.ts"
+      ],
+      "reason": "Former ownedItems/older-card representations replaced by exact owned-item catalog models, transfer eligibility and enchantment operations."
+    },
+    {
+      "removed": "src/tests/filter-dispositions.test.ts",
+      "replacements": [
+        "src/tests/rules-predicates.test.ts",
+        "src/tests/rules-origins.test.ts",
+        "src/tests/rules-roll-rules.test.ts",
+        "src/tests/rules-effect-plan.test.ts"
+      ],
+      "reason": "Old global skill blocking and private filter snapshots replaced by phase-entry predicates and affected-result failures."
+    },
+    {
+      "removed": "src/tests/final-bonuses.test.ts",
+      "replacements": [
+        "src/tests/rules-final-fields.test.ts",
+        "src/tests/rules-final-inputs.test.ts",
+        "src/tests/rules-final-training.test.ts",
+        "src/tests/rules-final-formulas.test.ts",
+        "src/tests/rules-final-modes.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-final-cached-formulas.test.ts"
+      ],
+      "reason": "Large Cartesian final-phase matrices replaced by composed cached-versus-fresh behavior tests; unsupported predicates remain explicit."
+    },
+    {
+      "removed": "src/tests/final-ci-conditions.test.ts",
+      "replacements": [
+        "src/tests/rules-conditions.test.ts",
+        "src/tests/rules-health-effects.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-effect-plan.test.ts"
+      ],
+      "reason": "Repeated condition/effect permutations on old projections replaced by edition-aware composed consequences and explicit exclusion."
+    },
+    {
+      "removed": "src/tests/final-custom-strings.test.ts",
+      "replacements": [
+        "src/tests/rules-final-fields.test.ts",
+        "src/tests/rules-final-inputs.test.ts",
+        "src/tests/rules-final-training.test.ts",
+        "src/tests/rules-final-formulas.test.ts",
+        "src/tests/rules-final-modes.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-final-cached-formulas.test.ts"
+      ],
+      "reason": "Large Cartesian final-phase matrices replaced by composed cached-versus-fresh behavior tests; unsupported predicates remain explicit."
+    },
+    {
+      "removed": "src/tests/final-defense-sets.test.ts",
+      "replacements": [
+        "src/tests/rules-final-fields.test.ts",
+        "src/tests/rules-final-inputs.test.ts",
+        "src/tests/rules-final-training.test.ts",
+        "src/tests/rules-final-formulas.test.ts",
+        "src/tests/rules-final-modes.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-final-cached-formulas.test.ts"
+      ],
+      "reason": "Large Cartesian final-phase matrices replaced by composed cached-versus-fresh behavior tests; unsupported predicates remain explicit."
+    },
+    {
+      "removed": "src/tests/final-modes.test.ts",
+      "replacements": [
+        "src/tests/rules-final-fields.test.ts",
+        "src/tests/rules-final-inputs.test.ts",
+        "src/tests/rules-final-training.test.ts",
+        "src/tests/rules-final-formulas.test.ts",
+        "src/tests/rules-final-modes.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-final-cached-formulas.test.ts"
+      ],
+      "reason": "Large Cartesian final-phase matrices replaced by composed cached-versus-fresh behavior tests; unsupported predicates remain explicit."
+    },
+    {
+      "removed": "src/tests/final-numbers.test.ts",
+      "replacements": [
+        "src/tests/rules-final-fields.test.ts",
+        "src/tests/rules-final-inputs.test.ts",
+        "src/tests/rules-final-training.test.ts",
+        "src/tests/rules-final-formulas.test.ts",
+        "src/tests/rules-final-modes.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-final-cached-formulas.test.ts"
+      ],
+      "reason": "Large Cartesian final-phase matrices replaced by composed cached-versus-fresh behavior tests; unsupported predicates remain explicit."
+    },
+    {
+      "removed": "src/tests/final-proficiencies.test.ts",
+      "replacements": [
+        "src/tests/rules-final-fields.test.ts",
+        "src/tests/rules-final-inputs.test.ts",
+        "src/tests/rules-final-training.test.ts",
+        "src/tests/rules-final-formulas.test.ts",
+        "src/tests/rules-final-modes.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-final-cached-formulas.test.ts"
+      ],
+      "reason": "Large Cartesian final-phase matrices replaced by composed cached-versus-fresh behavior tests; unsupported predicates remain explicit."
+    },
+    {
+      "removed": "src/tests/final-training-sets.test.ts",
+      "replacements": [
+        "src/tests/rules-final-fields.test.ts",
+        "src/tests/rules-final-inputs.test.ts",
+        "src/tests/rules-final-training.test.ts",
+        "src/tests/rules-final-formulas.test.ts",
+        "src/tests/rules-final-modes.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-final-cached-formulas.test.ts"
+      ],
+      "reason": "Large Cartesian final-phase matrices replaced by composed cached-versus-fresh behavior tests; unsupported predicates remain explicit."
+    },
+    {
+      "removed": "src/tests/flag-effects.test.ts",
+      "replacements": [
+        "src/tests/rules-roll-rules.test.ts",
+        "src/tests/rules-proficiency-bonuses.test.ts",
+        "src/tests/rules-dice-bonuses.test.ts",
+        "src/tests/rules-dice-expressions.test.ts",
+        "src/tests/rules-final-inputs.test.ts",
+        "src/tests/rules-final-flags.test.ts"
+      ],
+      "reason": "Former roll restrictions and cached private fields replaced by current formulas; recent real defects remain in focused catalog regressions."
+    },
+    {
+      "removed": "src/tests/formula-effects.test.ts",
+      "replacements": [
+        "src/tests/rules-roll-rules.test.ts",
+        "src/tests/rules-proficiency-bonuses.test.ts",
+        "src/tests/rules-dice-bonuses.test.ts",
+        "src/tests/rules-dice-expressions.test.ts",
+        "src/tests/rules-final-inputs.test.ts",
+        "src/tests/rules-final-flags.test.ts"
+      ],
+      "reason": "Former roll restrictions and cached private fields replaced by current formulas; recent real defects remain in focused catalog regressions."
+    },
+    {
+      "removed": "src/tests/formula-preparation.test.ts",
+      "replacements": [
+        "src/tests/rules-roll-rules.test.ts",
+        "src/tests/rules-proficiency-bonuses.test.ts",
+        "src/tests/rules-dice-bonuses.test.ts",
+        "src/tests/rules-dice-expressions.test.ts",
+        "src/tests/rules-final-inputs.test.ts",
+        "src/tests/rules-final-flags.test.ts"
+      ],
+      "reason": "Former roll restrictions and cached private fields replaced by current formulas; recent real defects remain in focused catalog regressions."
+    },
+    {
+      "removed": "src/tests/formula-roll-context.test.ts",
+      "replacements": [
+        "src/tests/rules-roll-rules.test.ts",
+        "src/tests/rules-proficiency-bonuses.test.ts",
+        "src/tests/rules-dice-bonuses.test.ts",
+        "src/tests/rules-dice-expressions.test.ts",
+        "src/tests/rules-final-inputs.test.ts",
+        "src/tests/rules-final-flags.test.ts"
+      ],
+      "reason": "Former roll restrictions and cached private fields replaced by current formulas; recent real defects remain in focused catalog regressions."
+    },
+    {
+      "removed": "src/tests/health.test.ts",
+      "replacements": [
+        "src/tests/rules-defenses.test.ts",
+        "src/tests/rules-health-effects.test.ts",
+        "src/tests/rules-physical.test.ts",
+        "src/tests/rules-traits.test.ts",
+        "src/tests/rules-contributions.test.ts",
+        "src/tests/rules-scaling.test.ts",
+        "src/tests/rules-scale-types.test.ts",
+        "src/tests/rules-normalization.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Old card fallback and per-field preparation matrices replaced by shared sheet/card values and composed rules."
+    },
+    {
+      "removed": "src/tests/initial-class-filters.test.ts",
+      "replacements": [
+        "src/tests/rules-predicates.test.ts",
+        "src/tests/rules-origins.test.ts",
+        "src/tests/rules-roll-rules.test.ts",
+        "src/tests/rules-effect-plan.test.ts"
+      ],
+      "reason": "Old global skill blocking and private filter snapshots replaced by phase-entry predicates and affected-result failures."
+    },
+    {
+      "removed": "src/tests/initial-collection-filters.test.ts",
+      "replacements": [
+        "src/tests/rules-predicates.test.ts",
+        "src/tests/rules-origins.test.ts",
+        "src/tests/rules-roll-rules.test.ts",
+        "src/tests/rules-effect-plan.test.ts"
+      ],
+      "reason": "Old global skill blocking and private filter snapshots replaced by phase-entry predicates and affected-result failures."
+    },
+    {
+      "removed": "src/tests/initial-custom-strings.test.ts",
+      "replacements": [
+        "src/tests/rules-effect-plan.test.ts",
+        "src/tests/rules-effect-numbers.test.ts",
+        "src/tests/rules-effect-scalars.test.ts",
+        "src/tests/rules-predicates.test.ts",
+        "src/tests/rules-projection.test.ts",
+        "src/tests/rules-roll-targets.test.ts",
+        "src/tests/rules-normalization.test.ts"
+      ],
+      "reason": "Former global admission gate/private effectPreparation output is not the catalog contract; mapped operations, local failures and concealment remain covered."
+    },
+    {
+      "removed": "src/tests/initial-filters.test.ts",
+      "replacements": [
+        "src/tests/rules-predicates.test.ts",
+        "src/tests/rules-origins.test.ts",
+        "src/tests/rules-roll-rules.test.ts",
+        "src/tests/rules-effect-plan.test.ts"
+      ],
+      "reason": "Old global skill blocking and private filter snapshots replaced by phase-entry predicates and affected-result failures."
+    },
+    {
+      "removed": "src/tests/item-custom-strings.test.ts",
+      "replacements": [
+        "src/tests/rules-item-fields.test.ts",
+        "src/tests/rules-item-roll-rules.test.ts",
+        "src/tests/rules-inventory-items.test.ts",
+        "src/tests/rules-inventory.test.ts",
+        "src/tests/rules-effect-plan.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-enchantment-application.test.ts"
+      ],
+      "reason": "Former ownedItems/older-card representations replaced by exact owned-item catalog models, transfer eligibility and enchantment operations."
+    },
+    {
+      "removed": "src/tests/item-effect-eligibility.test.ts",
+      "replacements": [
+        "src/tests/rules-effect-plan.test.ts",
+        "src/tests/rules-effect-numbers.test.ts",
+        "src/tests/rules-effect-scalars.test.ts",
+        "src/tests/rules-predicates.test.ts",
+        "src/tests/rules-projection.test.ts",
+        "src/tests/rules-roll-targets.test.ts",
+        "src/tests/rules-normalization.test.ts"
+      ],
+      "reason": "Former global admission gate/private effectPreparation output is not the catalog contract; mapped operations, local failures and concealment remain covered."
+    },
+    {
+      "removed": "src/tests/item-facts.test.ts",
+      "replacements": [
+        "src/tests/rules-item-fields.test.ts",
+        "src/tests/rules-item-roll-rules.test.ts",
+        "src/tests/rules-inventory-items.test.ts",
+        "src/tests/rules-inventory.test.ts",
+        "src/tests/rules-effect-plan.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-enchantment-application.test.ts"
+      ],
+      "reason": "Former ownedItems/older-card representations replaced by exact owned-item catalog models, transfer eligibility and enchantment operations."
+    },
+    {
+      "removed": "src/tests/item-final.test.ts",
+      "replacements": [
+        "src/tests/rules-item-fields.test.ts",
+        "src/tests/rules-item-roll-rules.test.ts",
+        "src/tests/rules-inventory-items.test.ts",
+        "src/tests/rules-inventory.test.ts",
+        "src/tests/rules-effect-plan.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-enchantment-application.test.ts"
+      ],
+      "reason": "Former ownedItems/older-card representations replaced by exact owned-item catalog models, transfer eligibility and enchantment operations."
+    },
+    {
+      "removed": "src/tests/modes-source.test.ts",
+      "replacements": [
+        "src/tests/rules-checks.test.ts",
+        "src/tests/rules-check-choices.test.ts",
+        "src/tests/rules-d20.test.ts",
+        "src/tests/rules-rolls.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Former checkConfiguration/Skills-block assertions and repeated selection matrices; current selected rolls and host projections are the contract."
+    },
+    {
+      "removed": "src/tests/modifiers.test.ts",
+      "replacements": [
+        "src/tests/rules-defenses.test.ts",
+        "src/tests/rules-health-effects.test.ts",
+        "src/tests/rules-physical.test.ts",
+        "src/tests/rules-traits.test.ts",
+        "src/tests/rules-contributions.test.ts",
+        "src/tests/rules-scaling.test.ts",
+        "src/tests/rules-scale-types.test.ts",
+        "src/tests/rules-normalization.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Old card fallback and per-field preparation matrices replaced by shared sheet/card values and composed rules."
+    },
+    {
+      "removed": "src/tests/movement-senses.test.ts",
+      "replacements": [
+        "src/tests/rules-defenses.test.ts",
+        "src/tests/rules-health-effects.test.ts",
+        "src/tests/rules-physical.test.ts",
+        "src/tests/rules-traits.test.ts",
+        "src/tests/rules-contributions.test.ts",
+        "src/tests/rules-scaling.test.ts",
+        "src/tests/rules-scale-types.test.ts",
+        "src/tests/rules-normalization.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Old card fallback and per-field preparation matrices replaced by shared sheet/card values and composed rules."
+    },
+    {
+      "removed": "src/tests/nullable-scalars.test.ts",
+      "replacements": [
+        "src/tests/rules-effect-plan.test.ts",
+        "src/tests/rules-effect-numbers.test.ts",
+        "src/tests/rules-effect-scalars.test.ts",
+        "src/tests/rules-predicates.test.ts",
+        "src/tests/rules-projection.test.ts",
+        "src/tests/rules-roll-targets.test.ts",
+        "src/tests/rules-normalization.test.ts"
+      ],
+      "reason": "Former global admission gate/private effectPreparation output is not the catalog contract; mapped operations, local failures and concealment remain covered."
+    },
+    {
+      "removed": "src/tests/numeric-effects.test.ts",
+      "replacements": [
+        "src/tests/rules-effect-plan.test.ts",
+        "src/tests/rules-effect-numbers.test.ts",
+        "src/tests/rules-effect-scalars.test.ts",
+        "src/tests/rules-predicates.test.ts",
+        "src/tests/rules-projection.test.ts",
+        "src/tests/rules-roll-targets.test.ts",
+        "src/tests/rules-normalization.test.ts"
+      ],
+      "reason": "Former global admission gate/private effectPreparation output is not the catalog contract; mapped operations, local failures and concealment remain covered."
+    },
+    {
+      "removed": "src/tests/petrification.test.ts",
+      "replacements": [
+        "src/tests/rules-conditions.test.ts",
+        "src/tests/rules-health-effects.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-effect-plan.test.ts"
+      ],
+      "reason": "Repeated condition/effect permutations on old projections replaced by edition-aware composed consequences and explicit exclusion."
+    },
+    {
+      "removed": "src/tests/physical.test.ts",
+      "replacements": [
+        "src/tests/rules-defenses.test.ts",
+        "src/tests/rules-health-effects.test.ts",
+        "src/tests/rules-physical.test.ts",
+        "src/tests/rules-traits.test.ts",
+        "src/tests/rules-contributions.test.ts",
+        "src/tests/rules-scaling.test.ts",
+        "src/tests/rules-scale-types.test.ts",
+        "src/tests/rules-normalization.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Old card fallback and per-field preparation matrices replaced by shared sheet/card values and composed rules."
+    },
+    {
+      "removed": "src/tests/proficiency-dice.test.ts",
+      "replacements": [
+        "src/tests/rules-checks.test.ts",
+        "src/tests/rules-check-choices.test.ts",
+        "src/tests/rules-d20.test.ts",
+        "src/tests/rules-rolls.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Former checkConfiguration/Skills-block assertions and repeated selection matrices; current selected rolls and host projections are the contract."
+    },
+    {
+      "removed": "src/tests/proficiency-indicators.test.ts",
+      "replacements": [
+        "src/tests/rules-checks.test.ts",
+        "src/tests/rules-check-choices.test.ts",
+        "src/tests/rules-d20.test.ts",
+        "src/tests/rules-rolls.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Former checkConfiguration/Skills-block assertions and repeated selection matrices; current selected rolls and host projections are the contract."
+    },
+    {
+      "removed": "src/tests/profile-review.test.ts",
+      "replacements": [
+        "src/tests/rules-checks.test.ts",
+        "src/tests/rules-check-choices.test.ts",
+        "src/tests/rules-d20.test.ts",
+        "src/tests/rules-rolls.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Former checkConfiguration/Skills-block assertions and repeated selection matrices; current selected rolls and host projections are the contract."
+    },
+    {
+      "removed": "src/tests/range-execution.test.ts",
+      "replacements": [
+        "src/tests/rules-checks.test.ts",
+        "src/tests/rules-check-choices.test.ts",
+        "src/tests/rules-d20.test.ts",
+        "src/tests/rules-rolls.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Former checkConfiguration/Skills-block assertions and repeated selection matrices; current selected rolls and host projections are the contract."
+    },
+    {
+      "removed": "src/tests/read-rule-flags.test.ts",
+      "replacements": [
+        "src/tests/rules-roll-rules.test.ts",
+        "src/tests/rules-proficiency-bonuses.test.ts",
+        "src/tests/rules-dice-bonuses.test.ts",
+        "src/tests/rules-dice-expressions.test.ts",
+        "src/tests/rules-final-inputs.test.ts",
+        "src/tests/rules-final-flags.test.ts"
+      ],
+      "reason": "Former roll restrictions and cached private fields replaced by current formulas; recent real defects remain in focused catalog regressions."
+    },
+    {
+      "removed": "src/tests/remaining-flags.test.ts",
+      "replacements": [
+        "src/tests/rules-roll-rules.test.ts",
+        "src/tests/rules-proficiency-bonuses.test.ts",
+        "src/tests/rules-dice-bonuses.test.ts",
+        "src/tests/rules-dice-expressions.test.ts",
+        "src/tests/rules-final-inputs.test.ts",
+        "src/tests/rules-final-flags.test.ts"
+      ],
+      "reason": "Former roll restrictions and cached private fields replaced by current formulas; recent real defects remain in focused catalog regressions."
+    },
+    {
+      "removed": "src/tests/roll-equivalence.test.ts",
+      "replacements": [
+        "src/tests/rules-checks.test.ts",
+        "src/tests/rules-check-choices.test.ts",
+        "src/tests/rules-d20.test.ts",
+        "src/tests/rules-rolls.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Former checkConfiguration/Skills-block assertions and repeated selection matrices; current selected rolls and host projections are the contract."
+    },
+    {
+      "removed": "src/tests/scalar-effects.test.ts",
+      "replacements": [
+        "src/tests/rules-effect-plan.test.ts",
+        "src/tests/rules-effect-numbers.test.ts",
+        "src/tests/rules-effect-scalars.test.ts",
+        "src/tests/rules-predicates.test.ts",
+        "src/tests/rules-projection.test.ts",
+        "src/tests/rules-roll-targets.test.ts",
+        "src/tests/rules-normalization.test.ts"
+      ],
+      "reason": "Former global admission gate/private effectPreparation output is not the catalog contract; mapped operations, local failures and concealment remain covered."
+    },
+    {
+      "removed": "src/tests/scalar-phases.test.ts",
+      "replacements": [
+        "src/tests/rules-effect-plan.test.ts",
+        "src/tests/rules-effect-numbers.test.ts",
+        "src/tests/rules-effect-scalars.test.ts",
+        "src/tests/rules-predicates.test.ts",
+        "src/tests/rules-projection.test.ts",
+        "src/tests/rules-roll-targets.test.ts",
+        "src/tests/rules-normalization.test.ts"
+      ],
+      "reason": "Former global admission gate/private effectPreparation output is not the catalog contract; mapped operations, local failures and concealment remain covered."
+    },
+    {
+      "removed": "src/tests/skill-review.test.ts",
+      "replacements": [
+        "src/tests/rules-checks.test.ts",
+        "src/tests/rules-check-choices.test.ts",
+        "src/tests/rules-d20.test.ts",
+        "src/tests/rules-rolls.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Former checkConfiguration/Skills-block assertions and repeated selection matrices; current selected rolls and host projections are the contract."
+    },
+    {
+      "removed": "src/tests/skills-source.test.ts",
+      "replacements": [
+        "src/tests/rules-checks.test.ts",
+        "src/tests/rules-check-choices.test.ts",
+        "src/tests/rules-d20.test.ts",
+        "src/tests/rules-rolls.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Former checkConfiguration/Skills-block assertions and repeated selection matrices; current selected rolls and host projections are the contract."
+    },
+    {
+      "removed": "src/tests/source-flags.test.ts",
+      "replacements": [
+        "src/tests/rules-roll-rules.test.ts",
+        "src/tests/rules-proficiency-bonuses.test.ts",
+        "src/tests/rules-dice-bonuses.test.ts",
+        "src/tests/rules-dice-expressions.test.ts",
+        "src/tests/rules-final-inputs.test.ts",
+        "src/tests/rules-final-flags.test.ts"
+      ],
+      "reason": "Former roll restrictions and cached private fields replaced by current formulas; recent real defects remain in focused catalog regressions."
+    },
+    {
+      "removed": "src/tests/source-initialization.test.ts",
+      "replacements": [
+        "src/tests/rules-normalization.test.ts",
+        "src/tests/rules-catalog.test.ts",
+        "src/tests/rules-checks.test.ts",
+        "src/tests/rules-effect-scalars.test.ts"
+      ],
+      "reason": "Old preparation initialization matrix replaced by private-clone normalization and poisoned-cache/source-preservation cases."
+    },
+    {
+      "removed": "src/tests/species-identity.test.ts",
+      "replacements": [
+        "src/tests/rules-defenses.test.ts",
+        "src/tests/rules-health-effects.test.ts",
+        "src/tests/rules-physical.test.ts",
+        "src/tests/rules-traits.test.ts",
+        "src/tests/rules-contributions.test.ts",
+        "src/tests/rules-scaling.test.ts",
+        "src/tests/rules-scale-types.test.ts",
+        "src/tests/rules-normalization.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Old card fallback and per-field preparation matrices replaced by shared sheet/card values and composed rules."
+    },
+    {
+      "removed": "src/tests/spell-context.test.ts",
+      "replacements": [
+        "src/tests/rules-casting.test.ts",
+        "src/tests/rules-spell-ownership.test.ts",
+        "src/tests/rules-linked-spells.test.ts",
+        "src/tests/rules-spell-cache.test.ts",
+        "src/tests/rules-content.test.ts"
+      ],
+      "reason": "Old spell projection/null-roll fences replaced by current ownership, casting and linked-spell operations."
+    },
+    {
+      "removed": "src/tests/spell-fields.test.ts",
+      "replacements": [
+        "src/tests/rules-casting.test.ts",
+        "src/tests/rules-spell-ownership.test.ts",
+        "src/tests/rules-linked-spells.test.ts",
+        "src/tests/rules-spell-cache.test.ts",
+        "src/tests/rules-content.test.ts"
+      ],
+      "reason": "Old spell projection/null-roll fences replaced by current ownership, casting and linked-spell operations."
+    },
+    {
+      "removed": "src/tests/tools-source.test.ts",
+      "replacements": [
+        "src/tests/rules-checks.test.ts",
+        "src/tests/rules-check-choices.test.ts",
+        "src/tests/rules-d20.test.ts",
+        "src/tests/rules-rolls.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Former checkConfiguration/Skills-block assertions and repeated selection matrices; current selected rolls and host projections are the contract."
+    },
+    {
+      "removed": "src/tests/training-effects.test.ts",
+      "replacements": [
+        "src/tests/rules-checks.test.ts",
+        "src/tests/rules-check-choices.test.ts",
+        "src/tests/rules-d20.test.ts",
+        "src/tests/rules-rolls.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Former checkConfiguration/Skills-block assertions and repeated selection matrices; current selected rolls and host projections are the contract."
+    },
+    {
+      "removed": "src/tests/training.test.ts",
+      "replacements": [
+        "src/tests/rules-checks.test.ts",
+        "src/tests/rules-check-choices.test.ts",
+        "src/tests/rules-d20.test.ts",
+        "src/tests/rules-rolls.test.ts",
+        "src/tests/rules-host-presentation.test.ts"
+      ],
+      "reason": "Former checkConfiguration/Skills-block assertions and repeated selection matrices; current selected rolls and host projections are the contract."
+    },
+    {
+      "removed": "src/tests/trait-effects.test.ts",
+      "replacements": [
+        "src/tests/rules-effect-plan.test.ts",
+        "src/tests/rules-effect-numbers.test.ts",
+        "src/tests/rules-effect-scalars.test.ts",
+        "src/tests/rules-predicates.test.ts",
+        "src/tests/rules-projection.test.ts",
+        "src/tests/rules-roll-targets.test.ts",
+        "src/tests/rules-normalization.test.ts"
+      ],
+      "reason": "Former global admission gate/private effectPreparation output is not the catalog contract; mapped operations, local failures and concealment remain covered."
+    },
+    {
+      "removed": "src/tests/transferred-fields.test.ts",
+      "replacements": [
+        "src/tests/rules-item-fields.test.ts",
+        "src/tests/rules-item-roll-rules.test.ts",
+        "src/tests/rules-inventory-items.test.ts",
+        "src/tests/rules-inventory.test.ts",
+        "src/tests/rules-effect-plan.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-enchantment-application.test.ts"
+      ],
+      "reason": "Former ownedItems/older-card representations replaced by exact owned-item catalog models, transfer eligibility and enchantment operations."
+    },
+    {
+      "removed": "src/tests/transferred-final.test.ts",
+      "replacements": [
+        "src/tests/rules-final-fields.test.ts",
+        "src/tests/rules-final-inputs.test.ts",
+        "src/tests/rules-final-training.test.ts",
+        "src/tests/rules-final-formulas.test.ts",
+        "src/tests/rules-final-modes.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-final-cached-formulas.test.ts"
+      ],
+      "reason": "Large Cartesian final-phase matrices replaced by composed cached-versus-fresh behavior tests; unsupported predicates remain explicit."
+    },
+    {
+      "removed": "src/tests/transferred-scalars.test.ts",
+      "replacements": [
+        "src/tests/rules-item-fields.test.ts",
+        "src/tests/rules-item-roll-rules.test.ts",
+        "src/tests/rules-inventory-items.test.ts",
+        "src/tests/rules-inventory.test.ts",
+        "src/tests/rules-effect-plan.test.ts",
+        "src/tests/rules-final-traits.test.ts",
+        "src/tests/rules-enchantment-application.test.ts"
+      ],
+      "reason": "Former ownedItems/older-card representations replaced by exact owned-item catalog models, transfer eligibility and enchantment operations."
+    },
+    {
+      "removed": "src/tests/weapon-range.test.ts",
+      "replacements": [
+        "src/tests/rules-activities.test.ts",
+        "src/tests/rules-activity-availability.test.ts",
+        "src/tests/rules-consumption.test.ts",
+        "src/tests/rules-attacks.test.ts",
+        "src/tests/rules-weapon-modes.test.ts",
+        "src/tests/rules-ammunition.test.ts"
+      ],
+      "reason": "Owned-item preparation snapshots and unrelated-skill gating replaced by action-local availability, exact costs and attack descriptors."
+    }
+  ]
+}

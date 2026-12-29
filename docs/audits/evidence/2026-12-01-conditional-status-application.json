@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "methods": [
+    "ActiveEffectDataModel.collectRiders",
+    "ActiveEffect5e._shouldPromptConcentrationEnd"
+  ],
+  "method": "Execute installed lifecycle methods and installed condition/status tables offline. Actor identity, zero/one existing active concentration effects and a status-effect factory are explicit collaborators. Raw base-effect status sets, not constructed ConditionData presets. No browser, timing or source writes.",
+  "cases": [
+    {
+      "status": "incapacitated",
+      "count": 0,
+      "promptsConcentration": false,
+      "riders": []
+    },
+    {
+      "status": "incapacitated",
+      "count": 1,
+      "promptsConcentration": true,
+      "riders": []
+    },
+    {
+      "status": "dead",
+      "count": 0,
+      "promptsConcentration": false,
+      "riders": []
+    },
+    {
+      "status": "dead",
+      "count": 1,
+      "promptsConcentration": true,
+      "riders": []
+    },
+    {
+      "status": "unconscious",
+      "count": 0,
+      "promptsConcentration": false,
+      "riders": [
+        "prone"
+      ]
+    },
+    {
+      "status": "unconscious",
+      "count": 1,
+      "promptsConcentration": false,
+      "riders": [
+        "prone"
+      ]
+    }
+  ],
+  "limits": "Raw Incapacitated/Dead profiles need no rider or concentration prompt when the qualified recipient count is zero. Active or unknown concentration remains blocked. Unconscious still creates Prone, including with zero concentration. No automatic concentration cleanup, ConditionData presets, clock or world writes."
+}

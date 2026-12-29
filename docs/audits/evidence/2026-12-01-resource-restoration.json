@@ -1,0 +1,243 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "methods": [
+    "ConsumptionTargetData.consumeHitDice",
+    "ConsumptionTargetData.consumeMaterial"
+  ],
+  "method": "Execute installed methods offline with explicit prepared class/resource records and resolved deterministic costs. Localization and merge collaborators are minimal; no dice, database, hooks or browser acceptance.",
+  "rows": [
+    {
+      "id": "smallest",
+      "kind": "hitDice",
+      "target": "smallest",
+      "cost": -3,
+      "classes": [
+        {
+          "id": "large",
+          "d": "d10",
+          "max": 4,
+          "spent": 3
+        },
+        {
+          "id": "small",
+          "d": "d6",
+          "max": 3,
+          "spent": 2
+        }
+      ],
+      "result": {
+        "updates": {
+          "item": [
+            {
+              "_id": "small",
+              "system.hd.spent": 0
+            },
+            {
+              "_id": "large",
+              "system.hd.spent": 2
+            }
+          ],
+          "actor": {},
+          "delete": [],
+          "rolls": []
+        }
+      }
+    },
+    {
+      "id": "largest",
+      "kind": "hitDice",
+      "target": "largest",
+      "cost": -3,
+      "classes": [
+        {
+          "id": "small",
+          "d": "d6",
+          "max": 3,
+          "spent": 2
+        },
+        {
+          "id": "large",
+          "d": "d10",
+          "max": 4,
+          "spent": 3
+        }
+      ],
+      "result": {
+        "updates": {
+          "item": [
+            {
+              "_id": "large",
+              "system.hd.spent": 0
+            }
+          ],
+          "actor": {},
+          "delete": [],
+          "rolls": []
+        }
+      }
+    },
+    {
+      "id": "denomination",
+      "kind": "hitDice",
+      "target": "d6",
+      "cost": -3,
+      "classes": [
+        {
+          "id": "small",
+          "d": "d6",
+          "max": 3,
+          "spent": 2
+        },
+        {
+          "id": "large",
+          "d": "d10",
+          "max": 4,
+          "spent": 3
+        }
+      ],
+      "result": {
+        "updates": {
+          "item": [
+            {
+              "_id": "small",
+              "system.hd.spent": 0
+            }
+          ],
+          "actor": {},
+          "delete": [],
+          "rolls": []
+        }
+      }
+    },
+    {
+      "id": "excess-recovery",
+      "kind": "hitDice",
+      "target": "smallest",
+      "cost": -20,
+      "classes": [
+        {
+          "id": "small",
+          "d": "d6",
+          "max": 3,
+          "spent": 2
+        },
+        {
+          "id": "large",
+          "d": "d10",
+          "max": 4,
+          "spent": 3
+        }
+      ],
+      "result": {
+        "updates": {
+          "item": [
+            {
+              "_id": "small",
+              "system.hd.spent": 0
+            },
+            {
+              "_id": "large",
+              "system.hd.spent": 0
+            }
+          ],
+          "actor": {},
+          "delete": [],
+          "rolls": []
+        }
+      }
+    },
+    {
+      "id": "no-spent",
+      "kind": "hitDice",
+      "target": "smallest",
+      "cost": -2,
+      "classes": [
+        {
+          "id": "small",
+          "d": "d6",
+          "max": 3,
+          "spent": 0
+        }
+      ],
+      "result": {
+        "updates": {
+          "item": [],
+          "actor": {},
+          "delete": [],
+          "rolls": []
+        }
+      }
+    },
+    {
+      "id": "no-matching-class",
+      "kind": "hitDice",
+      "target": "d12",
+      "cost": -2,
+      "classes": [
+        {
+          "id": "small",
+          "d": "d6",
+          "max": 3,
+          "spent": 2
+        }
+      ],
+      "result": {
+        "error": "DND5E.CONSUMPTION.Warning.MissingHitDice"
+      }
+    },
+    {
+      "id": "material-increase",
+      "kind": "material",
+      "target": "gem",
+      "cost": -3,
+      "quantity": 2,
+      "autoDestroy": true,
+      "result": {
+        "updates": {
+          "item": [
+            {
+              "_id": "gem",
+              "system.quantity": 5
+            }
+          ],
+          "actor": {},
+          "delete": [],
+          "rolls": []
+        }
+      }
+    },
+    {
+      "id": "material-empty-stack",
+      "kind": "material",
+      "target": "gem",
+      "cost": -2,
+      "quantity": 0,
+      "autoDestroy": true,
+      "result": {
+        "updates": {
+          "item": [
+            {
+              "_id": "gem",
+              "system.quantity": 2
+            }
+          ],
+          "actor": {},
+          "delete": [],
+          "rolls": []
+        }
+      }
+    },
+    {
+      "id": "missing-material",
+      "kind": "material",
+      "target": "missing",
+      "cost": -2,
+      "quantity": 1,
+      "result": {
+        "error": "DND5E.CONSUMPTION.Warning.MissingItem"
+      }
+    }
+  ]
+}

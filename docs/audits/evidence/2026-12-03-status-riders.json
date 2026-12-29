@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-03",
+  "nativeVersion": "6.1.2",
+  "source": "installed source map: module/data/abstract/active-effect-data-model.mjs collectRiders and module/utils.mjs staticID",
+  "method": "Executed installed methods offline with an Actor collection and status factory stub. Verifies status-rider selection, canonical ID suppression (including disabled entries), and keepId. Does not establish native write, hook, factory-default or gameplay acceptance.",
+  "methodSha256": "1e221e945b4bf0ad9747647ce4ff9c153a59c618a02e47cb96e0670a5fab382c",
+  "cases": [
+    {
+      "id": "new",
+      "statuses": [
+        "unconscious"
+      ],
+      "explicit": [],
+      "existingIds": [],
+      "createdIds": [
+        "dnd5eprone000000"
+      ],
+      "keepId": true
+    },
+    {
+      "id": "existing-disabled",
+      "statuses": [
+        "unconscious"
+      ],
+      "explicit": [],
+      "existingIds": [
+        "dnd5eprone000000"
+      ],
+      "createdIds": [],
+      "keepId": null
+    },
+    {
+      "id": "other-id",
+      "statuses": [
+        "unconscious"
+      ],
+      "explicit": [],
+      "existingIds": [
+        "otherProne"
+      ],
+      "createdIds": [
+        "dnd5eprone000000"
+      ],
+      "keepId": true
+    },
+    {
+      "id": "ordinary",
+      "statuses": [
+        "prone"
+      ],
+      "explicit": [],
+      "existingIds": [],
+      "createdIds": [],
+      "keepId": null
+    },
+    {
+      "id": "explicit-prone",
+      "statuses": [],
+      "explicit": [
+        "prone"
+      ],
+      "existingIds": [],
+      "createdIds": [
+        "dnd5eprone000000"
+      ],
+      "keepId": true
+    },
+    {
+      "id": "duplicate-riders",
+      "statuses": [
+        "unconscious"
+      ],
+      "explicit": [
+        "prone",
+        "prone"
+      ],
+      "existingIds": [],
+      "createdIds": [
+        "dnd5eprone000000"
+      ],
+      "keepId": true
+    },
+    {
+      "id": "exhaustion-new",
+      "statuses": [],
+      "explicit": [
+        "exhaustion"
+      ],
+      "existingIds": [],
+      "createdIds": [
+        "dnd5eexhaustion0"
+      ],
+      "keepId": true
+    },
+    {
+      "id": "exhaustion-existing",
+      "statuses": [],
+      "explicit": [
+        "exhaustion"
+      ],
+      "existingIds": [
+        "dnd5eexhaustion0"
+      ],
+      "createdIds": [],
+      "keepId": null
+    }
+  ]
+}

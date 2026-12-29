@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-03",
+  "nativeVersion": "6.1.2",
+  "source": "Installed module/config.mjs from dnd5e-compiled.mjs.map and lang/en.json",
+  "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
+  "method": "Read native literal configuration and English localization. Core14 fromStatusEffect adds the primary and configured secondary statuses; D&D factory selects condition/system.type and optional reference description. Schema default construction and live hooks are not executed. These selected presets have no secondary statuses, levels or additional riders.",
+  "rows": [
+    {
+      "id": "blinded",
+      "canonicalId": "dnd5eblinded0000",
+      "label": "Blinded",
+      "img": "systems/dnd5e/icons/svg/statuses/blinded.svg",
+      "secondaryStatuses": [],
+      "riders": [],
+      "levels": null,
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixCRule.JournalEntryPage.uDogReMO6QtH6NDw"
+    },
+    {
+      "id": "charmed",
+      "canonicalId": "dnd5echarmed0000",
+      "label": "Charmed",
+      "img": "systems/dnd5e/icons/svg/statuses/charmed.svg",
+      "secondaryStatuses": [],
+      "riders": [],
+      "levels": null,
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixCRule.JournalEntryPage.vLAsIUa0FhZNsyLk"
+    },
+    {
+      "id": "deafened",
+      "canonicalId": "dnd5edeafened000",
+      "label": "Deafened",
+      "img": "systems/dnd5e/icons/svg/statuses/deafened.svg",
+      "secondaryStatuses": [],
+      "riders": [],
+      "levels": null,
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixCRule.JournalEntryPage.qlRw66tJhk0zLnwq"
+    },
+    {
+      "id": "frightened",
+      "canonicalId": "dnd5efrightened0",
+      "label": "Frightened",
+      "img": "systems/dnd5e/icons/svg/statuses/frightened.svg",
+      "secondaryStatuses": [],
+      "riders": [],
+      "levels": null,
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixCRule.JournalEntryPage.93uaingTESo8N1qL"
+    },
+    {
+      "id": "grappled",
+      "canonicalId": "dnd5egrappled000",
+      "label": "Grappled",
+      "img": "systems/dnd5e/icons/svg/statuses/grappled.svg",
+      "secondaryStatuses": [],
+      "riders": [],
+      "levels": null,
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixCRule.JournalEntryPage.KbQ1k0OIowtZeQgp"
+    },
+    {
+      "id": "invisible",
+      "canonicalId": "dnd5einvisible00",
+      "label": "Invisible",
+      "img": "systems/dnd5e/icons/svg/statuses/invisible.svg",
+      "secondaryStatuses": [],
+      "riders": [],
+      "levels": null,
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixCRule.JournalEntryPage.MQIZ1zRLWRcNOtPN"
+    },
+    {
+      "id": "poisoned",
+      "canonicalId": "dnd5epoisoned000",
+      "label": "Poisoned",
+      "img": "systems/dnd5e/icons/svg/statuses/poisoned.svg",
+      "secondaryStatuses": [],
+      "riders": [],
+      "levels": null,
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixCRule.JournalEntryPage.HWs8kEojffqwTSJz"
+    },
+    {
+      "id": "prone",
+      "canonicalId": "dnd5eprone000000",
+      "label": "Prone",
+      "img": "systems/dnd5e/icons/svg/statuses/prone.svg",
+      "secondaryStatuses": [],
+      "riders": [],
+      "levels": null,
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixCRule.JournalEntryPage.QxCrRcgMdUd3gfzz"
+    },
+    {
+      "id": "restrained",
+      "canonicalId": "dnd5erestrained0",
+      "label": "Restrained",
+      "img": "systems/dnd5e/icons/svg/statuses/restrained.svg",
+      "secondaryStatuses": [],
+      "riders": [],
+      "levels": null,
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixCRule.JournalEntryPage.dqLeGdpHtb8FfcxX"
+    },
+    {
+      "id": "surprised",
+      "canonicalId": "dnd5esurprised00",
+      "label": "Surprised",
+      "img": "systems/dnd5e/icons/svg/statuses/surprised.svg",
+      "secondaryStatuses": [],
+      "riders": [],
+      "levels": null
+    },
+    {
+      "id": "dodging",
+      "canonicalId": "dnd5edodging0000",
+      "label": "Dodging",
+      "img": "systems/dnd5e/icons/svg/statuses/dodging.svg",
+      "secondaryStatuses": [],
+      "riders": [],
+      "levels": null
+    }
+  ]
+}

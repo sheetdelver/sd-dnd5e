@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "methods": [
+    "CharacterData.prepareBaseData/prepareDerivedData/cantripLevel",
+    "Actor5e.getLevelExp",
+    "SpellData.scalingIncrease"
+  ],
+  "method": "Offline installed-method execution with literal bonus evaluation, recorded initial/final level assignments and no-op unrelated preparation collaborators. Hit-point collaborator captures the native computed bonus, not full HP. Proficiency collaborator uses the standard character formula. Effect operation cleaning is covered by module schema regressions.",
+  "rows": [
+    {
+      "base": 5,
+      "initial": 11,
+      "final": 17,
+      "tierOverride": null,
+      "prof": 3,
+      "xpMin": 6500,
+      "xpMax": 14000,
+      "tier": 3,
+      "hpBonus": 22,
+      "cantripIncrease": 3
+    },
+    {
+      "base": 4,
+      "initial": 5,
+      "final": 11,
+      "tierOverride": null,
+      "prof": 2,
+      "xpMin": 2700,
+      "xpMax": 6500,
+      "tier": 2,
+      "hpBonus": 10,
+      "cantripIncrease": 2
+    },
+    {
+      "base": 1,
+      "initial": 1,
+      "final": 1,
+      "tierOverride": 7,
+      "prof": 2,
+      "xpMin": 0,
+      "xpMax": 300,
+      "tier": 7,
+      "hpBonus": 2,
+      "cantripIncrease": 0
+    },
+    {
+      "base": 5,
+      "initial": 0,
+      "final": 0,
+      "tierOverride": null,
+      "prof": 3,
+      "xpMin": 6500,
+      "xpMax": 14000,
+      "tier": 1,
+      "hpBonus": 0,
+      "cantripIncrease": 0
+    },
+    {
+      "base": 20,
+      "initial": 20,
+      "final": 23,
+      "tierOverride": null,
+      "prof": 6,
+      "xpMin": 355000,
+      "xpMax": null,
+      "tier": 4,
+      "hpBonus": 40,
+      "cantripIncrease": 4
+    }
+  ],
+  "limits": "Not native browser acceptance or level-up/advancement execution. Base class scales and full HP totals have separate module integration checks. Negative/nonfinite values remain constrained by mapped native NumberField semantics."
+}

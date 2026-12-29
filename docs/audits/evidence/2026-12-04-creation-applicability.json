@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-04",
+  "nativeVersion": "6.1.2",
+  "method": "Executed installed AbstractActiveEffectData evaluateCondition/isSuppressed and Filter for a supplied initial snapshot followed by a changed snapshot; executed installed ActiveEffect5e isSuppressed with an inert Core getter for antimagic. Primitive object helpers and replacement-data identity are explicit seams. No complete native Actor preparation or live writes claimed.",
+  "sources": [
+    {
+      "path": "module/data/abstract/active-effect-data-model.mjs",
+      "sha256": "181300d04d19b26358372477aa6ebc278f3bc904606ea83d9917ba7963b36a5f"
+    },
+    {
+      "path": "module/documents/active-effect.mjs",
+      "sha256": "4d5c8a1ea45adcecd2309a7e063fd2ee921f49bae92a7edd93a6187a32d5d650"
+    },
+    {
+      "path": "module/filter.mjs",
+      "sha256": "a906169375c6d1ae9d0684ac58b8a027d08eafe20ca8c0110c3163cc9fb73735"
+    }
+  ],
+  "rows": [
+    {
+      "predicate": {
+        "k": "abilities.str.value",
+        "v": 10
+      },
+      "initialStrength": 10,
+      "laterStrength": 12,
+      "initialSuppressed": false,
+      "laterSuppressed": false
+    },
+    {
+      "predicate": {
+        "k": "abilities.str.value",
+        "v": 12
+      },
+      "initialStrength": 10,
+      "laterStrength": 12,
+      "initialSuppressed": true,
+      "laterSuppressed": true
+    }
+  ],
+  "magicalAntimagicSuppressed": true,
+  "limits": [
+    "Advanced origin/target/scene predicates remain unqualified.",
+    "Changing rider immunity and active concentration cleanup remain separate.",
+    "Creation-only dispatch is independently recorded in 2026-12-04-effect-creation-hooks.json.",
+    "Isolated evaluateCondition rows demonstrate caching only; native first evaluation occurs initially for status-bearing/initial-change effects, at the final phase for final-only changes, or after final preparation when there are no changes/statuses. The live rows supersede an unconditional initial-snapshot interpretation."
+  ],
+  "live": {
+    "foundry": "14.371",
+    "system": "6.1.2",
+    "method": "Native browser create/update on one disposable character per pass, original Strength10 plus initial +2; the after-final case adds another final +2, and initial/final-change candidates add +1 in their respective phases. Native creation hooks observed directly. Each disposable actor was deleted and the test account logged out. Mixed-phase cases apply +2/+3 Dexterity in initial/final stages; the re-enable row now tests an active parent after its independent Prone was removed.",
+    "rows": [
+      {
+        "scenario": "conditional",
+        "predicateValue": 10,
+        "active": false,
+        "strength": 12,
+        "riders": []
+      },
+      {
+        "scenario": "conditional",
+        "predicateValue": 12,
+        "active": true,
+        "strength": 12,
+        "riders": [
+          "prone"
+        ]
+      },
+      {
+        "scenario": "reenable",
+        "active": true,
+        "riders": []
+      },
+      {
+        "scenario": "after-final",
+        "active": true,
+        "strength": 14,
+        "riders": [
+          "prone"
+        ]
+      },
+      {
+        "scenario": "final-change",
+        "active": true,
+        "strength": 13,
+        "riders": [
+          "prone"
+        ]
+      },
+      {
+        "scenario": "initial-change",
+        "active": true,
+        "strength": 13,
+        "riders": [
+          "prone"
+        ]
+      },
+      {
+        "scenario": "mixed-phase",
+        "predicateValue": 10,
+        "active": true,
+        "strength": 12,
+        "dexterity": 15
+      },
+      {
+        "scenario": "mixed-phase",
+        "predicateValue": 12,
+        "active": false,
+        "strength": 12,
+        "dexterity": 10
+      },
+      {
+        "scenario": "antimagic",
+        "active": false,
+        "riders": []
+      },
+      {
+        "scenario": "rest-profile",
+        "active": true,
+        "expiry": "shortRest",
+        "duration": null
+      }
+    ],
+    "cleaned": true,
+    "loggedOut": true,
+    "passesCompleted": 3,
+    "allDisposableActorsRemoved": true
+  },
+  "phaseSources": [
+    {
+      "path": "Foundry14.371 client/documents/actor.mjs",
+      "sha256": "35c39602ae2eb482b9786cb6fb544f76edd8c53d77fbb1a262edb3a905254caf"
+    }
+  ],
+  "correction": "Live native rows contradict the original unconditional initial-phase interpretation. Shared preparation now preserves an initial effect-level condition across final changes; creation probes select initial/final/completed snapshots according to first native evaluation. Isolated helper observations remain valid but did not establish the caller phase."
+}

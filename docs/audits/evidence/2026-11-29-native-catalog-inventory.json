@@ -1,0 +1,514 @@
+{
+  "nativeVersion": "6.1.2",
+  "packs": {
+    "classes": {
+      "items": 12,
+      "itemTypes": {
+        "class": 12
+      },
+      "embeddedEffects": 0,
+      "activityTypes": {},
+      "effectChangeTargets": {},
+      "enchantmentProfiles": []
+    },
+    "classes24": {
+      "items": 280,
+      "itemTypes": {
+        "feat": 253,
+        "class": 12,
+        "subclass": 12,
+        "weapon": 3
+      },
+      "embeddedEffects": 108,
+      "activityTypes": {
+        "heal": 19,
+        "damage": 17,
+        "utility": 90,
+        "save": 21,
+        "attack": 4,
+        "enchant": 10,
+        "cast": 15,
+        "forward": 1,
+        "transform": 1,
+        "summon": 4,
+        "check": 2
+      },
+      "effectChangeTargets": {
+        "damage": 7,
+        "system.scale.cleric.cantrips-known.value": 1,
+        "system.skills.arc.roll.bonus": 2,
+        "system.skills.rel.roll.bonus": 1,
+        "system.scale.druid.cantrips-known.value": 1,
+        "system.skills.nat.roll.bonus": 1,
+        "system.attributes.movement.bonus": 4,
+        "system.abilities.dex.save.roll.mode": 1,
+        "flags.dnd5e.initiativeAdv": 1,
+        "system.traits.ci.value": 6,
+        "system.skills.acr.roll.bonus": 1,
+        "system.skills.itm.roll.bonus": 1,
+        "system.skills.prc.roll.bonus": 1,
+        "system.skills.ste.roll.bonus": 1,
+        "system.skills.sur.roll.bonus": 1,
+        "system.rolls.damage.mwak.bonus": 1,
+        "system.traits.dr.value": 44,
+        "system.abilities.str.check.roll.mode": 1,
+        "system.abilities.str.save.roll.mode": 1,
+        "system.attributes.concentration.limit": 1,
+        "attack": 2,
+        "system.attributes.ac.calcs": 2,
+        "flags.dnd5e.jackOfAllTrades": 1,
+        "activities[heal].healing.bonus": 1,
+        "name": 9,
+        "flags.dnd5e.weaponCriticalThreshold": 2,
+        "flags.dnd5e.remarkableAthlete": 1,
+        "system.attributes.death.roll.mode": 1,
+        "system.traits.weaponProf.mastery.bonus": 3,
+        "system.damage.bonus": 1,
+        "system.description.value": 3,
+        "system.attributes.senses.darkvision": 1,
+        "system.attributes.concentration.roll.mode": 1,
+        "system.range.value": 1,
+        "system.attributes.movement.swim": 2,
+        "system.attributes.movement.fly": 1,
+        "system.proficient": 1,
+        "system.properties": 2,
+        "system.damage.types": 4,
+        "system.attributes.senses.ranges.truesight": 1,
+        "flags.dnd5e.diamondSoul": 1,
+        "system.damage.base.custom.enabled": 1,
+        "system.damage.base.custom.formula": 1,
+        "system.attributes.movement.multiplier": 1,
+        "token.light.bright": 2,
+        "system.bonuses.abilities.save": 1,
+        "system.bonuses.mwak.damage": 1,
+        "token.light.dim": 1,
+        "system.damage.base.types": 1,
+        "activities[attack].attack.bonus": 1,
+        "flags.dnd5e.reliableTalent": 1,
+        "system.attributes.movement.speeds.climb": 2,
+        "system.attributes.attunement.max": 1,
+        "system.attributes.senses.ranges.blindsight": 1,
+        "system.attributes.movement.speeds.swim": 1,
+        "system.attributes.ac.formulas": 1,
+        "system.attributes.hp.bonuses.overall": 1,
+        "system.attributes.movement.speeds.fly": 1,
+        "system.bonuses.spell.dc": 1,
+        "system.prepared": 2
+      },
+      "enchantmentProfiles": [
+        {
+          "id": "SJswY9WWGfmNXW2E",
+          "name": "Disciple of Life",
+          "changeTargets": [
+            "activities[heal].healing.bonus",
+            "name"
+          ]
+        },
+        {
+          "id": "DxfAKkrWPO4U1y9J",
+          "name": "Agonizing Blast",
+          "changeTargets": [
+            "name",
+            "system.damage.bonus",
+            "system.description.value"
+          ]
+        },
+        {
+          "id": "IY7BiUpe3kGLWk9L",
+          "name": "Eldritch Spear",
+          "changeTargets": [
+            "system.range.value",
+            "name",
+            "system.description.value"
+          ]
+        },
+        {
+          "id": "QElum2XYhYUYQ5l2",
+          "name": "Pact Weapon",
+          "changeTargets": [
+            "name",
+            "system.proficient",
+            "system.properties",
+            "system.damage.types",
+            "system.damage.types",
+            "system.damage.types"
+          ]
+        },
+        {
+          "id": "DShZGDAUy0w9RUzS",
+          "name": "Repelling Blast",
+          "changeTargets": [
+            "name",
+            "system.description.value"
+          ]
+        },
+        {
+          "id": "uWjhNHYBWtrl7Fz4",
+          "name": "Empowered Strikes",
+          "changeTargets": [
+            "system.damage.types"
+          ]
+        },
+        {
+          "id": "VnV6opO1b3apq6wt",
+          "name": "Dexterous Attacks & Martial Arts Damage",
+          "changeTargets": [
+            "system.properties",
+            "system.damage.base.custom.enabled",
+            "system.damage.base.custom.formula",
+            "name"
+          ]
+        },
+        {
+          "id": "sEWDFOuWn47L5860",
+          "name": "Sacred Weapon",
+          "changeTargets": [
+            "name",
+            "system.damage.base.types",
+            "activities[attack].attack.bonus"
+          ]
+        },
+        {
+          "id": "FTQVlTQlkrgD3rwq",
+          "name": "Signature",
+          "changeTargets": [
+            "name",
+            "system.prepared"
+          ]
+        },
+        {
+          "id": "P5SxPZNi4KPzW8dD",
+          "name": "Mastered",
+          "changeTargets": [
+            "name",
+            "system.prepared"
+          ]
+        }
+      ]
+    },
+    "subclasses": {
+      "items": 12,
+      "itemTypes": {
+        "subclass": 12
+      },
+      "embeddedEffects": 0,
+      "activityTypes": {},
+      "effectChangeTargets": {},
+      "enchantmentProfiles": []
+    },
+    "classfeatures": {
+      "items": 235,
+      "itemTypes": {
+        "feat": 234,
+        "weapon": 1
+      },
+      "embeddedEffects": 20,
+      "activityTypes": {
+        "utility": 75,
+        "damage": 13,
+        "save": 16,
+        "heal": 9,
+        "attack": 2,
+        "check": 1,
+        "transform": 1
+      },
+      "effectChangeTargets": {
+        "system.traits.dr.value": 15,
+        "system.attributes.senses.darkvision": 1,
+        "flags.dnd5e.diamondSoul": 1,
+        "system.bonuses.rwak.attack": 1,
+        "system.traits.dr.custom": 1,
+        "system.bonuses.mwak.damage": 3,
+        "system.attributes.movement.walk": 2,
+        "system.attributes.ac.calc": 3,
+        "system.attributes.init.roll.mode": 1,
+        "system.traits.ci.value": 2,
+        "system.abilities.str.check.roll.mode": 1,
+        "system.abilities.str.save.roll.mode": 1,
+        "flags.dnd5e.reliableTalent": 1,
+        "flags.dnd5e.jackOfAllTrades": 1,
+        "system.skills.ste.bonuses.check": 1,
+        "system.attributes.ac.bonus": 1
+      },
+      "enchantmentProfiles": []
+    },
+    "races": {
+      "items": 35,
+      "itemTypes": {
+        "feat": 26,
+        "race": 9
+      },
+      "embeddedEffects": 4,
+      "activityTypes": {
+        "heal": 1,
+        "check": 3,
+        "save": 10,
+        "utility": 1
+      },
+      "effectChangeTargets": {
+        "flags.dnd5e.meleeCriticalDamageDice": 1,
+        "system.attributes.hp.bonuses.level": 1,
+        "flags.dnd5e.halflingLucky": 1,
+        "flags.dnd5e.halflingNimbleness": 1
+      },
+      "enchantmentProfiles": []
+    },
+    "origins24": {
+      "items": 63,
+      "itemTypes": {
+        "background": 4,
+        "race": 9,
+        "feat": 50
+      },
+      "embeddedEffects": 11,
+      "activityTypes": {
+        "heal": 3,
+        "save": 2,
+        "teleport": 1,
+        "utility": 5,
+        "damage": 3,
+        "cast": 1
+      },
+      "effectChangeTargets": {
+        "system.attributes.movement.speeds.fly": 1,
+        "system.attributes.senses.ranges.darkvision": 1,
+        "system.attributes.hp.bonuses.level": 1,
+        "system.attributes.movement.bonus": 2,
+        "system.abilities.int.save.roll.mode": 1,
+        "system.abilities.wis.save.roll.mode": 1,
+        "system.abilities.cha.save.roll.mode": 1,
+        "flags.dnd5e.halflingNimbleness": 1,
+        "system.abilities.str.check.roll.mode": 1,
+        "system.traits.size": 1,
+        "flags.dnd5e.halflingLucky": 1,
+        "flags.dnd5e.powerfulBuild": 1,
+        "system.attributes.senses.ranges.tremorsense": 1,
+        "system.attributes.movement.speeds.walk": 1
+      },
+      "enchantmentProfiles": []
+    },
+    "feats24": {
+      "items": 17,
+      "itemTypes": {
+        "feat": 17
+      },
+      "embeddedEffects": 6,
+      "activityTypes": {
+        "utility": 4
+      },
+      "effectChangeTargets": {
+        "system.attributes.senses.truesight": 1,
+        "system.traits.dr.value": 11,
+        "system.bonuses.rwak.attack": 1,
+        "system.attributes.ac.bonus": 1,
+        "flags.dnd5e.initiativeAlert": 1
+      },
+      "enchantmentProfiles": []
+    },
+    "equipment24": {
+      "items": 635,
+      "itemTypes": {
+        "loot": 35,
+        "consumable": 159,
+        "equipment": 277,
+        "container": 40,
+        "weapon": 87,
+        "tool": 37
+      },
+      "embeddedEffects": 321,
+      "activityTypes": {
+        "utility": 185,
+        "check": 89,
+        "save": 108,
+        "damage": 29,
+        "attack": 84,
+        "enchant": 41,
+        "cast": 172,
+        "summon": 54,
+        "heal": 9
+      },
+      "effectChangeTargets": {
+        "system.bonuses.msak.attack": 10,
+        "system.bonuses.rsak.attack": 10,
+        "name": 92,
+        "system.rarity": 64,
+        "system.description.value": 80,
+        "system.price.value": 51,
+        "system.properties": 83,
+        "system.attunement": 35,
+        "system.magicalBonus": 21,
+        "img": 36,
+        "system.price.denomination": 19,
+        "system.abilities.dex.value": 3,
+        "system.traits.languages.value": 7,
+        "system.traits.dr.value": 69,
+        "system.attributes.movement.hover": 2,
+        "system.attributes.movement.fly": 9,
+        "system.abilities.con.value": 6,
+        "system.armor.magicalBonus": 10,
+        "system.traits.di.value": 6,
+        "system.traits.dv.value": 6,
+        "system.unidentified.name": 3,
+        "system.unidentified.description": 4,
+        "system.attributes.ac.bonus": 11,
+        "system.attributes.init.roll.mode": 3,
+        "system.attributes.senses.darkvision": 3,
+        "system.attributes.hp.bonuses.level": 1,
+        "": 3,
+        "system.attributes.movement.walk": 7,
+        "system.attributes.movement.climb": 7,
+        "system.attributes.movement.burrow": 5,
+        "system.attributes.movement.swim": 9,
+        "system.attributes.movement.ignoredDifficultTerrain": 5,
+        "system.bonuses.rwak.damage": 1,
+        "system.traits.weaponProf.value": 2,
+        "system.traits.ci.value": 11,
+        "system.bonuses.abilities.save": 9,
+        "system.abilities.str.value": 19,
+        "activities[attack].description.chatFlavor": 3,
+        "system.bonuses.mwak.damage": 3,
+        "system.bonuses.mwak.attack": 4,
+        "system.proficient": 1,
+        "system.damage.base.types": 2,
+        "system.damage.parts": 4,
+        "system.abilities.int.value": 5,
+        "system.attributes.senses.blindsight": 1,
+        "system.attributes.senses.trueseight": 1,
+        "system.skills.ath.bonuses.check": 1,
+        "system.skills.slt.bonuses.check": 1,
+        "system.traits.languages.custom": 1,
+        "system.abilities.wis.value": 3,
+        "system.abilities.cha.value": 3,
+        "system.abilities.con.max": 1,
+        "system.abilities.str.max": 1,
+        "system.abilities.dex.max": 1,
+        "system.attributes.prof": 1,
+        "system.strength": 1,
+        "system.attributes.hp.max": 1,
+        "system.bonuses.rwak.attack": 1,
+        "system.attributes.senses.truesight": 1,
+        "system.bonuses.spell.dc": 1,
+        "system.attributes.ac.calc": 1,
+        "system.attributes.ac.formula": 1,
+        "system.bonuses.abilities.check": 1,
+        "activities[attack].damage.critical.bonus": 3,
+        "system.abilities.int.max": 1,
+        "system.abilities.cha.max": 1,
+        "system.abilities.wis.max": 1,
+        "system.damage.base.bonus": 1
+      },
+      "enchantmentProfiles": []
+    },
+    "spells24": {
+      "items": 341,
+      "itemTypes": {
+        "spell": 340,
+        "consumable": 1
+      },
+      "embeddedEffects": 257,
+      "activityTypes": {
+        "utility": 185,
+        "summon": 34,
+        "save": 164,
+        "damage": 26,
+        "check": 10,
+        "heal": 22,
+        "attack": 22,
+        "transform": 6,
+        "enchant": 4,
+        "teleport": 8
+      },
+      "effectChangeTargets": {
+        "system.traits.dr.value": 31,
+        "system.attributes.hp.tempmax": 8,
+        "system.attributes.movement.swim": 2,
+        "system.bonuses.abilities.save": 11,
+        "system.bonuses.mwak.attack": 10,
+        "system.bonuses.msak.attack": 10,
+        "system.bonuses.rsak.attack": 10,
+        "system.bonuses.rwak.attack": 10,
+        "system.attributes.ac.min": 1,
+        "system.abilities.wis.save.roll.mode": 4,
+        "system.attributes.death.roll.mode": 1,
+        "system.abilities.cha.check.roll.mode": 4,
+        "system.abilities.cha.save.roll.mode": 3,
+        "system.abilities.con.check.roll.mode": 3,
+        "system.abilities.con.save.roll.mode": 4,
+        "system.abilities.int.check.roll.mode": 4,
+        "system.abilities.int.save.roll.mode": 3,
+        "system.abilities.str.check.roll.mode": 7,
+        "system.abilities.str.save.roll.mode": 7,
+        "system.abilities.dex.check.roll.mode": 4,
+        "system.abilities.dex.save.roll.mode": 5,
+        "system.abilities.wis.check.roll.mode": 4,
+        "system.traits.ci.value": 11,
+        "system.traits.languages.value": 1,
+        "name": 10,
+        "system.attributes.senses.darkvision": 1,
+        "system.bonuses.mwak.damage": 2,
+        "system.bonuses.rwak.damage": 2,
+        "system.attributes.movement.multiplier": 8,
+        "system.rolls.damage.mwak.bonus": 2,
+        "system.rolls.damage.rwak.bonus": 2,
+        "system.traits.size": 2,
+        "system.skills.prc.bonuses.check": 2,
+        "system.attributes.movement.fly": 3,
+        "system.attributes.movement.hover": 3,
+        "system.attributes.movement.ignoredDifficultTerrain": 1,
+        "img": 1,
+        "system.skills.sur.bonuses.check": 1,
+        "system.skills.itm.bonuses.check": 1,
+        "system.skills.prf.bonuses.check": 1,
+        "system.skills.acr.bonuses.check": 1,
+        "system.skills.nat.bonuses.check": 1,
+        "system.skills.dec.bonuses.check": 1,
+        "system.skills.inv.bonuses.check": 1,
+        "system.skills.ste.bonuses.check": 2,
+        "system.skills.med.bonuses.check": 1,
+        "system.skills.arc.bonuses.check": 1,
+        "system.skills.ins.bonuses.check": 1,
+        "system.skills.his.bonuses.check": 1,
+        "system.skills.per.bonuses.check": 1,
+        "system.skills.rel.bonuses.check": 1,
+        "system.skills.slt.bonuses.check": 1,
+        "system.skills.ath.bonuses.check": 1,
+        "system.skills.ani.bonuses.check": 1,
+        "system.attributes.ac.bonus": 5,
+        "system.attributes.movement.walk": 1,
+        "system.attributes.ac.calc": 1,
+        "system.properties": 3,
+        "system.magicalBonus": 3,
+        "system.traits.di.value": 1,
+        "flags.dnd-players-handbook.mirrorImages": 3,
+        "system.bonuses.abilities.check": 8,
+        "system.attributes.init.bonus": 8,
+        "system.traits.languages.custom": 3,
+        "system.bonuses.msak.damage": 1,
+        "system.bonuses.rsak.damage": 1,
+        "system.attributes.movement.bonus": 1,
+        "system.attributes.senses.special": 2,
+        "system.damage.base.denomination": 4,
+        "system.damage.base.types": 6,
+        "system.damage.base.number": 4,
+        "system.damage.base.custom.enabled": 4,
+        "activities[attack].attack.ability": 5,
+        "activities[attack].attack.bonus": 4,
+        "system.damage.base.bonus": 5,
+        "system.damage.versatile.denomination": 4,
+        "system.damage.versatile.number": 4,
+        "system.damage.versatile.bonus": 4,
+        "system.abilities.dex.bonuses.save": 1,
+        "system.attributes.movement.climb": 1,
+        "system.skills.itm.roll.mode": 1,
+        "system.attributes.senses.truesight": 1,
+        "system.damage.parts": 1,
+        "system.abilities.str.value": 1
+      },
+      "enchantmentProfiles": []
+    }
+  },
+  "sourceSha256": "47fb13b7694c8ccfed8df2d32c7236ae79dacbeb27e9af137111f6e0a283d8be",
+  "method": "Copied installed native pack databases into a temporary directory before opening; no original DB write, live connection or runtime execution. Top-level Item and embedded effect rows counted separately. These counts are inventory, not implementation coverage.",
+  "captureDate": "2026-11-29",
+  "source": "Installed local D&D5e6.1.2 packs, copied before DB opening. Source manifest and source-map version matched. No live browser or Foundry transport."
+}

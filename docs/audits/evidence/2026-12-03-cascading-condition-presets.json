@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-03",
+  "nativeVersion": "6.1.2",
+  "source": "Installed module/config.mjs from dnd5e-compiled.mjs.map and lang/en.json",
+  "sourceMapSha256": "582ad28bdcd5709c8d8986daf980dadec2603050ca69277299335bbd528c9ec1",
+  "method": "Read native literal configuration and English localization. Core14 fromStatusEffect adds the primary and configured secondary statuses; D&D factory selects condition/system.type and optional reference description. Schema default construction and live hooks are not executed. Unconscious has secondary Incapacitated and independently creates Prone; Dead has no secondary status or rider. Creation hooks execute rider collection on each newly created active condition. Runtime hooks and combat updates are not executed in this extraction.",
+  "rows": [
+    {
+      "id": "unconscious",
+      "canonicalId": "dnd5eunconscious",
+      "label": "Unconscious",
+      "img": "systems/dnd5e/icons/svg/statuses/unconscious.svg",
+      "secondaryStatuses": [
+        "incapacitated"
+      ],
+      "riders": [
+        "prone"
+      ],
+      "levels": null,
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixCRule.JournalEntryPage.fZCRaKEJd4KoQCqH"
+    },
+    {
+      "id": "dead",
+      "canonicalId": "dnd5edead0000000",
+      "label": "Dead",
+      "img": "systems/dnd5e/icons/svg/statuses/dead.svg",
+      "secondaryStatuses": [],
+      "riders": [],
+      "levels": null
+    }
+  ]
+}

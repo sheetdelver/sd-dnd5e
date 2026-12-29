@@ -1,0 +1,113 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Execute installed ClassData.prepareFinalData, SpellData.countsPrepared and SpellData.prepareFinalData. Unrelated class casting and spell activity/label preparation are no-op collaborators. The pool oracle uses literal numeric additional values with an explicit Number-based Roll collaborator. Counts use native standard method/preparation settings and a selected class/subclass.",
+  "pools": [
+    {
+      "levels": 5,
+      "additional": "2",
+      "spent": 1,
+      "result": {
+        "additional": 2,
+        "spent": 1,
+        "max": 7,
+        "value": 6
+      }
+    },
+    {
+      "levels": 5,
+      "additional": "-10",
+      "spent": 2,
+      "result": {
+        "additional": -10,
+        "spent": 2,
+        "max": 0,
+        "value": 0
+      }
+    },
+    {
+      "levels": 5,
+      "additional": "0",
+      "spent": 9,
+      "result": {
+        "additional": 0,
+        "spent": 9,
+        "max": 5,
+        "value": 0
+      }
+    },
+    {
+      "levels": 3,
+      "additional": "",
+      "spent": 0,
+      "result": {
+        "additional": 0,
+        "spent": 0,
+        "max": 3,
+        "value": 3
+      }
+    }
+  ],
+  "counts": [
+    {
+      "input": {
+        "level": 1,
+        "method": "spell",
+        "prepared": 1
+      },
+      "counts": true,
+      "class": 1,
+      "subclass": 1
+    },
+    {
+      "input": {
+        "level": 0,
+        "method": "spell",
+        "prepared": 1
+      },
+      "counts": false,
+      "class": 1,
+      "subclass": 1
+    },
+    {
+      "input": {
+        "level": 1,
+        "method": "spell",
+        "prepared": 2
+      },
+      "counts": false,
+      "class": 1,
+      "subclass": 1
+    },
+    {
+      "input": {
+        "level": 1,
+        "method": "innate",
+        "prepared": 1
+      },
+      "counts": false,
+      "class": 1,
+      "subclass": 1
+    },
+    {
+      "input": {
+        "level": 1,
+        "method": "pact",
+        "prepared": 1
+      },
+      "counts": true,
+      "class": 2,
+      "subclass": 2
+    }
+  ],
+  "limits": "Offline method oracle; formula binding, identity/privacy, cache phases and source preservation have separate module regressions. No live writes or native browser acceptance.",
+  "regression": {
+    "beforeCommit": "eefd11f",
+    "formula": "@classes.fighter.hd.value + @classes.fighter.spellcasting.preparation.value",
+    "fixture": "Level5 class;2 additional hit dice;1 spent;1 prepared leveled spell.",
+    "before": null,
+    "after": "7",
+    "method": "Isolated prior-HEAD and current bundles; no checkout mutation."
+  }
+}

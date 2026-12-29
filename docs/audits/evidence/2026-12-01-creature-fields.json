@@ -1,0 +1,297 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed Summon/Transform defineSchema and availableProfiles getters executed offline. Constructors record schema metadata; profile arrays and relevant level3 are explicit collaborators. Primitive operations use the separately verified shared field helpers. No creature retrieval, preparation, token placement or live acceptance.",
+  "schemas": {
+    "summon": {
+      "bonuses": {
+        "fields": {
+          "ac": {
+            "options": {},
+            "kind": "FormulaField"
+          },
+          "hd": {
+            "options": {},
+            "kind": "FormulaField"
+          },
+          "hp": {
+            "options": {},
+            "kind": "FormulaField"
+          },
+          "attackDamage": {
+            "options": {},
+            "kind": "FormulaField"
+          },
+          "saveDamage": {
+            "options": {},
+            "kind": "FormulaField"
+          },
+          "healing": {
+            "options": {},
+            "kind": "FormulaField"
+          }
+        },
+        "options": {}
+      },
+      "creatureSizes": {
+        "element": {
+          "options": {},
+          "kind": "StringField"
+        },
+        "options": {}
+      },
+      "creatureTypes": {
+        "element": {
+          "options": {},
+          "kind": "StringField"
+        },
+        "options": {}
+      },
+      "flat": {
+        "fields": {
+          "attack": {
+            "options": {
+              "nullable": true,
+              "initial": null
+            },
+            "kind": "NumberField"
+          },
+          "save": {
+            "options": {
+              "nullable": true,
+              "initial": null
+            },
+            "kind": "NumberField"
+          }
+        },
+        "options": {
+          "persisted": false
+        }
+      },
+      "match": {
+        "fields": {
+          "ability": {
+            "options": {},
+            "kind": "StringField"
+          },
+          "attacks": {
+            "options": {},
+            "kind": "BooleanField"
+          },
+          "disposition": {
+            "options": {},
+            "kind": "BooleanField"
+          },
+          "proficiency": {
+            "options": {},
+            "kind": "BooleanField"
+          },
+          "saves": {
+            "options": {},
+            "kind": "BooleanField"
+          }
+        },
+        "options": {}
+      },
+      "profiles": {
+        "element": {
+          "fields": {
+            "_id": {
+              "options": {},
+              "kind": "DocumentIdField"
+            },
+            "count": {
+              "options": {},
+              "kind": "FormulaField"
+            },
+            "cr": {
+              "options": {
+                "deterministic": true
+              },
+              "kind": "FormulaField"
+            },
+            "level": {
+              "fields": {
+                "min": {
+                  "options": {
+                    "integer": true,
+                    "min": 0
+                  },
+                  "kind": "NumberField"
+                },
+                "max": {
+                  "options": {
+                    "integer": true,
+                    "min": 0
+                  },
+                  "kind": "NumberField"
+                }
+              },
+              "options": {}
+            },
+            "name": {
+              "options": {},
+              "kind": "StringField"
+            },
+            "types": {
+              "element": {
+                "options": {},
+                "kind": "StringField"
+              },
+              "options": {}
+            },
+            "uuid": {
+              "options": {
+                "type": "Actor"
+              },
+              "kind": "DocumentUUIDField"
+            }
+          },
+          "options": {}
+        },
+        "options": {}
+      },
+      "summon": {
+        "fields": {
+          "mode": {
+            "options": {},
+            "kind": "StringField"
+          },
+          "prompt": {
+            "options": {
+              "initial": true
+            },
+            "kind": "BooleanField"
+          }
+        },
+        "options": {}
+      },
+      "tempHP": {
+        "options": {},
+        "kind": "FormulaField"
+      }
+    },
+    "transform": {
+      "profiles": {
+        "element": {
+          "fields": {
+            "_id": {
+              "options": {},
+              "kind": "DocumentIdField"
+            },
+            "cr": {
+              "options": {
+                "deterministic": true
+              },
+              "kind": "FormulaField"
+            },
+            "level": {
+              "fields": {
+                "min": {
+                  "options": {
+                    "integer": true,
+                    "min": 0
+                  },
+                  "kind": "NumberField"
+                },
+                "max": {
+                  "options": {
+                    "integer": true,
+                    "min": 0
+                  },
+                  "kind": "NumberField"
+                }
+              },
+              "options": {}
+            },
+            "movement": {
+              "element": {
+                "options": {},
+                "kind": "StringField"
+              },
+              "options": {}
+            },
+            "name": {
+              "options": {},
+              "kind": "StringField"
+            },
+            "sizes": {
+              "element": {
+                "options": {},
+                "kind": "StringField"
+              },
+              "options": {}
+            },
+            "types": {
+              "element": {
+                "options": {},
+                "kind": "StringField"
+              },
+              "options": {}
+            },
+            "uuid": {
+              "options": {
+                "type": "Actor"
+              },
+              "kind": "DocumentUUIDField"
+            }
+          },
+          "options": {}
+        },
+        "options": {}
+      },
+      "settings": {
+        "options": {
+          "nullable": true,
+          "initial": null
+        }
+      },
+      "transform": {
+        "fields": {
+          "customize": {
+            "options": {},
+            "kind": "BooleanField"
+          },
+          "formless": {
+            "options": {},
+            "kind": "BooleanField"
+          },
+          "mode": {
+            "options": {
+              "initial": "cr"
+            },
+            "kind": "StringField"
+          },
+          "preset": {
+            "options": {},
+            "kind": "StringField"
+          }
+        },
+        "options": {}
+      }
+    }
+  },
+  "eligibility": [
+    {
+      "type": "summon",
+      "before": [
+        "ordinary"
+      ],
+      "after": [
+        "ordinary",
+        "later"
+      ]
+    },
+    {
+      "type": "transform",
+      "before": [
+        "ordinary"
+      ],
+      "after": [
+        "ordinary",
+        "later"
+      ]
+    }
+  ]
+}

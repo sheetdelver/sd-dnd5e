@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-30",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Execute installed EnchantActivity.applyEnchantment with explicit document, hook, duration and application collaborators. Assert exact external UUID selection, activity-profile identity, owner target, enabled transferred payload.",
+  "observed": {
+    "requestedUuid": "Item.template.ActiveEffect.remote",
+    "name": "Linked defense",
+    "transfer": true,
+    "disabled": false,
+    "origin": {
+      "activity": "Actor.hero.Item.infusion.Activity.enchant",
+      "profile": "profile"
+    },
+    "flags": {
+      "dnd5e": {
+        "enchantmentProfile": "profile"
+      }
+    }
+  },
+  "sourceReview": "EnchantmentData.collectRiders uses the granting activity.item for relative activity/effect references, even when the profile is external.",
+  "limits": "Offline method oracle. It does not execute native lifecycle hooks, duration, dependency creation or persistence. Those supported module operations have separate regressions; no live/native operator acceptance.",
+  "moduleVerification": {
+    "suite": "src/tests/rules-enchantment-application.test.ts",
+    "browser": "Isolated mocked SDK, actual CatalogEnchantmentModal, 390 and 1440px; screenshots inspected. Automatic preview, stale rejection, refresh, retry and exact source tokens pass. No external network or live Foundry mutation.",
+    "boundaries": [
+      "caller source/pack permissions",
+      "concealment and canonical/duplicate identity",
+      "source, actor and world-epoch freshness",
+      "granting-item relative riders",
+      "stored-bundle removal without source",
+      "uncertain receipt no replay"
+    ]
+  }
+}

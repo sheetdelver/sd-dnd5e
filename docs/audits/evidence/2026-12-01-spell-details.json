@@ -1,0 +1,225 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed SpellData.defineSchema and prepareDerivedData plus native property/school configuration executed offline. Base preparation/description methods are no-ops; fields record declarations; localization retains native keys and joins lists. No browser, live actor, material consumption or effect-write acceptance.",
+  "template": {
+    "path": "templates/items/details/details-spell.hbs",
+    "sha256": "0d01e3c71e2061210f4d8c7b3886c3da56bb0c80591e3b67161132096f2fb235",
+    "finding": "Material supply, cost in GP, consumption and description are rendered only when the material property is present."
+  },
+  "schema": {
+    "ability": {
+      "kind": "string",
+      "options": {
+        "label": "DND5E.SpellAbility"
+      }
+    },
+    "activation": {
+      "options": {}
+    },
+    "duration": {
+      "options": {}
+    },
+    "level": {
+      "kind": "number",
+      "options": {
+        "required": true,
+        "integer": true,
+        "initial": 1,
+        "min": 0,
+        "label": "DND5E.SpellLevel"
+      }
+    },
+    "materials.value": {
+      "kind": "string",
+      "options": {
+        "required": true,
+        "label": "DND5E.SpellMaterialsDescription"
+      }
+    },
+    "materials.consumed": {
+      "kind": "boolean",
+      "options": {
+        "required": true,
+        "label": "DND5E.SpellMaterialsConsumed"
+      }
+    },
+    "materials.cost": {
+      "kind": "number",
+      "options": {
+        "required": true,
+        "initial": 0,
+        "min": 0,
+        "label": "DND5E.SpellMaterialsCost"
+      }
+    },
+    "materials.supply": {
+      "kind": "number",
+      "options": {
+        "required": true,
+        "initial": 0,
+        "min": 0,
+        "label": "DND5E.SpellMaterialsSupply"
+      }
+    },
+    "method": {
+      "kind": "string",
+      "options": {
+        "required": true,
+        "initial": "",
+        "label": "DND5E.SpellPreparation.Method"
+      }
+    },
+    "prepared": {
+      "kind": "number",
+      "options": {
+        "required": true,
+        "nullable": false,
+        "integer": true,
+        "min": 0,
+        "initial": 0,
+        "label": "DND5E.SpellPreparation.Label"
+      }
+    },
+    "properties": {
+      "options": {
+        "options": {},
+        "kind": "string"
+      }
+    },
+    "range": {
+      "options": {}
+    },
+    "school": {
+      "kind": "string",
+      "options": {
+        "required": true,
+        "label": "DND5E.SpellSchool"
+      }
+    },
+    "sourceItem": {
+      "options": {
+        "allowType": true,
+        "label": "DND5E.SourceItem.Label"
+      }
+    },
+    "target": {
+      "options": {}
+    }
+  },
+  "cases": [
+    {
+      "id": "material",
+      "properties": [
+        "vocal",
+        "somatic",
+        "material",
+        "ritual"
+      ],
+      "materials": "A pearl",
+      "vsm": "DND5E.ComponentVerbalAbbr, DND5E.ComponentSomaticAbbr, DND5E.ComponentMaterialAbbr",
+      "tags": [
+        "DND5E.ITEM.Property.Ritual"
+      ],
+      "concentration": false
+    },
+    {
+      "id": "non-material",
+      "properties": [
+        "vocal"
+      ],
+      "materials": null,
+      "vsm": "DND5E.ComponentVerbalAbbr",
+      "tags": [],
+      "concentration": false
+    },
+    {
+      "id": "empty",
+      "properties": [],
+      "materials": null,
+      "vsm": "",
+      "tags": [],
+      "concentration": false
+    },
+    {
+      "id": "concentration",
+      "properties": [
+        "concentration"
+      ],
+      "materials": null,
+      "vsm": "",
+      "tags": [
+        "DND5E.ITEM.Property.Concentration"
+      ],
+      "concentration": true
+    },
+    {
+      "id": "unknown",
+      "properties": [
+        "custom"
+      ],
+      "materials": null,
+      "vsm": "",
+      "tags": [],
+      "concentration": false
+    }
+  ],
+  "validProperties": [
+    "vocal",
+    "somatic",
+    "material",
+    "concentration",
+    "ritual"
+  ],
+  "schools": {
+    "abj": {
+      "label": "DND5E.SchoolAbj",
+      "icon": "systems/dnd5e/icons/svg/schools/abjuration.svg",
+      "fullKey": "abjuration",
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.849AYEWw9FHD6JNz"
+    },
+    "con": {
+      "label": "DND5E.SchoolCon",
+      "icon": "systems/dnd5e/icons/svg/schools/conjuration.svg",
+      "fullKey": "conjuration",
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.TWyKMhZJZGqQ6uls"
+    },
+    "div": {
+      "label": "DND5E.SchoolDiv",
+      "icon": "systems/dnd5e/icons/svg/schools/divination.svg",
+      "fullKey": "divination",
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.HoD2MwzmVbMqj9se"
+    },
+    "enc": {
+      "label": "DND5E.SchoolEnc",
+      "icon": "systems/dnd5e/icons/svg/schools/enchantment.svg",
+      "fullKey": "enchantment",
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.SehPXk24ySBVOwCZ"
+    },
+    "evo": {
+      "label": "DND5E.SchoolEvo",
+      "icon": "systems/dnd5e/icons/svg/schools/evocation.svg",
+      "fullKey": "evocation",
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.kGp1RNuxL2SELLRC"
+    },
+    "ill": {
+      "label": "DND5E.SchoolIll",
+      "icon": "systems/dnd5e/icons/svg/schools/illusion.svg",
+      "fullKey": "illusion",
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.smEk7kvVyslFozrB"
+    },
+    "nec": {
+      "label": "DND5E.SchoolNec",
+      "icon": "systems/dnd5e/icons/svg/schools/necromancy.svg",
+      "fullKey": "necromancy",
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.W0eyiV1FBmngb6Qh"
+    },
+    "trs": {
+      "label": "DND5E.SchoolTrs",
+      "icon": "systems/dnd5e/icons/svg/schools/transmutation.svg",
+      "fullKey": "transmutation",
+      "reference": "Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.IYWewSailtmv6qEb"
+    }
+  }
+}

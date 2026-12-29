@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "methods": [
+    "BaseActivityData.defineSchema",
+    "ActivityMixin.isHidden",
+    "ActivityUsageDialog._prepareScalingContext"
+  ],
+  "method": "Execute installed methods offline. Schema field constructors record explicit options; visibility uses supplied prepared level/magic/attunement; the non-spell scaling dialog uses constant numeric formula evaluation and field rendering stubs. Does not run Foundry documents, hooks, native Roll parsing or persistence.",
+  "schemaFields": {
+    "minimum": {
+      "integer": true,
+      "min": 0
+    },
+    "maximum": {
+      "integer": true,
+      "min": 0
+    },
+    "requireAttunement": {},
+    "requireIdentification": {},
+    "requireMagic": {},
+    "spellSlot": {
+      "initial": true
+    },
+    "scalingAllowed": {},
+    "scalingMax": {
+      "deterministic": true
+    }
+  },
+  "cases": [
+    {
+      "id": "visible",
+      "level": 5,
+      "min": 4,
+      "max": 6,
+      "hidden": false
+    },
+    {
+      "id": "below",
+      "level": 3,
+      "min": 4,
+      "max": 6,
+      "hidden": true
+    },
+    {
+      "id": "above",
+      "level": 7,
+      "min": 4,
+      "max": 6,
+      "hidden": true
+    },
+    {
+      "id": "attunement",
+      "level": 5,
+      "min": 4,
+      "max": 6,
+      "requireAttunement": true,
+      "hidden": true
+    },
+    {
+      "id": "magic",
+      "level": 5,
+      "min": 4,
+      "max": 6,
+      "requireMagic": true,
+      "hidden": true
+    }
+  ],
+  "scalingCases": [
+    {
+      "allowed": true,
+      "max": "4",
+      "hasScaling": true,
+      "maximum": 4
+    },
+    {
+      "allowed": false,
+      "max": "4",
+      "hasScaling": false,
+      "maximum": null
+    },
+    {
+      "allowed": true,
+      "max": "1",
+      "hasScaling": false,
+      "maximum": null
+    }
+  ],
+  "limits": "Registers existing native activities only. No timing/scene execution, new activities, array-target editing or custom activity schemas. Existing independent numeric/Boolean/formula effect oracles cover composition."
+}

@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed ScaleValueConfigurationData/ScaleValueTypeDice migrations, ScaleValueAdvancement.valueForLevel and dice formula/die getters executed offline. Base migration is identity; constructors assign these valid numeric fixtures and modifiers are empty. Establishes legacy alias precedence and inherited dice, not broad native schema cleaning or live character acceptance.",
+  "cases": [
+    {
+      "input": {
+        "type": "dice",
+        "scale": {
+          "1": {
+            "n": 1,
+            "die": 6
+          },
+          "3": {
+            "n": 2
+          },
+          "5": {
+            "n": 3
+          }
+        }
+      },
+      "output": {
+        "type": "dice",
+        "scale": {
+          "1": {
+            "n": 1,
+            "die": 6,
+            "number": 1,
+            "faces": 6
+          },
+          "3": {
+            "n": 2,
+            "number": 2
+          },
+          "5": {
+            "n": 3,
+            "number": 3
+          }
+        }
+      },
+      "formulas": [
+        {
+          "level": 1,
+          "formula": "1d6"
+        },
+        {
+          "level": 3,
+          "formula": "2d6"
+        },
+        {
+          "level": 5,
+          "formula": "3d6"
+        }
+      ]
+    },
+    {
+      "input": {
+        "type": "dice",
+        "scale": {
+          "1": {
+            "n": 2,
+            "die": 8,
+            "number": 7,
+            "faces": 12
+          }
+        }
+      },
+      "output": {
+        "type": "dice",
+        "scale": {
+          "1": {
+            "n": 2,
+            "die": 8,
+            "number": 2,
+            "faces": 8
+          }
+        }
+      },
+      "formulas": [
+        {
+          "level": 1,
+          "formula": "2d8"
+        },
+        {
+          "level": 3,
+          "formula": "2d8"
+        },
+        {
+          "level": 5,
+          "formula": "2d8"
+        }
+      ]
+    },
+    {
+      "input": {
+        "type": "dice",
+        "scale": {
+          "1": {
+            "n": 0,
+            "die": 0,
+            "number": 2,
+            "faces": 6
+          }
+        }
+      },
+      "output": {
+        "type": "dice",
+        "scale": {
+          "1": {
+            "n": 0,
+            "die": 0,
+            "number": 2,
+            "faces": 6
+          }
+        }
+      },
+      "formulas": [
+        {
+          "level": 1,
+          "formula": "2d6"
+        },
+        {
+          "level": 3,
+          "formula": "2d6"
+        },
+        {
+          "level": 5,
+          "formula": "2d6"
+        }
+      ]
+    },
+    {
+      "input": {
+        "type": "numeric",
+        "scale": {
+          "1": {
+            "value": 2
+          }
+        }
+      },
+      "output": {
+        "type": "number",
+        "scale": {
+          "1": {
+            "value": 2
+          }
+        }
+      },
+      "formulas": []
+    }
+  ]
+}

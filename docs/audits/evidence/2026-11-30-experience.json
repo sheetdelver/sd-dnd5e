@@ -1,0 +1,609 @@
+{
+  "date": "2026-11-30",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Execute installed CharacterData.prepareBaseData and Actor5e.getLevelExp with native CONFIG constants. Non-XP collaborators are explicit no-ops. Rows0–20 cover all three leveling modes and an earned epic boon.",
+  "levels": [
+    0,
+    300,
+    900,
+    2700,
+    6500,
+    14000,
+    23000,
+    34000,
+    48000,
+    64000,
+    85000,
+    100000,
+    120000,
+    140000,
+    165000,
+    195000,
+    225000,
+    265000,
+    305000,
+    355000
+  ],
+  "maxLevel": 20,
+  "epicBoonInterval": 30000,
+  "rows": [
+    {
+      "level": 0,
+      "mode": "xp",
+      "value": 100,
+      "min": 0,
+      "max": 300,
+      "pct": 33,
+      "boonsEarned": null
+    },
+    {
+      "level": 1,
+      "mode": "xp",
+      "value": 100,
+      "min": 0,
+      "max": 300,
+      "pct": 33,
+      "boonsEarned": null
+    },
+    {
+      "level": 2,
+      "mode": "xp",
+      "value": 400,
+      "min": 300,
+      "max": 900,
+      "pct": 17,
+      "boonsEarned": null
+    },
+    {
+      "level": 3,
+      "mode": "xp",
+      "value": 1000,
+      "min": 900,
+      "max": 2700,
+      "pct": 6,
+      "boonsEarned": null
+    },
+    {
+      "level": 4,
+      "mode": "xp",
+      "value": 2800,
+      "min": 2700,
+      "max": 6500,
+      "pct": 3,
+      "boonsEarned": null
+    },
+    {
+      "level": 5,
+      "mode": "xp",
+      "value": 6600,
+      "min": 6500,
+      "max": 14000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 6,
+      "mode": "xp",
+      "value": 14100,
+      "min": 14000,
+      "max": 23000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 7,
+      "mode": "xp",
+      "value": 23100,
+      "min": 23000,
+      "max": 34000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 8,
+      "mode": "xp",
+      "value": 34100,
+      "min": 34000,
+      "max": 48000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 9,
+      "mode": "xp",
+      "value": 48100,
+      "min": 48000,
+      "max": 64000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 10,
+      "mode": "xp",
+      "value": 64100,
+      "min": 64000,
+      "max": 85000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 11,
+      "mode": "xp",
+      "value": 85100,
+      "min": 85000,
+      "max": 100000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 12,
+      "mode": "xp",
+      "value": 100100,
+      "min": 100000,
+      "max": 120000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 13,
+      "mode": "xp",
+      "value": 120100,
+      "min": 120000,
+      "max": 140000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 14,
+      "mode": "xp",
+      "value": 140100,
+      "min": 140000,
+      "max": 165000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 15,
+      "mode": "xp",
+      "value": 165100,
+      "min": 165000,
+      "max": 195000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 16,
+      "mode": "xp",
+      "value": 195100,
+      "min": 195000,
+      "max": 225000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 17,
+      "mode": "xp",
+      "value": 225100,
+      "min": 225000,
+      "max": 265000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 18,
+      "mode": "xp",
+      "value": 265100,
+      "min": 265000,
+      "max": 305000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 19,
+      "mode": "xp",
+      "value": 305100,
+      "min": 305000,
+      "max": 355000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 20,
+      "mode": "xp",
+      "value": 355100,
+      "min": 355000,
+      "max": null,
+      "pct": 100,
+      "boonsEarned": null
+    },
+    {
+      "level": 0,
+      "mode": "xpBoons",
+      "value": 100,
+      "min": 0,
+      "max": 300,
+      "pct": 33,
+      "boonsEarned": null
+    },
+    {
+      "level": 1,
+      "mode": "xpBoons",
+      "value": 100,
+      "min": 0,
+      "max": 300,
+      "pct": 33,
+      "boonsEarned": null
+    },
+    {
+      "level": 2,
+      "mode": "xpBoons",
+      "value": 400,
+      "min": 300,
+      "max": 900,
+      "pct": 17,
+      "boonsEarned": null
+    },
+    {
+      "level": 3,
+      "mode": "xpBoons",
+      "value": 1000,
+      "min": 900,
+      "max": 2700,
+      "pct": 6,
+      "boonsEarned": null
+    },
+    {
+      "level": 4,
+      "mode": "xpBoons",
+      "value": 2800,
+      "min": 2700,
+      "max": 6500,
+      "pct": 3,
+      "boonsEarned": null
+    },
+    {
+      "level": 5,
+      "mode": "xpBoons",
+      "value": 6600,
+      "min": 6500,
+      "max": 14000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 6,
+      "mode": "xpBoons",
+      "value": 14100,
+      "min": 14000,
+      "max": 23000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 7,
+      "mode": "xpBoons",
+      "value": 23100,
+      "min": 23000,
+      "max": 34000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 8,
+      "mode": "xpBoons",
+      "value": 34100,
+      "min": 34000,
+      "max": 48000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 9,
+      "mode": "xpBoons",
+      "value": 48100,
+      "min": 48000,
+      "max": 64000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 10,
+      "mode": "xpBoons",
+      "value": 64100,
+      "min": 64000,
+      "max": 85000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 11,
+      "mode": "xpBoons",
+      "value": 85100,
+      "min": 85000,
+      "max": 100000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 12,
+      "mode": "xpBoons",
+      "value": 100100,
+      "min": 100000,
+      "max": 120000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 13,
+      "mode": "xpBoons",
+      "value": 120100,
+      "min": 120000,
+      "max": 140000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 14,
+      "mode": "xpBoons",
+      "value": 140100,
+      "min": 140000,
+      "max": 165000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 15,
+      "mode": "xpBoons",
+      "value": 165100,
+      "min": 165000,
+      "max": 195000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 16,
+      "mode": "xpBoons",
+      "value": 195100,
+      "min": 195000,
+      "max": 225000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 17,
+      "mode": "xpBoons",
+      "value": 225100,
+      "min": 225000,
+      "max": 265000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 18,
+      "mode": "xpBoons",
+      "value": 265100,
+      "min": 265000,
+      "max": 305000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 19,
+      "mode": "xpBoons",
+      "value": 305100,
+      "min": 305000,
+      "max": 355000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 20,
+      "mode": "xpBoons",
+      "value": 355100,
+      "min": 355000,
+      "max": null,
+      "pct": 0,
+      "boonsEarned": 0
+    },
+    {
+      "level": 0,
+      "mode": "noxp",
+      "value": 100,
+      "min": 0,
+      "max": 300,
+      "pct": 33,
+      "boonsEarned": null
+    },
+    {
+      "level": 1,
+      "mode": "noxp",
+      "value": 100,
+      "min": 0,
+      "max": 300,
+      "pct": 33,
+      "boonsEarned": null
+    },
+    {
+      "level": 2,
+      "mode": "noxp",
+      "value": 400,
+      "min": 300,
+      "max": 900,
+      "pct": 17,
+      "boonsEarned": null
+    },
+    {
+      "level": 3,
+      "mode": "noxp",
+      "value": 1000,
+      "min": 900,
+      "max": 2700,
+      "pct": 6,
+      "boonsEarned": null
+    },
+    {
+      "level": 4,
+      "mode": "noxp",
+      "value": 2800,
+      "min": 2700,
+      "max": 6500,
+      "pct": 3,
+      "boonsEarned": null
+    },
+    {
+      "level": 5,
+      "mode": "noxp",
+      "value": 6600,
+      "min": 6500,
+      "max": 14000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 6,
+      "mode": "noxp",
+      "value": 14100,
+      "min": 14000,
+      "max": 23000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 7,
+      "mode": "noxp",
+      "value": 23100,
+      "min": 23000,
+      "max": 34000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 8,
+      "mode": "noxp",
+      "value": 34100,
+      "min": 34000,
+      "max": 48000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 9,
+      "mode": "noxp",
+      "value": 48100,
+      "min": 48000,
+      "max": 64000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 10,
+      "mode": "noxp",
+      "value": 64100,
+      "min": 64000,
+      "max": 85000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 11,
+      "mode": "noxp",
+      "value": 85100,
+      "min": 85000,
+      "max": 100000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 12,
+      "mode": "noxp",
+      "value": 100100,
+      "min": 100000,
+      "max": 120000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 13,
+      "mode": "noxp",
+      "value": 120100,
+      "min": 120000,
+      "max": 140000,
+      "pct": 1,
+      "boonsEarned": null
+    },
+    {
+      "level": 14,
+      "mode": "noxp",
+      "value": 140100,
+      "min": 140000,
+      "max": 165000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 15,
+      "mode": "noxp",
+      "value": 165100,
+      "min": 165000,
+      "max": 195000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 16,
+      "mode": "noxp",
+      "value": 195100,
+      "min": 195000,
+      "max": 225000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 17,
+      "mode": "noxp",
+      "value": 225100,
+      "min": 225000,
+      "max": 265000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 18,
+      "mode": "noxp",
+      "value": 265100,
+      "min": 265000,
+      "max": 305000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 19,
+      "mode": "noxp",
+      "value": 305100,
+      "min": 305000,
+      "max": 355000,
+      "pct": 0,
+      "boonsEarned": null
+    },
+    {
+      "level": 20,
+      "mode": "noxp",
+      "value": 355100,
+      "min": 355000,
+      "max": null,
+      "pct": 100,
+      "boonsEarned": null
+    },
+    {
+      "level": 20,
+      "mode": "xpBoons",
+      "value": 400000,
+      "min": 355000,
+      "max": null,
+      "pct": 50,
+      "boonsEarned": 1
+    }
+  ],
+  "limits": "Offline method execution; source-field cleaning, module phase integration and caller settings are separately tested. Native Infinity maximum is encoded null and intentionally unavailable to finite formulas. Custom CONFIG progression and automatic level/boon awards are not supported."
+}

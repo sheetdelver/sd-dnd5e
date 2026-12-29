@@ -5,13 +5,14 @@
     "experimental": true,
     "manifest": {
         "ui": "module/ui",
-        "logic": "module/logic"
+        "logic": "module/logic",
+        "server": "module/server"
     },
     "compatibility": {
-        "coreVersion": ">=0.18.0",
+        "coreVersion": ">=0.24.0",
         "apiContracts": {
-            "module-api": ">=1.1.0 <2.0.0",
-            "ui-extension-api": ">=3.1.0 <4.0.0",
+            "module-api": ">=1.8.0 <2.0.0",
+            "ui-extension-api": ">=3.7.0 <4.0.0",
             "roll-engine-api": ">=1.0.0 <2.0.0"
         }
     },
@@ -21,101 +22,1062 @@
                 "id": "dnd5e.items",
                 "type": "Item",
                 "hydrate": true,
-                "description": "SRD Content"
+                "description": "Bundled SRD 5.1",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.tradegoods",
                 "type": "Item",
                 "hydrate": true,
-                "description": "SRD Content"
+                "description": "Bundled SRD 5.1",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.spells",
                 "type": "Item",
                 "hydrate": true,
-                "description": "SRD Content"
+                "description": "Bundled SRD 5.1",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.backgrounds",
                 "type": "Item",
                 "hydrate": true,
-                "description": "SRD Content"
+                "description": "Bundled SRD 5.1",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.classes",
                 "type": "Item",
                 "hydrate": true,
-                "description": "SRD Content"
+                "description": "Bundled SRD 5.1",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.subclasses",
                 "type": "Item",
                 "hydrate": true,
-                "description": "SRD Content"
+                "description": "Bundled SRD 5.1",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.classfeatures",
                 "type": "Item",
                 "hydrate": true,
-                "description": "SRD Content"
+                "description": "Bundled SRD 5.1",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.races",
                 "type": "Item",
                 "hydrate": true,
-                "description": "SRD Content"
+                "description": "Bundled SRD 5.1",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.tables",
                 "type": "RollTable",
                 "hydrate": true,
-                "description": "SRD Content"
+                "description": "Bundled SRD 5.1",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.classes24",
                 "type": "Item",
                 "hydrate": true,
-                "description": "Paid Content for DND 5.5e 2024"
+                "description": "Bundled SRD 5.2",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.origins24",
                 "type": "Item",
                 "hydrate": true,
-                "description": "Paid Content for DND 5.5e 2024"
+                "description": "Bundled SRD 5.2",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.feats24",
                 "type": "Item",
                 "hydrate": true,
-                "description": "Paid Content for DND 5.5e 2024"
+                "description": "Bundled SRD 5.2",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.spells24",
                 "type": "Item",
                 "hydrate": true,
-                "description": "Paid Content for DND 5.5e 2024"
+                "description": "Bundled SRD 5.2",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.equipment24",
                 "type": "Item",
                 "hydrate": true,
-                "description": "Paid Content for DND 5.5e 2024"
+                "description": "Bundled SRD 5.2",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.tables24",
                 "type": "RollTable",
                 "hydrate": true,
-                "description": "Paid Content for DND 5.5e 2024"
+                "description": "Bundled SRD 5.2",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
             },
             {
                 "id": "dnd5e.monsterfeatures24",
                 "type": "Item",
                 "hydrate": false,
-                "description": "Paid Content for DND 5.5e 2024"
+                "description": "Bundled SRD 5.2",
+                "provider": {
+                    "kind": "system",
+                    "id": "dnd5e"
+                },
+                "availability": "essential"
+            },
+            {
+                "id": "dnd-players-handbook.classes",
+                "type": "Item",
+                "hydrate": true,
+                "provider": {
+                    "kind": "module",
+                    "id": "dnd-players-handbook"
+                },
+                "availability": "supplemental",
+                "purpose": "Player’s Handbook: classes"
+            },
+            {
+                "id": "dnd-players-handbook.origins",
+                "type": "Item",
+                "hydrate": true,
+                "provider": {
+                    "kind": "module",
+                    "id": "dnd-players-handbook"
+                },
+                "availability": "supplemental",
+                "purpose": "Player’s Handbook: origins"
+            },
+            {
+                "id": "dnd-players-handbook.feats",
+                "type": "Item",
+                "hydrate": true,
+                "provider": {
+                    "kind": "module",
+                    "id": "dnd-players-handbook"
+                },
+                "availability": "supplemental",
+                "purpose": "Player’s Handbook: feats"
+            },
+            {
+                "id": "dnd-players-handbook.spells",
+                "type": "Item",
+                "hydrate": true,
+                "provider": {
+                    "kind": "module",
+                    "id": "dnd-players-handbook"
+                },
+                "availability": "supplemental",
+                "purpose": "Player’s Handbook: spells"
+            },
+            {
+                "id": "dnd-players-handbook.equipment",
+                "type": "Item",
+                "hydrate": true,
+                "provider": {
+                    "kind": "module",
+                    "id": "dnd-players-handbook"
+                },
+                "availability": "supplemental",
+                "purpose": "Player’s Handbook: equipment"
+            },
+            {
+                "id": "dnd-dungeon-masters-guide.equipment",
+                "type": "Item",
+                "hydrate": true,
+                "provider": {
+                    "kind": "module",
+                    "id": "dnd-dungeon-masters-guide"
+                },
+                "availability": "supplemental",
+                "purpose": "Dungeon Master’s Guide: equipment"
+            },
+            {
+                "id": "dnd-dungeon-masters-guide.features",
+                "type": "Item",
+                "hydrate": true,
+                "provider": {
+                    "kind": "module",
+                    "id": "dnd-dungeon-masters-guide"
+                },
+                "availability": "supplemental",
+                "purpose": "Dungeon Master’s Guide: features"
+            },
+            {
+                "id": "dnd-monster-manual.features",
+                "type": "Item",
+                "hydrate": true,
+                "provider": {
+                    "kind": "module",
+                    "id": "dnd-monster-manual"
+                },
+                "availability": "supplemental",
+                "purpose": "Monster Manual: features"
+            }
+        ],
+        "categories": [
+            {
+                "id": "players-handbook-classes",
+                "label": "Player’s Handbook — Classes",
+                "type": "Item",
+                "mode": "additional",
+                "packs": [
+                    "dnd-players-handbook.classes"
+                ],
+                "defaults": [],
+                "schema": {
+                    "documentTypes": [
+                        "spell",
+                        "feat",
+                        "class",
+                        "subclass",
+                        "weapon"
+                    ],
+                    "requiredFields": [
+                        {
+                            "path": "name",
+                            "type": "string"
+                        },
+                        {
+                            "path": "system",
+                            "type": "object"
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "players-handbook-origins",
+                "label": "Player’s Handbook — Origins",
+                "type": "Item",
+                "mode": "additional",
+                "packs": [
+                    "dnd-players-handbook.origins"
+                ],
+                "defaults": [],
+                "schema": {
+                    "documentTypes": [
+                        "background",
+                        "race",
+                        "feat"
+                    ],
+                    "requiredFields": [
+                        {
+                            "path": "name",
+                            "type": "string"
+                        },
+                        {
+                            "path": "system",
+                            "type": "object"
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "players-handbook-feats",
+                "label": "Player’s Handbook — Feats",
+                "type": "Item",
+                "mode": "additional",
+                "packs": [
+                    "dnd-players-handbook.feats"
+                ],
+                "defaults": [],
+                "schema": {
+                    "documentTypes": [
+                        "feat"
+                    ],
+                    "requiredFields": [
+                        {
+                            "path": "name",
+                            "type": "string"
+                        },
+                        {
+                            "path": "system",
+                            "type": "object"
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "players-handbook-spells",
+                "label": "Player’s Handbook — Spells",
+                "type": "Item",
+                "mode": "additional",
+                "packs": [
+                    "dnd-players-handbook.spells"
+                ],
+                "defaults": [],
+                "schema": {
+                    "documentTypes": [
+                        "spell",
+                        "consumable"
+                    ],
+                    "requiredFields": [
+                        {
+                            "path": "name",
+                            "type": "string"
+                        },
+                        {
+                            "path": "system",
+                            "type": "object"
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "players-handbook-equipment",
+                "label": "Player’s Handbook — Equipment",
+                "type": "Item",
+                "mode": "additional",
+                "packs": [
+                    "dnd-players-handbook.equipment"
+                ],
+                "defaults": [],
+                "schema": {
+                    "documentTypes": [
+                        "loot",
+                        "consumable",
+                        "equipment",
+                        "container",
+                        "weapon",
+                        "tool"
+                    ],
+                    "requiredFields": [
+                        {
+                            "path": "name",
+                            "type": "string"
+                        },
+                        {
+                            "path": "system",
+                            "type": "object"
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "dungeon-masters-guide-equipment",
+                "label": "Dungeon Master’s Guide — Equipment",
+                "type": "Item",
+                "mode": "additional",
+                "packs": [
+                    "dnd-dungeon-masters-guide.equipment"
+                ],
+                "defaults": [],
+                "schema": {
+                    "documentTypes": [
+                        "equipment",
+                        "consumable",
+                        "weapon",
+                        "container",
+                        "feat",
+                        "loot",
+                        "tool"
+                    ],
+                    "requiredFields": [
+                        {
+                            "path": "name",
+                            "type": "string"
+                        },
+                        {
+                            "path": "system",
+                            "type": "object"
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "dungeon-masters-guide-features",
+                "label": "Dungeon Master’s Guide — Features",
+                "type": "Item",
+                "mode": "additional",
+                "packs": [
+                    "dnd-dungeon-masters-guide.features"
+                ],
+                "defaults": [],
+                "schema": {
+                    "documentTypes": [
+                        "feat"
+                    ],
+                    "requiredFields": [
+                        {
+                            "path": "name",
+                            "type": "string"
+                        },
+                        {
+                            "path": "system",
+                            "type": "object"
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "monster-manual-features",
+                "label": "Monster Manual — Features",
+                "type": "Item",
+                "mode": "additional",
+                "packs": [
+                    "dnd-monster-manual.features"
+                ],
+                "defaults": [],
+                "schema": {
+                    "documentTypes": [
+                        "feat",
+                        "weapon"
+                    ],
+                    "requiredFields": [
+                        {
+                            "path": "name",
+                            "type": "string"
+                        },
+                        {
+                            "path": "system",
+                            "type": "object"
+                        }
+                    ]
+                }
             }
         ]
     },
     "package": {
         "include": []
+    },
+    "worldSettings": [
+        {
+            "key": "dnd5e.rulesVersion",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "string",
+                "enum": [
+                    "modern",
+                    "legacy"
+                ]
+            },
+            "affectsPreparation": true,
+            "exposure": "authenticated",
+            "default": {
+                "value": "modern",
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings rulesVersion",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.disableAdvancements",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": false,
+            "exposure": "authenticated",
+            "default": {
+                "value": false,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings disableAdvancements",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.disableConcentration",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": true,
+            "exposure": "authenticated",
+            "default": {
+                "value": false,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings disableConcentration",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.disableExhaustion",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": true,
+            "exposure": "authenticated",
+            "default": {
+                "value": false,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings disableExhaustion",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.allowRests",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": false,
+            "exposure": "authenticated",
+            "default": {
+                "value": true,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings allowRests",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.allowPolymorphing",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": false,
+            "exposure": "authenticated",
+            "default": {
+                "value": false,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings allowPolymorphing",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.allowSummoning",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": false,
+            "exposure": "authenticated",
+            "default": {
+                "value": false,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings allowSummoning",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.metricLengthUnits",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": true,
+            "exposure": "authenticated",
+            "default": {
+                "value": false,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings metricLengthUnits",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.metricVolumeUnits",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": true,
+            "exposure": "authenticated",
+            "default": {
+                "value": false,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings metricVolumeUnits",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.metricWeightUnits",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": true,
+            "exposure": "authenticated",
+            "default": {
+                "value": false,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings metricWeightUnits",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.strictValidation",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": false,
+            "exposure": "authenticated",
+            "default": {
+                "value": true,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings strictValidation",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.packSourceConfiguration",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "object"
+            },
+            "affectsPreparation": false,
+            "exposure": "server",
+            "default": {
+                "value": {},
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings packSourceConfiguration",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.allowFeats",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": false,
+            "exposure": "authenticated",
+            "default": {
+                "value": true,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings allowFeats",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.currencyWeight",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": true,
+            "exposure": "authenticated",
+            "default": {
+                "value": true,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings currencyWeight",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.encumbrance",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "string",
+                "enum": [
+                    "none",
+                    "normal",
+                    "variant"
+                ]
+            },
+            "affectsPreparation": true,
+            "exposure": "authenticated",
+            "default": {
+                "value": "none",
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings encumbrance",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.honorScore",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": true,
+            "exposure": "authenticated",
+            "default": {
+                "value": false,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings honorScore",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.sanityScore",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": true,
+            "exposure": "authenticated",
+            "default": {
+                "value": false,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings sanityScore",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.levelingMode",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "string",
+                "enum": [
+                    "noxp",
+                    "xp",
+                    "xpBoons"
+                ]
+            },
+            "affectsPreparation": true,
+            "exposure": "authenticated",
+            "default": {
+                "value": "xpBoons",
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings levelingMode",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.proficiencyModifier",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "string",
+                "enum": [
+                    "bonus",
+                    "dice"
+                ]
+            },
+            "affectsPreparation": true,
+            "exposure": "authenticated",
+            "default": {
+                "value": "bonus",
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings proficiencyModifier",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.restVariant",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "string",
+                "enum": [
+                    "normal",
+                    "gritty",
+                    "epic"
+                ]
+            },
+            "affectsPreparation": true,
+            "exposure": "authenticated",
+            "default": {
+                "value": "normal",
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings restVariant",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.calendarConfig",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "object"
+            },
+            "affectsPreparation": false,
+            "exposure": "authenticated"
+        },
+        {
+            "key": "dnd5e.autoRecharge",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "string",
+                "enum": [
+                    "no",
+                    "silent",
+                    "yes"
+                ]
+            },
+            "affectsPreparation": false,
+            "exposure": "authenticated",
+            "default": {
+                "value": "no",
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings autoRecharge",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.criticalDamageModifiers",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": false,
+            "exposure": "authenticated",
+            "default": {
+                "value": false,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings criticalDamageModifiers",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.criticalDamageMaxDice",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": false,
+            "exposure": "authenticated",
+            "default": {
+                "value": false,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings criticalDamageMaxDice",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.initiativeDexTiebreaker",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": true,
+            "exposure": "authenticated",
+            "default": {
+                "value": false,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings initiativeDexTiebreaker",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.initiativeScore",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "string",
+                "enum": [
+                    "none",
+                    "npcs",
+                    "all"
+                ]
+            },
+            "affectsPreparation": true,
+            "exposure": "authenticated",
+            "default": {
+                "value": "none",
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings initiativeScore",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.autoApplyDowned",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "string",
+                "enum": [
+                    "none",
+                    "deadOnly",
+                    "npcs",
+                    "all"
+                ]
+            },
+            "affectsPreparation": false,
+            "exposure": "authenticated",
+            "default": {
+                "value": "none",
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings autoApplyDowned",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.allowPlayerDamageTray",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": false,
+            "exposure": "authenticated",
+            "default": {
+                "value": false,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings allowPlayerDamageTray",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.allowPlayerEffectsTray",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": false,
+            "exposure": "authenticated",
+            "default": {
+                "value": false,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings allowPlayerEffectsTray",
+                "systemVersion": ">=6.0.6"
+            }
+        },
+        {
+            "key": "dnd5e.concealItemDescriptions",
+            "scope": "world",
+            "systemVersion": ">=6.0.6",
+            "schema": {
+                "type": "boolean"
+            },
+            "affectsPreparation": false,
+            "exposure": "authenticated",
+            "default": {
+                "value": false,
+                "source": "dnd5e release-6.0.6 (87e94dbd): module/settings.mjs registerSystemSettings concealItemDescriptions",
+                "systemVersion": ">=6.0.6"
+            }
+        }
+    ],
+    "combatTracking": {
+        "attributes": [
+            {
+                "key": "hp",
+                "label": "HP",
+                "path": "derived.combatStats.hp",
+                "kind": "resource",
+                "actorTypes": [
+                    "character"
+                ],
+                "showInRoster": true
+            },
+            {
+                "key": "ac",
+                "label": "AC",
+                "path": "derived.ac",
+                "kind": "number",
+                "actorTypes": [
+                    "character"
+                ],
+                "showInRoster": true
+            },
+            {
+                "key": "initiative",
+                "label": "Initiative",
+                "path": "derived.initiative",
+                "kind": "number",
+                "actorTypes": [
+                    "character"
+                ]
+            },
+            {
+                "key": "proficiency",
+                "label": "Proficiency",
+                "path": "derived.profBonus",
+                "kind": "number",
+                "actorTypes": [
+                    "character"
+                ]
+            },
+            {
+                "key": "level",
+                "label": "Level",
+                "path": "derived.level",
+                "kind": "number",
+                "actorTypes": [
+                    "character"
+                ]
+            },
+            {
+                "key": "hitDice",
+                "label": "Hit Dice",
+                "path": "derived.combatStats.hitDice",
+                "kind": "resource",
+                "actorTypes": [
+                    "character"
+                ]
+            }
+        ]
+    },
+    "kind": "system",
+    "dashboardStatus": true,
+    "foundry": {
+        "systems": [
+            {
+                "id": "dnd5e",
+                "minimumVersion": "6.0.6"
+            }
+        ],
+        "modules": {
+            "optional": [
+                {
+                    "id": "dnd-players-handbook",
+                    "purpose": "Optional Player’s Handbook item sources"
+                },
+                {
+                    "id": "dnd-dungeon-masters-guide",
+                    "purpose": "Optional Dungeon Master’s Guide item sources"
+                },
+                {
+                    "id": "dnd-monster-manual",
+                    "purpose": "Optional Monster Manual item sources"
+                }
+            ]
+        }
     }
 }

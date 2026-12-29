@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-04",
+  "native": "Foundry14.371 / D&D6.1.2",
+  "method": "Execute exact installed Actor.concentration getter and ActiveEffect5e._shouldPromptConcentrationEnd using explicit actor-owned provider sets, capacity values and active Incapacitated status.",
+  "observations": [
+    {
+      "provider": false,
+      "limit": 0,
+      "count": 0,
+      "prompt": false
+    },
+    {
+      "provider": false,
+      "limit": 1,
+      "count": 0,
+      "prompt": false
+    },
+    {
+      "provider": false,
+      "limit": 2,
+      "count": 0,
+      "prompt": false
+    },
+    {
+      "provider": true,
+      "limit": 0,
+      "count": 0,
+      "prompt": false
+    },
+    {
+      "provider": true,
+      "limit": 1,
+      "count": 1,
+      "prompt": true
+    },
+    {
+      "provider": true,
+      "limit": 2,
+      "count": 1,
+      "prompt": true
+    }
+  ],
+  "sourceHashes": {
+    "actor": "73e341ba676984a110b43c2d6a8f4b720ad6e3e5b571cf932cc0475199490cbb",
+    "activeEffect": "4d5c8a1ea45adcecd2309a7e063fd2ee921f49bae92a7edd93a6187a32d5d650"
+  },
+  "limitations": [
+    "Source/getter method test, not live document preparation. Provider activity and capacity are explicit inputs.",
+    "Existing/hidden/conditional providers still require phase/dependency qualification. No active concentration or dependent cleanup is implemented.",
+    "The new admission path only proves that no source provider exists; a zero count by itself is insufficient."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed SpellData.getRollData and BaseSaveActivityData.prepareFinalData executed offline. Base preparation, label formatting and deterministic fixture-only addition are explicit collaborators; no native full-use, dice, browser or source mutation.",
+  "rows": [
+    {
+      "selectedLevel": 1,
+      "itemLevel": 1,
+      "dc": 11,
+      "activityBonus": 1
+    },
+    {
+      "selectedLevel": 3,
+      "itemLevel": 3,
+      "dc": 13,
+      "activityBonus": 3
+    }
+  ]
+}

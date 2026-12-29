@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed ActiveEffect5e.forApplication with explicit prepared Actor roll-data inputs and reference-replacement collaborator. Verifies native replacement namespaces and distinct origin/target contexts; it does not independently prepare these Actor statistics. Class/prepared-stat behavior is covered by the existing independent native fixtures.",
+  "origin": {
+    "abilities": {
+      "int": {
+        "mod": 4,
+        "dc": 15,
+        "save": {
+          "value": 4
+        }
+      }
+    },
+    "skills": {
+      "arc": {
+        "total": 7
+      }
+    },
+    "classes": {
+      "wizard": {
+        "spellcasting": {
+          "preparation": {
+            "max": 9
+          }
+        },
+        "hd": {
+          "max": 5
+        }
+      }
+    },
+    "currency": {
+      "gp": 10
+    }
+  },
+  "target": {
+    "abilities": {
+      "int": {
+        "mod": 1,
+        "dc": 12,
+        "save": {
+          "value": 1
+        }
+      }
+    },
+    "skills": {
+      "arc": {
+        "total": 4
+      }
+    },
+    "classes": {
+      "wizard": {
+        "spellcasting": {
+          "preparation": {
+            "max": 6
+          }
+        },
+        "hd": {
+          "max": 5
+        }
+      }
+    },
+    "currency": {
+      "gp": 2
+    }
+  },
+  "result": [
+    {
+      "key": "name",
+      "type": "override",
+      "value": "15 / 4 / 7 / 9 / 5 / 10",
+      "replacement": "origin"
+    },
+    {
+      "key": "name",
+      "type": "override",
+      "value": "12 / 1 / 4 / 6 / 5 / 2",
+      "replacement": "target"
+    }
+  ]
+}

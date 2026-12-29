@@ -1,0 +1,37 @@
+{
+  "rows": [
+    {
+      "phase": "initial",
+      "operation": "add",
+      "value": "-common",
+      "before": [
+        "common"
+      ],
+      "after": []
+    },
+    {
+      "phase": "final",
+      "operation": "add",
+      "value": "-common",
+      "before": [
+        "common"
+      ],
+      "after": []
+    }
+  ],
+  "cleaned": true,
+  "loggedOut": true,
+  "date": "2026-12-04",
+  "foundry": "14.371",
+  "system": "dnd5e 6.1.2",
+  "method": "Disposable native Actor with initial/final language effects, plus inspection of ActiveEffect5e.applyChangeField. Existing actors unchanged.",
+  "source": {
+    "file": "documents/active-effect.mjs",
+    "sha256": "4d5c8a1ea45adcecd2309a7e063fd2ee921f49bae92a7edd93a6187a32d5d650"
+  },
+  "correction": "The former final-trait regression expected bare SetField union; D&D wraps add with signed removal before delegating other operations.",
+  "limitations": [
+    "Native rows qualify Actor initial/final add. Item JSON and literal subtract use the same inspected wrapper and offline regressions.",
+    "No arbitrary effect fields, full native parity or live SDK command acceptance claimed."
+  ]
+}

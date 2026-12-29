@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {evaluateCharacter} from '../rules/evaluate';
+import {findRoll,rollFormula} from '../rules/shared/rolls';
+const actor:any={type:'character',system:{abilities:Object.fromEntries(['str','dex','con','int','wis','cha'].map(key=>[key,{value:14}])),attributes:{hp:{value:0,max:20}},skills:{prc:{value:1}}},items:[{_id:'c',type:'class',system:{identifier:'fighter',levels:5}}],effects:[{name:'Late feats',system:{changes:['halflingLucky','reliableTalent','diamondSoul','observantFeat','powerfulBuild'].map(key=>({key:`flags.dnd5e.${key}`,value:true,type:'override',phase:'final'}))}}]};
+const options={rulesVersion:'modern' as const,proficiencyMode:'bonus' as const,initiativeScore:'none' as const,initiativeTiebreaker:false};
+const before=JSON.stringify(actor),model=evaluateCharacter(actor,options);
+assert.deepEqual(model.calculation?.issues,[]);
+assert.equal(rollFormula(findRoll(model,'skill:prc')!),'1d20r1=1min10+5');
+assert.equal(rollFormula(findRoll(model,'session:death')!),'1d20r1=1+3','Death rolls use current Diamond Soul flag');
+assert.equal(rollFormula(findRoll(model,'save:con')!),'1d20r1=1+2','Final Diamond Soul does not rebuild cached ability save proficiency');
+assert.equal(model.groups[0].sections.find(s=>s.ruleId==='character/passive')!.cells.find(c=>c.id==='prc')!.value,15,'Final Observant does not rebuild cached passive perception');
+assert.equal(JSON.stringify(actor),before);
+actor.effects[0].system.changes.push({key:'flags.dnd5e.halflingLucky',value:'false',type:'override',phase:'final',priority:99});
+assert.equal(rollFormula(findRoll(evaluateCharacter(actor,options),'skill:prc')!),'1d20min10+5');
+actor.effects[0].system.changes[0].conditions=JSON.stringify({k:'missing.value',o:'exact',v:1});
+assert.ok(evaluateCharacter(actor,options).calculation!.issues.some(issue=>issue.includes('predicate')));
+console.log('Final Boolean feature flags: current roll behavior, prepared caches, priority, predicates and immutable source PASS');

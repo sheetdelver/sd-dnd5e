@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-01",
+  "nativeVersion": "6.1.2",
+  "bundleSha256": "0586af9d264db8ef9c603ee456bdbd496abdb994d53644f7112e029eee1e994b",
+  "method": "Installed activity ability getters, BaseActivityData.getRollData and ActiveEffect5e.forApplication executed offline. Explicit collaborators: prepared STR5/DEX-1 inputs, item roll data, Set helpers, reference substitution and cloning. No activity use, actor writes, browser or runtime dependency hooks.",
+  "rows": [
+    {
+      "input": {
+        "type": "check",
+        "ability": "str",
+        "dc": ""
+      },
+      "ability": "str",
+      "changes": [
+        {
+          "key": "system.attributes.ac.bonus",
+          "type": "add",
+          "value": "5",
+          "replacement": "origin"
+        }
+      ]
+    },
+    {
+      "input": {
+        "type": "save",
+        "ability": "dex",
+        "dc": "str"
+      },
+      "ability": "str",
+      "changes": [
+        {
+          "key": "system.attributes.ac.bonus",
+          "type": "add",
+          "value": "5",
+          "replacement": "origin"
+        }
+      ]
+    },
+    {
+      "input": {
+        "type": "attack",
+        "ability": "str"
+      },
+      "ability": "str",
+      "changes": [
+        {
+          "key": "system.attributes.ac.bonus",
+          "type": "add",
+          "value": "5",
+          "replacement": "origin"
+        }
+      ]
+    },
+    {
+      "input": {
+        "type": "attack",
+        "ability": "none"
+      },
+      "ability": null,
+      "changes": [
+        {
+          "key": "system.attributes.ac.bonus",
+          "type": "add",
+          "value": "0",
+          "replacement": "origin"
+        }
+      ]
+    },
+    {
+      "input": {
+        "type": "summon",
+        "ability": "str"
+      },
+      "ability": "str",
+      "changes": [
+        {
+          "key": "system.attributes.ac.bonus",
+          "type": "add",
+          "value": "5",
+          "replacement": "origin"
+        }
+      ]
+    },
+    {
+      "input": {
+        "type": "utility"
+      },
+      "ability": null,
+      "changes": [
+        {
+          "key": "system.attributes.ac.bonus",
+          "type": "add",
+          "value": "0",
+          "replacement": "origin"
+        }
+      ]
+    }
+  ]
+}
